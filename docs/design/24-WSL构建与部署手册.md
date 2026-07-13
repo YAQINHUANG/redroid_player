@@ -100,3 +100,26 @@ DONT_BUILD_RELEASE=1 ./buildscripts/scripts/mpv-android.sh build
 
 - `00-索引与结论.md`（索引与十大优先问题）· `14-技术验证APK方案.md`（Phase 0 验证与通过标准）· `23-项目进度与阶段状态.md`（进度）。
 - 构建问题逐条时间线见 workspace 记忆 `2026-07-13.md`。
+
+---
+
+## 8. 实机验证结果（2026-07-13）
+
+以下结果来自按本手册构建的产物，在 **Redroid 192.168.192.159:5555** 上实机部署、启动与播放。
+
+| 验证项 | 结果 | 证据/命令 |
+|--------|------|-----------|
+| adb 连接 | ✅ | `adb.exe connect 192.168.192.159:5555` → `connected`；`devices` 显示 `redroid_x86_64` |
+| APK 安装 | ✅ | `adb.exe install -r .../mpv-android-x86_64-debug.apk` → `Success` |
+| 主界面启动 | ✅ | `is.xyz.mpv/.MainActivity` 正常渲染；screencap 显示主菜单（打开目录树/URL/文件选择器/设置） |
+| 本地 720p H.264 播放 | ✅ | 测试片 `test_assets/sample_720p_h264.mp4` push 到 `/data/local/tmp` 后，`am start -a VIEW -d file://...` 触发 `is.xyz.mpv/.MPVActivity` 播放成功，画面为彩条测试图，播放到 EOF |
+| `/dev/dri` 透传 | ✅ | 容器内 `ls /dev/dri` 可见 `card0` (226,0) 与 `renderD128` (226,128) |
+| 默认硬解（MediaCodec） | ❌ | logcat 显示 `MediaCodec 0x0 failed to start`、`Both surface and native_window are NULL`，回退软件解码 |
+| 默认硬解（VA-API） | ❌ | 默认构建的 `enabled features` 中无 `vaapi`，未启用 |
+| 4K 硬解可行性 | ⚠️ | 硬件路径（`/dev/dri`）已通，但**必须改造 FFmpeg/mpv 构建启用 VA-API**，并确保 Redroid 容器内有 `libva` + Intel iHD 驱动；否则只能软解，无法撑 4K 高码率 |
+
+**关键结论**：
+1. 本手册构建的 mpv-android **能安装、启动、播放本地 720p H.264**，基础链路完整。
+2. **默认构建不满足项目 4K 硬解目标**：MediaCodec 在 x86_64 Redroid 上不可用，VA-API 未编译进 libmpv。
+3. 若选 mpv-android 作为底座，下一步是 **VA-API 改造 POC**（修改 `buildscripts/deps/mpv` 与 FFmpeg 的 meson/build 配置，启用 `vaapi`）；同时检查 Redroid 容器内是否有 `libva` 与 Intel iHD 驱动（`iHD_drv_video`）。
+4. 建议同步验证 mpvKt 底座：若 mpvKt 也依赖预构建 libmpv 且未启用 VA-API，问题相同；需确认其是否支持自定义 libmpv 构建。
