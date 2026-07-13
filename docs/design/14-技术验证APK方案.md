@@ -3,6 +3,7 @@
 **修订历史:**
 - V1 (2026-07-13): 定义最小 P0 APK、测试步骤、指标和通过标准。
 - V2 (2026-07-13): 重心转向"成熟播放器做底座 + 注入 NAS SMB + 时间线"。据用户决策：Phase 0 改为 **mpvKt vs mpv-android 双底座对比 POC**；A7 预览两方案（Surface/Bitmap）实测；A8 缩略图分层策略实测（参考文档 22）；根据用户确认收敛部分前置盲点。
+- V3 (2026-07-13): 补 **构建环境结论**——本机以 **WSL2/Ubuntu** 充当 x86_64 构建机（mpv-android 已实机跑通构建，产物含全部 x86_64 .so）；部署回 Windows 用 `adb.exe`；Redroid 设备 IP `192.168.192.159`。完整坑位与流程见 **文档 24**。
 
 ## 0. 本阶段目标（对齐重心）
 
@@ -33,7 +34,7 @@
 
 ## 3. 验证顺序
 
-1. **双底座构建**：Linux 构建机分别编译 mpvKt、mpv-android 的 x86_64 版本，装入目标 Redroid。
+1. **双底座构建**：**WSL2/Ubuntu 充当 x86_64 构建机**（本机 Windows 无 Linux 构建机；mpv-android 已于 2026-07-13 实机跑通构建，产出含全部 x86_64 .so 的 APK）。分别编译 mpvKt、mpv-android 的 x86_64 版本，装入目标 Redroid。完整坑位、正确流程与一键命令见 **文档 24（WSL2/Ubuntu 构建与部署手册）**。
 2. **本地文件播放**：先排除 SMB 变量，确认两底座在 Redroid 能起、能播、能硬解。
 3. **SMB Native Stream 注入**：同一文件经 libsmb2 + `mpv_stream_cb_add_ro` 播放，验证自定义流能喂进底座 libmpv。
 4. **解码模式**：依次测 `mediacodec` → `mediacodec-copy` → `hwdec=no`（软解保底）；VA-API 作为**独立 POC**验证"解出的帧能否上 Android Surface"（A1），不作为默认路径。
@@ -69,3 +70,17 @@
 - **SMB 可达性**：容器↔宿主 SMB 已用其他播放软件验证可达（A4 关闭）。
 - **内存**：Redroid 分配 8G+（A3 双解码 OOM 风险大幅下降）。
 - **scrcpy 压缩**：用户接受分辨率/fps 可能被压缩，"先能成功播放"为第一目标（A2 不阻塞，仅记录观感差异）。
+
+## 8. 构建环境与部署（WSL2/Ubuntu）
+
+- **构建机结论**：本机（Windows）无 Linux 构建机，**WSL2 + Ubuntu 26.04 x86_64 即本项目的 x86_64 原生 + APK 构建机**。mpv-android 已于 2026-07-13 实机验证可完整构建（libmpv.so 8.2MB + 全 FFmpeg + libplayer.so，APK 51MB 含全部 10 个 x86_64 .so）。
+- **环境缺口清单**：
+  1. **libplacebo 为渲染增强，基础播放非必需**，本构建未包含（可后续按需补）。
+  2. **部署 / 联调 Redroid 必须在 Windows 侧用 `adb.exe`**（`D:\Dev\Android\sdk\platform-tools\adb.exe`）——WSL 内没有 adb。
+  3. GitHub 在 WSL 内 git clone 受 403 限流，依赖需 Windows 侧克隆后拷入 WSL（见文档 24 坑4）。
+- **Redroid 设备 IP：`192.168.192.159`**（默认 adb 端口 5555）。部署命令（Windows 侧）：
+  ```bat
+  D:\Dev\Android\sdk\platform-tools\adb.exe connect 192.168.192.159:5555
+  D:\Dev\Android\sdk\platform-tools\adb.exe install E:\Qin\ai\redroid_player\build_output\mpv-android-x86_64-debug.apk
+  ```
+- **完整流程、9 个坑、jniLibs→libs 打包陷阱与一键命令**：见 **文档 24**。任何 agent 照文档 24 即可复现构建与部署，无需重新踩坑。
