@@ -3,6 +3,7 @@
 **修订历史:**
 - V1 (2026-07-13): 建立 Redroid 硬解真实性判定与回退设计补充。
 - V2 (2026-07-13): 将 VA-API 调整为优先验证候选，但保留 Android 产品路径未确认边界。
+- V3 (2026-07-13): 合并早期精简版（原 `13-Redroid硬解检测与回退.md`，已删除）的"失败触发器"与"VA-API 边界"两段；将解码顺序修正为与文档 05 一致的 `mediacodec→mediacodec-copy→no`，VA-API 仅作独立 POC；用户已确认 Redroid 内 `libva`+`iHD` 驱动在、且其他播放器实测 GPU 有占用（硬解基本可用）。
 
 > 针对 00 问题 1/2 的核心设计：如何证伪“假硬解”、如何回退、如何显示真实路径。分级见 `00-索引与结论.md`。
 
@@ -13,27 +14,30 @@
 - 🟨 **结论**：`hwdec=mediacodec` 在 Redroid 上极可能落到 Google 软件组件或初始化失败。**真实 Intel 硬解应通过 `hwdec=vaapi`（FFmpeg 直连 VA-API）验证**，而非依赖 MediaCodec。
 - ✅ **可靠保底**：FFmpeg 软件解码（`hwdec=no`）不依赖 MediaCodec 软件组件，完全可控。
 
-## 13.2 解码模式映射（修正确认版）
+## 13.2 解码模式映射（与文档 05 一致）
 
 ```
-自动(auto)  : (vaapi 已验证) → mediacodec → mediacodec-copy → no(软解)
+自动(auto)  : mediacodec → mediacodec-copy → no(软解)   // 默认产品顺序
 硬件解码    : hwdec=mediacodec
 兼容硬解    : hwdec=mediacodec-copy
 软件解码    : hwdec=no
-(实验)真实硬解: hwdec=vaapi   ← 验证 APK 重点测试项
+(实验)POC真实硬解: hwdec=vaapi   ← 验证 APK 重点测试项（独立 POC，不进默认顺序）
 ```
 
-- 注意：VA-API 只有在构建和 DRM/EGL 互操作实测通过后才进入自动模式；若 MediaCodec 无 Intel 组件，`mediacodec`/`mediacodec-copy` 可能退化为软件。
+- 默认产品顺序以实测稳定性为准：`mediacodec`（注意 mpv 官方 `mediacodec` 强制 RGB、10-bit 降至 8-bit，HDR 经此丢位深）→ `mediacodec-copy` → `no` 软解兜底。
+- VA-API 只有在构建和 DRM/EGL 互操作实测通过后才作为"真实 Intel 硬解"候选提升优先级；用户已确认 Redroid 内 `libva`+`iHD` 驱动在、且其他播放器实测 fnOS GPU 有占用（硬解基本可用，POC 重点确认 VA-API→EGL 落点）。若 MediaCodec 无 Intel 组件，`mediacodec`/`mediacodec-copy` 可能退化为软件。
 
 ## 13.3 自动回退触发条件（对应状态机 8.5）
 
-1. **初始化失败**：libmpv 报解码器创建错误 → 下一档。
-2. **长期无帧**：首帧后 N 秒无 `frame-display` 事件 → 下一档。
-3. **绿屏/黑屏/花屏**：
-   - 可选采样：首帧后取一帧检测“全绿/全黑/异常单色比例”超阈值 → 下一档。
-   - 或依赖用户手动切“兼容模式”按钮（更稳，避免误判）。
-4. **解码器丢帧异常高**：`decoder-frame-drop` 持续高位 → 提示并考虑回退/降档。
-- 每次回退记录 `{decoderName, hwdec, reason, ts}` → 诊断页 + 日志。
+1. **初始化失败**：libmpv 报解码器创建错误（codec 配置失败）→ 下一档。
+2. **首帧超时**：超过阈值仍未出首帧 → 下一档。
+3. **长期无帧**：首帧后 N 秒无 `frame-display` 事件 → 下一档。
+4. **绿屏/黑屏/花屏/颜色空间错误**：
+   - 可选采样：首帧后取一帧检测"全绿/全黑/异常单色比例"超阈值 → 下一档。
+   - 或依赖用户手动切"兼容模式"按钮（更稳，避免误判）。
+5. **10-bit 降级不可接受**：在要求保留位深的场景下，确认被强制降到 8-bit → 记录并提示。
+6. **解码器丢帧异常高**：`decoder-frame-drop` 持续高位、解码帧率持续低于目标且软解/兼容模式明显更稳定 → 提示并考虑回退/降档。
+- 每次回退记录 `{decoderName, hwdec, reason, sourceMode, targetMode, ts}` → 诊断页 + 日志。自动回退必须记录原因、源模式、目标模式、媒体信息；回退后的诊断页显示"实际使用路径"，而不是只显示用户选择。
 
 ## 13.4 真实解码路径证伪（防“假硬解”）
 
@@ -65,4 +69,9 @@ Android 版本、ABI、GPU Renderer（EGL/GBM）、MediaCodec 列表、解码器
 
 - `mediacodec-copy` 在 Redroid 上的实际价值（A2）需实测：若无 Intel 组件，它与 `mediacodec` 等价（都是软件）。
 - `vaapi` 在 mpv-android（Android）上是否可用取决于 mpv 构建是否开启 FFmpeg VAAPI 且具备 EGL/GBM 互操作；🔴 验证 APK 实测，可能需自定义构建选项。
-- 绿屏/花屏判定启发式需打磨，初期建议以“用户手动切兼容模式”为主、自动检测为辅，避免误伤。
+- 绿屏/花屏判定启发式需打磨，初期建议以"用户手动切兼容模式"为主、自动检测为辅，避免误伤。
+
+## 13.8 VA-API 边界（合并自早期精简版）
+
+- Redroid 官方文档证明的是 GPU 加速 Android 容器和 `/dev/dri` 运行条件，不证明 Android MediaCodec 已桥接 Intel VA-API。VA-API 在 P0 作为 Native 独立实验优先验证（用户已确认 `libva`+`iHD` 驱动在、其他播放器实测 GPU 有占用）；实验失败不改变 MediaCodec/软解主路线。
+- 判定"真硬解"必须 `intel_gpu_top` 实测 Video/VE 引擎负载（见 13.4），单凭 GPU 映射或"HW"字样不可信。

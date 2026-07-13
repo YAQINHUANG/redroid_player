@@ -28,7 +28,8 @@ feature-diagnostics
 - **通用视图**：选定根内按通用文件管理器展示——`FolderEntry` 与 `VideoEntry` 混合列表，文件夹恒在文件前，支持名称/修改时间/大小排序；点击 `FolderEntry` 下钻，面包屑回退。
 - **单击播放**：点击 `VideoEntry` → 转为 `nassmb://` 资源 ID → 启动 `feature-player`（见文档 06/11）。
 - **长按菜单**：长按条目弹出操作（至少 `删除`、`查看信息`）；`查看信息` 展示 `VideoEntry` 属性，`删除` 走二次确认后调用 Native SMB 层 `delete`（见文档 11）。
-- `feature-browser` 只消费 Native SMB 层的 DTO（目录/信息/删除），不直连 libsmb2，不持凭据。
+- **传输列表**：后台 move/copy 任务在"传输"面板常驻显示（进度条/百分比/速度/剩余时间/可取消）；应用切后台由前台服务/通知栏常驻保证不中断。交互范式整体参考主流"文件管理器"App（多根抽屉、面包屑、选择模式、底部操作栏、传输列表入口）。
+- `feature-browser` 只消费 Native SMB 层的 DTO（目录/信息/删除/移动/复制/传输进度），不直连 libsmb2，不持凭据。
 
 ## 存储
 
