@@ -2,14 +2,15 @@
 
 **修订历史:**
 - V1 (2026-07-13): 按阶段拆分可独立验收的编码任务。
+- V2 (2026-07-13): 对齐双底座 POC 与解码顺序——P0 任务改为 mpvKt/mpv-android 双底座构建；DecoderPolicy 默认 `mediacodec→mediacodec-copy→no`，VA-API 为独立 POC 条件项（对齐文档 05/13/20）。
 
 ## P0：技术验证
 
-1. 在 Linux 构建机固定 mpv-android、NDK、SDK 和 FFmpeg 提交，产出 x86_64 构建记录，并确认是否包含 VA-API 能力。
+1. 在 Linux 构建机分别固定 **mpvKt 与 mpv-android**（及 NDK、SDK、FFmpeg）提交，各自产出 x86_64 构建记录，并确认是否包含 VA-API 能力。
 2. 建立最小 `core-player-mpv`，创建主 libmpv 实例并绑定 Surface。
 3. 建立 `core-smb-native`，封装 libsmb2 连接、认证、打开、读、Seek、关闭和错误码。
 4. 注册 `nassmb` Stream，覆盖 read/seek/size/cancel/close 生命周期测试。
-5. 实现 DecoderPolicy，按“已验证 VA-API → MediaCodec → copy → 软件”选择路径，记录实际 codec 和回退原因。
+5. 实现 DecoderPolicy，默认按 `mediacodec → mediacodec-copy → no（软解）` 选择路径；**VA-API 作为独立 POC 条件项**——仅当 P0 验证“解码器名含 vaapi/intel 且 `intel_gpu_top` Video>0% 且保持 10-bit”通过后才提升为自动顺序最前档。所有路径记录实际 codec 和回退原因。
 6. 添加 SMB 顺序读取、随机读取、断线重连和吞吐采样。
 7. 创建低分辨率预览实例，完成最新请求优先和结果代次校验。
 8. 实现最小固定中线时间线和松手精确 Seek。
