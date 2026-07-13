@@ -3,6 +3,7 @@
 **修订历史:**
 - V1 (2026-07-13): 定义 Kotlin 模块、依赖方向和 Android 入口。
 - V2 (2026-07-13): feature-browser 明确"多 NAS 根 + 通用文件夹视图"（视频+子文件夹混合、单击播放、长按删除/信息），与文档 06/11 对齐。
+- V3 (2026-07-13): V1 收敛为浏览与基础文件操作；后台复制/移动和传输前台服务后置 V1.5。
 
 ## 模块
 
@@ -28,8 +29,8 @@ feature-diagnostics
 - **通用视图**：选定根内按通用文件管理器展示——`FolderEntry` 与 `VideoEntry` 混合列表，文件夹恒在文件前，支持名称/修改时间/大小排序；点击 `FolderEntry` 下钻，面包屑回退。
 - **单击播放**：点击 `VideoEntry` → 转为 `nassmb://` 资源 ID → 启动 `feature-player`（见文档 06/11）。
 - **长按菜单**：长按条目弹出操作（至少 `删除`、`查看信息`）；`查看信息` 展示 `VideoEntry` 属性，`删除` 走二次确认后调用 Native SMB 层 `delete`（见文档 11）。
-- **传输列表**：后台 move/copy 任务在"传输"面板常驻显示（进度条/百分比/速度/剩余时间/可取消）；应用切后台由前台服务/通知栏常驻保证不中断。交互范式整体参考主流"文件管理器"App（**同 NAS 多 SMB 文件夹根抽屉**、面包屑、选择模式、底部操作栏、传输列表入口）。
-- `feature-browser` 只消费 Native SMB 层的 DTO（目录/信息/删除/移动/复制/传输进度），不直连 libsmb2，不持凭据。
+- **V1.5 传输列表**：后台 move/copy 与传输面板在 V1.5 实现；在明确前台服务类型、取消和断线语义前不承诺后台不中断。
+- `feature-browser` 的 V1 只消费 Native SMB 层 DTO（目录/信息/重命名/删除/新建文件夹），不直连 libsmb2，不持凭据；V1.5 再扩展移动、复制和传输进度。
 
 ## 存储
 
@@ -45,4 +46,4 @@ Activity/Compose 层只观察状态流；播放器在配置变化时由 Controll
 
 ## 测试边界
 
-每个模块有纯 JVM 测试；JNI 和 Surface 使用目标 Redroid 仪器测试；文件浏览、Intent、Keystore 使用 Android 12 集成测试。
+每个模块有纯 JVM 测试；JNI 和 Surface 使用目标 Redroid（当前 Android 13）仪器测试；文件浏览、Intent、Keystore 使用目标 API 级别集成测试，Android 12 兼容性另列验证。

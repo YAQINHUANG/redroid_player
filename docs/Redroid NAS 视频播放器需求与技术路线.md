@@ -1,5 +1,11 @@
 # Redroid NAS 视频播放器需求与技术路线（确认版）
 
+**修订历史:**
+- V1 (2026-07-13): 初始确认版需求与技术路线。
+- V2 (2026-07-13): 与 `docs/design` 审核结论对齐：当前实测环境改为 Android 13；mpv-android 为唯一生产底座；VA-API Native POC、SMB 自定义流与时间线预览为 Phase 0 准入项。
+
+> 本文为总体需求摘要；可执行规格以 `docs/design/00-索引与结论.md`、`06-产品需求规格PRD.md`、`14-技术验证APK方案.md` 为准。GApps 属独立 Redroid 调试事项，不是播放器前置条件。
+
 ## 一、产品定位
 
 开发一款专门面向 **Redroid x86_64＋NAS SMB** 场景的 Android 视频播放器。
@@ -18,7 +24,7 @@
 
 | 项目      | 目标环境                 |
 | ------- | -------------------- |
-| Android | Redroid Android 12   |
+| Android | Redroid Android 13（当前实测）；Android 12 待兼容性验证 |
 | CPU架构   | x86_64               |
 | 宿主机     | fnOS NAS             |
 | CPU     | Intel Core i3-12100T |

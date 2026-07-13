@@ -4,14 +4,15 @@
 - V1 (2026-07-13): 建立 Redroid 硬解真实性判定与回退设计补充。
 - V2 (2026-07-13): 将 VA-API 调整为优先验证候选，但保留 Android 产品路径未确认边界。
 - V3 (2026-07-13): 合并早期精简版（原 `13-Redroid硬解检测与回退.md`，已删除）的"失败触发器"与"VA-API 边界"两段；将解码顺序修正为与文档 05 一致的 `mediacodec→mediacodec-copy→no`，VA-API 仅作独立 POC；用户已确认 Redroid 内 `libva`+`iHD` 驱动在、且其他播放器实测 GPU 有占用（硬解基本可用）。
+- V4 (2026-07-13): 恢复证据边界：当前 MediaCodec 失败同时包含 Surface/NativeWindow 初始化异常，不能推断设备无硬解；VA-API Native POC 是 4K 准入项，硬解判定补为解码器、稳定帧输出与宿主 Video 引擎三项证据。
 
 > 针对 00 问题 1/2 的核心设计：如何证伪“假硬解”、如何回退、如何显示真实路径。分级见 `00-索引与结论.md`。
 
 ## 13.1 核心事实与结论
 
 - ✅ **Linux 层 VA-API 可用**：Redroid 映射 `/dev/dri`，`vainfo` 加载 `iHD_drv_video.so`，暴露 HEVC/VP9/AV1 的 **VLD 解码入口**（redroid-doc issue #131）。
-- 🔴 **Android MediaCodec 是否接上 Intel 硬件解码器：未确认，证据偏负面**。redroid-patches 仅恢复 **Google 软件 OMX 编解码器**，未见 Intel→MediaCodec 桥接组件。
-- 🟨 **结论**：`hwdec=mediacodec` 在 Redroid 上极可能落到 Google 软件组件或初始化失败。**真实 Intel 硬解应通过 `hwdec=vaapi`（FFmpeg 直连 VA-API）验证**，而非依赖 MediaCodec。
+- 🔴 **Android MediaCodec 是否接上 Intel 硬件解码器：未确认**。当前失败日志还包含 `surface`/`native_window` 为空，必须先排除 Surface 绑定时序和配置问题；不能据此断言设备没有可用 MediaCodec 硬解器。
+- 🟨 **结论**：MediaCodec 与 VA-API 都要以端到端取证判定。VA-API Native POC 是 4K 硬解的优先准入路径；它通过后才能进入自动模式候选。
 - ✅ **可靠保底**：FFmpeg 软件解码（`hwdec=no`）不依赖 MediaCodec 软件组件，完全可控。
 
 ## 13.2 解码模式映射（与文档 05 一致）
@@ -25,7 +26,7 @@
 ```
 
 - 默认产品顺序以实测稳定性为准：`mediacodec`（注意 mpv 官方 `mediacodec` 强制 RGB、10-bit 降至 8-bit，HDR 经此丢位深）→ `mediacodec-copy` → `no` 软解兜底。
-- VA-API 只有在构建和 DRM/EGL 互操作实测通过后才作为"真实 Intel 硬解"候选提升优先级；用户已确认 Redroid 内 `libva`+`iHD` 驱动在、且其他播放器实测 fnOS GPU 有占用（硬解基本可用，POC 重点确认 VA-API→EGL 落点）。若 MediaCodec 无 Intel 组件，`mediacodec`/`mediacodec-copy` 可能退化为软件。
+- VA-API 只有在构建和 DRM/EGL 互操作实测通过后才作为“真实 Intel 硬解”候选提升优先级。驱动存在和其他播放器 GPU 占用只是环境候选条件；POC 要确认 VA-API→EGL 落点。MediaCodec 是否为硬件路径同样由实际解码器、稳定帧输出和宿主机负载判定。
 
 ## 13.3 自动回退触发条件（对应状态机 8.5）
 
@@ -41,17 +42,18 @@
 
 ## 13.4 真实解码路径证伪（防“假硬解”）
 
-诊断页必须同时采集**两**类证据，缺一不可：
+诊断页必须同时采集**三**类证据，缺一不可：
 
 | 证据 | 来源 | 含义 |
 |------|------|------|
 | 当前解码器名称 | mpv `video-codec` / `current-decoder` / `hwdec` 属性 | 播放器“认为自己”用的解码器 |
+| 稳定帧输出 | 首帧、连续帧事件、画面校验与错误日志 | 解码帧确实进入目标输出链路，而非只创建了解码器 |
 | 宿主机 GPU Video 负载 | 宿主机执行 `intel_gpu_top`（Video/VE 引擎占用） | Intel 硬件是否真的在解码 |
 
 - **判定规则**：
-  - `hwdec=mediacodec` 且 `intel_gpu_top` Video 引擎有负载 ⇒ 真 Intel 硬解 ✅（最佳）。
+  - `hwdec=mediacodec`、稳定帧输出且 `intel_gpu_top` Video 引擎有负载 ⇒ 真 Intel 硬解 ✅。
   - `hwdec=mediacodec` 但 `intel_gpu_top` Video 引擎空闲、CPU 占用高 ⇒ **假硬解（实际软件）** ⚠️。
-  - `hwdec=vaapi` 且 `intel_gpu_top` Video 引擎有负载 ⇒ 真 Intel 硬解 ✅（预期路径）。
+  - `hwdec=vaapi`、稳定帧输出且 `intel_gpu_top` Video 引擎有负载 ⇒ 真 Intel 硬解 ✅（预期路径）。
   - `hwdec=no` ⇒ 明确软件解码（预期保底）。
 - 验证 APK 必须输出这两类指标（文档 14）。
 
@@ -73,5 +75,5 @@ Android 版本、ABI、GPU Renderer（EGL/GBM）、MediaCodec 列表、解码器
 
 ## 13.8 VA-API 边界（合并自早期精简版）
 
-- Redroid 官方文档证明的是 GPU 加速 Android 容器和 `/dev/dri` 运行条件，不证明 Android MediaCodec 已桥接 Intel VA-API。VA-API 在 P0 作为 Native 独立实验优先验证（用户已确认 `libva`+`iHD` 驱动在、其他播放器实测 GPU 有占用）；实验失败不改变 MediaCodec/软解主路线。
+- Redroid 官方文档证明的是 GPU 加速 Android 容器和 `/dev/dri` 运行条件，不证明 Android MediaCodec 已桥接 Intel VA-API。VA-API 在 P0 作为 Native 独立实验优先验证；实验失败时保留 MediaCodec 与软解回退，但 4K 硬解目标不视为已达成。
 - 判定"真硬解"必须 `intel_gpu_top` 实测 Video/VE 引擎负载（见 13.4），单凭 GPU 映射或"HW"字样不可信。
