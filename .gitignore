@@ -1,0 +1,21 @@
+# WorkBuddy 项目内部数据（含记忆、诊断、可能敏感配置）
+.workbuddy/
+
+# Android / Gradle 构建产物
+*.iml
+.gradle/
+build/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+
+# 原生构建中间产物
+*.o
+*.so.tmp
+cmake-build-*/
+
+# 日志与临时文件
+*.log
+.DS_Store
+Thumbs.db

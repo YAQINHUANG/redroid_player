@@ -1,0 +1,68 @@
+# 13 · Redroid 硬解检测与回退设计
+
+**修订历史:**
+- V1 (2026-07-13): 建立 Redroid 硬解真实性判定与回退设计补充。
+- V2 (2026-07-13): 将 VA-API 调整为优先验证候选，但保留 Android 产品路径未确认边界。
+
+> 针对 00 问题 1/2 的核心设计：如何证伪“假硬解”、如何回退、如何显示真实路径。分级见 `00-索引与结论.md`。
+
+## 13.1 核心事实与结论
+
+- ✅ **Linux 层 VA-API 可用**：Redroid 映射 `/dev/dri`，`vainfo` 加载 `iHD_drv_video.so`，暴露 HEVC/VP9/AV1 的 **VLD 解码入口**（redroid-doc issue #131）。
+- 🔴 **Android MediaCodec 是否接上 Intel 硬件解码器：未确认，证据偏负面**。redroid-patches 仅恢复 **Google 软件 OMX 编解码器**，未见 Intel→MediaCodec 桥接组件。
+- 🟨 **结论**：`hwdec=mediacodec` 在 Redroid 上极可能落到 Google 软件组件或初始化失败。**真实 Intel 硬解应通过 `hwdec=vaapi`（FFmpeg 直连 VA-API）验证**，而非依赖 MediaCodec。
+- ✅ **可靠保底**：FFmpeg 软件解码（`hwdec=no`）不依赖 MediaCodec 软件组件，完全可控。
+
+## 13.2 解码模式映射（修正确认版）
+
+```
+自动(auto)  : (vaapi 已验证) → mediacodec → mediacodec-copy → no(软解)
+硬件解码    : hwdec=mediacodec
+兼容硬解    : hwdec=mediacodec-copy
+软件解码    : hwdec=no
+(实验)真实硬解: hwdec=vaapi   ← 验证 APK 重点测试项
+```
+
+- 注意：VA-API 只有在构建和 DRM/EGL 互操作实测通过后才进入自动模式；若 MediaCodec 无 Intel 组件，`mediacodec`/`mediacodec-copy` 可能退化为软件。
+
+## 13.3 自动回退触发条件（对应状态机 8.5）
+
+1. **初始化失败**：libmpv 报解码器创建错误 → 下一档。
+2. **长期无帧**：首帧后 N 秒无 `frame-display` 事件 → 下一档。
+3. **绿屏/黑屏/花屏**：
+   - 可选采样：首帧后取一帧检测“全绿/全黑/异常单色比例”超阈值 → 下一档。
+   - 或依赖用户手动切“兼容模式”按钮（更稳，避免误判）。
+4. **解码器丢帧异常高**：`decoder-frame-drop` 持续高位 → 提示并考虑回退/降档。
+- 每次回退记录 `{decoderName, hwdec, reason, ts}` → 诊断页 + 日志。
+
+## 13.4 真实解码路径证伪（防“假硬解”）
+
+诊断页必须同时采集**两**类证据，缺一不可：
+
+| 证据 | 来源 | 含义 |
+|------|------|------|
+| 当前解码器名称 | mpv `video-codec` / `current-decoder` / `hwdec` 属性 | 播放器“认为自己”用的解码器 |
+| 宿主机 GPU Video 负载 | 宿主机执行 `intel_gpu_top`（Video/VE 引擎占用） | Intel 硬件是否真的在解码 |
+
+- **判定规则**：
+  - `hwdec=mediacodec` 且 `intel_gpu_top` Video 引擎有负载 ⇒ 真 Intel 硬解 ✅（最佳）。
+  - `hwdec=mediacodec` 但 `intel_gpu_top` Video 引擎空闲、CPU 占用高 ⇒ **假硬解（实际软件）** ⚠️。
+  - `hwdec=vaapi` 且 `intel_gpu_top` Video 引擎有负载 ⇒ 真 Intel 硬解 ✅（预期路径）。
+  - `hwdec=no` ⇒ 明确软件解码（预期保底）。
+- 验证 APK 必须输出这两类指标（文档 14）。
+
+## 13.5 诊断页指标（文档 09.13）
+
+Android 版本、ABI、GPU Renderer（EGL/GBM）、MediaCodec 列表、解码器硬件加速声明、当前编码、解码器名称、hwdec 状态、分辨率、帧率、位深、HDR 类型、丢帧、解码器丢帧、SMB 读取速度、缓存状态、CPU/GPU 路径推断。
+
+## 13.6 宿主机验证说明（给用户）
+
+- 在 fnOS 宿主机（或能访问该 Intel GPU 的 shell）运行 `intel_gpu_top`，观察 Video/VE 引擎百分比。
+- 播放时若 Video 引擎持续 >0，说明 Intel 硬件参与解码；若长期 0 且 CPU 高，说明是软件解码。
+- 🔴 注意：Redroid 容器内 `vainfo` 能看到驱动，但 MediaCodec 是否调用是另一回事；必须以 `intel_gpu_top` 为准。
+
+## 13.7 风险与备注
+
+- `mediacodec-copy` 在 Redroid 上的实际价值（A2）需实测：若无 Intel 组件，它与 `mediacodec` 等价（都是软件）。
+- `vaapi` 在 mpv-android（Android）上是否可用取决于 mpv 构建是否开启 FFmpeg VAAPI 且具备 EGL/GBM 互操作；🔴 验证 APK 实测，可能需自定义构建选项。
+- 绿屏/花屏判定启发式需打磨，初期建议以“用户手动切兼容模式”为主、自动检测为辅，避免误伤。
