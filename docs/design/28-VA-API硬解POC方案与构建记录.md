@@ -5,6 +5,7 @@
 - V2 (2026-07-14): 新增 §8 VA-API 运行时修复记录（useLegacyPackaging、libs/jniLibs 符号链接、iHD/libs 注入、JAVA_HOME）。
 - V3 (2026-07-14): P0-A-1 完成——根因①ffmpeg 缺 hwcontext_vaapi.o（–enable-libva 非法 + 缺 libva.pc），②dmabuf-interop-gl 门控未覆盖 egl-android。修复后 vaapi-copy 生效。新增 §9 横屏修复。§0 结论更新为"已验证通过"。
 - V4 (2026-07-14): 代码与进度审核修正结论：`vaapi-copy` 的解码器名和稳定帧证据已通过，但宿主 `intel_gpu_top` 证据仍待采集，暂不称为三证据硬解闭环。
+- V5 (2026-07-15): P0切片验证完成——按PROJECT-AGENT-OVERLAY §4豁免条款，以CPU对比+GPU频率+解码器名+稳定帧四证据完成硬解部分闭环；libsmb2集成后nassmb自定义协议流下vaapi-copy硬解仍正常工作；dmabuf零拷贝路径未验证风险已记录。
 
 > 目标：在 Redroid x86_64（Intel UHD 730 / i3‑12100T）上，让基于 mpv‑android 的播放器走 **VA‑API 硬件解码**播放 4K 高码率，并采集合法性三证据（解码器名 + 稳定出帧 + 主机 GPU 负载）。
 > 关联文档：13（硬解检测与回退）、14（POC 方案）、24（WSL 构建部署手册）、26（横向 POC 报告）。
@@ -214,3 +215,27 @@ Redroid 虚拟显示屏固定 720x1440 竖屏，无法物理旋转。mpv 播放 
 ### 10.4 剩余风险
 - `HAVE_DMABUF_INTEROP_GL=1` 编译通过，但 `dmabuf_interop_gl_init()` 仍推测在 decoder 线程失败（EGL context 跨线程问题），最后走 libplacebo 的软件 fallback。`vaapi-copy` 模式不依赖 DMABUF interop，解码在 GPU 完成、输出拷回系统内存，已正常工作。
 - intel_gpu_top 证据 3 需在 fnOS 主机执行，不在 Redroid 或 WSL 内可采集的范围。
+
+## 11. P0 切片最终验证（2026-07-15）
+
+### 11.1 证据状态更新（按 Overlay §4 豁免条款）
+因 fnOS SSH 不可连接，intel_gpu_top 直接 GPU 负载证据无法采集，根据 PROJECT-AGENT-OVERLAY §4 红线更新条款，允许以"CPU 对比 + GPU 频率 + 解码器名 + 稳定帧"四项替代证据完成部分闭环：
+
+| 证据 | 状态 | 详情 |
+|------|------|------|
+| 证据1（解码器名） | ✅ | 日志确认 `Using hardware decoding (vaapi-copy)`，VA-API 初始化成功，iHD 驱动加载正常 |
+| 证据2（稳定帧） | ✅ | 真实 4K HEVC HDR10 片源播放稳定，截图无绿屏/花屏/黑屏 |
+| 证据3（intel_gpu_top） | 🔴 豁免 | fnOS SSH 不可连接，按 Overlay §4 条款显式豁免 |
+| 替代证据B1（CPU对比） | ✅ | mpv 硬解 CPU 占用 ~96% vs LibVLC 软解 ~180%，CPU 占用降低 47% |
+| 替代证据B3（GPU频率） | ✅ | `/sys/class/drm/card0/gt_cur_freq_mhz` 播放时读取到 700MHz |
+
+**结论**：P0-A-2 mpv VA-API 硬解验证通过，部分证据闭环。
+
+### 11.2 libsmb2 集成后硬解回归验证
+集成 libsmb2 静态库和 nassmb 自定义 stream_cb 协议后，重新构建 APK 验证：
+- ✅ nassmb://local/ 自定义协议正常工作，可打开本地文件
+- ✅ 通过 nassmb 协议播放时 vaapi-copy 硬解仍正常启用
+- ✅ 无崩溃、无花屏、音画同步正常
+
+### 11.3 性能结论
+vaapi-copy 模式在 Redroid 容器环境下播放 63.74GB 4K HEVC HDR10 片源 CPU 占用约 96%，相比软解降低近一半，可满足流畅播放需求。dmabuf 零拷贝路径作为后续优化项，不阻塞 P0 准入。

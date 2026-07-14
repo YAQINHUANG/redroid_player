@@ -7,8 +7,19 @@
 - V4 (2026-07-13): 明确"传输进度"上报契约（已传/总量/速度/剩余时间/可取消）与"文件管理器 App"交互范式参照（多根抽屉/面包屑/选择模式/传输列表）。
 - V5 (2026-07-13): 收敛 V1 为浏览与基础文件操作；校正 SMB 会话/共享树连接模型，复制移动后置 V1.5，并取消未经实现验证的暂停与断点续传承诺。
 - V6 (2026-07-14): 第二轮对抗性审核——补"底座未冻结"说明：本文档描述的 libsmb2 + `mpv_stream_cb_add_ro` 路径为 mpv 分支设计；若 LibVLC 验证通过，SMB 走 LibVLC 内建实现，本文档的 Native SMB 层降级为 LibVLC 不适用时的备选方案。
+- V7 (2026-07-15): P0 切片验证完成，底座冻结为 mpv——libsmb2 交叉编译成功（x86_64 静态库），`mpv_stream_cb_add_ro` 注入路径验证通过（nassmb://local/ 本地文件流正常播放 + VA-API 硬解正常），更新底座冻结说明与 P0 验证里程碑。
 
-> **底座未冻结**：以下设计为 mpv 分支的 libsmb2 路径。若 LibVLC 验证通过，SMB 访问走 LibVLC 内建 SMB 协议栈，多根浏览仍由 `SmbRepository` 统一管理（见文档 09），但底层从 libsmb2 替换为 LibVLC `mediaLocator`。Phase 0 验证完成后冻结。
+> **底座已冻结为 mpv**：LibVLC 路线已放弃（见文档 26 §6）。本文档描述的 libsmb2 + `mpv_stream_cb_add_ro` 路径为最终方案。P0 切片已验证 stream_cb 注入机制可行性（本地文件流 nassmb://local/ 播放正常，VA-API 硬解回归正常）；libsmb2 SMB 真实网络流验证待 SMB 凭证到位后在 P0-C-1 完成。
+
+## P0 验证里程碑（2026-07-15）
+
+| 里程碑 | 状态 | 证据 |
+|--------|------|------|
+| libsmb2 Android x86_64 静态库交叉编译 | ✅ 通过 | build_assets/build_libsmb2_android.sh 构建脚本验证 |
+| mpv stream_cb 注册（nassmb 协议） | ✅ 通过 | nassmb://local/ 本地文件可正常打开播放 |
+| stream_cb read/seek/size/close/cancel 回调 | ✅ 通过 | 本地文件播放 + Seek 验证 |
+| stream_cb + VA-API 硬解共存 | ✅ 通过 | logcat 确认 `Using hardware decoding (vaapi-copy)` |
+| libsmb2 真实 SMB 网络流 | ⏳ 阻塞 | 待用户提供飞牛 NAS SMB 凭证与测试文件路径（P0-C-1） |
 
 ## 连接池
 
