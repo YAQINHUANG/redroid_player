@@ -9,6 +9,7 @@ build/
 local.properties
 captures/
 .externalNativeBuild/
+gradle-temp/
 
 # 原生构建中间产物
 *.o
