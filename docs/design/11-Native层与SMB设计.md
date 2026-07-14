@@ -8,6 +8,7 @@
 - V5 (2026-07-13): 收敛 V1 为浏览与基础文件操作；校正 SMB 会话/共享树连接模型，复制移动后置 V1.5，并取消未经实现验证的暂停与断点续传承诺。
 - V6 (2026-07-14): 第二轮对抗性审核——补"底座未冻结"说明：本文档描述的 libsmb2 + `mpv_stream_cb_add_ro` 路径为 mpv 分支设计；若 LibVLC 验证通过，SMB 走 LibVLC 内建实现，本文档的 Native SMB 层降级为 LibVLC 不适用时的备选方案。
 - V7 (2026-07-15): P0 切片验证完成，底座冻结为 mpv——libsmb2 交叉编译成功（x86_64 静态库），`mpv_stream_cb_add_ro` 注入路径验证通过（nassmb://local/ 本地文件流正常播放 + VA-API 硬解正常），更新底座冻结说明与 P0 验证里程碑。
+- V8 (2026-07-15): 对抗性审核补充P0凭证传递技术路径——P0阶段简化方案：MPVLib新增external fun smbSetConfig(host:String, port:Int, user:String, pass:String, share:String)，native层保存全局配置；smb_open回调解析URI后直接使用全局配置调用smb2_connect_async建立连接；凭证存储先用SharedPreferences明文（V1阶段再升级Keystore加密）；URI格式：nassmb://smb/<share_path>。
 
 > **底座已冻结为 mpv**：LibVLC 路线已放弃（见文档 26 §6）。本文档描述的 libsmb2 + `mpv_stream_cb_add_ro` 路径为最终方案。P0 切片已验证 stream_cb 注入机制可行性（本地文件流 nassmb://local/ 播放正常，VA-API 硬解回归正常）；libsmb2 SMB 真实网络流验证待 SMB 凭证到位后在 P0-C-1 完成。
 

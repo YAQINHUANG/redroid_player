@@ -58,7 +58,8 @@
 | ~~P0-B-3 LibVLC 时间线评估~~ | ~~LibVLC 时间线~~ | ❌ 已删除（LibVLC 路线放弃） | — |
 | P0-A-1 mpv VA-API 构建 | WSL2 补 VA-API 特性构建 x86_64 APK | ✅ 已完成（vaapi-copy 确认） | — |
 | P0-A-2 mpv VA-API 硬解证据 | 本地 4K + 硬解证据 + EGL 输出 | 🟡 证据1/2 已落盘，证据3 待采集或显式豁免 | code-review-bugfix |
-| P0-A-3 mpv libsmb2 SMB | libsmb2 + stream_cb + 真实 SMB 长片 | SMB 可注入 + 长片稳定 | feature-addition |
+| P0-A-3 mpv libsmb2 库集成 | libsmb2 交叉编译 + stream_cb 注册 + 本地流验证 | libsmb2.a x86_64 静态库 + nassmb://local/ 播放+硬解正常 | — |
+| P0-A-3a SMB 登录配置界面 | SMB 配置 Activity（host/port/user/pass/share）+ SharedPreferences 存储 + JNI 凭证传递 + libsmb2 真实连接打通 | 配置可保存 + nassmb://smb/ 可连真实 NAS + 列目录+读文件 | feature-addition |
 | P0-A-4 mpv 时间线预评估 | seek 精度 + 缩略图可行性 + 双实例资源 | seek ≤1帧偏差 + 缩略图方案确定 + 双实例资源上限 | feature-addition |
 | P0-C-1 真实 SMB 长片 | mpv 单底座：真实 NAS 4K ≥5min + seek + 断线 | P95 seek ≤2s + 60s 无中断 | code-review-bugfix |
 | P0-C-2 底座冻结决策 | mpv 单底座冻结决策 + 更新全文档 | 冻结决策 + 更新全文档 | documentation-and-adrs |
