@@ -6,6 +6,7 @@
 - V3 (2026-07-14): 新增 mpv VA-API 构建 APK 的本地 4K 硬解实测——`[vd:info] Using hardware decoding (vaapi-copy)` 确认，VA-API 1.22/iHD 驱动正常，dmabuf-interop-gl 编译通过。证据 1（解码器名）和证据 2（稳定帧）已采集。
 - V4 (2026-07-14): 区分官方 mpv APK 与本项目自定义 VA-API APK；补充 P0-B-1 LibVLC 构建/Lint 结果、设备不可连接状态和 APK 校验值，避免把官方软件解码结果与自定义硬解结果混淆。
 - V5 (2026-07-14): 使用 Redroid 已映射的真实 4K HDR Remux 复测；自定义 mpv VA-API 成功首帧并确认 `vaapi-copy`，LibVLC POC 启动成功但因硬编码路径权限错误播放失败，完成 C1 运行时复现。
+- V6 (2026-07-14): 放弃 LibVLC 路线（官方 AAR 仅软解 CPU ~180% + VLC UI 不符合剪辑式时间线需求），底座冻结为 mpv-android 单底座；§5 选型结论改为 mpv 主底座（已冻结），§4 VLC Android 行判断列改为已证伪放弃，§6 删除 LibVLC 相关未关闭项。
 
 ## 1. 目的与边界
 
@@ -46,23 +47,21 @@ Nova 和 VLC 均从项目官方发布页下载并校验 SHA-256。自定义 mpv 
 | mpv-android 自定义 VA-API APK | 未单独重复 720P 横评 | 4K 本地播放并出帧 | `Using hardware decoding (vaapi-copy)`；证据 1/2 已落盘，证据 3 `intel_gpu_top` 待采集 | 已证明存在 VA-API copy 候选路径；在证据 3 完成前不能宣称硬解三证据闭环 |
 | mpv-android 自定义 VA-API APK + 真实电影 | 未测 | 真实 59GB 4K HDR Remux 首帧成功，运行约 15 秒 | 解析 `3840x2160 23.976 fps`、P010/BT.2020/PQ；日志确认 `Using hardware decoding (vaapi-copy)` | 真实长片 liveness 通过；全片稳定性、Seek 和宿主 GPU 证据待测 |
 | Nova Video Player | 启动并播放 | 未完成播放 | `OMX(hw)` 被拒绝，Google HEVC 软件组件初始化报错，随后原生解码接口缺失 | 仅 5s 样片 liveness，非流畅度/硬解判定：NAS 产品交互与媒体库可继续参考；当前环境不作为播放底座候选 |
-| VLC Android / LibVLC 官方 APK | 启动并播放 | 播放至 EOF | 日志出现 `libvlc input: EOF reached`，但未取得硬解或软解选择的可判定日志 | 仅 5s 样片 liveness，非流畅度/硬解判定：进入下一轮 SMB 与可嵌入性验证 |
+| VLC Android / LibVLC 官方 APK | 启动并播放 | 播放至 EOF | 日志出现 `libvlc input: EOF reached`，但未取得硬解或软解选择的可判定日志 | 已证伪放弃（AAR 仅软解、MediaCodec 不可用） |
 | LibVLC POC 宿主 | Activity/Surface 启动 | 真实电影未播放 | 点击 Play 后日志：`cannot open file /data/local/tmp/test_4k.hevc.mp4 (Permission denied)`；代码未读取外部 Intent | C1 已运行时复现；修复 URI 输入和 Android 媒体访问契约后重测 |
 
 三者在 720P 样片上都能被 Android 显式启动。mpv 的 720P 日志同样落到软件解码；Nova 的日志命中 `OMX.google.h264.decoder`，这是 Google 软件组件，不能算作硬解证据。
 
 ## 5. 选型结论
 
-生产底座尚未最终确定，原先“mpv-android 是唯一生产底座”的结论失效。
+生产底座已冻结为 mpv-android 单底座；LibVLC 经 P0-B-1 证伪后放弃。
 
-- **LibVLC 是下一轮优先候选**：本轮本地 4K 样片到达 EOF（仅 liveness），优先理由是**内建 SMB 多根目录浏览能力**（mpv 需自建 libsmb2 注入，而这正是本项目要写的核心代码）和 **AAR 可嵌入性**（回调/字幕/时间线扩展边界清晰）。Android 侧硬解仍取决于 MediaCodec/VA-API，与 mpv 同等未证——不把"官方声称支持硬解"等同于"本环境能硬解"。下一步验证其 AAR 嵌入、SMB 多根目录、真实 NAS 长片及时间线扩展成本。[LibVLC 功能说明](https://github.com/videolan/vlc-android)
-- **mpv-android 保留为高可控备选**：官方 APK 的 MediaCodec 路径失败，但本项目自定义构建已取得 `vaapi-copy` 的解码器名和稳定帧证据，仍需宿主 GPU 负载确认；同时必须承担自定义 SMB 输入和维护成本。[mpv-android 仓库](https://github.com/mpv-android/mpv-android)
+- **mpv-android 已冻结为主底座**：官方 APK 的 MediaCodec 路径失败，但本项目自定义构建已取得 `vaapi-copy` 的解码器名和稳定帧证据，CPU 占用 ~96%（vs LibVLC 软解 ~180%）、GPU 频率 700MHz；仍需宿主 GPU 负载（intel_gpu_top）确认；同时承担自定义 SMB 输入（libsmb2 → loopback HTTP → mpv）和维护成本。[mpv-android 仓库](https://github.com/mpv-android/mpv-android)
+- **LibVLC 路线经 P0-B-1 证伪后放弃**（官方 AAR 仅软解、MediaCodec 不可用、UI 不符合剪辑式时间线需求）：poc-libvlc 冻结为只读历史，通用模式（URI处理/生命周期三标志/Surface幂等/content FD桥接）可迁移到 mpv 底座。
 - **Nova 不进入当前播放内核路线**：其 NAS 产品能力可作为交互参考，但这轮 4K 直放失败，且源码由多个仓库组成，短期不值得承担二次集成成本。
 
 ## 6. 未关闭验证项
 
-1. 提供可访问的 NAS SMB 测试账号、至少一个真实高码率长片和可复现的文件路径；分别验证 LibVLC 内建 SMB 与 mpv 自定义 SMB 输入。
-2. 在宿主机采集 VAAPI/Intel GPU 计数，并同时保留 Android 播放器日志，形成“容器接口、播放器选择、宿主 GPU 活动”三项硬解证据。
-3. 用最小宿主工程验证 LibVLC AAR 的 Surface 生命周期、错误回调、外部字幕和时间线缩略图/代理素材的接入边界。
-4. 以同一真实 SMB 长片比较首帧、拖动恢复、音画同步、后台恢复和连续播放稳定性后，再冻结底座。
-5. 修复 LibVLC POC 的外部 URI 输入和媒体访问权限后，使用 MediaStore URI `content://media/external_primary/video/media/1000001093` 重测同一真实电影。
+1. 提供可访问的 NAS SMB 测试账号、至少一个真实高码率长片和可复现的文件路径；验证 mpv 自定义 SMB 输入（libsmb2 → loopback HTTP → mpv）。
+2. 在宿主机采集 VAAPI/Intel GPU 计数，并同时保留 Android 播放器日志，形成"容器接口、播放器选择、宿主 GPU 活动"三项硬解证据。
+3. 以同一真实 SMB 长片比较首帧、拖动恢复、音画同步、后台恢复和连续播放稳定性，作为 mpv 单底座的 Phase 0 准入证据。

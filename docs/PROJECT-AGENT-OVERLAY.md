@@ -1,0 +1,89 @@
+# 项目覆盖层：Redroid NAS 视频播放器
+
+> 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
+
+## 1. 身份
+
+| 字段 | 填写 |
+|---|---|
+| 项目名 | Redroid NAS 视频播放器 |
+| 覆盖层路径 | `docs/PROJECT-AGENT-OVERLAY.md` |
+| 产品一句话 | 在 Redroid x86_64 上通过 SMB 播放 NAS 4K 高码率视频，加剪辑式固定中线时间线 |
+
+## 2. 真源文档（Agent 必读）
+
+| 角色 | 路径 |
+|---|---|
+| 索引与结论 | `docs/design/00-索引与结论.md` |
+| 需求 PRD | `docs/design/06-产品需求规格PRD.md` |
+| 推荐技术路线 | `docs/design/05-推荐技术路线.md` |
+| 系统架构 | `docs/design/09-系统架构设计.md` |
+| Android 模块设计 | `docs/design/10-Android工程模块设计.md` |
+| Native 层与 SMB | `docs/design/11-Native层与SMB设计.md` |
+| 硬解检测与回退 | `docs/design/13-Redroid硬解检测与回退设计.md` |
+| 技术验证 APK 方案 | `docs/design/14-技术验证APK方案.md` |
+| 分阶段开发计划 | `docs/design/16-分阶段开发计划.md` |
+| 遗留盲点 | `docs/design/21-遗留盲点与未决项.md` |
+| 进度状态 | `docs/design/23-项目进度与阶段状态.md` |
+| WSL2 构建部署手册 | `docs/design/24-WSL2构建与部署手册.md` |
+| 候选播放器 POC | `docs/design/26-候选播放器横向POC报告.md` |
+| 对抗性审核记录 | `docs/design/27-对抗性审核记录.md` |
+| VA-API 硬解 POC | `docs/design/28-VA-API硬解POC方案与构建记录.md` |
+
+## 3. 基线命令
+
+| 用途 | 命令 |
+|---|---|
+| 连接 Redroid | `D:\Dev\Android\sdk\platform-tools\adb.exe connect 192.168.192.159:5555` |
+| 安装 APK | `D:\Dev\Android\sdk\platform-tools\adb.exe install <apk路径>` |
+| mpv 构建 (WSL2) | 见 `docs/design/24-WSL2构建与部署手册.md` |
+| vainfo 检查 | `adb shell vainfo` |
+| intel_gpu_top | `adb shell intel_gpu_top`（需 root） |
+
+## 4. 红线与硬门禁
+
+- **底座已冻结为 mpv-android 单底座**（2026-07-14 决策）；LibVLC 路线已放弃（官方 AAR 仅软解、UI 不符合剪辑式时间线需求），poc-libvlc 冻结为只读历史
+- 禁止写任何依赖具体底座（libmpv）的业务代码，除非 P0 准入项全部通过
+- 硬解证据要求：证据1（解码器名）+ 证据2（稳定帧）必须齐全；证据3（intel_gpu_top）在 fnOS SSH 不可得时，允许以"CPU 对比 + GPU 频率 + 稳定帧"作为部分闭环判据，但必须在底座冻结决策中显式标注此例外
+- 5 秒样片 liveness 不等于流畅度/硬解判定，长片测试必须用 ≥5 分钟真实文件
+- 真实 SMB 长片测试是底座冻结的前置条件
+- 禁止擅自 push；git 操作仅在用户明确要求时执行
+
+## 5. 阶段顺序与切片
+
+| 阶段/切片 ID | 范围 | 退出/硬门禁 | 建议主工作流 |
+|---|---|---|---|
+| ~~P0-B-1 LibVLC AAR 嵌入~~ | ~~LibVLC AAR 嵌入~~ | ✅ 已完成（软解通过，硬解证伪，路线放弃） | — |
+| ~~P0-B-2 LibVLC 内建 SMB~~ | ~~LibVLC SMB~~ | ❌ 已删除（LibVLC 路线放弃） | — |
+| ~~P0-B-3 LibVLC 时间线评估~~ | ~~LibVLC 时间线~~ | ❌ 已删除（LibVLC 路线放弃） | — |
+| P0-A-1 mpv VA-API 构建 | WSL2 补 VA-API 特性构建 x86_64 APK | ✅ 已完成（vaapi-copy 确认） | — |
+| P0-A-2 mpv VA-API 硬解证据 | 本地 4K + 硬解证据 + EGL 输出 | 🟡 证据1/2 已落盘，证据3 待采集或显式豁免 | code-review-bugfix |
+| P0-A-3 mpv libsmb2 SMB | libsmb2 + stream_cb + 真实 SMB 长片 | SMB 可注入 + 长片稳定 | feature-addition |
+| P0-A-4 mpv 时间线预评估 | seek 精度 + 缩略图可行性 + 双实例资源 | seek ≤1帧偏差 + 缩略图方案确定 + 双实例资源上限 | feature-addition |
+| P0-C-1 真实 SMB 长片 | mpv 单底座：真实 NAS 4K ≥5min + seek + 断线 | P95 seek ≤2s + 60s 无中断 | code-review-bugfix |
+| P0-C-2 底座冻结决策 | mpv 单底座冻结决策 + 更新全文档 | 冻结决策 + 更新全文档 | documentation-and-adrs |
+| V1 基础播放器 | PlayerCore 实现 + SMB 浏览 + 播放闭环 | 可安装 APK + 测试报告 | feature-addition |
+| V2 固定中线时间线 | 时间模型 + 缩略图 + 预览实例 | 时间线可交互 + 降级回退 | feature-addition |
+
+## 6. 外环 5 总测清单
+
+| Agent | 职责 |
+|---|---|
+| T1 功能 | SMB 多根浏览 → 播放 → 时间线 → 预览 全旅程 |
+| T2 内容/门禁 | 4K 硬解三项证据 + 许可证审计 + 构建可复现 |
+| T3 性能 | 30min 长播 + 100GB seek + 内存峰值 + scrcpy 帧率 |
+| T4 平台专项 | Redroid 容器稳定性 + /dev/dri 透传 + 音频输出 |
+
+## 7. 并行禁区
+
+- `docs/design/` 下设计文档：禁止多 agent 并行修改同一文件
+- `PlayerCore` 接口定义：冻结前禁止多 agent 同时修改
+- `docs/design/23-项目进度与阶段状态.md`：进度更新必须串行
+- `docs/design/27-对抗性审核记录.md`：审核记录必须串行追加
+
+## 8. Git / 发布
+
+- 默认：切片 commit 后不 push，除非用户明确要求
+- 未提交代码不得写入进度当完成：是
+- commit message 用中文
+- 文件一律保存为 UTF-8（无 BOM）

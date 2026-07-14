@@ -7,6 +7,7 @@
 - V4 (2026-07-13): mpvKt 上游归档后取消双底座 POC；将 mpv-android 固定为唯一底座，补充 4K、VA-API 输出链路和双实例资源上限的准入验证，并校正 MediaCodec 失败的证据边界。
 - V5 (2026-07-14): 增加 mpv、Nova、VLC 官方 APK 的 Redroid 本地 4K POC 结果；后续候选验证不再预设 mpv 为唯一底座。
 - V6 (2026-07-14): 第二轮对抗性审核——补 LibVLC 验证方案（第 9 节）；补底座对比标准（第 10 节）；补真实 SMB 长片测试方案（第 11 节）；修正 V4 注"固定为唯一底座"。
+- V7 (2026-07-14): LibVLC 路线放弃——§9 LibVLC 分支验证方案和 §10 底座对比标准已废弃，底座冻结为 mpv 单底座。
 
 > 第 1 至 8 节保留为 mpv 分支的专项验证设计。第 9 节起为底座未冻结后的 LibVLC 分支验证设计。两分支验证完成后，按第 10 节对比标准冻结底座。
 
@@ -62,7 +63,7 @@ mpvKt 已归档，不再构建或比较。仅对 mpv-android 跑以下准入项�
 
 ## 6. 失败替代
 
-- 底座构建失败：冻结上游版本、修复构建环境；mpv-android 无法满足准入再评估 LibVLC。
+- 底座构建失败：冻结上游版本、修复构建环境；mpv-android 无法满足准入再评估是否降级目标或暂停 4K。
 - Stream 回调不稳定：启用 SMBJ + HTTP Range 原型（`mpv_stream_cb_add_ro` 头文件自警"不稳定"，需隔离层包裹）。
 - 双实例资源过高：独立 FFmpeg 取帧并降低预览频率，或走文档 22 的"局部代理缓存"。
 - A7 两路都扛不住极端缩放：A8 降级为"仅缓存瓦片 + 主实例暂停帧"。
@@ -89,6 +90,8 @@ mpvKt 已归档，不再构建或比较。仅对 mpv-android 跑以下准入项�
 - **完整流程、9 个坑、jniLibs→libs 打包陷阱与一键命令**：见 **文档 24**。任何 agent 照文档 24 即可复现构建与部署，无需重新踩坑。
 
 ## 9. LibVLC 分支验证方案（V6 新增）
+
+> **⚠️ 已废弃（2026-07-14）**：LibVLC 路线经 P0-B-1 证伪后放弃（官方 AAR 仅软解、MediaCodec 不可用、UI 不符合剪辑式时间线需求）。本节保留为历史存档，不再执行。
 
 LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬解"。以下准入项与 mpv 分支对齐，但验证路径不同。
 
@@ -128,6 +131,8 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 
 ## 10. 底座对比标准（V6 新增）
 
+> **⚠️ 已废弃（2026-07-14）**：底座已冻结为 mpv 单底座，无需再对比。
+
 两分支验证完成后，按以下维度对比冻结底座：
 
 | 维度 | 权重 | mpv-android | LibVLC |
@@ -145,7 +150,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 
 ## 11. 真实 SMB 長片测试方案（V6 新增）
 
-当前所有 POC 均为本地文件，从未验证 SMB 路径。以下为两分支共同必做项：
+当前所有 POC 均为本地文件，从未验证 SMB 路径。以下为 mpv 单底座必做项：
 
 ### 11.1 测试文件规格
 
@@ -192,7 +197,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 2. **硬解目标必须启用 VA-API**：`/dev/dri` 已透传，但 libmpv 构建时未启用 `vaapi`。若继续使用 mpv-android，需要修改 `buildscripts/deps/mpv` / FFmpeg 的 meson/build 配置以启用 VA-API，并确保 Redroid 容器内有 `libva` + Intel iHD 驱动（`i965_drv_video` / `iHD_drv_video`）可用。
 3. **mpvKt 不再验证**：其上游已归档，不能作为 4K 硬解或生产 Fork 的回退。需要把 VA-API 构建、输出互操作与性能证据集中在 mpv-android。
 
-**下一步**：在 mpv-android 上完成 VA-API 构建与 Android/EGL 输出 POC，用真实 4K 文件和 `intel_gpu_top` 取证；不通过则保留软件解码，并评估真实代理媒体或 LibVLC，而不是把 `vf=scale` 误作代理。
+**下一步**：在 mpv-android 上完成 VA-API 构建与 Android/EGL 输出 POC，用真实 4K 文件和 `intel_gpu_top` 取证；不通过则保留软件解码，并评估真实代理媒体，而不是把 `vf=scale` 误作代理。
 
 ## 10. 候选播放器横向实测（2026-07-14）
 
@@ -202,6 +207,6 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 |---|---|---|---|
 | mpv-android | 到达 EOF | MediaCodec 两条路径失败，日志明确为软件解码 | 验证 VAAPI/宿主 GPU 与自定义 SMB 输入 |
 | Nova Video Player | 未完成播放 | 硬件组件不可用，软件 HEVC 组件初始化失败 | 仅保留交互参考 |
-| VLC Android / LibVLC | 到达 EOF | `libvlc input: EOF reached`；硬解状态未知 | 优先验证 AAR 与内建 SMB |
+| VLC Android / LibVLC | 到达 EOF | `libvlc input: EOF reached`；硬解状态未知 | 已证伪放弃 |
 
 完整环境、素材和限制见 [26-候选播放器横向POC报告.md](26-候选播放器横向POC报告.md)。本轮无实体显示焦点，不能将 Activity 启动或 EOF 单独解释为画面质量、硬解或交互体验已通过。
