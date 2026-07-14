@@ -3,8 +3,9 @@
 **修订历史:**
 - V1 (2026-07-13): 建立 Redroid 硬解真实性判定与回退设计补充。
 - V2 (2026-07-13): 将 VA-API 调整为优先验证候选，但保留 Android 产品路径未确认边界。
-- V3 (2026-07-13): 合并早期精简版（原 `13-Redroid硬解检测与回退.md`，已删除）的"失败触发器"与"VA-API 边界"两段；将解码顺序修正为与文档 05 一致的 `mediacodec→mediacodec-copy→no`，VA-API 仅作独立 POC；用户已确认 Redroid 内 `libva`+`iHD` 驱动在、且其他播放器实测 GPU 有占用（硬解基本可用）。
+- V3 (2026-07-13): 合并早期精简版（原 `13-Redroid硬解检测与回退.md`，已删除）的"失败触发器"与"VA-API 边界"两段；将解码顺序修正为与文档 05 一致的 `mediacodec→mediacodec-copy→no`，VA-API 仅作独立 POC；用户已确认 Redroid 内 `libva`+`iHD` 驱动在、且其他播放器实测 GPU 有占用（环境候选条件具备，但本项目尚未取得三项硬解证据，不能宣称硬解可用）。
 - V4 (2026-07-13): 恢复证据边界：当前 MediaCodec 失败同时包含 Surface/NativeWindow 初始化异常，不能推断设备无硬解；VA-API Native POC 是 4K 准入项，硬解判定补为解码器、稳定帧输出与宿主 Video 引擎三项证据。
+- V5 (2026-07-14): 第二轮对抗性审核修正 V3 修订注——"硬解基本可用"降级为"环境候选条件具备"；补硬解失败 Plan B 分级回退策略。
 
 > 针对 00 问题 1/2 的核心设计：如何证伪“假硬解”、如何回退、如何显示真实路径。分级见 `00-索引与结论.md`。
 
@@ -77,3 +78,16 @@ Android 版本、ABI、GPU Renderer（EGL/GBM）、MediaCodec 列表、解码器
 
 - Redroid 官方文档证明的是 GPU 加速 Android 容器和 `/dev/dri` 运行条件，不证明 Android MediaCodec 已桥接 Intel VA-API。VA-API 在 P0 作为 Native 独立实验优先验证；实验失败时保留 MediaCodec 与软解回退，但 4K 硬解目标不视为已达成。
 - 判定"真硬解"必须 `intel_gpu_top` 实测 Video/VE 引擎负载（见 13.4），单凭 GPU 映射或"HW"字样不可信。
+
+## 13.9 硬解失败 Plan B 分级回退（V5 新增）
+
+VA-API Native POC 是 4K 硬解准入项。若验证失败，按以下分级回退：
+
+| 级别 | 触发条件 | 回退动作 | 影响 |
+|------|----------|----------|------|
+| L1 | VA-API→EGL 互操作失败 | 验证 LibVLC 的 MediaCodec 硬解路径（LibVLC 也走 Android MediaCodec，但初始化时序/配置可能不同） | 可能成功也可能失败，与 mpv 共用 MediaCodec 瓶颈 |
+| L2 | L1 仍失败 | 评估 i3-12100T 软解 4K 高码率 HEVC 的实际帧率（用 FFmpeg `benchmark` 模式量化） | 若软解 ≥24fps 可接受，降级目标为 24/30fps 内容；若不足则进 L3 |
+| L3 | 软解无法维持目标帧率 | 降低目标分辨率至 1080p 或使用本地代理媒体（非 `vf=scale` 后处理缩放） | 4K 播放目标降级，需在 PRD 标注 |
+| L4 | 以上均不可行 | 项目暂停 4K 目标，评估是否更换宿主硬件或容器方案 | 项目核心目标受影响，需用户决策 |
+
+> Plan B 不是"硬解失败就放弃"，而是"逐级降级直到找到可接受方案"。每级验证必须记录数据（帧率、CPU 占用、intel_gpu_top），不凭主观判断。

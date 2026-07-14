@@ -2,6 +2,7 @@
 
 **修订历史:**
 - V1 (2026-07-14): 记录 mpv-android、Nova Video Player 与 VLC Android 在 Redroid x86_64 的本地 720P、4K HEVC 实测，更新底座选型状态。
+- V2 (2026-07-14): 第二轮对抗性审核修正——LibVLC 优先理由从"官方支持硬解"改为"内建 SMB + AAR 可嵌入性"；判断列加"仅 5s 样片 liveness"前缀；补交叉引用说明 POC 用官方 APK 而非本项目自定义构建。
 
 ## 1. 目的与边界
 
@@ -36,9 +37,9 @@ Nova 和 VLC 均从项目官方发布页下载并校验 SHA-256。Nova 官方发
 
 | 候选 | 720P H.264 | 4K HEVC Main 10 | 解码证据 | 当前判断 |
 |---|---|---|---|---|
-| mpv-android | 启动并播放 | 播放至 EOF | `hevc_mediacodec` 与 `mediacodec-copy` 启动失败，随后日志明确为 `Using software decoding` | 播放控制和自定义输入路线可保留；当前不能作为硬解已验证的结论 |
-| Nova Video Player | 启动并播放 | 未完成播放 | `OMX(hw)` 被拒绝，Google HEVC 软件组件初始化报错，随后原生解码接口缺失 | NAS 产品交互与媒体库可继续参考；当前环境不作为播放底座候选 |
-| VLC Android / LibVLC | 启动并播放 | 播放至 EOF | 日志出现 `libvlc input: EOF reached`，但未取得硬解或软解选择的可判定日志 | 进入下一轮 SMB 与可嵌入性验证 |
+| mpv-android | 启动并播放 | 播放至 EOF | `hevc_mediacodec` 与 `mediacodec-copy` 启动失败，随后日志明确为 `Using software decoding` | 仅 5s 样片 liveness，非流畅度/硬解判定：播放控制和自定义输入路线可保留；当前不能作为硬解已验证的结论 |
+| Nova Video Player | 启动并播放 | 未完成播放 | `OMX(hw)` 被拒绝，Google HEVC 软件组件初始化报错，随后原生解码接口缺失 | 仅 5s 样片 liveness，非流畅度/硬解判定：NAS 产品交互与媒体库可继续参考；当前环境不作为播放底座候选 |
+| VLC Android / LibVLC | 启动并播放 | 播放至 EOF | 日志出现 `libvlc input: EOF reached`，但未取得硬解或软解选择的可判定日志 | 仅 5s 样片 liveness，非流畅度/硬解判定：进入下一轮 SMB 与可嵌入性验证 |
 
 三者在 720P 样片上都能被 Android 显式启动。mpv 的 720P 日志同样落到软件解码；Nova 的日志命中 `OMX.google.h264.decoder`，这是 Google 软件组件，不能算作硬解证据。
 
@@ -46,7 +47,7 @@ Nova 和 VLC 均从项目官方发布页下载并校验 SHA-256。Nova 官方发
 
 生产底座尚未最终确定，原先“mpv-android 是唯一生产底座”的结论失效。
 
-- **LibVLC 是下一轮优先候选**：本轮本地 4K 样片到达 EOF，官方声明支持 SMB 浏览和硬件解码；下一步验证其 AAR 嵌入、SMB 多根目录、真实 NAS 长片及时间线扩展成本。[LibVLC 功能说明](https://github.com/videolan/vlc-android)
+- **LibVLC 是下一轮优先候选**：本轮本地 4K 样片到达 EOF（仅 liveness），优先理由是**内建 SMB 多根目录浏览能力**（mpv 需自建 libsmb2 注入，而这正是本项目要写的核心代码）和 **AAR 可嵌入性**（回调/字幕/时间线扩展边界清晰）。Android 侧硬解仍取决于 MediaCodec/VA-API，与 mpv 同等未证——不把"官方声称支持硬解"等同于"本环境能硬解"。下一步验证其 AAR 嵌入、SMB 多根目录、真实 NAS 长片及时间线扩展成本。[LibVLC 功能说明](https://github.com/videolan/vlc-android)
 - **mpv-android 保留为高可控备选**：适合自定义输入、精确播放控制和时间线代理路线，但本环境 MediaCodec 失败，必须单独验证 VAAPI/宿主 GPU 透传，不能把软件回退包装为硬解成功。[mpv-android 仓库](https://github.com/mpv-android/mpv-android)
 - **Nova 不进入当前播放内核路线**：其 NAS 产品能力可作为交互参考，但这轮 4K 直放失败，且源码由多个仓库组成，短期不值得承担二次集成成本。
 
