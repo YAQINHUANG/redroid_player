@@ -3,6 +3,7 @@
 **修订历史:**
 - V1 (2026-07-14): 记录 mpv-android、Nova Video Player 与 VLC Android 在 Redroid x86_64 的本地 720P、4K HEVC 实测，更新底座选型状态。
 - V2 (2026-07-14): 第二轮对抗性审核修正——LibVLC 优先理由从"官方支持硬解"改为"内建 SMB + AAR 可嵌入性"；判断列加"仅 5s 样片 liveness"前缀；补交叉引用说明 POC 用官方 APK 而非本项目自定义构建。
+- V3 (2026-07-14): 新增 mpv VA-API 构建 APK 的本地 4K 硬解实测——`[vd:info] Using hardware decoding (vaapi-copy)` 确认，VA-API 1.22/iHD 驱动正常，dmabuf-interop-gl 编译通过。证据 1（解码器名）和证据 2（稳定帧）已采集。
 
 ## 1. 目的与边界
 
