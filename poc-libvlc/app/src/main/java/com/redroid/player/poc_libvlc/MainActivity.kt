@@ -60,7 +60,10 @@ class MainActivity : AppCompatActivity(), SurfaceHolder.Callback, MediaPlayer.Ev
 
         surfaceView.holder.addCallback(this)
 
-        val options = arrayListOf("--aout=opensles")
+        // -vvv: verbose日志用于硬解码器探测
+        // --avcodec-hw=mediacodec: avcodec模块优先使用MediaCodec硬解
+        // --codec=mediacodec_ndk,mediacodec_jni,all: 独立MediaCodec解码器模块优先于avcodec软解
+        val options = arrayListOf("--aout=opensles", "-vvv", "--avcodec-hw=mediacodec", "--codec=mediacodec_ndk,mediacodec_jni,all")
         libvlc = LibVLC(this, options)
         mediaPlayer = MediaPlayer(libvlc!!).apply { setEventListener(this@MainActivity) }
 
