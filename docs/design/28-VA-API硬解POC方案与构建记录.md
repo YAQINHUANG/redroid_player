@@ -1,13 +1,15 @@
 # 28 · VA‑API 硬解 POC 方案与构建记录
 
-> 目标：在 Redroid x86_64（Intel UHD 730 / i3‑12100T）上，让基于 mpv‑android 的播放器走 **VA‑API 硬件解码**播放 4K 高码率，
-> 并采集合法性三证据（解码器名 + 稳定出帧 + 主机 GPU 负载）。
-> 关联文档：13（硬解检测与回退）、14（POC 方案）、24（WSL 构建部署手册）、26（横向 POC 报告）。
-
-**修订历史：**
+**修订历史:**
 - V1 (2026-07-14): 初建。记录 VA-API 构建参数、暗坑、修复记录。
 - V2 (2026-07-14): 新增 §8 VA-API 运行时修复记录（useLegacyPackaging、libs/jniLibs 符号链接、iHD/libs 注入、JAVA_HOME）。
 - V3 (2026-07-14): P0-A-1 完成——根因①ffmpeg 缺 hwcontext_vaapi.o（–enable-libva 非法 + 缺 libva.pc），②dmabuf-interop-gl 门控未覆盖 egl-android。修复后 vaapi-copy 生效。新增 §9 横屏修复。§0 结论更新为"已验证通过"。
+- V4 (2026-07-14): 代码与进度审核修正结论：`vaapi-copy` 的解码器名和稳定帧证据已通过，但宿主 `intel_gpu_top` 证据仍待采集，暂不称为三证据硬解闭环。
+
+> 目标：在 Redroid x86_64（Intel UHD 730 / i3‑12100T）上，让基于 mpv‑android 的播放器走 **VA‑API 硬件解码**播放 4K 高码率，并采集合法性三证据（解码器名 + 稳定出帧 + 主机 GPU 负载）。
+> 关联文档：13（硬解检测与回退）、14（POC 方案）、24（WSL 构建部署手册）、26（横向 POC 报告）。
+
+**当前状态修正：** `vaapi-copy` 的解码器名和稳定帧证据已取得；宿主 `intel_gpu_top` 证据仍待采集，因此“已验证通过”仅指 VA-API copy 路径的本地 POC，不等于三证据硬解闭环。
 
 ## 0. 结论前置（侦察已证实）
 - 容器内 Linux 层 VA‑API **可用**：`LIBVA_DRIVER_NAME=iHD LIBVA_DRIVERS_PATH=/vendor/lib64/dri vainfo` 成功加载 Intel iHD 驱动，暴露
