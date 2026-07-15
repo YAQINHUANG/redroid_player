@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redroid NAS 播放器 · UI 原型图</title>
+<style>
+  :root{
+    --bg:#F6F6F4; --card:#FFFFFF; --ink:#2C2C2A; --mut:#888780; --mut2:#B4B2A9;
+    --line:#E5E3DD; --line2:#D3D1C7; --acc:#185FA5; --acc2:#85B7EB;
+    --ok:#3B6D11; --warn:#BA7517; --bad:#A32D2D; --soft:#EAF3DE;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;}
+  header{padding:28px 32px 8px;}
+  h1{font-size:22px;font-weight:600;margin:0 0 4px;}
+  .sub{color:var(--mut);font-size:13px;margin:0;}
+  .wrap{max-width:1180px;margin:0 auto;padding:8px 24px 64px;}
+  .summary{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:18px 0 8px;}
+  .summary h2{font-size:15px;margin:0 0 10px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:22px;margin-top:18px;}
+  .screen{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 18px;display:flex;flex-direction:column;align-items:center;}
+  .screen h3{font-size:14px;font-weight:600;margin:0 0 2px;align-self:flex-start;}
+  .screen .tag{font-size:11px;color:var(--acc);align-self:flex-start;margin-bottom:10px;}
+  .phone{width:300px;height:600px;border:2px solid #2C2C2A;border-radius:30px;background:#fff;position:relative;overflow:hidden;flex:none;}
+  .phone .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:18px;background:#2C2C2A;border-radius:0 0 12px 12px;z-index:5;}
+  .phone .scr{position:absolute;top:18px;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:#fff;font-size:12px;}
+  .bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);min-height:44px;}
+  .bar .ttl{font-weight:600;font-size:13px;}
+  .bar .ic{width:20px;height:20px;border:1.5px solid var(--mut);border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:11px;}
+  .bar .sp{flex:1;}
+  .crumb{font-size:11px;color:var(--mut);padding:6px 12px;background:#FBFBF9;border-bottom:1px solid var(--line);}
+  .list{flex:1;overflow:hidden;}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);}
+  .row .fi{width:30px;height:30px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;}
+  .fi.f{background:#5F5E5A;} .fi.v{background:var(--acc);} .fi.n{background:#639922;}
+  .row .nm{font-weight:500;font-size:12px;}
+  .row .mt{font-size:10px;color:var(--mut);}
+  .ctrls{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;border-top:1px solid var(--line);}
+  .ctrls .b{width:30px;height:30px;border:1.5px solid var(--line2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink);}
+  .ctrls .b.play{width:38px;height:38px;background:var(--acc);color:#fff;border-color:var(--acc);}
+  .tl{position:relative;height:64px;margin:8px 10px;border:1px solid var(--line);border-radius:8px;background:#FBFBF9;overflow:hidden;}
+  .tl .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--bad);transform:translateX(-1px);}
+  .tl .thumbs{position:absolute;top:6px;left:0;right:0;height:30px;display:flex;gap:2px;}
+  .tl .thumbs i{flex:1;background:var(--acc2);opacity:.55;border-radius:2px;}
+  .tl .lab{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut);}
+  .tl .prev{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:54px;height:34px;background:var(--ink);border-radius:4px;border:2px solid var(--bad);}
+  .drawer{position:absolute;top:0;left:0;bottom:0;width:200px;background:#FbFbF9;border-right:1px solid var(--line);padding:10px;z-index:3;}
+  .drawer .dh{font-size:11px;color:var(--mut);margin:4px 4px 8px;}
+  .rt{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;margin-bottom:6px;background:#fff;border:1px solid var(--line);}
+  .rt.cur{background:var(--soft);border-color:var(--ok);}
+  .rt .dot{width:8px;height:8px;border-radius:50%;background:var(--mut2);flex:none;}
+  .rt.cur .dot{background:var(--ok);}
+  .rt .rn{font-size:11px;font-weight:500;line-height:1.2;}
+  .rt .rs{font-size:9px;color:var(--mut);}
+  .add{margin-top:6px;padding:8px;border:1px dashed var(--acc);border-radius:8px;color:var(--acc);text-align:center;font-size:11px;}
+  .menu{position:absolute;right:14px;top:60px;width:150px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:6;}
+  .menu .mi{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--line);}
+  .menu .mi:last-child{border-bottom:none;}
+  .menu .mi.d{color:var(--bad);}
+  .diag{position:absolute;top:50px;left:10px;right:10px;background:rgba(44,44,42,.92);color:#fff;border-radius:10px;padding:10px 12px;font-size:10px;z-index:4;}
+  .diag .dk{display:flex;justify-content:space-between;margin:2px 0;}
+  .diag .dk b{color:var(--acc2);font-weight:500;}
+  .xfer{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line2);padding:10px 12px;z-index:4;}
+  .xfer .xt{font-size:11px;font-weight:600;margin-bottom:6px;}
+  .xrow{padding:6px 0;border-bottom:1px solid var(--line);}
+  .xrow .xn{font-size:11px;font-weight:500;}
+  .prog{height:6px;background:var(--line);border-radius:4px;margin:5px 0 3px;overflow:hidden;}
+  .prog i{display:block;height:100%;background:var(--acc);width:62%;}
+  .xrow .xm{font-size:9px;color:var(--mut);display:flex;justify-content:space-between;}
+  .caption{font-size:11px;color:var(--mut);margin-top:12px;align-self:flex-start;line-height:1.5;}
+  .caption b{color:var(--ink);font-weight:600;}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0;font-size:11px;color:var(--mut);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block;}
+  table.ia{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;}
+  table.ia th,table.ia td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.ia th{color:var(--mut);font-weight:600;font-size:12px;background:#FBFBF9;}
+  .pill{display:inline-block;font-size:10px;padding:1px 8px;border-radius:20px;background:var(--soft);color:var(--ok);border:1px solid #C0DD97;margin-right:4px;}
+  .pill.v2{background:#E6F1FB;color:var(--acc);border-color:var(--acc2);}
+  .foot{color:var(--mut);font-size:11px;margin-top:28px;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Redroid NAS 视频播放器 · UI 原型图</h1>
+  <p class="sub">底座：mpv-android（libmpv + VA-API 硬解保底软解）｜ 来源：docs/design 06/07/08/09/10/11 ｜ 阶段：Phase 0 验证后、编码前</p>
+</header>
+
+<div class="wrap">
+
+  <div class="summary">
+    <h2>UI 梳理（信息架构）</h2>
+    <p style="margin:0 0 6px;">App 以 <b>「多根 SMB 浏览」</b> 与 <b>「固定中线剪辑式时间线」</b> 为两大差异化能力，基础播放/手势/解码继承 mpv-android 底座。导航模型为：<b>根抽屉 → 文件浏览器 → 播放器（内含时间线/手势）→ 诊断/传输</b>。</p>
+    <table class="ia">
+      <tr><th style="width:22%">屏幕</th><th style="width:40%">关键元素</th><th>对应文档</th></tr>
+      <tr><td>SMB 根管理（抽屉）</td><td>同一 NAS 多共享/子路径根；当前播放根高亮；添加根向导（server/share/subpath/账密，Keystore 密文）</td><td>06 / 10 / 11</td></tr>
+      <tr><td>文件浏览器</td><td>面包屑回退；文件夹恒在文件前；名称/时间/大小排序；单击播放；长按菜单（播放/信息/重命名/删除/新建文件夹）</td><td>06 / 10 / 11</td></tr>
+      <tr><td>播放器</td><td>视频 Surface；控制条（播放/上下集/倍速/音轨/字幕/比例/旋转/横竖屏/播放列表）；手势（横滑 seek、双指缩放画面）</td><td>01 / 09</td></tr>
+      <tr><td>固定中线时间线</td><td>播放头锁中线；拖动内容；双指改时间密度（整片↔~10s）；连续缩略图按需生成；Scrub 预览层（第二 libmpv 实例低分辨率取帧）</td><td>07 / 08</td></tr>
+      <tr><td>诊断页 / HUD</td><td>解码器名、hwdec 模式、丢帧、缓存%、读取速度(Mbps)、SMB 连接态、错误；播放中可浮层显示</td><td>09 / 13</td></tr>
+      <tr><td>传输列表 <span class="pill v2">V1.5</span></td><td>后台复制/移动任务：进度条/百分比/速度/剩余时间/可取消；前台服务通知</td><td>06 / 11</td></tr>
+    </table>
+    <div class="legend">
+      <span><i style="background:#5F5E5A"></i>文件夹</span>
+      <span><i style="background:#185FA5"></i>视频</span>
+      <span><i style="background:#639922"></i>当前根/选中</span>
+      <span><i style="background:#A32D2D"></i>播放头/危险操作</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- 1. 根管理抽屉 -->
+    <div class="screen">
+      <h3>① SMB 根管理（侧栏抽屉）</h3>
+      <span class="tag">同一 NAS · 多共享/子路径根 · 复用认证会话</span>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="bar"><div class="ttl">文件</div><div class="sp"></div><div class="ic">≡</div></div>
+          <div class="drawer">
+            <div class="dh">我的 NAS 根（nas · 192.168.1.50）</div>
+            <div class="rt cur"><div class="dot"></div><div><div class="rn">\\nas\media\Movies</div><div class="rs">当前播放根</div></div></div>
+            <div class="rt"><div class="dot"></div><div><div class="rn">\\nas\media\TV</div><div class="rs">共享 media</div></div></div>
+            <div class="rt"><div class="dot"></div><div><div class="rn">\\nas\downloads</div><div class="rs">共享 downloads</div></div></div>
+            <div class="add">＋ 添加 SMB 根</div>
+          </div>
+          <div class="list" style="margin-left:200px;">
+            <div class="row"><div class="fi f">DIR</div><div><div class="nm">2024 收藏</div><div class="mt">文件夹</div></div></div>
+            <div class="row"><div class="fi v">MP4</div><div><div class="nm">movie_A.remux.mkv</div><div class="mt">78.4 GB · 4K HEVC</div></div></div>
+            <div class="row"><div class="fi v">MP4</div><div><div class="nm">movie_B.2160p.mkv</div><div class="mt">52.1 GB · 4K HEVC</div></div></div>
+            <div class="row"><div class="fi f">DIR</div><div><div class="nm">纪录片</div><div class="mt">文件夹</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>交互：</b>选择某根即设为「当前播放的文件夹路径」；同 NAS 多根复用认证会话，但每个共享独立 TreeConnection。添加根向导保存凭证到 Keystore（V1 先用 SharedPreferences，后升级）。</div>
+    </div>
+
+    <!-- 2. 文件浏览器 -->
+    <div class="screen">
+      <h3>② 文件浏览器（通用文件夹视图）</h3>
+      <span class="tag">混合列表 · 单击播放 · 长按操作菜单</span>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="bar"><div class="ic">‹</div><div class="ttl">Movies</div><div class="sp"></div><div class="ic">⇅</div><div class="ic">＋</div><div class="ic">⟳</div></div>
+          <div class="crumb">\\nas\media\Movies › 2024 收藏 ›</div>
+          <div class="list">
+            <div class="row"><div class="fi f">DIR</div><div><div class="nm">动作</div><div class="mt">文件夹</div></div></div>
+            <div class="row"><div class="fi f">DIR</div><div><div class="nm">科幻</div><div class="mt">文件夹</div></div></div>
+            <div class="row"><div class="fi v">MP4</div><div><div class="nm">dune.2160p.mkv</div><div class="mt">88.2 GB · 2:46:10</div></div></div>
+            <div class="row"><div class="fi v">MP4</div><div><div class="nm">oppenheimer.mkv</div><div class="mt">64.0 GB · 3:00:29</div></div></div>
+            <div class="row"><div class="fi v">MP4</div><div><div class="nm">gravity.4k.mp4</div><div class="mt">9.7 GB · 1:31:05</div></div></div>
+          </div>
+          <div class="menu">
+            <div class="mi">▶ 播放</div>
+            <div class="mi">ℹ 查看信息</div>
+            <div class="mi">✎ 重命名</div>
+            <div class="mi d">🗑 删除</div>
+            <div class="mi">＋ 新建文件夹</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>交互：</b>单击视频→转 <code>nassmb://</code> 资源 ID 启动播放器；长按弹菜单（播放/信息/重命名/删除/新建文件夹）；删除二次确认，删除正在播放文件时句柄安全失效。排序：名称/修改时间/大小（自然数字排序），文件夹恒在文件前。</div>
+    </div>
+
+    <!-- 3. 播放器 -->
+    <div class="screen">
+      <h3>③ 播放器（控制条）</h3>
+      <span class="tag">libmpv Surface · 手势 · 倍速/音轨/字幕</span>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="bar" style="background:#1c1c1a;color:#fff;border:none;"><div class="ic" style="border-color:#fff;color:#fff;">‹</div><div class="ttl" style="color:#fff;">dune.2160p.mkv</div><div class="sp"></div><div class="ic" style="border-color:#fff;color:#fff;">♪</div><div class="ic" style="border-color:#fff;color:#fff;">CC</div><div class="ic" style="border-color:#fff;color:#fff;">⚙</div></div>
+          <div style="flex:1;background:repeating-linear-gradient(45deg,#222,#222 8px,#2a2a2a 8px,#2a2a2a 16px);display:flex;align-items:center;justify-content:center;color:#777;font-size:11px;">视频画面（Surface）</div>
+          <div class="tl">
+            <div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mid"></div>
+            <div class="lab">00:42:18 / 02:46:10</div>
+          </div>
+          <div class="ctrls">
+            <div class="b">⏮</div>
+            <div class="b play">▶</div>
+            <div class="b">⏭</div>
+            <div class="b" style="font-size:10px;">1.0×</div>
+            <div class="b">≣</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>手势：</b>视频区横滑=快进/退；双指=缩放画面；时间线单指=固定中线 Scrub；时间线双指=改时间密度。控制条含 播放/上下集/倍速/音轨/字幕/比例/旋转/横竖屏/播放列表。解码模式：自动/mediacodec/mediacodec-copy/软解。</div>
+    </div>
+
+    <!-- 4. 固定中线时间线 -->
+    <div class="screen">
+      <h3>④ 固定中线时间线（Scrub & 缩放）</h3>
+      <span class="tag">播放头锁中线 · 拖动内容 · 第二实例取帧</span>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="bar"><div class="ttl">时间线交互</div><div class="sp"></div><div class="ic">🔍</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 10px;gap:14px;">
+            <div>
+              <div style="font-size:10px;color:var(--mut);margin-bottom:4px;">A · 正常播放（内容左移，头在中线）</div>
+              <div class="tl" style="height:54px;">
+                <div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="mid"></div><div class="lab">▶ 00:42:18</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:10px;color:var(--mut);margin-bottom:4px;">B · Scrub 中（暂停+静音，中央预览层）</div>
+              <div class="tl" style="height:54px;">
+                <div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="mid"></div>
+                <div class="prev"></div>
+                <div class="lab">拖到 01:05:30</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:10px;color:var(--mut);margin-bottom:4px;">C · 缩放（双指改密度：整片↔~10s）</div>
+              <div class="tl" style="height:54px;">
+                <div class="thumbs"><i style="flex:3"></i><i style="flex:3"></i><i style="flex:3"></i></div>
+                <div class="mid"></div><div class="lab">密度 0.5s/格</div>
+              </div>
+            </div>
+          </div>
+          <div class="caption" style="margin:0 10px 12px;width:auto;">状态机 OFF→ENTERING→SCRUBBING↔REQUESTING_PREVIEW→COMMITTING_SEEK→RESTORING→OFF（见文档 08）。</div>
+        </div>
+      </div>
+      <div class="caption"><b>坐标模型：</b>视口中心 x0 为播放头；拖动只改目标时间 T，缩放只改密度 d，缩放中心 T 不变（文档 07）。预览请求节流 30–60ms、去重、旧代次丢弃；松手 <code>absolute+exact</code> Seek 后先静音待精确帧，再恢复音频与播放态。</div>
+    </div>
+
+    <!-- 5. 诊断 -->
+    <div class="screen">
+      <h3>⑤ 诊断页 / 播放 HUD</h3>
+      <span class="tag">解码器名 · 丢帧 · 缓存 · 读取速度</span>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="bar"><div class="ic">‹</div><div class="ttl">诊断</div><div class="sp"></div><div class="ic">⟳</div></div>
+          <div class="list" style="padding:12px;">
+            <div class="row" style="border:none;padding:6px 0;"><span class="pill">硬解 vaapi-copy</span><span class="pill v2">读取 312 Mbps</span></div>
+            <div class="row" style="display:block;"><div class="nm">当前解码器</div><div class="mt">video: vaapi-copy (HEVC Main10) · audio: aac</div></div>
+            <div class="row" style="display:block;"><div class="nm">hwdec 模式</div><div class="mt">auto → mediacodec→mediacodec-copy→no</div></div>
+            <div class="row" style="display:block;"><div class="nm">丢帧 / 缓存</div><div class="mt">dropped 0 · cache 86% · 预读 4.2s</div></div>
+            <div class="row" style="display:block;"><div class="nm">SMB 连接</div><div class="mt">nas:445 · 会话复用 · 稳定</div></div>
+            <div class="row" style="display:block;"><div class="nm">错误事件</div><div class="mt">无</div></div>
+          </div>
+          <div class="diag">
+            <div class="dk"><span>解码</span><b>vaapi-copy</b></div>
+            <div class="dk"><span>读取</span><b>312 Mbps</b></div>
+            <div class="dk"><span>丢帧</span><b>0</b></div>
+            <div class="dk"><span>缓存</span><b>86%</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>目的：</b>区分「播放器显示 HW」与「真实 Intel 硬解」——必须同时采集 <code>current-decoder</code> 名称与宿主机 <code>intel_gpu_top</code> Video 负载（文档 13/00-Q9）。HUD 可在播放中浮层显示读取速度与丢帧。</div>
+    </div>
+
+    <!-- 6. 传输列表 V1.5 -->
+    <div class="screen">
+      <h3>⑥ 传输列表 <span class="pill v2">V1.5</span></h3>
+      <span class="tag">后台复制/移动 · 进度/速度/ETA/可取消</span>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="bar"><div class="ic">‹</div><div class="ttl">传输列表</div><div class="sp"></div><div class="ic">≡</div></div>
+          <div class="list" style="padding:12px;">
+            <div class="xfer" style="position:relative;box-shadow:none;padding:0;">
+              <div class="xt">进行中（播放优先限流）</div>
+              <div class="xrow">
+                <div class="xn">movie_A.remux.mkv</div>
+                <div class="prog"><i style="width:62%"></i></div>
+                <div class="xm"><span>48.6 / 78.4 GB</span><span>62% · 84 Mbps · 5分12秒</span></div>
+                <div class="xm"><span>复制 → \\nas\TV</span><span style="color:var(--bad);">取消</span></div>
+              </div>
+              <div class="xrow">
+                <div class="xn">文档备份/</div>
+                <div class="prog"><i style="width:30%"></i></div>
+                <div class="xm"><span>12 / 40 项</span><span>30% · 移动</span></div>
+              </div>
+              <div class="xt" style="margin-top:10px;">已完成</div>
+              <div class="xrow" style="border:none;"><div class="xn">sample_4k.mp4</div><div class="xm"><span>复制完成</span><span style="color:var(--ok);">✓</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>约束：</b>V1 仅浏览+基础文件操作；复制/移动、传输列表、前台服务后置 V1.5（文档 06/11）。进度契约：已传/总量/速度/剩余时间/可取消；暂停与断点续传仅在实现并过断线测试后才展示。</div>
+    </div>
+
+  </div>
+
+  <div class="foot">原型图依据 docs/design 设计文档绘制，用于编码前对齐界面结构与交互，非最终视觉稿。底座冻结为 mpv-android。</div>
+</div>
+</body>
+</html>

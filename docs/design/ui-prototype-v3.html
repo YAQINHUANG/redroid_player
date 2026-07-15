@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redroid NAS 播放器 · UI 完整原型 V3.5</title>
+<style>
+  :root{
+    --bg:#F6F6F4; --card:#FFFFFF; --ink:#2C2C2A; --mut:#888780; --mut2:#B4B2A9;
+    --line:#E5E3DD; --line2:#D3D1C7; --acc:#185FA5; --acc2:#85B7EB;
+    --ok:#3B6D11; --warn:#BA7517; --bad:#A32D2D; --soft:#EAF3DE;
+    --dark2:#2C2C2A; --glass:rgba(28,28,26,0.78);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;}
+  header{padding:24px 32px 6px;}
+  h1{font-size:21px;font-weight:600;margin:0 0 4px;}
+  .sub{color:var(--mut);font-size:12px;margin:0;}
+  .wrap{max-width:1320px;margin:0 auto;padding:6px 20px 64px;}
+  .group{margin-top:26px;}
+  .group h2{font-size:15px;font-weight:600;margin:0 0 4px;border-left:4px solid var(--acc);padding-left:10px;}
+  .group .gdesc{font-size:12px;color:var(--mut);margin:0 0 12px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;}
+  .screen{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;display:flex;flex-direction:column;align-items:center;}
+  .screen h3{font-size:13px;font-weight:600;margin:0 0 2px;align-self:flex-start;}
+  .screen .tag{font-size:10px;color:var(--acc);align-self:flex-start;margin-bottom:8px;}
+  .phone{width:280px;height:560px;border:2px solid #2C2C2A;border-radius:28px;background:#fff;position:relative;overflow:hidden;flex:none;}
+  .phone .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:16px;background:#2C2C2A;border-radius:0 0 12px 12px;z-index:5;}
+  .phone .scr{position:absolute;top:16px;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:#fff;font-size:11px;}
+  .bar{display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid var(--line);min-height:42px;background:var(--dark2);color:#fff;}
+  .bar.light{background:#fff;color:var(--ink);border-bottom-color:var(--line);}
+  .bar .ic{width:19px;height:19px;border:1.5px solid rgba(255,255,255,.5);border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;}
+  .bar.light .ic{border-color:var(--mut);color:var(--mut);}
+  .bar .ttl{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bar .sp{flex:1;}
+  .crumb{font-size:10px;color:var(--mut);padding:5px 11px;background:#FBFBF9;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:5px;}
+
+  /* V3.4：顶栏同行紧凑时间 + 可点击路径 */
+  .topctrl{display:flex;align-items:center;gap:8px;padding:9px 11px;color:#fff;}
+  .topctrl .t-time{font-size:9px;color:rgba(255,255,255,.85);white-space:nowrap;margin-left:6px;}
+  .bread{display:flex;align-items:center;flex-wrap:wrap;gap:1px;padding:6px 11px;background:#FBFBF9;border-bottom:1px solid var(--line);font-size:10px;}
+  .bread .seg{color:var(--acc);padding:2px 5px;border-radius:5px;}
+  .bread .seg.cur{color:var(--ink);font-weight:600;background:var(--line);}
+  .bread .sep{color:var(--mut2);margin:0 1px;}
+
+  .list{flex:1;overflow:hidden;}
+  .row{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid var(--line);}
+  .row .fi{width:32px;height:32px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;}
+  .fi.f{background:#D3A044;} .fi.v{background:var(--acc);} .fi.n{background:#639922;} .fi.l{background:#5F5E5A;} .fi.s{background:#888780;}
+  .row .nm{font-weight:500;font-size:11px;line-height:1.3;}
+  .row .mt{font-size:9px;color:var(--mut);}
+  .row .rgt{font-size:9px;color:var(--mut);text-align:right;margin-left:auto;}
+  /* V3.4 多选勾选框 */
+  .chk{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--mut);flex:none;}
+  .chk.on{background:var(--acc);border-color:var(--acc);position:relative;}
+  .chk.on::after{content:'';position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+  .sec{padding:8px 11px 5px;font-size:10px;color:var(--mut);font-weight:600;background:#FBFBF9;border-bottom:1px solid var(--line);}
+  .bigbtn{display:flex;align-items:center;gap:11px;padding:13px 11px;border-bottom:1px solid var(--line);background:#fff;}
+  .bigbtn .icn{width:36px;height:36px;border-radius:9px;background:var(--acc2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .bigbtn .tt{font-weight:600;font-size:12px;}
+  .bigbtn .st{font-size:9px;color:var(--mut);}
+  .pinned{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid var(--line);}
+  .pinned .pin{width:7px;height:7px;background:var(--warn);border-radius:50%;flex:none;}
+  .drawer{position:absolute;top:0;left:0;bottom:0;width:200px;background:#FBFBF9;border-right:1px solid var(--line);padding:11px 9px;z-index:6;}
+  .dr-item{display:flex;align-items:center;gap:9px;padding:8px 7px;border-radius:8px;margin-bottom:3px;font-size:11px;}
+  .dr-item.act{background:var(--soft);}
+  .dr-item .ico{width:20px;height:20px;display:flex;align-items:center;justify-content:center;}
+  .dr-item .sub{font-size:8px;color:var(--mut);margin-left:auto;}
+  .menu{position:absolute;right:12px;top:46px;width:150px;background:#2C2C2A;border-radius:9px;z-index:7;overflow:hidden;}
+  .menu .mi{padding:9px 11px;font-size:11px;color:#fff;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:9px;}
+  .menu .mi:last-child{border-bottom:none;}
+  .menu .mi.d{color:#FF9E9E;}
+  .menu.wide{width:180px;}
+  .bottombar{position:absolute;left:0;right:0;bottom:0;height:48px;background:var(--dark2);display:flex;align-items:center;justify-content:space-around;color:#fff;z-index:5;padding:0 6px;}
+  .bb{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8px;opacity:.85;}
+  .bb .ico{font-size:15px;}
+  .bb.active{opacity:1;color:var(--acc2);}
+  .pastebar{position:absolute;left:0;right:0;bottom:0;height:48px;background:var(--dark2);display:flex;align-items:center;justify-content:space-between;color:#fff;z-index:5;padding:0 16px;}
+  .dialog{position:absolute;left:14px;right:14px;bottom:14px;background:#fff;border-radius:12px;padding:14px;z-index:8;box-shadow:0 4px 18px rgba(0,0,0,.25);}
+  .dialog .dt{font-size:13px;font-weight:600;margin-bottom:8px;}
+  .dialog .di{display:flex;justify-content:space-between;font-size:10px;padding:3px 0;border-bottom:1px solid var(--line);}
+  .dialog .di b{color:var(--ink);font-weight:500;}
+  .dialog input{width:100%;padding:7px;border:1px solid var(--line2);border-radius:7px;font-size:11px;margin:6px 0;}
+  .dialog .db{display:flex;gap:8px;margin-top:10px;}
+  .dialog .db button{flex:1;padding:8px;border-radius:8px;font-size:11px;border:1px solid var(--line2);background:#fff;}
+  .dialog .db button.ok{background:var(--acc);color:#fff;border-color:var(--acc);}
+  .dialog .db button.bad{background:#fff;color:var(--bad);border-color:var(--bad);}
+  .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:14px 14px 0 0;padding:14px;z-index:8;box-shadow:0 -4px 18px rgba(0,0,0,.2);}
+  .panel .ph{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;}
+  .pitem{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line);font-size:11px;}
+  .pitem .sl{font-weight:500;}
+  .pitem .sr{font-size:10px;color:var(--mut);}
+  .pitem.on{color:var(--acc);}
+  .root{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid var(--line);}
+  .root .ico{width:24px;height:24px;border-radius:6px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:11px;}
+  .root .tt{font-size:11px;font-weight:500;line-height:1.2;}
+  .root .st{font-size:8px;color:var(--mut);}
+  .root .act{margin-left:auto;font-size:9px;color:var(--ok);}
+  .field{margin:8px 0;}
+  .field label{font-size:10px;color:var(--mut);display:block;margin-bottom:3px;}
+  .field input,.field select{width:100%;padding:8px;border:1px solid var(--line2);border-radius:7px;font-size:11px;}
+  .overlay{position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;flex-direction:column;justify-content:space-between;z-index:4;}
+  .overlay.act{background:var(--glass);}
+  .botctrl{padding:11px 13px 16px;color:#fff;}
+
+  /* V3.3：播放控制 5 列布局（上一集 | 调速 | 播放暂停居中 | 播放列表 | 下一集） */
+  .botrow5{display:grid;grid-template-columns:1fr 56px auto 56px 1fr;align-items:center;gap:8px;margin-bottom:8px;}
+  .botrow5 .btn{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .botrow5 .btn.big{width:46px;height:46px;background:#fff;color:#000;border-color:#fff;font-size:18px;justify-self:center;}
+  .botrow5 .spd{height:30px;border-radius:16px;border:1.5px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:600;}
+  .botrow5 .btn.plt{font-size:16px;}
+
+  /* V3.4：可拖动进度条 + 拖动气泡 */
+  .seekbar{height:22px;position:relative;margin:4px 0 2px;}
+  .seekbar .track{position:absolute;top:10px;left:0;right:0;height:3px;background:rgba(255,255,255,.35);border-radius:2px;}
+  .seekbar .fill{position:absolute;top:10px;left:0;width:62%;height:3px;background:var(--acc);border-radius:2px;}
+  .seekbar .thumb{position:absolute;top:5px;left:62%;width:11px;height:11px;background:#fff;border-radius:50%;transform:translateX(-50%);box-shadow:0 0 0 4px rgba(133,183,235,.35);}
+  .seekbar .bub{position:absolute;top:-16px;left:72%;transform:translateX(-50%);background:var(--dark2);color:#fff;font-size:9px;padding:2px 7px;border-radius:5px;white-space:nowrap;z-index:3;}
+  .tl{position:relative;height:44px;margin:8px 0;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(0,0,0,.3);overflow:hidden;}
+  .tl .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--bad);transform:translateX(-1px);z-index:2;}
+  .tl .thumbs{position:absolute;top:5px;left:0;right:0;height:22px;display:flex;gap:2px;}
+  .tl .thumbs i{flex:1;background:var(--acc2);opacity:.5;border-radius:2px;}
+  .tl .lab{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9px;color:rgba(255,255,255,.8);}
+  .tl .chap{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.6);z-index:3;}
+  .gest-zone{position:absolute;inset:0;display:grid;grid-template-columns:1fr 2fr 1fr;pointer-events:none;}
+  .gest-zone .z{border:1px dashed rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:9px;text-align:center;}
+  .gest-zone .z.mid{background:rgba(255,255,255,.05);}
+  .diag{position:absolute;top:46px;left:10px;right:10px;background:rgba(28,28,26,.9);color:#fff;border-radius:9px;padding:9px 11px;font-size:9px;z-index:5;}
+  .diag .dk{display:flex;justify-content:space-between;margin:1px 0;}
+  .diag .dk b{color:var(--acc2);font-weight:500;}
+  .set-row{display:flex;align-items:center;justify-content:space-between;padding:11px;border-bottom:1px solid var(--line);}
+  .set-row .sl{font-size:11px;}
+  .set-row .sr{font-size:10px;color:var(--mut);}
+  .toggle{width:34px;height:19px;background:var(--acc);border-radius:10px;position:relative;}
+  .toggle::after{content:'';position:absolute;right:2px;top:2px;width:15px;height:15px;background:#fff;border-radius:50%;}
+  .toggle.off{background:var(--line2);}
+  .toggle.off::after{left:2px;right:auto;}
+  .xfer{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line2);padding:11px 12px;z-index:4;}
+  .xfer .xt{font-size:11px;font-weight:600;margin-bottom:5px;}
+  .xrow{padding:5px 0;border-bottom:1px solid var(--line);}
+  .xrow .xn{font-size:11px;font-weight:500;}
+  .prog{height:6px;background:var(--line);border-radius:4px;margin:4px 0 2px;overflow:hidden;}
+  .prog i{display:block;height:100%;background:var(--acc);width:62%;}
+  .xrow .xm{font-size:8px;color:var(--mut);display:flex;justify-content:space-between;}
+  .caption{font-size:10px;color:var(--mut);margin-top:10px;align-self:flex-start;line-height:1.5;}
+  .caption b{color:var(--ink);font-weight:600;}
+  table.cov{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;}
+  table.cov th,table.cov td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.cov th{color:var(--mut);font-weight:600;font-size:11px;background:#FBFBF9;}
+  .pill{display:inline-block;font-size:9px;padding:1px 7px;border-radius:16px;background:var(--soft);color:var(--ok);border:1px solid #C0DD97;margin-right:3px;}
+  .pill.v2{background:#E6F1FB;color:var(--acc);border-color:var(--acc2);}
+  .pill.ok{background:#EAF3DE;color:var(--ok);border-color:#97C459;}
+  .pill.no{background:#FCEBEB;color:var(--bad);border-color:#F09595;}
+
+  /* V3.3 调速弹出面板 */
+  .spdpopup{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);width:212px;background:var(--dark2);border-radius:12px;padding:11px;z-index:9;box-shadow:0 6px 22px rgba(0,0,0,.4);}
+  .spdpopup .ph{color:#fff;font-size:11px;font-weight:600;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;}
+  .spdpopup .grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+  .spdpopup .opt{background:rgba(255,255,255,.09);color:#fff;border-radius:8px;padding:9px 0;text-align:center;font-size:11px;font-weight:500;}
+  .spdpopup .opt.on{background:var(--acc);font-weight:600;}
+  .spdpopup .opt.lead{box-shadow:0 0 0 1.5px rgba(255,255,255,.5) inset;}
+
+  /* 回收站 / 搜索 */
+  .rb{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid var(--line);}
+  .rb .ac{margin-left:auto;display:flex;gap:8px;font-size:9px;}
+  .rb .ac .r{color:var(--ok);} .rb .ac .d{color:var(--bad);}
+  .searchbox{display:flex;align-items:center;gap:7px;margin:10px 11px;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;background:#fff;}
+  .searchbox .sin{font-size:13px;color:var(--mut);}
+  .searchbox input{flex:1;border:none;outline:none;font-size:11px;}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:9px;padding:3px 8px;border-radius:14px;background:var(--soft);color:var(--ok);border:1px solid #C0DD97;margin:0 4px 6px 0;}
+
+  /* 画面比例 / 旋转 */
+  .ratio-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+  .ratio-g .opt{background:#fff;border:1px solid var(--line2);border-radius:9px;padding:12px 0;text-align:center;font-size:10px;color:var(--ink);}
+  .ratio-g .opt.on{background:var(--soft);border-color:var(--ok);color:var(--ok);font-weight:600;}
+  .rot-g{display:flex;gap:8px;justify-content:space-between;}
+  .rot-g .opt{flex:1;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:10px 0;text-align:center;font-size:14px;color:var(--ink);}
+  .rot-g .opt.on{background:var(--soft);border-color:var(--ok);color:var(--ok);}
+
+  /* 时间线缩略图预览窗口 */
+  .preview{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:64px;height:40px;background:#000;border:2px solid var(--bad);border-radius:3px;z-index:4;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;}
+  .foot{color:var(--mut);font-size:10px;margin-top:26px;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Redroid NAS 播放器 · UI 完整原型 V3.5</h1>
+  <p class="sub">V3.4 修正：时间置顶同行·进度条可拖动·返回上层键+可点路径+多选/全选。V3.5 对抗性复审补全 6 屏缺口（媒体源信息/解码模式/SMB根管理/新建文件夹/冲突/打开方式）。共 31 屏。</p>
+</header>
+
+<div class="wrap">
+
+  <div class="summary" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;">
+    <h2 style="font-size:15px;margin:0 0 8px;">V3.3 → V3.4 修正（本轮 4 点）</h2>
+    <table class="cov">
+      <tr><th style="width:34%">反馈</th><th style="width:33%">修正</th><th>对应屏幕</th></tr>
+      <tr><td>播放时间不要放最下面</td><td>时间移顶栏，与文件名同行紧凑显示；去掉底部时间条</td><td>⑬</td></tr>
+      <tr><td>时间/进度缺左右拖动</td><td>进度条加大滑块+拖动气泡(显示目标时间)，松手精确 Seek</td><td>⑬⑭</td></tr>
+      <tr><td>文件夹缺返回上层 / 路径不可点</td><td>顶栏加 ‹ 返回上层；路径改为可点击分段 (/nas/Movies/2026 单点任一段跳转)</td><td>③</td></tr>
+      <tr><td>文件夹缺多选 / 全选</td><td>普通模式顶栏加 ☑ 多选入口；选择模式每行加勾选框 + ▣ 全选/反选</td><td>③④</td></tr>
+    </table>
+  </div>
+
+  <div class="summary" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:18px;">
+    <h2 style="font-size:15px;margin:0 0 8px;">V3.4 → V3.5 对抗性复审补全（本轮 6 屏缺口闭环）</h2>
+    <table class="cov">
+      <tr><th style="width:34%">复审发现的缺口</th><th style="width:33%">V3.5 补屏</th><th>对应需求</th></tr>
+      <tr><td>缺 HDR 源信息 + 缓存信息</td><td>㉖ 媒体/源信息页（编码/HDR/色彩/分辨率/帧率/码率 + 解码器/缓存/丢帧）</td><td>PRD V2</td></tr>
+      <tr><td>解码模式仅菜单项、无面板</td><td>㉗ 解码模式面板（自动/MediaCodec/MediaCodec-copy/VA-API/软解 + 优先顺序）</td><td>PRD 硬解/兼容/软解</td></tr>
+      <tr><td>SMB 根只能添加、不能编辑/删除</td><td>㉘ SMB 根管理（编辑/删除/重排，复用会话）</td><td>进度 V15 新需求</td></tr>
+      <tr><td>⑦ 缺"新建文件夹"对话框</td><td>㉙ 新建文件夹对话框（输入名+取消/创建）</td><td>PRD V1</td></tr>
+      <tr><td>复制/移动缺冲突处理</td><td>㉚ 目标已存在→覆盖/跳过/重命名+应用于全部</td><td>PRD V1.5</td></tr>
+      <tr><td>缺"打开"入口与 Intent</td><td>㉛ 打开方式/Open URL/Intent（nassmb/file/content + 最近/SMB根）</td><td>PRD Intent 打开</td></tr>
+    </table>
+    <p style="font-size:11px;color:var(--mut);margin:10px 0 0;">仍列为 <b>V2 后置</b>（本轮未建屏，已记入文档）：长按倍速、垂直手势(亮度/音量)、网络断开重连页、缩略图生成中/失败态。将在 V1 后补原型。</p>
+  </div>
+
+  <!-- A组：文件管理 -->
+  <div class="group">
+    <h2>A 文件管理（本地 / NAS 统一 · 完整）</h2>
+    <p class="gdesc">对齐《文件管理器+》：路径导航(返回上层+可点路径)、多选/全选、选择模式、上下文菜单、复制/移动粘贴条、回收站、搜索。</p>
+    <div class="grid">
+
+      <!-- 1 文件首页 -->
+      <div class="screen">
+        <h3>① 文件首页</h3>
+        <span class="tag">固定快速访问 + 本地 + NAS + 最近</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">≡</div><div class="sp"></div><div class="ttl">文件</div><div class="sp"></div><div class="ic">⚙</div></div>
+            <div class="sec">固定快速访问</div>
+            <div class="pinned"><div class="pin"></div><div class="fi f" style="width:26px;height:26px;font-size:8px;">DIR</div><div><div class="nm">\nas\media\Movies</div><div class="mt">SMB 根</div></div></div>
+            <div class="pinned"><div class="pin"></div><div class="fi l" style="width:26px;height:26px;font-size:8px;">LOC</div><div><div class="nm">本地 / 下载</div><div class="mt">本地文件夹</div></div></div>
+            <div class="sec">浏览</div>
+            <div class="bigbtn"><div class="icn">📁</div><div><div class="tt">本地文件夹</div><div class="st">浏览本机视频</div></div></div>
+            <div class="bigbtn"><div class="icn" style="background:var(--acc);">🌐</div><div><div class="tt">NAS 文件夹</div><div class="st">浏览 SMB 共享</div></div></div>
+            <div class="sec">最近播放</div>
+            <div class="row"><div class="fi v">MP4</div><div><div class="nm">dune.2160p.mkv</div><div class="mt">01:23:45 / 02:46:10</div></div><div class="rgt">昨天</div></div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>无独立主界面；常用路径长按文件夹「添加书签」固定到快速访问；SMB/URL 不在此处，合并到设置。</div>
+      </div>
+
+      <!-- 2 侧栏抽屉 -->
+      <div class="screen">
+        <h3>② 侧栏抽屉</h3>
+        <span class="tag">主页 / 本地 / 回收站 / NAS / 快速访问 / 设置</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar light"><div class="ttl">文件</div></div>
+            <div class="drawer">
+              <div class="dr-item act"><div class="ico">🏠</div><div>主页</div></div>
+              <div class="dr-item"><div class="ico">📁</div><div>本地文件夹</div></div>
+              <div class="dr-item"><div class="ico">🗑</div><div>回收站</div><div class="sub">2</div></div>
+              <div class="sec" style="background:none;border:none;padding:6px 4px 2px;">NAS</div>
+              <div class="dr-item"><div class="ico">🌐</div><div>192.168.3.65</div><div class="sub">/1</div></div>
+              <div class="dr-item"><div class="ico">🌐</div><div>192.168.1.50</div><div class="sub">/media</div></div>
+              <div class="dr-item"><div class="ico">★</div><div>固定快速访问</div></div>
+              <div class="dr-item" style="margin-top:10px;"><div class="ico">⚙</div><div>设置</div></div>
+            </div>
+            <div class="list" style="margin-left:200px;padding:12px;font-size:11px;color:var(--mut);">主内容区</div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>抽屉整合全部导航入口；NAS 根展示多个 SMB 共享/子路径；回收站带数量角标；点击进入对应浏览器。</div>
+      </div>
+
+      <!-- 3 文件夹浏览器：普通模式·路径导航+多选入口 -->
+      <div class="screen">
+        <h3>③ 文件夹浏览器（普通模式 · 路径导航）</h3>
+        <span class="tag">‹ 返回上层 · 可点路径 · ☑ 多选入口</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar">
+              <div class="ic">≡</div>
+              <div class="ic">‹</div>
+              <div class="sp"></div>
+              <div class="ic">🔍</div>
+              <div class="ic">▦</div>
+              <div class="ic">☑</div>
+              <div class="ic">⋮</div>
+            </div>
+            <div class="bread">
+              <span class="seg">🏠</span><span class="sep">/</span>
+              <span class="seg">nas</span><span class="sep">/</span>
+              <span class="seg">Movies</span><span class="sep">/</span>
+              <span class="seg cur">2026</span>
+            </div>
+            <div class="list">
+              <div class="row"><div class="fi f">DIR</div><div><div class="nm">[HDR+杜比视界] 2001.USA.Ext...</div><div class="mt">1 项</div></div><div class="rgt">2026/1/5</div></div>
+              <div class="row"><div class="fi f">DIR</div><div><div class="nm">画江湖之天罡.杜比视界</div><div class="mt">1 项</div></div><div class="rgt">2025/12/7</div></div>
+              <div class="row"><div class="fi v">MKV</div><div><div class="nm">X-Men.First.Class.2011.mkv</div><div class="mt">9.7 GB</div></div><div class="rgt">2025/9/1</div></div>
+              <div class="row"><div class="fi v">MP4</div><div><div class="nm">gravity.4k.mp4</div><div class="mt">9.7 GB</div></div><div class="rgt">2025/9/1</div></div>
+              <div class="row"><div class="fi f">DIR</div><div><div class="nm">Top154.头号玩家 (2018)</div><div class="mt">0 项</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>路径导航（本轮新增）：</b>顶栏 <b>‹</b> = 返回上层(到 Movies)；面包屑 <b>/nas/Movies/2026</b> 每段可单击，点 "Movies" 直接跳到该层、点 "nas" 回到根，当前层高亮。顶栏 <b>☑ 多选</b> 进入选择模式（见 ④）。</div>
+      </div>
+
+      <!-- 4 文件夹浏览器：选择模式 -->
+      <div class="screen">
+        <h3>④ 文件夹浏览器（选择模式 · 多选/全选）</h3>
+        <span class="tag">勾选框 + 顶栏 X/计数/全选 · 底部工具栏 · 更多</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar">
+              <div class="ic">✕</div>
+              <div class="ttl">1 / 5</div>
+              <div class="ic">▣</div>
+              <div class="sp"></div>
+              <div class="ic">⋮</div>
+            </div>
+            <div class="bread">
+              <span class="seg">🏠</span><span class="sep">/</span>
+              <span class="seg">nas</span><span class="sep">/</span>
+              <span class="seg">Movies</span><span class="sep">/</span>
+              <span class="seg cur">2026</span>
+            </div>
+            <div class="list">
+              <div class="row"><div class="chk"></div><div class="fi f">DIR</div><div><div class="nm">[HDR+杜比视界] 2001.USA.Ext...</div><div class="mt">1 项</div></div></div>
+              <div class="row"><div class="chk"></div><div class="fi f">DIR</div><div><div class="nm">画江湖之天罡.杜比视界</div><div class="mt">1 项</div></div></div>
+              <div class="row"><div class="chk on"></div><div class="fi v" style="background:var(--acc);">MKV</div><div><div class="nm">X-Men.First.Class.2011.mkv</div><div class="mt">已选</div></div></div>
+              <div class="row"><div class="chk"></div><div class="fi v">MP4</div><div><div class="nm">gravity.4k.mp4</div><div class="mt">9.7 GB</div></div></div>
+              <div class="row"><div class="chk"></div><div class="fi f">DIR</div><div><div class="nm">Top154.头号玩家 (2018)</div><div class="mt">0 项</div></div></div>
+            </div>
+            <div class="menu wide">
+              <div class="mi">↗ 分享</div>
+              <div class="mi">⭐ 添加书签</div>
+              <div class="mi">▶ 打开为</div>
+              <div class="mi">ℹ 属性</div>
+              <div class="mi">⚙ 设置</div>
+            </div>
+            <div class="bottombar">
+              <div class="bb"><div class="ico">📋</div><div>复制</div></div>
+              <div class="bb"><div class="ico">➡</div><div>移动</div></div>
+              <div class="bb"><div class="ico">✎</div><div>重命名</div></div>
+              <div class="bb"><div class="ico">🗑</div><div>删除</div></div>
+              <div class="bb active"><div class="ico">⋯</div><div>更多</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>多选/全选（本轮新增）：</b>由 ③ 点 ☑ 进入；每行左侧<b>勾选框</b>可多选；顶栏 <b>▣</b> = 全选/反选，标题显示 "1/5" 计数；底部工具栏 复制/移动/重命名/删除/更多；「更多」与长按视频均弹出 分享/添加书签/打开为/属性/设置。</div>
+      </div>
+
+      <!-- 5 长按菜单 -->
+      <div class="screen">
+        <h3>⑤ 长按菜单：文件夹 vs 视频</h3>
+        <span class="tag">文件夹无分享/打开为；视频有分享/打开为/播放</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#FBFBF9;">
+            <div class="bar light"><div class="ttl">长按菜单对比</div></div>
+            <div style="padding:12px;display:flex;flex-direction:column;gap:10px;">
+              <div style="background:#2C2C2A;border-radius:10px;padding:10px;color:#fff;">
+                <div style="font-size:11px;font-weight:600;margin-bottom:6px;">📁 文件夹长按</div>
+                <div style="font-size:10px;padding:4px 0;">⭐ 添加书签</div>
+                <div style="font-size:10px;padding:4px 0;">ℹ 属性</div>
+                <div style="font-size:10px;padding:4px 0;">⚙ 设置</div>
+              </div>
+              <div style="background:#2C2C2A;border-radius:10px;padding:10px;color:#fff;">
+                <div style="font-size:11px;font-weight:600;margin-bottom:6px;">🎬 视频长按</div>
+                <div style="font-size:10px;padding:4px 0;">↗ 分享</div>
+                <div style="font-size:10px;padding:4px 0;">⭐ 添加书签</div>
+                <div style="font-size:10px;padding:4px 0;">▶ 打开为 / 播放</div>
+                <div style="font-size:10px;padding:4px 0;">ℹ 属性</div>
+                <div style="font-size:10px;padding:4px 0;">⚙ 设置</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>区别：</b>文件夹长按只有 书签/属性/设置；视频长按多出 分享 与 打开为（或直接播放）。重命名/删除在<b>选择模式底部工具栏</b>中，不在长按菜单里。</div>
+      </div>
+
+      <!-- 6 复制/移动粘贴条 -->
+      <div class="screen">
+        <h3>⑥ 复制 / 移动中 · 粘贴条</h3>
+        <span class="tag">选择目标后底部显示 取消 / 贴上</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">≡</div><div class="ic">‹</div><div class="ttl">192.168.3.65</div><div class="sp"></div><div class="ic">🔍</div><div class="ic">▦</div><div class="ic">⋮</div></div>
+            <div class="bread"><span class="seg">🏠</span><span class="sep">/</span><span class="seg cur">TV</span></div>
+            <div class="list">
+              <div class="row"><div class="fi f">DIR</div><div><div class="nm">美剧</div><div class="mt">12 项</div></div></div>
+              <div class="row"><div class="fi f">DIR</div><div><div class="nm">纪录片</div><div class="mt">3 项</div></div></div>
+              <div class="row"><div class="fi v">MKV</div><div><div class="nm">planet.earth.4k.mkv</div><div class="mt">32 GB</div></div></div>
+            </div>
+            <div class="pastebar">
+              <div style="font-size:12px;">✕ 取消</div>
+              <div style="font-size:12px;font-weight:600;">📋 贴上（1 项）</div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>复制/移动某文件后进入目标目录，底部出现 取消 / 贴上；确认后执行。大文件跨共享走"复制到临时目标→校验→原子改名→删源"（V1.5 后台传输）。</div>
+      </div>
+
+      <!-- 7 操作对话框集 -->
+      <div class="screen">
+        <h3>⑦ 操作对话框集</h3>
+        <span class="tag">属性 / 重命名 / 删除确认 / 新建文件夹</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#eee;">
+            <div class="list" style="opacity:.5;">
+              <div class="row"><div class="fi v">MKV</div><div><div class="nm">oppenheimer.mkv</div><div class="mt">64 GB</div></div></div>
+              <div class="row"><div class="fi v">MP4</div><div><div class="nm">gravity.4k.mp4</div></div></div>
+            </div>
+            <div class="dialog" style="bottom:auto;top:120px;">
+              <div class="dt">属性</div>
+              <div class="di"><span>名称</span><b>oppenheimer.mkv</b></div>
+              <div class="di"><span>大小</span><b>64.0 GB</b></div>
+              <div class="di"><span>时长</span><b>3:00:29</b></div>
+              <div class="di"><span>编码</span><b>HEVC 4K · AAC 5.1</b></div>
+              <div class="di"><span>路径</span><b>\nas\media\Movies</b></div>
+            </div>
+            <div class="dialog" style="bottom:14px;">
+              <div class="dt">删除确认</div>
+              <div style="font-size:10px;color:var(--mut);margin-bottom:8px;">将永久删除：<b>\nas\media\Movies\oppenheimer.mkv</b></div>
+              <div class="db"><button>取消</button><button class="bad">删除</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>对话框：</b>属性（大小/时长/编码/路径探测）、重命名、新建文件夹、删除确认（显示完整路径+二次确认，危险操作红色按钮）。</div>
+      </div>
+
+      <!-- 8 视图排序设置 -->
+      <div class="screen">
+        <h3>⑧ 视图与排序设置</h3>
+        <span class="tag">列表 / 网格 / 详情 · 排序 · 隐藏 · 缩略图</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">视图设置</div><div class="sp"></div></div>
+            <div class="set-row"><div class="sl">视图</div><div class="sr">列表 ▾</div></div>
+            <div class="set-row"><div class="sl">排序</div><div class="sr">名称 ▲ ▾</div></div>
+            <div class="set-row"><div class="sl">自然数字排序</div><div class="toggle"></div></div>
+            <div class="set-row"><div class="sl">显示隐藏文件</div><div class="toggle off"></div></div>
+            <div class="set-row"><div class="sl">显示缩略图</div><div class="toggle"></div></div>
+            <div class="set-row"><div class="sl">应用于</div><div class="sr">当前文件夹 ▾</div></div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>视图支持列表/网格/详情；排序名称/时间/大小/自然数字；可控制隐藏文件与缩略图显示；可选择"应用于所有文件夹"。</div>
+      </div>
+
+      <!-- 9 添加 SMB 向导 -->
+      <div class="screen">
+        <h3>⑨ 添加 SMB / URL 向导</h3>
+        <span class="tag">合并到设置（不常用）</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">添加 SMB / URL</div><div class="sp"></div></div>
+            <div style="padding:12px;">
+              <div class="field"><label>类型</label><select><option>\\server\share 共享</option><option>nassmb:// 资源标识</option><option>http(s) 流</option></select></div>
+              <div class="field"><label>服务器</label><input value="192.168.3.65"></div>
+              <div class="field"><label>端口</label><input value="445"></div>
+              <div class="field"><label>共享名</label><input value="media"></div>
+              <div class="field"><label>子路径</label><input value="/Movies"></div>
+              <div class="field"><label>用户名</label><input value="nasuser"></div>
+              <div class="field"><label>密码</label><input type="password" value="••••••"></div>
+              <div class="dialog" style="position:relative;left:0;right:0;bottom:0;box-shadow:none;margin-top:6px;"><div class="db"><button>取消</button><button class="ok">连接并添加</button></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>凭证保存到 Keystore（V1 先用 SharedPreferences 升级）；同 NAS 多根复用认证会话，每个共享独立 TreeConnection。URL/http 流同样入口。</div>
+      </div>
+
+      <!-- 10 快速访问管理 -->
+      <div class="screen">
+        <h3>⑩ 固定快速访问管理</h3>
+        <span class="tag">取消固定 / 重排序</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">固定快速访问</div><div class="sp"></div><div class="ic">✎</div></div>
+            <div class="list">
+              <div class="root"><div class="ico">⭐</div><div><div class="tt">\nas\media\Movies</div><div class="st">SMB 根 · 已固定</div></div><div class="act">✕ 取消</div></div>
+              <div class="root"><div class="ico">⭐</div><div><div class="tt">本地 / 下载</div><div class="st">本地文件夹 · 已固定</div></div><div class="act">✕ 取消</div></div>
+              <div class="root"><div class="ico">⭐</div><div><div class="tt">\nas\media\TV</div><div class="st">SMB 根 · 已固定</div></div><div class="act">✕ 取消</div></div>
+              <div class="root"><div class="ico">⭐</div><div><div class="tt">\nas\downloads</div><div class="st">SMB 根 · 已固定</div></div><div class="act">✕ 取消</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>所有文件夹/视频长按「添加书签」即可固定；管理页可取消固定与调整顺序。术语对齐参考：「添加书签」= 固定到快速访问/收藏夹。</div>
+      </div>
+
+      <!-- 11 回收站 -->
+      <div class="screen">
+        <h3>⑪ 回收站</h3>
+        <span class="tag">恢复 / 彻底删除 / 清空（文件夹功能闭环）</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">回收站</div><div class="sp"></div><div class="ic" style="border-color:var(--bad);color:#FF9E9E;">🗑</div></div>
+            <div class="sec">已删除 2 项 · 自动保留 30 天</div>
+            <div class="rb"><div class="fi v">MKV</div><div><div class="nm">oppenheimer.mkv</div><div class="mt">64 GB · 昨天删除</div></div><div class="ac"><span class="r">↩ 恢复</span><span class="d">✕ 删除</span></div></div>
+            <div class="rb"><div class="fi f">DIR</div><div><div class="nm">B 站缓存</div><div class="mt">3 项 · 3 天前删除</div></div><div class="ac"><span class="r">↩ 恢复</span><span class="d">✕ 删除</span></div></div>
+            <div style="padding:12px;"><div class="dialog" style="position:relative;left:0;right:0;bottom:0;box-shadow:none;"><div class="db"><button>清空回收站</button><button class="bad">彻底删除所选</button></div></div></div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>删除默认进回收站（含原路径，可一键恢复）；彻底删除走二次确认；支持清空；自动过期清理。与《文件管理器+》回收站对齐，使文件夹管理闭环。</div>
+      </div>
+
+      <!-- 12 搜索 -->
+      <div class="screen">
+        <h3>⑫ 搜索</h3>
+        <span class="tag">实时结果 + 类型/范围筛选（文件夹功能闭环）</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">✕</div><div class="sp"></div><div class="ttl">搜索</div><div class="sp"></div></div>
+            <div class="searchbox"><div class="sin">🔍</div><input value="2011"></input><div style="font-size:11px;color:var(--acc);">搜索</div></div>
+            <div style="padding:2px 11px;"><span class="chip">全部</span><span class="chip">视频</span><span class="chip">文件夹</span><span class="chip">本共享</span><span class="chip">全部 NAS</span></div>
+            <div class="list">
+              <div class="row"><div class="fi v">MKV</div><div><div class="nm">X-Men.First.Class.<b>2011</b>.mkv</div><div class="mt">\nas\media\Movies</div></div></div>
+              <div class="row"><div class="fi v">MP4</div><div><div class="nm">Mission.Impossible.<b>2011</b>.mp4</div><div class="mt">\nas\media\Action</div></div></div>
+              <div class="row"><div class="fi v">MKV</div><div><div class="nm">Contagion.<b>2011</b>.1080p.mkv</div><div class="mt">\nas\downloads</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>顶部搜索框实时过滤；可限定范围（当前共享/全部 NAS）与类型（视频/文件夹）；命中项高亮关键词，点击即播放或定位所在文件夹。</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- B组：播放器 -->
+  <div class="group">
+    <h2>B 播放器（时间置顶同行 · 调速/列表同排居中）</h2>
+    <p class="gdesc">顶栏：‹ + 文件名 + 紧凑时间(同行) + ⋮；底栏「上一集｜1.0×｜▶居中｜≣｜下一集」；进度条可左右拖动(气泡)；固定中线时间线条。</p>
+    <div class="grid">
+
+      <!-- 13 播放界面（时间置顶 + 调速同排） -->
+      <div class="screen">
+        <h3>⑬ 播放界面（时间置顶同行 + 调速同排）</h3>
+        <span class="tag">顶栏同行时间 · 进度条可拖动 · 1.0×｜▶居中｜≣</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;align-items:center;justify-content:center;color:#555;font-size:10px;">视频画面（Surface）</div>
+          <div class="overlay act">
+            <div class="topctrl">
+              <div style="font-size:17px;">‹</div>
+              <div class="ttl">X-Men.First.Class.2011.mkv</div>
+              <div class="t-time">00:42:18 / 02:46:10</div>
+              <div>⋮</div>
+            </div>
+            <div></div>
+            <div class="botctrl">
+              <div class="botrow5">
+                <div class="btn">⏮</div>
+                <div class="spd">1.0×</div>
+                <div class="btn big">▶</div>
+                <div class="btn plt">≣</div>
+                <div class="btn">⏭</div>
+              </div>
+              <div class="tl">
+                <div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="mid"></div>
+                <div class="lab">固定中线 · 拖动 Scrub · 双指缩放</div>
+              </div>
+              <div class="seekbar"><div class="track"></div><div class="fill"></div><div class="thumb"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>本轮修正：</b>时间已从底部移到<b>顶栏与文件名同行</b>（紧凑，不占空间）；底部只留固定中线时间线条 + 可拖动进度条。<b>进度条可左右拖动</b>（见 ⑭ 拖动态）。播放/暂停几何居中。</div>
+      </div>
+
+      <!-- 14 调速弹出面板 + 拖动态 -->
+      <div class="screen">
+        <h3>⑭ 调速弹出 + 进度条拖动态</h3>
+        <span class="tag">点 1.0× 弹 0.5~4.0 · 拖动进度条出气泡(目标时间)</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;align-items:center;justify-content:center;color:#555;font-size:10px;">视频画面（Surface）</div>
+          <div class="overlay act">
+            <div class="topctrl">
+              <div style="font-size:17px;">‹</div>
+              <div class="ttl">X-Men.First.Class.2011.mkv</div>
+              <div class="t-time">00:58:40 / 02:46:10</div>
+              <div>⋮</div>
+            </div>
+            <div></div>
+            <div class="botctrl">
+              <div class="botrow5">
+                <div class="btn">⏮</div>
+                <div class="spd">1.0×</div>
+                <div class="btn big">▶</div>
+                <div class="btn plt">≣</div>
+                <div class="btn">⏭</div>
+              </div>
+              <div class="spdpopup">
+                <div class="ph"><span>播放速度</span><span style="font-size:9px;color:var(--mut2);">▼ 关闭</span></div>
+                <div class="grid8">
+                  <div class="opt">0.5</div>
+                  <div class="opt">0.75</div>
+                  <div class="opt on lead">1.0</div>
+                  <div class="opt">1.25</div>
+                  <div class="opt">1.5</div>
+                  <div class="opt">2.0</div>
+                  <div class="opt">3.0</div>
+                  <div class="opt">4.0</div>
+                </div>
+              </div>
+              <div class="tl">
+                <div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="mid"></div>
+                <div class="lab">固定中线 · 拖动 Scrub · 双指缩放</div>
+              </div>
+              <div class="seekbar"><div class="track"></div><div class="fill" style="width:72%;"></div><div class="bub">00:58:40</div><div class="thumb" style="left:72%;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>本轮修正：</b>调速面板 8 档不变（点 1.0× 弹出）；新增<b>进度条拖动态</b>——左右拖动滑块时浮出<b>时间气泡</b>(如 00:58:40)实时显示目标时间，松手精确 Seek。满足"时间左右拖动"需求。</div>
+      </div>
+
+      <!-- 15 播放器菜单 -->
+      <div class="screen">
+        <h3>⑮ 播放器菜单（⋮ 展开）</h3>
+        <span class="tag">音轨 / 字幕 / 比例 / 旋转 / 解码 / 播放列表 / 时间线</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;"></div>
+          <div class="menu wide" style="left:90px;right:12px;top:46px;width:auto;background:#2C2C2A;">
+            <div class="mi">♪ 音轨</div>
+            <div class="mi">CC 字幕</div>
+            <div class="mi">⛶ 画面比例 / 旋转</div>
+            <div class="mi">⚙ 解码模式</div>
+            <div class="mi">≣ 播放列表</div>
+            <div class="mi">🎞 进入时间线</div>
+            <div class="mi">📊 诊断信息</div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>顶部 ⋮ 展开菜单；含音轨、字幕（大小/延迟/双字幕）、画面比例/旋转、解码模式（自动/mediacodec/mediacodec-copy/软解）、播放列表、进入时间线、诊断信息。</div>
+      </div>
+
+      <!-- 16 音轨面板 -->
+      <div class="screen">
+        <h3>⑯ 音轨选择面板</h3>
+        <span class="tag">多音轨切换 · 音频输出</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;"></div>
+          <div class="panel">
+            <div class="ph"><span>音轨</span><span>✕</span></div>
+            <div class="pitem on"><span class="sl">English (AAC 5.1)</span><span class="sr">✓</span></div>
+            <div class="pitem"><span class="sl">中文普通话 (AC3)</span><span class="sr"></span></div>
+            <div class="pitem"><span class="sl">日语 (FLAC 2.0)</span><span class="sr"></span></div>
+            <div class="ph" style="margin-top:8px;"><span>音频输出</span></div>
+            <div class="pitem"><span class="sl">解码输出（PCM）</span><span class="sr">✓</span></div>
+            <div class="pitem"><span class="sl">透传（SPDIF/HDMI）</span><span class="sr">V2 后置</span></div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>列出全部音轨与语言/编码；支持切换；区分"能解码"（PCM）与"能透传"（V2 后置，文档 06-B1）。</div>
+      </div>
+
+      <!-- 17 字幕面板 -->
+      <div class="screen">
+        <h3>⑰ 字幕设置面板</h3>
+        <span class="tag">大小 / 延迟 / 双字幕</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;"></div>
+          <div class="panel">
+            <div class="ph"><span>字幕</span><span>✕</span></div>
+            <div class="pitem on"><span class="sl">内置：中文</span><span class="sr">✓</span></div>
+            <div class="pitem"><span class="sl">内置：英文</span><span class="sr"></span></div>
+            <div class="pitem"><span class="sl">外部 .srt</span><span class="sr">＋</span></div>
+            <div class="pitem"><span class="sl">字幕大小</span><span class="sr">中 ▾</span></div>
+            <div class="pitem"><span class="sl">延迟（ms）</span><span class="sr">+120</span></div>
+            <div class="pitem"><span class="sl">双字幕</span><span class="sr">关</span></div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>选择内嵌/外挂字幕；调节大小与延迟（ms）；支持双字幕（主+副）。符合 PRD 字幕（大小/延迟/双字幕）。</div>
+      </div>
+
+      <!-- 18 画面比例 / 旋转 -->
+      <div class="screen">
+        <h3>⑱ 画面比例 / 旋转</h3>
+        <span class="tag">自适应 / 16:9 / 4:3 / 原始 / 填充 · 0/90/180/270</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;"></div>
+          <div class="panel">
+            <div class="ph"><span>画面比例</span><span>✕</span></div>
+            <div class="ratio-g">
+              <div class="opt on">自适应</div>
+              <div class="opt">16:9</div>
+              <div class="opt">4:3</div>
+              <div class="opt">原始</div>
+              <div class="opt">填充</div>
+              <div class="opt">9:16</div>
+            </div>
+            <div class="ph" style="margin-top:6px;"><span>旋转</span></div>
+            <div class="rot-g">
+              <div class="opt on">⟳0°</div>
+              <div class="opt">⟳90°</div>
+              <div class="opt">⟳180°</div>
+              <div class="opt">⟳270°</div>
+            </div>
+            <div class="pitem" style="margin-top:8px;"><span class="sl">镜像翻转</span><span class="sr">关</span></div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>比例支持自适应/16:9/4:3/原始/填充/9:16；旋转 0/90/180/270；可选镜像。对应菜单「⛶ 画面比例 / 旋转」，补齐播放器画面控制功能。</div>
+      </div>
+
+      <!-- 19 固定中线时间线详视图 -->
+      <div class="screen">
+        <h3>⑲ 固定中线时间线（详视图）</h3>
+        <span class="tag">Scrub / 缩放 / 连续缩略图 / 状态机</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">时间线</div><div class="sp"></div><div class="ic">🔍</div></div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 10px;gap:12px;">
+              <div>
+                <div style="font-size:9px;color:var(--mut);margin-bottom:3px;">A 正常播放（内容左移，头锁中线）</div>
+                <div class="tl" style="height:48px;"><div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mid"></div><div class="lab">▶ 00:42:18</div></div>
+              </div>
+              <div>
+                <div style="font-size:9px;color:var(--mut);margin-bottom:3px;">B Scrub 中（暂停+静音+中央预览）</div>
+                <div class="tl" style="height:48px;"><div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mid"></div><div style="position:absolute;left:50%;top:8px;transform:translateX(-50%);width:50px;height:32px;background:#000;border:2px solid var(--bad);border-radius:3px;"></div><div class="lab">拖到 01:05:30</div></div>
+              </div>
+              <div>
+                <div style="font-size:9px;color:var(--mut);margin-bottom:3px;">C 缩放密度（双指：整片↔~10s）</div>
+                <div class="tl" style="height:48px;"><div class="thumbs"><i style="flex:3"></i><i style="flex:3"></i><i style="flex:3"></i></div><div class="mid"></div><div class="lab">密度 0.5s/格</div></div>
+              </div>
+            </div>
+            <div class="caption" style="margin:0 12px 14px;width:auto;font-size:9px;">状态机：OFF→ENTERING→SCRUBBING↔REQ_PREVIEW→COMMIT_SEEK→RESTORING→OFF（文档 07/08）。坐标 x=x0+(t−T)×d。</div>
+          </div>
+        </div>
+        <div class="caption"><b>核心：</b>播放头锁视口中心，拖动只改目标时间 T，双指缩放只改密度 d；预览由第二 libmpv 实例低分辨率取帧；松手 absolute+exact Seek。</div>
+      </div>
+
+      <!-- 20 时间线缩略图预览 / 章节 -->
+      <div class="screen">
+        <h3>⑳ 时间线 · 缩略图预览 / 章节</h3>
+        <span class="tag">连续缩略图 + 章节刻度 + 中央预览窗（时间线补全）</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;align-items:center;justify-content:center;color:#555;font-size:10px;">视频画面（Surface）</div>
+          <div class="overlay act">
+            <div class="topctrl"><div style="font-size:17px;">‹</div><div class="ttl">时间线 · 预览</div><div class="sp"></div><div>✕</div></div>
+            <div></div>
+            <div class="botctrl">
+              <div class="tl" style="height:60px;">
+                <div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="chap" style="left:22%;"></div>
+                <div class="chap" style="left:48%;"></div>
+                <div class="chap" style="left:71%;"></div>
+                <div class="mid"></div>
+                <div class="lab">章节：02 开场 · 03 对决 ▶ 04 逃亡</div>
+              </div>
+              <div class="preview">预览帧</div>
+              <div class="seekbar"><div class="track"></div><div class="fill"></div><div class="thumb"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>时间线补全：</b>连续缩略图条（第二 libmpv 实例后台按密度取帧，低密度整片 / 高密度 ~秒级）；白色竖线为<b>章节标记</b>，可在条上点选跳章；中央红框为<b>实时预览窗</b>，Scrub 时显示目标时间帧。满足"完整时间线功能"。</div>
+      </div>
+
+      <!-- 21 手势分区 -->
+      <div class="screen">
+        <h3>㉑ 播放手势分区</h3>
+        <span class="tag">单击显隐 · 双击暂停/前进后退 · 水平滑动</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;align-items:center;justify-content:center;color:#555;font-size:10px;">视频画面</div>
+          <div class="gest-zone">
+            <div class="z">左区<br>双击后退<br>(可配时长)</div>
+            <div class="z mid">中区<br>双击暂停/播放<br>单击显隐控制栏</div>
+            <div class="z">右区<br>双击前进<br>(可配时长)</div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:54px;color:#fff;text-align:center;font-size:10px;opacity:.8;">水平滑动 = 快进/后退（距离/速度加权 Seek）</div>
+        </div>
+        <div class="caption"><b>手势：</b>单击显隐控制栏；中区双击暂停/播放；左右区双击前进/后退（设置可配 10/30/60s）；水平滑动快进后退（参考主流滑动算法），与垂直手势隔离避免冲突。</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- C组：播放列表/诊断/设置/传输 -->
+  <div class="group">
+    <h2>C 播放列表 / 诊断 / 设置 / 传输</h2>
+    <p class="gdesc">补齐播放列表、诊断 HUD、完整设置页、解码模式、传输列表。</p>
+    <div class="grid">
+
+      <!-- 22 播放列表 -->
+      <div class="screen">
+        <h3>㉒ 播放列表</h3>
+        <span class="tag">连播 / 排序 / 收藏 / 历史续播</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">播放列表</div><div class="sp"></div><div class="ic">＋</div></div>
+            <div class="sec">当前文件夹 · 连播中</div>
+            <div class="row" style="background:var(--soft);"><div class="fi v">MKV</div><div><div class="nm">dune.2160p.mkv</div><div class="mt">▶ 正在播放 · 00:42:18</div></div><div class="rgt">★</div></div>
+            <div class="row"><div class="fi v">MKV</div><div><div class="nm">oppenheimer.mkv</div><div class="mt">待播</div></div><div class="rgt">★</div></div>
+            <div class="row"><div class="fi v">MP4</div><div><div class="nm">gravity.4k.mp4</div><div class="mt">待播</div></div><div class="rgt">☆</div></div>
+            <div class="sec">收藏</div>
+            <div class="row"><div class="fi v">MKV</div><div><div class="nm">interstellar.mkv</div><div class="mt">已收藏</div></div><div class="rgt">★</div></div>
+            <div class="sec">历史续播</div>
+            <div class="row"><div class="fi v">MKV</div><div><div class="nm">tenet.2160p.mkv</div><div class="mt">续播 01:10:02</div></div></div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>来自当前文件夹/手动添加；支持连播、拖拽排序、收藏（★）、历史续播（记录上次位置）。符合 PRD 播放列表/收藏/历史。</div>
+      </div>
+
+      <!-- 23 诊断 HUD -->
+      <div class="screen">
+        <h3>㉓ 诊断 HUD（播放浮层）</h3>
+        <span class="tag">解码器 / 丢帧 / 缓存 / 读取速度 / SMB</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;align-items:center;justify-content:center;color:#555;font-size:10px;">视频画面</div>
+          <div class="diag">
+            <div class="dk"><span>解码</span><b>vaapi-copy</b></div>
+            <div class="dk"><span>读取</span><b>312 Mbps</b></div>
+            <div class="dk"><span>丢帧</span><b>0</b></div>
+            <div class="dk"><span>缓存</span><b>86%</b></div>
+            <div class="dk"><span>SMB</span><b>nas:445 稳定</b></div>
+          </div>
+          <div class="topctrl" style="position:absolute;bottom:10px;left:0;right:0;color:rgba(255,255,255,.7);font-size:9px;justify-content:center;">点击 ⋮ → 诊断信息 查看完整页</div>
+        </div>
+        <div class="caption"><b>目的：</b>播放中浮层显示关键指标，区分「播放器显示 HW」与「真实 Intel 硬解」（需同时采集 current-decoder 与宿主机 intel_gpu_top，文档 13）。</div>
+      </div>
+
+      <!-- 24 设置页 -->
+      <div class="screen">
+        <h3>㉔ 设置页（完整）</h3>
+        <span class="tag">SMB/URL · 手势 · 解码 · 显示 · 音频 · 关于</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">设置</div><div class="sp"></div></div>
+            <div class="set-row"><div class="sl">SMB / URL 管理</div><div class="sr">›</div></div>
+            <div class="set-row"><div class="sl">默认视图</div><div class="sr">列表</div></div>
+            <div class="set-row"><div class="sl">默认排序</div><div class="sr">名称 ▲</div></div>
+            <div class="set-row"><div class="sl">双击前进时长</div><div class="sr">10s</div></div>
+            <div class="set-row"><div class="sl">双击后退时长</div><div class="sr">10s</div></div>
+            <div class="set-row"><div class="sl">解码模式</div><div class="sr">自动</div></div>
+            <div class="set-row"><div class="sl">显示隐藏文件</div><div class="toggle off"></div></div>
+            <div class="set-row"><div class="sl">显示缩略图</div><div class="toggle"></div></div>
+            <div class="set-row"><div class="sl">音频输出</div><div class="sr">解码 PCM</div></div>
+            <div class="set-row"><div class="sl">关于 / 许可证</div><div class="sr">›</div></div>
+          </div>
+        </div>
+        <div class="caption"><b>交互：</b>设置聚合全部配置；SMB/URL 管理从此进入（不常用）；手势时长、解码模式、显示偏好、音频输出（解码/透传）、关于与许可证（文档 18）。</div>
+      </div>
+
+      <!-- 25 传输列表 -->
+      <div class="screen">
+        <h3>㉕ 传输列表 <span class="pill v2">V1.5</span></h3>
+        <span class="tag">后台复制/移动 · 进度/速度/ETA/取消</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">传输列表</div><div class="sp"></div><div class="ic">≡</div></div>
+            <div class="list" style="padding:12px;">
+              <div class="xfer" style="position:relative;box-shadow:none;padding:0;">
+                <div class="xt">进行中（播放优先限流）</div>
+                <div class="xrow">
+                  <div class="xn">movie_A.remux.mkv</div>
+                  <div class="prog"><i style="width:62%"></i></div>
+                  <div class="xm"><span>48.6 / 78.4 GB</span><span>62% · 84 Mbps · 5分12秒</span></div>
+                  <div class="xm"><span>复制 → \nas\TV</span><span style="color:var(--bad);">取消</span></div>
+                </div>
+                <div class="xrow">
+                  <div class="xn">文档备份/</div>
+                  <div class="prog"><i style="width:30%"></i></div>
+                  <div class="xm"><span>12 / 40 项</span><span>30% · 移动</span></div>
+                </div>
+                <div class="xt" style="margin-top:8px;">已完成</div>
+                <div class="xrow" style="border:none;"><div class="xn">sample_4k.mp4</div><div class="xm"><span>复制完成</span><span style="color:var(--ok);">✓</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>约束：</b>V1 仅浏览+基础文件操作；复制/移动、传输列表、前台服务后置 V1.5（文档 06/11）。进度契约：已传/总量/速度/剩余时间/可取消；暂停与断点续传仅实现并过断线测试后展示。</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- D组：对抗性复审补全缺口 -->
+  <div class="group">
+    <h2>D 对抗性复审补全（V3.5 · 闭环缺口）</h2>
+    <p class="gdesc">本轮复审发现并补齐：媒体/源信息(HDR+缓存)、解码模式面板、SMB 根管理、新建文件夹对话框、复制/移动冲突、打开方式/Intent。</p>
+    <div class="grid">
+
+      <!-- 26 媒体/源信息 -->
+      <div class="screen">
+        <h3>㉖ 媒体 / 源信息（HDR + 缓存）</h3>
+        <span class="tag">V2 要求：HDR 源信息 + 缓存信息</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">源信息</div><div class="sp"></div></div>
+            <div class="sec">视频</div>
+            <div class="set-row"><div class="sl">编码</div><div class="sr">HEVC Main10</div></div>
+            <div class="set-row"><div class="sl">HDR</div><div class="sr">HDR10 + 杜比视界 P8</div></div>
+            <div class="set-row"><div class="sl">色彩</div><div class="sr">BT.2020 / PQ / 10bit</div></div>
+            <div class="set-row"><div class="sl">分辨率</div><div class="sr">3840 × 1600</div></div>
+            <div class="set-row"><div class="sl">帧率 / 码率</div><div class="sr">23.976fps · 92Mbps</div></div>
+            <div class="set-row"><div class="sl">时长</div><div class="sr">02:46:10</div></div>
+            <div class="sec">音频 / 字幕</div>
+            <div class="set-row"><div class="sl">音轨</div><div class="sr">EAC3 5.1</div></div>
+            <div class="set-row"><div class="sl">字幕</div><div class="sr">内嵌 PGS ×2</div></div>
+            <div class="sec">缓存 / 解码</div>
+            <div class="set-row"><div class="sl">当前解码器</div><div class="sr">vaapi-copy</div></div>
+            <div class="set-row"><div class="sl">前向/后向缓存</div><div class="sr">512 / 128 MiB</div></div>
+            <div class="set-row"><div class="sl">缩略图缓存</div><div class="sr">磁盘 1.2 / 4 GB</div></div>
+            <div class="set-row"><div class="sl">丢帧</div><div class="sr">0</div></div>
+          </div>
+        </div>
+        <div class="caption"><b>闭环 V2 缺口：</b>集中展示 HDR 源信息（编码/HDR 类型/色彩/分辨率/帧率/码率）与缓存/解码信息（当前解码器/缓存占用/丢帧）。经 scrcpy 后 HDR 必为 SDR（文档 06 A6/B5）。</div>
+      </div>
+
+      <!-- 27 解码模式面板 -->
+      <div class="screen">
+        <h3>㉗ 解码模式面板</h3>
+        <span class="tag">自动 / MediaCodec / VA-API / 软解</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#111;"></div>
+          <div class="panel">
+            <div class="ph"><span>解码模式</span><span>✕</span></div>
+            <div class="pitem on"><span class="sl">自动</span><span class="sr">vaapi-copy</span></div>
+            <div class="pitem"><span class="sl">MediaCodec</span><span class="sr"></span></div>
+            <div class="pitem"><span class="sl">MediaCodec-copy</span><span class="sr"></span></div>
+            <div class="pitem"><span class="sl">VA-API (copy)</span><span class="sr"></span></div>
+            <div class="pitem"><span class="sl">软解 (no)</span><span class="sr"></span></div>
+            <div class="pitem" style="margin-top:6px;"><span class="sl">优先顺序</span><span class="sr">mediacodec→mediacodec-copy→vaapi→no</span></div>
+          </div>
+        </div>
+        <div class="caption"><b>闭环 PRD 缺口：</b>PRD 要求硬解/兼容硬解/软解三态切换。面板列出自动(实际 vaapi-copy)/MediaCodec/MediaCodec-copy/VA-API/软解，并显示当前生效解码器与优先顺序（文档 05/13）。</div>
+      </div>
+
+      <!-- 28 SMB 根管理 -->
+      <div class="screen">
+        <h3>㉘ SMB 根管理（编辑 / 删除 / 重排）</h3>
+        <span class="tag">V15 新需求：NAS 根可编辑删除</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">SMB 服务器</div><div class="sp"></div><div class="ic">＋</div></div>
+            <div class="root"><div class="ico">🌐</div><div><div class="tt">192.168.3.65 / media</div><div class="st">已连接 · 复用会话</div></div><div class="act" style="color:var(--mut);">✎ 删除</div></div>
+            <div class="root"><div class="ico">🌐</div><div><div class="tt">192.168.1.50 / Movies</div><div class="st">已连接</div></div><div class="act" style="color:var(--mut);">✎ 删除</div></div>
+            <div class="root"><div class="ico">🌐</div><div><div class="tt">yanNAS / 1</div><div class="st">已连接</div></div><div class="act" style="color:var(--mut);">✎ 删除</div></div>
+            <div class="sec">长按可拖动重排 · 点击进入编辑凭证</div>
+          </div>
+        </div>
+        <div class="caption"><b>闭环 V15 缺口：</b>进度 V15 标记"支持 NAS 根管理"为 V1 UI 需求。本屏提供已添加 SMB 根的编辑/删除/重排；同一 NAS 多个根复用认证会话（文档 11）。</div>
+      </div>
+
+      <!-- 29 新建文件夹对话框 -->
+      <div class="screen">
+        <h3>㉙ 新建文件夹对话框</h3>
+        <span class="tag">V1 基础管理：新建子文件夹</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#eee;">
+            <div class="list" style="opacity:.5;"><div class="row"><div class="fi f">DIR</div><div><div class="nm">[HDR] 2001.USA</div></div></div></div>
+            <div class="dialog" style="bottom:auto;top:150px;">
+              <div class="dt">新建文件夹</div>
+              <input value="新建文件夹"></input>
+              <div class="db"><button>取消</button><button class="ok">创建</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>闭环 V1 缺口：</b>⑦ 仅示属性/删除确认；此处补"新建文件夹"对话框（输入名+取消/创建），对应 PRD V1 基础 SMB 文件夹管理之"新建文件夹"。</div>
+      </div>
+
+      <!-- 30 复制/移动冲突处理 -->
+      <div class="screen">
+        <h3>㉚ 复制/移动冲突处理</h3>
+        <span class="tag">V1.5：已存在 → 覆盖/跳过/重命名</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr" style="background:#eee;">
+            <div class="dialog" style="bottom:auto;top:120px;">
+              <div class="dt">目标已存在</div>
+              <div style="font-size:10px;color:var(--mut);margin-bottom:6px;">X-Men.First.Class.2011.mkv 已存在于 TV/</div>
+              <div class="db" style="flex-direction:column;gap:6px;">
+                <button class="ok">覆盖</button>
+                <button>跳过</button>
+                <button>重命名为 X-Men...(1).mkv</button>
+                <button class="bad">取消</button>
+              </div>
+              <label style="display:flex;gap:6px;font-size:9px;color:var(--mut);margin-top:8px;align-items:center;"><input type="checkbox"> 应用于全部</label>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><b>闭环 V1.5 缺口：</b>⑥ 粘贴条未含冲突处理。本屏补"目标已存在"处理：覆盖/跳过/重命名 + 应用于全部。冲突语义与取消后清理见文档 06 V1.5（前置 V1.5 排期）。</div>
+      </div>
+
+      <!-- 31 打开方式 / Intent / Open URL -->
+      <div class="screen">
+        <h3>㉛ 打开方式 / Open URL / Intent</h3>
+        <span class="tag">PRD：Intent 打开 · nassmb/file/content</span>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="bar"><div class="ic">‹</div><div class="ttl">打开</div><div class="sp"></div></div>
+            <div class="searchbox" style="margin-top:12px;"><div class="sin">🔗</div><input value="nassmb://smb/"></input></div>
+            <div style="padding:2px 11px;"><span class="chip">最近</span><span class="chip">SMB 根</span><span class="chip">本地</span></div>
+            <div class="list">
+              <div class="row"><div class="fi v">MKV</div><div><div class="nm">dune.2160p.mkv</div><div class="mt">最近播放</div></div></div>
+              <div class="row"><div class="fi n">DIR</div><div><div class="nm">\\nas\media\Movies</div><div class="mt">SMB 根</div></div></div>
+            </div>
+            <div class="caption" style="margin:8px 11px 12px;width:auto;">也支持系统"分享/打开"Intent 与 <b>file://</b>、<b>content://</b>（文档 06 / 21-B4）。</div>
+          </div>
+        </div>
+        <div class="caption"><b>闭环 PRD 缺口：</b>PRD 列"Intent 打开"。开放独立打开入口（Open URL：nassmb:// / file://）+ 最近/SMB根快捷；并承接系统分享 Intent 与 content://（优先级低于 nassmb/file）。</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="foot">UI 完整原型 V3.5：在 V3.4(时间置顶/进度可拖动/可点路径/多选全选) 基础上，对抗性复审补 6 屏缺口（㉖–㉛）。共 31 屏，底座仍为 mpv-android。</div>
+</div>
+</body>
+</html>
