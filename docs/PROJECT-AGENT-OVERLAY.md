@@ -64,6 +64,9 @@
 | P0-C-1 真实 SMB 长片 | mpv 单底座：真实 NAS 4K ≥5min + seek + 断线 | ✅ 已完成（4K HDR杜比视界片源nassmb://smb/播放验证通过，音视频同步正常） | code-review-bugfix |
 | P0-C-2 底座冻结决策 | mpv 单底座冻结决策 + 更新全文档 | ✅ 已完成（mpv单底座冻结，P0全部通过） | documentation-and-adrs |
 | V1 基础播放器 | PlayerCore 实现 + SMB 浏览 + 播放闭环 | 可安装 APK + 测试报告 | feature-addition |
+| V1-UI-1 文件浏览器 | 本地+SMB统一浏览器（V3.5屏①-⑫）：快速访问/多选/长按菜单/搜索/回收站/视图排序/路径导航 | 文件浏览+单击播放+多选操作+搜索可用 | feature-addition |
+| V1-UI-2 播放界面 | 播放器UI（V3.5屏⑬-㉑）：时间置顶+5列控制+调速预设+进度条拖动+手势三分区+菜单面板 | 播放/暂停/seek/调速/手势/音轨字幕/比例旋转可用 | feature-addition |
+| V1-UI-3 设置与诊断 | 设置页+诊断HUD+媒体信息+解码模式+SMB根管理+打开方式（V3.5屏㉒-㉛） | 设置可保存+诊断显示+SMB根可编辑+Intent可打开 | feature-addition |
 | V2 固定中线时间线 | 时间模型 + 缩略图 + 预览实例 | 时间线可交互 + 降级回退 | feature-addition |
 
 ## 6. 外环 5 总测清单

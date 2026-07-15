@@ -5,6 +5,7 @@
 - V2 (2026-07-13): feature-browser 明确"多 NAS 根 + 通用文件夹视图"（视频+子文件夹混合、单击播放、长按删除/信息），与文档 06/11 对齐。
 - V3 (2026-07-13): V1 收敛为浏览与基础文件操作；后台复制/移动和传输前台服务后置 V1.5。
 - V4 (2026-07-14): 第二轮对抗性审核——补 `core-player-libvlc` 模块，`core-player-api` 升级为底座抽象层；`core-player-mpv` 不再是唯一播放实现。
+- V5 (2026-07-15): 底座冻结为 mpv-android 单底座——移除 `core-player-libvlc`；feature-browser 补 V3.5 UI 原型同步功能（快速访问/回收站/搜索/多选/视图排序/上下文菜单拆分/打开方式）；补 feature-diagnostics 和 feature-playlist 模块描述。
 
 ## 模块
 
@@ -14,24 +15,36 @@ core-model
 core-storage
 core-smb-api
 core-player-api          ← 底座抽象接口 (PlayerCore)
-core-player-mpv          ← MpvCore 实现 (libmpv + JNI)
-core-player-libvlc       ← LibVlcCore 实现 (LibVLC AAR)
+core-player-mpv          ← MpvCore 实现 (libmpv + JNI)，唯一播放实现
 core-media
-feature-browser
-feature-player
-feature-timeline
-feature-diagnostics
+feature-browser          ← 文件浏览（本地+SMB统一）
+feature-player           ← 播放界面+手势+控制栏
+feature-timeline         ← 固定中线时间线（V2）
+feature-diagnostics      ← 诊断HUD + 媒体/源信息
+feature-playlist         ← 播放列表 + 收藏 + 历史续播
+feature-settings         ← 设置 + SMB/URL管理 + 手势参数
 ```
 
-`core-model` 只放连接、资源、媒体、播放和诊断快照；`core-*api` 不依赖 Android UI；Feature 模块依赖 API 和 UseCase，不直接调用 JNI。`core-player-mpv` 是唯一允许持有 libmpv 句柄的 Kotlin 模块；`core-player-libvlc` 是唯一允许持有 LibVLC `MediaPlayer` 引用的 Kotlin 模块。两者均实现 `core-player-api` 的 `PlayerCore` 接口。Phase 0 验证完成后冻结底座，移除未选中的实现。
+`core-model` 只放连接、资源、媒体、播放和诊断快照；`core-*api` 不依赖 Android UI；Feature 模块依赖 API 和 UseCase，不直接调用 JNI。`core-player-mpv` 是唯一允许持有 libmpv 句柄的 Kotlin 模块，实现 `core-player-api` 的 `PlayerCore` 接口。`PlayerCore` 抽象接口保留但 V1 只有 `MpvCore` 一个实现。
 
 ### feature-browser（同一 NAS 多 SMB 文件夹根 + 通用文件夹视图）
 
-- **根选择**：首屏/侧栏展示已添加的**同一 NAS 上的多个 SMB 文件夹**（多根），用户选择"当前播放的文件夹路径"作为浏览根；同一 NAS 多个根复用认证会话。
-- **通用视图**：选定根内按通用文件管理器展示——`FolderEntry` 与 `VideoEntry` 混合列表，文件夹恒在文件前，支持名称/修改时间/大小排序；点击 `FolderEntry` 下钻，面包屑回退。
-- **单击播放**：点击 `VideoEntry` → 转为 `nassmb://` 资源 ID → 启动 `feature-player`（见文档 06/11）。
-- **长按菜单**：长按条目弹出操作（至少 `删除`、`查看信息`）；`查看信息` 展示 `VideoEntry` 属性，`删除` 走二次确认后调用 Native SMB 层 `delete`（见文档 11）。
-- **V1.5 传输列表**：后台 move/copy 与传输面板在 V1.5 实现；在明确前台服务类型、取消和断线语义前不承诺后台不中断。
+对齐 UI 原型 V3.5 屏 ①–⑫（`docs/design/ui-prototype-v3.html`）：
+
+- **无独立主界面**：文件浏览器即首页（屏 ①），顶部固定快速访问 + 浏览入口（本地/NAS）+ 最近播放。
+- **侧栏抽屉**（屏 ②）：主页 / 本地文件夹 / 回收站 / NAS 多根 / 固定快速访问 / 设置。
+- **根选择**：侧栏展示已添加的同一 NAS 上的多个 SMB 文件夹（多根），用户选择当前浏览根；同一 NAS 多根复用认证会话。
+- **通用视图**（屏 ③）：选定根内按通用文件管理器展示——`FolderEntry` 与 `VideoEntry` 混合列表，文件夹恒在文件前，支持名称/修改时间/大小/自然数字排序；面包屑路径**可点击分段跳转**；顶栏 `‹` 返回上层。
+- **单击播放**：点击 `VideoEntry` → 转为 `nassmb://` 资源 ID → 启动 `feature-player`。
+- **多选模式**（屏 ④）：顶栏 `☑` 进入选择模式；每行勾选框 + `▣` 全选/反选 + 计数；底部工具栏 复制/移动/重命名/删除/更多。重命名/删除在**选择模式底部工具栏**中，不在长按菜单。
+- **长按菜单**（屏 ⑤）：文件夹 = 添加书签/属性/设置；视频 = 分享/添加书签/打开为(播放)/属性/设置。
+- **固定快速访问**（屏 ⑩）：长按「添加书签」固定到首页快速访问栏；管理页可取消固定与重排序。
+- **回收站**（屏 ⑪）：删除默认进回收站（保留原路径），支持恢复/彻底删除/清空，30 天自动过期。
+- **搜索**（屏 ⑫）：实时过滤，支持类型（视频/文件夹）与范围（当前共享/全部 NAS）筛选。
+- **视图与排序设置**（屏 ⑧）：列表/网格/详情视图；名称/时间/大小排序；自然数字排序；显示隐藏文件/缩略图。
+- **操作对话框**（屏 ⑦）：属性（大小/时长/编码/路径）、重命名、删除确认（完整路径+二次确认）、新建文件夹。
+- **复制/移动粘贴条**（屏 ⑥，V1.5）：选择目标目录后底部显示 取消/贴上。
+- **V1.5 传输列表**（屏 ㉕）：后台 move/copy 与传输面板在 V1.5 实现。
 - `feature-browser` 的 V1 只消费 Native SMB 层 DTO（目录/信息/重命名/删除/新建文件夹），不直连 libsmb2，不持凭据；V1.5 再扩展移动、复制和传输进度。
 
 ## 存储
