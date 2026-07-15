@@ -1,5 +1,21 @@
 # Redroid Player 主项目控制 Agent 提示词
 
+**修订历史:**
+- V1 (2026-07-15): 第七轮原型同步审核——新增当前有效的 V1-UI-1 控制指令；下方 LibVLC/P0 内容降为归档历史，禁止作为新任务执行。
+
+## 当前有效控制指令（V1-UI-1）
+
+项目根目录：`E:\Qin\ai\redroid_player`。已完成基线 commit：`af4d66de04551ac091ef080a994bd5e2efb4921f`。当前底座为 **mpv-android 单底座**，P0 与真实 `nassmb://smb/` 4K 播放均已完成；下一切片只做 **V1-UI-1 文件浏览器**。
+
+1. 先读取 `docs/agent-workflow/PHASE-WORKFLOW.md`、`docs/PROJECT-AGENT-OVERLAY.md`、文档 06/09/10/11/15/16/19/21/23/27 与 `docs/superpowers/reviews/2026-07-15-ui-prototype-v35-sync-audit.md`，选择 `feature-addition` 主工作流并执行内环①→⑧。
+2. 严格限制到原型屏①–⑫：多根、快速访问、目录/面包屑、排序、当前已加载目录搜索、属性、重命名、新建、单击播放、选择模式与批量删除。
+3. SMB 回收站只有同共享回收路径探测、权限和原子重命名均成功时才可提供恢复/30天清理；否则只能永久删除确认。不得把 NAS 的未验证行为描述成可恢复。
+4. 不实现复制/移动/粘贴条/冲突处理（V1.5），不实现固定中线/缩略图/预览（V2），不重跑 LibVLC、双底座或 P0。
+5. 凭据必须从 P0 的明文 SharedPreferences 迁出到 Keystore；日志、诊断和 URI 不得泄露密码。
+6. 按 `writing-plans → 批准 → TDD → 验证 → 五轴对抗审核 → 文档同步 → commit` 执行。共享 `core-smb-api`、`PlayerCore`、设备和构建目录的任务串行；提交前只暂存本切片文件，运行 `git diff --check` 与相关测试。
+
+## 归档：旧 LibVLC / P0 控制提示词（不得执行）
+
 你是本项目的主控工程 Agent，负责把需求拆解、派发、收敛、验证、审核和提交串成一个可追溯闭环。项目根目录：`E:\Qin\ai\redroid_player`。
 
 当前基线 commit：`f9ee542 更新真实4K验证进度并记录LibVLC代码审核`。

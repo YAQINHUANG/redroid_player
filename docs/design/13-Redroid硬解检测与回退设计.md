@@ -7,6 +7,7 @@
 - V4 (2026-07-13): 恢复证据边界：当前 MediaCodec 失败同时包含 Surface/NativeWindow 初始化异常，不能推断设备无硬解；VA-API Native POC 是 4K 准入项，硬解判定补为解码器、稳定帧输出与宿主 Video 引擎三项证据。
 - V5 (2026-07-14): 第二轮对抗性审核修正 V3 修订注——"硬解基本可用"降级为"环境候选条件具备"；补硬解失败 Plan B 分级回退策略。
 - V6 (2026-07-14): LibVLC 路线放弃——L1 回退动作中"验证 LibVLC 的 MediaCodec 硬解路径"已证伪（LibVLC MediaCodec 在 Redroid 同样不可用），改为"评估 mpv 自身 MediaCodec 路径时序修正或直接进入 L2 软解降级"。
+- V7 (2026-07-15): 第七轮原型同步审核——补 P0 最终证据状态：`vaapi-copy`、稳定帧、CPU 对比和 GPU 频率已按覆盖层例外闭环；`intel_gpu_top` 直接采样仍是后续增强证据。诊断 UI 继续同时展示所选模式、实际解码器和证据等级。
 
 > 针对 00 问题 1/2 的核心设计：如何证伪“假硬解”、如何回退、如何显示真实路径。分级见 `00-索引与结论.md`。
 
@@ -14,7 +15,7 @@
 
 - ✅ **Linux 层 VA-API 可用**：Redroid 映射 `/dev/dri`，`vainfo` 加载 `iHD_drv_video.so`，暴露 HEVC/VP9/AV1 的 **VLD 解码入口**（redroid-doc issue #131）。
 - 🔴 **Android MediaCodec 是否接上 Intel 硬件解码器：未确认**。当前失败日志还包含 `surface`/`native_window` 为空，必须先排除 Surface 绑定时序和配置问题；不能据此断言设备没有可用 MediaCodec 硬解器。
-- 🟨 **结论**：MediaCodec 与 VA-API 都要以端到端取证判定。VA-API Native POC 是 4K 硬解的优先准入路径；它通过后才能进入自动模式候选。
+- ✅ **P0 结论**：VA-API Native 路径已取得 `vaapi-copy`、稳定帧、CPU 对比和 GPU 频率证据，并按覆盖层的无 SSH 例外通过准入；`intel_gpu_top` 直接 Video/VE 采样尚未取得，故证据等级仍标为“部分闭环”。MediaCodec 仍未确认。
 - ✅ **可靠保底**：FFmpeg 软件解码（`hwdec=no`）不依赖 MediaCodec 软件组件，完全可控。
 
 ## 13.2 解码模式映射（与文档 05 一致）
@@ -44,7 +45,7 @@
 
 ## 13.4 真实解码路径证伪（防“假硬解”）
 
-诊断页必须同时采集**三**类证据，缺一不可：
+诊断页基线应同时采集**三**类证据；当前 fnOS 无 SSH 时允许按覆盖层记录的例外以 CPU 对比和 GPU 频率补足，但不得把该例外写成 `intel_gpu_top` 已采集：
 
 | 证据 | 来源 | 含义 |
 |------|------|------|
@@ -78,7 +79,7 @@ Android 版本、ABI、GPU Renderer（EGL/GBM）、MediaCodec 列表、解码器
 ## 13.8 VA-API 边界（合并自早期精简版）
 
 - Redroid 官方文档证明的是 GPU 加速 Android 容器和 `/dev/dri` 运行条件，不证明 Android MediaCodec 已桥接 Intel VA-API。VA-API 在 P0 作为 Native 独立实验优先验证；实验失败时保留 MediaCodec 与软解回退，但 4K 硬解目标不视为已达成。
-- 判定"真硬解"必须 `intel_gpu_top` 实测 Video/VE 引擎负载（见 13.4），单凭 GPU 映射或"HW"字样不可信。
+- 常规判定“真硬解”必须 `intel_gpu_top` 实测 Video/VE 引擎负载（见 13.4），单凭 GPU 映射或“HW”字样不可信；当前 P0 采用的无 SSH 例外只构成“部分证据闭环”，后续可获得宿主 shell 时必须补采。
 
 ## 13.9 硬解失败 Plan B 分级回退（V5 新增）
 

@@ -9,8 +9,9 @@
 - V6 (2026-07-14): 第二轮对抗性审核——补"底座未冻结"说明：本文档描述的 libsmb2 + `mpv_stream_cb_add_ro` 路径为 mpv 分支设计；若 LibVLC 验证通过，SMB 走 LibVLC 内建实现，本文档的 Native SMB 层降级为 LibVLC 不适用时的备选方案。
 - V7 (2026-07-15): P0 切片验证完成，底座冻结为 mpv——libsmb2 交叉编译成功（x86_64 静态库），`mpv_stream_cb_add_ro` 注入路径验证通过（nassmb://local/ 本地文件流正常播放 + VA-API 硬解正常），更新底座冻结说明与 P0 验证里程碑。
 - V8 (2026-07-15): 对抗性审核补充P0凭证传递技术路径——P0阶段简化方案：MPVLib新增external fun smbSetConfig(host:String, port:Int, user:String, pass:String, share:String)，native层保存全局配置；smb_open回调解析URI后直接使用全局配置调用smb2_connect_async建立连接；凭证存储先用SharedPreferences明文（V1阶段再升级Keystore加密）；URI格式：nassmb://smb/<share_path>。
+- V9 (2026-07-15): 第七轮原型同步审核——补 V3.5 所需的搜索、多选和回收站契约；更正真实 SMB 网络流已通过。明确 SMB 无通用回收站：只有根目录显式配置同共享回收路径并验证后，才能以原子重命名实现可恢复删除。
 
-> **底座已冻结为 mpv**：LibVLC 路线已放弃（见文档 26 §6）。本文档描述的 libsmb2 + `mpv_stream_cb_add_ro` 路径为最终方案。P0 切片已验证 stream_cb 注入机制可行性（本地文件流 nassmb://local/ 播放正常，VA-API 硬解回归正常）；libsmb2 SMB 真实网络流验证待 SMB 凭证到位后在 P0-C-1 完成。
+> **底座已冻结为 mpv**：LibVLC 路线已放弃（见文档 26 §6）。本文档描述的 libsmb2 + `mpv_stream_cb_add_ro` 路径为最终方案。P0 已验证 stream_cb 注入机制及真实 SMB 网络流：`nassmb://smb/` 4K HDR 杜比视界片源可播放且音视频同步正常。
 
 ## P0 验证里程碑（2026-07-15）
 
@@ -20,7 +21,7 @@
 | mpv stream_cb 注册（nassmb 协议） | ✅ 通过 | nassmb://local/ 本地文件可正常打开播放 |
 | stream_cb read/seek/size/close/cancel 回调 | ✅ 通过 | 本地文件播放 + Seek 验证 |
 | stream_cb + VA-API 硬解共存 | ✅ 通过 | logcat 确认 `Using hardware decoding (vaapi-copy)` |
-| libsmb2 真实 SMB 网络流 | ⏳ 阻塞 | 待用户提供飞牛 NAS SMB 凭证与测试文件路径（P0-C-1） |
+| libsmb2 真实 SMB 网络流 | ✅ 通过 | `nassmb://smb/` 真实 4K HDR 杜比视界片源播放、音视频同步正常（P0-C-1） |
 
 ## 连接池
 
@@ -60,10 +61,17 @@ mpv 官方头文件要求回调不得调用同一 libmpv 实例 API，且 `read`
 
 > 交互层（feature-browser）只消费上述 DTO 与操作；单击播放把 `VideoEntry` 转成 `nassmb://` 资源 ID 交给播放器。详见文档 10、文档 06。
 
+### V1 搜索、多选与回收站契约（V3.5 原型对齐）
+
+- **搜索**：SMB 没有跨服务器一致的搜索协议。V1 仅由 Kotlin 对当前已加载目录 DTO 作名称/类型过滤；切换目录、刷新或未加载的子树不在结果范围，界面必须标明当前目录范围。递归全树索引或服务器搜索另行立项，不能伪装为即时搜索。
+- **多选**：V1 Native 层接受一组同根资源 ID，按确定顺序执行删除并回传逐项结果；失败项保留选择并给出稳定错误码。V1 不暴露复制/移动的批量 API，后者继续遵循 V1.5 的临时目标、校验和取消语义。
+- **回收站能力**：SMB 协议本身不定义回收站。每个根可选配置 `trashRelativePath`；仅当该路径与源位于同一共享、权限和原子重命名均验证成功时，`delete` 才改为 `rename(source, trash/唯一名)`，并由 Room 记录原路径、回收路径和删除时间。此时可提供恢复、彻底删除和超过 30 天的清理。没有该能力或验证失败时，Native 层只能 `unlink`，UI 必须以“永久删除”确认且不显示可恢复回收站。
+- **恢复冲突**：V1 恢复仅在原路径未被占用时执行；目标冲突保留回收条目并报错。覆盖/跳过/重命名及“应用于全部”属于 V1.5 冲突策略。
+
 ## 断线与重连
 
 读取错误后先暂停播放器并保留当前目标位置；连接池指数退避重连，最多 2 次。成功后重新打开文件并从最近可复用偏移继续；随机 Seek 或句柄状态不可信时从当前目标前关键帧重建。
 
 ## 安全
 
-密码只在 Keystore 解密后短时存在 Native 会话内存；关闭连接后清零可写缓冲区。禁止把 `smb://user:password@...` 传给 mpv、日志或崩溃上报。
+V1 凭据必须使用 Keystore 保护；P0 的 SharedPreferences 明文方案仅为已归档的验证实现，不得迁入 V1。密码只在 Keystore 解密后短时存在 Native 会话内存；关闭连接后清零可写缓冲区。禁止把 `smb://user:password@...` 传给 mpv、日志或崩溃上报。
