@@ -24,8 +24,8 @@
 | 技术验证 APK 方案 | `docs/design/14-技术验证APK方案.md` |
 | 分阶段开发计划 | `docs/design/16-分阶段开发计划.md` |
 | 遗留盲点 | `docs/design/21-遗留盲点与未决项.md` |
-| 进度状态 | `docs/design/23-项目进度与阶段状态.md` |
-| WSL2 构建部署手册 | `docs/design/24-WSL2构建与部署手册.md` |
+| 进度状态（含 **Agent 踩坑备忘**） | `docs/design/23-项目进度与阶段状态.md` |
+| WSL2 构建部署手册 | `docs/design/24-WSL构建与部署手册.md` |
 | 候选播放器 POC | `docs/design/26-候选播放器横向POC报告.md` |
 | 对抗性审核记录 | `docs/design/27-对抗性审核记录.md` |
 | VA-API 硬解 POC | `docs/design/28-VA-API硬解POC方案与构建记录.md` |
@@ -36,7 +36,7 @@
 |---|---|
 | 连接 Redroid | `D:\Dev\Android\sdk\platform-tools\adb.exe connect 192.168.192.159:5555` |
 | 安装 APK | `D:\Dev\Android\sdk\platform-tools\adb.exe install <apk路径>` |
-| mpv 构建 (WSL2) | 见 `docs/design/24-WSL2构建与部署手册.md` |
+| mpv 构建 (WSL2) | **必须** `wsl -d Ubuntu`；见 `docs/design/24-WSL构建与部署手册.md` + 文档 23「Agent 踩坑备忘」 |
 | vainfo 检查 | `adb shell vainfo` |
 | intel_gpu_top | `adb shell intel_gpu_top`（需 root） |
 
