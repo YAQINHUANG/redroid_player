@@ -378,3 +378,26 @@ class MainGrabThumbnailProvider(...) // 宸ヤ綔绾跨▼ + Gate锛歬eyframes 
 - 缁撹锛歚PASS_WITH_FIXES`锛汣1/C2 + I1鈥揑5 宸插苟鍏?搂1.4銆乀ask 2/5/6/8锛堣糠浣犳潯璇箟銆佸洓鎬侀攣銆乧ancel/fail銆佹崗鍚堜粎璇﹁鍥俱€侀暱鎸夊€嶉€熼潪鍩虹嚎锛?- [x] 鎵嬪娍/鐘舵€佹満瀹￠€氳繃
 - [x] **璁″垝鎵瑰噯锛屽彲杩涘叆鈶?*锛堢敤鎴蜂笉鍦ㄧ嚎锛歅HASE-WORKFLOW 鍚堝苟鍚庣户缁級
 
+
+---
+
+## 6. V3 手势复审补丁（2026-07-16）
+
+来源：[审计划-手势状态机](664ec6de-de25-4891-9029-ae9ec519a320) · 结论 `PASS_WITH_FIXES`（Critical=0）。
+
+### 修订（Important → 实现/验收须遵守）
+
+| ID | 条文 |
+|---|---|
+| I1 | **Task 5 四态锁对称**：`SeekBar.onStartTrackingTouch`→`SEEKBAR`；`player` DOWN→`VIDEO`；`TimelineStripView` 在 `VIDEO\|SEEKBAR` 时忽略；UP/CANCEL→`NONE`。 |
+| I2 | **Task 6 阶段**：`cancelAll` + `absolute+exact` 属 `COMMITTING_SEEK`；帧确认后才进 `RESTORING`。顺序：确认帧 → 隐藏预览/主 Surface 可见 → 恢复 mute →（可选 speed）→ play。 |
+| I3 | **§1.1 / 任务 14**：删除「长按倍速不退化」。本切片不实现长按倍速；回归基线仅 `GestureZone` 1/3 + 双击 `SeekFixed` + 横滑 Seek（相对文档 19 任务 14 的缩窄）。 |
+| I4 | **捏合不进 Scrub**：详视图双指 `zoomBy` 不得 `onPointerDown`/pause/mute/bump seek gen；仅改密度 `d`。 |
+| I5 | **底栏命中区**：`player.xml` 迷你条与 `playbackSeekbar` 命中不重叠（margin/高度），避免底栏双 Seek。 |
+
+### Nice（不阻塞）
+
+- N1：`onSeekFailed` 可重试时回 `SCRUBBING`；关详视/destroy 走 `onCancel`→RESTORING（实现已优先 abort 恢复释锁，可保留）。
+- N2：08 `RECONNECTING`×Scrub 留 V2.1。
+
+- [x] 手势复审 Important 已写入本计划 V3（实现侧大部分已落地；I5 命中区与 I1 对称接线以代码/真机再核）。
