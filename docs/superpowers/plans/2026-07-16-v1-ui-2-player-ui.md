@@ -827,7 +827,7 @@ REM 期望：无真实密码命中
 ## 8. 完成判定（切片结束时填写）
 
 1. 代码修改清单：见完成报告（player/ + player.xml + MPVActivity 等；github/ untracked）
-2. 构建结果：uild_output/mpv-android-x86_64-v1-ui-2-debug.apk；单测 BUILD SUCCESSFUL
+2. 构建结果：`build_output/mpv-android-x86_64-v1-ui-2-debug.apk`；单测 BUILD SUCCESSFUL
 3. 设备测试结果：待用户（设备 offline）
 4. 进度文档修订：23 V22；27 V11
 5. 已知问题/遗留：真机清单；纯音频隐藏；手势 pref 迁移
