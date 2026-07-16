@@ -20,7 +20,7 @@
 - UI 只经 `MPVLib` / `MPVView`
 - SMB 密码禁止写入日志、URI、诊断 HUD、关于导出
 - `github/mpv-android/` 整树 untracked，直接改
-- 用户可见字符串英文；代码注释中文；commit 中文
+- 用户可见文案强制简体中文（PRD V12 / Overlay）；代码注释中文；commit 中文；技术标识可保留英文
 - UTF-8 无 BOM；默认不 push
 - UX 基线：`ui-prototype-v3.html` V3.5
 
