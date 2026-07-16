@@ -255,11 +255,11 @@ adb logcat -d | findstr /i "password passwd secret"
 
 ## 11. 完成判定（切片结束时填写）
 
-1. 代码修改清单：见 `github/mpv-android/`（untracked）— `settings/`、`diagnostics/`、`player/DecodeModePanel.kt`、`OpenActivity.kt`、`SmbRootManageActivity.kt`、`PlaylistDialog` Resume、`preferences_root.xml`、`MPVActivity` 接线；④ 补 `CredentialMigration` 启动、`PathRedactor` Log。
-2. 构建结果：Windows `assembleDefaultDebug` SUCCESSFUL → `app/build/outputs/apk/default/debug/app-default-x86_64-debug.apk`；WSL 失败（bash 不可用）。
-3. 设备测试：pending（Redroid 真机待用户）；单测 74 GREEN。
-4. 进度文档：`23` V25、`27` 第十二轮、`19` V4。
-5. 遗留：收藏播放列表可空；真机 HUD/解码/SMB/Open 验收；WSL 构建环境。
+1. 代码修改清单：见 `github/mpv-android/`（untracked）— `settings/`、`diagnostics/`、`player/DecodeModePanel.kt`、`OpenActivity.kt`、`SmbRootManageActivity.kt`、`PlaylistDialog` Resume、`preferences_root.xml`、`MPVActivity` 接线；④ 补 `CredentialMigration` 启动、`PathRedactor` Log；第十三轮后补 `filepath` 凭证拦截、标题/通知脱敏、`AppCompatDelegate` zh-CN、隐藏 `hardware_decoding` UI。
+2. 构建结果：Windows 调试 APK 可用（缺完整 SMB JNI 时勿做浏览验收）；WSL 全量 APK `build_output/app-default-x86_64-wsl-debug.apk`（`wsl -d Ubuntu`）。
+3. 设备测试：✅ Redroid 四门禁已过（23 V26，截图 `build_output/v1ui3_*.png`，英文 UI 时代）；单测 74 GREEN。中文 UI 源码已落地，**en-US 设备中文复验截图待补**。
+4. 进度文档：`23` V29、`27` 第十二/十三轮、`19` V5。
+5. 遗留：收藏播放列表可空；中文 UI 真机复验截图；V2 计划未落盘。
 6. 下一切片：V2 固定中线时间线。
 
 ---
