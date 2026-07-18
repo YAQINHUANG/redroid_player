@@ -11,6 +11,20 @@ captures/
 .externalNativeBuild/
 gradle-temp/
 
+# 真机测试、构建与恢复产生的非源码证据；正式报告保留在 docs/。
+build_output/
+test_artifacts/
+screenshots/
+downloads/
+recovery/
+tmp_apk_compare/
+*.apk
+
+# 嵌套仓历史元数据与本机 SDK/二进制。
+**/.git.bak.nested/
+**/app/src/main/jniLibs/
+sdk/
+
 # 原生构建中间产物
 *.o
 *.so.tmp

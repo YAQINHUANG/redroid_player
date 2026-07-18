@@ -1,0 +1,73 @@
+# 2026-07-18 项目状态对抗性审计
+
+**修订历史:**
+- V1 (2026-07-18): 审核当前代码、文档、UI、历史基线和 Redroid 设备状态，记录提交前阻断项与下一阶段建议。
+
+## 审计范围与证据
+
+- 当前根仓提交：`46f4afe`。
+- 旧的 Android 独立仓 Git 元数据保留在 `github/mpv-android/.git.bak.nested`；其中时间线基线提交为 `76433a1`，其父链包含 `b6b80cb`。
+- 当前 `github/mpv-android` 已由根仓管理，不能再以其为独立 Git 仓提交。
+- 已运行：`./gradlew.bat :app:testDefaultDebugUnitTest :app:assembleDefaultDebug`，结果成功。`local.properties` 中的 `sdk.dir` 无效，构建依赖当前终端设置的 `ANDROID_HOME`/`ANDROID_SDK_ROOT`。
+- 设备仅只读检查：`192.168.192.159:5555` 为参考机，未安装、停止或修改；`192.168.192.159:5556` 为新机。两者当前包版本均为 `versionCode=8046`、`versionName=2026-04-25-release`。
+
+## 进度与历史基线
+
+| 项目 | 结论 | 证据 |
+|---|---|---|
+| 时间线核心文件是否被删除 | 未发现删除 | 对 `76433a1` 的时间线、`MPVActivity`、`MpvApp`、`player.xml` 文件树逐项检查均存在。 |
+| 行为是否保持一致 | 否 | 当前树相对 `76433a1` 在 `MPVActivity`、`TimelineController`、`TimelinePreviewProvider`、`player.xml` 等存在未入库行为差异。 |
+| 当前构建 | 通过，但可复现性不完整 | Gradle 成功；`local.properties` 的 SDK 路径警告仍存在。 |
+| 当前真机双指验收 | 未通过/未执行 | 本次仅检查新机包与进程；未注入或执行真实双指操作。 |
+
+## 对抗性审核发现
+
+### Required：缩放热路径重新绑定两套时间线和 HUD
+
+`TimelineController.onDensityChanged()` 调用 `rebindViewsLightweight()`；该方法同时对普通时间线和详情时间线调用 `bindModel()`，并刷新详情 HUD。它会在每个已合并显示帧触发，即使普通时间线已隐藏也会参与 UI 刷新。
+
+这与暂停式预览设计 V8/V9 中“缩放期不重绑两套视图及 HUD”的约束相反，且直接对应用户报告的双指缩放卡顿。
+
+修复方向：缩放期由正在接收手势的详情 `TimelineStripView` 自行 `invalidate()`；控制器只在缩放结束后进行一次完整重绑和缓存槽位刷新。修复必须先增加能捕获普通条带/HUD 不被逐帧绑定的回归测试。
+
+### Required：缩小手感的回归测试被删除
+
+`TimelineCoordinateModelTest.zoomOutGesture_reducesDensityFasterThanRawScale` 已不在当前树。实现改为 `zoomByDeltaSpan()`，使用固定 `sensitivity = 2.0f`，但没有与“缩至最小范围不需要反复捏合”对应的单元测试或真机量化证据。
+
+修复方向：用固定视口、时长和手势累计距离定义最小可接受缩小次数，先写失败测试，再调整手势映射；放大和缩小应分别有回归覆盖。
+
+### Required：文档与实现存在互相矛盾的时间线定义
+
+- 设计文档 V8/V9 写明缩放期不重绑双视图，代码仍重绑。
+- 实施计划正文仍描述快速预览为 `absolute+keyframes`，而当前代码和 `TimelineControllerScrubTest` 使用 `absolute+exact`。
+- 设计仍声明停止使用 `MainGrabThumbnailProvider`，但该实现重新存在于生产代码。
+
+文档必须在代码修复后按实际行为更新；在此之前不得把当前阶段标记为通过。
+
+### Required：主实例截图预览实现重新存在于生产代码
+
+`MainGrabThumbnailProvider` 会对主实例执行 `absolute+keyframes` 和 `grabThumbnail()`。当前 `MPVActivity` 传入 `DisabledPreviewProvider`，因此本次静态调用搜索未发现其在 Scrub 路径被调用；但该实现与现行设计相冲突，属于高风险死代码，后续接线极易重新引入黑屏、关键帧跳帧和主线程争用。
+
+修复方向：确认无调用后删除该实现及相关过时注释，或将其移动到明确隔离、默认不可用的实验模块；删除前必须审查全仓调用点。
+
+### Required：UI 未按 `ui-prototype-v3.html` 的视觉系统落地
+
+原型采用浅暖背景、蓝色主色、细分隔线、轻量列表与低视觉噪声；当前新机截图为黑底、紫色顶栏、较重的 Material 风格。详情时间线截图还显示大块空黑胶片区域，底部面板占用较高。
+
+这不是像素级偏差，而是视觉方向不一致。下一 UI 切片必须先明确保留原型的哪些界面、删除哪些过时屏幕，并以真实 Android 截图逐页验收；不得直接在当前黑紫主题上叠加零散样式。
+
+### Low：构建本地 SDK 路径失效
+
+`github/mpv-android/local.properties` 指向不存在的 SDK；当前构建依赖外部环境变量才通过。应在后续构建可复现性切片中修正为本机有效路径或明确由环境变量提供，且不得提交机器私有路径。
+
+## UI 审核证据
+
+- 参考：`docs/design/ui-prototype-v3.html`。
+- 当前新机相关截图：`build_output/w5556_play.png`、`build_output/t5556_detail.png`。
+- 结论：功能页面中文文本存在，但信息层级、色彩 token、列表密度和时间线空状态均未满足原型表达；本轮仅记录问题，不擅自进行 UI 重构。
+
+## 提交与后续门禁
+
+本次仅提交当前源码与文档快照，不将 APK、截图、录屏、下载包、构建目录、SDK、native 二进制、旧 Git 元数据或设备导出物纳入版本库。
+
+下一开发切片必须走 `docs/agent-workflow/PHASE-WORKFLOW.md` 的内环：清理工作区、计划、审核计划、TDD、测试、多维对抗审查、文档同步、提交。退出条件包括：缩放重绑回归测试、完整 Gradle 构建、安装到 `192.168.192.159:5556`、真实双指 4K SMB 验收。`192.168.192.159:5555` 始终只读参考。

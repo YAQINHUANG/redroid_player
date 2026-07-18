@@ -1,5 +1,8 @@
 # 项目覆盖层：Redroid NAS 视频播放器
 
+**修订历史:**
+- V1 (2026-07-18): 新增项目级规则与进度事实源入口；明确 5555 为只读参考机、5556 为新机，并将时间线性能与 UI 漂移列为重新开发前置门禁。
+
 > 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
 
 ## 1. 身份
@@ -29,13 +32,15 @@
 | 候选播放器 POC | `docs/design/26-候选播放器横向POC报告.md` |
 | 对抗性审核记录 | `docs/design/27-对抗性审核记录.md` |
 | VA-API 硬解 POC | `docs/design/28-VA-API硬解POC方案与构建记录.md` |
+| 当前进度事实源 | `docs/PROJECT-PROGRESS.md` |
+| 当前对抗性审计 | `docs/superpowers/reviews/2026-07-18-project-status-audit.md` |
 
 ## 3. 基线命令
 
 | 用途 | 命令 |
 |---|---|
-| 连接 Redroid | `D:\Dev\Android\sdk\platform-tools\adb.exe connect 192.168.192.159:5555` |
-| 安装 APK | `D:\Dev\Android\sdk\platform-tools\adb.exe install <apk路径>` |
+| 参考机（只读） | `192.168.192.159:5555`；禁止安装、停止、清数据和修改配置 |
+| 新机安装与测试 | `D:\Dev\Android\sdk\platform-tools\adb.exe -s 192.168.192.159:5556 install -r <通用APK路径>` |
 | mpv 构建 (WSL2) | **必须** `wsl -d Ubuntu`；见 `docs/design/24-WSL构建与部署手册.md` + 文档 23「Agent 踩坑备忘」 |
 | vainfo 检查 | `adb shell vainfo` |
 | intel_gpu_top | `adb shell intel_gpu_top`（需 root） |
@@ -49,6 +54,8 @@
 - 5 秒样片 liveness 不等于流畅度/硬解判定，长片测试必须用 ≥5 分钟真实文件
 - 真实 SMB 长片测试是底座冻结的前置条件
 - 禁止擅自 push；git 操作仅在用户明确要求时执行
+- 双指缩放期间禁止 seek、截图、解码、SMB 请求和双时间线/HUD 重绑；真实双指验收只能在 `192.168.192.159:5556` 完成。
+- 当前重新开发前置为 `docs/PROJECT-PROGRESS.md` 的 R0-1 至 R0-5；未关闭前不得宣称时间线或 UI 切片完成。
 
 ## 5. 阶段顺序与切片
 
