@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="primary" type="color">#722b72</item>
-    <item name="primary_dark" type="color">@color/primary</item>
-    <item name="accent" type="color">@color/primary</item>
+    <!-- 播放器/全局强调：对齐 V3.5 蓝；浏览主题另用 ui_* -->
+    <item name="primary" type="color">@color/ui_acc</item>
+    <item name="primary_dark" type="color">@color/ui_bar_dark</item>
+    <item name="accent" type="color">@color/ui_acc</item>
 
     <color name="tint_normal">#ffffff</color>
     <color name="tint_disabled">#3c3c3c</color>
@@ -12,9 +13,10 @@
     <color name="alpha12pct">#1e000000</color>
 
     <color name="tint_btn_bg_nofocus">#00000000</color>
-    <color name="tint_btn_bg_focused">#807F7FB2</color>
+    <color name="tint_btn_bg_focused">#80185FA5</color>
 
     <color name="tint_seekbar_bg">#8A8A8A</color>
+    <color name="tint_seekbar_progress">@color/ui_acc2</color>
 
     <!-- 12% black in LIGHT THEME -->
     <color name="nnf_light_separator_color">#1e000000</color>
@@ -49,4 +51,13 @@
     <color name="player_tl_tick_minor">#80FFFFFF</color>
     <color name="player_tl_playhead">#FFA32D2D</color>
     <color name="player_tl_playhead_badge">#E6A32D2D</color>
+
+    <!-- R0-5-B：播放器壳 chrome（原型 glass / dark2；Surface 保持透明叠在视频上） -->
+    <color name="player_chrome_bar">#C71C1C1A</color>
+    <color name="player_chrome_chip">#33185FA5</color>
+    <color name="player_chrome_mini_tl">#4D000000</color>
+    <color name="player_chrome_bubble">#CC2C2C2A</color>
+    <color name="player_chrome_detail_panel">#E61C1C1A</color>
+    <color name="player_chrome_detail_strip">#FF2C2C2A</color>
+    <color name="player_chrome_hud_mut">#B3FFFFFF</color>
 </resources>

@@ -1,6 +1,8 @@
 # 项目进度事实源
 
 **修订历史:**
+- V19 (2026-07-19): R0-5-B 提交入库；对抗审核见 `docs/superpowers/reviews/2026-07-19-r0-5b-adversarial-review.md`。下一切片进入 **R0-1/R0-2 真机深挖**（渲染切片已完成后）。
+- V18 (2026-07-19): 实施 **R0-5-B**：播放器壳 `player_chrome_*` Token + 强调色改 V3.5 蓝；Surface 仍黑底。设计见 `docs/superpowers/specs/2026-07-19-r0-5b-player-chrome-design.md`。
 - V17 (2026-07-19): R0-TIMELINE-RENDER-A 提交入库；下一切片 **R0-5-B**（播放器壳深色玻璃顶底栏）。缩略图解码 / Scrub / R0-7 仍不在本切片。
 - V16 (2026-07-19): R0-5-A 已提交 `26afa0f`。启动 **R0-TIMELINE-RENDER-A**（胶片槽位几何对齐 + 深色玻璃色板）；计划见 `docs/superpowers/plans/2026-07-19-r0-timeline-render-filmstrip-geometry.md`。单测+Debug APK 已绿。缩略图解码 / Scrub / R0-5 播放器壳仍不在本切片。
 - V15 (2026-07-19): R0-5-A 实施完成并装 5556：单测+Debug APK 通过；截图 `build_output/r05a_{home,drawer,folder_list,smb_config}.png`（不入库）。R0-5 记 Partial（浏览 A；播放器仍 Required）。提交待用户确认。
@@ -27,7 +29,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | 见 HEAD（含 R0-TIMELINE-RENDER-A） |
+| 根仓提交（当前开发基线） | 见 HEAD（含 R0-5-B） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-18 执行 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` 成功 |
@@ -50,19 +52,19 @@
 | R0-2 | Required（渲染后深挖） | 缩放改为帧内累加 `deltaSpan` 线性密度（灵敏度 6）；捏合/张开应对称跟手。真机双指验收待时间线渲染相关切片后再深挖。 | 真实双指确认快慢线性、捏合不再明显更卡；预览 seek 不得数秒卡住一帧。 |
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；预览为 `DisabledPreviewProvider` + 主 Surface；keyframes 表述已清除。 | 后续改 seek/Provider 时须同步修订历史，不得再写回 keyframes 预览。 |
-| R0-5 | Partial（浏览 A） | 浏览类界面已落地 `ui_*` + `AppTheme.Browser`；5556 截图方向通过（浅底/蓝强调/非紫）。播放器/时间线 UI 仍 Required。 | 播放器 UI 另开切片后关闭整项。 |
+| R0-5 | Partial（A+B） | 浏览 A + 播放器壳 B（深色玻璃顶底栏、蓝强调）已落地；未做设置/诊断全屏像素对齐。 | 设置/诊断等剩余屏另开切片后可关闭整项。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | Critical | 独立 `github/libsmb2` 仓的未跟踪测试程序含硬编码 SMB 凭证。 | 轮换凭证；删除或改为运行时注入；完成安全复审后方可单独提交。 |
 
 ## 当前阶段与下一切片
 
-R0-5-A 已提交。当前进行中：**R0-TIMELINE-RENDER-A**（胶片几何/色板）。R0-1/R0-2 真机深挖仍暂缓至本渲染切片验收后。时间线仍不得标记完成；R0-7 仍禁止擅自触碰。
+R0-5-B 已提交。当前进行中：**R0-1/R0-2 真机深挖**（先出计划并对抗审核，再改代码）。时间线仍不得标记完成；R0-7 仍禁止擅自触碰。
 
 下一开发切片建议：
 
-1. **进行中**：完成 R0-TIMELINE-RENDER-A 真机冒烟 → 提交。
-2. **其后**：R0-5-B 播放器壳 chrome（深色玻璃顶底栏）或 R0-1/R0-2 真机深挖。
-3. **勿并行**：R0-7 libsmb2 凭证须单独授权；缩略图解码服务仍属后续阶段。
+1. **进行中**：R0-1/R0-2 计划 → 对抗审核 → 5556 真机取证与最小修复。
+2. **备选**：缩略图解码服务；设置/诊断屏视觉（R0-5 收尾）。
+3. **勿并行**：R0-7 libsmb2 凭证须单独授权。
 
 ## 证据与审计
 

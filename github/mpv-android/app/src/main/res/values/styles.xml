@@ -24,23 +24,26 @@
         <item name="colorPrimaryDark">@color/primary_dark</item>
     </style>
 
-    <!-- 暗色主题：无 ActionBar，黑色背景，用于 MPV 播放器 -->
+    <!-- 暗色主题：无 ActionBar，黑色背景；强调色为 V3.5 蓝（非紫） -->
     <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryDark">@color/primary_dark</item>
-        <item name="colorAccent">@color/accent</item>
+        <item name="colorPrimary">@color/ui_bar_dark</item>
+        <item name="colorPrimaryDark">@color/ui_bar_dark</item>
+        <item name="colorAccent">@color/ui_acc</item>
         <item name="android:windowBackground">#000000</item>
         <item name="android:textColorPrimary">@android:color/white</item>
         <item name="android:textColorSecondary">#ffb0b0b0</item>
         <item name="android:windowTranslucentNavigation">true</item>
         <item name="android:windowTranslucentStatus">true</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="colorControlActivated">@color/ui_acc</item>
     </style>
 
-    <!-- 播放器全屏主题 -->
+    <!-- 播放器全屏主题：窗口仍黑，chrome 用深色玻璃 Token -->
     <style name="AppTheme.Player" parent="AppTheme">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
+        <item name="colorAccent">@color/ui_acc</item>
+        <item name="colorControlActivated">@color/ui_acc2</item>
     </style>
 
     <!-- R0-5-A：文件浏览浅暖蓝主题；与 AppTheme.Player 隔离 -->
