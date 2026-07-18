@@ -65,8 +65,19 @@ class TimelineCoordinateModelTest {
     fun repeatedModeratePinchesReachMinimumDensity() {
         val m = TimelineCoordinateModel(100.0, 1000f, 100f)
 
-        repeat(4) { m.zoomByDeltaSpan(-100f) }
+        repeat(4) { m.zoomBySpanVelocity(-1_000f, 100L) }
 
         assertEquals(10f, m.densityPxPerSec, 0.01f)
+    }
+
+    @Test
+    fun spanVelocity_changesDensityLinearlyWithSpeed() {
+        val slow = TimelineCoordinateModel(100.0, 1000f, 50f)
+        val fast = TimelineCoordinateModel(100.0, 1000f, 50f)
+
+        slow.zoomBySpanVelocity(-250f, 100L)
+        fast.zoomBySpanVelocity(-1000f, 100L)
+
+        assertEquals(4f, (50f - fast.densityPxPerSec) / (50f - slow.densityPxPerSec), 0.01f)
     }
 }

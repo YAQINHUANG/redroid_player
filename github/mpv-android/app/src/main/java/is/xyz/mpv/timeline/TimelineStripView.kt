@@ -126,7 +126,9 @@ class TimelineStripView @JvmOverloads constructor(
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 if (!allowPinch || !pinching) return false
                 val deltaSpan = detector.currentSpan - detector.previousSpan
-                model?.zoomByDeltaSpan(deltaSpan)
+                val elapsedMs = detector.timeDelta.coerceAtLeast(1L)
+                val spanVelocityPxPerSec = deltaSpan * 1_000f / elapsedMs
+                model?.zoomBySpanVelocity(spanVelocityPxPerSec, elapsedMs)
                 scheduleDensityNotify()
                 return true
             }

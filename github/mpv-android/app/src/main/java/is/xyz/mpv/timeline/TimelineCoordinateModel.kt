@@ -42,18 +42,12 @@ class TimelineCoordinateModel(
         return minD to maxOf(minD, maxD)
     }
 
-    /**
-     * 基于双指间距变化量（像素）的线性缩放。
-     * deltaSpanPx > 0 → 双指张开（放大、密度增大）；< 0 → 合拢（缩小、密度减小）。
-     * 密度变化量正比于 deltaSpan / viewportWidth，手指移动速度越快缩放越快，线性可预测。
-     */
-    fun zoomByDeltaSpan(deltaSpanPx: Float) {
-        if (!deltaSpanPx.isFinite()) return
+    /** 按双指间距变化速度线性更新密度。 */
+    fun zoomBySpanVelocity(spanVelocityPxPerSec: Float, elapsedMs: Long) {
+        if (!spanVelocityPxPerSec.isFinite() || elapsedMs <= 0L) return
         val (minD, maxD) = clampDensityBounds()
-        val vw = viewportWidthPx.coerceAtLeast(1f)
-        val sensitivity = 5.0f
-        val factor = 1f + sensitivity * deltaSpanPx / vw
-        densityPxPerSec = (densityPxPerSec * factor).coerceIn(minD, maxD)
+        val deltaDensity = spanVelocityPxPerSec * elapsedMs / 1_000f * 0.25f
+        densityPxPerSec = (densityPxPerSec + deltaDensity).coerceIn(minD, maxD)
     }
 
     fun zoomBy(factor: Float) {
