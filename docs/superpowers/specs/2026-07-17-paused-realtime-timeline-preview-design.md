@@ -12,6 +12,14 @@
 - V9 (2026-07-18): 缩放期忽略播放进度驱动的 rebind；拖动切入双指时 suspendPreview 而非 cancel/exact seek；缩放标记 operating 并复用胶片槽 RectF，降低主线程重绑与分配。
 - V10 (2026-07-18): 明确播放进度与拖动 MOVE 只更新游标/刻度，不得逐帧 `refreshSlotsFromCacheOnly`；预览 seek 以 `PLAYBACK_RESTART` 为主信号，并在 1.5s 超时后释放 in-flight 以追逐最新目标。
 - V11 (2026-07-18): 生产代码已删除 `MainGrabThumbnailProvider`；Scrub 仅用主 Surface + `DisabledPreviewProvider`，禁止再接线 keyframes+grabThumbnail。
+- V12 (2026-07-18): R0-4 文档对齐：拖动预览与最终定位均以代码为准使用 `absolute+exact`；不再将快速定位描述为关键帧 seek。
+
+## 当前实现事实（以代码为准）
+
+- Scrub 预览 seek 与最终 seek：`seek <t> absolute+exact`（见 `TimelineController.buildSeekCommand`）。
+- 预览完成信号：`MPV_EVENT_PLAYBACK_RESTART`，另有 1.5s 超时释放 in-flight。
+- 时间线预览 Provider：仅 `DisabledPreviewProvider`；`MainGrabThumbnailProvider` 已删除。
+- 预览画面：主播放器真实 Surface；禁止 `screenshot-raw` / 全屏 Bitmap 遮罩 / 第二播放器。
 
 ## 目标
 
@@ -40,11 +48,11 @@
 1. 手指按下时记录当前播放状态和时间；若当时正在播放，立即暂停主播放器。
 2. 时间线位置在每个输入事件立即更新，保证手指与游标同步。
 3. 视频预览采用“最新目标优先”：同时最多存在一个正在执行的快速定位；拖动期间的新目标只覆盖待处理目标，不累积命令。
-4. 快速定位使用主播放器的关键帧定位。解码完成后，由原本的播放 Surface 显示该帧；不再调用 `screenshot-raw`，也不显示静态 Bitmap 覆盖层。
-5. 手指松开后，只对最终目标执行一次精确定位。收到播放器位置或重启事件确认后，恢复按下前的播放/暂停状态。
+4. 快速定位使用主播放器的 `absolute+exact` seek（与最终定位同命令形态）。解码完成后，由原本的播放 Surface 显示该帧；不再调用 `screenshot-raw`，也不显示静态 Bitmap 覆盖层。
+5. 手指松开后，只对最终目标再执行一次 `absolute+exact`。收到播放器位置或重启事件确认后，恢复按下前的播放/暂停状态。
 6. 取消拖动时，只精确回到按下时的位置一次；确认到位后恢复原播放状态。
 
-快速关键帧定位优先保证“跟随最新手指位置”，不能承诺任意 4K、SMB、长 GOP 视频都达到 30 fps 逐帧预览。设备只能完成较少解码时，过时位置会被丢弃，画面仍会尽快跳到最新目标，而不是排队播放旧预览。
+快速定位优先保证“跟随最新手指位置”，不能承诺任意 4K、SMB、长 GOP 视频都达到 30 fps 逐帧预览。设备只能完成较少解码时，过时位置会被丢弃，画面仍会尽快跳到最新目标，而不是排队播放旧预览。早期曾评估 `absolute+keyframes`，因长 GOP 跳帧过大已废弃，不得回退。
 
 ### 双指缩放
 
@@ -73,7 +81,7 @@
 
 ### 播放器与 UI
 
-- 停止使用 `MainGrabThumbnailProvider` 为时间线拖动生成主播放器截图。
+- 已删除 `MainGrabThumbnailProvider`；时间线不得再接线任何主实例截图预览 Provider。
 - 移除普通拖动时显示的全屏黑色 `timelineScrubOverlay`。
 - 详情模式不再将 `timelineDetailPreview` 作为视频预览来源，布局改为不遮蔽真实 Surface。
 - 将 MPV 的 `time-pos/full` 以 `Double` 传递给时间线；显示层自行按帧插值，数据层不再截断为整数秒。

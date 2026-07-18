@@ -14,21 +14,28 @@
 - V9 (2026-07-18): 增加缩放期 rebind/seek 契约与合成测量测试；拖动→捏合改为 suspendPreview，缩放期设置 operating 标志。
 - V10 (2026-07-18): 根因热修转入 `2026-07-18-timeline-perf-rootcause-hotfix.md`：播放/拖动禁止逐帧槽位刷新；预览 seek 在 `PLAYBACK_RESTART` 之外增加超时完成以防 4K 卡住。
 - V11 (2026-07-18): R0-3 完成：删除生产代码中的 `MainGrabThumbnailProvider`；新增 classpath 回归测试；Scrub 接线保持 `DisabledPreviewProvider`。
+- V12 (2026-07-18): R0-4 文档对齐：正文与 Task 表述统一为 `absolute+exact`；快速定位不再写 keyframes；注明历史步骤中“期望仍为 keyframes”已过时。
 
 **Goal:** 在不引入第二解码器的前提下，使时间线拖动以真实播放 Surface 跟随最新位置预览，并消除截图队列、黑色遮罩和缩放 seek。
 
-**Architecture:** `TimelineSeekCoordinator` 作为纯 Kotlin 状态机管理一条执行中的快速关键帧定位和一个可覆盖的最新目标。`TimelineController` 只在协调器要求时向 `MpvCommandGate` 提交命令，并将完成事件回送协调器；视频始终由主播放器 Surface 绘制。详情时间线改为底部面板，位置数据使用 `time-pos/full` 的 `Double`。
+**Architecture:** `TimelineSeekCoordinator` 作为纯 Kotlin 状态机管理一条执行中的快速定位（`absolute+exact`）和一个可覆盖的最新目标。`TimelineController` 只在协调器要求时向 `MpvCommandGate` 提交命令，并以 `MPV_EVENT_PLAYBACK_RESTART`（及超时）回送完成；视频始终由主播放器 Surface 绘制。详情时间线为底部面板，位置数据使用 `time-pos/full` 的 `Double`。预览 Provider 为 `DisabledPreviewProvider`。
 
 **Tech Stack:** Kotlin、Android View/XML、JUnit4、libmpv、ADB、Gradle。
+
+## 当前实现事实（以代码为准）
+
+- `TimelineController.buildSeekCommand(Fast|Exact)` → `absolute+exact`。
+- 生产代码无 `MainGrabThumbnailProvider`；`MPVActivity` 仅注入 `DisabledPreviewProvider`。
+- 缩放热路径由详情条带自行 `invalidate()`，松手后再完整刷新；播放进度走墙钟外推轻量重绘。
 
 ## 全局约束
 
 - 只修改 `E:\Qin\ai\redroid_player\github\mpv-android` 内与时间线修复直接相关的文件；保留现有未提交和未跟踪改动。
-- 拖动预览禁止调用 `screenshot-raw`、`grabThumbnailKeepAspect`、全屏 Bitmap 遮罩或第二播放器。
-- 快速拖动时最多保留一条执行中的 keyframe seek 和一个可覆盖的最新目标；松手或取消只执行一次最终 exact seek。
+- 拖动预览禁止调用 `screenshot-raw`、`grabThumbnail`（时间线路径）、全屏 Bitmap 遮罩或第二播放器。
+- 快速拖动时最多保留一条执行中的 `absolute+exact` 预览 seek 和一个可覆盖的最新目标；松手或取消只执行一次最终 `absolute+exact`。
 - 双指缩放不得发起 seek、截图或缩略图生成；刷新合并到下一显示帧。
 - 生产代码必须遵循 RED → GREEN → REFACTOR；每项行为先观察到测试按预期失败。
-- 真机目标为已连接的 `192.168.192.159:5555`；测试视频使用用户现有的 4K SMB 媒体，不记录 SMB 凭证。
+- 真机验收目标为 `192.168.192.159:5556`（可写）；`192.168.192.159:5555` 只读参考。测试视频使用用户现有的 4K SMB 媒体，不记录 SMB 凭证。
 
 ---
 
@@ -112,7 +119,7 @@ Expected: PASS，所有新增断言通过。
 
 - [ ] **Step 1：为控制器命令派发写失败测试。**
 
-将 `TimelineSeekCoordinator` 的动作映射抽为内部可测试函数，断言 `Fast` 仅调用 `seek <t> absolute+keyframes`，`Exact` 仅调用 `seek <t> absolute+exact`，并且不调用 `TimelinePreviewProvider.request` 或 `grabCurrent`。
+将 `TimelineSeekCoordinator` 的动作映射抽为内部可测试函数，断言 `Fast` 与 `Exact` 均调用 `seek <t> absolute+exact`，并且不调用 `TimelinePreviewProvider.request` 或 `grabCurrent`。
 
 - [ ] **Step 2：运行测试并确认因映射不存在或仍依赖截图而失败。**
 
@@ -123,9 +130,9 @@ Expected: FAIL，原因是新的动作映射尚未实现。
 - [ ] **Step 3：以最小方式改造 `TimelineController`。**
 
 1. `beginScrub` 仅保存快照、暂停播放器、调用 `coordinator.begin`，不静音、不抓取当前帧、不显示遮罩。
-2. `moveScrub` 立即更新 `model.playheadT` 和条带；向协调器传入时间。若得到 `Fast`，通过 `MpvCommandGate` 发送 `absolute+keyframes`，命令结束后回主线程调用 `onFastSeekFinished` 并继续派发其返回动作。
+2. `moveScrub` 立即更新 `model.playheadT` 和条带；向协调器传入时间。若得到 `Fast`，通过 `MpvCommandGate` 发送 `absolute+exact`；完成信号为 `MPV_EVENT_PLAYBACK_RESTART`（或超时），再调用 `onFastSeekFinished` 并继续派发其返回动作。
 3. `endScrub` 与 `cancelScrub` 分别调用协调器。仅在协调器返回 `Exact` 时发送 `absolute+exact`；收到 `time-pos/full` 容差确认或超时后才恢复原播放状态。
-4. 删除 `MainGrabThumbnailProvider` 在 Scrub 期间的 `request`、`grabCurrent`、Bitmap 缓存和遮罩调用。不得为保留旧接口而继续后台截图。
+4. 不得接线任何主实例截图预览 Provider；`MainGrabThumbnailProvider` 已删除。不得为保留旧接口而继续后台截图。
 
 - [ ] **Step 4：运行时间线单元测试。**
 
@@ -274,9 +281,9 @@ Expected: 拖动阶段无 `screenshot-raw`；无连续旧 seek 队列；无拖�
 
 Run: `gradlew.bat :app:testDefaultDebugUnitTest --tests is.xyz.mpv.timeline.TimelineControllerScrubTest.buildSeekCommand_preview_returnsExactCommand`
 
-Expected: FAIL；实际命令仍为 `absolute+keyframes`。
+Expected（历史）：FAIL，当时实现仍为 `absolute+keyframes`。**当前代码已为 `absolute+exact`，该失败期望已过时；回归应期望 PASS。**
 
-- [ ] **Step 3：实施最小 POC。**
+- [x] **Step 3：实施最小 POC（已完成）。**
 
 1. `TimelineController.buildSeekCommand(Fast)` 返回 `arrayOf("seek", "<t>", "absolute+exact")`；保持 `Exact` 命令不变。
 2. `dispatchFastSeek` 在提交命令前置 `previewSeekInFlight=true`，命令返回后不得调用 `coordinator.onFastSeekFinished()`。

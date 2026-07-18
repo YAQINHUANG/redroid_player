@@ -12,7 +12,8 @@
 - V9 (2026-07-18): 开发 Agent 已落地 H1/H2 最小修复（播放/拖动禁止逐帧槽位刷新；预览 seek 1.5s 超时释放），全量单测与 Debug APK 构建通过并安装至 5556；真实双指/4K SMB 验收与提交仍归主项目管理 Agent。
 - V10 (2026-07-18): 用户确认时间线拖动预览卡顿暂缓；本轮优先正常播放连续刷新与双指缩放流畅，拖动 seek/预览留待后续切片。
 - V11 (2026-07-18): 缩放改回指尖间距位移线性映射（灵敏度 6，帧内累加 delta）；播放忽略整秒 `time-pos` 并用墙钟外推游标。单测与 Debug APK 已装 5556；真实双指/手感仍待人工验收，未关闭 R0-1/R0-2。
-- V12 (2026-07-18): 关闭 R0-3：生产代码删除 `MainGrabThumbnailProvider`；Scrub 仅用主 Surface + `DisabledPreviewProvider`；新增 classpath 回归测试。未提交前基线仍以已入库提交为准。
+- V12 (2026-07-18): 关闭 R0-3：生产代码删除 `MainGrabThumbnailProvider`；Scrub 仅用主 Surface + `DisabledPreviewProvider`；新增 classpath 回归测试。
+- V13 (2026-07-18): 关闭 R0-4：设计/计划正文与代码对齐为 `absolute+exact` + `DisabledPreviewProvider`；消除 keyframe seek 表述漂移。
 
 ## 产品目标
 
@@ -22,7 +23,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | `4159094` |
+| 根仓提交（当前开发基线） | `ee2d5a6` |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-18 执行 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` 成功 |
@@ -44,20 +45,20 @@
 | R0-1 | Required | 播放路径已改为轻量 invalidate + 墙钟外推，并跳过整秒 `time-pos` 重锚；用户仍需确认时间线匀速。 | 5556 上正常播放时间线连续匀速；真实双指仍通过前保持阻断。 |
 | R0-2 | Required | 缩放改为帧内累加 `deltaSpan` 线性密度（灵敏度 6）；捏合/张开应对称跟手。 | 真实双指确认快慢线性、捏合不再明显更卡；预览 seek 不得数秒卡住一帧。 |
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
-| R0-4 | Required | 设计写“无双视图重绑”，计划正文仍写 keyframe seek，代码为 exact seek。 | 以实际经测试的实现更新设计、计划和验收语句。 |
+| R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；预览为 `DisabledPreviewProvider` + 主 Surface；keyframes 表述已清除。 | 后续改 seek/Provider 时须同步修订历史，不得再写回 keyframes 预览。 |
 | R0-5 | Required | 当前 UI 为黑底紫色，与 V3.5 原型的浅暖蓝色系统及时间线密度不一致。 | 单独 UI 切片明确目标屏与 token，经新机截图验收。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | Critical | 独立 `github/libsmb2` 仓的未跟踪测试程序含硬编码 SMB 凭证。 | 轮换凭证；删除或改为运行时注入；完成安全复审后方可单独提交。 |
 
 ## 当前阶段与下一切片
 
-当前处于外环 1“重新审计与基线冻结”。在 R0-1、R0-2、R0-4 未关闭前，禁止将时间线标记为完成，也不得开启 UI 大改。
+当前处于外环 1“重新审计与基线冻结”。在 R0-1、R0-2 未关闭前，禁止将时间线标记为完成，也不得开启 UI 大改。
 
-下一开发切片建议为 `R0-4-DOC-SYNC`：
+下一开发切片建议：
 
-1. 以代码为准同步设计/计划：Scrub 为 `absolute+exact`，预览为禁用 Provider + 主 Surface。
-2. 消除计划正文残留的 keyframe seek / 截图遮罩表述漂移。
-3. 不改行为代码；文档修订历史递增后单独提交。
+1. **优先**：在 `192.168.192.159:5556` 人工验收 R0-1/R0-2（播放匀速、真实双指缩放跟手）；通过后关闭阻断。
+2. **备选**：恢复时间线拖动预览卡顿排查（用户曾暂缓）。
+3. **勿并行**：R0-5 UI 大改、R0-7 libsmb2 凭证须单独授权切片。
 
 ## 证据与审计
 
