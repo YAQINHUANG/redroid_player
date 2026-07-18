@@ -34,6 +34,29 @@ tools/
 # Redroid/Magisk 设备环境模块，不属于播放器产品源码。
 device_spoof/
 
+# 本地逆向、构建与真机测试产物。
+.superpowers/sdd/apk_extract/
+build_assets/ffmpeg.zip
+build_assets/ffmpeg/
+build_assets/*.so
+build_assets/*.txt
+build_log.txt
+build_*.prop
+codex-*.png
+codex-*.xml
+screen_*.png
+after_tap.png
+current.png
+drawer.png
+home.png
+recycle.png
+gitcode_releases.html
+jna-*.zip
+jna_extract/
+test_assets/generated_*.mp4
+tmp_sf.txt
+ui*.xml
+
 # 原生构建中间产物
 *.o
 *.so.tmp
