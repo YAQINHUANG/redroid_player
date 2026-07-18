@@ -25,6 +25,15 @@ tmp_apk_compare/
 **/app/src/main/jniLibs/
 sdk/
 
+# 独立第三方仓和下载的逆向工具由各自仓库或本机管理。
+github/libmpv/
+github/libsmb2/
+github/mpvKt/
+tools/
+
+# Redroid/Magisk 设备环境模块，不属于播放器产品源码。
+device_spoof/
+
 # 原生构建中间产物
 *.o
 *.so.tmp
