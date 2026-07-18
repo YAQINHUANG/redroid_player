@@ -127,7 +127,8 @@ class TimelineController(
                 scheduleUiRefresh(refreshSlots = true)
             }
             override fun onDensityChanged() {
-                rebindViewsLightweight()
+                // 详情条带自身已更新模型，只需触发当前画面的重绘。
+                host.detailStrip()?.invalidate()
             }
         }
         host.miniStrip()?.apply {

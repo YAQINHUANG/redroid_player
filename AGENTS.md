@@ -1,5 +1,9 @@
 # Redroid NAS 播放器项目规则
 
+**修订历史:**
+- V1 (2026-07-18): 建立项目规则、仓库边界、设备角色和时间线门禁。
+- V2 (2026-07-18): 增加 Windows 环境构建、安装、测试和故障排查教程。
+
 ## 必读上下文
 
 每个新任务开始前按顺序读取：
@@ -36,6 +40,44 @@ $env:ANDROID_SDK_ROOT='D:\Dev\Android\sdk'
 ```
 
 真机安装仅允许使用通用 APK，并且目标只能是 `192.168.192.159:5556`。
+
+## 构建教程
+
+### 1. 环境要求
+
+- Windows PowerShell。
+- JDK 21：`D:\Dev\Tools\MicrosoftOpenJDK21\jdk-21.0.11+10`。
+- Android SDK：`D:\Dev\Android\sdk`。
+- 设备通过 ADB 连接；5555 只读，5556 可安装测试。
+
+### 2. 单测与 Debug APK
+
+```powershell
+Set-Location E:\Qin\ai\redroid_player\github\mpv-android
+$env:JAVA_HOME='D:\Dev\Tools\MicrosoftOpenJDK21\jdk-21.0.11+10'
+$env:ANDROID_HOME='D:\Dev\Android\sdk'
+$env:ANDROID_SDK_ROOT='D:\Dev\Android\sdk'
+.\gradlew.bat :app:testDefaultDebugUnitTest :app:assembleDefaultDebug
+```
+
+通用 Debug APK 输出在：
+`app\build\outputs\apk\default\debug\app-default-universal-debug.apk`。
+
+### 3. 安装到新机并启动
+
+```powershell
+adb connect 192.168.192.159:5556
+adb -s 192.168.192.159:5556 install -r app\build\outputs\apk\default\debug\app-default-universal-debug.apk
+adb -s 192.168.192.159:5556 shell am start -n is.xyz.mpv/.home.HomeActivity
+```
+
+安装前先确认目标序列号是 `192.168.192.159:5556`；禁止把 `install`、`pm clear`、`am force-stop` 或媒体写入命令发往 5555。
+
+### 4. 构建故障排查
+
+- 出现 `sdk.dir` 不存在警告时，确认本教程中的 `ANDROID_HOME` 和 `ANDROID_SDK_ROOT` 已在当前 PowerShell 会话设置；不要提交机器私有的 `local.properties` 路径。
+- Gradle 失败先单独运行失败任务，保留完整输出；不得跳过失败测试继续改代码。
+- APK 安装失败先执行 `adb devices`，确认 5556 状态为 `device`，不要切换到 5555 重试。
 
 ## 时间线硬门禁
 

@@ -51,7 +51,7 @@ class TimelineCoordinateModel(
         if (!deltaSpanPx.isFinite()) return
         val (minD, maxD) = clampDensityBounds()
         val vw = viewportWidthPx.coerceAtLeast(1f)
-        val sensitivity = 2.0f
+        val sensitivity = 5.0f
         val factor = 1f + sensitivity * deltaSpanPx / vw
         densityPxPerSec = (densityPxPerSec * factor).coerceIn(minD, maxD)
     }

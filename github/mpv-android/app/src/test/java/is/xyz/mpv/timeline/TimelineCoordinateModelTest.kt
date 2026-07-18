@@ -60,4 +60,13 @@ class TimelineCoordinateModelTest {
         val t = m.xToTime(600f)
         assertEquals(43.0, t, 0.01)
     }
+
+    @Test
+    fun repeatedModeratePinchesReachMinimumDensity() {
+        val m = TimelineCoordinateModel(100.0, 1000f, 100f)
+
+        repeat(4) { m.zoomByDeltaSpan(-100f) }
+
+        assertEquals(10f, m.densityPxPerSec, 0.01f)
+    }
 }

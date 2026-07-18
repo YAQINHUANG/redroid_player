@@ -2,9 +2,11 @@ package `is`.xyz.mpv.timeline
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
@@ -84,6 +86,19 @@ class TimelineControllerScrubTest {
         )
     }
 
+    @Test
+    fun densityChange_doesNotRebindTimelineStrips() {
+        val host = StripHost()
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.attachStripListeners()
+        val sentinel = TimelineCoordinateModel(20.0, 400f, 20f)
+        host.detail.model = sentinel
+
+        host.detail.listener?.onDensityChanged()
+
+        assertSame(sentinel, host.detail.model)
+    }
+
     private class RecordingPreview : TimelinePreviewProvider {
         var requestCount = 0
         var grabCount = 0
@@ -97,7 +112,7 @@ class TimelineControllerScrubTest {
         override fun release() {}
     }
 
-    private class FakeHost : TimelineController.Host {
+    private open class FakeHost : TimelineController.Host {
         private var pausedState = false
         private var mutedState = false
         private val lock = TimelineGestureLock()
@@ -111,12 +126,19 @@ class TimelineControllerScrubTest {
         override fun durationSec(): Double = 100.0
         override fun timePosSec(): Double = 0.0
         override fun showDetail(show: Boolean) {}
-        override fun isDetailVisible(): Boolean = false
+        open override fun isDetailVisible(): Boolean = false
         override fun miniStrip(): TimelineStripView? = null
-        override fun detailStrip(): TimelineStripView? = null
+        open override fun detailStrip(): TimelineStripView? = null
         override fun onTimelineSeekCommitted(t: Double) {}
         override fun gestureLock(): TimelineGestureLock = lock
         override fun setUserOperatingTimeline(active: Boolean) {}
         override fun setDetailHud(text: String) {}
+    }
+
+    private class StripHost : FakeHost() {
+        val detail = TimelineStripView(RuntimeEnvironment.getApplication())
+
+        override fun isDetailVisible(): Boolean = true
+        override fun detailStrip(): TimelineStripView = detail
     }
 }
