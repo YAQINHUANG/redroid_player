@@ -46,7 +46,7 @@ class TimelineCoordinateModel(
     fun zoomBySpanVelocity(spanVelocityPxPerSec: Float, elapsedMs: Long) {
         if (!spanVelocityPxPerSec.isFinite() || elapsedMs <= 0L) return
         val (minD, maxD) = clampDensityBounds()
-        val deltaDensity = spanVelocityPxPerSec * elapsedMs / 1_000f * 0.25f
+        val deltaDensity = spanVelocityPxPerSec * elapsedMs / 1_000f * 0.10f
         densityPxPerSec = (densityPxPerSec + deltaDensity).coerceIn(minD, maxD)
     }
 

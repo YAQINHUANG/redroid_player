@@ -1,6 +1,7 @@
 package `is`.xyz.mpv.browser
 
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import `is`.xyz.mpv.R
@@ -15,6 +16,9 @@ class FileBrowserActivity : AppCompatActivity() {
         val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        onBackPressedDispatcher.addCallback(this) {
+            if (!handleBrowserBack()) finish()
+        }
         if (savedInstanceState == null) {
             val fragment = FileBrowserFragment().apply {
                 arguments = Bundle().apply {
@@ -33,8 +37,14 @@ class FileBrowserActivity : AppCompatActivity() {
     }
 
     override fun onSupportNavigateUp(): Boolean {
-        finish()
+        if (!handleBrowserBack()) finish()
         return true
+    }
+
+    private fun handleBrowserBack(): Boolean {
+        val fragment = supportFragmentManager.findFragmentById(R.id.browserContainer)
+            as? FileBrowserFragment
+        return fragment?.handleBackPressed() == true
     }
 
     companion object {

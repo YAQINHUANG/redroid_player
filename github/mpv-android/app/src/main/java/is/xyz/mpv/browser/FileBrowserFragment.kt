@@ -102,28 +102,7 @@ class FileBrowserFragment : Fragment() {
         view.findViewById<View>(R.id.btnInvert).setOnClickListener { adapter.invertSelection() }
         view.findViewById<View>(R.id.btnBatchDelete).setOnClickListener { confirmBatchDelete() }
         view.findViewById<View>(R.id.btnBack).setOnClickListener {
-            // 选择模式优先退出
-            if (adapter.isSelectionMode()) {
-                exitSelectionMode()
-                return@setOnClickListener
-            }
-            if (currentRoot != null) {
-                // 浏览模式：返回上层
-                if (pathSegments.size > 1) {
-                    pathSegments.removeAt(pathSegments.lastIndex)
-                    updateBreadcrumb()
-                    resetSearch()
-                    loadCurrentDir()
-                } else {
-                    // 回到根列表
-                    currentRoot = null
-                    pathSegments.clear()
-                    loadRootList()
-                }
-            } else {
-                // 根列表模式：finish Activity
-                requireActivity().finish()
-            }
+            if (!handleBackPressed()) requireActivity().finish()
         }
 
         adapter = BrowserAdapter(
@@ -534,6 +513,34 @@ class FileBrowserFragment : Fragment() {
         searchBar.visibility = View.VISIBLE
         resetSearch()
         loadCurrentDir()
+    }
+
+    /** 处理页面内和系统 Back；返回 true 表示已消费。 */
+    internal fun handleBackPressed(): Boolean {
+        return when (BrowserBackNavigation.resolve(
+            selectionActive = adapter.isSelectionMode(),
+            browsingRoot = currentRoot != null,
+            pathSegmentCount = pathSegments.size
+        )) {
+            BrowserBackAction.EXIT_SELECTION -> {
+                exitSelectionMode()
+                true
+            }
+            BrowserBackAction.UP_DIRECTORY -> {
+                pathSegments.removeAt(pathSegments.lastIndex)
+                updateBreadcrumb()
+                resetSearch()
+                loadCurrentDir()
+                true
+            }
+            BrowserBackAction.ROOT_LIST -> {
+                currentRoot = null
+                pathSegments.clear()
+                loadRootList()
+                true
+            }
+            BrowserBackAction.FINISH -> false
+        }
     }
 
     // 应用当前搜索过滤（query + type）到已加载目录项
