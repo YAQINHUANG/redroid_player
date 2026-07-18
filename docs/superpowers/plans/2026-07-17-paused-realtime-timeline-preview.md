@@ -13,6 +13,7 @@
 - V8 (2026-07-18): 缩放逐帧更新仅由详情时间线自身重绘完成，移除控制器的双视图重绑；增加缩小手势倍率回归测试。
 - V9 (2026-07-18): 增加缩放期 rebind/seek 契约与合成测量测试；拖动→捏合改为 suspendPreview，缩放期设置 operating 标志。
 - V10 (2026-07-18): 根因热修转入 `2026-07-18-timeline-perf-rootcause-hotfix.md`：播放/拖动禁止逐帧槽位刷新；预览 seek 在 `PLAYBACK_RESTART` 之外增加超时完成以防 4K 卡住。
+- V11 (2026-07-18): R0-3 完成：删除生产代码中的 `MainGrabThumbnailProvider`；新增 classpath 回归测试；Scrub 接线保持 `DisabledPreviewProvider`。
 
 **Goal:** 在不引入第二解码器的前提下，使时间线拖动以真实播放 Surface 跟随最新位置预览，并消除截图队列、黑色遮罩和缩放 seek。
 

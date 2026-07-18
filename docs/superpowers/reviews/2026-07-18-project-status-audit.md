@@ -9,6 +9,7 @@
 - V6 (2026-07-18): 复核收缩卡顿根因，确认缩略图槽位数受屏宽约束；缩放模型改为速度驱动的比例更新以避免低密度跳变。
 - V7 (2026-07-18): 复核触控事件与渲染帧不一致问题，新增帧协调器以保证一帧只消费最新速度样本。
 - V8 (2026-07-18): 根因审计确认播放/拖动默认逐帧槽位刷新（SHA-256）与预览 seek 仅等 PLAYBACK_RESTART；热修方案见 `docs/superpowers/plans/2026-07-18-timeline-perf-rootcause-hotfix.md`。真机双指门禁仍未关闭。
+- V9 (2026-07-18): R0-3 关闭：`MainGrabThumbnailProvider` 已从生产代码删除；`DisabledPreviewProvider` 仍为唯一时间线预览接线；classpath 回归测试防止回潮。
 
 ## 审计范围与证据
 
@@ -47,15 +48,13 @@
 
 - 设计文档 V8/V9 写明缩放期不重绑双视图，代码仍重绑。
 - 实施计划正文仍描述快速预览为 `absolute+keyframes`，而当前代码和 `TimelineControllerScrubTest` 使用 `absolute+exact`。
-- 设计仍声明停止使用 `MainGrabThumbnailProvider`，但该实现重新存在于生产代码。
+- （原 R0-3）设计声明停止使用 `MainGrabThumbnailProvider`：已于 V9 关闭，生产类已删除。
 
 文档必须在代码修复后按实际行为更新；在此之前不得把当前阶段标记为通过。
 
-### Required：主实例截图预览实现重新存在于生产代码
+### Closed：主实例截图预览死路径（原 R0-3）
 
-`MainGrabThumbnailProvider` 会对主实例执行 `absolute+keyframes` 和 `grabThumbnail()`。当前 `MPVActivity` 传入 `DisabledPreviewProvider`，因此本次静态调用搜索未发现其在 Scrub 路径被调用；但该实现与现行设计相冲突，属于高风险死代码，后续接线极易重新引入黑屏、关键帧跳帧和主线程争用。
-
-修复方向：确认无调用后删除该实现及相关过时注释，或将其移动到明确隔离、默认不可用的实验模块；删除前必须审查全仓调用点。
+`MainGrabThumbnailProvider` 已从生产代码删除；`MPVActivity` 仅接线 `DisabledPreviewProvider`。`MainGrabThumbnailProviderRemovedTest` 防止 classpath 回潮。`MPVLib.grabThumbnail` / 后台服务缩略图能力保留，但不进入时间线 Scrub。
 
 ### Required：UI 未按 `ui-prototype-v3.html` 的视觉系统落地
 

@@ -12,6 +12,7 @@
 - V9 (2026-07-18): 开发 Agent 已落地 H1/H2 最小修复（播放/拖动禁止逐帧槽位刷新；预览 seek 1.5s 超时释放），全量单测与 Debug APK 构建通过并安装至 5556；真实双指/4K SMB 验收与提交仍归主项目管理 Agent。
 - V10 (2026-07-18): 用户确认时间线拖动预览卡顿暂缓；本轮优先正常播放连续刷新与双指缩放流畅，拖动 seek/预览留待后续切片。
 - V11 (2026-07-18): 缩放改回指尖间距位移线性映射（灵敏度 6，帧内累加 delta）；播放忽略整秒 `time-pos` 并用墙钟外推游标。单测与 Debug APK 已装 5556；真实双指/手感仍待人工验收，未关闭 R0-1/R0-2。
+- V12 (2026-07-18): 关闭 R0-3：生产代码删除 `MainGrabThumbnailProvider`；Scrub 仅用主 Surface + `DisabledPreviewProvider`；新增 classpath 回归测试。未提交前基线仍以已入库提交为准。
 
 ## 产品目标
 
@@ -21,7 +22,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | `c5a6a6c` |
+| 根仓提交（当前开发基线） | `4159094` |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-18 执行 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` 成功 |
@@ -42,7 +43,7 @@
 |---|---|---|---|
 | R0-1 | Required | 播放路径已改为轻量 invalidate + 墙钟外推，并跳过整秒 `time-pos` 重锚；用户仍需确认时间线匀速。 | 5556 上正常播放时间线连续匀速；真实双指仍通过前保持阻断。 |
 | R0-2 | Required | 缩放改为帧内累加 `deltaSpan` 线性密度（灵敏度 6）；捏合/张开应对称跟手。 | 真实双指确认快慢线性、捏合不再明显更卡；预览 seek 不得数秒卡住一帧。 |
-| R0-3 | Required | `MainGrabThumbnailProvider` 重新存在于生产代码，尽管当前未接入 Scrub。 | 完成全仓调用审计并删除或隔离死路径；文档同步。 |
+| R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Required | 设计写“无双视图重绑”，计划正文仍写 keyframe seek，代码为 exact seek。 | 以实际经测试的实现更新设计、计划和验收语句。 |
 | R0-5 | Required | 当前 UI 为黑底紫色，与 V3.5 原型的浅暖蓝色系统及时间线密度不一致。 | 单独 UI 切片明确目标屏与 token，经新机截图验收。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
@@ -50,15 +51,13 @@
 
 ## 当前阶段与下一切片
 
-当前处于外环 1“重新审计与基线冻结”。在 R0-1 至 R0-4 未关闭前，禁止将时间线标记为完成，也不得开启 UI 大改。
+当前处于外环 1“重新审计与基线冻结”。在 R0-1、R0-2、R0-4 未关闭前，禁止将时间线标记为完成，也不得开启 UI 大改。
 
-下一开发切片建议为 `R0-TIMELINE-PERF`：
+下一开发切片建议为 `R0-4-DOC-SYNC`：
 
-1. 用 `code-review-bugfix` 建立缩放重复重绑的失败测试与真实性能基线。
-2. 只修复缩放热路径和缩小手感；不改 SMB、文件管理或播放器其他交互。
-3. 更新暂停式实时预览设计和实施计划，使 seek 语义、Provider 边界和缩放约束一致。
-4. 在新机 `192.168.192.159:5556` 安装通用 APK，使用真实双指和 NAS 4K SMB 视频验收。
-5. 主项目管理 agent 独立复跑单测、构建、安装和对抗审查后方可提交。
+1. 以代码为准同步设计/计划：Scrub 为 `absolute+exact`，预览为禁用 Provider + 主 Surface。
+2. 消除计划正文残留的 keyframe seek / 截图遮罩表述漂移。
+3. 不改行为代码；文档修订历史递增后单独提交。
 
 ## 证据与审计
 

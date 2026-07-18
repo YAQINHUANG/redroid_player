@@ -11,6 +11,7 @@
 - V8 (2026-07-18): 缩放过程不再通过控制器重绑普通和详情两套时间线及 HUD；缩小手势采用 1.5 次幂倍率以减少缩至全片范围所需的捏合次数，放大倍率不变。
 - V9 (2026-07-18): 缩放期忽略播放进度驱动的 rebind；拖动切入双指时 suspendPreview 而非 cancel/exact seek；缩放标记 operating 并复用胶片槽 RectF，降低主线程重绑与分配。
 - V10 (2026-07-18): 明确播放进度与拖动 MOVE 只更新游标/刻度，不得逐帧 `refreshSlotsFromCacheOnly`；预览 seek 以 `PLAYBACK_RESTART` 为主信号，并在 1.5s 超时后释放 in-flight 以追逐最新目标。
+- V11 (2026-07-18): 生产代码已删除 `MainGrabThumbnailProvider`；Scrub 仅用主 Surface + `DisabledPreviewProvider`，禁止再接线 keyframes+grabThumbnail。
 
 ## 目标
 
