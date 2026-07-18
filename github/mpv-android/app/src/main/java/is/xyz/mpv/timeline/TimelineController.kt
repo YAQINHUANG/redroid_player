@@ -8,13 +8,11 @@ import android.widget.Toast
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.player.SeekController
+import kotlin.math.abs
 
-/**
- * 单一时间线控制器：坐标 / Scrub / 预览 / exact seek；SeekBar 路径永不拆除。
- */
 class TimelineController(
     private val host: Host,
-    private val preview: TimelinePreviewProvider,
+    @Suppress("UNUSED_PARAMETER") preview: TimelinePreviewProvider? = null,
     private val memoryCache: ThumbnailMemoryCache = ThumbnailMemoryCache(),
     private val enabled: Boolean = true
 ) {
@@ -28,8 +26,6 @@ class TimelineController(
         fun setPlaybackSpeed(speed: Double)
         fun durationSec(): Double
         fun timePosSec(): Double
-        fun showScrubOverlay(bitmap: Bitmap?)
-        fun hideScrubOverlay()
         fun showDetail(show: Boolean)
         fun isDetailVisible(): Boolean
         fun miniStrip(): TimelineStripView?
@@ -37,46 +33,40 @@ class TimelineController(
         fun onTimelineSeekCommitted(t: Double)
         fun gestureLock(): TimelineGestureLock
         fun setUserOperatingTimeline(active: Boolean)
-        /** 详视顶栏 HUD：当前/总长 · 可见窗口（捏合时可见秒数会变） */
         fun setDetailHud(text: String)
     }
 
-    val stateMachine = ScrubStateMachine()
     val gestureLock get() = host.gestureLock()
     var model: TimelineCoordinateModel = TimelineCoordinateModel(1.0, 1000f, 10f)
         private set
 
     private val main = Handler(Looper.getMainLooper())
-    private var lastPreview: Bitmap? = null
-    private var commitTimeout: Runnable? = null
+    private val coordinator = TimelineSeekCoordinator(previewIntervalMs = PREVIEW_INTERVAL_MS)
     private val planner = ThumbnailSlotPlanner()
-
-    /** Spec 07：30–60ms 合并预览请求，减轻主实例 keyframe seek 卡顿。 */
-    private var pendingPreviewT: Double? = null
-    private var previewThrottlePosted = false
-    private val previewThrottleMs = 50L
-    private val previewThrottleRunnable = Runnable {
-        previewThrottlePosted = false
-        val target = pendingPreviewT ?: return@Runnable
-        if (!stateMachine.scrubActive) return@Runnable
-        if (bitmapForTime(target) != null) {
-            refreshSlotsFromCacheOnly()
-            return@Runnable
-        }
-        val gen = stateMachine.onMoveRequest()
-        preview.request(gen, target, 120) { g, bmp ->
-            if (stateMachine.discardIfStalePreview(g)) return@request
-            if (!stateMachine.acceptPreview(g)) return@request
-            if (bmp != null) {
-                lastPreview = bmp
-                host.showScrubOverlay(bmp)
-                putNearbyCache(target, bmp)
-                refreshSlotsFromCacheOnly()
-            } else {
-                host.showScrubOverlay(lastPreview)
-            }
-        }
+    private val uiCoalescer = TimelineUiFrameCoalescer { callback ->
+        val timelineView = host.miniStrip() ?: host.detailStrip()
+        if (timelineView != null) timelineView.postOnAnimation(callback) else main.post(callback)
     }
+
+    private var snapshot: ScrubSnapshot? = null
+    private var exactInFlight: Boolean = false
+    private var previewSeekInFlight: Boolean = false
+    private var densityWasPlaying: Boolean? = null
+    private var commitTimeout: Runnable? = null
+    private var previewIntervalWake: Runnable? = null
+    private var refreshSlotsRequested: Boolean = false
+    private var densityGestureActive: Boolean = false
+    private var uiRebindCount: Int = 0
+
+    internal val uiRebindCountForTest: Int
+        get() = uiRebindCount
+    internal val isScrubbingForTest: Boolean
+        get() = coordinator.scrubbingActive
+    internal val isPreviewSuspendedForTest: Boolean
+        get() = coordinator.previewSuspendedForTest
+
+    private val isSeeking: Boolean
+        get() = coordinator.scrubbingActive || exactInFlight
 
     fun isEnabled(): Boolean = enabled
 
@@ -84,25 +74,23 @@ class TimelineController(
         val t = model.playheadT
         val prevD = model.densityPxPerSec
         val vp = viewportPx.coerceAtLeast(1f)
-        model = TimelineCoordinateModel(duration.coerceAtLeast(0.1), vp, prevD)
-        model.playheadT = t
+        val dur = duration.coerceAtLeast(10.0)
+        model = TimelineCoordinateModel(dur, vp, prevD)
+        model.playheadT = t.coerceIn(0.0, dur)
         val (minD, maxD) = model.clampDensityBounds()
         val mid = (vp / 20f).coerceIn(minD, maxD)
-        // 片长未就绪时密度可能被撑到极大；越界或贴边都回到约 20s 可见
-        if (prevD < minD || prevD > maxD || prevD <= minD * 1.15f || prevD <= 10.5f) {
+        if (prevD < minD || prevD > maxD || prevD <= minD * 1.05f) {
             model.setDensityPxPerSec(mid)
         } else {
             model.setDensityPxPerSec(prevD.coerceIn(minD, maxD))
         }
-        rebindViews()
+        scheduleUiRefresh()
     }
 
     fun onPlaybackTime(timePos: Double) {
-        if (stateMachine.scrubActive) return
+        if (isSeeking) return
         model.playheadT = timePos
-        host.miniStrip()?.invalidate()
-        host.detailStrip()?.invalidate()
-        refreshSlotsFromCacheOnly()
+        scheduleUiRefresh()
     }
 
     fun openDetail() {
@@ -112,28 +100,16 @@ class TimelineController(
         }
         host.showDetail(true)
         host.miniStrip()?.visibility = View.GONE
-        rebindViews()
-        refreshSlotsFromCacheOnly()
-        // 打开详视时抓一帧铺底，避免下方预览区整片死黑
-        host.showScrubOverlay(lastPreview)
-        preview.grabCurrent(160) { bmp ->
-            if (!host.isDetailVisible() || stateMachine.scrubActive) return@grabCurrent
-            if (bmp != null) {
-                lastPreview = bmp
-                host.showScrubOverlay(bmp)
-                putNearbyCache(host.timePosSec(), bmp)
-                refreshSlotsFromCacheOnly()
-            }
-        }
+        scheduleUiRefresh()
     }
 
     fun closeDetail() {
-        if (stateMachine.scrubActive) {
+        if (coordinator.scrubbingActive) {
             cancelScrub()
         }
         host.showDetail(false)
         host.miniStrip()?.visibility = View.VISIBLE
-        rebindViews()
+        scheduleUiRefresh()
     }
 
     fun attachStripListeners() {
@@ -145,11 +121,13 @@ class TimelineController(
             override fun onOpenDetailRequested() {
                 if (!host.isDetailVisible()) openDetail()
             }
+            override fun onDensityGestureStart() = beginDensityGesture()
+            override fun onDensityGestureEnd() {
+                endDensityGesture()
+                scheduleUiRefresh(refreshSlots = true)
+            }
             override fun onDensityChanged() {
-                // 缩放只改 d：标尺刻度变密/变疏即反馈；仅查缓存，禁止 MainGrab seek 填槽
-                rebindViews()
-                refreshSlotsFromCacheOnly()
-                refreshDetailHud()
+                rebindViewsLightweight()
             }
         }
         host.miniStrip()?.apply {
@@ -162,13 +140,32 @@ class TimelineController(
             miniMode = false
             allowPinch = true
         }
-        rebindViews()
+        scheduleUiRefresh()
     }
 
-    private fun rebindViews() {
+    private fun scheduleUiRefresh(refreshSlots: Boolean = true) {
+        if (densityGestureActive && refreshSlots) {
+            return
+        }
+        refreshSlotsRequested = refreshSlotsRequested || refreshSlots
+        uiCoalescer.schedule {
+            rebindViews()
+            if (refreshSlotsRequested) {
+                refreshSlotsRequested = false
+                refreshSlotsFromCacheOnly()
+            }
+        }
+    }
+
+    private fun rebindViewsLightweight() {
         host.miniStrip()?.bindModel(model)
         host.detailStrip()?.bindModel(model)
         refreshDetailHud()
+    }
+
+    private fun rebindViews() {
+        uiRebindCount++
+        rebindViewsLightweight()
     }
 
     private fun refreshDetailHud() {
@@ -179,6 +176,7 @@ class TimelineController(
 
     private fun beginScrub() {
         if (!enabled) return
+        if (!coordinator.canBegin || exactInFlight) return
         if (!gestureLock.tryAcquire(GestureLockOwner.TIMELINE) &&
             gestureLock.owner != GestureLockOwner.TIMELINE
         ) return
@@ -190,186 +188,184 @@ class TimelineController(
             speed = host.playbackSpeed(),
             timePosSec = host.timePosSec()
         )
-        stateMachine.onPointerDown(snap)
+        snapshot = snap
+        if (snap.wasPlaying) {
+            host.setPaused(true)
+        }
+        coordinator.begin(snap.timePosSec)
+    }
+
+    private fun beginDensityGesture() {
+        if (!enabled || densityGestureActive) return
+        densityGestureActive = true
+        densityWasPlaying = !host.isPaused()
+        refreshSlotsRequested = false
+        coordinator.suspendPreview()
         host.setPaused(true)
-        host.setMuted(true)
-        // 先铺最近帧/当前帧，禁止空遮罩黑闪
-        host.showScrubOverlay(lastPreview)
-        bitmapForTime(snap.timePosSec)?.let {
-            lastPreview = it
-            host.showScrubOverlay(it)
+    }
+
+    private fun endDensityGesture() {
+        if (!densityGestureActive) return
+        densityGestureActive = false
+        val wasPlaying = densityWasPlaying
+        densityWasPlaying = null
+        coordinator.resumePreview()
+        if (wasPlaying != null && !isSeeking) {
+            host.setPaused(!wasPlaying)
         }
-        preview.grabCurrent(120) { bmp ->
-            if (!stateMachine.scrubActive) return@grabCurrent
-            if (bmp != null) {
-                lastPreview = bmp
-                host.showScrubOverlay(bmp)
-                putNearbyCache(snap.timePosSec, bmp)
-                refreshSlotsFromCacheOnly()
-            }
-        }
-        stateMachine.onEnteredScrubbing()
     }
 
     private fun moveScrub(t: Double) {
-        if (!stateMachine.scrubActive) return
+        if (!coordinator.scrubbingActive) return
         model.playheadT = t
-        // 缓存命中立即刷新遮罩与槽位；未命中保留上一帧（禁止黑闪）
-        val cached = bitmapForTime(t)
-        if (cached != null) {
-            lastPreview = cached
-            host.showScrubOverlay(cached)
-        } else {
-            host.showScrubOverlay(lastPreview)
-        }
-        rebindViews()
-        schedulePreview(t)
-    }
-
-    private fun schedulePreview(t: Double) {
-        pendingPreviewT = t
-        if (previewThrottlePosted) return
-        previewThrottlePosted = true
-        main.postDelayed(previewThrottleRunnable, previewThrottleMs)
+        scheduleUiRefresh()
+        val action = coordinator.move(t)
+        handlePreviewAction(action)
     }
 
     private fun endScrub(t: Double) {
-        if (!stateMachine.scrubActive) return
+        if (!coordinator.scrubbingActive) return
         model.playheadT = t
-        pendingPreviewT = null
-        previewThrottlePosted = false
-        main.removeCallbacks(previewThrottleRunnable)
-        preview.cancelAll()
-        val gen = stateMachine.onPointerUp()
-        commitSeek(t, gen)
+        clearPreviewIntervalWake()
+        val action = coordinator.end(t)
+        if (action is TimelineSeekAction.Exact) {
+            dispatchExactSeek(action)
+        }
     }
 
     private fun cancelScrub() {
-        pendingPreviewT = null
-        previewThrottlePosted = false
-        main.removeCallbacks(previewThrottleRunnable)
-        if (!stateMachine.scrubActive) {
+        if (!coordinator.scrubbingActive) {
             gestureLock.release(GestureLockOwner.TIMELINE)
             host.setUserOperatingTimeline(false)
             setOperatingFlag(false)
             return
         }
-        preview.cancelAll()
-        stateMachine.onCancel() // → RESTORING，保留 snapshot
-        finishRestoreAfterAbort(restoreTimePos = true)
+        clearPreviewIntervalWake()
+        val action = coordinator.cancel()
+        if (action is TimelineSeekAction.Exact) {
+            dispatchExactSeek(action)
+        }
     }
 
-    private fun commitSeek(t: Double, gen: Long) {
+    private fun dispatchFastSeek(action: TimelineSeekAction.Fast) {
+        val cmd = buildSeekCommand(action)
+        previewSeekInFlight = true
         MpvCommandGate.execute {
             try {
-                MPVLib.command(arrayOf("seek", "$t", "absolute+exact"))
+                MPVLib.command(cmd)
             } catch (_: Throwable) {
                 main.post {
-                    if (stateMachine.discardIfStaleSeek(gen)) return@post
-                    stateMachine.onSeekFailed()
-                    Toast.makeText(host.context(), R.string.timeline_seek_failed, Toast.LENGTH_SHORT).show()
-                    // 失败经 RESTORING：回原 time-pos，释锁，避免卡在 Scrub
-                    finishRestoreAfterAbort(restoreTimePos = true)
+                    previewSeekInFlight = false
+                    val next = coordinator.onFastSeekFinished()
+                    handlePreviewAction(next)
                 }
+            }
+        }
+    }
+
+    fun onMpvPlaybackRestart() {
+        if (!previewSeekInFlight) return
+        previewSeekInFlight = false
+        val next = coordinator.onFastSeekFinished()
+        handlePreviewAction(next)
+    }
+
+    private fun handlePreviewAction(action: TimelineSeekAction?) {
+        when (action) {
+            is TimelineSeekAction.Fast -> dispatchFastSeek(action)
+            is TimelineSeekAction.Exact -> dispatchExactSeek(action)
+            null -> schedulePreviewIntervalWake()
+        }
+    }
+
+    private fun schedulePreviewIntervalWake() {
+        val delay = coordinator.previewIntervalDelayMs() ?: return
+        clearPreviewIntervalWake()
+        val wake = Runnable {
+            previewIntervalWake = null
+            handlePreviewAction(coordinator.onPreviewIntervalElapsed())
+        }
+        previewIntervalWake = wake
+        main.postDelayed(wake, delay)
+    }
+
+    private fun clearPreviewIntervalWake() {
+        previewIntervalWake?.let { main.removeCallbacks(it) }
+        previewIntervalWake = null
+    }
+
+    private fun dispatchExactSeek(action: TimelineSeekAction.Exact) {
+        clearPreviewIntervalWake()
+        exactInFlight = true
+        val target = action.timeSec
+        model.playheadT = target
+        val cmd = buildSeekCommand(action)
+        MpvCommandGate.execute {
+            try {
+                MPVLib.command(cmd)
+            } catch (_: Throwable) {
+                main.post { failExactSeek() }
                 return@execute
             }
             main.post {
-                if (!stateMachine.acceptSeekFrame(gen)) return@post
-                // 以 time-pos 容差确认；超时降级进入 RESTORING
+                if (!exactInFlight) return@post
                 commitTimeout?.let { main.removeCallbacks(it) }
-                val timeout = Runnable { finishRestore(gen) }
+                val timeout = Runnable { failExactSeek() }
                 commitTimeout = timeout
-                main.postDelayed(timeout, 800)
-                // 立即尝试一次
-                maybeConfirmSeek(gen, t)
+                main.postDelayed(timeout, EXACT_CONFIRM_TIMEOUT_MS)
+                maybeConfirmExactSeek(target)
             }
+        }
+    }
+
+    private fun maybeConfirmExactSeek(target: Double) {
+        val pos = host.timePosSec()
+        if (abs(pos - target) <= EXACT_CONFIRM_TOLERANCE_SEC) {
+            confirmExactSeek()
         }
     }
 
     fun onMpvTimePos(timePos: Double) {
-        if (stateMachine.phase != ScrubPhase.COMMITTING_SEEK) return
+        if (!exactInFlight) return
         val target = model.playheadT
-        if (kotlin.math.abs(timePos - target) <= 1.5) {
-            finishRestore(stateMachine.seekGeneration)
+        if (abs(timePos - target) <= EXACT_CONFIRM_TOLERANCE_SEC) {
+            confirmExactSeek()
         }
     }
 
-    private fun maybeConfirmSeek(gen: Long, target: Double) {
-        val pos = host.timePosSec()
-        if (kotlin.math.abs(pos - target) <= 1.5) {
-            finishRestore(gen)
-        }
-    }
-
-    private fun finishRestore(gen: Long) {
-        if (stateMachine.discardIfStaleSeek(gen) && stateMachine.phase == ScrubPhase.COMMITTING_SEEK) {
-            // 仍可能是当前 gen 已被确认
-        }
-        if (stateMachine.phase != ScrubPhase.COMMITTING_SEEK &&
-            stateMachine.phase != ScrubPhase.RESTORING
-        ) return
-        if (stateMachine.phase == ScrubPhase.COMMITTING_SEEK) {
-            stateMachine.onSeekFrameConfirmed()
-        }
+    private fun confirmExactSeek() {
+        if (!exactInFlight) return
+        exactInFlight = false
         commitTimeout?.let { main.removeCallbacks(it) }
         commitTimeout = null
-        val snap = stateMachine.snapshot
-        // 08：先确保主 Surface 可见（遮罩隐藏）再恢复 mute/speed/play
-        host.hideScrubOverlay()
-        restoreFrom(snap, seekTimePos = false)
-        stateMachine.onRestored()
+        val snap = snapshot
+        snapshot = null
+        coordinator.onExactSeekConfirmed()
         gestureLock.release(GestureLockOwner.TIMELINE)
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
+        val shouldResume = snap?.wasPlaying == true && densityWasPlaying == null
+        if (shouldResume) {
+            host.setPaused(false)
+        }
         host.onTimelineSeekCommitted(model.playheadT)
-        refreshSlotsFromCacheOnly()
+        scheduleUiRefresh()
     }
 
-    /** CANCEL / Seek 失败：经 RESTORING 回 OFF，并 seek 回拖动前位置 */
-    private fun finishRestoreAfterAbort(restoreTimePos: Boolean) {
-        if (stateMachine.phase != ScrubPhase.RESTORING && stateMachine.phase != ScrubPhase.OFF) {
-            stateMachine.onCancel()
-        }
+    private fun failExactSeek() {
+        if (!exactInFlight) return
+        exactInFlight = false
         commitTimeout?.let { main.removeCallbacks(it) }
         commitTimeout = null
-        val snap = stateMachine.snapshot
-        host.hideScrubOverlay()
-        restoreFrom(snap, seekTimePos = restoreTimePos)
-        if (snap != null) {
-            model.playheadT = snap.timePosSec
-            rebindViews()
-        }
-        stateMachine.onRestored()
+        snapshot = null
+        coordinator.onExactSeekConfirmed()
         gestureLock.release(GestureLockOwner.TIMELINE)
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
+        Toast.makeText(host.context(), R.string.timeline_seek_failed, Toast.LENGTH_SHORT).show()
+        scheduleUiRefresh()
     }
 
-    private fun restoreFrom(snap: ScrubSnapshot?, seekTimePos: Boolean) {
-        if (snap == null) return
-        if (seekTimePos) {
-            MpvCommandGate.execute {
-                try {
-                    MPVLib.command(arrayOf("seek", "${snap.timePosSec}", "absolute+exact"))
-                } catch (_: Throwable) { /* 降级：仍恢复 mute/speed */ }
-            }
-        }
-        host.setMuted(snap.wasMuted)
-        host.setPlaybackSpeed(snap.speed)
-        host.setPaused(!snap.wasPlaying)
-    }
-
-    private fun bitmapForTime(t: Double): Bitmap? {
-        val key = TimelineThumbnailKeys.forTime(model, planner, t)
-        return memoryCache.get(key) as? Bitmap
-    }
-
-    private fun putNearbyCache(t: Double, bmp: Bitmap) {
-        val key = TimelineThumbnailKeys.forTime(model, planner, t)
-        memoryCache.put(key, bmp, bmp.byteCount)
-    }
-
-    /** 非 Scrub：仅缓存命中，禁止 MainGrab seek */
     private fun refreshSlotsFromCacheOnly() {
         val slots = planner.plan(model)
         val map = HashMap<Long, Bitmap>()
@@ -383,21 +379,36 @@ class TimelineController(
     }
 
     fun release() {
+        clearPreviewIntervalWake()
+        previewSeekInFlight = false
         cancelScrub()
-        preview.release()
         memoryCache.clear()
-        lastPreview = null
     }
 
     companion object {
+        internal const val EXACT_CONFIRM_TOLERANCE_SEC = 1.5
+        internal const val EXACT_CONFIRM_TIMEOUT_MS = 3_000L
+        internal const val PREVIEW_INTERVAL_MS = 500L
+
         @Volatile
         var operatingTimeline: Boolean = false
             private set
 
         fun formatTime(t: Double): String = SeekController.formatTime(t)
 
+        internal fun buildSeekCommand(action: TimelineSeekAction): Array<String> = when (action) {
+            is TimelineSeekAction.Fast -> arrayOf("seek", "${action.timeSec}", "absolute+exact")
+            is TimelineSeekAction.Exact -> arrayOf("seek", "${action.timeSec}", "absolute+exact")
+        }
+
         internal fun setOperatingFlag(active: Boolean) {
             operatingTimeline = active
         }
     }
+
+    internal fun beginScrubForTest() = beginScrub()
+    internal fun moveScrubForTest(t: Double) = moveScrub(t)
+    internal fun endScrubForTest(t: Double) = endScrub(t)
+    internal fun beginDensityGestureForTest() = beginDensityGesture()
+    internal fun endDensityGestureForTest() = endDensityGesture()
 }

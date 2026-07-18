@@ -1,5 +1,7 @@
 package `is`.xyz.mpv.timeline
 
+import kotlin.math.pow
+
 /**
  * 固定中线坐标：播放头锁视口水平中心；拖动改 T；缩放改 d 且 T 不漂。
  */
@@ -38,6 +40,20 @@ class TimelineCoordinateModel(
         val minD = viewportWidthPx / dur.toFloat()
         val maxD = viewportWidthPx / 10f
         return minD to maxOf(minD, maxD)
+    }
+
+    /**
+     * 基于双指间距变化量（像素）的线性缩放。
+     * deltaSpanPx > 0 → 双指张开（放大、密度增大）；< 0 → 合拢（缩小、密度减小）。
+     * 密度变化量正比于 deltaSpan / viewportWidth，手指移动速度越快缩放越快，线性可预测。
+     */
+    fun zoomByDeltaSpan(deltaSpanPx: Float) {
+        if (!deltaSpanPx.isFinite()) return
+        val (minD, maxD) = clampDensityBounds()
+        val vw = viewportWidthPx.coerceAtLeast(1f)
+        val sensitivity = 2.0f
+        val factor = 1f + sensitivity * deltaSpanPx / vw
+        densityPxPerSec = (densityPxPerSec * factor).coerceIn(minD, maxD)
     }
 
     fun zoomBy(factor: Float) {

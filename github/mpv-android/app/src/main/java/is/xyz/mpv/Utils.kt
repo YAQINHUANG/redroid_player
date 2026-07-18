@@ -318,6 +318,9 @@ internal object Utils {
         /** duration in ms */
         var duration = 0L
             private set
+        /** 双精度秒（来自 time-pos/full）；时间线游标优先用此字段 */
+        var positionFullSec: Double? = null
+            private set
         var playlistPos = 0
             private set
         var playlistCount = 0
@@ -371,6 +374,10 @@ internal object Utils {
         fun update(property: String, value: Double): Boolean {
             when (property) {
                 "duration/full" -> duration = ceil(value * 1000.0).coerceAtLeast(0.0).toLong()
+                "time-pos/full" -> {
+                    positionFullSec = value
+                    position = (value * 1000.0).toLong()
+                }
                 else -> return false
             }
             return true
@@ -380,6 +387,7 @@ internal object Utils {
         fun eof() {
             position = -1L
             duration = 0L
+            positionFullSec = null
         }
 
         private val mediaMetadataBuilder = MediaMetadataCompat.Builder()

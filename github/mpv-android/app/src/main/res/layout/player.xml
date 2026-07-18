@@ -222,26 +222,18 @@
             android:visibility="gone"
             app:srcCompat="@drawable/ic_lock_open_24dp" />
 
-        <!-- Scrub 预览遮罩：仅非详视使用；elevation 低于详视层，禁止盖住关闭键 -->
-        <ImageView
-            android:id="@+id/timelineScrubOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="#FF000000"
-            android:elevation="8dp"
-            android:scaleType="fitCenter"
-            android:visibility="gone" />
-
-        <!-- 屏⑲ 时间线详视图（内联以便 ViewBinding）；elevation 高于顶栏 -->
+        <!-- 屏⑲ 时间线详视：底部 wrap 面板，主播放 Surface 始终可见 -->
         <LinearLayout
             android:id="@+id/timelineDetailRoot"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="#FF000000"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:background="#E6121212"
             android:clickable="true"
             android:elevation="24dp"
             android:focusable="true"
             android:orientation="vertical"
+            android:paddingBottom="8dp"
             android:visibility="gone">
 
             <LinearLayout
@@ -277,7 +269,6 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- 关闭放右侧，避免与顶栏 backBtn 同区命中重叠 -->
                 <Button
                     android:id="@+id/timelineDetailClose"
                     style="?buttonBarButtonStyle"
@@ -297,16 +288,6 @@
                 android:layout_marginTop="4dp"
                 android:background="#FF121212"
                 android:elevation="4dp" />
-
-            <!-- 详视内 Scrub 预览：永远在条带下方，禁止盖住标尺/关闭键 -->
-            <ImageView
-                android:id="@+id/timelineDetailPreview"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="#FF000000"
-                android:contentDescription="@string/timeline_title"
-                android:scaleType="fitCenter" />
         </LinearLayout>
     </RelativeLayout>
 </RelativeLayout>

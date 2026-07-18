@@ -17,12 +17,10 @@ import `is`.xyz.mpv.player.TrackRow
 import `is`.xyz.mpv.settings.PathRedactor
 import `is`.xyz.mpv.timeline.DisabledPreviewProvider
 import `is`.xyz.mpv.timeline.GestureLockOwner
-import `is`.xyz.mpv.timeline.MainGrabThumbnailProvider
 import `is`.xyz.mpv.timeline.TimelineController
 import `is`.xyz.mpv.timeline.TimelineGestureLock
 import `is`.xyz.mpv.timeline.TimelineStripView
 import `is`.xyz.mpv.MPVLib.MpvEvent
-import android.graphics.Bitmap
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.annotation.SuppressLint
@@ -1539,7 +1537,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun setupTimeline() {
         val prefs = getDefaultSharedPreferences(this)
         val enabled = prefs.getBoolean("timeline_enabled", true)
-        val preview = if (enabled) MainGrabThumbnailProvider() else DisabledPreviewProvider()
+        // 拖动预览改走主 Surface seek，不再用 MainGrab 截图遮罩
+        val preview = DisabledPreviewProvider()
         val host = object : TimelineController.Host {
             override fun context() = this@MPVActivity
             override fun isPaused() = player.paused == true
@@ -1551,44 +1550,19 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             override fun playbackSpeed() = player.playbackSpeed ?: 1.0
             override fun setPlaybackSpeed(speed: Double) { player.playbackSpeed = speed }
             override fun durationSec() = psc.durationSec.toDouble().coerceAtLeast(0.1)
-            override fun timePosSec() = psc.positionSec.toDouble()
-            override fun showScrubOverlay(bitmap: Bitmap?) {
-                // 详视打开时：绝对禁止全屏黑遮罩 bringToFront（会盖住关闭键/标尺）
-                if (binding.timelineDetailRoot.visibility == View.VISIBLE) {
-                    binding.timelineScrubOverlay.visibility = View.GONE
-                    binding.timelineScrubOverlay.setImageDrawable(null)
-                    binding.timelineDetailPreview.visibility = View.VISIBLE
-                    if (bitmap != null) {
-                        binding.timelineDetailPreview.setImageBitmap(bitmap)
-                    }
-                } else {
-                    binding.timelineDetailPreview.visibility = View.GONE
-                    binding.timelineScrubOverlay.elevation = 8f
-                    binding.timelineScrubOverlay.visibility = View.VISIBLE
-                    if (bitmap != null) {
-                        binding.timelineScrubOverlay.setImageBitmap(bitmap)
-                    }
-                }
-            }
-            override fun hideScrubOverlay() {
-                binding.timelineScrubOverlay.setImageDrawable(null)
-                binding.timelineScrubOverlay.visibility = View.GONE
-                binding.timelineScrubOverlay.elevation = 0f
-                if (binding.timelineDetailRoot.visibility != View.VISIBLE) {
-                    binding.timelineDetailPreview.setImageDrawable(null)
-                }
-            }
+            override fun timePosSec() =
+                psc.positionFullSec ?: player.timePos ?: psc.positionSec.toDouble()
             override fun setDetailHud(text: String) {
                 binding.timelineDetailHud.text = text
             }
             override fun showDetail(show: Boolean) {
                 binding.timelineDetailRoot.visibility = if (show) View.VISIBLE else View.GONE
                 if (show) {
-                    // 详视图打开时隐藏顶栏，避免关闭键与 backBtn 命中重叠误退 Activity
+                    // 详视底部面板打开时隐藏顶栏，避免关闭键与 backBtn 命中重叠
                     binding.topBar.visibility = View.GONE
                     binding.timelineMiniStrip.visibility = View.GONE
+                    binding.timelineDetailRoot.bringToFront()
                 } else {
-                    // 关闭详视：显式恢复顶栏+底栏（含迷你条/SeekBar），避免仅 VISIBLE 子视图而父 bottomControls 仍 GONE
                     mightWantToToggleControls = false
                     fadeHandler.removeCallbacks(fadeRunnable)
                     binding.bottomControls.animate().cancel()
@@ -1599,7 +1573,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     binding.topBar.visibility = View.VISIBLE
                     binding.timelineMiniStrip.visibility = View.VISIBLE
                     binding.timelineMiniStrip.bringToFront()
-                    binding.timelineDetailPreview.setImageDrawable(null)
                     if (!controlsShouldBeVisible()) {
                         fadeHandler.postDelayed(fadeRunnable, CONTROLS_DISPLAY_TIMEOUT)
                     }
@@ -2025,10 +1998,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // Note: do NOT add other update functions here just because this is called every second.
         // Use property observation instead.
         updateStats()
+        val timelinePos = psc.positionFullSec ?: position.toDouble()
         if (!userIsOperatingTimeline) {
-            timelineController?.onPlaybackTime(position.toDouble())
+            timelineController?.onPlaybackTime(timelinePos)
         } else {
-            timelineController?.onMpvTimePos(position.toDouble())
+            timelineController?.onMpvTimePos(timelinePos)
         }
     }
 
@@ -2231,6 +2205,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun eventPropertyUi(property: String, value: Double) {
         if (!activityIsForeground) return
         when (property) {
+            "time-pos/full" -> updatePlaybackPos(psc.positionSec)
             "duration/full" -> updatePlaybackDuration(psc.durationSec)
             "video-params/aspect", "video-params/rotate" -> {
                 updateOrientation()
@@ -2250,7 +2225,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun eventUi(eventId: Int) {
         if (!activityIsForeground) return
-        // empty
+        if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
+            timelineController?.onMpvPlaybackRestart()
+        }
     }
 
     override fun eventProperty(property: String) {
