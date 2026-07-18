@@ -2,14 +2,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="@color/ui_bg">
 
     <!-- 顶部：返回按钮 + 面包屑 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="?android:attr/colorBackground"
+        android:background="@color/ui_card"
         android:elevation="2dp">
 
         <ImageButton
@@ -19,7 +20,8 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_skip_previous_black_24dp"
             android:contentDescription="@string/browser_back"
-            android:scaleType="center" />
+            android:scaleType="center"
+            android:tint="@color/ui_ink" />
 
         <is.xyz.mpv.browser.BreadcrumbView
             android:id="@+id/breadcrumb"
@@ -36,6 +38,7 @@
             android:src="@drawable/ic_file_open_48dp"
             android:contentDescription="@string/browser_new_folder"
             android:scaleType="center"
+            android:tint="@color/ui_ink"
             android:visibility="gone" />
 
         <ImageButton
@@ -45,13 +48,14 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_filter_alt_24dp"
             android:contentDescription="@string/browser_menu_view_sort"
-            android:scaleType="center" />
+            android:scaleType="center"
+            android:tint="@color/ui_ink" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@android:color/darker_gray" />
+        android:background="@color/ui_line" />
 
     <!-- 搜索栏：仅浏览模式可见，过滤当前已加载目录 -->
     <LinearLayout
@@ -59,7 +63,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="?android:attr/colorBackground"
+        android:background="@color/ui_card"
         android:padding="4dp"
         android:gravity="center_vertical"
         android:visibility="gone">
@@ -72,13 +76,15 @@
             android:hint="@string/browser_search_hint"
             android:inputType="text"
             android:imeOptions="actionSearch"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:textColor="@color/ui_ink"
+            android:textColorHint="@color/ui_mut" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/browser_search_scope"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/ui_mut"
             android:textSize="12sp"
             android:layout_marginStart="8dp" />
 
@@ -90,13 +96,15 @@
             android:minWidth="0dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
+            android:textColor="@color/ui_acc"
             style="?android:attr/borderlessButtonStyle" />
     </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:background="@color/ui_bg">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler"
@@ -111,7 +119,7 @@
             android:layout_gravity="center"
             android:text="@string/browser_empty"
             android:visibility="gone"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/ui_mut"
             android:textSize="16sp" />
     </FrameLayout>
 
@@ -121,7 +129,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="?android:attr/colorBackground"
+        android:background="@color/ui_bar_dark"
         android:elevation="4dp"
         android:visibility="gone"
         android:padding="4dp">
@@ -132,6 +140,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/browser_select_all"
+            android:textColor="@color/ui_bar_on_dark"
             style="?android:attr/borderlessButtonStyle" />
 
         <Button
@@ -140,6 +149,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/browser_invert"
+            android:textColor="@color/ui_bar_on_dark"
             style="?android:attr/borderlessButtonStyle" />
 
         <Button
@@ -148,6 +158,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/browser_menu_delete"
+            android:textColor="@color/ui_acc2"
             style="?android:attr/borderlessButtonStyle" />
     </LinearLayout>
 

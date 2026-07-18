@@ -17,7 +17,8 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:contentDescription="@null"
-        android:src="@drawable/ic_folder_white_48dp" />
+        android:src="@drawable/ic_folder_white_48dp"
+        android:tint="@color/ui_ink" />
 
     <TextView
         android:id="@+id/drawerTitle"
@@ -26,7 +27,7 @@
         android:layout_weight="1"
         android:layout_marginStart="16dp"
         android:textSize="15sp"
-        android:textColor="@android:color/white"
+        android:textColor="@color/ui_ink"
         android:maxLines="1"
         android:ellipsize="end" />
 
@@ -42,7 +43,7 @@
         android:paddingBottom="2dp"
         android:gravity="center"
         android:textSize="11sp"
-        android:textColor="@android:color/white"
-        android:background="@android:color/holo_red_dark" />
+        android:textColor="@color/ui_bar_on_dark"
+        android:background="@color/ui_bad" />
 
 </LinearLayout>

@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.smb.SmbEntry
@@ -98,10 +99,12 @@ class BrowserAdapter(
             val dateStr = if (e.mtime > 0) dateFmt.format(Date(e.mtime * 1000)) else ""
             holder.meta.text = if (dateStr.isNotEmpty()) "$sizeStr  $dateStr" else sizeStr
         }
-        // 选择模式：已选高亮
+        // 选择模式：已选高亮（ui_selection）
         holder.itemView.setBackgroundColor(
-            if (selectionMode && isSelected(position)) Color.argb(60, 33, 150, 243)
-            else Color.TRANSPARENT
+            if (selectionMode && isSelected(position))
+                ContextCompat.getColor(holder.itemView.context, R.color.ui_selection)
+            else
+                Color.TRANSPARENT
         )
         holder.itemView.setOnClickListener { onClick(e, position) }
         holder.itemView.setOnLongClickListener {

@@ -238,13 +238,13 @@
 
         <activity
             android:name=".SmbConfigActivity"
-            android:theme="@style/AppTheme"
+            android:theme="@style/AppTheme.Browser"
             android:label="@string/smb_config_title"
             android:exported="false" />
 
         <activity
             android:name=".settings.SmbRootManageActivity"
-            android:theme="@style/AppTheme"
+            android:theme="@style/AppTheme.Browser"
             android:label="@string/smb_roots_manage_title"
             android:exported="false"
             android:parentActivityName=".preferences.PreferenceActivity" />
@@ -258,25 +258,25 @@
 
         <activity
             android:name=".browser.FileBrowserActivity"
-            android:theme="@style/AppTheme"
+            android:theme="@style/AppTheme.Browser"
             android:label="@string/browser_root_name"
             android:exported="false" />
 
         <activity
             android:name=".home.QuickAccessManageActivity"
-            android:theme="@style/AppTheme"
+            android:theme="@style/AppTheme.Browser"
             android:label="@string/quick_access_manage_title"
             android:exported="false" />
 
         <activity
             android:name=".trash.RecycleBinActivity"
-            android:theme="@style/AppTheme"
+            android:theme="@style/AppTheme.Browser"
             android:label="@string/trash_title"
             android:exported="false" />
 
         <activity
             android:name=".home.HomeActivity"
-            android:theme="@style/AppTheme"
+            android:theme="@style/AppTheme.Browser"
             android:label="@string/home_title"
             android:exported="true">
             <intent-filter>

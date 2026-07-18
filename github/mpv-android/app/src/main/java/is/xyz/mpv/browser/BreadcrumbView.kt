@@ -8,8 +8,10 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import `is`.xyz.mpv.R
 
 // 可点击面包屑：分段显示路径，每段可点击跳层
+
 class BreadcrumbView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : HorizontalScrollView(context, attrs, defStyleAttr) {
@@ -34,7 +36,7 @@ class BreadcrumbView @JvmOverloads constructor(
             if (index > 0) {
                 val sep = TextView(context).apply {
                     text = " / "
-                    setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
+                    setTextColor(ContextCompat.getColor(context, R.color.ui_mut2))
                 }
                 container.addView(sep)
             }
@@ -43,9 +45,9 @@ class BreadcrumbView @JvmOverloads constructor(
                 setPadding(dp(8), 0, dp(8), 0)
                 if (index == segs.lastIndex) {
                     setTypeface(typeface, Typeface.BOLD)
-                    setTextColor(ContextCompat.getColor(context, android.R.color.white))
+                    setTextColor(ContextCompat.getColor(context, R.color.ui_ink))
                 } else {
-                    setTextColor(ContextCompat.getColor(context, android.R.color.holo_blue_light))
+                    setTextColor(ContextCompat.getColor(context, R.color.ui_acc))
                     setOnClickListener { onSegmentClick?.invoke(index) }
                 }
             }

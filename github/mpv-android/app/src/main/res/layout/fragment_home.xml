@@ -2,7 +2,8 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="@color/ui_bg">
 
     <!-- 顶部：浏览入口 -->
     <Button
@@ -10,14 +11,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/home_browse_local"
-        android:layout_margin="8dp" />
+        android:layout_margin="8dp"
+        android:textColor="@color/ui_bar_on_dark"
+        android:backgroundTint="@color/ui_acc" />
 
     <Button
         android:id="@+id/btnBrowseNas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/home_browse_nas"
-        android:layout_margin="8dp" />
+        android:layout_margin="8dp"
+        android:textColor="@color/ui_bar_on_dark"
+        android:backgroundTint="@color/ui_acc" />
 
     <!-- 快速访问区标题 + 管理按钮 -->
     <LinearLayout
@@ -35,7 +40,8 @@
             android:layout_weight="1"
             android:text="@string/home_quick_access"
             android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="@color/ui_ink" />
 
         <Button
             android:id="@+id/btnManage"
@@ -45,13 +51,14 @@
             android:minWidth="0dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
+            android:textColor="@color/ui_acc"
             style="?android:attr/borderlessButtonStyle" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@android:color/darker_gray" />
+        android:background="@color/ui_line" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -71,7 +78,7 @@
             android:layout_gravity="center"
             android:text="@string/home_no_quick_access"
             android:visibility="gone"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/ui_mut"
             android:textSize="14sp"
             android:padding="24dp" />
     </FrameLayout>
@@ -92,13 +99,14 @@
             android:layout_weight="1"
             android:text="@string/home_recent"
             android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="@color/ui_ink" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@android:color/darker_gray" />
+        android:background="@color/ui_line" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -118,7 +126,7 @@
             android:layout_gravity="center"
             android:text="@string/home_no_recent"
             android:visibility="gone"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/ui_mut"
             android:textSize="14sp"
             android:padding="24dp" />
     </FrameLayout>

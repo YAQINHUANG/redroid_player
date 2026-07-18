@@ -4,7 +4,8 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="8dp">
+    android:padding="8dp"
+    android:background="@color/ui_card">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -17,13 +18,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textAppearance="?android:attr/textAppearanceMedium"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="@color/ui_ink" />
 
         <TextView
             android:id="@+id/rootSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall" />
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:textColor="@color/ui_mut" />
     </LinearLayout>
 
     <ImageButton
@@ -32,7 +35,8 @@
         android:layout_height="40dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/quick_access_move_up"
-        android:src="@android:drawable/arrow_up_float" />
+        android:src="@android:drawable/arrow_up_float"
+        android:tint="@color/ui_ink" />
 
     <ImageButton
         android:id="@+id/btnDown"
@@ -40,7 +44,8 @@
         android:layout_height="40dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/quick_access_move_down"
-        android:src="@android:drawable/arrow_down_float" />
+        android:src="@android:drawable/arrow_down_float"
+        android:tint="@color/ui_ink" />
 
     <ImageButton
         android:id="@+id/btnEdit"
@@ -48,7 +53,8 @@
         android:layout_height="40dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/a11y_edit"
-        android:src="@android:drawable/ic_menu_edit" />
+        android:src="@android:drawable/ic_menu_edit"
+        android:tint="@color/ui_ink" />
 
     <ImageButton
         android:id="@+id/btnDelete"
@@ -56,5 +62,6 @@
         android:layout_height="40dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/browser_menu_delete"
-        android:src="@android:drawable/ic_menu_delete" />
+        android:src="@android:drawable/ic_menu_delete"
+        android:tint="@color/ui_bad" />
 </LinearLayout>

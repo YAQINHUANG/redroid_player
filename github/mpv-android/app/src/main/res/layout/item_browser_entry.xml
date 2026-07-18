@@ -12,7 +12,8 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:scaleType="centerCrop"
-        android:contentDescription="@null" />
+        android:contentDescription="@null"
+        android:tint="@color/ui_acc" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -25,7 +26,7 @@
             android:id="@+id/entryName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@android:color/white"
+            android:textColor="@color/ui_ink"
             android:textSize="16sp"
             android:maxLines="1"
             android:ellipsize="middle" />
@@ -34,7 +35,7 @@
             android:id="@+id/entryMeta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/ui_mut"
             android:textSize="12sp"
             android:maxLines="1" />
     </LinearLayout>

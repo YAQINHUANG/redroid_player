@@ -43,6 +43,32 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
 
+    <!-- R0-5-A：文件浏览浅暖蓝主题；与 AppTheme.Player 隔离 -->
+    <style name="AppTheme.Browser" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/ui_bar_dark</item>
+        <item name="colorPrimaryDark">@color/ui_bar_dark</item>
+        <item name="colorAccent">@color/ui_acc</item>
+        <item name="android:windowBackground">@color/ui_bg</item>
+        <item name="android:colorBackground">@color/ui_bg</item>
+        <item name="android:textColorPrimary">@color/ui_ink</item>
+        <item name="android:textColorSecondary">@color/ui_mut</item>
+        <item name="android:textColorLink">@color/ui_acc</item>
+        <item name="android:statusBarColor">@color/ui_bar_dark</item>
+        <item name="android:navigationBarColor">@color/ui_bar_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="alertDialogTheme">@style/AppTheme.Browser.AlertDialog</item>
+        <item name="colorControlNormal">@color/ui_mut</item>
+        <item name="colorControlActivated">@color/ui_acc</item>
+    </style>
+
+    <style name="AppTheme.Browser.AlertDialog" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorPrimary">@color/ui_acc</item>
+        <item name="colorPrimaryDark">@color/ui_bar_dark</item>
+        <item name="colorAccent">@color/ui_acc</item>
+        <item name="android:textColorPrimary">@color/ui_ink</item>
+        <item name="android:background">@color/ui_card</item>
+    </style>
+
     <!-- theme for preferences -->
     <style name="AppTheme.Preference" parent="Theme.Material3.Dark">
         <item name="toolbarStyle">@style/AppTheme.Toolbar.Style</item>

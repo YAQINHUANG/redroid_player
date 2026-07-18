@@ -4,28 +4,33 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="@color/ui_bg"
     android:fitsSystemWindows="true">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
+        android:background="@color/ui_bar_dark"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+        app:titleTextColor="@color/ui_bar_on_dark" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycleList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:scrollbars="vertical" />
+        android:scrollbars="vertical"
+        android:background="@color/ui_bg" />
 
     <Button
         android:id="@+id/btnEmptyAll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/trash_empty_all"
-        android:layout_margin="8dp" />
+        android:layout_margin="8dp"
+        android:textColor="@color/ui_bar_on_dark"
+        android:backgroundTint="@color/ui_bad" />
 
 </LinearLayout>

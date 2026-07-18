@@ -20,4 +20,23 @@
     <color name="nnf_light_separator_color">#1e000000</color>
     <!-- 12% white in BLACK THEME -->
     <color name="nnf_dark_separator_color">#1effffff</color>
+
+    <!-- R0-5-A：V3.5 原型浅暖蓝 Token（浏览主题唯一色板） -->
+    <color name="ui_bg">#F6F6F4</color>
+    <color name="ui_card">#FFFFFF</color>
+    <color name="ui_ink">#2C2C2A</color>
+    <color name="ui_mut">#888780</color>
+    <color name="ui_mut2">#B4B2A9</color>
+    <color name="ui_line">#E5E3DD</color>
+    <color name="ui_line2">#D3D1C7</color>
+    <color name="ui_acc">#185FA5</color>
+    <color name="ui_acc2">#85B7EB</color>
+    <color name="ui_ok">#3B6D11</color>
+    <color name="ui_warn">#BA7517</color>
+    <color name="ui_bad">#A32D2D</color>
+    <color name="ui_soft">#EAF3DE</color>
+    <color name="ui_bar_dark">#2C2C2A</color>
+    <color name="ui_bar_on_dark">#FFFFFF</color>
+    <!-- 选中高亮：ui_acc @ ~24% -->
+    <color name="ui_selection">#3C185FA5</color>
 </resources>

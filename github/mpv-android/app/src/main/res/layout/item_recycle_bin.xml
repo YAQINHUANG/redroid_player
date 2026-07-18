@@ -4,14 +4,16 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:padding="8dp"
-    android:gravity="center_vertical">
+    android:gravity="center_vertical"
+    android:background="@color/ui_card">
 
     <TextView
         android:id="@+id/itemName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textSize="16sp" />
+        android:textSize="16sp"
+        android:textColor="@color/ui_ink" />
 
     <Button
         android:id="@+id/btnRestore"
@@ -21,6 +23,7 @@
         android:minWidth="0dp"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
+        android:textColor="@color/ui_acc"
         style="?android:attr/borderlessButtonStyle" />
 
     <Button
@@ -31,6 +34,7 @@
         android:minWidth="0dp"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
+        android:textColor="@color/ui_bad"
         style="?android:attr/borderlessButtonStyle" />
 
 </LinearLayout>

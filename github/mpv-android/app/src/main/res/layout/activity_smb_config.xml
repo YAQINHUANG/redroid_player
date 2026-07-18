@@ -4,21 +4,23 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="@color/ui_bg"
     android:fitsSystemWindows="true">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
+        android:background="@color/ui_bar_dark"
         app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+        app:titleTextColor="@color/ui_bar_on_dark" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:padding="24dp"
-        android:background="#FF1A1A1A">
+        android:background="@color/ui_bg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -29,7 +31,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/smb_display_name_hint"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/ui_ink"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp" />
 
@@ -39,15 +41,15 @@
                 android:layout_height="wrap_content"
                 android:inputType="text"
                 android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#FFAAAAAA"
-                android:backgroundTint="#FF555555" />
+                android:textColor="@color/ui_ink"
+                android:textColorHint="@color/ui_mut"
+                android:backgroundTint="@color/ui_line2" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/smb_host_hint"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/ui_ink"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp" />
 
@@ -57,15 +59,15 @@
                 android:layout_height="wrap_content"
                 android:inputType="textUri"
                 android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#FFAAAAAA"
-                android:backgroundTint="#FF555555" />
+                android:textColor="@color/ui_ink"
+                android:textColorHint="@color/ui_mut"
+                android:backgroundTint="@color/ui_line2" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/smb_port_hint"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/ui_ink"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp" />
 
@@ -76,15 +78,15 @@
                 android:inputType="number"
                 android:singleLine="true"
                 android:text="445"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#FFAAAAAA"
-                android:backgroundTint="#FF555555" />
+                android:textColor="@color/ui_ink"
+                android:textColorHint="@color/ui_mut"
+                android:backgroundTint="@color/ui_line2" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/smb_user_hint"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/ui_ink"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp" />
 
@@ -94,15 +96,15 @@
                 android:layout_height="wrap_content"
                 android:inputType="text"
                 android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#FFAAAAAA"
-                android:backgroundTint="#FF555555" />
+                android:textColor="@color/ui_ink"
+                android:textColorHint="@color/ui_mut"
+                android:backgroundTint="@color/ui_line2" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/smb_pass_hint"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/ui_ink"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp" />
 
@@ -112,15 +114,15 @@
                 android:layout_height="wrap_content"
                 android:inputType="textPassword"
                 android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#FFAAAAAA"
-                android:backgroundTint="#FF555555" />
+                android:textColor="@color/ui_ink"
+                android:textColorHint="@color/ui_mut"
+                android:backgroundTint="@color/ui_line2" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/smb_share_hint"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/ui_ink"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp" />
 
@@ -130,9 +132,9 @@
                 android:layout_height="wrap_content"
                 android:inputType="textUri"
                 android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#FFAAAAAA"
-                android:backgroundTint="#FF555555" />
+                android:textColor="@color/ui_ink"
+                android:textColorHint="@color/ui_mut"
+                android:backgroundTint="@color/ui_line2" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -146,7 +148,9 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
-                    android:text="@string/smb_test_connection" />
+                    android:text="@string/smb_test_connection"
+                    android:textColor="@color/ui_acc"
+                    android:backgroundTint="@color/ui_line" />
 
                 <Button
                     android:id="@+id/saveBtn"
@@ -155,7 +159,9 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="8dp"
-                    android:text="@string/dialog_save" />
+                    android:text="@string/dialog_save"
+                    android:textColor="@color/ui_bar_on_dark"
+                    android:backgroundTint="@color/ui_acc" />
             </LinearLayout>
 
         </LinearLayout>

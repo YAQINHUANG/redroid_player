@@ -1,6 +1,7 @@
 # 2026-07-18 项目状态对抗性审计
 
 **修订历史:**
+- V11 (2026-07-19): R0-5-A 计划对抗审核通过并实施：浏览类 Activity 切至 `AppTheme.Browser` + `ui_*` Token；播放器主题未改。R0-5 记 Partial（浏览关闭视觉债；播放器仍开）。设计冻结见 `docs/superpowers/specs/2026-07-19-r0-5a-browser-ui-tokens-design.md`。
 - V1 (2026-07-18): 审核当前代码、文档、UI、历史基线和 Redroid 设备状态，记录提交前阻断项与下一阶段建议。
 - V2 (2026-07-18): 补充未跟踪工具与独立第三方仓审查，记录 libsmb2 测试程序中的硬编码 SMB 凭证并设为安全阻断项。
 - V3 (2026-07-18): 复核 R0-TIMELINE-PERF 修复，确认缩放热路径不再执行完整重绑，并新增缩放灵敏度回归测试；真机门禁未关闭。
@@ -57,11 +58,9 @@
 
 `MainGrabThumbnailProvider` 已从生产代码删除；`MPVActivity` 仅接线 `DisabledPreviewProvider`。`MainGrabThumbnailProviderRemovedTest` 防止 classpath 回潮。`MPVLib.grabThumbnail` / 后台服务缩略图能力保留，但不进入时间线 Scrub。
 
-### Required：UI 未按 `ui-prototype-v3.html` 的视觉系统落地
+### Partial：R0-5-A 浏览 UI 已对齐 Token；播放器仍未落地
 
-原型采用浅暖背景、蓝色主色、细分隔线、轻量列表与低视觉噪声；当前新机截图为黑底、紫色顶栏、较重的 Material 风格。详情时间线截图还显示大块空黑胶片区域，底部面板占用较高。
-
-这不是像素级偏差，而是视觉方向不一致。下一 UI 切片必须先明确保留原型的哪些界面、删除哪些过时屏幕，并以真实 Android 截图逐页验收；不得直接在当前黑紫主题上叠加零散样式。
+R0-5-A（2026-07-19）已将屏①–⑫对应浏览 Activity 切至 `AppTheme.Browser` 与 `ui_*` 浅暖蓝 Token；`MPVActivity` / `AppTheme.Player` 仍为深色。播放器壳、时间线胶片密度与详情面板视觉债仍 Required，须另开切片。验收截图存 `build_output/`（不入库）。
 
 ### Low：构建本地 SDK 路径失效
 
