@@ -72,20 +72,34 @@
         <item name="android:background">@color/ui_card</item>
     </style>
 
-    <!-- theme for preferences -->
-    <style name="AppTheme.Preference" parent="Theme.Material3.Dark">
+    <!-- R0-5-C：设置/关于浅暖蓝，复用 ui_*（与 Browser 同向，隔离 Player） -->
+    <style name="AppTheme.Preference" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/ui_bar_dark</item>
+        <item name="colorOnPrimary">@color/ui_bar_on_dark</item>
+        <item name="colorSecondary">@color/ui_acc</item>
+        <item name="colorOnSecondary">@color/ui_bar_on_dark</item>
+        <item name="colorSurface">@color/ui_card</item>
+        <item name="colorOnSurface">@color/ui_ink</item>
+        <item name="android:colorBackground">@color/ui_bg</item>
+        <item name="android:statusBarColor">@color/ui_bar_dark</item>
+        <item name="android:navigationBarColor">@color/ui_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="toolbarStyle">@style/AppTheme.Toolbar.Style</item>
         <item name="alertDialogTheme">@style/AppTheme.Preference.AlertDialog</item>
+        <item name="colorControlActivated">@color/ui_acc</item>
     </style>
 
     <style name="AppTheme.Toolbar.Style" parent="Widget.Material3.Toolbar">
-        <item name="android:background">?colorSurface</item>
+        <item name="android:background">@color/ui_bar_dark</item>
+        <item name="titleTextColor">@color/ui_bar_on_dark</item>
+        <item name="subtitleTextColor">@color/ui_mut2</item>
     </style>
 
     <style name="AppTheme.Preference.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="dialogCornerRadius">28dp</item>
         <item name="cornerFamily">rounded</item>
-        <item name="android:colorBackground">?attr/colorSurface</item>
+        <item name="android:colorBackground">@color/ui_card</item>
+        <item name="colorPrimary">@color/ui_acc</item>
     </style>
 
 

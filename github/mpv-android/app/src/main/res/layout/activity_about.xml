@@ -5,6 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/ui_bg"
     android:gravity="center"
     android:orientation="vertical"
     tools:context=".preferences.AboutActivity">
@@ -31,6 +32,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:padding="12dp"
+                android:textColor="@color/ui_ink"
                 android:textIsSelectable="true"
                 tools:text="Never gonna give mpv up" />
 

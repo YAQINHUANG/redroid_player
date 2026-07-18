@@ -6,7 +6,7 @@
     android:layout_alignParentStart="true"
     android:layout_alignParentTop="true"
     android:layout_margin="12dp"
-    android:background="#CC000000"
+    android:background="@color/player_diag_bg"
     android:orientation="vertical"
     android:padding="10dp"
     android:visibility="gone">
@@ -16,7 +16,7 @@
         android:layout_height="wrap_content"
         android:paddingBottom="4dp"
         android:text="@string/panel_diagnostics_title"
-        android:textColor="#FFB74D"
+        android:textColor="@color/player_diag_title"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -26,7 +26,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:lineSpacingExtra="2dp"
-        android:textColor="@android:color/white"
+        android:textColor="@color/ui_bar_on_dark"
         android:textSize="11sp" />
 
     <TextView
@@ -35,6 +35,6 @@
         android:layout_height="wrap_content"
         android:paddingTop="8dp"
         android:text="@string/panel_diagnostics_details"
-        android:textColor="#90CAF9"
+        android:textColor="@color/player_diag_link"
         android:textSize="12sp" />
 </LinearLayout>

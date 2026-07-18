@@ -60,4 +60,9 @@
     <color name="player_chrome_detail_panel">#E61C1C1A</color>
     <color name="player_chrome_detail_strip">#FF2C2C2A</color>
     <color name="player_chrome_hud_mut">#B3FFFFFF</color>
+
+    <!-- R0-5-C：诊断 HUD（叠在播放器上） -->
+    <color name="player_diag_bg">@color/player_chrome_bar</color>
+    <color name="player_diag_title">@color/ui_warn</color>
+    <color name="player_diag_link">@color/ui_acc2</color>
 </resources>
