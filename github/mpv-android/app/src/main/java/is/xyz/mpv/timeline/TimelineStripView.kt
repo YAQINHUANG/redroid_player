@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Bitmap
 import android.graphics.RectF
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -104,7 +105,8 @@ class TimelineStripView @JvmOverloads constructor(
     private var pinching = false
     /** 已通知控制器进入密度手势；用于 POINTER_DOWN/UP 与 ScaleDetector 去重。 */
     private var densityGestureActive = false
-    private var densityNotifyPosted = false
+    private val zoomFrames = TimelineZoomFrameCoordinator()
+    private var zoomFramePosted = false
     private val tapSlop = dp(12f)
     private val playheadPath = Path()
     private val slotRect = RectF()
@@ -119,6 +121,7 @@ class TimelineStripView @JvmOverloads constructor(
                 if (!allowPinch) return false
                 abortScrubForPinch()
                 pinching = true
+                zoomFrames.reset()
                 startDensityGesture()
                 return true
             }
@@ -128,8 +131,8 @@ class TimelineStripView @JvmOverloads constructor(
                 val deltaSpan = detector.currentSpan - detector.previousSpan
                 val elapsedMs = detector.timeDelta.coerceAtLeast(1L)
                 val spanVelocityPxPerSec = deltaSpan * 1_000f / elapsedMs
-                model?.zoomBySpanVelocity(spanVelocityPxPerSec, elapsedMs)
-                scheduleDensityNotify()
+                zoomFrames.record(spanVelocityPxPerSec, detector.eventTime)
+                scheduleZoomFrame()
                 return true
             }
 
@@ -147,19 +150,27 @@ class TimelineStripView @JvmOverloads constructor(
 
     private fun finishDensityGesture() {
         if (!densityGestureActive) return
+        applyPendingZoomFrame()
+        zoomFrames.reset()
         densityGestureActive = false
         pinching = false
         listener?.onDensityGestureEnd()
     }
 
-    private fun scheduleDensityNotify() {
-        if (densityNotifyPosted) return
-        densityNotifyPosted = true
+    private fun scheduleZoomFrame() {
+        if (zoomFramePosted) return
+        zoomFramePosted = true
         postOnAnimation {
-            densityNotifyPosted = false
-            listener?.onDensityChanged()
-            invalidate()
+            applyPendingZoomFrame()
         }
+    }
+
+    private fun applyPendingZoomFrame() {
+        zoomFramePosted = false
+        val sample = zoomFrames.consumeFrame(SystemClock.uptimeMillis()) ?: return
+        model?.zoomBySpanVelocity(sample.velocityPxPerSec, sample.elapsedMs)
+        listener?.onDensityChanged()
+        invalidate()
     }
 
     fun setSlotBitmaps(map: Map<Long, Bitmap>) {
