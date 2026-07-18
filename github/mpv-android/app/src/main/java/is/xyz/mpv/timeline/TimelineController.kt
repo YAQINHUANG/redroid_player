@@ -44,7 +44,13 @@ class TimelineController(
 
     private val main = Handler(Looper.getMainLooper())
     private val coordinator = TimelineSeekCoordinator(previewIntervalMs = PREVIEW_INTERVAL_MS)
-    private val planner = ThumbnailSlotPlanner()
+    /** 与 TimelineStripView 同宽（72dp→px）；单测 Host 无 Context 时回退默认 px。 */
+    private val planner = ThumbnailSlotPlanner(
+        slotWidthPx = runCatching {
+            host.context().resources.displayMetrics.density *
+                FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP
+        }.getOrDefault(ThumbnailSlotPlanner.DEFAULT_SLOT_WIDTH_PX)
+    )
     private val uiCoalescer = TimelineUiFrameCoalescer { callback ->
         val timelineView = host.miniStrip() ?: host.detailStrip()
         if (timelineView != null) timelineView.postOnAnimation(callback) else main.post(callback)

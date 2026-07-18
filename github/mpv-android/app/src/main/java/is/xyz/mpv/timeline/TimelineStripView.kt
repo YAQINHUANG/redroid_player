@@ -49,25 +49,30 @@ class TimelineStripView @JvmOverloads constructor(
     var miniMode: Boolean = true
 
     private var bitmaps: Map<Long, Bitmap> = emptyMap()
-    private val slotPlanner = ThumbnailSlotPlanner()
 
     private val dens = resources.displayMetrics.density
     private fun dp(v: Float) = v * dens
 
-    private val rulerBgPaint = Paint().apply { color = Color.parseColor("#FF1F1F1F") }
+    /** 与 Controller 同宽：72dp → px，规划与绘制共用。 */
+    private val slotPlanner = ThumbnailSlotPlanner(
+        slotWidthPx = dp(FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP)
+    )
+
+    // 深色玻璃胶片色板（原型 --glass / --bad）；视频 Surface 仍为黑底。
+    private val rulerBgPaint = Paint().apply { color = Color.parseColor("#C81C1C1A") }
     private val rulerBaselinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FF2A2A2A")
+        color = Color.parseColor("#66FFFFFF")
         strokeWidth = dp(1f)
         style = Paint.Style.STROKE
     }
-    private val trackBgPaint = Paint().apply { color = Color.parseColor("#FF0A0A0A") }
+    private val trackBgPaint = Paint().apply { color = Color.parseColor("#4D000000") }
     private val slotEmptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FF2A2A2A")
+        color = Color.parseColor("#662C2C2A")
         style = Paint.Style.FILL
     }
-    private val slotGapPaint = Paint().apply { color = Color.parseColor("#FF000000") }
+    private val slotGapPaint = Paint().apply { color = Color.parseColor("#99000000") }
     private val majorTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FFE0E0E0")
+        color = Color.parseColor("#E6FFFFFF")
         strokeWidth = dp(1f)
         style = Paint.Style.STROKE
     }
@@ -84,12 +89,12 @@ class TimelineStripView @JvmOverloads constructor(
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 9f, resources.displayMetrics)
     }
     private val playheadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#FFFF3B30")
+        color = Color.parseColor("#FFA32D2D")
         strokeWidth = dp(2f)
         style = Paint.Style.FILL_AND_STROKE
     }
     private val playheadBadgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#E6FF3B30")
+        color = Color.parseColor("#E6A32D2D")
         style = Paint.Style.FILL
     }
     private val playheadTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -256,12 +261,12 @@ class TimelineStripView @JvmOverloads constructor(
     private fun drawFilmstrip(canvas: Canvas, m: TimelineCoordinateModel, top: Float, bottom: Float) {
         // 缩放期只画可见窗槽位，减少 plan 范围与绘制次数；松手后控制器会完整 refreshSlots。
         val slots = slotPlanner.plan(m, visibleOnly = densityGestureActive)
-        val slotW = dp(72f)
+        val slotW = FilmstripSlotGeometry.slotWidthPx(slotPlanner)
         val gap = dp(1f)
         val pad = dp(2f)
         for (slot in slots) {
-            val left = m.timeToX(slot.tCenter) - slotW / 2f
-            val right = left + slotW
+            val left = FilmstripSlotGeometry.slotLeft(m, slot.tCenter, slotW)
+            val right = FilmstripSlotGeometry.slotRight(m, slot.tCenter, slotW)
             if (right < 0f || left > width) continue
             slotRect.set(left, top + pad, right - gap, bottom - pad)
             val bmp = bitmaps[slot.timeBucketSec]

@@ -39,4 +39,14 @@
     <color name="ui_bar_on_dark">#FFFFFF</color>
     <!-- 选中高亮：ui_acc @ ~24% -->
     <color name="ui_selection">#3C185FA5</color>
+
+    <!-- R0-TIMELINE-RENDER-A：播放器时间线条带深色玻璃（视频 Surface 仍黑） -->
+    <color name="player_tl_ruler_bg">#C81C1C1A</color>
+    <color name="player_tl_track_bg">#4D000000</color>
+    <color name="player_tl_slot_empty">#662C2C2A</color>
+    <color name="player_tl_slot_gap">#99000000</color>
+    <color name="player_tl_tick_major">#E6FFFFFF</color>
+    <color name="player_tl_tick_minor">#80FFFFFF</color>
+    <color name="player_tl_playhead">#FFA32D2D</color>
+    <color name="player_tl_playhead_badge">#E6A32D2D</color>
 </resources>

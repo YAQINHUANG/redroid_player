@@ -1,6 +1,8 @@
 # 项目进度事实源
 
 **修订历史:**
+- V17 (2026-07-19): R0-TIMELINE-RENDER-A 提交入库；下一切片 **R0-5-B**（播放器壳深色玻璃顶底栏）。缩略图解码 / Scrub / R0-7 仍不在本切片。
+- V16 (2026-07-19): R0-5-A 已提交 `26afa0f`。启动 **R0-TIMELINE-RENDER-A**（胶片槽位几何对齐 + 深色玻璃色板）；计划见 `docs/superpowers/plans/2026-07-19-r0-timeline-render-filmstrip-geometry.md`。单测+Debug APK 已绿。缩略图解码 / Scrub / R0-5 播放器壳仍不在本切片。
 - V15 (2026-07-19): R0-5-A 实施完成并装 5556：单测+Debug APK 通过；截图 `build_output/r05a_{home,drawer,folder_list,smb_config}.png`（不入库）。R0-5 记 Partial（浏览 A；播放器仍 Required）。提交待用户确认。
 - V14 (2026-07-19): 启动 R0-5-A（文件浏览 UI Token + `AppTheme.Browser`）；R0-1/R0-2 标注为时间线渲染后深挖，不阻断本切片。设计冻结见 `docs/superpowers/specs/2026-07-19-r0-5a-browser-ui-tokens-design.md`。
 - V1 (2026-07-18): 重新建立项目基线、仓库边界、设备角色、当前阻断项和后续阶段入口，替代依赖对话历史的进度判断。
@@ -25,7 +27,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | `ee2d5a6` |
+| 根仓提交（当前开发基线） | 见 HEAD（含 R0-TIMELINE-RENDER-A） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-18 执行 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` 成功 |
@@ -54,13 +56,13 @@
 
 ## 当前阶段与下一切片
 
-R0-5-A 已完成并记 Partial（提交待用户确认）。R0-1/R0-2 真机深挖暂缓至时间线渲染后。时间线仍不得标记完成；R0-7 仍禁止擅自触碰。
+R0-5-A 已提交。当前进行中：**R0-TIMELINE-RENDER-A**（胶片几何/色板）。R0-1/R0-2 真机深挖仍暂缓至本渲染切片验收后。时间线仍不得标记完成；R0-7 仍禁止擅自触碰。
 
 下一开发切片建议：
 
-1. **其后**：时间线渲染相关切片 → 再深挖关闭 R0-1/R0-2；或恢复拖动预览卡顿排查。
-2. **备选**：R0-5 剩余 — 播放器/时间线视觉对齐。
-3. **勿并行**：R0-7 libsmb2 凭证须单独授权。
+1. **进行中**：完成 R0-TIMELINE-RENDER-A 真机冒烟 → 提交。
+2. **其后**：R0-5-B 播放器壳 chrome（深色玻璃顶底栏）或 R0-1/R0-2 真机深挖。
+3. **勿并行**：R0-7 libsmb2 凭证须单独授权；缩略图解码服务仍属后续阶段。
 
 ## 证据与审计
 

@@ -7,7 +7,7 @@ data class ThumbSlot(val timeBucketSec: Long, val tCenter: Double)
  * 缩放热路径可 [visibleOnly] 只规划当前可见窗，并复用内部缓冲避免每帧新分配。
  */
 class ThumbnailSlotPlanner(
-    private val slotWidthPx: Float = 80f
+    val slotWidthPx: Float = DEFAULT_SLOT_WIDTH_PX
 ) {
     private val reusableSlots = ArrayList<ThumbSlot>(64)
 
@@ -15,6 +15,11 @@ class ThumbnailSlotPlanner(
         val d = model.densityPxPerSec
         if (d <= 0f || slotWidthPx <= 0f) return 1.0
         return (slotWidthPx / d).toDouble().coerceAtLeast(0.25)
+    }
+
+    companion object {
+        /** 无 Context 时的回退（约 72dp@1x）；UI 路径应注入 density*72。 */
+        const val DEFAULT_SLOT_WIDTH_PX = 72f
     }
 
     /** 与 [plan] 同一套桶算法，供 Scrub 写入缓存时对齐。 */
