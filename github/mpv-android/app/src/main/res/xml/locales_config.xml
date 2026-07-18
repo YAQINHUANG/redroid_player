@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- PRD V12：交付语言唯一为简体中文；其它 values-* 保留作上游兼容但不声明可选 -->
+    <locale android:name="zh-CN" />
+</locale-config>

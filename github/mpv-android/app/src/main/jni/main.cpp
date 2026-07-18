@@ -1,0 +1,308 @@
+#include <jni.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <time.h>
+#include <locale.h>
+#include <atomic>
+
+#include <mpv/client.h>
+
+#include <pthread.h>
+
+extern "C" {
+    #include <libavcodec/jni.h>
+}
+
+#include "log.h"
+#include "jni_utils.h"
+#include "event.h"
+#include "smb_stream.h"
+
+#define ARRAYLEN(a) (sizeof(a)/sizeof(a[0]))
+
+extern "C" {
+    jni_func(void, create, jobject appctx);
+    jni_func(void, init);
+    jni_func(void, destroy);
+
+    jni_func(void, command, jobjectArray jarray);
+    jni_func(void, smbSetConfig, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare);
+    jni_func(jboolean, smbTestConnection, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare);
+    jni_func(jstring, smbGetLastError);
+    /* V1 多根管理 + 目录枚举 + B7 防护 */
+    jni_func(jint, smbAddRoot, jlong jrootId, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare, jstring jsubpath);
+    jni_func(void, smbRemoveRoot, jlong jrootId);
+    jni_func(jstring, smbListDir, jlong jrootId, jstring jpath);
+    jni_func(jstring, smbStat, jlong jrootId, jstring jpath);
+    jni_func(jstring, smbGetActivePlayPath);
+    /* V1 文件操作 */
+    jni_func(jint, smbRename, jlong jrootId, jstring joldPath, jstring jnewPath);
+    jni_func(jint, smbUnlink, jlong jrootId, jstring jpath);
+    jni_func(jint, smbRmdir, jlong jrootId, jstring jpath);
+    jni_func(jint, smbMkdir, jlong jrootId, jstring jpath);
+    jni_func(jint, smbMoveToTrash, jlong jrootId, jstring jpath, jstring jtrashRelPath);
+    jni_func(jint, smbRestoreFromTrash, jlong jrootId, jstring jtrashPath, jstring jorigPath);
+    jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath);
+    jni_func(jint, smbVerifyTrash, jlong jrootId, jstring jtrashRelPath);
+};
+
+JavaVM *g_vm;
+mpv_handle *g_mpv;
+std::atomic<bool> g_event_thread_request_exit(false);
+
+static pthread_t event_thread_id;
+
+static void prepare_environment(JNIEnv *env, jobject appctx) {
+    setlocale(LC_NUMERIC, "C");
+
+    if (!env->GetJavaVM(&g_vm) && g_vm)
+        av_jni_set_java_vm(g_vm, NULL);
+
+    jobject global_appctx = env->NewGlobalRef(appctx);
+    if (global_appctx)
+        av_jni_set_android_app_ctx(global_appctx, NULL);
+
+    init_methods_cache(env);
+}
+
+jni_func(void, create, jobject appctx) {
+    prepare_environment(env, appctx);
+
+    if (g_mpv)
+        die("mpv is already initialized");
+
+    g_mpv = mpv_create();
+    if (!g_mpv)
+        die("context init failed");
+
+    // use terminal log level but request verbose messages
+    // this way --msg-level can be used to adjust later
+    mpv_request_log_messages(g_mpv, "terminal-default");
+    mpv_set_option_string(g_mpv, "msg-level", "all=v");
+}
+
+jni_func(void, init) {
+    if (!g_mpv)
+        die("mpv is not created");
+
+    if (mpv_initialize(g_mpv) < 0)
+        die("mpv init failed");
+
+    smb_stream_register(g_mpv);
+
+    g_event_thread_request_exit = false;
+    if (pthread_create(&event_thread_id, NULL, event_thread, NULL) != 0)
+        die("thread create failed");
+    pthread_setname_np(event_thread_id, "event_thread");
+}
+
+jni_func(void, destroy) {
+    if (!g_mpv) {
+        ALOGV("mpv destroy called but it's already destroyed");
+        return;
+    }
+
+    // poke event thread and wait for it to exit
+    g_event_thread_request_exit = true;
+    mpv_wakeup(g_mpv);
+    pthread_join(event_thread_id, NULL);
+
+    mpv_terminate_destroy(g_mpv);
+    g_mpv = NULL;
+}
+
+jni_func(void, command, jobjectArray jarray) {
+    CHECK_MPV_INIT();
+
+    const char *arguments[128] = {0};
+    int len = env->GetArrayLength(jarray);
+    if (len >= ARRAYLEN(arguments))
+        die("too many command arguments");
+
+    for (int i = 0; i < len; ++i)
+        arguments[i] = env->GetStringUTFChars((jstring)env->GetObjectArrayElement(jarray, i), NULL);
+
+    mpv_command(g_mpv, arguments);
+
+    for (int i = 0; i < len; ++i)
+        env->ReleaseStringUTFChars((jstring)env->GetObjectArrayElement(jarray, i), arguments[i]);
+}
+
+jni_func(void, smbSetConfig, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare) {
+    const char *host = jhost ? env->GetStringUTFChars(jhost, NULL) : NULL;
+    int port = jport;
+    const char *user = juser ? env->GetStringUTFChars(juser, NULL) : NULL;
+    const char *pass = jpass ? env->GetStringUTFChars(jpass, NULL) : NULL;
+    const char *share = jshare ? env->GetStringUTFChars(jshare, NULL) : NULL;
+
+    smb_set_config(host, port, user, pass, share);
+
+    if (host) env->ReleaseStringUTFChars(jhost, host);
+    if (user) env->ReleaseStringUTFChars(juser, user);
+    if (pass) env->ReleaseStringUTFChars(jpass, pass);
+    if (share) env->ReleaseStringUTFChars(jshare, share);
+}
+
+jni_func(jboolean, smbTestConnection, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare) {
+    const char *host = jhost ? env->GetStringUTFChars(jhost, NULL) : NULL;
+    int port = jport;
+    const char *user = juser ? env->GetStringUTFChars(juser, NULL) : NULL;
+    const char *pass = jpass ? env->GetStringUTFChars(jpass, NULL) : NULL;
+    const char *share = jshare ? env->GetStringUTFChars(jshare, NULL) : NULL;
+
+    int ret = smb_test_connection(host, port, user, pass, share);
+
+    if (host) env->ReleaseStringUTFChars(jhost, host);
+    if (user) env->ReleaseStringUTFChars(juser, user);
+    if (pass) env->ReleaseStringUTFChars(jpass, pass);
+    if (share) env->ReleaseStringUTFChars(jshare, share);
+
+    return ret ? JNI_TRUE : JNI_FALSE;
+}
+
+jni_func(jstring, smbGetLastError) {
+    const char *err = smb_get_last_error();
+    if (!err || !err[0]) {
+        return NULL;
+    }
+    return env->NewStringUTF(err);
+}
+
+/* ============ V1 多根管理 + 目录枚举 + B7 防护 ============ */
+
+jni_func(jint, smbAddRoot, jlong jrootId, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare, jstring jsubpath) {
+    long rootId = (long)jrootId;
+    const char *host = jhost ? env->GetStringUTFChars(jhost, NULL) : NULL;
+    int port = jport;
+    const char *user = juser ? env->GetStringUTFChars(juser, NULL) : NULL;
+    const char *pass = jpass ? env->GetStringUTFChars(jpass, NULL) : NULL;
+    const char *share = jshare ? env->GetStringUTFChars(jshare, NULL) : NULL;
+    const char *subpath = jsubpath ? env->GetStringUTFChars(jsubpath, NULL) : NULL;
+
+    int ret = smb_add_root(rootId, host, port, user, pass, share, subpath);
+
+    if (host) env->ReleaseStringUTFChars(jhost, host);
+    if (user) env->ReleaseStringUTFChars(juser, user);
+    if (pass) env->ReleaseStringUTFChars(jpass, pass);
+    if (share) env->ReleaseStringUTFChars(jshare, share);
+    if (subpath) env->ReleaseStringUTFChars(jsubpath, subpath);
+
+    return ret;
+}
+
+jni_func(void, smbRemoveRoot, jlong jrootId) {
+    long rootId = (long)jrootId;
+    smb_remove_root(rootId);
+}
+
+jni_func(jstring, smbListDir, jlong jrootId, jstring jpath) {
+    long rootId = (long)jrootId;
+    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+
+    char *json = smb_list_dir(rootId, path);
+
+    if (path) env->ReleaseStringUTFChars(jpath, path);
+
+    if (!json) {
+        return NULL;
+    }
+    jstring result = env->NewStringUTF(json);
+    smb_free_string(json);
+    return result;
+}
+
+jni_func(jstring, smbStat, jlong jrootId, jstring jpath) {
+    long rootId = (long)jrootId;
+    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+
+    char *json = smb_stat(rootId, path);
+
+    if (path) env->ReleaseStringUTFChars(jpath, path);
+
+    if (!json) {
+        return NULL;
+    }
+    jstring result = env->NewStringUTF(json);
+    smb_free_string(json);
+    return result;
+}
+
+jni_func(jstring, smbGetActivePlayPath) {
+    const char *path = smb_get_active_play_path();
+    if (!path || !path[0]) {
+        return NULL;
+    }
+    return env->NewStringUTF(path);
+}
+
+/* ============ V1 文件操作 JNI 桥接 ============ */
+
+jni_func(jint, smbRename, jlong jrootId, jstring joldPath, jstring jnewPath) {
+    long rootId = (long)jrootId;
+    const char *oldPath = joldPath ? env->GetStringUTFChars(joldPath, NULL) : NULL;
+    const char *newPath = jnewPath ? env->GetStringUTFChars(jnewPath, NULL) : NULL;
+    int ret = smb_rename(rootId, oldPath, newPath);
+    if (oldPath) env->ReleaseStringUTFChars(joldPath, oldPath);
+    if (newPath) env->ReleaseStringUTFChars(jnewPath, newPath);
+    return ret;
+}
+
+jni_func(jint, smbUnlink, jlong jrootId, jstring jpath) {
+    long rootId = (long)jrootId;
+    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    int ret = smb_unlink(rootId, path);
+    if (path) env->ReleaseStringUTFChars(jpath, path);
+    return ret;
+}
+
+jni_func(jint, smbRmdir, jlong jrootId, jstring jpath) {
+    long rootId = (long)jrootId;
+    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    int ret = smb_rmdir(rootId, path);
+    if (path) env->ReleaseStringUTFChars(jpath, path);
+    return ret;
+}
+
+jni_func(jint, smbMkdir, jlong jrootId, jstring jpath) {
+    long rootId = (long)jrootId;
+    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    int ret = smb_mkdir(rootId, path);
+    if (path) env->ReleaseStringUTFChars(jpath, path);
+    return ret;
+}
+
+jni_func(jint, smbMoveToTrash, jlong jrootId, jstring jpath, jstring jtrashRelPath) {
+    long rootId = (long)jrootId;
+    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    const char *trashRelPath = jtrashRelPath ? env->GetStringUTFChars(jtrashRelPath, NULL) : NULL;
+    int ret = smb_move_to_trash(rootId, path, trashRelPath);
+    if (path) env->ReleaseStringUTFChars(jpath, path);
+    if (trashRelPath) env->ReleaseStringUTFChars(jtrashRelPath, trashRelPath);
+    return ret;
+}
+
+jni_func(jint, smbRestoreFromTrash, jlong jrootId, jstring jtrashPath, jstring jorigPath) {
+    long rootId = (long)jrootId;
+    const char *trashPath = jtrashPath ? env->GetStringUTFChars(jtrashPath, NULL) : NULL;
+    const char *origPath = jorigPath ? env->GetStringUTFChars(jorigPath, NULL) : NULL;
+    int ret = smb_restore_from_trash(rootId, trashPath, origPath);
+    if (trashPath) env->ReleaseStringUTFChars(jtrashPath, trashPath);
+    if (origPath) env->ReleaseStringUTFChars(jorigPath, origPath);
+    return ret;
+}
+
+jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath) {
+    long rootId = (long)jrootId;
+    const char *trashPath = jtrashPath ? env->GetStringUTFChars(jtrashPath, NULL) : NULL;
+    int ret = smb_purge_from_trash(rootId, trashPath);
+    if (trashPath) env->ReleaseStringUTFChars(jtrashPath, trashPath);
+    return ret;
+}
+
+jni_func(jint, smbVerifyTrash, jlong jrootId, jstring jtrashRelPath) {
+    long rootId = (long)jrootId;
+    const char *trashRelPath = jtrashRelPath ? env->GetStringUTFChars(jtrashRelPath, NULL) : NULL;
+    int ret = smb_verify_trash(rootId, trashRelPath);
+    if (trashRelPath) env->ReleaseStringUTFChars(jtrashRelPath, trashRelPath);
+    return ret;
+}

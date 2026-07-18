@@ -1,0 +1,127 @@
+package `is`.xyz.mpv.browser
+
+import android.graphics.Color
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import `is`.xyz.mpv.R
+import `is`.xyz.mpv.smb.SmbEntry
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+// 文件浏览器列表适配器
+// 普通模式：单击下钻/播放，长按弹菜单或进入选择模式
+// 选择模式：单击切换选中，背景标记已选
+class BrowserAdapter(
+    private val onClick: (SmbEntry, Int) -> Unit,
+    private val onLongClick: (SmbEntry, Int) -> Unit
+) : RecyclerView.Adapter<BrowserAdapter.VH>() {
+
+    private val items = mutableListOf<SmbEntry>()
+    private val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+    private val selectedPositions = mutableSetOf<Int>()
+    private var selectionMode = false
+
+    init {
+        setHasStableIds(true)
+    }
+
+    fun submit(list: List<SmbEntry>) {
+        items.clear()
+        items.addAll(list)
+        selectedPositions.clear()
+        notifyDataSetChanged()
+    }
+
+    fun isSelectionMode(): Boolean = selectionMode
+
+    fun enterSelectionMode() {
+        selectionMode = true
+        selectedPositions.clear()
+        notifyDataSetChanged()
+    }
+
+    fun exitSelectionMode() {
+        selectionMode = false
+        selectedPositions.clear()
+        notifyDataSetChanged()
+    }
+
+    fun toggleSelected(position: Int) {
+        if (!selectedPositions.add(position)) selectedPositions.remove(position)
+        notifyItemChanged(position)
+    }
+
+    fun selectAll() {
+        selectedPositions.clear()
+        for (i in items.indices) selectedPositions.add(i)
+        notifyDataSetChanged()
+    }
+
+    fun invertSelection() {
+        val newSel = items.indices.filter { it !in selectedPositions }.toMutableSet()
+        selectedPositions.clear()
+        selectedPositions.addAll(newSel)
+        notifyDataSetChanged()
+    }
+
+    fun selectedCount(): Int = selectedPositions.size
+
+    fun isSelected(position: Int): Boolean = position in selectedPositions
+
+    // 返回已选项（entry + position），用于批量删除
+    fun getSelectedEntries(): List<Pair<SmbEntry, Int>> =
+        selectedPositions.toList().map { items[it] to it }
+
+    override fun getItemCount(): Int = items.size
+
+    override fun getItemId(position: Int): Long = position.toLong()
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+        val v = LayoutInflater.from(parent.context).inflate(R.layout.item_browser_entry, parent, false)
+        return VH(v)
+    }
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val e = items[position]
+        holder.name.text = e.name
+        if (e.isDirectory) {
+            holder.icon.setImageResource(R.drawable.ic_folder_white_48dp)
+            holder.meta.text = ""
+        } else {
+            holder.icon.setImageResource(R.drawable.ic_play_arrow_black_24dp)
+            val sizeStr = formatSize(e.size)
+            val dateStr = if (e.mtime > 0) dateFmt.format(Date(e.mtime * 1000)) else ""
+            holder.meta.text = if (dateStr.isNotEmpty()) "$sizeStr  $dateStr" else sizeStr
+        }
+        // 选择模式：已选高亮
+        holder.itemView.setBackgroundColor(
+            if (selectionMode && isSelected(position)) Color.argb(60, 33, 150, 243)
+            else Color.TRANSPARENT
+        )
+        holder.itemView.setOnClickListener { onClick(e, position) }
+        holder.itemView.setOnLongClickListener {
+            onLongClick(e, position)
+            true
+        }
+    }
+
+    private fun formatSize(bytes: Long): String {
+        if (bytes <= 0) return "0 B"
+        val units = arrayOf("B", "KB", "MB", "GB", "TB")
+        var v = bytes.toDouble()
+        var i = 0
+        while (v >= 1024 && i < units.lastIndex) { v /= 1024; i++ }
+        return if (i == 0) "$bytes B" else String.format(Locale.US, "%.1f %s", v, units[i])
+    }
+
+    class VH(v: View) : RecyclerView.ViewHolder(v) {
+        val icon: ImageView = v.findViewById(R.id.entryIcon)
+        val name: TextView = v.findViewById(R.id.entryName)
+        val meta: TextView = v.findViewById(R.id.entryMeta)
+    }
+}

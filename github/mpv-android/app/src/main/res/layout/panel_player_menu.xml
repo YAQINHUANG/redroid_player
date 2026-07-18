@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="260dp"
+    android:layout_height="wrap_content"
+    android:background="#F0121212"
+    android:orientation="vertical"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/menuAudioTracks"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/panel_audio_tracks_title"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+    <TextView
+        android:id="@+id/menuSubtitles"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/track_subs"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+    <TextView
+        android:id="@+id/menuAspectRotate"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/panel_aspect_rotate_title"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+    <TextView
+        android:id="@+id/menuSwitchOrientation"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/switch_orientation"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+    <TextView
+        android:id="@+id/menuDecodeMode"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/pref_decode_mode_title"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+    <TextView
+        android:id="@+id/menuPlaylist"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/action_playlist"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+    <TextView
+        android:id="@+id/menuEnterTimeline"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/menu_enter_timeline"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+    <TextView
+        android:id="@+id/menuDiagnostics"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/panel_diagnostics_title"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+</LinearLayout>

@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 默认字符串为简体中文（Redroid 多为 en-US，不依赖 values-zh-rCN）。 -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Simple strings. -->
+    <string name="mpv_activity">mpv</string>
+    <string name="label_share_intent">在 mpv 中播放</string>
+    <string name="title_activity_settings">设置</string>
+    <string name="dialog_ok">确定</string>
+    <string name="dialog_cancel">取消</string>
+    <string name="dialog_save">保存</string>
+    <string name="dialog_yes">是</string>
+    <string name="dialog_no">否</string>
+    <string name="dialog_prev">上一个</string>
+    <string name="dialog_next">下一个</string>
+    <string name="dialog_reset">重置</string>
+    <string name="dialog_close">关闭</string>
+    <string name="track_audio">音频</string>
+    <string name="track_subs">字幕</string>
+    <string name="track_off">关</string>
+    <string name="track_primary">主要</string>
+    <string name="track_secondary">次要</string>
+    <string name="btn_play">播放</string>
+    <string name="btn_pause">暂停</string>
+    <string name="btn_plus" translatable="false">+</string>
+    <string name="btn_minus" translatable="false">-</string>
+    <string name="ui_volume">音量: %d%%</string>
+    <string name="ui_brightness">亮度: %d%%</string>
+    <string name="ui_seek_distance">%1$s\n[%2$s]</string>
+    <string name="ui_fps">%.3f FPS</string>
+    <string name="ui_speed">%.2fx</string>
+    <string name="ui_chapter_fallback">章节 %1$d (%2$s)</string>
+    <string name="ui_chapter">%1$s (%2$s)</string>
+    <string name="ui_track">#%d</string>
+    <string name="ui_track_text">#%1$d: %2$s</string>
+    <string name="ui_track_title_lang">#%1$d: %2$s (%3$s)</string>
+    <string name="format_fixed_number" translatable="false">%.0f</string>
+    <string name="format_seconds">%.1f 秒</string>
+
+    <!-- Less simple strings -->
+    <string name="title_speed_dialog">播放速度</string>
+    <string name="error_no_file">没有指定文件，正在退出</string>
+    <string name="notice_file_appended">文件已附加到播放列表</string>
+    <string name="notice_file_play">正在开始播放文件</string>
+    <string name="exit_warning_playlist">播放列表中还有 %d 项。\n您确定要退出吗？</string>
+    <string name="contrast">对比度</string>
+    <string name="video_brightness">视频亮度</string>
+    <string name="gamma">伽马值</string>
+    <string name="saturation">饱和度</string>
+    <string name="aspect_ratio">纵横比</string>
+    <string name="audio_delay">音频延迟</string>
+    <string name="sub_delay">字幕延迟</string>
+    <string name="notice_show_all_files">显示所有文件</string>
+    <string name="notice_show_media_files">仅显示媒体文件</string>
+    <string name="option_remember_choice">记住选择于下次启动</string>
+    <string name="uri_invalid_protocol">无效的协议</string>
+
+    <!-- Action buttons -->
+    <string name="switch_orientation">切换显示方向</string>
+    <string name="open_external_audio">打开外部音频…</string>
+    <string name="open_external_sub">打开外部字幕…</string>
+    <string name="advanced_menu">高级…</string>
+    <string name="resume_bg_playback">后台播放</string>
+    <string name="toggle_stats">切换统计数据</string>
+    <string name="chapter_button">章节</string>
+    <string name="sub_seek_button">按字幕定位</string>
+    <string name="file_picker_old">文件选择器\n（旧版）</string>
+    <string name="action_settings">设置</string>
+    <string name="action_playlist">播放列表</string>
+    <string name="action_open_url">打开 URL</string>
+    <string name="action_open_doc">打开目录</string>
+    <string name="action_open_doc_tree">打开目录树</string>
+    <string name="action_pick_file">打开文件</string>
+    <string name="action_pick_file_old">打开文件 (旧版)</string>
+    <string name="action_external_storage">外部存储</string>
+    <string name="action_toggle_filter">切换过滤器</string>
+    <string name="action_smb_config">SMB 配置</string>
+    <string name="smb_config_title">SMB 配置</string>
+    <string name="smb_host_hint">主机（例如 192.168.1.100）</string>
+    <string name="smb_port_hint">端口（默认 445）</string>
+    <string name="smb_user_hint">用户名（可选）</string>
+    <string name="smb_pass_hint">密码（可选）</string>
+    <string name="smb_share_hint">共享名（例如 Media）</string>
+    <string name="smb_test_connection">测试连接</string>
+    <string name="smb_save">保存</string>
+    <string name="smb_test_ok">连接成功</string>
+    <string name="smb_test_failed">连接失败</string>
+    <string name="smb_saved">配置已保存</string>
+    <string name="smb_testing">正在测试连接…</string>
+    <string name="smb_err_host_share_required">主机和共享名为必填项</string>
+    <string name="smb_display_name_hint">显示名称（可选）</string>
+    <string name="smb_pass_leave_blank">留空则保留当前密码</string>
+    <string name="smb_roots_manage_title">SMB 根目录</string>
+    <string name="smb_root_delete_confirm">删除此 SMB 根目录？</string>
+    <string name="smb_save_failed_keystore">保存失败（密钥库不可用）</string>
+    <string name="pref_smb_roots_title">SMB 根目录</string>
+    <string name="pref_smb_roots_summary">编辑、排序或删除 NAS 根目录</string>
+    <string name="pref_decode_mode_title">解码模式</string>
+    <string name="pref_decode_mode_summary">mpv 硬件/软件解码偏好</string>
+    <string name="pref_open_url_title">打开 URL</string>
+    <string name="pref_open_url_summary">打开网络或 nassmb 路径</string>
+    <string name="open_activity_title">打开</string>
+    <string name="open_url_hint">URL（请勿嵌入凭据）</string>
+    <string name="open_url_credentials_rejected">请从 URL 中移除凭据</string>
+    <string name="open_button">打开</string>
+    <string name="open_recent_smb_roots">最近 / SMB 根目录</string>
+    <string name="playlist_resume_section">继续播放</string>
+
+    <!-- Player panels -->
+    <string name="panel_audio_tracks_title">音轨</string>
+    <string name="panel_aspect_rotate_title">比例 / 旋转</string>
+    <string name="panel_aspect_label">比例</string>
+    <string name="panel_rotate_label">旋转</string>
+    <string name="panel_mirror">镜像</string>
+    <string name="panel_media_info_title">媒体信息</string>
+    <string name="panel_diagnostics_title">诊断</string>
+    <string name="panel_diagnostics_details">详情…</string>
+    <string name="menu_enter_timeline">进入时间线</string>
+    <string name="timeline_coming_v2">时间线已关闭</string>
+    <string name="timeline_placeholder">时间线</string>
+    <string name="timeline_title">时间线</string>
+    <string name="timeline_close">关闭</string>
+    <string name="timeline_hud_placeholder">0:00 / 0:00</string>
+    <string name="timeline_unavailable">时间线已关闭</string>
+    <string name="timeline_seek_failed">定位失败，可重试或使用进度条</string>
+    <string name="audio_decoded_pcm">解码 (PCM)</string>
+    <string name="audio_bitstream_v2">比特流 (SPDIF/HDMI) — V2 后续</string>
+    <string name="add_external">添加外部…</string>
+    <string name="sub_size_label">大小</string>
+    <string name="sub_dual_subtitles">双字幕</string>
+    <string name="sub_secondary_track">副字幕：%1$s</string>
+    <string name="sub_secondary_track_selected">✓ 副字幕：%1$s</string>
+    <string name="sub_delay_ms">%1$d 毫秒</string>
+    <string name="sub_size_small" translatable="false">S</string>
+    <string name="sub_size_medium" translatable="false">M</string>
+    <string name="sub_size_large" translatable="false">L</string>
+
+    <!-- Aspect modes -->
+    <string name="aspect_mode_auto">自动</string>
+    <string name="aspect_mode_original">原始</string>
+    <string name="aspect_mode_fill">填充</string>
+
+    <!-- Decode modes -->
+    <string name="decode_mode_auto">自动</string>
+    <string name="decode_mode_mediacodec">硬解 MediaCodec</string>
+    <string name="decode_mode_mediacodec_copy">MediaCodec-copy</string>
+    <string name="decode_mode_software">软件解码</string>
+
+    <!-- Media info labels -->
+    <string name="media_info_resolution">分辨率</string>
+    <string name="media_info_video">视频</string>
+    <string name="media_info_audio">音频</string>
+    <string name="media_info_audio_tracks">音轨</string>
+    <string name="media_info_subtitles">字幕</string>
+    <string name="media_info_path">路径</string>
+
+    <!-- Diagnostics HUD -->
+    <string name="diag_decode">解码</string>
+    <string name="diag_dropped">丢帧</string>
+    <string name="diag_cache">缓存</string>
+    <string name="diag_speed">速度</string>
+    <string name="diag_smb">SMB</string>
+    <string name="diag_note">备注</string>
+    <string name="diag_fallback">回退</string>
+    <string name="diag_local">本地</string>
+
+    <string name="a11y_menu">菜单</string>
+    <string name="a11y_edit">编辑</string>
+
+    <!-- Browser entry types -->
+    <string name="browser_type_directory">目录</string>
+    <string name="browser_type_video">视频</string>
+    <string name="browser_type_file">文件</string>
+    <string name="quick_access_folder">文件夹</string>
+    <string name="quick_access_video">视频</string>
+
+    <!-- Strings related to File Browser -->
+    <string name="browser_root_name">SMB</string>
+    <string name="browser_back">返回</string>
+    <string name="browser_empty">无项目</string>
+    <string name="browser_no_roots">尚未配置 SMB 根目录，请先添加。</string>
+    <string name="browser_err_not_found">未找到</string>
+    <string name="browser_err_auth">身份验证失败</string>
+    <string name="browser_err_permission">权限被拒绝</string>
+    <string name="browser_err_network">网络错误</string>
+    <string name="browser_err_native_smb">此构建未包含 SMB 模块。请重新安装完整原生构建的 APK（WSL）。</string>
+    <string name="browser_err_unknown">错误</string>
+    <string name="browser_new_folder">新建文件夹</string>
+    <string name="browser_menu_properties">属性</string>
+    <string name="browser_menu_rename">重命名</string>
+    <string name="browser_menu_delete">删除</string>
+    <string name="browser_menu_select">选择</string>
+    <string name="browser_props_size">大小</string>
+    <string name="browser_props_modified">修改时间</string>
+    <string name="browser_props_path">路径</string>
+    <string name="browser_props_type">类型</string>
+    <string name="browser_rename_title">重命名</string>
+    <string name="browser_new_folder_title">新建文件夹</string>
+    <string name="browser_delete_title">删除</string>
+    <string name="browser_delete_confirm">删除「%1$s」？</string>
+    <string name="browser_delete_permanent_warning">此操作将永久删除该项目。</string>
+    <string name="browser_delete_recyclable_warning">项目将移至回收站。</string>
+    <string name="browser_delete_recycled">已移至回收站</string>
+    <string name="browser_delete_in_use">文件正在播放，无法删除。</string>
+    <string name="browser_rename_exists">目标名称已存在。</string>
+    <string name="browser_folder_exists">文件夹已存在。</string>
+    <string name="browser_op_success">完成</string>
+    <string name="browser_op_failed">操作失败</string>
+    <string name="browser_select_all">全选</string>
+    <string name="browser_invert">反选</string>
+    <string name="browser_batch_delete_title">批量删除</string>
+    <string name="browser_batch_delete_confirm">删除已选的 %1$d 个项目？</string>
+    <string name="browser_batch_result">已删除 %1$d 个，失败 %2$d 个</string>
+    <string name="browser_search_hint">搜索当前文件夹</string>
+    <string name="browser_search_scope">当前文件夹</string>
+    <string name="browser_search_filter_video">仅视频</string>
+    <string name="browser_search_filter_all">全部</string>
+    <string name="browser_search_no_match">无匹配项目</string>
+    <string name="browser_menu_bookmark">添加书签</string>
+    <string name="browser_bookmark_added">已添加书签</string>
+    <string name="home_title">文件</string>
+    <string name="home_browse_local">浏览本地</string>
+    <string name="home_browse_nas">浏览 NAS</string>
+    <string name="home_quick_access">快速访问</string>
+    <string name="home_no_quick_access">暂无快速访问项。长按文件夹或视频可添加书签。</string>
+    <string name="home_recent">最近播放</string>
+    <string name="home_no_recent">暂无最近播放记录。</string>
+    <string name="action_home">文件主页</string>
+    <string name="drawer_home">主页</string>
+    <string name="drawer_local">本地文件</string>
+    <string name="drawer_add_nas">添加 NAS</string>
+    <string name="drawer_open">打开导航抽屉</string>
+    <string name="drawer_close">关闭导航抽屉</string>
+    <string name="drawer_recycle_bin">回收站</string>
+    <string name="drawer_quick_access">快速访问</string>
+    <string name="drawer_settings">设置</string>
+    <string name="quick_access_manage_title">管理快速访问</string>
+    <string name="view_sort_settings_title">视图与排序</string>
+    <string name="sort_field_label">排序依据</string>
+    <string name="sort_field_name">名称</string>
+    <string name="sort_field_modified">修改时间</string>
+    <string name="sort_field_size">大小</string>
+    <string name="sort_dir_label">方向</string>
+    <string name="sort_dir_asc">升序</string>
+    <string name="sort_dir_desc">降序</string>
+    <string name="view_mode_label">视图模式</string>
+    <string name="view_mode_list">列表</string>
+    <string name="view_mode_grid">网格</string>
+    <string name="view_mode_detail">详情</string>
+    <string name="sort_natural">自然数排序</string>
+    <string name="sort_show_hidden">显示隐藏文件</string>
+    <string name="browser_menu_view_sort">视图与排序</string>
+    <string name="quick_access_remove">移除</string>
+    <string name="quick_access_move_up">上移</string>
+    <string name="quick_access_move_down">下移</string>
+    <string name="trash_title">回收站</string>
+    <string name="trash_restore">还原</string>
+    <string name="trash_purge">清除</string>
+    <string name="trash_purge_confirm">永久删除「%1$s」？</string>
+    <string name="trash_empty_all">清空全部</string>
+    <string name="trash_empty_confirm">永久删除回收站中的所有项目？</string>
+    <string name="trash_empty_result">已清除 %1$d 个，失败 %2$d 个</string>
+    <string name="trash_restored">已还原</string>
+
+    <!-- Strings related to Settings -->
+    <string name="pref_header_general">常规</string>
+    <string name="pref_header_general_summary"></string>
+
+    <string name="pref_header_video">视频</string>
+    <string name="pref_header_video_summary"></string>
+
+    <string name="pref_header_ui">用户界面</string>
+    <string name="pref_header_ui_summary"></string>
+
+    <string name="pref_header_gestures">触摸屏手势</string>
+    <string name="pref_header_gestures_summary"></string>
+
+    <string name="pref_header_developer">开发者</string>
+    <string name="pref_header_developer_summary"></string>
+
+    <string name="pref_header_advanced">高级</string>
+    <string name="pref_header_advanced_summary"></string>
+
+    <string name="pref_header_about_mpv">关于 mpv</string>
+    <string name="pref_header_about_mpv_summary"></string>
+
+    <string name="pref_default_file_manager_path_title">默认文件管理器路径</string>
+    <string name="pref_default_file_manager_path_summary" translatable="false">%s</string>
+
+    <string name="pref_material_you_theming_title">Material You</string>
+    <string name="pref_material_you_theming_summary">使用动态颜色</string>
+
+    <string name="pref_default_audio_language_title">默认音频语言</string>
+    <string name="pref_default_audio_language_message">选择播放带有多个音频流的视频时默认选择的音频语言。\n两或三个字母的语言代码均可。多个值可以用逗号分隔。</string>
+    <string name="pref_default_audio_language_summary" translatable="false">%s</string>
+
+    <string name="pref_default_subtitle_language_title">默认字幕语言</string>
+    <string name="pref_default_subtitle_language_message">选择播放带有多个字幕的视频时默认选择的字幕语言。\n两或三个字母的语言代码均可。多个值可以用逗号分隔。</string>
+    <string name="pref_default_subtitle_language_summary" translatable="false">%s</string>
+
+    <string name="pref_hardware_decoding_title">硬件解码</string>
+    <string name="pref_hardware_decoding_summary">在回退到软件解码之前尝试硬件解码，通常更高效。</string>
+
+    <string name="pref_background_play_title">后台播放</string>
+    <string name="pref_background_play_summary">决定何时在后台自动恢复播放。</string>
+    <string name="pref_background_play_default" translatable="false">never</string>
+
+    <string name="pref_save_position_title">退出时保存位置</string>
+    <string name="pref_save_position_summary">退出时记住当前播放位置。再次播放相同文件时，mpv 将跳转到之前的位置。</string>
+
+    <string name="pref_new_intent_replace_title">立即播放新文件</string>
+    <string name="pref_new_intent_replace_summary">当 mpv 在后台时打开新文件，将替换当前播放列表而不是追加到末尾。</string>
+
+    <string name="pref_auto_rotation_title">屏幕方向</string>
+    <string name="pref_auto_rotation_summary">默认纵向播放；横向需在播放器菜单手动切换。自动模式亦不再按片源宽高比假旋转。</string>
+    <string name="pref_auto_rotation_default" translatable="false">portrait</string>
+    <string name="menu_switch_orientation">横竖屏</string>
+
+    <string name="pref_display_media_title_title">显示媒体标题（视频）</string>
+    <string name="pref_display_media_title_summary">在控制栏上方显示视频的标题或文件名。音频文件将始终显示其元数据。</string>
+
+    <string name="pref_bottom_controls_title">在屏幕底部显示控制栏</string>
+
+    <string name="pref_no_ui_pause_title">弹出 UI 时继续播放</string>
+    <string name="pref_no_ui_pause_summary">弹出式 UI 打开时继续播放。（例如播放列表对话框）</string>
+    <string name="pref_no_ui_pause_default" translatable="false">audio-only</string>
+
+    <string name="pref_playlist_exit_warning_title">播放列表退出确认</string>
+    <string name="pref_playlist_exit_warning_summary">加载播放列表后，退出前显示确认对话框。</string>
+
+    <string name="pref_seek_gesture_smooth_title">更平滑的定位</string>
+
+    <string name="pref_gesture_horiz_title">水平拖拽</string>
+    <string name="pref_gesture_horiz_default" translatable="false">seek</string>
+
+    <string name="pref_gesture_vert_left_title">垂直拖拽（左侧）</string>
+    <string name="pref_gesture_vert_left_default" translatable="false">bright</string>
+
+    <string name="pref_gesture_vert_right_title">垂直拖拽（右侧）</string>
+    <string name="pref_gesture_vert_right_default" translatable="false">volume</string>
+
+    <string name="pref_gesture_tap_left_title">双击（左侧）</string>
+    <string name="pref_gesture_tap_left_default" translatable="false">seek</string>
+
+    <string name="pref_gesture_tap_center_title">双击（中间）</string>
+    <string name="pref_gesture_tap_center_default" translatable="false">playpause</string>
+
+    <string name="pref_gesture_tap_right_title">双击（右侧）</string>
+    <string name="pref_gesture_tap_right_default" translatable="false">seek</string>
+
+    <string name="pref_gesture_custom_helptext">当触摸手势设为「自定义」时，可通过编辑 input.conf 绑定任意命令。按键代码为 <b>0x10001</b>（左）、<b>0x10002</b>（中）、<b>0x10003</b>（右）。\n例如可绑定快进 6 秒：\n\t\t0x10003 no-osd seek 6</string>
+
+    <string name="pref_video_upscale_title">放大采样过滤器</string>
+
+    <string name="pref_video_downscale_title">缩小采样过滤器</string>
+
+    <string name="pref_video_debanding_title">去色带</string>
+    <string name="pref_video_debanding_summary">选择视频去色带模式。</string>
+
+    <string name="pref_video_interpolation_title">视频插值</string>
+    <string name="pref_video_interpolation_message">减少由视频帧率与显示刷新率不匹配引起的抖动。</string>
+    <string name="pref_video_interpolation_sync_default" translatable="false">audio</string>
+
+    <string name="pref_video_tscale_title">时序插值过滤器</string>
+    <string name="pref_video_tscale_summary">选择用于时间轴（帧）插值的过滤器。</string>
+    <string name="pref_video_tscale_message">这些设置仅在以上插值启用时生效。</string>
+
+    <string name="pref_video_fastdecode_title">低质量视频解码</string>
+    <string name="pref_video_fastdecode_summary">以更低质量换取更好性能，从而更流畅地播放。\n<b>这会严重降低视频质量</b></string>
+
+    <string name="pref_ignore_audio_focus_title">忽略音频焦点</string>
+    <string name="pref_ignore_audio_focus_summary">其他应用同时播放音频时，不暂停播放或降低音量。</string>
+
+    <string name="pref_stats_mode_title">显示统计数据</string>
+    <string name="pref_stats_mode_summary">选择要显示的统计数据</string>
+
+    <string name="pref_gpu_debug_title">启用 OpenGL 调试</string>
+
+    <string name="pref_gpu_next_title">使用 gpu-next</string>
+    <string name="pref_gpu_next_summary">使用基于 libplacebo 的新视频渲染后端。</string>
+
+    <string name="pref_version_info">版本信息</string>
+
+    <string name="pref_edit_mpv_conf">编辑 mpv.conf</string>
+    <string name="pref_edit_mpv_conf_message">您可以在这里直接编辑 mpv 的配置。</string>
+
+    <string name="pref_edit_input_conf">编辑 input.conf</string>
+    <string name="pref_edit_input_conf_message">您可以在这里编辑 input.conf，主要用于电视遥控和键盘。\n\n重要：mpv-android 有些硬编码按键无法在此重新定义，例如 \'j\' 用于循环字幕。</string>
+
+    <!-- Strings used in Settings dialog preferences -->
+    <string name="scaler_filter">过滤器函数</string>
+    <string name="scaler_param1">参数 1</string>
+    <string name="scaler_param2">参数 2</string>
+    <string name="interpolation_switch">启用插值</string>
+    <string name="interpolation_video_sync">视频同步</string>
+
+    <!-- File picker -->
+    <string name="nnf_name">名称</string>
+    <string name="nnf_permission_external_write_denied">未被准许访问文件系统权限</string>
+    <string name="ui_time_pair">%1$s / %2$s</string>
+</resources>
