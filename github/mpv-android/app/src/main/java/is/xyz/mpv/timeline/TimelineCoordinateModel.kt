@@ -1,6 +1,6 @@
 package `is`.xyz.mpv.timeline
 
-import kotlin.math.pow
+import kotlin.math.exp
 
 /**
  * 固定中线坐标：播放头锁视口水平中心；拖动改 T；缩放改 d 且 T 不漂。
@@ -46,8 +46,8 @@ class TimelineCoordinateModel(
     fun zoomBySpanVelocity(spanVelocityPxPerSec: Float, elapsedMs: Long) {
         if (!spanVelocityPxPerSec.isFinite() || elapsedMs <= 0L) return
         val (minD, maxD) = clampDensityBounds()
-        val deltaDensity = spanVelocityPxPerSec * elapsedMs / 1_000f * 0.10f
-        densityPxPerSec = (densityPxPerSec + deltaDensity).coerceIn(minD, maxD)
+        val logDensityDelta = spanVelocityPxPerSec * elapsedMs / 1_000f * 0.001f
+        densityPxPerSec = (densityPxPerSec * exp(logDensityDelta)).coerceIn(minD, maxD)
     }
 
     fun zoomBy(factor: Float) {

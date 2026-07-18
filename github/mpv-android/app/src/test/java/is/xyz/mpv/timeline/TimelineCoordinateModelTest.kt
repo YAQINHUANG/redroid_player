@@ -2,6 +2,7 @@ package `is`.xyz.mpv.timeline
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.math.ln
 
 class TimelineCoordinateModelTest {
 
@@ -65,7 +66,7 @@ class TimelineCoordinateModelTest {
     fun repeatedModeratePinchesReachMinimumDensity() {
         val m = TimelineCoordinateModel(100.0, 1000f, 100f)
 
-        repeat(9) { m.zoomBySpanVelocity(-1_000f, 100L) }
+        repeat(24) { m.zoomBySpanVelocity(-1_000f, 100L) }
 
         assertEquals(10f, m.densityPxPerSec, 0.01f)
     }
@@ -78,15 +79,29 @@ class TimelineCoordinateModelTest {
         slow.zoomBySpanVelocity(-250f, 100L)
         fast.zoomBySpanVelocity(-1000f, 100L)
 
-        assertEquals(4f, (50f - fast.densityPxPerSec) / (50f - slow.densityPxPerSec), 0.01f)
+        val slowLogDelta = ln(slow.densityPxPerSec / 50f)
+        val fastLogDelta = ln(fast.densityPxPerSec / 50f)
+        assertEquals(4f, fastLogDelta / slowLogDelta, 0.01f)
     }
 
     @Test
-    fun moderateSpanVelocity_changesDensityByTen() {
-        val m = TimelineCoordinateModel(100.0, 1000f, 50f)
+    fun moderateSpanVelocity_reducesDensityByConstantRatio() {
+        val m = TimelineCoordinateModel(100.0, 1000f, 100f)
 
         m.zoomBySpanVelocity(-1_000f, 100L)
 
-        assertEquals(40f, m.densityPxPerSec, 0.01f)
+        assertEquals(90.48f, m.densityPxPerSec, 0.01f)
+    }
+
+    @Test
+    fun repeatedEqualShrinkVelocity_keepsZoomRatioStable() {
+        val m = TimelineCoordinateModel(100.0, 1000f, 100f)
+
+        m.zoomBySpanVelocity(-1_000f, 100L)
+        val first = m.densityPxPerSec
+        m.zoomBySpanVelocity(-1_000f, 100L)
+        val second = m.densityPxPerSec
+
+        assertEquals(first / 100f, second / first, 0.0001f)
     }
 }
