@@ -202,7 +202,8 @@ class TimelineController(
 
     private fun extrapolatedPlayhead(): Double {
         val dtSec = (playheadClock() - playheadAnchorElapsedMs).coerceAtLeast(0L) / 1_000.0
-        return playheadAnchorT + dtSec * host.playbackSpeed()
+        val raw = playheadAnchorT + dtSec * host.playbackSpeed()
+        return raw.coerceIn(0.0, model.durationSec.coerceAtLeast(0.0))
     }
 
     /** 有可见条带时按显示帧外推，避免属性稀疏导致游标时快时慢；无条带时不挂帧以免测试空转。 */
@@ -524,4 +525,6 @@ class TimelineController(
         if (host.isPaused() || isSeeking || densityGestureActive) return
         model.playheadT = extrapolatedPlayhead()
     }
+
+    internal fun extrapolatedPlayheadForTest(): Double = extrapolatedPlayhead()
 }

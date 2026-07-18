@@ -203,6 +203,27 @@ class TimelineControllerScrubTest {
         assertEquals(10.0, controller.model.playheadT, 0.0)
     }
 
+    // P1：外推不得超过片长，避免片尾游标过冲再被属性拽回造成时快时慢。
+    @Test
+    fun playhead_extrapolationClampsToDuration() {
+        var nowMs = 1_000L
+        val host = FakeHost()
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.installPlayheadClockForTest { nowMs }
+        controller.onDurationOrViewport(100.0, 800f)
+        controller.onPlaybackTime(99.5)
+
+        nowMs += 2_000L
+        controller.tickPlayheadFrameForTest()
+
+        assertEquals(100.0, controller.model.playheadT, 0.001)
+        assertEquals(
+            100.0,
+            controller.extrapolatedPlayheadForTest(),
+            0.001
+        )
+    }
+
     @Test
     fun playbackProperty_intTimePosSkippedWhenFullAvailable() {
         assertFalse(
