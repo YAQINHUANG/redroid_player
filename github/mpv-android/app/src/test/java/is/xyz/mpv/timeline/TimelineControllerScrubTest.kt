@@ -1,12 +1,17 @@
 package `is`.xyz.mpv.timeline
 
+import android.os.Looper
+import java.time.Duration
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -97,6 +102,145 @@ class TimelineControllerScrubTest {
         host.detail.listener?.onDensityChanged()
 
         assertSame(sentinel, host.detail.model)
+    }
+
+    // H1：正常播放进度只更新游标，不得逐帧刷新缩略图槽位（含 SHA-256 指纹）。
+    // 使用无条带 Host，使 uiCoalescer 走 main.post，便于 Robolectric idle 冲刷。
+    @Test
+    fun onPlaybackTime_doesNotRefreshThumbnailSlots() {
+        val host = FakeHost()
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.onDurationOrViewport(120.0, 800f)
+        shadowOf(Looper.getMainLooper()).idle()
+        val baseline = controller.slotRefreshCountForTest
+
+        repeat(5) { i ->
+            controller.onPlaybackTime(10.0 + i * 0.2)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        assertEquals(
+            "播放进度回调不得触发 refreshSlotsFromCacheOnly",
+            baseline,
+            controller.slotRefreshCountForTest
+        )
+        assertEquals(10.8, controller.model.playheadT, 0.0)
+    }
+
+    // H1：拖动中时间线应连续跟随，但不得每 move 重算槽位缓存。
+    @Test
+    fun moveScrub_doesNotRefreshThumbnailSlotsEachMove() {
+        val host = FakeHost()
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.onDurationOrViewport(120.0, 800f)
+        shadowOf(Looper.getMainLooper()).idle()
+        val baseline = controller.slotRefreshCountForTest
+
+        controller.beginScrubForTest()
+        controller.moveScrubForTest(20.0)
+        controller.moveScrubForTest(35.0)
+        controller.moveScrubForTest(50.0)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(
+            "Scrub move 不得逐次 refreshSlotsFromCacheOnly",
+            baseline,
+            controller.slotRefreshCountForTest
+        )
+    }
+
+    // H4：正常播放只重绘可见条带，不得走完整 rebindViews（双绑+HUD）。
+    @Test
+    fun onPlaybackTime_doesNotIncrementUiRebindCount() {
+        val host = FakeHost()
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.onDurationOrViewport(120.0, 800f)
+        shadowOf(Looper.getMainLooper()).idle()
+        val baseline = controller.uiRebindCountForTest
+
+        repeat(5) { i ->
+            controller.onPlaybackTime(10.0 + i * 0.25)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        assertEquals(
+            "播放进度不得走 rebindViews 完整重绑路径",
+            baseline,
+            controller.uiRebindCountForTest
+        )
+        assertEquals(11.0, controller.model.playheadT, 0.0)
+    }
+
+    // 播放属性间隙内按墙钟外推，避免 time-pos 稀疏导致时快时慢。
+    @Test
+    fun playhead_extrapolatesBetweenPropertyUpdates() {
+        var nowMs = 1_000L
+        val host = FakeHost()
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.installPlayheadClockForTest { nowMs }
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(10.0)
+
+        nowMs += 250L
+        controller.tickPlayheadFrameForTest()
+
+        assertEquals(10.25, controller.model.playheadT, 0.001)
+    }
+
+    @Test
+    fun playhead_doesNotExtrapolateWhilePaused() {
+        var nowMs = 1_000L
+        val host = FakeHost()
+        host.setPaused(true)
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.installPlayheadClockForTest { nowMs }
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(10.0)
+
+        nowMs += 500L
+        controller.tickPlayheadFrameForTest()
+
+        assertEquals(10.0, controller.model.playheadT, 0.0)
+    }
+
+    @Test
+    fun playbackProperty_intTimePosSkippedWhenFullAvailable() {
+        assertFalse(
+            TimelinePlaybackSync.shouldUpdateTimeline(
+                property = "time-pos",
+                hasPositionFullSec = true
+            )
+        )
+        assertTrue(
+            TimelinePlaybackSync.shouldUpdateTimeline(
+                property = "time-pos/full",
+                hasPositionFullSec = true
+            )
+        )
+        assertTrue(
+            TimelinePlaybackSync.shouldUpdateTimeline(
+                property = "time-pos",
+                hasPositionFullSec = false
+            )
+        )
+    }
+
+    // H2：预览 seek 若迟迟收不到 PLAYBACK_RESTART，超时后必须释放 in-flight。
+    @Test
+    fun previewSeek_timeoutReleasesInFlightWithoutRestart() {
+        val host = FakeHost()
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.armPreviewSeekTimeoutForTest()
+        assertTrue(controller.isPreviewSeekInFlightForTest)
+
+        shadowOf(Looper.getMainLooper()).idleFor(
+            Duration.ofMillis(TimelineController.PREVIEW_SEEK_TIMEOUT_MS + 50)
+        )
+
+        assertFalse(
+            "预览 seek 超时后必须清除 previewSeekInFlight",
+            controller.isPreviewSeekInFlightForTest
+        )
     }
 
     private class RecordingPreview : TimelinePreviewProvider {

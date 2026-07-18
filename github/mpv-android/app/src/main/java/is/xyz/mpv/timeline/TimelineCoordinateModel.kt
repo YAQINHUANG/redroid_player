@@ -1,7 +1,5 @@
 package `is`.xyz.mpv.timeline
 
-import kotlin.math.exp
-
 /**
  * 固定中线坐标：播放头锁视口水平中心；拖动改 T；缩放改 d 且 T 不漂。
  */
@@ -42,12 +40,22 @@ class TimelineCoordinateModel(
         return minD to maxOf(minD, maxD)
     }
 
-    /** 按双指间距变化速度线性更新密度。 */
-    fun zoomBySpanVelocity(spanVelocityPxPerSec: Float, elapsedMs: Long) {
-        if (!spanVelocityPxPerSec.isFinite() || elapsedMs <= 0L) return
+    /**
+     * 按双指间距位移线性更新密度。
+     * deltaSpanPx > 0 → 张开放大；< 0 → 捏合缩小。相对密度变化 ∝ 位移 / 视口宽。
+     */
+    fun zoomByDeltaSpan(deltaSpanPx: Float) {
+        if (!deltaSpanPx.isFinite() || deltaSpanPx == 0f) return
         val (minD, maxD) = clampDensityBounds()
-        val logDensityDelta = spanVelocityPxPerSec * elapsedMs / 1_000f * 0.001f
-        densityPxPerSec = (densityPxPerSec * exp(logDensityDelta)).coerceIn(minD, maxD)
+        val vw = viewportWidthPx.coerceAtLeast(1f)
+        val factor = (1f + ZOOM_SENSITIVITY * deltaSpanPx / vw).coerceAtLeast(MIN_ZOOM_FACTOR)
+        densityPxPerSec = (densityPxPerSec * factor).coerceIn(minD, maxD)
+    }
+
+    companion object {
+        /** 指尖每滑过约 1/6 视口宽，密度相对变化约 100%。 */
+        const val ZOOM_SENSITIVITY = 6f
+        private const val MIN_ZOOM_FACTOR = 1f / 16f
     }
 
     fun zoomBy(factor: Float) {

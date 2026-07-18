@@ -3,6 +3,8 @@ package `is`.xyz.mpv.timeline
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import `is`.xyz.mpv.MPVLib
@@ -57,9 +59,21 @@ class TimelineController(
     private var refreshSlotsRequested: Boolean = false
     private var densityGestureActive: Boolean = false
     private var uiRebindCount: Int = 0
+    private var slotRefreshCount: Int = 0
+    private var previewSeekTimeout: Runnable? = null
+    private var previewSeekStartedAtMs: Long = 0L
+    private var lastDetailHudSecond: Int = Int.MIN_VALUE
+    private var playheadAnchorT: Double = 0.0
+    private var playheadAnchorElapsedMs: Long = 0L
+    private var playheadClock: () -> Long = { SystemClock.elapsedRealtime() }
+    private var playheadFramePosted: Boolean = false
 
     internal val uiRebindCountForTest: Int
         get() = uiRebindCount
+    internal val slotRefreshCountForTest: Int
+        get() = slotRefreshCount
+    internal val isPreviewSeekInFlightForTest: Boolean
+        get() = previewSeekInFlight
     internal val isScrubbingForTest: Boolean
         get() = coordinator.scrubbingActive
     internal val isPreviewSuspendedForTest: Boolean
@@ -88,9 +102,12 @@ class TimelineController(
     }
 
     fun onPlaybackTime(timePos: Double) {
-        if (isSeeking) return
+        // 缩放期忽略播放进度；播放中只推进游标/刻度，禁止完整 rebind 与槽位扫描。
+        if (isSeeking || densityGestureActive) return
+        playheadAnchorT = timePos
+        playheadAnchorElapsedMs = playheadClock()
         model.playheadT = timePos
-        scheduleUiRefresh()
+        schedulePlayheadPaint()
     }
 
     fun openDetail() {
@@ -145,9 +162,8 @@ class TimelineController(
     }
 
     private fun scheduleUiRefresh(refreshSlots: Boolean = true) {
-        if (densityGestureActive && refreshSlots) {
-            return
-        }
+        // 缩放期由详情条带自行 invalidate；避免播放/拖动回调在捏合中重绑或扫槽位。
+        if (densityGestureActive) return
         refreshSlotsRequested = refreshSlotsRequested || refreshSlots
         uiCoalescer.schedule {
             rebindViews()
@@ -158,9 +174,55 @@ class TimelineController(
         }
     }
 
+    /** 正常播放：只重绘当前可见条带；HUD 按整秒节流，避免 TextView 每帧 setText。 */
+    private fun schedulePlayheadPaint() {
+        if (densityGestureActive) return
+        uiCoalescer.schedule {
+            if (!isSeeking && !densityGestureActive && !host.isPaused()) {
+                model.playheadT = extrapolatedPlayhead()
+            }
+            val strip = if (host.isDetailVisible()) host.detailStrip() else host.miniStrip()
+            if (strip != null) {
+                if (strip.model !== model) {
+                    strip.bindModel(model)
+                } else {
+                    strip.invalidate()
+                }
+            }
+            maybeRefreshDetailHudForPlayhead()
+            ensurePlayheadFrames()
+        }
+    }
+
+    private fun extrapolatedPlayhead(): Double {
+        val dtSec = (playheadClock() - playheadAnchorElapsedMs).coerceAtLeast(0L) / 1_000.0
+        return playheadAnchorT + dtSec * host.playbackSpeed()
+    }
+
+    /** 有可见条带时按显示帧外推，避免属性稀疏导致游标时快时慢；无条带时不挂帧以免测试空转。 */
+    private fun ensurePlayheadFrames() {
+        if (playheadFramePosted || host.isPaused() || isSeeking || densityGestureActive) return
+        val strip = host.miniStrip() ?: host.detailStrip() ?: return
+        playheadFramePosted = true
+        strip.postOnAnimation {
+            playheadFramePosted = false
+            if (host.isPaused() || isSeeking || densityGestureActive) return@postOnAnimation
+            schedulePlayheadPaint()
+        }
+    }
+
+    private fun maybeRefreshDetailHudForPlayhead() {
+        if (!host.isDetailVisible()) return
+        val sec = model.playheadT.toInt()
+        if (sec == lastDetailHudSecond) return
+        lastDetailHudSecond = sec
+        refreshDetailHud()
+    }
+
     private fun rebindViewsLightweight() {
         host.miniStrip()?.bindModel(model)
         host.detailStrip()?.bindModel(model)
+        lastDetailHudSecond = Int.MIN_VALUE
         refreshDetailHud()
     }
 
@@ -219,7 +281,8 @@ class TimelineController(
     private fun moveScrub(t: Double) {
         if (!coordinator.scrubbingActive) return
         model.playheadT = t
-        scheduleUiRefresh()
+        // 拖动中时间线必须连续跟随，但槽位缓存只在松手/缩放结束后刷新一次。
+        scheduleUiRefresh(refreshSlots = false)
         val action = coordinator.move(t)
         handlePreviewAction(action)
     }
@@ -251,22 +314,29 @@ class TimelineController(
     private fun dispatchFastSeek(action: TimelineSeekAction.Fast) {
         val cmd = buildSeekCommand(action)
         previewSeekInFlight = true
+        previewSeekStartedAtMs = SystemClock.uptimeMillis()
+        armPreviewSeekTimeout()
         MpvCommandGate.execute {
             try {
                 MPVLib.command(cmd)
             } catch (_: Throwable) {
-                main.post {
-                    previewSeekInFlight = false
-                    val next = coordinator.onFastSeekFinished()
-                    handlePreviewAction(next)
-                }
+                main.post { completePreviewSeek("error") }
             }
         }
     }
 
     fun onMpvPlaybackRestart() {
+        completePreviewSeek("restart")
+    }
+
+    private fun completePreviewSeek(reason: String = "timeout") {
         if (!previewSeekInFlight) return
         previewSeekInFlight = false
+        clearPreviewSeekTimeout()
+        if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
+            val elapsed = SystemClock.uptimeMillis() - previewSeekStartedAtMs
+            Log.v(PERF_TAG, "previewSeek done reason=$reason elapsedMs=$elapsed slotRefresh=$slotRefreshCount")
+        }
         val next = coordinator.onFastSeekFinished()
         handlePreviewAction(next)
     }
@@ -293,6 +363,21 @@ class TimelineController(
     private fun clearPreviewIntervalWake() {
         previewIntervalWake?.let { main.removeCallbacks(it) }
         previewIntervalWake = null
+    }
+
+    private fun armPreviewSeekTimeout() {
+        clearPreviewSeekTimeout()
+        val timeout = Runnable {
+            previewSeekTimeout = null
+            completePreviewSeek("timeout")
+        }
+        previewSeekTimeout = timeout
+        main.postDelayed(timeout, PREVIEW_SEEK_TIMEOUT_MS)
+    }
+
+    private fun clearPreviewSeekTimeout() {
+        previewSeekTimeout?.let { main.removeCallbacks(it) }
+        previewSeekTimeout = null
     }
 
     private fun dispatchExactSeek(action: TimelineSeekAction.Exact) {
@@ -368,7 +453,9 @@ class TimelineController(
     }
 
     private fun refreshSlotsFromCacheOnly() {
-        val slots = planner.plan(model)
+        slotRefreshCount++
+        // plan 复用内部缓冲，这里立刻拷贝，避免后续绘制再次 plan 时内容被覆盖。
+        val slots = planner.plan(model).toList()
         val map = HashMap<Long, Bitmap>()
         for (s in slots) {
             val key = TimelineThumbnailKeys.forBucket(model, s.timeBucketSec)
@@ -381,6 +468,7 @@ class TimelineController(
 
     fun release() {
         clearPreviewIntervalWake()
+        clearPreviewSeekTimeout()
         previewSeekInFlight = false
         cancelScrub()
         memoryCache.clear()
@@ -390,6 +478,9 @@ class TimelineController(
         internal const val EXACT_CONFIRM_TOLERANCE_SEC = 1.5
         internal const val EXACT_CONFIRM_TIMEOUT_MS = 3_000L
         internal const val PREVIEW_INTERVAL_MS = 500L
+        /** 预览 seek 等待 PLAYBACK_RESTART 的上限；超时后释放 in-flight 以追逐最新目标。 */
+        internal const val PREVIEW_SEEK_TIMEOUT_MS = 1_500L
+        private const val PERF_TAG = "TimelinePerf"
 
         @Volatile
         var operatingTimeline: Boolean = false
@@ -412,4 +503,19 @@ class TimelineController(
     internal fun endScrubForTest(t: Double) = endScrub(t)
     internal fun beginDensityGestureForTest() = beginDensityGesture()
     internal fun endDensityGestureForTest() = endDensityGesture()
+
+    /** 单测专用：武装预览 seek 超时，不依赖 native MPV 命令。 */
+    internal fun armPreviewSeekTimeoutForTest() {
+        previewSeekInFlight = true
+        armPreviewSeekTimeout()
+    }
+
+    internal fun installPlayheadClockForTest(clock: () -> Long) {
+        playheadClock = clock
+    }
+
+    internal fun tickPlayheadFrameForTest() {
+        if (host.isPaused() || isSeeking || densityGestureActive) return
+        model.playheadT = extrapolatedPlayhead()
+    }
 }

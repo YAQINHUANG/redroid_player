@@ -1,31 +1,28 @@
 package `is`.xyz.mpv.timeline
 
+/**
+ * 将一帧内多次 Scale 事件的间距位移累加，显示帧只消费一次，避免丢中间样本。
+ */
 internal class TimelineZoomFrameCoordinator {
-    data class Sample(val velocityPxPerSec: Float, val elapsedMs: Long)
+    private var pendingDeltaSpanPx = 0f
+    private var hasPending = false
 
-    private var latestVelocityPxPerSec: Float? = null
-    private var lastFrameTimeMs: Long? = null
-
-    fun record(velocityPxPerSec: Float, eventTimeMs: Long) {
-        latestVelocityPxPerSec = velocityPxPerSec
-        if (lastFrameTimeMs == null) lastFrameTimeMs = eventTimeMs
+    fun record(deltaSpanPx: Float) {
+        if (!deltaSpanPx.isFinite()) return
+        pendingDeltaSpanPx += deltaSpanPx
+        hasPending = true
     }
 
-    fun consumeFrame(frameTimeMs: Long): Sample? {
-        val velocity = latestVelocityPxPerSec ?: return null
-        latestVelocityPxPerSec = null
-        val previous = lastFrameTimeMs ?: frameTimeMs
-        val elapsed = (frameTimeMs - previous).coerceIn(1L, MAX_FRAME_INTERVAL_MS)
-        lastFrameTimeMs = frameTimeMs
-        return Sample(velocity, elapsed)
+    fun consumeFrame(): Float? {
+        if (!hasPending) return null
+        val delta = pendingDeltaSpanPx
+        pendingDeltaSpanPx = 0f
+        hasPending = false
+        return delta
     }
 
     fun reset() {
-        latestVelocityPxPerSec = null
-        lastFrameTimeMs = null
-    }
-
-    private companion object {
-        const val MAX_FRAME_INTERVAL_MS = 33L
+        pendingDeltaSpanPx = 0f
+        hasPending = false
     }
 }

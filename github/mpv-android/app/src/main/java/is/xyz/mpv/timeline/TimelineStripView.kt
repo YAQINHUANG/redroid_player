@@ -7,7 +7,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Bitmap
 import android.graphics.RectF
-import android.os.SystemClock
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -129,9 +128,7 @@ class TimelineStripView @JvmOverloads constructor(
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 if (!allowPinch || !pinching) return false
                 val deltaSpan = detector.currentSpan - detector.previousSpan
-                val elapsedMs = detector.timeDelta.coerceAtLeast(1L)
-                val spanVelocityPxPerSec = deltaSpan * 1_000f / elapsedMs
-                zoomFrames.record(spanVelocityPxPerSec, detector.eventTime)
+                zoomFrames.record(deltaSpan)
                 scheduleZoomFrame()
                 return true
             }
@@ -167,9 +164,9 @@ class TimelineStripView @JvmOverloads constructor(
 
     private fun applyPendingZoomFrame() {
         zoomFramePosted = false
-        val sample = zoomFrames.consumeFrame(SystemClock.uptimeMillis()) ?: return
-        model?.zoomBySpanVelocity(sample.velocityPxPerSec, sample.elapsedMs)
-        listener?.onDensityChanged()
+        val deltaSpanPx = zoomFrames.consumeFrame() ?: return
+        model?.zoomByDeltaSpan(deltaSpanPx)
+        // 密度已就地更新；本 View 自行重绘即可，避免再经控制器二次 invalidate。
         invalidate()
     }
 
@@ -257,7 +254,8 @@ class TimelineStripView @JvmOverloads constructor(
     }
 
     private fun drawFilmstrip(canvas: Canvas, m: TimelineCoordinateModel, top: Float, bottom: Float) {
-        val slots = slotPlanner.plan(m)
+        // 缩放期只画可见窗槽位，减少 plan 范围与绘制次数；松手后控制器会完整 refreshSlots。
+        val slots = slotPlanner.plan(m, visibleOnly = densityGestureActive)
         val slotW = dp(72f)
         val gap = dp(1f)
         val pad = dp(2f)

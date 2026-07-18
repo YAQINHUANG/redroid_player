@@ -1,8 +1,8 @@
 package `is`.xyz.mpv.timeline
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.ln
 
 class TimelineCoordinateModelTest {
 
@@ -62,46 +62,50 @@ class TimelineCoordinateModelTest {
         assertEquals(43.0, t, 0.01)
     }
 
+    /** 相对密度变化 ∝ 指尖间距位移，快滑约为慢滑的两倍。 */
+    @Test
+    fun deltaSpan_changesDensityLinearlyWithFingerTravel() {
+        val slow = TimelineCoordinateModel(100.0, 1000f, 50f)
+        val fast = TimelineCoordinateModel(100.0, 1000f, 50f)
+
+        slow.zoomByDeltaSpan(50f)
+        fast.zoomByDeltaSpan(100f)
+
+        val slowRel = slow.densityPxPerSec / 50f - 1f
+        val fastRel = fast.densityPxPerSec / 50f - 1f
+        assertEquals(2f, fastRel / slowRel, 0.01f)
+        assertTrue("灵敏度应让 100px 张开有明显放大", fastRel >= 0.5f)
+    }
+
+    @Test
+    fun pinchIn_and_pinchOut_useSameGainMagnitude() {
+        val out = TimelineCoordinateModel(100.0, 1000f, 50f)
+        val inn = TimelineCoordinateModel(100.0, 1000f, 50f)
+
+        out.zoomByDeltaSpan(80f)
+        inn.zoomByDeltaSpan(-80f)
+
+        val outRel = out.densityPxPerSec / 50f - 1f
+        val inRel = inn.densityPxPerSec / 50f - 1f
+        assertEquals(outRel, -inRel, 0.01f)
+    }
+
     @Test
     fun repeatedModeratePinchesReachMinimumDensity() {
         val m = TimelineCoordinateModel(100.0, 1000f, 100f)
 
-        repeat(24) { m.zoomBySpanVelocity(-1_000f, 100L) }
+        repeat(12) { m.zoomByDeltaSpan(-100f) }
 
         assertEquals(10f, m.densityPxPerSec, 0.01f)
     }
 
     @Test
-    fun spanVelocity_changesDensityLinearlyWithSpeed() {
-        val slow = TimelineCoordinateModel(100.0, 1000f, 50f)
-        val fast = TimelineCoordinateModel(100.0, 1000f, 50f)
-
-        slow.zoomBySpanVelocity(-250f, 100L)
-        fast.zoomBySpanVelocity(-1000f, 100L)
-
-        val slowLogDelta = ln(slow.densityPxPerSec / 50f)
-        val fastLogDelta = ln(fast.densityPxPerSec / 50f)
-        assertEquals(4f, fastLogDelta / slowLogDelta, 0.01f)
-    }
-
-    @Test
-    fun moderateSpanVelocity_reducesDensityByConstantRatio() {
+    fun moderatePinchIn_reducesDensityByExpectedFactor() {
         val m = TimelineCoordinateModel(100.0, 1000f, 100f)
 
-        m.zoomBySpanVelocity(-1_000f, 100L)
+        // factor = 1 + 6 * (-100) / 1000 = 0.4
+        m.zoomByDeltaSpan(-100f)
 
-        assertEquals(90.48f, m.densityPxPerSec, 0.01f)
-    }
-
-    @Test
-    fun repeatedEqualShrinkVelocity_keepsZoomRatioStable() {
-        val m = TimelineCoordinateModel(100.0, 1000f, 100f)
-
-        m.zoomBySpanVelocity(-1_000f, 100L)
-        val first = m.densityPxPerSec
-        m.zoomBySpanVelocity(-1_000f, 100L)
-        val second = m.densityPxPerSec
-
-        assertEquals(first / 100f, second / first, 0.0001f)
+        assertEquals(40f, m.densityPxPerSec, 0.01f)
     }
 }

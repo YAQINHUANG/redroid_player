@@ -19,6 +19,7 @@ import `is`.xyz.mpv.timeline.DisabledPreviewProvider
 import `is`.xyz.mpv.timeline.GestureLockOwner
 import `is`.xyz.mpv.timeline.TimelineController
 import `is`.xyz.mpv.timeline.TimelineGestureLock
+import `is`.xyz.mpv.timeline.TimelinePlaybackSync
 import `is`.xyz.mpv.timeline.TimelineStripView
 import `is`.xyz.mpv.MPVLib.MpvEvent
 import android.animation.Animator
@@ -1583,7 +1584,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             override fun miniStrip(): TimelineStripView = binding.timelineMiniStrip
             override fun detailStrip(): TimelineStripView = binding.timelineDetailStrip
             override fun onTimelineSeekCommitted(t: Double) {
-                updatePlaybackPos(t.toInt())
+                updatePlaybackPos(t.toInt(), updateTimeline = false)
             }
             override fun gestureLock() = timelineGestureLock
             override fun setUserOperatingTimeline(active: Boolean) {
@@ -1958,7 +1959,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun refreshUi() {
         // forces update of entire UI, used when resuming the activity
         updatePlaybackStatus(psc.pause)
-        updatePlaybackPos(psc.positionSec)
+        updatePlaybackPos(
+            psc.positionSec,
+            updateTimeline = TimelinePlaybackSync.shouldUpdateTimeline(
+                property = if (psc.positionFullSec != null) "time-pos/full" else "time-pos",
+                hasPositionFullSec = psc.positionFullSec != null
+            )
+        )
         updatePlaybackDuration(psc.durationSec)
         updateAudioUI()
         updateOrientation()
@@ -1990,7 +1997,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
     }
 
-    private fun updatePlaybackPos(position: Int) {
+    private fun updatePlaybackPos(position: Int, updateTimeline: Boolean) {
         updateTopTime(position, psc.durationSec)
         if (!userIsOperatingSeekbar && !userIsOperatingTimeline)
             binding.playbackSeekbar.progress = position * SEEK_BAR_PRECISION
@@ -1998,6 +2005,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // Note: do NOT add other update functions here just because this is called every second.
         // Use property observation instead.
         updateStats()
+        if (!updateTimeline) return
         val timelinePos = psc.positionFullSec ?: position.toDouble()
         if (!userIsOperatingTimeline) {
             timelineController?.onPlaybackTime(timelinePos)
@@ -2197,7 +2205,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun eventPropertyUi(property: String, value: Long) {
         if (!activityIsForeground) return
         when (property) {
-            "time-pos" -> updatePlaybackPos(psc.positionSec)
+            "time-pos" -> updatePlaybackPos(
+                psc.positionSec,
+                updateTimeline = TimelinePlaybackSync.shouldUpdateTimeline(
+                    property = "time-pos",
+                    hasPositionFullSec = psc.positionFullSec != null
+                )
+            )
             "playlist-pos", "playlist-count" -> updatePlaylistButtons()
         }
     }
@@ -2205,7 +2219,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun eventPropertyUi(property: String, value: Double) {
         if (!activityIsForeground) return
         when (property) {
-            "time-pos/full" -> updatePlaybackPos(psc.positionSec)
+            "time-pos/full" -> updatePlaybackPos(
+                psc.positionSec,
+                updateTimeline = TimelinePlaybackSync.shouldUpdateTimeline(
+                    property = "time-pos/full",
+                    hasPositionFullSec = psc.positionFullSec != null
+                )
+            )
             "duration/full" -> updatePlaybackDuration(psc.durationSec)
             "video-params/aspect", "video-params/rotate" -> {
                 updateOrientation()
