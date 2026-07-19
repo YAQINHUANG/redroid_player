@@ -18,8 +18,8 @@ class ThumbnailSlotPlanner(
     }
 
     companion object {
-        /** 无 Context 时的回退（约 72dp@1x）；UI 路径应注入 density*72。 */
-        const val DEFAULT_SLOT_WIDTH_PX = 72f
+        /** 无 Context 时的回退（约 48dp@1x）；UI 路径应注入 density*DEFAULT_SLOT_WIDTH_DP。 */
+        const val DEFAULT_SLOT_WIDTH_PX = 48f
     }
 
     /** 与 [plan] 同一套桶算法，供 Scrub 写入缓存时对齐。 */

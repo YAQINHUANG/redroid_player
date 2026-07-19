@@ -53,10 +53,12 @@ class TimelineStripView @JvmOverloads constructor(
     private val dens = resources.displayMetrics.density
     private fun dp(v: Float) = v * dens
 
-    /** 与 Controller 同宽：72dp → px，规划与绘制共用。 */
+    /** 与 Controller 同宽：DEFAULT_SLOT_WIDTH_DP → px，规划与绘制共用。 */
     private val slotPlanner = ThumbnailSlotPlanner(
         slotWidthPx = dp(FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP)
     )
+
+    private val bmpDstRect = RectF()
 
     // 深色玻璃胶片色板（原型 --glass / --bad）；视频 Surface 仍为黑底。
     private val rulerBgPaint = Paint().apply { color = Color.parseColor("#C81C1C1A") }
@@ -198,7 +200,11 @@ class TimelineStripView @JvmOverloads constructor(
         if (width <= 0 || height <= 0) return
         m.viewportWidthPx = width.toFloat()
 
-        val rulerH = if (miniMode) dp(16f) else dp(30f)
+        val rulerH = if (miniMode) {
+            dp(FilmstripSlotGeometry.MINI_RULER_HEIGHT_DP)
+        } else {
+            dp(FilmstripSlotGeometry.DETAIL_RULER_HEIGHT_DP)
+        }
         val filmTop = rulerH
         val filmBottom = height.toFloat()
 
@@ -263,19 +269,39 @@ class TimelineStripView @JvmOverloads constructor(
         val slots = slotPlanner.plan(m, visibleOnly = densityGestureActive)
         val slotW = FilmstripSlotGeometry.slotWidthPx(slotPlanner)
         val gap = dp(1f)
-        val pad = dp(2f)
+        val pad = dp(FilmstripSlotGeometry.FILM_VERTICAL_PAD_DP)
         for (slot in slots) {
             val left = FilmstripSlotGeometry.slotLeft(m, slot.tCenter, slotW)
             val right = FilmstripSlotGeometry.slotRight(m, slot.tCenter, slotW)
             if (right < 0f || left > width) continue
-            slotRect.set(left, top + pad, right - gap, bottom - pad)
+            // 迷你/详情共用：槽内容区固定 9:16，禁止拉满整条胶片带（旧迷你 44dp 会扁成长方形）。
+            val content = FilmstripSlotGeometry.slotContentRect(
+                left = left,
+                filmTop = top,
+                filmBottom = bottom,
+                slotWidthPx = slotW,
+                gapPx = gap,
+                padPx = pad
+            )
+            slotRect.set(content.left, content.top, content.right, content.bottom)
             val bmp = bitmaps[slot.timeBucketSec]
             if (bmp != null && !bmp.isRecycled) {
-                canvas.drawBitmap(bmp, null, slotRect, null)
+                // 先画槽底，再 fitCenter 贴图（letterbox/pillarbox），禁止 stretch 填满。
+                canvas.drawRect(slotRect, slotEmptyPaint)
+                val fit = FilmstripBitmapFit.fitCenter(
+                    bmp.width,
+                    bmp.height,
+                    slotRect.left,
+                    slotRect.top,
+                    slotRect.right,
+                    slotRect.bottom
+                )
+                bmpDstRect.set(fit.left, fit.top, fit.right, fit.bottom)
+                canvas.drawBitmap(bmp, null, bmpDstRect, null)
             } else {
                 canvas.drawRect(slotRect, slotEmptyPaint)
             }
-            canvas.drawRect(right - gap, top + pad, right, bottom - pad, slotGapPaint)
+            canvas.drawRect(content.right, content.top, right, content.bottom, slotGapPaint)
         }
     }
 

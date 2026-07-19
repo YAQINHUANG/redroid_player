@@ -1,8 +1,13 @@
 # 项目进度事实源
 
 **修订历史:**
+- V27 (2026-07-19): 用户验收「可以，先通过」：胶片 **9:16** 条高与播放区时间线不再像拉伸（fitCenter）。槽几何 / IdleCurrentFrameFill 目视项关闭；可见空槽后台 seek 填满仍为后续债。未 commit。
+- V26 (2026-07-19): 验收缺陷：时间线槽/条按 **9:16**；播放区迷你条根因是 44dp 胶片带把槽高拉扁（非第二 stretch API）。`FilmstripSlotGeometry` 槽高=宽×16/9；迷你/详情共用 `slotContentRect`+fitCenter；条高 44→**105.33dp**、168→**119.33dp**（dimen 同源）。单测+Debug APK 绿并装 5556；未 commit。对抗审核见 `docs/superpowers/reviews/2026-07-19-filmstrip-9x16-adversarial-review.md`。
+- V25 (2026-07-19): 验收缺陷修复：详情胶片默认槽宽 **72dp→48dp**（Strip/Controller/Planner 同步）；缩略图绘制与 `scaleToSlot` 改为 fitCenter/fitInside，保持宽高比禁止拉伸。单测+Debug APK 绿并装 5556；人工目视槽宽/比例待确认。计划修订见 RENDER-A V2。
+- V24 (2026-07-19): 落地 IdleCurrentFrameFill：非缩放/非 Scrub 时用当前已解码帧（不 seek）填播放头 bucket 进 memory cache；缩放/Scrub 零调度。单测+Debug APK 绿；5556 真机缩略图目视待人工。计划/审核见 `docs/superpowers/plans/2026-07-19-timeline-thumbnail-fill-idle-current-frame.md`。
+- V23 (2026-07-19): 用户验收：双指捏合/张开「比之前好多了」；1× 播放可接受，4× 时间线仍卡但用户确认「算通过」。R0-1/R0-2 记 Closed（附 4× 残留债）。启动缩略图填槽切片。
 - V22 (2026-07-19): R0-5-C 设置/诊断视觉落地并通过对抗审核；R0-5 记 Partial（A+B+C）。下一切片建议缩略图填槽/解码（另开计划）。
-- V21 (2026-07-19): 用户确认 **跳过** R0-1/R0-2 Task2 真机取证（播放匀速/双指手感）；阻断项保持 Required，不关闭。下一切片转向 R0-5 收尾或缩略图相关另开计划。
+- V21 (2026-07-19): 曾跳过 R0-1/R0-2 取证；后由用户补验收见 V23。
 - V20 (2026-07-19): R0-1/R0-2 计划与计划对抗审核通过；Task1 外推钳制片长已落地。R0-1/R0-2 仍 Required，待 5556 真机取证（Task2）后方可关闭。
 - V19 (2026-07-19): R0-5-B 提交入库；对抗审核见 `docs/superpowers/reviews/2026-07-19-r0-5b-adversarial-review.md`。下一切片进入 **R0-1/R0-2 真机深挖**（渲染切片已完成后）。
 - V18 (2026-07-19): 实施 **R0-5-B**：播放器壳 `player_chrome_*` Token + 强调色改 V3.5 蓝；Surface 仍黑底。设计见 `docs/superpowers/specs/2026-07-19-r0-5b-player-chrome-design.md`。
@@ -51,27 +56,30 @@
 
 | 编号 | 级别 | 事实 | 退出条件 |
 |---|---|---|---|
-| R0-1 | Required（用户跳过取证） | 代码侧外推/轻量重绘已落地；用户 2026-07-19 确认暂不测播放匀速。 | 日后 5556 补测通过后关闭；不得凭跳过写成已完成。 |
-| R0-2 | Required（用户跳过取证） | 代码侧线性 deltaSpan 已落地；用户 2026-07-19 确认暂不测真实双指。 | 日后 5556 真实双指补测通过后关闭；ADB 单指无效。 |
+| R0-1 | Closed（用户验收） | 1× 播放时间线可接受；4× 仍卡顿（已知残留，不阻塞关闭）。 | 4× 卡顿另开性能债；禁止用降帧伪装。 |
+| R0-2 | Closed（用户验收） | 真实双指捏合/张开手感「比之前好多了」，用户确认通过。 | 保持 deltaSpan 线性与灵敏度回归。 |
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；预览为 `DisabledPreviewProvider` + 主 Surface；keyframes 表述已清除。 | 后续改 seek/Provider 时须同步修订历史，不得再写回 keyframes 预览。 |
 | R0-5 | Partial（A+B+C） | 浏览 A + 播放器壳 B + 设置/诊断 C 已落地浅暖/`ui_*` 与 chrome Token。 | 若无更多 UI 屏债可评估 Closed；缩略图空槽另项。 |
+| R0-THUMB-FILL | Partial（目视 Closed） | IdleCurrentFrameFill + 48dp/9:16 槽 + fitCenter 已接线；V27 用户确认条高与不拉伸通过。 | 本项几何/闲时填槽目视已过；可见空槽后台 seek 填满另开债。可评估收口 Closed。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | Critical | 独立 `github/libsmb2` 仓的未跟踪测试程序含硬编码 SMB 凭证。 | 轮换凭证；删除或改为运行时注入；完成安全复审后方可单独提交。 |
 
 ## 当前阶段与下一切片
 
-R0-1/R0-2 真机取证已按用户要求跳过（仍 Required）。R0-5-C 已完成待提交。时间线仍不得标记完成；R0-7 仍禁止擅自触碰。
+R0-1/R0-2 已用户验收关闭。**缩略图 IdleCurrentFrameFill** + 9:16 槽/条高 + fitCenter 已落地；V27 目视通过（Partial→可评估 Closed）。R0-7 仍禁止擅自触碰。
 
 下一开发切片建议：
 
-1. **其后**：缩略图解码/填槽服务（另开切片，须单独计划与对抗审核）。
-2. **备选**：评估关闭 R0-5；或补 OpenActivity 浅色统一。
-3. **勿并行**：R0-7 libsmb2 凭证须单独授权；R0-1/R0-2 待用户再开测。
+1. **本切片收尾**：将 V24–V27 相关源码/文档一并 commit（用户确认后）。
+2. **其后**：4× 播放时间线性能债；评估关闭 R0-5；可见空槽后台 seek+grab（高风险，另开计划）。
+3. **勿并行**：R0-7 libsmb2 凭证须单独授权。
 
 ## 证据与审计
 
 - 当前详细审计：`docs/superpowers/reviews/2026-07-18-project-status-audit.md`
+- 胶片槽宽/比例 V25 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-slot-fit-adversarial-review.md`
+- 胶片 9:16 / 条高 V26 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-9x16-adversarial-review.md`
 - 时间线设计：`docs/superpowers/specs/2026-07-17-paused-realtime-timeline-preview-design.md`
 - 时间线计划：`docs/superpowers/plans/2026-07-17-paused-realtime-timeline-preview.md`
 - 通用工作流：`docs/agent-workflow/PHASE-WORKFLOW.md`

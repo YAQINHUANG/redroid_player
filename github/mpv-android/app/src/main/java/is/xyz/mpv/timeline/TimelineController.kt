@@ -16,7 +16,9 @@ class TimelineController(
     private val host: Host,
     @Suppress("UNUSED_PARAMETER") preview: TimelinePreviewProvider? = null,
     private val memoryCache: ThumbnailMemoryCache = ThumbnailMemoryCache(),
-    private val enabled: Boolean = true
+    private val enabled: Boolean = true,
+    private val frameSource: CurrentFrameThumbnailSource = MpvCurrentFrameThumbnailSource,
+    private val idleGrabDispatcher: IdleGrabDispatcher = MpvIdleGrabDispatcher
 ) {
     interface Host {
         fun context(): android.content.Context
@@ -44,7 +46,7 @@ class TimelineController(
 
     private val main = Handler(Looper.getMainLooper())
     private val coordinator = TimelineSeekCoordinator(previewIntervalMs = PREVIEW_INTERVAL_MS)
-    /** 与 TimelineStripView 同宽（72dp→px）；单测 Host 无 Context 时回退默认 px。 */
+    /** 与 TimelineStripView 同宽（48dp→px）；单测 Host 无 Context 时回退默认 px。 */
     private val planner = ThumbnailSlotPlanner(
         slotWidthPx = runCatching {
             host.context().resources.displayMetrics.density *
@@ -63,6 +65,7 @@ class TimelineController(
     private var commitTimeout: Runnable? = null
     private var previewIntervalWake: Runnable? = null
     private var refreshSlotsRequested: Boolean = false
+    @Volatile
     private var densityGestureActive: Boolean = false
     private var uiRebindCount: Int = 0
     private var slotRefreshCount: Int = 0
@@ -73,6 +76,9 @@ class TimelineController(
     private var playheadAnchorElapsedMs: Long = 0L
     private var playheadClock: () -> Long = { SystemClock.elapsedRealtime() }
     private var playheadFramePosted: Boolean = false
+    private val fillScheduler = IdleCurrentFrameFillScheduler()
+    private var lastObservedFillBucket: Long = Long.MIN_VALUE
+    private var idleFillGeneration: Int = 0
 
     internal val uiRebindCountForTest: Int
         get() = uiRebindCount
@@ -84,6 +90,8 @@ class TimelineController(
         get() = coordinator.scrubbingActive
     internal val isPreviewSuspendedForTest: Boolean
         get() = coordinator.previewSuspendedForTest
+    internal val idleFillGenerationForTest: Int
+        get() = idleFillGeneration
 
     private val isSeeking: Boolean
         get() = coordinator.scrubbingActive || exactInFlight
@@ -114,6 +122,13 @@ class TimelineController(
         playheadAnchorElapsedMs = playheadClock()
         model.playheadT = timePos
         schedulePlayheadPaint()
+        // 仅 bucket 变化时尝试 Idle 填槽，避免逐帧 fingerprint / grab。
+        if (host.isDetailVisible()) {
+            val bucket = planner.bucketFor(model, timePos)
+            if (bucket != lastObservedFillBucket) {
+                maybeScheduleIdleFill()
+            }
+        }
     }
 
     fun openDetail() {
@@ -124,12 +139,14 @@ class TimelineController(
         host.showDetail(true)
         host.miniStrip()?.visibility = View.GONE
         scheduleUiRefresh()
+        maybeScheduleIdleFill()
     }
 
     fun closeDetail() {
         if (coordinator.scrubbingActive) {
             cancelScrub()
         }
+        cancelIdleFill()
         host.showDetail(false)
         host.miniStrip()?.visibility = View.VISIBLE
         scheduleUiRefresh()
@@ -250,6 +267,7 @@ class TimelineController(
         if (!gestureLock.tryAcquire(GestureLockOwner.TIMELINE) &&
             gestureLock.owner != GestureLockOwner.TIMELINE
         ) return
+        cancelIdleFill()
         host.setUserOperatingTimeline(true)
         setOperatingFlag(true)
         val snap = ScrubSnapshot(
@@ -270,6 +288,7 @@ class TimelineController(
         densityGestureActive = true
         densityWasPlaying = !host.isPaused()
         refreshSlotsRequested = false
+        cancelIdleFill()
         coordinator.suspendPreview()
         host.setPaused(true)
     }
@@ -283,6 +302,9 @@ class TimelineController(
         if (wasPlaying != null && !isSeeking) {
             host.setPaused(!wasPlaying)
         }
+        // 松手后的完整刷新由 Listener.onDensityGestureEnd → scheduleUiRefresh(refreshSlots=true) 负责；
+        // 此处仅尝试用当前帧填一次空桶。
+        maybeScheduleIdleFill()
     }
 
     private fun moveScrub(t: Double) {
@@ -443,6 +465,7 @@ class TimelineController(
         }
         host.onTimelineSeekCommitted(model.playheadT)
         scheduleUiRefresh()
+        maybeScheduleIdleFill()
     }
 
     private fun failExactSeek() {
@@ -457,6 +480,7 @@ class TimelineController(
         setOperatingFlag(false)
         Toast.makeText(host.context(), R.string.timeline_seek_failed, Toast.LENGTH_SHORT).show()
         scheduleUiRefresh()
+        maybeScheduleIdleFill()
     }
 
     private fun refreshSlotsFromCacheOnly() {
@@ -473,10 +497,101 @@ class TimelineController(
         host.detailStrip()?.setSlotBitmaps(map)
     }
 
+    /**
+     * IdleCurrentFrameFill：非缩放/非 Scrub 时用当前已解码帧填播放头 bucket。
+     * 禁止 seek；缩放与 operating 期间零调度。
+     * @return true 表示已派发 grab 或因 cache/热路径无需再观察该桶
+     */
+    private fun maybeScheduleIdleFill(): Boolean {
+        if (densityGestureActive) {
+            cancelIdleFill()
+            return true
+        }
+        val bucket = planner.bucketFor(model, model.playheadT)
+        val key = TimelineThumbnailKeys.forBucket(model, bucket)
+        val cacheHit = memoryCache.get(key) != null
+        val nowMs = SystemClock.elapsedRealtime()
+        val decision = fillScheduler.decide(
+            detailVisible = host.isDetailVisible(),
+            densityGestureActive = densityGestureActive,
+            scrubbing = coordinator.scrubbingActive,
+            exactInFlight = exactInFlight,
+            operatingTimeline = operatingTimeline,
+            paused = host.isPaused(),
+            playheadT = model.playheadT,
+            bucketForPlayhead = bucket,
+            cacheAlreadyHasBucket = cacheHit,
+            nowMs = nowMs
+        )
+        if (!decision.shouldGrab) {
+            // cache hit / 热路径：推进观察桶；播放节流拒绝：不推进，冷却后可再试
+            val hotBlocked = !host.isDetailVisible() || coordinator.scrubbingActive ||
+                exactInFlight || operatingTimeline
+            if (cacheHit || hotBlocked) {
+                lastObservedFillBucket = bucket
+            }
+            return cacheHit || hotBlocked
+        }
+        lastObservedFillBucket = bucket
+        val captureBucket = decision.bucket
+        val gen = ++idleFillGeneration
+        idleGrabDispatcher.dispatch {
+            val blocked = gen != idleFillGeneration || densityGestureActive ||
+                operatingTimeline || coordinator.scrubbingActive
+            val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
+            main.post {
+                applyIdleGrabResult(gen, captureBucket, key, raw)
+            }
+        }
+        return true
+    }
+
+    private fun applyIdleGrabResult(
+        gen: Int,
+        captureBucket: Long,
+        key: ThumbnailCacheKey,
+        raw: Bitmap?
+    ) {
+        val nowMs = SystemClock.elapsedRealtime()
+        val stale = gen != idleFillGeneration || densityGestureActive || operatingTimeline ||
+            coordinator.scrubbingActive || exactInFlight
+        if (stale || raw == null) {
+            fillScheduler.onGrabFinished(captureBucket, success = false, nowMs = nowMs)
+            return
+        }
+        val bmp = scaleToSlot(raw)
+        memoryCache.put(key, bmp, bmp.byteCount)
+        refreshSlotsFromCacheOnly()
+        fillScheduler.onGrabFinished(captureBucket, success = true, nowMs = nowMs)
+        if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
+            Log.v(PERF_TAG, "idleFill bucket=$captureBucket ok=true")
+        }
+    }
+
+    private fun scaleToSlot(src: Bitmap): Bitmap {
+        // 保持源宽高比缩进 OUT_W×OUT_H；禁止 createScaledBitmap(src, OUT_W, OUT_H) 拉伸。
+        val target = FilmstripBitmapFit.fitInsideSize(
+            src.width,
+            src.height,
+            TimelineThumbnailKeys.OUT_W,
+            TimelineThumbnailKeys.OUT_H
+        )
+        if (src.width == target.width && src.height == target.height) return src
+        val scaled = Bitmap.createScaledBitmap(src, target.width, target.height, true)
+        if (scaled !== src) src.recycle()
+        return scaled
+    }
+
+    private fun cancelIdleFill() {
+        idleFillGeneration++
+        fillScheduler.cancel()
+    }
+
     fun release() {
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
         previewSeekInFlight = false
+        cancelIdleFill()
         cancelScrub()
         memoryCache.clear()
     }
@@ -487,6 +602,7 @@ class TimelineController(
         internal const val PREVIEW_INTERVAL_MS = 500L
         /** 预览 seek 等待 PLAYBACK_RESTART 的上限；超时后释放 in-flight 以追逐最新目标。 */
         internal const val PREVIEW_SEEK_TIMEOUT_MS = 1_500L
+        private const val IDLE_GRAB_DIMENSION = 384
         private const val PERF_TAG = "TimelinePerf"
 
         @Volatile
@@ -510,6 +626,7 @@ class TimelineController(
     internal fun endScrubForTest(t: Double) = endScrub(t)
     internal fun beginDensityGestureForTest() = beginDensityGesture()
     internal fun endDensityGestureForTest() = endDensityGesture()
+    internal fun maybeScheduleIdleFillForTest() = maybeScheduleIdleFill()
 
     /** 单测专用：武装预览 seek 超时，不依赖 native MPV 命令。 */
     internal fun armPreviewSeekTimeoutForTest() {

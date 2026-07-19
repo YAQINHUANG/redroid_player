@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 同源 FilmstripSlotGeometry：槽 48×(48×16/9)dp；条高=标尺+2×pad+槽高 -->
+    <dimen name="timeline_slot_width">48dp</dimen>
+    <dimen name="timeline_slot_height">85.33dp</dimen>
+    <dimen name="timeline_mini_strip_height">105.33dp</dimen>
+    <dimen name="timeline_detail_strip_height">119.33dp</dimen>
+</resources>

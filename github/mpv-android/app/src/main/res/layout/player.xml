@@ -143,7 +143,7 @@
             <is.xyz.mpv.timeline.TimelineStripView
                 android:id="@+id/timelineMiniStrip"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="@dimen/timeline_mini_strip_height"
                 android:layout_marginTop="8dp"
                 android:background="@color/player_chrome_mini_tl"
                 android:clickable="true"
@@ -285,7 +285,7 @@
             <is.xyz.mpv.timeline.TimelineStripView
                 android:id="@+id/timelineDetailStrip"
                 android:layout_width="match_parent"
-                android:layout_height="168dp"
+                android:layout_height="@dimen/timeline_detail_strip_height"
                 android:layout_marginHorizontal="8dp"
                 android:layout_marginTop="4dp"
                 android:background="@color/player_chrome_detail_strip"
