@@ -291,6 +291,8 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
 
     var playbackSpeed: Double?
         get() = MPVLib.getPropertyDouble("speed")
+            // observe 注册为 STRING 时 double 读取可能为空，回退解析字符串，避免 Host 误判为 1.0。
+            ?: MPVLib.getPropertyString("speed")?.toDoubleOrNull()
         set(speed) = MPVLib.setPropertyDouble("speed", speed!!)
 
     var subDelay: Double?

@@ -1,6 +1,9 @@
 # 项目进度事实源
 
 **修订历史:**
+- V32 (2026-07-19): 用户验收「现在可以了」：**4×→暂停后时间线补图**通过（PERF-4X + pause-fill hotfix）。**R0-TIMELINE-PERF-4X** 记 Closed（V23 已接受 4× 手感「算通过」；本轮关闭暂停补图阻断）。标尺帧缓存仍为可选后续债。未 commit。
+- V31 (2026-07-19): 验收缺陷 hotfix：**4× 播放后再暂停须补图**。根因：pause 路径若 `host.isPaused()` 短暂滞后，仍按 `speed≥2` 跳过 Idle/邻槽。修复：`shouldSkipPlayingIdleFill` 仅 `playing && speed≥2`；`onHostPauseChanged(true)` 以 `treatAsPaused` 权威调度；Idle 失败仍尝试邻槽；Host `isPaused` live 空回退 `psc.pause`。单测 RED→GREEN；全量单测+Debug APK 绿并装 5556；证据 `build_output/perf_4x_pause_fill_qa/`（idleFill×1 + pausedFill×3 + restore）。审核见 `docs/superpowers/reviews/2026-07-19-timeline-4x-pause-fill-hotfix-adversarial-review.md`。未 commit。
+- V30 (2026-07-19): 落地 **R0-TIMELINE-PERF-4X**：绘制始终 `visibleOnly`；播放中 Idle 成功改单槽 upsert（禁止完整 refreshSlots）；倍速 ≥2 跳过播放中 Idle；加固 `playbackSpeed`（double 空则 string/`psc.speed`）。单测+全量单测+Debug APK 绿并装 5556；证据 `build_output/perf_4x_qa/`。计划/审核见 `docs/superpowers/plans/2026-07-19-timeline-4x-playback-perf.md` 与 reviews。未 commit。
 - V29 (2026-07-19): SEEK-A 验收缺陷 hotfix：**填槽期间 UI 游标冻结**（`frozenPlayheadT`，忽略临时 time-pos）；出图「4 张」澄清为 Idle 当前帧 1 + 相邻 seek ≤3（非 off-by-one）。单测 RED→GREEN；全量单测+Debug APK 绿并装 5556；真机证据 `build_output/seek_a_qa/`（logcat 1+3+restore，HUD 停在锚点）。对抗审核见 `docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-playhead-hotfix-adversarial-review.md`。未 commit。
 - V28 (2026-07-19): 落地 **R0-THUMB-FILL-SEEK-A**（PausedAdjacentSeekFill）：仅暂停+详情时对播放头相邻最多 3 个可见空槽做有界 `seek→grab→cache→restore`；独立 `pausedAdjacentFillActive`；缩放/Scrub/播放中零调度。单测+Debug APK 绿并装 5556；真机目视待人工。计划/审核见 `docs/superpowers/plans/2026-07-19-timeline-paused-adjacent-seek-fill.md`。未 commit。
 - V27 (2026-07-19): 用户验收「可以，先通过」：胶片 **9:16** 条高与播放区时间线不再像拉伸（fitCenter）。槽几何 / IdleCurrentFrameFill 目视项关闭；可见空槽后台 seek 填满仍为后续债。未 commit。
@@ -58,7 +61,8 @@
 
 | 编号 | 级别 | 事实 | 退出条件 |
 |---|---|---|---|
-| R0-1 | Closed（用户验收） | 1× 播放时间线可接受；4× 仍卡顿（已知残留，不阻塞关闭）。 | 4× 卡顿另开性能债；禁止用降帧伪装。 |
+| R0-1 | Closed（用户验收） | 1× 播放时间线可接受；4× 曾残留卡顿，已由 PERF-4X 处理。 | 禁止用降帧伪装；保持 ≥2× 跳过播放中 Idle 与 visibleOnly 绘制回归。 |
+| R0-TIMELINE-PERF-4X | Closed（用户验收） | V30 性能项 + V31 暂停补图；用户确认 4×→暂停补图「现在可以了」（V32）；4× 手感此前「算通过」（V23）。代码：`shouldSkipPlayingIdleFill` 仅 playing∧speed≥2；pause 以 `treatAsPaused` 调度 Idle/SEEK-A。 | 保持回归；标尺帧缓存为可选后续债。 |
 | R0-2 | Closed（用户验收） | 真实双指捏合/张开手感「比之前好多了」，用户确认通过。 | 保持 deltaSpan 线性与灵敏度回归。 |
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；预览为 `DisabledPreviewProvider` + 主 Surface；keyframes 表述已清除。 | 后续改 seek/Provider 时须同步修订历史，不得再写回 keyframes 预览。 |
@@ -69,17 +73,20 @@
 
 ## 当前阶段与下一切片
 
-R0-1/R0-2 已用户验收关闭。IdleCurrentFrameFill + 9:16 + **PausedAdjacentSeekFill（SEEK-A）** 已落地；V29 游标冻结 hotfix 已真机取证。R0-7 仍禁止擅自触碰。
+R0-1/R0-2 与 **R0-TIMELINE-PERF-4X** 已用户验收关闭。IdleCurrentFrameFill + 9:16 + SEEK-A（含游标冻结）已入库；PERF-4X + pause-fill hotfix 待 commit（V30–V32）。R0-7 仍禁止擅自触碰。
 
 下一开发切片建议：
 
-1. **本切片收尾**：将 V24–V29 相关源码/文档一并 commit（用户确认后）；用户确认填槽时游标不跳即可评估关闭 R0-THUMB-FILL。
-2. **其后**：4× 播放时间线性能债；评估关闭 R0-5；播放中/全可见窗 seek 填满（高风险，另开计划，非本切片）。
+1. **本切片收尾**：将 PERF-4X + pause-fill hotfix 源码/计划/reviews 与 `PROJECT-PROGRESS.md` 一并 commit（用户确认后）；确认填槽游标不跳后可评估关闭 R0-THUMB-FILL。
+2. **其后**：评估关闭 R0-5；播放中/全可见窗 seek 填满（高风险，另开计划）；可选标尺绘制缓存。
 3. **勿并行**：R0-7 libsmb2 凭证须单独授权。
 
 ## 证据与审计
 
 - 当前详细审计：`docs/superpowers/reviews/2026-07-18-project-status-audit.md`
+- 4× 播放性能计划/实现审核：`docs/superpowers/reviews/2026-07-19-timeline-4x-playback-perf-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-19-timeline-4x-playback-perf-adversarial-review.md`
+- 4× 暂停补图 hotfix 审核：`docs/superpowers/reviews/2026-07-19-timeline-4x-pause-fill-hotfix-adversarial-review.md`
+- 4× 真机证据（不入库）：`build_output/perf_4x_qa/`；暂停补图：`build_output/perf_4x_pause_fill_qa/`
 - 暂停相邻 seek 填满计划审核：`docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-plan-adversarial-review.md`
 - 暂停相邻 seek 填满实现审核：`docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-adversarial-review.md`
 - SEEK-A 游标冻结 hotfix 审核：`docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-playhead-hotfix-adversarial-review.md`

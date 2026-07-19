@@ -1542,13 +1542,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         val preview = DisabledPreviewProvider()
         val host = object : TimelineController.Host {
             override fun context() = this@MPVActivity
-            override fun isPaused() = player.paused == true
+            // live 读空时回退 psc.pause（属性回调缓存），避免 4× 暂停补图被误判为 playing。
+            override fun isPaused() = player.paused ?: psc.pause
             override fun setPaused(paused: Boolean) { player.paused = paused }
             override fun isMuted() = MPVLib.getPropertyBoolean("mute") == true
             override fun setMuted(muted: Boolean) {
                 MPVLib.setPropertyBoolean("mute", muted)
             }
-            override fun playbackSpeed() = player.playbackSpeed ?: 1.0
+            override fun playbackSpeed(): Double {
+                player.playbackSpeed?.takeIf { it > 0.0 }?.let { return it }
+                // 属性回调缓存；防止 double 读空时时间线按 1.0 误调度播放中 Idle。
+                return psc.speed.toDouble().coerceAtLeast(0.01)
+            }
             override fun setPlaybackSpeed(speed: Double) { player.playbackSpeed = speed }
             override fun durationSec() = psc.durationSec.toDouble().coerceAtLeast(0.1)
             override fun timePosSec() =

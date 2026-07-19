@@ -182,6 +182,21 @@ class TimelineStripView @JvmOverloads constructor(
         invalidate()
     }
 
+    /** 播放中 Idle 单槽写入：避免完整 plan+全表替换造成主线程尖峰。 */
+    fun upsertSlotBitmap(bucket: Long, bmp: Bitmap) {
+        if (bitmaps[bucket] === bmp) {
+            invalidate()
+            return
+        }
+        val next = HashMap<Long, Bitmap>(bitmaps.size + 1)
+        next.putAll(bitmaps)
+        next[bucket] = bmp
+        bitmaps = next
+        invalidate()
+    }
+
+    internal fun slotBitmapCountForTest(): Int = bitmaps.size
+
     fun bindModel(m: TimelineCoordinateModel?) {
         model = m
         invalidate()
@@ -265,8 +280,11 @@ class TimelineStripView @JvmOverloads constructor(
     }
 
     private fun drawFilmstrip(canvas: Canvas, m: TimelineCoordinateModel, top: Float, bottom: Float) {
-        // 缩放期只画可见窗槽位，减少 plan 范围与绘制次数；松手后控制器会完整 refreshSlots。
-        val slots = slotPlanner.plan(m, visibleOnly = densityGestureActive)
+        // 绘制始终 visibleOnly；左右 pad 仅 Controller cache 预取使用（见 FilmstripDrawPlan）。
+        val slots = slotPlanner.plan(
+            m,
+            visibleOnly = FilmstripDrawPlan.visibleOnlyForDraw(densityGestureActive)
+        )
         val slotW = FilmstripSlotGeometry.slotWidthPx(slotPlanner)
         val gap = dp(1f)
         val pad = dp(FilmstripSlotGeometry.FILM_VERTICAL_PAD_DP)

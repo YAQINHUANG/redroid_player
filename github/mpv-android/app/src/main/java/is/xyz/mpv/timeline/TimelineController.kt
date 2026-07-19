@@ -144,10 +144,15 @@ class TimelineController(
         model.playheadT = timePos
         schedulePlayheadPaint()
         // 仅 bucket 变化时尝试 Idle 填槽，避免逐帧 fingerprint / grab。
+        // 播放中且倍速 ≥2 跳过 Idle；暂停后由 onHostPauseChanged 补调度。
         if (host.isDetailVisible()) {
             val bucket = planner.bucketFor(model, timePos)
             if (bucket != lastObservedFillBucket) {
-                maybeScheduleIdleFill()
+                if (shouldSkipPlayingIdleFill()) {
+                    lastObservedFillBucket = bucket
+                } else {
+                    maybeScheduleIdleFill()
+                }
             }
         }
     }
@@ -396,8 +401,10 @@ class TimelineController(
             return
         }
         if (host.isDetailVisible()) {
-            maybeScheduleIdleFill()
-            maybeSchedulePausedAdjacentFill()
+            // pause 事件值为权威：避免 host.isPaused() 短暂滞后时仍按 speed≥2 跳过补图。
+            maybeScheduleIdleFill(treatAsPaused = true)
+            // 与 openDetail 一致：下一拍再邻槽，避开 Idle inFlight 互斥。
+            main.post { maybeSchedulePausedAdjacentFill(treatAsPaused = true) }
         }
     }
 
@@ -540,15 +547,27 @@ class TimelineController(
         host.detailStrip()?.setSlotBitmaps(map)
     }
 
+    /** 仅「播放中 && speed≥2」跳过 Idle；暂停（含 pause 事件权威）必须允许补图。 */
+    private fun shouldSkipPlayingIdleFill(treatAsPaused: Boolean = false): Boolean {
+        val paused = treatAsPaused || host.isPaused()
+        return !paused && host.playbackSpeed() >= PLAYING_IDLE_SKIP_SPEED
+    }
+
     /**
      * IdleCurrentFrameFill：非缩放/非 Scrub 时用当前已解码帧填播放头 bucket。
      * 禁止 seek；缩放与 operating 期间零调度。
+     * @param treatAsPaused pause 事件权威：即使 host.isPaused() 短暂滞后也按已暂停处理
      * @return true 表示已派发 grab 或因 cache/热路径无需再观察该桶
      */
-    private fun maybeScheduleIdleFill(): Boolean {
+    private fun maybeScheduleIdleFill(treatAsPaused: Boolean = false): Boolean {
         if (densityGestureActive) {
             cancelIdleFill()
             return true
+        }
+        val paused = treatAsPaused || host.isPaused()
+        // 高倍速播放中不抢帧填槽；暂停不受影响（不得仅凭 speed≥2 跳过）。
+        if (shouldSkipPlayingIdleFill(treatAsPaused)) {
+            return false
         }
         val bucket = planner.bucketFor(model, model.playheadT)
         val key = TimelineThumbnailKeys.forBucket(model, bucket)
@@ -560,7 +579,7 @@ class TimelineController(
             scrubbing = coordinator.scrubbingActive,
             exactInFlight = exactInFlight,
             operatingTimeline = operatingTimeline,
-            paused = host.isPaused(),
+            paused = paused,
             playheadT = model.playheadT,
             bucketForPlayhead = bucket,
             cacheAlreadyHasBucket = cacheHit,
@@ -583,7 +602,7 @@ class TimelineController(
                 operatingTimeline || coordinator.scrubbingActive
             val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
             main.post {
-                applyIdleGrabResult(gen, captureBucket, key, raw)
+                applyIdleGrabResult(gen, captureBucket, key, raw, treatAsPaused)
             }
         }
         return true
@@ -593,23 +612,37 @@ class TimelineController(
         gen: Int,
         captureBucket: Long,
         key: ThumbnailCacheKey,
-        raw: Bitmap?
+        raw: Bitmap?,
+        treatAsPaused: Boolean = false
     ) {
         val nowMs = SystemClock.elapsedRealtime()
         val stale = gen != idleFillGeneration || densityGestureActive || operatingTimeline ||
             coordinator.scrubbingActive || exactInFlight
         if (stale || raw == null) {
             fillScheduler.onGrabFinished(captureBucket, success = false, nowMs = nowMs)
+            // Idle 失败时仍尝试邻槽 seek 填图（暂停路径）。
+            maybeSchedulePausedAdjacentFill(treatAsPaused)
             return
         }
         val bmp = scaleToSlot(raw)
         memoryCache.put(key, bmp, bmp.byteCount)
-        refreshSlotsFromCacheOnly()
+        val paused = treatAsPaused || host.isPaused()
+        if (paused) {
+            refreshSlotsFromCacheOnly()
+        } else {
+            // 播放中禁止完整 plan+全表 setSlotBitmaps；单槽 upsert 即可显示。
+            publishPlayingIdleBitmap(captureBucket, bmp)
+        }
         fillScheduler.onGrabFinished(captureBucket, success = true, nowMs = nowMs)
         if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
             Log.v(PERF_TAG, "idleFill bucket=$captureBucket ok=true")
         }
-        maybeSchedulePausedAdjacentFill()
+        maybeSchedulePausedAdjacentFill(treatAsPaused)
+    }
+
+    private fun publishPlayingIdleBitmap(bucket: Long, bmp: Bitmap) {
+        host.miniStrip()?.upsertSlotBitmap(bucket, bmp)
+        host.detailStrip()?.upsertSlotBitmap(bucket, bmp)
     }
 
     private fun scaleToSlot(src: Bitmap): Bitmap {
@@ -654,8 +687,9 @@ class TimelineController(
         return null
     }
 
-    private fun maybeSchedulePausedAdjacentFill() {
-        if (densityGestureActive || !host.isPaused() || !host.isDetailVisible()) return
+    private fun maybeSchedulePausedAdjacentFill(treatAsPaused: Boolean = false) {
+        val paused = treatAsPaused || host.isPaused()
+        if (densityGestureActive || !paused || !host.isDetailVisible()) return
         if (coordinator.scrubbingActive || exactInFlight || operatingTimeline) return
         if (pausedFillSession.active || fillScheduler.isInFlight) return
         val visible = planner.plan(model, visibleOnly = true).toList()
@@ -823,6 +857,8 @@ class TimelineController(
         internal const val PREVIEW_INTERVAL_MS = 500L
         /** 预览 seek 等待 PLAYBACK_RESTART 的上限；超时后释放 in-flight 以追逐最新目标。 */
         internal const val PREVIEW_SEEK_TIMEOUT_MS = 1_500L
+        /** 播放倍速达到该阈值时跳过播放中 Idle 填槽（暂停仍可填）。 */
+        internal const val PLAYING_IDLE_SKIP_SPEED = 2.0
         private const val IDLE_GRAB_DIMENSION = 384
         private const val MAX_PAUSED_ADJACENT_SLOTS = 3
         private const val PERF_TAG = "TimelinePerf"
