@@ -2043,6 +2043,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         } else {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
+        timelineController?.onHostPauseChanged(paused)
     }
 
     private fun updateDecoderButton() {

@@ -18,8 +18,13 @@ class TimelineController(
     private val memoryCache: ThumbnailMemoryCache = ThumbnailMemoryCache(),
     private val enabled: Boolean = true,
     private val frameSource: CurrentFrameThumbnailSource = MpvCurrentFrameThumbnailSource,
-    private val idleGrabDispatcher: IdleGrabDispatcher = MpvIdleGrabDispatcher
+    private val idleGrabDispatcher: IdleGrabDispatcher = MpvIdleGrabDispatcher,
+    seekDispatcher: PausedFillSeekDispatcher? = null
 ) {
+    private val pausedFillSeekDispatcher: PausedFillSeekDispatcher =
+        seekDispatcher ?: PausedFillSeekDispatcher { tSec ->
+            dispatchPausedFillSeekCommand(tSec)
+        }
     interface Host {
         fun context(): android.content.Context
         fun isPaused(): Boolean
@@ -79,6 +84,11 @@ class TimelineController(
     private val fillScheduler = IdleCurrentFrameFillScheduler()
     private var lastObservedFillBucket: Long = Long.MIN_VALUE
     private var idleFillGeneration: Int = 0
+    private val adjacentPlanner = PausedAdjacentFillPlanner(maxSlots = MAX_PAUSED_ADJACENT_SLOTS)
+    private val pausedFillSession = PausedAdjacentFillSession()
+    private var pausedFillSeekInFlight: Boolean = false
+    private var pausedFillSeekTimeout: Runnable? = null
+    private var pausedFillCurrentSlot: ThumbSlot? = null
 
     internal val uiRebindCountForTest: Int
         get() = uiRebindCount
@@ -92,6 +102,8 @@ class TimelineController(
         get() = coordinator.previewSuspendedForTest
     internal val idleFillGenerationForTest: Int
         get() = idleFillGeneration
+    internal val pausedFillActiveForTest: Boolean
+        get() = pausedFillSession.active
 
     private val isSeeking: Boolean
         get() = coordinator.scrubbingActive || exactInFlight
@@ -118,6 +130,15 @@ class TimelineController(
     fun onPlaybackTime(timePos: Double) {
         // 缩放期忽略播放进度；播放中只推进游标/刻度，禁止完整 rebind 与槽位扫描。
         if (isSeeking || densityGestureActive) return
+        // 暂停邻槽 seek 填图：mpv time-pos 会跳到临时目标，UI 游标必须冻结在会话锚点。
+        val frozen = pausedFillSession.frozenPlayheadT
+        if (frozen != null) {
+            model.playheadT = frozen
+            playheadAnchorT = frozen
+            playheadAnchorElapsedMs = playheadClock()
+            schedulePlayheadPaint()
+            return
+        }
         playheadAnchorT = timePos
         playheadAnchorElapsedMs = playheadClock()
         model.playheadT = timePos
@@ -140,6 +161,7 @@ class TimelineController(
         host.miniStrip()?.visibility = View.GONE
         scheduleUiRefresh()
         maybeScheduleIdleFill()
+        main.post { maybeSchedulePausedAdjacentFill() }
     }
 
     fun closeDetail() {
@@ -147,6 +169,7 @@ class TimelineController(
             cancelScrub()
         }
         cancelIdleFill()
+        cancelPausedAdjacentFill(dispatchRestore = true)
         host.showDetail(false)
         host.miniStrip()?.visibility = View.VISIBLE
         scheduleUiRefresh()
@@ -268,13 +291,15 @@ class TimelineController(
             gestureLock.owner != GestureLockOwner.TIMELINE
         ) return
         cancelIdleFill()
+        // Scrub 接管前放弃填槽（不二次 restore）；锚点供 snapshot，避免 time-pos 停在邻帧。
+        val fillAnchor = cancelPausedAdjacentFill(dispatchRestore = false)
         host.setUserOperatingTimeline(true)
         setOperatingFlag(true)
         val snap = ScrubSnapshot(
             wasPlaying = !host.isPaused(),
             wasMuted = host.isMuted(),
             speed = host.playbackSpeed(),
-            timePosSec = host.timePosSec()
+            timePosSec = fillAnchor ?: host.timePosSec()
         )
         snapshot = snap
         if (snap.wasPlaying) {
@@ -289,6 +314,7 @@ class TimelineController(
         densityWasPlaying = !host.isPaused()
         refreshSlotsRequested = false
         cancelIdleFill()
+        cancelPausedAdjacentFill(dispatchRestore = true)
         coordinator.suspendPreview()
         host.setPaused(true)
     }
@@ -303,8 +329,9 @@ class TimelineController(
             host.setPaused(!wasPlaying)
         }
         // 松手后的完整刷新由 Listener.onDensityGestureEnd → scheduleUiRefresh(refreshSlots=true) 负责；
-        // 此处仅尝试用当前帧填一次空桶。
+        // 此处仅尝试用当前帧填一次空桶，并在仍暂停时启动相邻 seek 填槽。
         maybeScheduleIdleFill()
+        maybeSchedulePausedAdjacentFill()
     }
 
     private fun moveScrub(t: Double) {
@@ -355,7 +382,23 @@ class TimelineController(
     }
 
     fun onMpvPlaybackRestart() {
+        if (pausedFillSeekInFlight) {
+            completePausedFillSeek(ok = true)
+            return
+        }
         completePreviewSeek("restart")
+    }
+
+    /** 宿主 pause 属性变化：恢复播放时取消填槽并 restore；暂停时可启动相邻填槽。 */
+    fun onHostPauseChanged(paused: Boolean) {
+        if (!paused) {
+            cancelPausedAdjacentFill(dispatchRestore = true)
+            return
+        }
+        if (host.isDetailVisible()) {
+            maybeScheduleIdleFill()
+            maybeSchedulePausedAdjacentFill()
+        }
     }
 
     private fun completePreviewSeek(reason: String = "timeout") {
@@ -566,6 +609,7 @@ class TimelineController(
         if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
             Log.v(PERF_TAG, "idleFill bucket=$captureBucket ok=true")
         }
+        maybeSchedulePausedAdjacentFill()
     }
 
     private fun scaleToSlot(src: Bitmap): Bitmap {
@@ -587,11 +631,188 @@ class TimelineController(
         fillScheduler.cancel()
     }
 
+    /**
+     * @param dispatchRestore true：cancel→Restoring 并 seek 回锚点；false：abandon（Scrub 接管）。
+     * @return abandon 时的锚点时间；dispatchRestore 时返回 null。
+     */
+    private fun cancelPausedAdjacentFill(dispatchRestore: Boolean): Double? {
+        clearPausedFillSeekTimeout()
+        pausedFillSeekInFlight = false
+        pausedFillCurrentSlot = null
+        if (!dispatchRestore) {
+            val anchor = pausedFillSession.abandon()
+            setPausedAdjacentFillActive(false)
+            return anchor
+        }
+        val restore = pausedFillSession.cancel()
+        if (restore != null) {
+            setPausedAdjacentFillActive(true)
+            beginPausedFillRestoreSeek(restore)
+        } else if (!pausedFillSession.active) {
+            setPausedAdjacentFillActive(false)
+        }
+        return null
+    }
+
+    private fun maybeSchedulePausedAdjacentFill() {
+        if (densityGestureActive || !host.isPaused() || !host.isDetailVisible()) return
+        if (coordinator.scrubbingActive || exactInFlight || operatingTimeline) return
+        if (pausedFillSession.active || fillScheduler.isInFlight) return
+        val visible = planner.plan(model, visibleOnly = true).toList()
+        if (visible.isEmpty()) return
+        val playheadBucket = planner.bucketFor(model, model.playheadT)
+        val slots = adjacentPlanner.pickEmptyAdjacent(visible, playheadBucket) { b ->
+            memoryCache.get(TimelineThumbnailKeys.forBucket(model, b)) != null
+        }
+        val start = pausedFillSession.tryStart(
+            allowed = true,
+            slots = slots,
+            restoreT = model.playheadT
+        )
+        if (!start.accepted) return
+        // 钉死 UI 游标锚点，避免后续 time-pos 回调把视口拖到邻槽。
+        model.playheadT = start.restoreT
+        playheadAnchorT = start.restoreT
+        playheadAnchorElapsedMs = playheadClock()
+        setPausedAdjacentFillActive(true)
+        beginPausedFillSeek(start.first!!)
+    }
+
+    private fun beginPausedFillSeek(slot: ThumbSlot) {
+        pausedFillCurrentSlot = slot
+        pausedFillSeekInFlight = true
+        armPausedFillSeekTimeout()
+        // 不改 model.playheadT：UI 游标留在 restore 锚点。
+        pausedFillSeekDispatcher.dispatchSeek(slot.tCenter)
+    }
+
+    private fun beginPausedFillRestoreSeek(tSec: Double) {
+        pausedFillCurrentSlot = null
+        pausedFillSeekInFlight = true
+        armPausedFillSeekTimeout()
+        pausedFillSeekDispatcher.dispatchSeek(tSec)
+    }
+
+    private fun dispatchPausedFillSeekCommand(tSec: Double) {
+        MpvCommandGate.execute {
+            try {
+                MPVLib.command(arrayOf("seek", "$tSec", "absolute+exact"))
+            } catch (_: Throwable) {
+                main.post { completePausedFillSeek(ok = false) }
+            }
+        }
+    }
+
+    private fun armPausedFillSeekTimeout() {
+        clearPausedFillSeekTimeout()
+        val timeout = Runnable {
+            pausedFillSeekTimeout = null
+            completePausedFillSeek(ok = false)
+        }
+        pausedFillSeekTimeout = timeout
+        main.postDelayed(timeout, PREVIEW_SEEK_TIMEOUT_MS)
+    }
+
+    private fun clearPausedFillSeekTimeout() {
+        pausedFillSeekTimeout?.let { main.removeCallbacks(it) }
+        pausedFillSeekTimeout = null
+    }
+
+    private fun completePausedFillSeek(ok: Boolean) {
+        if (!pausedFillSeekInFlight) return
+        pausedFillSeekInFlight = false
+        clearPausedFillSeekTimeout()
+        if (pausedFillSession.phase == PausedFillPhase.Restoring) {
+            val restoreT = pausedFillSession.frozenPlayheadT
+            pausedFillSession.onRestoreFinished()
+            if (restoreT != null) {
+                model.playheadT = restoreT
+                playheadAnchorT = restoreT
+                playheadAnchorElapsedMs = playheadClock()
+            }
+            setPausedAdjacentFillActive(false)
+            schedulePlayheadPaint()
+            if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
+                Log.v(PERF_TAG, "pausedFill restore done ok=$ok")
+            }
+            return
+        }
+        if (densityGestureActive || coordinator.scrubbingActive || !host.isPaused()) {
+            pausedFillSession.abandon()
+            setPausedAdjacentFillActive(false)
+            return
+        }
+        if (pausedFillSession.phase != PausedFillPhase.Seeking) return
+        val shouldGrab = pausedFillSession.onSeekFinished(ok)
+        if (shouldGrab) {
+            dispatchPausedFillGrab()
+        } else {
+            handlePausedFillAdvance(pausedFillSession.onGrabFinished(false))
+        }
+    }
+
+    private fun dispatchPausedFillGrab() {
+        val slot = pausedFillCurrentSlot ?: run {
+            handlePausedFillAdvance(pausedFillSession.onGrabFinished(false))
+            return
+        }
+        val gen = pausedFillSession.generation
+        val key = TimelineThumbnailKeys.forBucket(model, slot.timeBucketSec)
+        idleGrabDispatcher.dispatch {
+            // 不检查 operatingTimeline：暂停填槽使用 pausedAdjacentFillActive，允许 grab。
+            val blocked = gen != pausedFillSession.generation || densityGestureActive ||
+                coordinator.scrubbingActive || !host.isPaused()
+            val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
+            main.post {
+                applyPausedFillGrab(gen, slot, key, raw)
+            }
+        }
+    }
+
+    private fun applyPausedFillGrab(
+        gen: Int,
+        slot: ThumbSlot,
+        key: ThumbnailCacheKey,
+        raw: Bitmap?
+    ) {
+        val stale = gen != pausedFillSession.generation || densityGestureActive ||
+            coordinator.scrubbingActive || !host.isPaused() ||
+            pausedFillSession.phase != PausedFillPhase.Grabbing
+        if (stale || raw == null) {
+            if (pausedFillSession.phase == PausedFillPhase.Grabbing) {
+                handlePausedFillAdvance(pausedFillSession.onGrabFinished(false))
+            }
+            if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
+                Log.v(PERF_TAG, "pausedFill bucket=${slot.timeBucketSec} ok=false")
+            }
+            return
+        }
+        val bmp = scaleToSlot(raw)
+        memoryCache.put(key, bmp, bmp.byteCount)
+        refreshSlotsFromCacheOnly()
+        if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
+            Log.v(PERF_TAG, "pausedFill bucket=${slot.timeBucketSec} ok=true")
+        }
+        handlePausedFillAdvance(pausedFillSession.onGrabFinished(true))
+    }
+
+    private fun handlePausedFillAdvance(adv: PausedFillAdvance) {
+        when {
+            adv.nextSeek != null -> beginPausedFillSeek(adv.nextSeek)
+            adv.restoreT != null -> beginPausedFillRestoreSeek(adv.restoreT)
+            else -> setPausedAdjacentFillActive(false)
+        }
+    }
+
     fun release() {
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
+        clearPausedFillSeekTimeout()
         previewSeekInFlight = false
+        pausedFillSeekInFlight = false
         cancelIdleFill()
+        pausedFillSession.abandon()
+        setPausedAdjacentFillActive(false)
         cancelScrub()
         memoryCache.clear()
     }
@@ -603,10 +824,16 @@ class TimelineController(
         /** 预览 seek 等待 PLAYBACK_RESTART 的上限；超时后释放 in-flight 以追逐最新目标。 */
         internal const val PREVIEW_SEEK_TIMEOUT_MS = 1_500L
         private const val IDLE_GRAB_DIMENSION = 384
+        private const val MAX_PAUSED_ADJACENT_SLOTS = 3
         private const val PERF_TAG = "TimelinePerf"
 
         @Volatile
         var operatingTimeline: Boolean = false
+            private set
+
+        /** 暂停相邻填槽进行中；与 Scrub 的 operatingTimeline 分离，避免挡掉本会话 grab。 */
+        @Volatile
+        var pausedAdjacentFillActive: Boolean = false
             private set
 
         fun formatTime(t: Double): String = SeekController.formatTime(t)
@@ -619,6 +846,10 @@ class TimelineController(
         internal fun setOperatingFlag(active: Boolean) {
             operatingTimeline = active
         }
+
+        internal fun setPausedAdjacentFillActive(active: Boolean) {
+            pausedAdjacentFillActive = active
+        }
     }
 
     internal fun beginScrubForTest() = beginScrub()
@@ -627,6 +858,7 @@ class TimelineController(
     internal fun beginDensityGestureForTest() = beginDensityGesture()
     internal fun endDensityGestureForTest() = endDensityGesture()
     internal fun maybeScheduleIdleFillForTest() = maybeScheduleIdleFill()
+    internal fun maybeSchedulePausedAdjacentFillForTest() = maybeSchedulePausedAdjacentFill()
 
     /** 单测专用：武装预览 seek 超时，不依赖 native MPV 命令。 */
     internal fun armPreviewSeekTimeoutForTest() {

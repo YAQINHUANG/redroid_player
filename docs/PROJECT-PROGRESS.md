@@ -1,6 +1,8 @@
 # 项目进度事实源
 
 **修订历史:**
+- V29 (2026-07-19): SEEK-A 验收缺陷 hotfix：**填槽期间 UI 游标冻结**（`frozenPlayheadT`，忽略临时 time-pos）；出图「4 张」澄清为 Idle 当前帧 1 + 相邻 seek ≤3（非 off-by-one）。单测 RED→GREEN；全量单测+Debug APK 绿并装 5556；真机证据 `build_output/seek_a_qa/`（logcat 1+3+restore，HUD 停在锚点）。对抗审核见 `docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-playhead-hotfix-adversarial-review.md`。未 commit。
+- V28 (2026-07-19): 落地 **R0-THUMB-FILL-SEEK-A**（PausedAdjacentSeekFill）：仅暂停+详情时对播放头相邻最多 3 个可见空槽做有界 `seek→grab→cache→restore`；独立 `pausedAdjacentFillActive`；缩放/Scrub/播放中零调度。单测+Debug APK 绿并装 5556；真机目视待人工。计划/审核见 `docs/superpowers/plans/2026-07-19-timeline-paused-adjacent-seek-fill.md`。未 commit。
 - V27 (2026-07-19): 用户验收「可以，先通过」：胶片 **9:16** 条高与播放区时间线不再像拉伸（fitCenter）。槽几何 / IdleCurrentFrameFill 目视项关闭；可见空槽后台 seek 填满仍为后续债。未 commit。
 - V26 (2026-07-19): 验收缺陷：时间线槽/条按 **9:16**；播放区迷你条根因是 44dp 胶片带把槽高拉扁（非第二 stretch API）。`FilmstripSlotGeometry` 槽高=宽×16/9；迷你/详情共用 `slotContentRect`+fitCenter；条高 44→**105.33dp**、168→**119.33dp**（dimen 同源）。单测+Debug APK 绿并装 5556；未 commit。对抗审核见 `docs/superpowers/reviews/2026-07-19-filmstrip-9x16-adversarial-review.md`。
 - V25 (2026-07-19): 验收缺陷修复：详情胶片默认槽宽 **72dp→48dp**（Strip/Controller/Planner 同步）；缩略图绘制与 `scaleToSlot` 改为 fitCenter/fitInside，保持宽高比禁止拉伸。单测+Debug APK 绿并装 5556；人工目视槽宽/比例待确认。计划修订见 RENDER-A V2。
@@ -61,23 +63,27 @@
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；预览为 `DisabledPreviewProvider` + 主 Surface；keyframes 表述已清除。 | 后续改 seek/Provider 时须同步修订历史，不得再写回 keyframes 预览。 |
 | R0-5 | Partial（A+B+C） | 浏览 A + 播放器壳 B + 设置/诊断 C 已落地浅暖/`ui_*` 与 chrome Token。 | 若无更多 UI 屏债可评估 Closed；缩略图空槽另项。 |
-| R0-THUMB-FILL | Partial（目视 Closed） | IdleCurrentFrameFill + 48dp/9:16 槽 + fitCenter 已接线；V27 用户确认条高与不拉伸通过。 | 本项几何/闲时填槽目视已过；可见空槽后台 seek 填满另开债。可评估收口 Closed。 |
+| R0-THUMB-FILL | Partial | Idle+9:16 目视已过（V27）；**SEEK-A** 已落地（V28）并完成游标冻结 hotfix（V29）。契约：Idle 填播放头 1 槽 + 相邻 seek ≤3（合计最多 4 张可见出图）。5556 真机证据见 `build_output/seek_a_qa/`。 | 用户确认游标不跳后可 Closed；播放中/全窗 seek 填满仍为高风险后续债。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | Critical | 独立 `github/libsmb2` 仓的未跟踪测试程序含硬编码 SMB 凭证。 | 轮换凭证；删除或改为运行时注入；完成安全复审后方可单独提交。 |
 
 ## 当前阶段与下一切片
 
-R0-1/R0-2 已用户验收关闭。**缩略图 IdleCurrentFrameFill** + 9:16 槽/条高 + fitCenter 已落地；V27 目视通过（Partial→可评估 Closed）。R0-7 仍禁止擅自触碰。
+R0-1/R0-2 已用户验收关闭。IdleCurrentFrameFill + 9:16 + **PausedAdjacentSeekFill（SEEK-A）** 已落地；V29 游标冻结 hotfix 已真机取证。R0-7 仍禁止擅自触碰。
 
 下一开发切片建议：
 
-1. **本切片收尾**：将 V24–V27 相关源码/文档一并 commit（用户确认后）。
-2. **其后**：4× 播放时间线性能债；评估关闭 R0-5；可见空槽后台 seek+grab（高风险，另开计划）。
+1. **本切片收尾**：将 V24–V29 相关源码/文档一并 commit（用户确认后）；用户确认填槽时游标不跳即可评估关闭 R0-THUMB-FILL。
+2. **其后**：4× 播放时间线性能债；评估关闭 R0-5；播放中/全可见窗 seek 填满（高风险，另开计划，非本切片）。
 3. **勿并行**：R0-7 libsmb2 凭证须单独授权。
 
 ## 证据与审计
 
 - 当前详细审计：`docs/superpowers/reviews/2026-07-18-project-status-audit.md`
+- 暂停相邻 seek 填满计划审核：`docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-plan-adversarial-review.md`
+- 暂停相邻 seek 填满实现审核：`docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-adversarial-review.md`
+- SEEK-A 游标冻结 hotfix 审核：`docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-playhead-hotfix-adversarial-review.md`
+- SEEK-A 真机证据（不入库）：`build_output/seek_a_qa/`
 - 胶片槽宽/比例 V25 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-slot-fit-adversarial-review.md`
 - 胶片 9:16 / 条高 V26 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-9x16-adversarial-review.md`
 - 时间线设计：`docs/superpowers/specs/2026-07-17-paused-realtime-timeline-preview-design.md`

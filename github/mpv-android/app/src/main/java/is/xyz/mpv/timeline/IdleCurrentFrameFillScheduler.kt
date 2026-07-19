@@ -16,6 +16,9 @@ class IdleCurrentFrameFillScheduler(
     private var lastSuccessAtMs: Long = UNSET_MS
     private var inFlight: Boolean = false
 
+    internal val isInFlight: Boolean
+        get() = inFlight
+
     fun decide(
         detailVisible: Boolean,
         densityGestureActive: Boolean,

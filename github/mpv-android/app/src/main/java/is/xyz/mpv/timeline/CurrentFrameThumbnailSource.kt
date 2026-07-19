@@ -33,3 +33,8 @@ object MpvIdleGrabDispatcher : IdleGrabDispatcher {
         MpvCommandGate.execute(block)
     }
 }
+
+/** 暂停相邻填槽的 seek 派发；生产走 Gate，单测可同步回调 restart。 */
+fun interface PausedFillSeekDispatcher {
+    fun dispatchSeek(tSec: Double)
+}

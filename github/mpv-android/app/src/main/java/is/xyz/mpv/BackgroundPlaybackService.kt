@@ -214,8 +214,10 @@ class BackgroundPlaybackService : Service(), MPVLib.EventObserver {
         }
 
         fun grabThumbnail() {
-            // Scrub/时间线操作中禁止与 MainGrab 争抢主实例缩略图
-            if (`is`.xyz.mpv.timeline.TimelineController.operatingTimeline) return
+            // Scrub/暂停相邻填槽期间禁止与主实例缩略图争抢
+            if (`is`.xyz.mpv.timeline.TimelineController.operatingTimeline ||
+                `is`.xyz.mpv.timeline.TimelineController.pausedAdjacentFillActive
+            ) return
             val fmt = MPVLib.getPropertyString("video-format")
             thumbnail = if (fmt.isNullOrEmpty())
                 null
