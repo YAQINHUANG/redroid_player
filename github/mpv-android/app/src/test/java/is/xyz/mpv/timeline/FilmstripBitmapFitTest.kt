@@ -73,10 +73,11 @@ class FilmstripBitmapFitTest {
     }
 
     @Test
-    fun fitCenter_landscapeSrc_inNineSixteenSlot_letterboxes_noStretch() {
-        // 播放区/详情共用：16:9 源放入 9:16 槽 → 上下留白，宽高比不变
+    fun fitCenter_landscapeSrc_inOneToOneSlot_letterboxes_noStretch() {
+        // 播放区/详情共用：16:9 源放入固定 1:1 槽 → 左右贴边、上下留白，宽高比不变
         val slotW = 48f
         val slotH = FilmstripSlotGeometry.slotHeightPx(slotW)
+        assertEquals(slotW, slotH, 0.01f)
         val dst = FilmstripBitmapFit.fitCenter(
             srcW = 160, srcH = 90,
             dstLeft = 0f, dstTop = 0f, dstRight = slotW, dstBottom = slotH

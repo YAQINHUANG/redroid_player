@@ -2,6 +2,7 @@ package `is`.xyz.mpv.timeline
 
 import android.graphics.Bitmap
 import android.os.Looper
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -11,6 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
 
 /**
  * R0-TIMELINE-PERF-4X：播放倍速热路径不得完整 refreshSlots；≥2× 跳过播放中 Idle。
@@ -183,6 +185,42 @@ class TimelinePlaybackPerfTest {
         controller.tickPlayheadFrameForTest()
 
         assertEquals(11.0, controller.model.playheadT, 0.001)
+    }
+
+    @Test
+    fun playing1x_extrapolatedBucketChange_schedulesIdleWithoutWaitingTimePos() {
+        // 回归：外推游标已换桶时必须 Idle；不得只等整秒 onPlaybackTime，否则播放头下空槽。
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val source = CountingFrameSource(bmp)
+        val host = PlayingDetailStripHost(speed = 1.0)
+        val controller = TimelineController(
+            host = host,
+            memoryCache = ThumbnailMemoryCache(),
+            enabled = true,
+            frameSource = source,
+            idleGrabDispatcher = IdleGrabDispatcher { it() }
+        )
+        var nowMs = 10_000L
+        controller.installPlayheadClockForTest { nowMs }
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(10.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        val gen0 = controller.idleFillGenerationForTest
+        val grabs0 = source.grabCount
+
+        // 不调用 onPlaybackTime；仅靠外推跨过多个桶（密度默认约 1s/槽量级）。
+        // 换桶 Idle 不再吃墙钟节流；仍推进时钟以贴近真机外推。
+        nowMs += 3_500L
+        ShadowSystemClock.advanceBy(Duration.ofMillis(500))
+        controller.tickPlayheadFrameForTest()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(
+            "1× 播放外推换桶应调度 Idle（gen 前进）",
+            controller.idleFillGenerationForTest > gen0
+        )
+        assertTrue("应实际 grab 当前帧", source.grabCount > grabs0)
+        assertTrue("播放中详情条带应出现缩略图", host.detail.slotBitmapCountForTest() >= 1)
     }
 
     private class CountingFrameSource(

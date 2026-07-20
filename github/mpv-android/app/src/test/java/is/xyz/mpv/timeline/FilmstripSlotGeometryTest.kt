@@ -6,29 +6,30 @@ import org.junit.Test
 import kotlin.math.abs
 
 /**
- * 胶片槽位绘制几何：像素宽必须与 [ThumbnailSlotPlanner.slotWidthPx] 一致，
- * 密度变化只改槽时长，不改槽像素宽；槽内容区固定 9:16。
+ * 胶片槽位绘制几何：像素宽必须与 [ThumbnailSlotPlanner.slotWidthPx] 一致；
+ * 槽内容区固定 1:1，迷你/详情条高与槽高同源。
  */
 class FilmstripSlotGeometryTest {
 
     @Test
-    fun slotAspect_is9to16_andHeightDerivedFromWidth() {
-        assertEquals(9f, FilmstripSlotGeometry.ASPECT_WIDTH, 0.001f)
-        assertEquals(16f, FilmstripSlotGeometry.ASPECT_HEIGHT, 0.001f)
+    fun contentAspect_isFixedOneToOne_andHeightEqualsWidth() {
+        assertEquals(1f, FilmstripSlotGeometry.ASPECT_WIDTH, 0.001f)
+        assertEquals(1f, FilmstripSlotGeometry.ASPECT_HEIGHT, 0.001f)
+        assertEquals(1f, FilmstripSlotGeometry.DEFAULT_CONTENT_ASPECT, 0.001f)
+        assertEquals(1f, FilmstripSlotGeometry.contentAspect(), 0.001f)
         val w = FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP
         val h = FilmstripSlotGeometry.DEFAULT_SLOT_HEIGHT_DP
-        assertEquals(w * 16f / 9f, h, 0.001f)
-        assertEquals(48f * 16f / 9f, FilmstripSlotGeometry.slotHeightPx(48f), 0.001f)
+        assertEquals(w, h, 0.001f)
+        assertEquals(48f, FilmstripSlotGeometry.slotHeightPx(48f), 0.001f)
     }
 
     @Test
-    fun slotContentRect_keeps9x16_evenWhenFilmBandIsFlat() {
-        // 旧迷你条胶片带约 28px 高、槽宽 48 → 若拉满带高会成扁长方形；契约要求仍画 9:16。
+    fun slotContentRect_keepsOneToOne_evenWhenFilmBandIsFlat() {
         val slotW = 48f
         val rect = FilmstripSlotGeometry.slotContentRect(
             left = 10f,
             filmTop = 16f,
-            filmBottom = 44f, // 仅 28px 高（旧 44dp 迷你条）
+            filmBottom = 44f,
             slotWidthPx = slotW,
             gapPx = 1f,
             padPx = 2f
@@ -36,8 +37,19 @@ class FilmstripSlotGeometryTest {
         val contentW = rect.width
         val contentH = rect.height
         assertEquals(slotW - 1f, contentW, 0.01f)
-        assertEquals(FilmstripSlotGeometry.slotHeightPx(slotW), contentH, 0.01f)
-        assertAspectClose(9f, 16f, contentW + 1f, contentH) // 含 gap 的名义槽宽:高 = 9:16
+        // 带宽不足时钳高，但名义槽高仍为 1:1
+        assertTrue(contentH <= FilmstripSlotGeometry.slotHeightPx(slotW) + 0.01f)
+        assertEquals(48f, FilmstripSlotGeometry.slotHeightPx(slotW), 0.01f)
+    }
+
+    @Test
+    fun playheadBadge_staysInsideRuler_doesNotCoverFilm() {
+        val mini = FilmstripSlotGeometry.playheadBadgeLayout(miniMode = true)
+        val detail = FilmstripSlotGeometry.playheadBadgeLayout(miniMode = false)
+        assertTrue(mini.topDp + mini.heightDp <= FilmstripSlotGeometry.MINI_RULER_HEIGHT_DP + 0.01f)
+        assertTrue(detail.topDp + detail.heightDp <= FilmstripSlotGeometry.DETAIL_RULER_HEIGHT_DP + 0.01f)
+        assertTrue(mini.topDp >= 0f)
+        assertTrue(detail.topDp >= 0f)
     }
 
     @Test
@@ -53,12 +65,14 @@ class FilmstripSlotGeometryTest {
         )
         assertEquals(slotH, rect.height, 0.01f)
         assertEquals((200f - slotH) / 2f, rect.top, 0.01f)
+        assertAspectClose(1f, 1f, rect.width, rect.height)
     }
 
     @Test
-    fun stripHeights_coverRulerPadAndNineSixteenSlot() {
+    fun stripHeights_coverRulerPadAndOneToOneSlot() {
         val slotH = FilmstripSlotGeometry.DEFAULT_SLOT_HEIGHT_DP
         val pad = FilmstripSlotGeometry.FILM_VERTICAL_PAD_DP
+        assertEquals(48f, slotH, 0.001f)
         assertEquals(
             FilmstripSlotGeometry.MINI_RULER_HEIGHT_DP + pad * 2f + slotH,
             FilmstripSlotGeometry.miniStripHeightDp(),
@@ -69,16 +83,18 @@ class FilmstripSlotGeometryTest {
             FilmstripSlotGeometry.detailStripHeightDp(),
             0.001f
         )
-        // 相对旧迷你 44dp / 详情 168dp：迷你应变高，详情可随 9:16 收紧
-        assertTrue(FilmstripSlotGeometry.miniStripHeightDp() > 44f)
-        assertTrue(FilmstripSlotGeometry.detailStripHeightDp() < 168f)
+        assertEquals(68f, FilmstripSlotGeometry.miniStripHeightDp(), 0.001f)
+        assertEquals(82f, FilmstripSlotGeometry.detailStripHeightDp(), 0.001f)
+        assertTrue(
+            FilmstripSlotGeometry.detailStripHeightDp() >
+                FilmstripSlotGeometry.miniStripHeightDp()
+        )
     }
 
     @Test
     fun defaultSlotWidthDp_is48_narrowerThanLegacy72() {
         assertEquals(48f, FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP, 0.001f)
         assertTrue(FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP < 72f)
-        // @1x 回退 px 与 dp 数值对齐，保证 Strip/Controller/Planner 同源
         assertEquals(
             FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP,
             ThumbnailSlotPlanner.DEFAULT_SLOT_WIDTH_PX,
@@ -131,7 +147,6 @@ class FilmstripSlotGeometryTest {
         val b = slots[1]
         val aRight = FilmstripSlotGeometry.slotRight(model, a.tCenter, slotW)
         val bLeft = FilmstripSlotGeometry.slotLeft(model, b.tCenter, slotW)
-        // 槽中心间距 = slotDuration*density = slotW → 相邻外框贴合不重叠
         assertEquals(aRight, bLeft, 0.5f)
     }
 }

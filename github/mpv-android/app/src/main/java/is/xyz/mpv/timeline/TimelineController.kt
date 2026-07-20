@@ -84,7 +84,7 @@ class TimelineController(
     private val fillScheduler = IdleCurrentFrameFillScheduler()
     private var lastObservedFillBucket: Long = Long.MIN_VALUE
     private var idleFillGeneration: Int = 0
-    private val adjacentPlanner = PausedAdjacentFillPlanner(maxSlots = MAX_PAUSED_ADJACENT_SLOTS)
+    private val adjacentPlanner = PausedAdjacentFillPlanner(maxSlots = MAX_PAUSED_VISIBLE_FILL_SLOTS)
     private val pausedFillSession = PausedAdjacentFillSession()
     private var pausedFillSeekInFlight: Boolean = false
     private var pausedFillSeekTimeout: Runnable? = null
@@ -143,18 +143,8 @@ class TimelineController(
         playheadAnchorElapsedMs = playheadClock()
         model.playheadT = timePos
         schedulePlayheadPaint()
-        // 仅 bucket 变化时尝试 Idle 填槽，避免逐帧 fingerprint / grab。
-        // 播放中且倍速 ≥2 跳过 Idle；暂停后由 onHostPauseChanged 补调度。
-        if (host.isDetailVisible()) {
-            val bucket = planner.bucketFor(model, timePos)
-            if (bucket != lastObservedFillBucket) {
-                if (shouldSkipPlayingIdleFill()) {
-                    lastObservedFillBucket = bucket
-                } else {
-                    maybeScheduleIdleFill()
-                }
-            }
-        }
+        // time-pos 换桶时也尝试 Idle；外推路径见 maybeScheduleIdleForPlayheadBucket。
+        maybeScheduleIdleForPlayheadBucket()
     }
 
     fun openDetail() {
@@ -240,9 +230,26 @@ class TimelineController(
                     strip.invalidate()
                 }
             }
+            // 外推游标换桶时调度 Idle，避免只等整秒 time-pos 导致播放头下空槽。
+            maybeScheduleIdleForPlayheadBucket()
             maybeRefreshDetailHudForPlayhead()
             ensurePlayheadFrames()
         }
+    }
+
+    /**
+     * 详情可见且播放头桶变化时尝试 Idle。
+     * ≥2× 播放跳过（PERF-4X）；迷你条不调度（当前契约要求 detailVisible）。
+     */
+    private fun maybeScheduleIdleForPlayheadBucket() {
+        if (!host.isDetailVisible() || isSeeking || densityGestureActive) return
+        val bucket = planner.bucketFor(model, model.playheadT)
+        if (bucket == lastObservedFillBucket) return
+        if (shouldSkipPlayingIdleFill()) {
+            lastObservedFillBucket = bucket
+            return
+        }
+        maybeScheduleIdleFill()
     }
 
     private fun extrapolatedPlayhead(): Double {
@@ -634,8 +641,11 @@ class TimelineController(
             publishPlayingIdleBitmap(captureBucket, bmp)
         }
         fillScheduler.onGrabFinished(captureBucket, success = true, nowMs = nowMs)
-        if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
-            Log.v(PERF_TAG, "idleFill bucket=$captureBucket ok=true")
+        // DEBUG：验收 1× 播放换桶刷帧；VERBOSE 在部分设备默认关闭。
+        Log.d(PERF_TAG, "idleFill bucket=$captureBucket ok=true")
+        // grab 耗时期间外推可能已换桶：成功后立刻补调度，缩小播放头下空槽窗口。
+        if (!paused) {
+            maybeScheduleIdleForPlayheadBucket()
         }
         maybeSchedulePausedAdjacentFill(treatAsPaused)
     }
@@ -860,7 +870,11 @@ class TimelineController(
         /** 播放倍速达到该阈值时跳过播放中 Idle 填槽（暂停仍可填）。 */
         internal const val PLAYING_IDLE_SKIP_SPEED = 2.0
         private const val IDLE_GRAB_DIMENSION = 384
-        private const val MAX_PAUSED_ADJACENT_SLOTS = 3
+        /**
+         * 暂停填槽硬上限（SEEK-B）：选槽仍受 `plan(visibleOnly=true)` 约束，
+         * 实际最多填满当前可见窗空槽；48 仅防异常密度下队列失控。
+         */
+        private const val MAX_PAUSED_VISIBLE_FILL_SLOTS = 48
         private const val PERF_TAG = "TimelinePerf"
 
         @Volatile
@@ -909,6 +923,7 @@ class TimelineController(
     internal fun tickPlayheadFrameForTest() {
         if (host.isPaused() || isSeeking || densityGestureActive) return
         model.playheadT = extrapolatedPlayhead()
+        maybeScheduleIdleForPlayheadBucket()
     }
 
     internal fun extrapolatedPlayheadForTest(): Double = extrapolatedPlayhead()

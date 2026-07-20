@@ -81,8 +81,8 @@ class IdleCurrentFrameFillSchedulerTest {
     }
 
     @Test
-    fun decide_playing_throttlesUntilIntervalAndBucketChange() {
-        val s = IdleCurrentFrameFillScheduler(playingMinIntervalMs = 750L)
+    fun decide_playing_allowsBucketChangeImmediately_throttlesSameBucketRetry() {
+        val s = IdleCurrentFrameFillScheduler(retryMinIntervalMs = 750L)
         assertTrue(
             s.decide(
                 detailVisible = true,
@@ -99,6 +99,7 @@ class IdleCurrentFrameFillSchedulerTest {
         )
         s.onGrabFinished(1L, success = true, nowMs = 0L)
         assertFalse(
+            "同桶 cache hit 不再抓",
             s.decide(
                 detailVisible = true,
                 densityGestureActive = false,
@@ -112,7 +113,8 @@ class IdleCurrentFrameFillSchedulerTest {
                 nowMs = 100L
             ).shouldGrab
         )
-        assertFalse(
+        assertTrue(
+            "换桶应立即放行（不再吃 750ms 墙钟节流）",
             s.decide(
                 detailVisible = true,
                 densityGestureActive = false,
@@ -126,6 +128,22 @@ class IdleCurrentFrameFillSchedulerTest {
                 nowMs = 100L
             ).shouldGrab
         )
+        s.onGrabFinished(2L, success = false, nowMs = 100L)
+        assertFalse(
+            "同桶失败重试须等待 retryMinInterval",
+            s.decide(
+                detailVisible = true,
+                densityGestureActive = false,
+                scrubbing = false,
+                exactInFlight = false,
+                operatingTimeline = false,
+                paused = false,
+                playheadT = 10.0,
+                bucketForPlayhead = 2L,
+                cacheAlreadyHasBucket = false,
+                nowMs = 200L
+            ).shouldGrab
+        )
         assertTrue(
             s.decide(
                 detailVisible = true,
@@ -137,7 +155,7 @@ class IdleCurrentFrameFillSchedulerTest {
                 playheadT = 10.0,
                 bucketForPlayhead = 2L,
                 cacheAlreadyHasBucket = false,
-                nowMs = 800L
+                nowMs = 900L
             ).shouldGrab
         )
     }

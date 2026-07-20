@@ -28,6 +28,9 @@ static inline mpv_node make_node_str(const char *s)
 jni_func(jobject, grabThumbnail, jint dimension) {
     CHECK_MPV_INIT();
 
+    if (dimension <= 0)
+        return NULL;
+
     mpv_node result{};
     {
         mpv_node c{}, c_args[2];
@@ -81,39 +84,43 @@ jni_func(jobject, grabThumbnail, jint dimension) {
     }
     ALOGV("screenshot w:%d h:%d stride:%d", w, h, stride);
 
-    // crop to square
-    int crop_left = 0, crop_top = 0;
-    int new_w = w, new_h = h;
-    if (w > h) {
-        crop_left = (w - h) / 2;
-        new_w = h;
+    // 保持源宽高比缩进 dimension 盒；禁止中心裁成正方形（会丢掉横屏左右有效画面）。
+    int dst_w, dst_h;
+    if (w >= h) {
+        dst_w = dimension;
+        dst_h = (int)((long long)dimension * h / w);
+        if (dst_h < 1) dst_h = 1;
     } else {
-        crop_top = (h - w) / 2;
-        new_h = w;
+        dst_h = dimension;
+        dst_w = (int)((long long)dimension * w / h);
+        if (dst_w < 1) dst_w = 1;
     }
-    ALOGV("cropped w:%u h:%u", new_w, new_h);
+    ALOGV("fitInside w:%u h:%u", dst_w, dst_h);
 
-    uint8_t *new_data = reinterpret_cast<uint8_t*>(data->data);
-    new_data += crop_left * sizeof(uint32_t); // move begin rightwards
-    new_data += stride * crop_top; // move begin downwards
+    uint8_t *src_data = reinterpret_cast<uint8_t*>(data->data);
 
     // convert & scale to appropriate size
     struct SwsContext *ctx = sws_getContext(
-        new_w, new_h, AV_PIX_FMT_BGR0,
-        dimension, dimension, AV_PIX_FMT_RGB32,
+        w, h, AV_PIX_FMT_BGR0,
+        dst_w, dst_h, AV_PIX_FMT_RGB32,
         SWS_BICUBIC, NULL, NULL, NULL);
     if (!ctx) {
         mpv_free_node_contents(&result);
         return NULL;
     }
 
-    jintArray arr = env->NewIntArray(dimension * dimension);
+    jintArray arr = env->NewIntArray(dst_w * dst_h);
+    if (!arr) {
+        sws_freeContext(ctx);
+        mpv_free_node_contents(&result);
+        return NULL;
+    }
     jint *scaled = env->GetIntArrayElements(arr, NULL);
 
-    uint8_t *src_p[4] = { new_data }, *dst_p[4] = { (uint8_t*) scaled };
+    uint8_t *src_p[4] = { src_data }, *dst_p[4] = { (uint8_t*) scaled };
     int src_stride[4] = { stride },
-        dst_stride[4] = { (int) sizeof(jint) * dimension };
-    sws_scale(ctx, src_p, src_stride, 0, new_h, dst_p, dst_stride);
+        dst_stride[4] = { (int) sizeof(jint) * dst_w };
+    sws_scale(ctx, src_p, src_stride, 0, h, dst_p, dst_stride);
     sws_freeContext(ctx);
 
     mpv_free_node_contents(&result); // frees data->data
@@ -125,7 +132,7 @@ jni_func(jobject, grabThumbnail, jint dimension) {
         env->GetStaticObjectField(android_graphics_Bitmap_Config, android_graphics_Bitmap_Config_ARGB_8888);
     jobject bitmap =
         env->CallStaticObjectMethod(android_graphics_Bitmap, android_graphics_Bitmap_createBitmap,
-        arr, dimension, dimension, bitmap_config);
+        arr, dst_w, dst_h, bitmap_config);
     env->DeleteLocalRef(arr);
     env->DeleteLocalRef(bitmap_config);
 

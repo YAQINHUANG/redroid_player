@@ -1599,6 +1599,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         timelineController = TimelineController(host, preview, enabled = enabled).also {
             it.attachStripListeners()
             it.onDurationOrViewport(psc.durationSec.toDouble().coerceAtLeast(1.0), resources.displayMetrics.widthPixels.toFloat())
+            // 勿在此处读 video-params：onCreate 时 libmpv 可能尚未 init。
         }
         binding.timelineDetailClose.setOnClickListener {
             mightWantToToggleControls = false

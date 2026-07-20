@@ -10,10 +10,15 @@ data class IdleFillDecision(
  * 缩放 / Scrub / operatingTimeline 一律拒绝。
  */
 class IdleCurrentFrameFillScheduler(
-    private val playingMinIntervalMs: Long = 750L
+    /**
+     * 仅约束「同桶失败重试」最小间隔；换桶刷帧立即放行，
+     * 避免 grab 慢时播放头下甩开空槽。
+     */
+    private val retryMinIntervalMs: Long = 750L
 ) {
     private var lastSuccessBucket: Long = Long.MIN_VALUE
-    private var lastSuccessAtMs: Long = UNSET_MS
+    private var lastAttemptBucket: Long = Long.MIN_VALUE
+    private var lastAttemptAtMs: Long = UNSET_MS
     private var inFlight: Boolean = false
 
     internal val isInFlight: Boolean
@@ -40,11 +45,17 @@ class IdleCurrentFrameFillScheduler(
             if (bucketForPlayhead == lastSuccessBucket) {
                 return IdleFillDecision(false)
             }
-            if (lastSuccessAtMs != UNSET_MS && nowMs - lastSuccessAtMs < playingMinIntervalMs) {
+            // 同桶失败重试才节流；换桶立即抓。
+            if (bucketForPlayhead == lastAttemptBucket &&
+                lastAttemptAtMs != UNSET_MS &&
+                nowMs - lastAttemptAtMs < retryMinIntervalMs
+            ) {
                 return IdleFillDecision(false)
             }
         }
         inFlight = true
+        lastAttemptBucket = bucketForPlayhead
+        lastAttemptAtMs = nowMs
         return IdleFillDecision(true, bucketForPlayhead)
     }
 
@@ -52,7 +63,7 @@ class IdleCurrentFrameFillScheduler(
         inFlight = false
         if (success) {
             lastSuccessBucket = bucket
-            lastSuccessAtMs = nowMs
+            lastAttemptAtMs = nowMs
         }
     }
 

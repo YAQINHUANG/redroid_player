@@ -292,7 +292,7 @@ class TimelineStripView @JvmOverloads constructor(
             val left = FilmstripSlotGeometry.slotLeft(m, slot.tCenter, slotW)
             val right = FilmstripSlotGeometry.slotRight(m, slot.tCenter, slotW)
             if (right < 0f || left > width) continue
-            // 迷你/详情共用：槽内容区固定 9:16，禁止拉满整条胶片带（旧迷你 44dp 会扁成长方形）。
+            // 迷你/详情共用：槽内容区固定 1:1，禁止拉满整条胶片带（旧迷你 44dp 会扁成长方形）。
             val content = FilmstripSlotGeometry.slotContentRect(
                 left = left,
                 filmTop = top,
@@ -339,8 +339,10 @@ class TimelineStripView @JvmOverloads constructor(
 
         val badge = formatClock(m.playheadT)
         val bw = playheadTextPaint.measureText(badge) + dp(12f)
-        val bh = dp(18f)
-        val by = if (miniMode) dp(4f) else rulerH + dp(4f)
+        // 徽章必须留在标尺带内，禁止压住胶片有效画面。
+        val badgeLayout = FilmstripSlotGeometry.playheadBadgeLayout(miniMode)
+        val bh = dp(badgeLayout.heightDp)
+        val by = dp(badgeLayout.topDp)
         val bx = (cx - bw / 2f).coerceIn(dp(4f), width - bw - dp(4f))
         canvas.drawRoundRect(RectF(bx, by, bx + bw, by + bh), dp(4f), dp(4f), playheadBadgePaint)
         canvas.drawText(badge, bx + bw / 2f, by + bh - dp(5f), playheadTextPaint)

@@ -1,6 +1,11 @@
 # 项目进度事实源
 
 **修订历史:**
+- V37 (2026-07-20): **胶片槽固定 1:1**（用户明确要求；未 commit）。取代 V36 源动态宽高比：`FilmstripSlotGeometry.contentAspect` 恒为 `1.0`；槽高=宽；迷你/详情条高 68/82dp（dimen 同源）；删除 `onVideoAspect` 与 video-params→条高 runtime 推送。全量单测+Debug APK 绿并装 5556；证据 `build_output/filmstrip_1x1_qa/`（miniH=136px/68dp，detailH=164px/82dp，派生槽 96×96=1:1；无 TimelineAspect 推送）。计划修订见 `docs/superpowers/plans/2026-07-20-timeline-filmstrip-source-aspect.md` V2。
+- V36 (2026-07-20): **胶片槽随片源宽高比**（未 commit；已被 V37 取代）。`FilmstripSlotGeometry.contentAspect`（默认 16:9；clamp 9:21…21:9）；`TimelineController.onVideoAspect` 同源改迷你/详情条高；`MPVActivity` 在 duration/aspect·rotate 回调推送（禁止 onCreate 读 video-params）。单测 RED→GREEN；全量单测+Debug APK 绿并装 5556；横屏证据 `build_output/filmstrip_aspect_qa/`（logcat raw=1.777 miniH=47dp）；竖屏无设备样片、单测覆盖。计划/审核：`docs/superpowers/plans/2026-07-20-timeline-filmstrip-source-aspect.md`、reviews。
+- V35 (2026-07-19): **1× 播放 Idle 刷帧 + 槽内裁切修复**（未 commit）。根因：①Idle 只跟整秒 time-pos、750ms 节流导致外推游标下空槽；②JNI `grabThumbnail` 中心裁方；③9:16 竖槽+徽章压胶片。修复：外推换桶调度 Idle、换桶立即放行、JNI 保比例、槽改 16:9、徽章进标尺。契约重申：Idle/SEEK-B 均需 `detailVisible`（迷你条不补图）。5556：`build_output/idle_refresh_qa/` idle 连续多桶且 pausedFill=0。报告 `docs/superpowers/reviews/2026-07-19-timeline-playing-idle-refresh-and-clip-fix.md`。
+- V34 (2026-07-19): **SEEK-B A/B/C 代理自测通过**（5556，用户确认可由代理主测）。证据 `build_output/seek_b_selftest/`：A idle×1+paused×7+restore HUD钉`0:09`；B 播放段 pausedFill×0；C `speed=4` 后暂停 idle×1+paused×7+restore HUD钉`1:00`；D=单测/注入覆盖（非真实双指）。未 commit。
+- V33 (2026-07-19): Part A 已 commit **`00e90da`**（PERF-4X + pause-fill）。Part B 落地 **R0-THUMB-FILL-SEEK-B**：暂停详情对可见窗全部空槽串行 seek 填满（`MAX_PAUSED_VISIBLE_FILL_SLOTS=48`；仍 `visibleOnly`；保持 `frozenPlayheadT`）。单测+全量单测+Debug APK 绿并装 5556；证据 `build_output/seek_b_qa/`（idleFill×1 + pausedFill×7 + restore，HUD 钉 `0:09`）。计划/审核见 `docs/superpowers/plans/2026-07-19-timeline-paused-visible-window-seek-fill.md` 与 reviews。**R0-5** 评估为可 Closed（A+B+C 已齐，无新增 UI 屏债）。**R0-THUMB-FILL** 游标不跳证据已齐（SEEK-A+SEEK-B），待用户口头确认后 Closed。SEEK-B **未 commit**（Part B 禁再提交）。播放中后台 seek / 标尺缓存 / R0-7 / 暂缓 Scrub 仍后续。
 - V32 (2026-07-19): 用户验收「现在可以了」：**4×→暂停后时间线补图**通过（PERF-4X + pause-fill hotfix）。**R0-TIMELINE-PERF-4X** 记 Closed（V23 已接受 4× 手感「算通过」；本轮关闭暂停补图阻断）。标尺帧缓存仍为可选后续债。未 commit。
 - V31 (2026-07-19): 验收缺陷 hotfix：**4× 播放后再暂停须补图**。根因：pause 路径若 `host.isPaused()` 短暂滞后，仍按 `speed≥2` 跳过 Idle/邻槽。修复：`shouldSkipPlayingIdleFill` 仅 `playing && speed≥2`；`onHostPauseChanged(true)` 以 `treatAsPaused` 权威调度；Idle 失败仍尝试邻槽；Host `isPaused` live 空回退 `psc.pause`。单测 RED→GREEN；全量单测+Debug APK 绿并装 5556；证据 `build_output/perf_4x_pause_fill_qa/`（idleFill×1 + pausedFill×3 + restore）。审核见 `docs/superpowers/reviews/2026-07-19-timeline-4x-pause-fill-hotfix-adversarial-review.md`。未 commit。
 - V30 (2026-07-19): 落地 **R0-TIMELINE-PERF-4X**：绘制始终 `visibleOnly`；播放中 Idle 成功改单槽 upsert（禁止完整 refreshSlots）；倍速 ≥2 跳过播放中 Idle；加固 `playbackSpeed`（double 空则 string/`psc.speed`）。单测+全量单测+Debug APK 绿并装 5556；证据 `build_output/perf_4x_qa/`。计划/审核见 `docs/superpowers/plans/2026-07-19-timeline-4x-playback-perf.md` 与 reviews。未 commit。
@@ -42,7 +47,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | 见 HEAD（含 R0-5-B） |
+| 根仓提交（当前开发基线） | `00e90da`（PERF-4X + pause-fill）；SEEK-B 工作区未入库 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-18 执行 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` 成功 |
@@ -66,19 +71,19 @@
 | R0-2 | Closed（用户验收） | 真实双指捏合/张开手感「比之前好多了」，用户确认通过。 | 保持 deltaSpan 线性与灵敏度回归。 |
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；预览为 `DisabledPreviewProvider` + 主 Surface；keyframes 表述已清除。 | 后续改 seek/Provider 时须同步修订历史，不得再写回 keyframes 预览。 |
-| R0-5 | Partial（A+B+C） | 浏览 A + 播放器壳 B + 设置/诊断 C 已落地浅暖/`ui_*` 与 chrome Token。 | 若无更多 UI 屏债可评估 Closed；缩略图空槽另项。 |
-| R0-THUMB-FILL | Partial | Idle+9:16 目视已过（V27）；**SEEK-A** 已落地（V28）并完成游标冻结 hotfix（V29）。契约：Idle 填播放头 1 槽 + 相邻 seek ≤3（合计最多 4 张可见出图）。5556 真机证据见 `build_output/seek_a_qa/`。 | 用户确认游标不跳后可 Closed；播放中/全窗 seek 填满仍为高风险后续债。 |
+| R0-5 | Closed（评估） | 浏览 A + 播放器壳 B + 设置/诊断 C 已齐；无新增 UI 屏债（V33 评估）。 | 保持 Token/主题回归；新屏另开切片。 |
+| R0-THUMB-FILL | Partial → Ready | Idle+SEEK-A 游标冻结已验收；**SEEK-B** 暂停全可见窗（V33/V34）；V35 修 1× 播放 Idle 换桶刷帧 + JNI 裁切；**V37 胶片槽固定 1:1**。5556：`seek_b_selftest/` + `idle_refresh_qa/` + `filmstrip_1x1_qa/`。 | 用户确认游标不跳、刷帧与 1:1 槽观感后可 Closed；迷你条补图非当前契约；**播放中**后台 seek 仍高风险后续债。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | Critical | 独立 `github/libsmb2` 仓的未跟踪测试程序含硬编码 SMB 凭证。 | 轮换凭证；删除或改为运行时注入；完成安全复审后方可单独提交。 |
 
 ## 当前阶段与下一切片
 
-R0-1/R0-2 与 **R0-TIMELINE-PERF-4X** 已用户验收关闭。IdleCurrentFrameFill + 9:16 + SEEK-A（含游标冻结）已入库；PERF-4X + pause-fill hotfix 待 commit（V30–V32）。R0-7 仍禁止擅自触碰。
+R0-1/R0-2 / PERF-4X / R0-5（评估）已关闭。Idle + SEEK-A 已随既有提交在仓；PERF-4X 已入库 `00e90da`。SEEK-B + V35（1× Idle 刷帧/裁切）工作区未入库。R0-THUMB-FILL 待用户确认后 Closed。R0-7 仍禁止擅自触碰。
 
 下一开发切片建议：
 
-1. **本切片收尾**：将 PERF-4X + pause-fill hotfix 源码/计划/reviews 与 `PROJECT-PROGRESS.md` 一并 commit（用户确认后）；确认填槽游标不跳后可评估关闭 R0-THUMB-FILL。
-2. **其后**：评估关闭 R0-5；播放中/全可见窗 seek 填满（高风险，另开计划）；可选标尺绘制缓存。
+1. **本切片收尾**：用户确认后一并 commit SEEK-B + V35 + V37（源码/jniLibs libplayer、计划/reviews、`PROJECT-PROGRESS.md`）；口头确认游标不跳、1× 刷帧与 **1:1 胶片槽**观感 → Closed R0-THUMB-FILL。
+2. **其后**：迷你条补图（产品缺口）；播放中后台 seek 填满（高风险）；标尺缓存；暂缓 Scrub。
 3. **勿并行**：R0-7 libsmb2 凭证须单独授权。
 
 ## 证据与审计
@@ -91,8 +96,12 @@ R0-1/R0-2 与 **R0-TIMELINE-PERF-4X** 已用户验收关闭。IdleCurrentFrameFi
 - 暂停相邻 seek 填满实现审核：`docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-adversarial-review.md`
 - SEEK-A 游标冻结 hotfix 审核：`docs/superpowers/reviews/2026-07-19-paused-adjacent-seek-fill-playhead-hotfix-adversarial-review.md`
 - SEEK-A 真机证据（不入库）：`build_output/seek_a_qa/`
+- SEEK-B 计划/实现审核：`docs/superpowers/reviews/2026-07-19-timeline-paused-visible-window-seek-fill-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-19-timeline-paused-visible-window-seek-fill-adversarial-review.md`
+- SEEK-B 真机证据（不入库）：`build_output/seek_b_qa/`；代理自测 A/B/C：`build_output/seek_b_selftest/`
+- 1× Idle 刷帧 + 裁切修复报告：`docs/superpowers/reviews/2026-07-19-timeline-playing-idle-refresh-and-clip-fix.md`；证据 `build_output/idle_refresh_qa/`
+- 胶片随片源比例计划/实现审核（V36，已被 V37 固定 1:1 取代）：`docs/superpowers/reviews/2026-07-20-timeline-filmstrip-source-aspect-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-20-timeline-filmstrip-source-aspect-adversarial-review.md`；旧证据 `build_output/filmstrip_aspect_qa/`；1:1 证据见 `build_output/filmstrip_1x1_qa/`
 - 胶片槽宽/比例 V25 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-slot-fit-adversarial-review.md`
-- 胶片 9:16 / 条高 V26 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-9x16-adversarial-review.md`
+- 胶片 9:16 / 条高 V26 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-9x16-adversarial-review.md`（V35→16:9；V36 动态；**V37 起固定 1:1**）
 - 时间线设计：`docs/superpowers/specs/2026-07-17-paused-realtime-timeline-preview-design.md`
 - 时间线计划：`docs/superpowers/plans/2026-07-17-paused-realtime-timeline-preview.md`
 - 通用工作流：`docs/agent-workflow/PHASE-WORKFLOW.md`

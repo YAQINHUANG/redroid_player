@@ -170,7 +170,7 @@ class TimelinePausedAdjacentFillTest {
     }
 
     @Test
-    fun pausedFill_seekTargetsAtMostThreePlusRestore_whenPlayheadCached() {
+    fun pausedFill_seekTargetsAllEmptyVisiblePlusRestore_whenPlayheadCached() {
         val seeks = mutableListOf<Double>()
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         val cache = ThumbnailMemoryCache()
@@ -188,14 +188,29 @@ class TimelinePausedAdjacentFillTest {
             }
         )
         controller.onDurationOrViewport(120.0, 800f)
+        // 拉高密度，保证可见窗空槽数 > SEEK-A 的 3，以钉死全窗契约
+        controller.model.setDensityPxPerSec(40f)
         controller.onPlaybackTime(12.0)
         shadowOf(Looper.getMainLooper()).idle()
-        // 预填播放头桶（模拟 Idle 已完成），相邻会话只应填 ≤3 邻槽 + 1 restore
-        val playheadBucket = ThumbnailSlotPlanner().bucketFor(controller.model, 12.0)
+        // 预填播放头桶（模拟 Idle 已完成）；SEEK-B 应填满可见窗全部空槽 + 1 restore
+        val slotPlanner = ThumbnailSlotPlanner()
+        val playheadBucket = slotPlanner.bucketFor(controller.model, 12.0)
+        cache.clear()
         cache.put(
             TimelineThumbnailKeys.forBucket(controller.model, playheadBucket),
             bmp,
             bmp.byteCount
+        )
+        val visible = slotPlanner.plan(controller.model, visibleOnly = true).toList()
+        val expectedEmpty = PausedAdjacentFillPlanner(maxSlots = 48).pickEmptyAdjacent(
+            visible,
+            playheadBucket
+        ) { b ->
+            cache.get(TimelineThumbnailKeys.forBucket(controller.model, b)) != null
+        }
+        assertTrue(
+            "夹具须有足够可见空槽以覆盖全窗契约: visible=${visible.size} empty=${expectedEmpty.size}",
+            expectedEmpty.size > 3
         )
         seeks.clear()
         controller.maybeSchedulePausedAdjacentFillForTest()
@@ -204,7 +219,11 @@ class TimelinePausedAdjacentFillTest {
         val restoreT = seeks.last()
         assertTrue(restoreT in 11.0..13.0)
         val fillSeeks = seeks.dropLast(1)
-        assertTrue("邻槽 seek ≤3，实际=${fillSeeks.size}", fillSeeks.size <= 3)
+        assertEquals(
+            "可见空槽应全部 seek，实际=${fillSeeks.size} expected=${expectedEmpty.size}",
+            expectedEmpty.size,
+            fillSeeks.size
+        )
         assertTrue(fillSeeks.none { it in 11.5..12.5 })
     }
 
