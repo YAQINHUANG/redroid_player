@@ -1,6 +1,7 @@
 # 项目进度事实源
 
 **修订历史:**
+- V50 (2026-07-20): **外环 1+2+3 跨切片四维对抗审查通过**（代码 / 文档 / UI / PRD；0 新增 Critical / 0 新增 High）。同步实际 `HEAD=975f77b`（V49 文档关 commit；功能父 `b5d2b9c` Task A→D），纠正 V49 修订条目未同步顶层 HEAD 字段导致的漂移。基线 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE）。新增建议下一切片 `V2-INTERACT-1`（PRD V2 衍生交互：长按倍速 / 双击快进后退 / 画面横滑 / 收藏 + HDR/缓存信息面板）。R0-7（libsmb2 凭证）仍 Critical 开放，需用户授权另开切片。审查报告 `docs/superpowers/reviews/2026-07-20-cross-slice-adversarial-review.md`。**不得**标时间线完整交付 / Task E 全契约 Closed。用户授权 commit、不 push。
 - V49 (2026-07-20): **切片 `R0-TL-PLAYING-STRIP-UX` 分支 A 文档关**（用户确认播放中迷你条+详情条空槽观感「可以」/可接受）。**仅**关闭「播放中空槽观感」子债；零业务 diff；PLAY-ZERO 保持。**不得**整项关闭 R0-THUMB-FILL / 时间线完整交付 / Task E 4.1–4.4 Closed；A/D 弱旁证保持。用户授权 commit、不 push。计划/验收：`docs/superpowers/plans/2026-07-20-r0-tl-playing-strip-ux.md` V3；用户结论 `2026-07-20-r0-tl-playing-strip-ux-task1-user-verdict.md` V2；实现对抗审查 N/A `2026-07-20-r0-tl-playing-strip-ux-adversarial-review.md`。
 - V48 (2026-07-20): **外环 1/内环⑥ 基线对抗审查通过**（0 Critical / 0 High）。审查 `docs/superpowers/reviews/2026-07-20-timeline-baseline-adversarial-review.md`。同步 HEAD=`b5d2b9c`；纠正 R0-THUMB-FILL「PLAY-A 未 commit」残留；裁定 PLAY-A 停播 UX 已由选项 A（`R0-TL-PLAY-ZERO`）代码关闭，开放债改为播放中空槽观感（禁止复活 owned-pause）。全量单测+Debug APK 复跑绿；纯文档无装机。**不得**标时间线完整交付 / E 全契约 Closed。用户授权 commit、不 push。下一切片建议 `R0-TL-PLAYING-STRIP-UX`。
 - V47 (2026-07-20): **用户确认 5556 拖动时间线可用**（Task B / §4.2 目视关）。**B+C 主要硬门禁已齐**（双指 C 已于 V46 确认）。A 播放零副作用、D 安全补图仍为**弱旁证**（logcat 倾向满足，缺目视/post-gesture）；`B_scrub/` 正式 logcat **可选补采**。**不得**标时间线完整交付 Closed / Task E 全契约 Closed（A/D 弱旁证 + E 内环⑥待做）。用户授权 commit、不 push。
@@ -59,10 +60,10 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`b5d2b9c`**（文档：B 拖动用户关；功能父 `d7a82a1` Task A→D；更早 `2be5cc9` 迷你条+历史 PLAY-A） |
+| 根仓提交（当前开发基线） | **`975f77b`**（V49 文档关 commit；功能父 `b5d2b9c` Task A→D；更早 `2be5cc9` 迷你条+历史 PLAY-A） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-20 V48 复跑：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
+| 构建 | 2026-07-20 V50 复跑：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE） |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | `192.168.192.159:5556`，当前包 `versionCode=8046`；**B 拖动 + C 双指用户确认通过**；A 弱旁证；D 弱旁证；B/C logcat 可选补采 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
@@ -90,16 +91,18 @@
 
 ## 当前阶段与下一切片
 
-HEAD=`3d55f53`（V48 基线文档 + **V49 播放中空槽 UX 分支 A 文档关**；功能父 `b5d2b9c` Task A→D；**未 push**）。A/B/C/D 切片对抗审查 + **V48 基线总对抗审查（内环⑥）均已通过**。A/D 仍为弱旁证。**不得**标时间线完整交付 Closed / Task E 全契约 4.1–4.4 Closed。R0-7 仍禁止擅自触碰。
+HEAD=`975f77b`（V49 文档关 commit + **V50 跨切片四维对抗审查**；功能父 `b5d2b9c` Task A→D；**未 push**）。A/B/C/D 切片对抗审查 + V48 基线总对抗审查 + **V50 跨切片四维对抗审查（代码/文档/UI/PRD）均已通过**。A/D 仍为弱旁证。**不得**标时间线完整交付 Closed / Task E 全契约 4.1–4.4 Closed。R0-7 仍禁止擅自触碰。
 
 下一动作：
 
 1. **可选补采** 5556：`B_scrub/logcat`、`C_zoom/logcat.txt`、A/D 目视（不阻塞已关的 B/C 手感）。
-2. **后续债**：标尺帧缓存、A/D 弱旁证强化、Scrub 深度增强仍暂缓；R0-7 libsmb2 凭证须用户授权另开。
-3. **勿 push** 直至用户另行要求。
+2. **后续债**：标尺帧缓存、A/D 弱旁证强化、Scrub 深度增强仍暂缓；R0-7 libsmb2 凭证须用户授权另开；UI 三处英文硬编码（`player.xml:109` 1.0×、`activity_smb_config.xml:80` 445、`dialog_advanced_menu.xml:115/125/135` 序号）+ `player.xml` 与 `view_timeline_detail.xml` 重复定义 + `TimelineController.preview` UNUSED_PARAMETER 残留 + `TimelineCoordinateModel.zoomByDeltaSpan` 死代码待下一切片清理。
+3. **下一切片建议**：`V2-INTERACT-1`（PRD V2 衍生交互：长按倍速 / 双击快进后退 / 画面横滑 / 收藏 + HDR/缓存信息面板）。
+4. **勿 push** 直至用户另行要求。
 
 ## 证据与审计
 
+- **V50 跨切片四维对抗审查**：`docs/superpowers/reviews/2026-07-20-cross-slice-adversarial-review.md`（代码 / 文档 / UI / PRD 四维；0 新增 Critical / 0 新增 High；R0-7 仍 Critical 开放）
 - 当前详细审计：`docs/superpowers/reviews/2026-07-18-project-status-audit.md`
 - 4× 播放性能计划/实现审核：`docs/superpowers/reviews/2026-07-19-timeline-4x-playback-perf-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-19-timeline-4x-playback-perf-adversarial-review.md`
 - 4× 暂停补图 hotfix 审核：`docs/superpowers/reviews/2026-07-19-timeline-4x-pause-fill-hotfix-adversarial-review.md`
