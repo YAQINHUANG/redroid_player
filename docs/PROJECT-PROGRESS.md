@@ -56,7 +56,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | `2be5cc9`（含 SEEK-B/Idle/1:1 + V38 迷你条 + V39 PLAY-A）；工作区待 commit：Task A→D 完整功能恢复 + 灵敏/死区 |
+| 根仓提交（当前开发基线） | **`d7a82a1`**（Task A→D 完整功能恢复 + 灵敏/死区；父 `2be5cc9`） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-20 Task E：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
@@ -87,7 +87,7 @@
 
 ## 当前阶段与下一切片
 
-HEAD=`2be5cc9`（本批 commit 将前向叠加）；工作区含 **Task A→D 完整功能恢复 + 灵敏/死区**。A/B/C/D 对抗审查均已通过；**用户已确认 5556 双指缩放可用**；**B 拖动 15s 仍无正式采证**。**不得**标时间线完整交付 Closed / Task E 真机 Closed。用户 **2026-07-20 授权 commit、不 push**。R0-7 仍禁止擅自触碰。
+HEAD=`d7a82a1`（Task A→D 已 commit；**未 push**）。A/B/C/D 对抗审查均已通过；**用户已确认 5556 双指缩放可用**；**B 拖动 15s 仍无正式采证**。**不得**标时间线完整交付 Closed / Task E 真机 Closed。用户 **2026-07-20 授权 commit、不 push**。R0-7 仍禁止擅自触碰。
 
 下一动作：
 
