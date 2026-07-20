@@ -85,17 +85,10 @@ class TimelineController(
     private var lastObservedFillBucket: Long = Long.MIN_VALUE
     private var idleFillGeneration: Int = 0
     private val adjacentPlanner = PausedAdjacentFillPlanner(maxSlots = MAX_PAUSED_VISIBLE_FILL_SLOTS)
-    /** 播放中 lookahead 专用：硬上限 1，禁止复用 SEEK-B 的 48 cap。 */
-    private val playLookaheadPlanner = PausedAdjacentFillPlanner(maxSlots = MAX_PLAY_LOOKAHEAD_SLOTS)
     private val pausedFillSession = PausedAdjacentFillSession()
     private var pausedFillSeekInFlight: Boolean = false
     private var pausedFillSeekTimeout: Runnable? = null
     private var pausedFillCurrentSlot: ThumbSlot? = null
-    /** Controller 为 play lookahead 主动 pause；阻断 onHostPauseChanged → SEEK-B 级联。 */
-    private var playLookaheadOwnedPause: Boolean = false
-    /** restore 完成后是否恢复播放（仅自有会话）。 */
-    private var playLookaheadResumePlaying: Boolean = false
-    private var playLookaheadCooldownUntilMs: Long = 0L
 
     internal val uiRebindCountForTest: Int
         get() = uiRebindCount
@@ -345,7 +338,8 @@ class TimelineController(
         densityWasPlaying = !host.isPaused()
         refreshSlotsRequested = false
         cancelIdleFill()
-        cancelPausedAdjacentFill(dispatchRestore = true)
+        // R0-TL-ZOOM-VELOCITY / §3.2：起手 abandon 填槽，禁止 restore seek（与 Scrub 一致）。
+        cancelPausedAdjacentFill(dispatchRestore = false)
         coordinator.suspendPreview()
         host.setPaused(true)
     }
@@ -356,13 +350,15 @@ class TimelineController(
         val wasPlaying = densityWasPlaying
         densityWasPlaying = null
         coordinator.resumePreview()
+        // §3.0：② 先恢复原播放态；③ cache-only refresh 由 Listener.onDensityGestureEnd
+        // → scheduleUiRefresh(refreshSlots=true)；④ 仅 canFillThumbnails 才调度补图。
         if (wasPlaying != null && !isSeeking) {
             host.setPaused(!wasPlaying)
         }
-        // 松手后的完整刷新由 Listener.onDensityGestureEnd → scheduleUiRefresh(refreshSlots=true) 负责；
-        // 此处仅尝试用当前帧填一次空桶，并在仍暂停时启动相邻 seek 填槽。
-        maybeScheduleIdleFill()
-        maybeSchedulePausedAdjacentFill()
+        if (canFillThumbnails()) {
+            maybeScheduleIdleFill()
+            maybeSchedulePausedAdjacentFill()
+        }
     }
 
     private fun moveScrub(t: Double) {
@@ -423,14 +419,9 @@ class TimelineController(
     /** 宿主 pause 属性变化：恢复播放时取消填槽并 restore；暂停时可启动相邻填槽。 */
     fun onHostPauseChanged(paused: Boolean) {
         if (!paused) {
-            // 用户/系统恢复播放：取消自有 resume 意图，避免误再 pause。
-            playLookaheadResumePlaying = false
-            playLookaheadOwnedPause = false
             cancelPausedAdjacentFill(dispatchRestore = true)
             return
         }
-        // 播放中 lookahead 自有暂停：不得级联 Idle/SEEK-B 全窗。
-        if (playLookaheadOwnedPause) return
         if (isFilmstripVisible()) {
             // pause 事件值为权威：避免 host.isPaused() 短暂滞后时仍按 speed≥2 跳过补图。
             maybeScheduleIdleFill(treatAsPaused = true)
@@ -545,8 +536,12 @@ class TimelineController(
             host.setPaused(false)
         }
         host.onTimelineSeekCommitted(model.playheadT)
+        // §3.0：③ cache-only refresh；④ 仅 canFillThumbnails（恢复后仍暂停）才允许补图。
         scheduleUiRefresh()
-        maybeScheduleIdleFill()
+        if (canFillThumbnails()) {
+            maybeScheduleIdleFill()
+            maybeSchedulePausedAdjacentFill()
+        }
     }
 
     private fun failExactSeek() {
@@ -554,14 +549,25 @@ class TimelineController(
         exactInFlight = false
         commitTimeout?.let { main.removeCallbacks(it) }
         commitTimeout = null
+        // Exact 失败仍服从 §3.0：先恢复 snapshot 播放态，再 cache-only 刷新；仅 canFill 才补图。
+        val snap = snapshot
         snapshot = null
         coordinator.onExactSeekConfirmed()
         gestureLock.release(GestureLockOwner.TIMELINE)
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
-        Toast.makeText(host.context(), R.string.timeline_seek_failed, Toast.LENGTH_SHORT).show()
+        val shouldResume = snap?.wasPlaying == true && densityWasPlaying == null
+        if (shouldResume) {
+            host.setPaused(false)
+        }
+        runCatching {
+            Toast.makeText(host.context(), R.string.timeline_seek_failed, Toast.LENGTH_SHORT).show()
+        }
         scheduleUiRefresh()
-        maybeScheduleIdleFill()
+        if (canFillThumbnails()) {
+            maybeScheduleIdleFill()
+            maybeSchedulePausedAdjacentFill()
+        }
     }
 
     private fun refreshSlotsFromCacheOnly() {
@@ -585,10 +591,22 @@ class TimelineController(
     }
 
     /**
-     * IdleCurrentFrameFill：非缩放/非 Scrub 时用当前已解码帧填播放头 bucket。
-     * 禁止 seek；缩放与 operating 期间零调度。
+     * Task D 独占权威：缩略图补图（Idle grab / SEEK-B）是否允许。
+     * ≡ §3.0 硬条件：非 Scrub/Pinch/CommittingExact/operating；恢复后仍暂停（或 pause 事件权威）。
+     */
+    private fun canFillThumbnails(treatAsPaused: Boolean = false): Boolean {
+        if (densityGestureActive) return false
+        if (coordinator.scrubbingActive) return false
+        if (exactInFlight) return false
+        if (operatingTimeline) return false
+        return treatAsPaused || host.isPaused()
+    }
+
+    /**
+     * IdleCurrentFrameFill：仅用户暂停时用当前已解码帧填播放头 bucket。
+     * 禁止 seek；正常播放 / 缩放 / Scrub / operating 期间零调度。
      * @param treatAsPaused pause 事件权威：即使 host.isPaused() 短暂滞后也按已暂停处理
-     * @return true 表示已派发 grab 或因 cache/热路径无需再观察该桶
+     * @return true 表示已派发 grab 或因 cache/热路径/播放禁 grab 无需再观察该桶
      */
     private fun maybeScheduleIdleFill(treatAsPaused: Boolean = false): Boolean {
         if (densityGestureActive) {
@@ -596,11 +614,21 @@ class TimelineController(
             return true
         }
         val paused = treatAsPaused || host.isPaused()
+        val bucket = planner.bucketFor(model, model.playheadT)
+        // R0-TL-PLAY-ZERO：IdlePlaying 只读 cache；推进观察桶避免热路径空转。
+        if (!paused) {
+            lastObservedFillBucket = bucket
+            return true
+        }
+        // D：统一门禁；Scrub/Pinch/exact/operating 即使 treatAsPaused 也不得补图。
+        if (!canFillThumbnails(treatAsPaused)) {
+            cancelIdleFill()
+            return true
+        }
         // 高倍速播放中不抢帧填槽；暂停不受影响（不得仅凭 speed≥2 跳过）。
         if (shouldSkipPlayingIdleFill(treatAsPaused)) {
             return false
         }
-        val bucket = planner.bucketFor(model, model.playheadT)
         val key = TimelineThumbnailKeys.forBucket(model, bucket)
         val cacheHit = memoryCache.get(key) != null
         val nowMs = SystemClock.elapsedRealtime()
@@ -618,15 +646,10 @@ class TimelineController(
             nowMs = nowMs
         )
         if (!decision.shouldGrab) {
-            // cache hit / 热路径：推进观察桶；播放节流拒绝：不推进，冷却后可再试
             val hotBlocked = !filmstripVisible || coordinator.scrubbingActive ||
                 exactInFlight || operatingTimeline
             if (cacheHit || hotBlocked) {
                 lastObservedFillBucket = bucket
-            }
-            // 当前桶已有图时，尝试播放中单槽 lookahead（暂停路径走 SEEK-B）。
-            if (cacheHit && !paused && !shouldSkipPlayingIdleFill(treatAsPaused)) {
-                main.post { maybeSchedulePlayingLookaheadFill() }
             }
             return cacheHit || hotBlocked
         }
@@ -663,20 +686,14 @@ class TimelineController(
         val bmp = scaleToSlot(raw)
         memoryCache.put(key, bmp, bmp.byteCount)
         val paused = treatAsPaused || host.isPaused()
+        // 正常播放不得进入 Idle grab；若晚到回调时已恢复播放，仅 upsert cache 命中绘制。
         if (paused) {
             refreshSlotsFromCacheOnly()
         } else {
-            // 播放中禁止完整 plan+全表 setSlotBitmaps；单槽 upsert 即可显示。
             publishPlayingIdleBitmap(captureBucket, bmp)
         }
         fillScheduler.onGrabFinished(captureBucket, success = true, nowMs = nowMs)
-        // DEBUG：验收 1× 播放换桶刷帧；VERBOSE 在部分设备默认关闭。
         Log.d(PERF_TAG, "idleFill bucket=$captureBucket ok=true")
-        // grab 耗时期间外推可能已换桶：成功后立刻补调度，缩小播放头下空槽窗口。
-        if (!paused) {
-            maybeScheduleIdleForPlayheadBucket()
-            main.post { maybeSchedulePlayingLookaheadFill() }
-        }
         maybeSchedulePausedAdjacentFill(treatAsPaused)
     }
 
@@ -713,8 +730,6 @@ class TimelineController(
         pausedFillSeekInFlight = false
         pausedFillCurrentSlot = null
         if (!dispatchRestore) {
-            playLookaheadResumePlaying = false
-            playLookaheadOwnedPause = false
             val anchor = pausedFillSession.abandon()
             setPausedAdjacentFillActive(false)
             return anchor
@@ -725,68 +740,20 @@ class TimelineController(
             beginPausedFillRestoreSeek(restore)
         } else if (!pausedFillSession.active) {
             setPausedAdjacentFillActive(false)
-            // 无 restore 可发：清除自有暂停标志，避免卡在 owned。
-            if (playLookaheadOwnedPause && playLookaheadResumePlaying) {
-                playLookaheadResumePlaying = false
-                playLookaheadOwnedPause = false
-                playLookaheadCooldownUntilMs =
-                    SystemClock.elapsedRealtime() + PLAY_LOOKAHEAD_COOLDOWN_MS
-                host.setPaused(false)
-            } else {
-                playLookaheadOwnedPause = false
-                playLookaheadResumePlaying = false
-            }
         }
         return null
     }
 
     /**
-     * 播放中单槽 lookahead：自有静默暂停 → seek/grab → restore → 恢复播放。
-     * 禁止级联 SEEK-B；≥2× / 缩放 / Scrub 零调度。
+     * PLAY-A 已废止（R0-TL-PLAY-ZERO）：永久短路，零 pause/seek/grab。
+     * 保留入口供单测断言「调用无副作用」。
      */
     private fun maybeSchedulePlayingLookaheadFill() {
-        if (densityGestureActive || host.isPaused() || !isFilmstripVisible()) return
-        if (host.playbackSpeed() >= PLAYING_IDLE_SKIP_SPEED) return
-        if (coordinator.scrubbingActive || exactInFlight || operatingTimeline) return
-        if (pausedFillSession.active || fillScheduler.isInFlight) return
-        val nowMs = SystemClock.elapsedRealtime()
-        if (nowMs < playLookaheadCooldownUntilMs) return
-        val visible = planner.plan(model, visibleOnly = true).toList()
-        if (visible.isEmpty()) return
-        val playheadBucket = planner.bucketFor(model, model.playheadT)
-        val picked = playLookaheadPlanner.pickEmptyAdjacent(visible, playheadBucket) { b ->
-            memoryCache.get(TimelineThumbnailKeys.forBucket(model, b)) != null
-        }
-        // 当前桶留给 Idle；本路径只填邻槽。
-        val slots = picked.filter { it.timeBucketSec != playheadBucket }
-        if (slots.isEmpty()) return
-
-        playLookaheadOwnedPause = true
-        playLookaheadResumePlaying = true
-        host.setPaused(true)
-        val start = pausedFillSession.tryStart(
-            allowed = true,
-            slots = slots,
-            restoreT = model.playheadT
-        )
-        if (!start.accepted) {
-            playLookaheadOwnedPause = false
-            playLookaheadResumePlaying = false
-            host.setPaused(false)
-            return
-        }
-        model.playheadT = start.restoreT
-        playheadAnchorT = start.restoreT
-        playheadAnchorElapsedMs = playheadClock()
-        setPausedAdjacentFillActive(true)
-        Log.d(PERF_TAG, "playFill start bucket=${start.first!!.timeBucketSec}")
-        beginPausedFillSeek(start.first!!)
+        // no-op：正常播放路径禁止 Controller 主动 setPaused / seek / grab
     }
 
     private fun maybeSchedulePausedAdjacentFill(treatAsPaused: Boolean = false) {
-        val paused = treatAsPaused || host.isPaused()
-        if (densityGestureActive || !paused || !isFilmstripVisible()) return
-        if (coordinator.scrubbingActive || exactInFlight || operatingTimeline) return
+        if (!canFillThumbnails(treatAsPaused) || !isFilmstripVisible()) return
         if (pausedFillSession.active || fillScheduler.isInFlight) return
         val visible = planner.plan(model, visibleOnly = true).toList()
         if (visible.isEmpty()) return
@@ -862,22 +829,12 @@ class TimelineController(
             }
             setPausedAdjacentFillActive(false)
             schedulePlayheadPaint()
-            val resume = playLookaheadResumePlaying
-            playLookaheadResumePlaying = false
-            playLookaheadOwnedPause = false
-            if (resume) {
-                playLookaheadCooldownUntilMs =
-                    SystemClock.elapsedRealtime() + PLAY_LOOKAHEAD_COOLDOWN_MS
-                Log.d(PERF_TAG, "playFill restore done ok=$ok")
-                host.setPaused(false)
-            } else if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
+            if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
                 Log.v(PERF_TAG, "pausedFill restore done ok=$ok")
             }
             return
         }
         if (densityGestureActive || coordinator.scrubbingActive || !host.isPaused()) {
-            playLookaheadResumePlaying = false
-            playLookaheadOwnedPause = false
             pausedFillSession.abandon()
             setPausedAdjacentFillActive(false)
             return
@@ -929,15 +886,9 @@ class TimelineController(
         }
         val bmp = scaleToSlot(raw)
         memoryCache.put(key, bmp, bmp.byteCount)
-        if (playLookaheadResumePlaying) {
-            // 播放中会话：禁止完整 refreshSlots；单槽 upsert（与 Idle 播放路径一致）。
-            publishPlayingIdleBitmap(slot.timeBucketSec, bmp)
-            Log.d(PERF_TAG, "playFill bucket=${slot.timeBucketSec} ok=true")
-        } else {
-            refreshSlotsFromCacheOnly()
-            if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
-                Log.v(PERF_TAG, "pausedFill bucket=${slot.timeBucketSec} ok=true")
-            }
+        refreshSlotsFromCacheOnly()
+        if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
+            Log.v(PERF_TAG, "pausedFill bucket=${slot.timeBucketSec} ok=true")
         }
         handlePausedFillAdvance(pausedFillSession.onGrabFinished(true))
     }
@@ -977,10 +928,6 @@ class TimelineController(
          * 实际最多填满当前可见窗空槽；48 仅防异常密度下队列失控。
          */
         private const val MAX_PAUSED_VISIBLE_FILL_SLOTS = 48
-        /** 播放中 lookahead 单槽硬上限（PLAY-A）。 */
-        private const val MAX_PLAY_LOOKAHEAD_SLOTS = 1
-        /** 两次 play lookahead 之间的最小间隔，降低主 Surface 闪帧频率。 */
-        private const val PLAY_LOOKAHEAD_COOLDOWN_MS = 2_500L
         private const val PERF_TAG = "TimelinePerf"
 
         @Volatile
@@ -1016,9 +963,20 @@ class TimelineController(
     internal fun maybeScheduleIdleFillForTest() = maybeScheduleIdleFill()
     internal fun maybeSchedulePausedAdjacentFillForTest() = maybeSchedulePausedAdjacentFill()
     internal fun maybeSchedulePlayingLookaheadFillForTest() = maybeSchedulePlayingLookaheadFill()
+    internal fun canFillThumbnailsForTest(treatAsPaused: Boolean = false): Boolean =
+        canFillThumbnails(treatAsPaused)
 
-    internal fun clearPlayLookaheadCooldownForTest() {
-        playLookaheadCooldownUntilMs = 0L
+    /** 相位骨架；补图门禁以 [canFillThumbnails] 为准（IdlePaused / PostGestureSafeIdleFill）。 */
+    internal fun interactionPhaseForTest(): TimelineInteractionPhase = resolveInteractionPhase()
+
+    private fun resolveInteractionPhase(): TimelineInteractionPhase = when {
+        densityGestureActive -> TimelineInteractionPhase.PinchZooming
+        coordinator.scrubbingActive -> TimelineInteractionPhase.Scrubbing
+        exactInFlight -> TimelineInteractionPhase.CommittingExact
+        canFillThumbnails() && (fillScheduler.isInFlight || pausedFillSession.active) ->
+            TimelineInteractionPhase.PostGestureSafeIdleFill
+        host.isPaused() -> TimelineInteractionPhase.IdlePaused
+        else -> TimelineInteractionPhase.IdlePlaying
     }
 
     /** 单测专用：武装预览 seek 超时，不依赖 native MPV 命令。 */

@@ -37,7 +37,7 @@ class TimelinePausedAdjacentFillTest {
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(12.0)
         shadowOf(Looper.getMainLooper()).idle()
-        // Idle/playLookahead 可能已产生 seek；本断言仅钉死「暂停 SEEK-B 入口」在播放中为零。
+        // R0-TL-PLAY-ZERO：播放中不得调度 SEEK-B；本断言钉死入口为零。
         seeks.clear()
         controller.maybeSchedulePausedAdjacentFillForTest()
         shadowOf(Looper.getMainLooper()).idle()

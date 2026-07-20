@@ -28,11 +28,10 @@ class TimelinePlaybackPerfTest {
     }
 
     @Test
-    fun playingIdleFill_doesNotIncrementSlotRefreshCount_butUpsertsStrip() {
+    fun playingIdleFill_doesNotGrabOrRefreshSlots() {
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         val source = CountingFrameSource(bmp)
         val host = PlayingDetailStripHost(speed = 1.0)
-        // play lookahead 会复用 pause-fill seek；单测注入完成回调，避免默认 MPV Gate 异步卡住 paused。
         lateinit var controller: TimelineController
         controller = TimelineController(
             host = host,
@@ -50,15 +49,11 @@ class TimelinePlaybackPerfTest {
         controller.maybeScheduleIdleFillForTest()
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertTrue("播放中详情空桶仍应 grab", source.grabCount >= 1)
+        assertEquals("正常播放禁止 Idle grab", 0, source.grabCount)
         assertEquals(
-            "播放中 Idle 成功不得走完整 refreshSlotsFromCacheOnly",
+            "播放中不得完整 refreshSlotsFromCacheOnly",
             baseline,
             controller.slotRefreshCountForTest
-        )
-        assertTrue(
-            "应单槽 upsert 到详情条带",
-            host.detail.slotBitmapCountForTest() >= 1
         )
     }
 
@@ -192,8 +187,8 @@ class TimelinePlaybackPerfTest {
     }
 
     @Test
-    fun playing1x_extrapolatedBucketChange_schedulesIdleWithoutWaitingTimePos() {
-        // 回归：外推游标已换桶时必须 Idle；不得只等整秒 onPlaybackTime，否则播放头下空槽。
+    fun playing1x_extrapolatedBucketChange_doesNotGrab() {
+        // R0-TL-PLAY-ZERO：外推换桶只推进游标/观察桶，禁止 Idle grab。
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         val source = CountingFrameSource(bmp)
         val host = PlayingDetailStripHost(speed = 1.0)
@@ -211,23 +206,22 @@ class TimelinePlaybackPerfTest {
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(10.0)
         shadowOf(Looper.getMainLooper()).idle()
-        assertFalse("play lookahead 结束后不得卡住暂停", host.isPaused())
+        assertFalse(host.isPaused())
         val gen0 = controller.idleFillGenerationForTest
-        val grabs0 = source.grabCount
+        val t0 = controller.model.playheadT
 
-        // 不调用 onPlaybackTime；仅靠外推跨过多个桶（密度默认约 1s/槽量级）。
-        // 换桶 Idle 不再吃墙钟节流；仍推进时钟以贴近真机外推。
         nowMs += 3_500L
         ShadowSystemClock.advanceBy(Duration.ofMillis(500))
         controller.tickPlayheadFrameForTest()
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertTrue(
-            "1× 播放外推换桶应调度 Idle（gen 前进）",
-            controller.idleFillGenerationForTest > gen0
+        assertTrue("外推游标应前进", controller.model.playheadT > t0)
+        assertEquals("播放中不得 Idle grab", 0, source.grabCount)
+        assertEquals(
+            "播放中不得推进 idleFillGeneration",
+            gen0,
+            controller.idleFillGenerationForTest
         )
-        assertTrue("应实际 grab 当前帧", source.grabCount > grabs0)
-        assertTrue("播放中详情条带应出现缩略图", host.detail.slotBitmapCountForTest() >= 1)
     }
 
     private class CountingFrameSource(

@@ -7,13 +7,10 @@ data class IdleFillDecision(
 
 /**
  * 非热路径 Idle 填槽决策：仅当前播放头 bucket；无 seek。
- * 缩放 / Scrub / operatingTimeline 一律拒绝。
+ * 缩放 / Scrub / operatingTimeline / 正常播放（!paused）一律拒绝。
  */
 class IdleCurrentFrameFillScheduler(
-    /**
-     * 仅约束「同桶失败重试」最小间隔；换桶刷帧立即放行，
-     * 避免 grab 慢时播放头下甩开空槽。
-     */
+    /** 暂停路径同桶失败重试最小间隔。 */
     private val retryMinIntervalMs: Long = 750L
 ) {
     private var lastSuccessBucket: Long = Long.MIN_VALUE
@@ -37,22 +34,22 @@ class IdleCurrentFrameFillScheduler(
         cacheAlreadyHasBucket: Boolean,
         nowMs: Long
     ): IdleFillDecision {
+        // R0-TL-PLAY-ZERO：正常播放禁止 grabThumbnail。
+        if (!paused) {
+            return IdleFillDecision(false)
+        }
         if (!filmstripVisible || densityGestureActive || scrubbing || exactInFlight ||
             operatingTimeline || cacheAlreadyHasBucket || inFlight
         ) {
             return IdleFillDecision(false)
         }
-        if (!paused) {
-            if (bucketForPlayhead == lastSuccessBucket) {
-                return IdleFillDecision(false)
-            }
-            // 同桶失败重试才节流；换桶立即抓。
-            if (bucketForPlayhead == lastAttemptBucket &&
-                lastAttemptAtMs != UNSET_MS &&
-                nowMs - lastAttemptAtMs < retryMinIntervalMs
-            ) {
-                return IdleFillDecision(false)
-            }
+        // 暂停同桶失败重试节流。
+        if (bucketForPlayhead == lastAttemptBucket &&
+            bucketForPlayhead != lastSuccessBucket &&
+            lastAttemptAtMs != UNSET_MS &&
+            nowMs - lastAttemptAtMs < retryMinIntervalMs
+        ) {
+            return IdleFillDecision(false)
         }
         inFlight = true
         lastAttemptBucket = bucketForPlayhead

@@ -7,34 +7,36 @@ import org.junit.Test
 class TimelineZoomFrameCoordinatorTest {
 
     @Test
-    fun oneFrame_accumulatesAllGestureDeltas() {
+    fun oneFrame_consumesOnlyLatestGestureVelocity() {
         val coordinator = TimelineZoomFrameCoordinator()
 
-        coordinator.record(-10f)
-        coordinator.record(-20f)
-        val delta = coordinator.consumeFrame()
+        coordinator.record(-500f, 0L)
+        coordinator.record(-1_000f, 8L)
+        val sample = coordinator.consumeFrame(16L)
 
-        assertEquals(-30f, delta ?: 0f, 0f)
-        assertNull(coordinator.consumeFrame())
+        assertEquals(-1_000f, sample?.velocityPxPerSec ?: 0f, 0f)
+        assertEquals(16L, sample?.elapsedMs)
+        assertNull(coordinator.consumeFrame(32L))
     }
 
     @Test
-    fun nextFrame_startsFromZeroAccumulation() {
+    fun nextFrame_usesItsOwnElapsedTime() {
         val coordinator = TimelineZoomFrameCoordinator()
 
-        coordinator.record(-100f)
-        coordinator.consumeFrame()
-        coordinator.record(40f)
-        val delta = coordinator.consumeFrame()
+        coordinator.record(-1_000f, 0L)
+        coordinator.consumeFrame(16L)
+        coordinator.record(-250f, 20L)
+        val sample = coordinator.consumeFrame(32L)
 
-        assertEquals(40f, delta ?: 0f, 0f)
+        assertEquals(-250f, sample?.velocityPxPerSec ?: 0f, 0f)
+        assertEquals(16L, sample?.elapsedMs)
     }
 
     @Test
-    fun reset_dropsPendingDelta() {
+    fun reset_dropsPendingVelocity() {
         val coordinator = TimelineZoomFrameCoordinator()
-        coordinator.record(50f)
+        coordinator.record(50f, 0L)
         coordinator.reset()
-        assertNull(coordinator.consumeFrame())
+        assertNull(coordinator.consumeFrame(16L))
     }
 }

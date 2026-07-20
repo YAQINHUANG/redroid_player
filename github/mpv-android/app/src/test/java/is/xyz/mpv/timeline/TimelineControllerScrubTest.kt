@@ -1,12 +1,16 @@
 package `is`.xyz.mpv.timeline
 
+import android.graphics.Bitmap
 import android.os.Looper
 import java.time.Duration
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,13 +23,20 @@ import org.robolectric.annotation.Config
  * - Fast 预览生成 absolute+exact 命令
  * - Exact 仅生成 absolute+exact 命令
  * - Scrub 路径不得调用 TimelinePreviewProvider.request / grabCurrent
+ * - R0-TL-SCRUB-SURFACE：零 grab 预览、500ms 间隔锁定、松手恢复播放（§3.0）
  *
  * 设计依据：docs/superpowers/specs/2026-07-17-paused-realtime-timeline-preview-design.md
- * 实现计划：docs/superpowers/plans/2026-07-17-paused-realtime-timeline-preview.md Task 2
+ * 实现计划：docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md Task B
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class TimelineControllerScrubTest {
+
+    @Before
+    fun resetFlags() {
+        TimelineController.setOperatingFlag(false)
+        TimelineController.setPausedAdjacentFillActive(false)
+    }
 
     // Task 6 Step 1：预览 seek 必须到手指目标帧，不能锁定在 GOP 关键帧。
     @Test
@@ -264,6 +275,142 @@ class TimelineControllerScrubTest {
         )
     }
 
+    // —— R0-TL-SCRUB-SURFACE（锁定回归 / 可证伪 RED）——
+
+    /** LOCK：Scrub 期零 grabThumbnail（含 Idle 调度入口与 pause 回调）。 */
+    @Test
+    fun scrubMove_doesNotCallGrabThumbnail() {
+        val bmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+        val source = CountingFrameSource(bmp)
+        val host = AppHost(paused = false)
+        val controller = TimelineController(
+            host = host,
+            preview = RecordingPreview(),
+            memoryCache = ThumbnailMemoryCache(),
+            enabled = true,
+            frameSource = source,
+            idleGrabDispatcher = IdleGrabDispatcher { it() }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(10.0)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        controller.beginScrubForTest()
+        assertEquals(TimelineInteractionPhase.Scrubbing, controller.interactionPhaseForTest())
+        assertTrue(host.isPaused())
+        assertFalse(controller.interactionPhaseForTest().allows(TimelinePhaseOp.GrabThumbnail))
+
+        controller.onHostPauseChanged(true)
+        controller.maybeScheduleIdleFillForTest()
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        controller.moveScrubForTest(20.0)
+        controller.moveScrubForTest(35.0)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("Scrub 期不得 grabThumbnail", 0, source.grabCount)
+        assertFalse(controller.pausedFillActiveForTest)
+    }
+
+    /**
+     * LOCK：预览间隔常量与协调器行为钉死 ≈500ms。
+     * 行为断言复用 TimelineSeekCoordinator（Controller 内嵌同一常量）。
+     */
+    @Test
+    fun scrubFastSeeks_respectPreviewInterval() {
+        assertEquals(500L, TimelineController.PREVIEW_INTERVAL_MS)
+        assertEquals(1_500L, TimelineController.PREVIEW_SEEK_TIMEOUT_MS)
+
+        var nowMs = 0L
+        val coordinator = TimelineSeekCoordinator(
+            previewIntervalMs = TimelineController.PREVIEW_INTERVAL_MS,
+            nowMs = { nowMs }
+        )
+        coordinator.begin(0.0)
+        assertEquals(TimelineSeekAction.Fast(10.0), coordinator.move(10.0))
+
+        nowMs = 80L
+        assertNull(coordinator.move(20.0))
+        assertNull(coordinator.onFastSeekFinished())
+
+        nowMs = 499L
+        assertNull(coordinator.onPreviewIntervalElapsed())
+        nowMs = 500L
+        assertEquals(TimelineSeekAction.Fast(20.0), coordinator.onPreviewIntervalElapsed())
+    }
+
+    /** LOCK：原播放中拖动 → 开始暂停；Exact 确认后恢复播放且零 fill grab。 */
+    @Test
+    fun scrubEnd_whilePlaying_restoresPlaybackWithoutFillGrab() {
+        val bmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+        val source = CountingFrameSource(bmp)
+        val host = AppHost(paused = false)
+        val controller = TimelineController(
+            host = host,
+            preview = RecordingPreview(),
+            memoryCache = ThumbnailMemoryCache(),
+            enabled = true,
+            frameSource = source,
+            idleGrabDispatcher = IdleGrabDispatcher { it() }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(10.0)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        controller.beginScrubForTest()
+        assertTrue(host.isPaused())
+        // 无 in-flight Fast：松手立即 Exact，便于在 gate 失败回调前确认。
+        controller.endScrubForTest(50.0)
+        controller.onMpvTimePos(50.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse("松手 Exact 确认后应恢复播放", host.isPaused())
+        assertEquals(0, source.grabCount)
+        assertFalse(controller.pausedFillActiveForTest)
+        assertEquals(TimelineInteractionPhase.IdlePlaying, controller.interactionPhaseForTest())
+    }
+
+    /**
+     * Expected RED→GREEN：Exact 失败路径仍须恢复拖动前播放状态（§3.0 ②）。
+     * 基线 failExactSeek 丢弃 snapshot 且不 resume，会红。
+     */
+    @Test
+    fun scrubExactFail_restoresWasPlaying() {
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.beginScrubForTest()
+        assertTrue(host.isPaused())
+        controller.endScrubForTest(50.0)
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
+        // 若 native command 未立刻失败，走 Exact 确认超时。
+        shadowOf(Looper.getMainLooper()).idleFor(
+            Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100)
+        )
+
+        assertFalse(
+            "Exact 失败后仍须恢复拖动前播放状态",
+            host.isPaused()
+        )
+        assertFalse(controller.isScrubbingForTest)
+    }
+
+    private fun drainMpvCommandGate() {
+        MpvCommandGate.submit { null }.get(2, TimeUnit.SECONDS)
+    }
+
+    private class CountingFrameSource(
+        private val bitmap: Bitmap? = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+    ) : CurrentFrameThumbnailSource {
+        var grabCount = 0
+        override fun grabCurrentFrame(dimension: Int): Bitmap? {
+            grabCount++
+            return bitmap
+        }
+    }
+
     private class RecordingPreview : TimelinePreviewProvider {
         var requestCount = 0
         var grabCount = 0
@@ -294,6 +441,31 @@ class TimelineControllerScrubTest {
         open override fun isDetailVisible(): Boolean = false
         override fun miniStrip(): TimelineStripView? = null
         open override fun detailStrip(): TimelineStripView? = null
+        override fun onTimelineSeekCommitted(t: Double) {}
+        override fun gestureLock(): TimelineGestureLock = lock
+        override fun setUserOperatingTimeline(active: Boolean) {}
+        override fun setDetailHud(text: String) {}
+    }
+
+    /** 带 Application Context，供 Exact 失败 Toast / 相位测试使用。 */
+    private class AppHost(paused: Boolean = false) : TimelineController.Host {
+        private var pausedState = paused
+        private var mutedState = false
+        private val lock = TimelineGestureLock()
+        val detail = TimelineStripView(RuntimeEnvironment.getApplication())
+        override fun context(): android.content.Context = RuntimeEnvironment.getApplication()
+        override fun isPaused(): Boolean = pausedState
+        override fun setPaused(paused: Boolean) { pausedState = paused }
+        override fun isMuted(): Boolean = mutedState
+        override fun setMuted(muted: Boolean) { mutedState = muted }
+        override fun playbackSpeed(): Double = 1.0
+        override fun setPlaybackSpeed(speed: Double) {}
+        override fun durationSec(): Double = 120.0
+        override fun timePosSec(): Double = 10.0
+        override fun showDetail(show: Boolean) {}
+        override fun isDetailVisible(): Boolean = true
+        override fun miniStrip(): TimelineStripView? = null
+        override fun detailStrip(): TimelineStripView = detail
         override fun onTimelineSeekCommitted(t: Double) {}
         override fun gestureLock(): TimelineGestureLock = lock
         override fun setUserOperatingTimeline(active: Boolean) {}

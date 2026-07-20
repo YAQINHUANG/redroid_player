@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Bitmap
 import android.graphics.RectF
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -113,12 +114,42 @@ class TimelineStripView @JvmOverloads constructor(
     private var densityGestureActive = false
     private val zoomFrames = TimelineZoomFrameCoordinator()
     private var zoomFramePosted = false
+    /** 自管双指间距，绕过 ScaleGestureDetector spanSlop（中线小间距死区）。 */
+    private var lastPinchSpanPx: Float = Float.NaN
+    private var lastPinchEventTimeMs: Long = 0L
     private val tapSlop = dp(12f)
     private val playheadPath = Path()
     private val slotRect = RectF()
 
     internal val densityGestureActiveForTest: Boolean
         get() = densityGestureActive
+
+    /**
+     * 单测：模拟 onScale→帧协调→zoomBySpanVelocity。
+     * Robolectric 未必驱动 Choreographer，故默认同步消费；`flush=false` 用于同帧聚合后再 [flushZoomFrameForTest]。
+     */
+    internal fun simulatePinchVelocityForTest(
+        velocityPxPerSec: Float,
+        eventTimeMs: Long,
+        flush: Boolean = true,
+    ) {
+        zoomFrames.record(velocityPxPerSec, eventTimeMs)
+        if (flush) {
+            // 用事件时间+16ms 作为帧时刻，避免依赖 SystemClock / postOnAnimation。
+            applyPendingZoomFrameForTest(eventTimeMs + 16L)
+        }
+    }
+
+    internal fun flushZoomFrameForTest(frameTimeMs: Long) {
+        applyPendingZoomFrameForTest(frameTimeMs)
+    }
+
+    private fun applyPendingZoomFrameForTest(frameTimeMs: Long) {
+        zoomFramePosted = false
+        val sample = zoomFrames.consumeFrame(frameTimeMs) ?: return
+        model?.zoomBySpanVelocity(sample.velocityPxPerSec, sample.elapsedMs)
+        invalidate()
+    }
 
     private val scaleDetector = ScaleGestureDetector(
         context,
@@ -127,17 +158,14 @@ class TimelineStripView @JvmOverloads constructor(
                 if (!allowPinch) return false
                 abortScrubForPinch()
                 pinching = true
-                zoomFrames.reset()
+                // 速度样本由 onTouchEvent 自管 span 写入；此处勿 reset，避免吃掉已记录的小位移。
                 startDensityGesture()
                 return true
             }
 
             override fun onScale(detector: ScaleGestureDetector): Boolean {
-                if (!allowPinch || !pinching) return false
-                val deltaSpan = detector.currentSpan - detector.previousSpan
-                zoomFrames.record(deltaSpan)
-                scheduleZoomFrame()
-                return true
+                // 速度热路径改走自管 span（见 recordPinchSpanVelocity）；保留 Detector 仅作手势识别兼容。
+                return allowPinch && pinching
             }
 
             override fun onScaleEnd(detector: ScaleGestureDetector) {
@@ -171,9 +199,9 @@ class TimelineStripView @JvmOverloads constructor(
 
     private fun applyPendingZoomFrame() {
         zoomFramePosted = false
-        val deltaSpanPx = zoomFrames.consumeFrame() ?: return
-        model?.zoomByDeltaSpan(deltaSpanPx)
-        // 密度已就地更新；本 View 自行重绘即可，避免再经控制器二次 invalidate。
+        val sample = zoomFrames.consumeFrame(SystemClock.uptimeMillis()) ?: return
+        model?.zoomBySpanVelocity(sample.velocityPxPerSec, sample.elapsedMs)
+        // 密度已就地更新；本 View 自行重绘即可，禁止经 Controller 重绑普通条带/HUD。
         invalidate()
     }
 
@@ -398,6 +426,50 @@ class TimelineStripView @JvmOverloads constructor(
         scrubbing = false
     }
 
+    private fun resetPinchSpanTracker() {
+        lastPinchSpanPx = Float.NaN
+        lastPinchEventTimeMs = 0L
+    }
+
+    private fun capturePinchSpanBaseline(event: MotionEvent) {
+        if (event.pointerCount < 2) return
+        lastPinchSpanPx = TimelinePinchSpanMath.fingerSpanPx(
+            event.getX(0),
+            event.getY(0),
+            event.getX(1),
+            event.getY(1),
+        )
+        lastPinchEventTimeMs = event.eventTime
+    }
+
+    /**
+     * R0-TL-ZOOM-VELOCITY：自算双指间距速度并写入帧协调器。
+     * 不依赖 ScaleGestureDetector.onScale，从而无 spanSlop 起手死区（中线小间距捏合可生效）。
+     */
+    private fun recordPinchSpanVelocity(event: MotionEvent) {
+        if (!allowPinch || event.pointerCount < 2) return
+        val span = TimelinePinchSpanMath.fingerSpanPx(
+            event.getX(0),
+            event.getY(0),
+            event.getX(1),
+            event.getY(1),
+        )
+        val eventTime = event.eventTime
+        if (lastPinchSpanPx.isFinite()) {
+            val elapsedMs = (eventTime - lastPinchEventTimeMs).coerceAtLeast(1L)
+            val velocity = TimelinePinchSpanMath.spanVelocityPxPerSec(
+                span - lastPinchSpanPx,
+                elapsedMs,
+            )
+            if (velocity != 0f) {
+                zoomFrames.record(velocity, eventTime)
+                scheduleZoomFrame()
+            }
+        }
+        lastPinchSpanPx = span
+        lastPinchEventTimeMs = eventTime
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (allowPinch) {
             scaleDetector.onTouchEvent(event)
@@ -410,18 +482,25 @@ class TimelineStripView @JvmOverloads constructor(
                 scrubbing = false
                 pinching = false
                 densityGestureActive = false
+                resetPinchSpanTracker()
                 return true
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 if (allowPinch && event.pointerCount >= 2) {
                     abortScrubForPinch()
                     pinching = true
+                    zoomFrames.reset()
+                    resetPinchSpanTracker()
+                    capturePinchSpanBaseline(event)
                     startDensityGesture()
                 }
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
                 if (pinching || densityGestureActive || event.pointerCount > 1 || scaleDetector.isInProgress) {
+                    if (event.pointerCount >= 2 && (pinching || densityGestureActive)) {
+                        recordPinchSpanVelocity(event)
+                    }
                     return true
                 }
                 val dx = event.x - downX
@@ -441,6 +520,7 @@ class TimelineStripView @JvmOverloads constructor(
             MotionEvent.ACTION_POINTER_UP -> {
                 if (event.pointerCount <= 2) {
                     pinching = false
+                    resetPinchSpanTracker()
                     downX = event.getX(0)
                     originDownX = downX
                     scrubbing = false
@@ -451,6 +531,7 @@ class TimelineStripView @JvmOverloads constructor(
                 parent?.requestDisallowInterceptTouchEvent(false)
                 val wasDensity = densityGestureActive || pinching || scaleDetector.isInProgress
                 pinching = false
+                resetPinchSpanTracker()
                 val m = model
                 val totalDx = abs(event.x - originDownX)
                 when {
@@ -465,6 +546,7 @@ class TimelineStripView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_CANCEL -> {
                 parent?.requestDisallowInterceptTouchEvent(false)
+                resetPinchSpanTracker()
                 finishDensityGesture()
                 if (scrubbing) listener?.onScrubCancel()
                 scrubbing = false
