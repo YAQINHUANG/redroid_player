@@ -25,7 +25,8 @@ class IdleCurrentFrameFillScheduler(
         get() = inFlight
 
     fun decide(
-        detailVisible: Boolean,
+        /** 详情打开或迷你胶片条可见时为 true。 */
+        filmstripVisible: Boolean,
         densityGestureActive: Boolean,
         scrubbing: Boolean,
         exactInFlight: Boolean,
@@ -36,7 +37,7 @@ class IdleCurrentFrameFillScheduler(
         cacheAlreadyHasBucket: Boolean,
         nowMs: Long
     ): IdleFillDecision {
-        if (!detailVisible || densityGestureActive || scrubbing || exactInFlight ||
+        if (!filmstripVisible || densityGestureActive || scrubbing || exactInFlight ||
             operatingTimeline || cacheAlreadyHasBucket || inFlight
         ) {
             return IdleFillDecision(false)

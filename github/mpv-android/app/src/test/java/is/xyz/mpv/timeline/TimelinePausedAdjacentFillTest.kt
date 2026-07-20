@@ -36,6 +36,9 @@ class TimelinePausedAdjacentFillTest {
         )
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        // Idle/playLookahead 可能已产生 seek；本断言仅钉死「暂停 SEEK-B 入口」在播放中为零。
+        seeks.clear()
         controller.maybeSchedulePausedAdjacentFillForTest()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(0, seeks.size)
@@ -228,6 +231,65 @@ class TimelinePausedAdjacentFillTest {
     }
 
     @Test
+    fun pausedMini_emptyNeighbors_dispatchesSeekGrabCachesAndRestores() {
+        val seeks = mutableListOf<Double>()
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val source = CountingFrameSource(bmp)
+        val cache = ThumbnailMemoryCache()
+        val host = MiniHost(paused = true)
+        lateinit var controller: TimelineController
+        controller = TimelineController(
+            host = host,
+            memoryCache = cache,
+            enabled = true,
+            frameSource = source,
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { t ->
+                seeks.add(t)
+                controller.onMpvPlaybackRestart()
+            }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        cache.clear()
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("迷你条暂停应至少 seek 邻槽", seeks.size >= 1)
+        assertTrue("应 grab", source.grabCount >= 1)
+        assertTrue("应写入 cache", cache.size() >= 1)
+        assertTrue(seeks.last() in 11.0..13.0)
+    }
+
+    @Test
+    fun onHostPauseChanged_mini_schedulesPausedFill() {
+        val seeks = mutableListOf<Double>()
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val cache = ThumbnailMemoryCache()
+        val host = MiniHost(paused = false)
+        lateinit var controller: TimelineController
+        controller = TimelineController(
+            host = host,
+            memoryCache = cache,
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { t ->
+                seeks.add(t)
+                controller.onMpvPlaybackRestart()
+            }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        cache.clear()
+        host.setPaused(true)
+        controller.onHostPauseChanged(true)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("迷你条 pause 事件应启动 pausedFill", seeks.isNotEmpty() || cache.size() >= 1)
+    }
+
+    @Test
     fun mainGrabStillAbsentFromClasspath() {
         val exists = runCatching {
             Class.forName("is.xyz.mpv.timeline.MainGrabThumbnailProvider")
@@ -245,7 +307,7 @@ class TimelinePausedAdjacentFillTest {
         }
     }
 
-    private class DetailHost(paused: Boolean) : TimelineController.Host {
+    private open class DetailHost(paused: Boolean) : TimelineController.Host {
         private var pausedState = paused
         private var mutedState = false
         private val lock = TimelineGestureLock()
@@ -267,5 +329,9 @@ class TimelinePausedAdjacentFillTest {
         override fun gestureLock(): TimelineGestureLock = lock
         override fun setUserOperatingTimeline(active: Boolean) {}
         override fun setDetailHud(text: String) {}
+    }
+
+    private class MiniHost(paused: Boolean) : DetailHost(paused) {
+        override fun isDetailVisible(): Boolean = false
     }
 }

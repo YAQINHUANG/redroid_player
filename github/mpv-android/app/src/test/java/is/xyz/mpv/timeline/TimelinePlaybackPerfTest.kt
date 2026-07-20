@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.os.Looper
 import java.time.Duration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -31,12 +32,15 @@ class TimelinePlaybackPerfTest {
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         val source = CountingFrameSource(bmp)
         val host = PlayingDetailStripHost(speed = 1.0)
-        val controller = TimelineController(
+        // play lookahead 会复用 pause-fill seek；单测注入完成回调，避免默认 MPV Gate 异步卡住 paused。
+        lateinit var controller: TimelineController
+        controller = TimelineController(
             host = host,
             memoryCache = ThumbnailMemoryCache(),
             enabled = true,
             frameSource = source,
-            idleGrabDispatcher = IdleGrabDispatcher { it() }
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { controller.onMpvPlaybackRestart() }
         )
         controller.onDurationOrViewport(120.0, 800f)
         shadowOf(Looper.getMainLooper()).idle()
@@ -193,18 +197,21 @@ class TimelinePlaybackPerfTest {
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         val source = CountingFrameSource(bmp)
         val host = PlayingDetailStripHost(speed = 1.0)
-        val controller = TimelineController(
+        lateinit var controller: TimelineController
+        controller = TimelineController(
             host = host,
             memoryCache = ThumbnailMemoryCache(),
             enabled = true,
             frameSource = source,
-            idleGrabDispatcher = IdleGrabDispatcher { it() }
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { controller.onMpvPlaybackRestart() }
         )
         var nowMs = 10_000L
         controller.installPlayheadClockForTest { nowMs }
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(10.0)
         shadowOf(Looper.getMainLooper()).idle()
+        assertFalse("play lookahead 结束后不得卡住暂停", host.isPaused())
         val gen0 = controller.idleFillGenerationForTest
         val grabs0 = source.grabCount
 

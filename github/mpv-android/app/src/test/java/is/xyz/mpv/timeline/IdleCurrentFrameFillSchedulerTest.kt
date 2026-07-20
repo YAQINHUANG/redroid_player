@@ -11,10 +11,48 @@ import org.junit.Test
 class IdleCurrentFrameFillSchedulerTest {
 
     @Test
+    fun decide_blocksWhenFilmstripHidden() {
+        val s = IdleCurrentFrameFillScheduler()
+        assertFalse(
+            s.decide(
+                filmstripVisible = false,
+                densityGestureActive = false,
+                scrubbing = false,
+                exactInFlight = false,
+                operatingTimeline = false,
+                paused = true,
+                playheadT = 12.0,
+                bucketForPlayhead = 3L,
+                cacheAlreadyHasBucket = false,
+                nowMs = 1000L
+            ).shouldGrab
+        )
+    }
+
+    @Test
+    fun decide_allowsWhenFilmstripVisible() {
+        val s = IdleCurrentFrameFillScheduler()
+        val d = s.decide(
+            filmstripVisible = true,
+            densityGestureActive = false,
+            scrubbing = false,
+            exactInFlight = false,
+            operatingTimeline = false,
+            paused = true,
+            playheadT = 12.0,
+            bucketForPlayhead = 3L,
+            cacheAlreadyHasBucket = false,
+            nowMs = 1000L
+        )
+        assertTrue(d.shouldGrab)
+        assertEquals(3L, d.bucket)
+    }
+
+    @Test
     fun decide_blocksDuringDensityGesture() {
         val s = IdleCurrentFrameFillScheduler()
         val d = s.decide(
-            detailVisible = true,
+            filmstripVisible = true,
             densityGestureActive = true,
             scrubbing = false,
             exactInFlight = false,
@@ -33,7 +71,7 @@ class IdleCurrentFrameFillSchedulerTest {
         val s = IdleCurrentFrameFillScheduler()
         assertFalse(
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = true,
                 exactInFlight = false,
@@ -47,7 +85,7 @@ class IdleCurrentFrameFillSchedulerTest {
         )
         assertFalse(
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -65,7 +103,7 @@ class IdleCurrentFrameFillSchedulerTest {
     fun decide_pausedEmptyBucket_allowsImmediateGrab() {
         val s = IdleCurrentFrameFillScheduler()
         val d = s.decide(
-            detailVisible = true,
+            filmstripVisible = true,
             densityGestureActive = false,
             scrubbing = false,
             exactInFlight = false,
@@ -85,7 +123,7 @@ class IdleCurrentFrameFillSchedulerTest {
         val s = IdleCurrentFrameFillScheduler(retryMinIntervalMs = 750L)
         assertTrue(
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -101,7 +139,7 @@ class IdleCurrentFrameFillSchedulerTest {
         assertFalse(
             "同桶 cache hit 不再抓",
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -116,7 +154,7 @@ class IdleCurrentFrameFillSchedulerTest {
         assertTrue(
             "换桶应立即放行（不再吃 750ms 墙钟节流）",
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -132,7 +170,7 @@ class IdleCurrentFrameFillSchedulerTest {
         assertFalse(
             "同桶失败重试须等待 retryMinInterval",
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -146,7 +184,7 @@ class IdleCurrentFrameFillSchedulerTest {
         )
         assertTrue(
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -165,7 +203,7 @@ class IdleCurrentFrameFillSchedulerTest {
         val s = IdleCurrentFrameFillScheduler()
         assertFalse(
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -184,7 +222,7 @@ class IdleCurrentFrameFillSchedulerTest {
         val s = IdleCurrentFrameFillScheduler()
         assertTrue(
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -199,7 +237,7 @@ class IdleCurrentFrameFillSchedulerTest {
         // inFlight 中不得再调度
         assertFalse(
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,
@@ -214,7 +252,7 @@ class IdleCurrentFrameFillSchedulerTest {
         s.cancel()
         assertTrue(
             s.decide(
-                detailVisible = true,
+                filmstripVisible = true,
                 densityGestureActive = false,
                 scrubbing = false,
                 exactInFlight = false,

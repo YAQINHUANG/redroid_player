@@ -111,6 +111,29 @@ class TimelineIdleThumbnailFillTest {
     }
 
     @Test
+    fun pausedMini_emptyBucket_invokesFrameSourceOnceAndCaches() {
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val source = CountingFrameSource(bmp)
+        val cache = ThumbnailMemoryCache()
+        val host = MiniPausedHost()
+        val controller = TimelineController(
+            host = host,
+            memoryCache = cache,
+            enabled = true,
+            frameSource = source,
+            idleGrabDispatcher = IdleGrabDispatcher { it() }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        controller.maybeScheduleIdleFillForTest()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("迷你条暂停空桶应至少 grab 一次", source.grabCount >= 1)
+        assertTrue("应写入 memory cache", cache.size() >= 1)
+        assertTrue(controller.slotRefreshCountForTest >= 1)
+    }
+
+    @Test
     fun mainGrabStillAbsentFromClasspath() {
         val exists = runCatching {
             Class.forName("is.xyz.mpv.timeline.MainGrabThumbnailProvider")
@@ -147,6 +170,31 @@ class TimelineIdleThumbnailFillTest {
         override fun timePosSec(): Double = 0.0
         override fun showDetail(show: Boolean) {}
         override fun isDetailVisible(): Boolean = true
+        override fun miniStrip(): TimelineStripView? = null
+        override fun detailStrip(): TimelineStripView? = null
+        override fun onTimelineSeekCommitted(t: Double) {}
+        override fun gestureLock(): TimelineGestureLock = lock
+        override fun setUserOperatingTimeline(active: Boolean) {}
+        override fun setDetailHud(text: String) {}
+    }
+
+    /** 详情关闭：按迷你条契约（无 View 夹具仍应放行 filmstripVisible）。 */
+    private class MiniPausedHost : TimelineController.Host {
+        private var pausedState = true
+        private var mutedState = false
+        private val lock = TimelineGestureLock()
+        override fun context(): android.content.Context =
+            throw UnsupportedOperationException()
+        override fun isPaused(): Boolean = pausedState
+        override fun setPaused(paused: Boolean) { pausedState = paused }
+        override fun isMuted(): Boolean = mutedState
+        override fun setMuted(muted: Boolean) { mutedState = muted }
+        override fun playbackSpeed(): Double = 1.0
+        override fun setPlaybackSpeed(speed: Double) {}
+        override fun durationSec(): Double = 120.0
+        override fun timePosSec(): Double = 0.0
+        override fun showDetail(show: Boolean) {}
+        override fun isDetailVisible(): Boolean = false
         override fun miniStrip(): TimelineStripView? = null
         override fun detailStrip(): TimelineStripView? = null
         override fun onTimelineSeekCommitted(t: Double) {}
