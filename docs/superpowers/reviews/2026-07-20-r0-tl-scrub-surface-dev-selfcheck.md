@@ -1,6 +1,7 @@
 # Task B `R0-TL-SCRUB-SURFACE` 开发自检要点（供对抗审查）
 
 **修订历史:**
+- V2 (2026-07-20): **用户确认 5556 拖动时间线可用**（Step 3 目视关）；`B_scrub/logcat` 可选；不得标 B 全切片 Closed（内环⑥/ logcat 可选）。
 - V1 (2026-07-20): 开发 Agent（`cursor-grok-4.5-high-fast`）落地后自检清单；未 commit、未 push；真机 Step 3 拖动 15s 未做。
 
 ## 范围对照
@@ -43,13 +44,13 @@
 |---|---|
 | install -r 仅 5556 | **Success**（versionCode=8046） |
 | HomeActivity 启动 | 是 |
-| 1× 4K SMB 拖动 15s | **未做**（`build_output/timeline_recovery_qa/B_scrub/README.md`） |
-| 宣称 B Closed | **禁止** |
+| 1× 4K SMB 拖动 15s | **用户确认可用**（2026-07-20 目视；`B_scrub/logcat` 可选） |
+| 宣称 B Closed | **禁止**（内环⑥待做；logcat 可选） |
 
 ## 未完成（不得标验收通过）
 
 1. 内环⑥对抗审查
-2. Step 3：5556 1× 4K SMB 拖动 15s 完整证据
+2. Step 3 logcat（可选）：`B_scrub/scrub_15s_logcat.txt` 仍未落盘
 3. 内环⑦文档正式 commit（用户确认后）
 
 ## 对抗审查建议抽查

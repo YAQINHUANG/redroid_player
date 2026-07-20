@@ -2,6 +2,7 @@
 
 **修订历史:**
 - V1 (2026-07-20): 真机取证 Agent（`composer-2.5-fast`）按 PM 复审 Required R1–R6 执行 5556 自动化采集 + B/C 人工剧本；**未 commit、未 push**；**不得**标 Closed。
+- V3 (2026-07-20): **用户确认 5556 拖动时间线可用**（Task B / §4.2 目视关；`B_scrub/logcat` 可选）；B+C 主要硬门禁已齐；A/D 弱旁证；用户授权 commit、不 push。
 - V2 (2026-07-20): **用户确认 5556 双指缩放可用**（Task C / R0-2 手感关）；**B 拖动 15s 仍无正式采证**；用户授权 commit、不 push。
 
 ---
@@ -28,7 +29,7 @@
 | 契约 | 要求 | 本次状态 | 证据路径 |
 |---|---|---|---|
 | **4.1 A 播放零副作用** | 1× 4K SMB 连续播放 30s；playingPath pause/seek/grab=0 | **部分强化** | `build_output/timeline_recovery_qa/A_play_zero/` |
-| **4.2 B 拖动 Surface** | 人工拖动 15s；无黑屏；seek 间隔 | **未采** | `B_scrub/`（仅 README + 人工剧本） |
+| **4.2 B 拖动 Surface** | 人工拖动 15s；无黑屏；seek 间隔 | **用户确认通过**（2026-07-20 当场；无 logcat） | `B_scrub/`（README；**缺** `scrub_15s_logcat.txt`） |
 | **4.3 C 真实双指缩放** | 捏合/张开各 ≥5；缩放期零 seek/grab | **用户确认通过**（2026-07-20 当场；无 logcat） | `C_zoom/`（README；**缺** `logcat.txt`） |
 | **4.4 D 安全空闲补图** | 用户暂停允许 fill；播放中零 fill | **部分** | `build_output/timeline_recovery_qa/D_thumb_safe/` |
 
@@ -65,19 +66,21 @@
 - `D_thumb_safe/logcat_paused_8s_v3.txt`
 - `D_thumb_safe/session_notes_v3.txt`
 
-### 2.3 B / C — 阻塞项
+### 2.3 B / C — 状态汇总
 
-| 项 | 原因 |
+| 项 | 状态 |
 |---|---|
-| B 拖动 15s | ADB 无法模拟连续 scrub + 主 Surface 目视；**禁止**用单指 swipe 冒充；**仍 Required** |
+| B 拖动 15s | **2026-07-20 用户当场确认可用**（「拖动没问题」）；`B_scrub/scrub_15s_logcat.txt` 仍可选补采 |
 | C 真实双指 | **2026-07-20 用户当场确认可用**（含灵敏/死区补丁后）；`C_zoom/logcat.txt` 仍可选补采 |
 | 缓冲挖掘 | `E_full/logcat_buffer_mine_v2.txt` **0 行**（无历史 scrub/pinch 痕迹） |
 
 ---
 
-## 3. 仍需用户当场完成的手势（B / C）
+## 3. 可选补采（B/C logcat）
 
-### 3.1 B — 拖动 15s（R1）
+### 3.1 B — 拖动 15s logcat（可选）
+
+**状态：** 用户 **2026-07-20 已目视确认拖动可用**；下列剧本仅用于可选 logcat 补采，**非阻塞** B 用户关。
 
 **前置：** 5556 已装 APK 8046；建议先执行：
 
@@ -130,16 +133,16 @@ adb -s 192.168.192.159:5556 shell "logcat -d -v time TimelinePerf:D mpv:V *:S" |
 
 | ID | 项 | 本次 |
 |---|---|---|
-| **R1** | B 拖动 15s + 证据 | **未满足** |
+| **R1** | B 拖动 15s + 证据 | **用户确认通过**（目视）；logcat 仍缺 |
 | **R2** | C 真实双指 + 证据 | **用户确认通过**（手感）；logcat 仍缺 |
 | **R3** | A/D logcat 复核（TimelinePerf DEBUG） | **部分满足**（A v4 + D v3 已采；缺目视） |
 | **R4** | git add 完整源码/文档 | **本次 commit 执行** |
 | **R5** | 用户确认 commit | **是**（2026-07-20） |
-| **R6** | PROGRESS 不得写 Closed | **遵守**（未标整体/E Closed；B 仍 Open） |
+| **R6** | PROGRESS 不得写 Closed | **遵守**（未标整体/E 全契约 Closed；A/D 弱旁证仍 Open） |
 
 ### 是否足以改为「允许 commit」？
 
-**是（附条件）。** 用户 **2026-07-20 明确授权 commit**；C 双指手感已验收；源码/单测 PM 已认。**仍须** PROGRESS/commit message 明示 **B 拖动 15s Required 未关**；**不得**标时间线完整交付 Closed。
+**是。** 用户 **2026-07-20 明确授权 commit**；B+C 手势已用户验收；源码/单测 PM 已认。**仍须** PROGRESS 明示 A/D 弱旁证、**不得**标时间线完整交付 Closed。
 
 ---
 
@@ -152,7 +155,7 @@ adb -s 192.168.192.159:5556 shell "logcat -d -v time TimelinePerf:D mpv:V *:S" |
 | `A_play_zero/` | `logcat_play_30s_v4_from_start.txt`, `session_notes_v4.txt`, `session_notes_v3.txt`, `logcat_play_30s_v3_*` |
 | `D_thumb_safe/` | `logcat_paused_8s_v3.txt`, `session_notes_v3.txt`, `logcat_paused_8s_v2.txt` |
 | `E_full/` | `apk_status.txt`, `device_session.txt` |
-| `B_scrub/` | 仍无 scrub logcat |
+| `B_scrub/` | 仍无 scrub logcat；**用户确认拖动可用** |
 | `C_zoom/` | 仍无 zoom logcat；**用户确认双指手感通过** |
 
 ---

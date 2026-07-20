@@ -8,6 +8,7 @@
 - V5 (2026-07-20): Task C 开发进度：Step 1–3 工作区已落地（C1+C2a+C2b+C3）；全量单测+Debug APK 绿并装 5556；Step 4 仅安装基线（缺 4K SMB 真实双指）——不得标 C 验收通过。A/B 对抗审查已通过。
 - V6 (2026-07-20): Task D 开发进度：Step 1–3 工作区已落地（`canFillThumbnails` + RED 门禁 + 全量单测绿）；未过内环⑥——不得标 D 验收通过。A/B/C 对抗审查已通过。未开 Task E。
 - V7 (2026-07-20): Task E 开发进度：Step 1 全量 test+assemble 绿、5556 install Success；Step 2 **部分**——`timeline_4k_smb_100s.mp4` + MPVActivity 播放 A 弱旁证、D pause 弱旁证；**B 拖动 15s / C 真实双指未采**——不得标 E/A–D 真机 Closed / 整体交付 Closed。自检 `2026-07-20-r0-tl-device-gate-dev-selfcheck.md`。
+- V9 (2026-07-20): **用户确认 5556 拖动时间线可用**（Task B Step 3 目视关；`B_scrub/logcat` 仍可选）。B+C 主要硬门禁已齐；A/D 弱旁证；不得标整体交付 Closed / E 全契约 Closed。用户授权 commit、不 push。
 - V8 (2026-07-20): **用户确认 5556 双指缩放可用**（Task C Step 4 手感关；`C_zoom/logcat` 仍可选）；**B 拖动 15s 仍缺**；用户授权 commit、不 push。不得标整体交付 Closed。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. **未过内环③计划对抗复审前禁止编码。**
@@ -468,9 +469,10 @@ fun scrubFastSeeks_respectPreviewInterval() {
 - [x] **Step 2: GREEN（仅修真实缺口）**  
   `failExactSeek` 恢复 `wasPlaying`；`confirmExactSeek`/`failExactSeek` 仅 `host.isPaused()` 时 Idle fill；Scrub 起手 abandon/`dispatchRestore=false` 与 Surface+500ms 路径保持。未改 `canFillThumbnails`、未改 C/D/E。
 
-- [ ] **Step 3: 5556**  
+- [x] **Step 3: 5556**  
   **媒体：1× 4K SMB**；拖动 15s：时间线连续；画面跟随；无黑屏；log 无 `screenshot-raw`；seek 间隔无 ~8s 空洞；原播放中松手后无 fill。证据 `.../B_scrub/`。  
-  （2026-07-20：APK 已装 5556 + 安装基线 README；Task E 已打开 4K SMB 测试片；**缺**人工 4K SMB 拖动 15s——未勾选。）
+  - [x] **目视（用户确认，2026-07-20）：** 5556 拖动时间线可用（「拖动没问题」）。  
+  - [ ] **logcat 证据（可选）：** `B_scrub/scrub_15s_logcat.txt` 仍未落盘——不得仅凭 logcat 标 Task B 全切片 Closed，但用户目视已验收。
 
 ---
 
@@ -584,7 +586,7 @@ fun fill_allowed_afterScrubCommit_whenStillPaused() { ... } // 恢复后仍暂�
 （2026-07-20 Task E：BUILD SUCCESSFUL。）
 
 - [ ] **Step 2:** 仅 5556 安装通用 APK；**1× 4K SMB**；走完契约 4.1–4.4 清单；前台必须为 `MPVActivity`。  
-  （2026-07-20：install Success；已打开 `nassmb://smb/r1/timeline_4k_smb_100s.mp4`；A 32s 弱旁证 + D pause 弱旁证；**C 双指手感用户确认通过**；**B 拖动 15s / 完整目视未采**——未勾选。）
+  （2026-07-20：install Success；已打开 `nassmb://smb/r1/timeline_4k_smb_100s.mp4`；A 32s 弱旁证 + D pause 弱旁证；**B 拖动 + C 双指用户确认通过**（目视；logcat 可选）；**完整契约 4.1–4.4 未全 Closed**（A/D 弱旁证）——Step 2 部分完成。）
 - [ ] **Step 3:** 对抗审查（内环⑥）；无严重/高未修项。
 - [x] **Step 4:** 用户确认后再 commit（2026-07-20 用户授权 commit、不 push；B 仍 Required）。
 

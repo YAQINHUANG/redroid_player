@@ -2,21 +2,22 @@
 
 **修订历史:**
 - V1 (2026-07-20): 主项目管理 / 独立复审 Agent（`composer-2.5-fast`，与各切片开发 Agent 分离）审查工作区未提交交付物；对照计划 V7、`PROJECT-PROGRESS` V45、A–D 对抗审查与 E 自检；复跑全量单测。本轮只新增本复审文档，**未 commit、未 push**。
+- V3 (2026-07-20): **附录**——用户 **2026-07-20 确认 5556 拖动时间线可用**（「拖动没问题」）；R1 B 手感关、R2 已关；B/C logcat 可选；A/D 弱旁证；仍不得标整体交付 Closed。
 - V2 (2026-07-20): **附录**——用户 **2026-07-20 确认 5556 双指缩放可用**并 **明确授权 commit（不 push）**；R2 手感关、R1 B 仍 Open；更新 commit 裁定。
 
 ---
 
 ## 复审结论（三选一）
 
-**允许附条件 commit（B 仍 Required；用户已确认 C 手感 + commit 授权）**
+**允许 commit（B+C 用户关；A/D 弱旁证；整体/E 全契约仍 Open）**
 
 | 分级 | 数量（V1 基线） |
 |---|---|
 | Critical | **0** |
-| Required | **6** → **V2：R2/R5 已关；R1 仍 Open** |
+| Required | **6** → **V3：R1/R2/R5 已关；R3/R6 部分** |
 | Suggestion | **5** |
 
-**摘要（V2 更新）：** A→D 源码与单测与计划/四份切片对抗审查**一致**。用户 **2026-07-20 确认 5556 双指缩放可用**（Task C / R0-2 手感关）。**B 拖动 15s 仍无正式采证**，须 PROGRESS/commit 明示。**用户授权 commit、不 push**——可在 R4 完整 staging 后提交源码+正式文档（不含 `build_output`/`.codegraph`/APK）。
+**摘要（V3 更新）：** A→D 源码与单测与计划/四份切片对抗审查**一致**。用户 **2026-07-20 确认 5556 B 拖动 + C 双指可用**（目视验收；logcat 可选）。A/D 仍为弱旁证。**不得**标时间线完整交付 Closed / Task E 全契约 Closed。**用户授权 commit、不 push**。
 
 ---
 
@@ -80,7 +81,7 @@
 | 契约 | 计划/E 要求 | 证据状态 | 能否标 Closed |
 |---|---|---|---|
 | 4.1 正常播放零副作用 | 1× 4K SMB 30s；playingPath*=0 | **部分**：MPVActivity 播放 32s；过滤 logcat 无 fill 字符串；`A_play_zero/logcat_play_32s.txt` **为空** | **否** |
-| 4.2 拖动 Surface | 人工拖动 15s；无黑屏；seek 间隔 | **未采** | **否** |
+| 4.2 拖动 Surface | 人工拖动 15s；无黑屏；seek 间隔 | **用户确认通过**（2026-07-20）；logcat 仍缺 | **手感是**；Task B logcat **否** |
 | 4.3 双指缩放 | 真实双指各 ≥5；缩放期零 seek | **用户确认通过**（2026-07-20）；logcat 仍缺 | **手感是**；Task C logcat **否** |
 | 4.4 安全空闲补图 | 暂停/松手仍暂停 fill；原播放松手零 fill | **弱**：pause state=2；无 fill log；缺目视/post-gesture | **否** |
 
@@ -93,7 +94,7 @@
 | E 自检是否诚实 | **是** |
 | 是否把单测绿写成真机通过 | **否** |
 
-**裁定：** 文档诚实性 **Pass**；真机门禁 **部分完成**——C 手感用户关、**B 仍 Fail（未完成）**——不得标时间线完整交付 Closed；R0-2 手感 **可标 Closed**。
+**裁定：** 文档诚实性 **Pass**；真机门禁 **B+C 用户关、A/D 弱旁证**——不得标时间线完整交付 Closed / Task E 全契约 Closed；R0-2 手感 **Closed**；B 拖动 **用户验收 Closed（目视）**。
 
 ### 2.3 TimelinePerf / logcat 备注
 
@@ -117,7 +118,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 |---|---|
 | 源码质量是否达 A–D 对抗审查标准 | **是** |
 | 全量单测（复审独立复跑） | **是** — BUILD SUCCESSFUL |
-| 真机硬门禁 B | **否** — 拖动 15s 仍 Required |
+| 真机硬门禁 B | **是** — 用户 2026-07-20 目视确认拖动可用 |
 | 真机 C 手感 | **是** — 用户 2026-07-20 确认 |
 | 提交物是否完整（含 untracked） | **是** — 本批 commit 须 `git add` 上列文件 |
 | 是否可标 Closed 后 commit | **否** — 整体/E/B 仍 Open |
@@ -127,12 +128,12 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 
 | ID | Required 项 |
 |---|---|
-| **R1** | 5556 + **1× 4K SMB**（`timeline_4k_smb_100s.mp4` 或等价）完成 **B：拖动 15s** 人工剧本；证据落 `build_output/timeline_recovery_qa/B_scrub/`（不入库，但须人工签字/会话记录） |
+| **R1** | 5556 + **1× 4K SMB** 完成 **B：拖动 15s** | **用户确认通过**（2026-07-20 目视）；`B_scrub/logcat` 可选 |
 | **R2** | 5556 完成 **C：真实双指** 捏合/张开各 ≥5 | **用户确认通过**（2026-07-20）；`C_zoom/logcat` 可选 |
 | **R3** | 复核 **A/D** logcat（建议开 `TimelinePerf` DEBUG）或接受书面「弱旁证 + 单测」并在 PROGRESS 保持 **未 Closed** |
 | **R4** | `git add` 全部相关源码、测试、计划与审查文档；**排除** `.codegraph/`、`build_output/`、`build/`、APK |
 | **R5** | 用户**明确确认** commit | **是**（2026-07-20） |
-| **R6** | commit 后 PROGRESS 修订：**不得**写「时间线完整交付 Closed」，直至 R1 证据经人工验收 | **遵守** |
+| **R6** | commit 后 PROGRESS 修订：**不得**写「时间线完整交付 Closed」，直至 A/D 弱旁证经审查或补采 | **遵守** |
 
 ---
 
@@ -195,14 +196,26 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 |---|---|
 | 宣称 A–D **开发路径**与对抗审查一致 | **是** |
 | 宣称 A–E / 时间线完整交付 **Closed** | **否** |
-| 现在 **commit** | **是**（附条件：明示 B Required；不 push） |
+| 现在 **commit** | **是**（B+C 用户关；A/D 弱旁证明示；不 push） |
 | 现在 **push** | **否** |
-| 派发人工补采 B/C（5556） | **是**（必需） |
-| 在用户确认 + Required 满足后 commit 源码+文档 | **是**（V2：用户已确认；B 仍 Open） |
+| 派发人工补采 B/C logcat（5556） | **可选**（不阻塞） |
+| 在用户确认 + Required 满足后 commit 源码+文档 | **是**（V3：B+C 已确认） |
 
 ---
 
-## 9. V2 附录（用户确认与 commit 授权）
+## 9. V3 附录（用户确认 B 拖动）
+
+| 项 | 事实（2026-07-20） |
+|---|---|
+| B 拖动 15s | 用户当场确认 **5556 拖动时间线没问题**（目视验收） |
+| C 双指手感 | 用户当场确认 **5556 双指缩放可用**（V2 已记） |
+| logcat | `B_scrub/`、`C_zoom/logcat.txt` **仍可选补采**——不得假装已有 |
+| commit | 用户 **明确要求** 文档同步后 commit；**不要 push** |
+| 不得宣称 | 时间线完整交付 Closed / Task E 全契约 Closed（A/D 弱旁证 + 内环⑥） |
+
+---
+
+## 10. V2 附录（用户确认 C 双指 + commit 授权）
 
 | 项 | 事实（2026-07-20） |
 |---|---|

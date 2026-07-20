@@ -1,6 +1,7 @@
 # 项目进度事实源
 
 **修订历史:**
+- V47 (2026-07-20): **用户确认 5556 拖动时间线可用**（Task B / §4.2 目视关）。**B+C 主要硬门禁已齐**（双指 C 已于 V46 确认）。A 播放零副作用、D 安全补图仍为**弱旁证**（logcat 倾向满足，缺目视/post-gesture）；`B_scrub/` 正式 logcat **可选补采**。**不得**标时间线完整交付 Closed / Task E 全契约 Closed（A/D 弱旁证 + E 内环⑥待做）。用户授权 commit、不 push。
 - V46 (2026-07-20): **文档同步 + 用户授权 commit**。A–D 开发侧与对抗审查已通过；灵敏/死区补丁对抗审查有条件通过。**用户当场确认 5556 双指缩放可用**（Task C 手感/R0-2 手感维度可关）；**B 拖动 15s 仍无正式采证**，保持 Required。**不得**标时间线完整交付 Closed / Task E Closed。用户明确要求 commit、不 push。
 - V45 (2026-07-20): **Task E `R0-TL-DEVICE-GATE` 开发 Agent 执行（未 commit）**。全量 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL；5556 install Success（`versionCode=8046`）；已用 `timeline_4k_smb_100s.mp4` 打开 `MPVActivity` 并采 A 弱旁证（32s 无 fill 字符串）、D 弱旁证（pause 成功）；**B 拖动 15s / C 真实双指 / 完整契约 4.1–4.4 未 Closed**。证据 `build_output/timeline_recovery_qa/`（E_full、A_play_zero、D_thumb_safe；B/C 仍缺人工）。A/B/C/D 对抗审查均已通过；E **开发侧 Step 1 完成**、Step 2 部分、**未过内环⑥**、**不得**标整体交付 Closed。自检 `docs/superpowers/reviews/2026-07-20-r0-tl-device-gate-dev-selfcheck.md`。
 - V44 (2026-07-20): **Task D `R0-TL-THUMB-SAFE` 开发落地（未 commit）**。独占 `canFillThumbnails()`（≡ §3.0）；Idle/SEEK-B 入口与松手路径统一门禁；RED→GREEN `TimelineThumbSafeFillGateTest`；全量 `:app:testDefaultDebugUnitTest` BUILD SUCCESSFUL。A/B/C 对抗审查已通过；D **开发完成**、**未过内环⑥**、未装真机。**不得**标 D Closed / 时间线完整交付。下一动作：D 对抗审查 →（通过后）Task E。未开 E 大改。
@@ -61,7 +62,7 @@
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-20 Task E：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`，当前包 `versionCode=8046`；A 弱旁证；**C 双指手感用户确认通过**；**B 拖动 15s 仍 Required**；D 弱旁证 |
+| 新机 | `192.168.192.159:5556`，当前包 `versionCode=8046`；**B 拖动 + C 双指用户确认通过**；A 弱旁证；D 弱旁证；B/C logcat 可选补采 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -87,12 +88,12 @@
 
 ## 当前阶段与下一切片
 
-HEAD=`d7a82a1`（Task A→D 已 commit；**未 push**）。A/B/C/D 对抗审查均已通过；**用户已确认 5556 双指缩放可用**；**B 拖动 15s 仍无正式采证**。**不得**标时间线完整交付 Closed / Task E 真机 Closed。用户 **2026-07-20 授权 commit、不 push**。R0-7 仍禁止擅自触碰。
+HEAD=`00274c1`（Task A→D 已 commit；**未 push**）。A/B/C/D 对抗审查均已通过；**用户已确认 5556 B 拖动 + C 双指可用**（目视验收；logcat 可选）。A/D 仍为弱旁证。**不得**标时间线完整交付 Closed / Task E 全契约 Closed（A/D 弱旁证 + 内环⑥）。用户 **2026-07-20 授权 commit、不 push**。R0-7 仍禁止擅自触碰。
 
 下一动作：
 
-1. **人工补采** 5556：`B_scrub/` 拖动 15s（**仍 Required**）；可选补 `C_zoom/logcat.txt`、A/D 目视与 logcat。
-2. E **内环⑥**总对抗审查（B 真机关闭后可标 E Closed）。
+1. **可选补采** 5556：`B_scrub/logcat`、`C_zoom/logcat.txt`、A/D 目视与 logcat（不阻塞 B/C 用户关）。
+2. E **内环⑥**总对抗审查（B+C 用户关后可推进；A/D 弱旁证须在审查中明示）。
 3. **勿 push** 直至用户另行要求；**勿并行** R0-7 libsmb2 凭证。
 
 ## 证据与审计
@@ -111,7 +112,7 @@ HEAD=`d7a82a1`（Task A→D 已 commit；**未 push**）。A/B/C/D 对抗审查�
 - 胶片随片源比例计划/实现审核（V36，已被 V37 固定 1:1 取代）：`docs/superpowers/reviews/2026-07-20-timeline-filmstrip-source-aspect-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-20-timeline-filmstrip-source-aspect-adversarial-review.md`；旧证据 `build_output/filmstrip_aspect_qa/`；1:1 证据见 `build_output/filmstrip_1x1_qa/`
 - 迷你条补图计划/实现审核：`docs/superpowers/reviews/2026-07-20-timeline-mini-strip-thumbnail-fill-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-20-timeline-mini-strip-thumbnail-fill-adversarial-review.md`；证据 `build_output/mini_fill_qa/`
 - 播放中 lookahead 计划/实现审核：`docs/superpowers/reviews/2026-07-20-timeline-playing-lookahead-seek-fill-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-20-timeline-playing-lookahead-seek-fill-adversarial-review.md`；证据 `build_output/play_fill_qa/`
-- 完整功能恢复计划/A–E 自检与审查：`docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md`；A/B/C/D 对抗审查已通过；C 手感用户确认见 `2026-07-20-r0-tl-zoom-velocity-dev-selfcheck.md` V7、`2026-07-20-r0-tl-device-gate-manual-qa.md` V2；PM 复审 `2026-07-20-timeline-complete-performance-pm-review.md` V2；E 自检 `2026-07-20-r0-tl-device-gate-dev-selfcheck.md`；真机证据根目录 `build_output/timeline_recovery_qa/`（A 弱旁证、**B 未采**、C 用户确认无 logcat、D 弱旁证、E_full 汇总）
+- 完整功能恢复计划/A–E 自检与审查：`docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md`；A/B/C/D 对抗审查已通过；B/C 用户确认见 `2026-07-20-r0-tl-device-gate-manual-qa.md` V3、B 自检 `2026-07-20-r0-tl-scrub-surface-dev-selfcheck.md` V2、C 自检 V7；PM 复审 `2026-07-20-timeline-complete-performance-pm-review.md` V3；E 自检 `2026-07-20-r0-tl-device-gate-dev-selfcheck.md`；真机证据根目录 `build_output/timeline_recovery_qa/`（A 弱旁证、**B 用户目视确认**（logcat 可选）、C 用户确认无 logcat、D 弱旁证、E_full 汇总）
 - 胶片槽宽/比例 V25 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-slot-fit-adversarial-review.md`
 - 胶片 9:16 / 条高 V26 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-9x16-adversarial-review.md`（V35→16:9；V36 动态；**V37 起固定 1:1**）
 - 时间线设计：`docs/superpowers/specs/2026-07-17-paused-realtime-timeline-preview-design.md`
