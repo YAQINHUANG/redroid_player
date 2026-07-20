@@ -2,6 +2,7 @@
 
 **修订历史:**
 - V1 (2026-07-20): 主项目管理 Agent 对已入库基线 `b5d2b9c` 做代码/文档/UI 对抗审查；主工作流 `code-review-bugfix`，叠加 `code-review-and-quality` / `verification-before-completion`。本轮仅文档与进度同步，**未改业务源码**、**未 push**；5556 装机因纯文档跳过（见 §6）。
+- V2 (2026-07-20): V50 跨切片审查发现 §4 「黑底紫主题仍未获视觉验收」为事实错误。R0-5-B 已于 2026-07-19 落地 V3.5 浅暖蓝（`ui_acc=#185FA5`、`ui_acc2=#85B7EB`，三套隔离主题 `AppTheme` / `AppTheme.Browser` / `AppTheme.Preference`），「黑底紫色」描述自 V18 起即过期。本条修正为「V3.5 浅暖蓝已落地」。其他结论不变。
 
 ---
 
@@ -84,7 +85,7 @@
 | 生产路径 `player.xml` | 迷你/详情条高引用 `@dimen/timeline_*`（68/82） | Pass |
 | `dimens.xml` ↔ `FilmstripSlotGeometry` | 48 槽宽、1:1 槽高、条高公式一致 | Pass |
 | 孤儿布局 `view_timeline_detail.xml` | 仍硬编码详情条 `168dp`，**无 inflate 引用** | Low / Cosmetic（清理债；不构成运行时漂移） |
-| 黑底紫主题 | 仍未获视觉验收（历史债） | Low（非本基线阻断） |
+| 黑底紫主题 | ~~仍未获视觉验收（历史债）~~ **[V2 修正]** V3.5 浅暖蓝已落地（R0-5-B 入库；`ui_acc=#185FA5`、三套隔离主题）；此条原描述为 V18 之前状态，V48 审查时未及时同步 | Low（非本基线阻断） |
 
 ---
 

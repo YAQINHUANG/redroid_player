@@ -104,7 +104,7 @@ V49 与「证据与审计」章节引用的 `docs/superpowers/{plans,reviews}/*.
 - **黑底紫色已退役**：`values/colors.xml:26-43` 明确标注「R0-5-A：V3.5 原型浅暖蓝 Token」，`ui_acc=#185FA5`、`ui_acc2=#85B7EB`。
 - `values/styles.xml:27` 注释「暗色主题：强调色为 V3.5 蓝（非紫）」。
 - 已落地三套隔离主题：`AppTheme`（播放器黑底+深色玻璃 chrome）、`AppTheme.Browser`（浅暖蓝）、`AppTheme.Preference`（Material3 浅暖蓝）。
-- **AGENTS.md「黑底紫色未获视觉验收」描述已过时**，建议同步更新（需用户授权，因为 AGENTS.md 是规则文件）。
+- **AGENTS.md「黑底紫色未获视觉验收」描述已过时**（用户已授权更新，AGENTS.md V3 已修正为「V3.5 浅暖蓝已落地」；本审查报告 V48 基线审查 §4 同步追加 V2 修订）。
 
 ### 时间线对齐
 

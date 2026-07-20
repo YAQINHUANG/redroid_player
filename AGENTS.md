@@ -3,6 +3,7 @@
 **修订历史:**
 - V1 (2026-07-18): 建立项目规则、仓库边界、设备角色和时间线门禁。
 - V2 (2026-07-18): 增加 Windows 环境构建、安装、测试和故障排查教程。
+- V3 (2026-07-20): UI 与文档对齐更新。R0-5-A/B/C 已落地，主题已从「黑底紫色」迁移至 V3.5 浅暖蓝（`ui_acc=#185FA5`、`ui_acc2=#85B7EB`），三套隔离主题 `AppTheme` / `AppTheme.Browser` / `AppTheme.Preference` 已入库；「黑底紫色未获视觉验收」描述过期，更新为「V3.5 浅暖蓝已落地，UI 切片仍须在计划中明确保留的原型屏、布局 token 和真实截图验收项」。
 
 ## 必读上下文
 
@@ -89,7 +90,7 @@ adb -s 192.168.192.159:5556 shell am start -n is.xyz.mpv/.home.HomeActivity
 
 ## UI 与文档
 
-- UI 参考为 `docs/design/ui-prototype-v3.html`。当前黑底紫色主题未获视觉验收；UI 切片开始前必须先在计划中明确保留的原型屏、布局 token 和真实截图验收项。
+- UI 参考为 `docs/design/ui-prototype-v3.html`。当前主题已迁移至 V3.5 浅暖蓝（R0-5-A/B/C 落地，`ui_acc=#185FA5`、`ui_acc2=#85B7EB`，三套隔离主题 `AppTheme` / `AppTheme.Browser` / `AppTheme.Preference`）；UI 切片开始前必须先在计划中明确保留的原型屏、布局 token 和真实截图验收项。
 - 用户可见文案默认简体中文；代码注释中文，C 代码用户可见字符串英文；文件保存 UTF-8。
 - 正式文档在标题后维护递增修订历史。`docs/PROJECT-PROGRESS.md` 是当前进度唯一事实源，`docs/design/` 的旧阶段描述仅作历史参考。
 - 发现文档与代码冲突时，先记录为审计问题；未提交代码不得写成“已完成”。
