@@ -1,6 +1,7 @@
 # 项目进度事实源
 
 **修订历史:**
+- V48 (2026-07-20): **外环 1/内环⑥ 基线对抗审查通过**（0 Critical / 0 High）。审查 `docs/superpowers/reviews/2026-07-20-timeline-baseline-adversarial-review.md`。同步 HEAD=`b5d2b9c`；纠正 R0-THUMB-FILL「PLAY-A 未 commit」残留；裁定 PLAY-A 停播 UX 已由选项 A（`R0-TL-PLAY-ZERO`）代码关闭，开放债改为播放中空槽观感（禁止复活 owned-pause）。全量单测+Debug APK 复跑绿；纯文档无装机。**不得**标时间线完整交付 / E 全契约 Closed。用户授权 commit、不 push。下一切片建议 `R0-TL-PLAYING-STRIP-UX`。
 - V47 (2026-07-20): **用户确认 5556 拖动时间线可用**（Task B / §4.2 目视关）。**B+C 主要硬门禁已齐**（双指 C 已于 V46 确认）。A 播放零副作用、D 安全补图仍为**弱旁证**（logcat 倾向满足，缺目视/post-gesture）；`B_scrub/` 正式 logcat **可选补采**。**不得**标时间线完整交付 Closed / Task E 全契约 Closed（A/D 弱旁证 + E 内环⑥待做）。用户授权 commit、不 push。
 - V46 (2026-07-20): **文档同步 + 用户授权 commit**。A–D 开发侧与对抗审查已通过；灵敏/死区补丁对抗审查有条件通过。**用户当场确认 5556 双指缩放可用**（Task C 手感/R0-2 手感维度可关）；**B 拖动 15s 仍无正式采证**，保持 Required。**不得**标时间线完整交付 Closed / Task E Closed。用户明确要求 commit、不 push。
 - V45 (2026-07-20): **Task E `R0-TL-DEVICE-GATE` 开发 Agent 执行（未 commit）**。全量 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL；5556 install Success（`versionCode=8046`）；已用 `timeline_4k_smb_100s.mp4` 打开 `MPVActivity` 并采 A 弱旁证（32s 无 fill 字符串）、D 弱旁证（pause 成功）；**B 拖动 15s / C 真实双指 / 完整契约 4.1–4.4 未 Closed**。证据 `build_output/timeline_recovery_qa/`（E_full、A_play_zero、D_thumb_safe；B/C 仍缺人工）。A/B/C/D 对抗审查均已通过；E **开发侧 Step 1 完成**、Step 2 部分、**未过内环⑥**、**不得**标整体交付 Closed。自检 `docs/superpowers/reviews/2026-07-20-r0-tl-device-gate-dev-selfcheck.md`。
@@ -57,10 +58,10 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`d7a82a1`**（Task A→D 完整功能恢复 + 灵敏/死区；父 `2be5cc9`） |
+| 根仓提交（当前开发基线） | **`b5d2b9c`**（文档：B 拖动用户关；功能父 `d7a82a1` Task A→D；更早 `2be5cc9` 迷你条+历史 PLAY-A） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-20 Task E：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
+| 构建 | 2026-07-20 V48 复跑：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | `192.168.192.159:5556`，当前包 `versionCode=8046`；**B 拖动 + C 双指用户确认通过**；A 弱旁证；D 弱旁证；B/C logcat 可选补采 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
@@ -82,19 +83,19 @@
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；预览为 `DisabledPreviewProvider` + 主 Surface；keyframes 表述已清除。 | 后续改 seek/Provider 时须同步修订历史，不得再写回 keyframes 预览。 |
 | R0-5 | Closed（评估） | 浏览 A + 播放器壳 B + 设置/诊断 C 已齐；无新增 UI 屏债（V33 评估）。 | 保持 Token/主题回归；新屏另开切片。 |
-| R0-THUMB-FILL | Partial | Idle+SEEK-A 游标冻结已验收；**SEEK-B**；V35/V37/V38 迷你条保留；**V39 PLAY-A 已在工作区按 Task A 废止**（未 commit；真机证据未采）。 | 待该计划 A→E 真机验收后重新评估 Closed；全窗播放中 seek 仍非目标；标尺缓存为后续债。 |
+| R0-THUMB-FILL | Partial | Idle+SEEK-A 游标冻结已验收；**SEEK-B**；迷你条 `filmstripVisible` 保留；**PLAY-A 已随 `d7a82a1` 按选项 A（PLAY-ZERO）废止**（A 真机仍弱旁证）。播放中空槽观感为开放 UX 债。 | 待 A/D 目视强化或空槽 UX 切片后重评 Closed；禁止复活播放中 owned-pause SEEK；标尺缓存为后续债。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | Critical | 独立 `github/libsmb2` 仓的未跟踪测试程序含硬编码 SMB 凭证。 | 轮换凭证；删除或改为运行时注入；完成安全复审后方可单独提交。 |
 
 ## 当前阶段与下一切片
 
-HEAD=`00274c1`（Task A→D 已 commit；**未 push**）。A/B/C/D 对抗审查均已通过；**用户已确认 5556 B 拖动 + C 双指可用**（目视验收；logcat 可选）。A/D 仍为弱旁证。**不得**标时间线完整交付 Closed / Task E 全契约 Closed（A/D 弱旁证 + 内环⑥）。用户 **2026-07-20 授权 commit、不 push**。R0-7 仍禁止擅自触碰。
+HEAD=`b5d2b9c`（Task A→D 功能 + B/C 用户关文档已入库；**未 push**）。A/B/C/D 切片对抗审查 + **V48 基线总对抗审查（内环⑥）均已通过**。A/D 仍为弱旁证。**不得**标时间线完整交付 Closed / Task E 全契约 4.1–4.4 Closed。R0-7 仍禁止擅自触碰。
 
 下一动作：
 
-1. **可选补采** 5556：`B_scrub/logcat`、`C_zoom/logcat.txt`、A/D 目视与 logcat（不阻塞 B/C 用户关）。
-2. E **内环⑥**总对抗审查（B+C 用户关后可推进；A/D 弱旁证须在审查中明示）。
-3. **勿 push** 直至用户另行要求；**勿并行** R0-7 libsmb2 凭证。
+1. **下一切片 `R0-TL-PLAYING-STRIP-UX`**：5556 回归确认选项 A（播放无 Controller 停播）→ 评估播放中空槽是否可接受 → 不可接受则另开计划（禁止复活 PLAY-A owned-pause）。
+2. **可选补采** 5556：`B_scrub/logcat`、`C_zoom/logcat.txt`、A/D 目视（不阻塞已关的 B/C 手感）。
+3. **勿 push** 直至用户另行要求；**勿并行** R0-7 libsmb2 凭证；Scrub 深度增强仍暂缓。
 
 ## 证据与审计
 
@@ -112,7 +113,7 @@ HEAD=`00274c1`（Task A→D 已 commit；**未 push**）。A/B/C/D 对抗审查�
 - 胶片随片源比例计划/实现审核（V36，已被 V37 固定 1:1 取代）：`docs/superpowers/reviews/2026-07-20-timeline-filmstrip-source-aspect-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-20-timeline-filmstrip-source-aspect-adversarial-review.md`；旧证据 `build_output/filmstrip_aspect_qa/`；1:1 证据见 `build_output/filmstrip_1x1_qa/`
 - 迷你条补图计划/实现审核：`docs/superpowers/reviews/2026-07-20-timeline-mini-strip-thumbnail-fill-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-20-timeline-mini-strip-thumbnail-fill-adversarial-review.md`；证据 `build_output/mini_fill_qa/`
 - 播放中 lookahead 计划/实现审核：`docs/superpowers/reviews/2026-07-20-timeline-playing-lookahead-seek-fill-plan-adversarial-review.md`、`docs/superpowers/reviews/2026-07-20-timeline-playing-lookahead-seek-fill-adversarial-review.md`；证据 `build_output/play_fill_qa/`
-- 完整功能恢复计划/A–E 自检与审查：`docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md`；A/B/C/D 对抗审查已通过；B/C 用户确认见 `2026-07-20-r0-tl-device-gate-manual-qa.md` V3、B 自检 `2026-07-20-r0-tl-scrub-surface-dev-selfcheck.md` V2、C 自检 V7；PM 复审 `2026-07-20-timeline-complete-performance-pm-review.md` V3；E 自检 `2026-07-20-r0-tl-device-gate-dev-selfcheck.md`；真机证据根目录 `build_output/timeline_recovery_qa/`（A 弱旁证、**B 用户目视确认**（logcat 可选）、C 用户确认无 logcat、D 弱旁证、E_full 汇总）
+- 完整功能恢复计划/A–E 自检与审查：`docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md`；A/B/C/D 对抗审查已通过；B/C 用户确认见 `2026-07-20-r0-tl-device-gate-manual-qa.md` V3、B 自检 `2026-07-20-r0-tl-scrub-surface-dev-selfcheck.md` V2、C 自检 V7；PM 复审 `2026-07-20-timeline-complete-performance-pm-review.md` V3；E 自检 `2026-07-20-r0-tl-device-gate-dev-selfcheck.md`；**V48 基线总对抗审查** `2026-07-20-timeline-baseline-adversarial-review.md`（通过）；真机证据根目录 `build_output/timeline_recovery_qa/`（A 弱旁证、**B 用户目视确认**（logcat 可选）、C 用户确认无 logcat、D 弱旁证、E_full 汇总）
 - 胶片槽宽/比例 V25 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-slot-fit-adversarial-review.md`
 - 胶片 9:16 / 条高 V26 对抗审核：`docs/superpowers/reviews/2026-07-19-filmstrip-9x16-adversarial-review.md`（V35→16:9；V36 动态；**V37 起固定 1:1**）
 - 时间线设计：`docs/superpowers/specs/2026-07-17-paused-realtime-timeline-preview-design.md`
