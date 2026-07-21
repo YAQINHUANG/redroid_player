@@ -9,16 +9,23 @@ import android.widget.PopupWindow
 import android.widget.TextView
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.R
-import `is`.xyz.mpv.settings.PathRedactor
 
-/** 屏㉖ 媒体信息（V1 最小集）；路径强制脱敏 */
+/** 屏㉖ 媒体信息（V2-INTERACT-1 切片 E）；分基础 / HDR / 播放三段；路径强制脱敏 */
 class MediaInfoPanel(private val context: Context) {
     private var popup: PopupWindow? = null
 
     fun show(anchor: View) {
         dismiss()
         val root = LayoutInflater.from(context).inflate(R.layout.panel_media_info, null)
-        root.findViewById<TextView>(R.id.mediaInfoBody).text = buildText(context)
+        val builder = MediaInfoSectionBuilder(context) { key ->
+            // 字符串属性优先；int/double 字段由 native 取数后转字符串注入
+            MPVLib.getPropertyString(key)
+                ?: MPVLib.getPropertyInt(key)?.toString()
+                ?: MPVLib.getPropertyDouble(key)?.toString()
+        }
+        root.findViewById<TextView>(R.id.mediaInfoSectionBasic).text = builder.buildBasicSection()
+        root.findViewById<TextView>(R.id.mediaInfoSectionHdr).text = builder.buildHdrSection()
+        root.findViewById<TextView>(R.id.mediaInfoSectionPlayback).text = builder.buildPlaybackSection()
         root.findViewById<View>(R.id.mediaInfoClose).setOnClickListener { dismiss() }
         popup = PopupWindow(
             root,
@@ -35,43 +42,5 @@ class MediaInfoPanel(private val context: Context) {
     fun dismiss() {
         popup?.dismiss()
         popup = null
-    }
-
-    companion object {
-        fun buildText(context: Context): String {
-            val w = MPVLib.getPropertyInt("video-params/w")
-            val h = MPVLib.getPropertyInt("video-params/h")
-            val pix = MPVLib.getPropertyString("video-params/pixelformat") ?: "—"
-            val codec = MPVLib.getPropertyString("video-codec")
-                ?: MPVLib.getPropertyString("video-format")
-                ?: "—"
-            val audio = MPVLib.getPropertyString("audio-codec")
-                ?: MPVLib.getPropertyString("audio-params/format")
-                ?: "—"
-            val path = PathRedactor.redact(MPVLib.getPropertyString("path"))
-            val audioTracks = summarizeTracks("audio")
-            val subTracks = summarizeTracks("sub")
-            return buildString {
-                appendLine("${context.getString(R.string.media_info_resolution)}: ${w ?: "—"}×${h ?: "—"}")
-                appendLine("${context.getString(R.string.media_info_video)}: $codec ($pix)")
-                appendLine("${context.getString(R.string.media_info_audio)}: $audio")
-                appendLine("${context.getString(R.string.media_info_audio_tracks)}: $audioTracks")
-                appendLine("${context.getString(R.string.media_info_subtitles)}: $subTracks")
-                append("${context.getString(R.string.media_info_path)}: $path")
-            }
-        }
-
-        private fun summarizeTracks(type: String): String {
-            val count = MPVLib.getPropertyInt("track-list/count") ?: 0
-            val labels = mutableListOf<String>()
-            for (i in 0 until count) {
-                val t = MPVLib.getPropertyString("track-list/$i/type") ?: continue
-                if (t != type) continue
-                val title = MPVLib.getPropertyString("track-list/$i/title")
-                val lang = MPVLib.getPropertyString("track-list/$i/lang")
-                labels += (title ?: lang ?: "#$i")
-            }
-            return if (labels.isEmpty()) "—" else labels.joinToString(", ")
-        }
     }
 }

@@ -77,7 +77,7 @@
                 android:layout_height="wrap_content"
                 android:inputType="number"
                 android:singleLine="true"
-                android:text="445"
+                android:text="@string/smb_port_default"
                 android:textColor="@color/ui_ink"
                 android:textColorHint="@color/ui_mut"
                 android:backgroundTint="@color/ui_line2" />

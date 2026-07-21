@@ -69,6 +69,18 @@ android {
     }
 }
 
+// V2-INTERACT-1：Robolectric 锁文件在 user.home 创建，
+// 沙箱环境可能限制 user.home 写入；重定向到 buildDir 子目录避坑。
+// 注意：configuration cache 不允许在执行期引用 project.buildDir，
+// 因此在配置期用 layout.buildDirectory 解析为绝对路径字符串。
+tasks.withType(Test).configureEach {
+    def robolectricHome = layout.buildDirectory.dir("robolectric-home").get().asFile
+    systemProperty 'user.home', robolectricHome.absolutePath
+    doFirst {
+        robolectricHome.mkdirs()
+    }
+}
+
 // Map versionCode so each ABI gets a different one
 // e.g. x86 with version 21 gets a versionCode of 3021
 import com.android.build.api.variant.FilterConfiguration

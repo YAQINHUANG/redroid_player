@@ -22,6 +22,7 @@ class PlayerMenuPopup(
         fun onDiagnostics()
         fun onEnterTimeline()
         fun onSwitchOrientation()
+        fun onFavorite()
     }
 
     private var popup: PopupWindow? = null
@@ -53,6 +54,9 @@ class PlayerMenuPopup(
         }
         root.findViewById<View>(R.id.menuEnterTimeline).setOnClickListener {
             closeThen { callbacks.onEnterTimeline() }
+        }
+        root.findViewById<View>(R.id.menuFavorite).setOnClickListener {
+            closeThen { callbacks.onFavorite() }
         }
         root.findViewById<View>(R.id.menuDiagnostics).setOnClickListener {
             closeThen { callbacks.onDiagnostics() }

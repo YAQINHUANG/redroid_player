@@ -152,6 +152,35 @@
     <string name="media_info_audio_tracks">音轨</string>
     <string name="media_info_subtitles">字幕</string>
     <string name="media_info_path">路径</string>
+    <!-- V2-INTERACT-1 切片 E：媒体信息分段标题与字段 -->
+    <string name="media_info_section_basic">基础</string>
+    <string name="media_info_section_hdr">HDR / 色彩</string>
+    <string name="media_info_section_playback">播放</string>
+    <string name="media_info_hdr_encoding">HDR 编码</string>
+    <string name="media_info_hdr_type">HDR 类型</string>
+    <string name="media_info_color_primaries">色彩原色</string>
+    <string name="media_info_color_matrix">色彩矩阵</string>
+    <string name="media_info_color_range">色彩范围</string>
+    <string name="media_info_framerate">帧率</string>
+    <string name="media_info_bitrate">码率 (视频 / 音频)</string>
+    <string name="media_info_hwdec">解码器 (格式 / 硬件)</string>
+    <string name="media_info_cache">缓存 (状态 / 速度 / 时长)</string>
+    <string name="media_info_dropped">丢帧 (vo / 总计)</string>
+    <!-- V2-INTERACT-1 切片 A：长按倍速 -->
+    <string name="long_press_speed_label">倍速</string>
+    <string name="pref_long_press_speed_title">长按倍速目标速度</string>
+    <string name="pref_long_press_speed_default" translatable="false">2.0</string>
+    <!-- V2-INTERACT-1 切片 D：收藏 -->
+    <string name="player_menu_favorite">收藏</string>
+    <string name="player_favorite_added">已加入收藏</string>
+    <string name="player_favorite_exists">已收藏</string>
+    <string name="player_favorite_root_missing">无法收藏：SMB 根未配置</string>
+    <!-- V2-INTERACT-1 顺手清理 F1：原硬编码抽 @string/ -->
+    <string name="speed_chip_default" translatable="false">1.0×</string>
+    <string name="smb_port_default" translatable="false">445</string>
+    <string name="advanced_menu_label_1" translatable="false">1</string>
+    <string name="advanced_menu_label_2" translatable="false">2</string>
+    <string name="advanced_menu_label_3" translatable="false">3</string>
 
     <!-- Diagnostics HUD -->
     <string name="diag_decode">解码</string>

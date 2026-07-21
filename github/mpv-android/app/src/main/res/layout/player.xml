@@ -106,7 +106,7 @@
                     android:layout_weight="1"
                     android:background="@color/player_chrome_chip"
                     android:gravity="center"
-                    android:text="1.0×"
+                    android:text="@string/speed_chip_default"
                     android:textColor="@android:color/white"
                     android:textSize="14sp" />
 

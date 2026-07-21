@@ -78,6 +78,16 @@
         android:textSize="15sp"
         android:background="?attr/selectableItemBackground" />
     <TextView
+        android:id="@+id/menuFavorite"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/player_menu_favorite"
+        android:textColor="@android:color/white"
+        android:textSize="15sp"
+        android:background="?attr/selectableItemBackground" />
+    <TextView
         android:id="@+id/menuDiagnostics"
         android:layout_width="match_parent"
         android:layout_height="48dp"

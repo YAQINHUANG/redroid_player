@@ -100,6 +100,14 @@ class HomeFragment : Fragment() {
                 }
                 startActivity(intent)
             }
+            "local_video" -> {
+                // 本地视频：item.path 是完整 file:///content:// URI（FavoriteController.parsePath 直接存原 path）
+                val intent = Intent(requireContext(), MPVActivity::class.java).apply {
+                    action = Intent.ACTION_VIEW
+                    data = Uri.parse(item.path)
+                }
+                startActivity(intent)
+            }
             "smb_dir" -> {
                 val intent = Intent(requireContext(), FileBrowserActivity::class.java).apply {
                     putExtra(FileBrowserActivity.EXTRA_ROOT_ID, item.rootId)

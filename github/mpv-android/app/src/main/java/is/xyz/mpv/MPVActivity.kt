@@ -112,6 +112,15 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // 当前播放路径，用于写入最近播放（V1-UI-1 Task 12）
     private var currentFilepath: String? = null
 
+    // V2-INTERACT-1 切片 A：长按倍速
+    // 长按进入倍速前的原速，松手恢复
+    private var savedPlaybackSpeed: Double = 1.0
+    // 长按倍速目标速度（从 prefs 读取，默认 2.0）
+    private var longPressSpeedTarget: Double = 2.0
+    // 长按检查调度器：500ms 后回调 gestures.checkLongPress()
+    private val longPressHandler = Handler(Looper.getMainLooper())
+    private val longPressRunnable = Runnable { gestures.checkLongPress() }
+
     private lateinit var binding: PlayerBinding
     private lateinit var gestures: TouchGestures
     private val seekController = SeekController(SEEK_BAR_PRECISION)
@@ -396,6 +405,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         activityIsForeground = false
         timelineController?.release()
         timelineController = null
+        // H2-1 修复：双保险，onDestroy 也清理长按倍速调度
+        longPressHandler.removeCallbacks(longPressRunnable)
 
         if (becomingNoisyReceiverRegistered) {
             unregisterReceiver(becomingNoisyReceiver)
@@ -514,6 +525,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
         activityIsForeground = false
         eventUiHandler.removeCallbacksAndMessages(null)
+        // H2-1 修复：清理长按倍速调度，避免退后台后 500ms 内仍触发 onPropertyChange(LongPressSpeed)
+        longPressHandler.removeCallbacks(longPressRunnable)
         if (isFinishing) {
             savePosition()
             saveRecent()
@@ -565,6 +578,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         this.playlistExitWarning = prefs.getBoolean("playlist_exit_warning", true)
         this.newIntentReplace = prefs.getBoolean("new_intent_replace", false)
         this.smoothSeekGesture = prefs.getBoolean("seek_gesture_smooth", false)
+        // V2-INTERACT-1 切片 A：长按倍速目标速度（默认 2.0）
+        this.longPressSpeedTarget = prefs.getString("long_press_speed", getString(R.string.pref_long_press_speed_default))
+            ?.toDoubleOrNull() ?: 2.0
     }
 
     private fun writeSettings() {
@@ -1520,6 +1536,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 override fun onDecodeMode() = openDecodeModePanel()
                 override fun onDiagnostics() = toggleDiagnosticsHud()
                 override fun onEnterTimeline() = openTimelineDetail()
+                // V2-INTERACT-1 切片 D：收藏当前播放文件
+                override fun onFavorite() = addCurrentFavorite()
             })
         }
         playerMenu!!.show(binding.overflowBtn)
@@ -2365,6 +2383,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun onPropertyChange(p: PropertyChange, diff: Float) {
+        // H2-1 修复：Activity 退后台/销毁后，longPressHandler 仍可能投递 longPressRunnable
+        // 触发 onPropertyChange(LongPressSpeed) 操作已销毁的 player，需入口守卫
+        if (!activityIsForeground) return
         if (userIsOperatingTimeline || !timelineGestureLock.allowsVideoGestures()) {
             if (p == PropertyChange.Seek || p == PropertyChange.Finalize) return
         }
@@ -2459,6 +2480,61 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             PropertyChange.Custom -> {
                 val keycode = 0x10002 + diff.toInt()
                 MPVLib.command(arrayOf("keypress", "0x%x".format(keycode)))
+            }
+
+            /* V2-INTERACT-1 切片 A：长按倍速
+             * diff > 0.5f 表示进入倍速；diff == 0.0f 表示退出倍速（松手或第二指落下）
+             * 进入时保存原速并切换到 longPressSpeedTarget，退出时恢复原速并释放 VIDEO 锁（H1）
+             * 倍速期间禁发 seek/截图/解码/SMB 请求（硬门禁 M2） */
+            PropertyChange.LongPressSpeed -> {
+                if (diff > 0.5f) {
+                    savedPlaybackSpeed = player.playbackSpeed ?: 1.0
+                    player.playbackSpeed = longPressSpeedTarget
+                    gestureTextView.text = getString(R.string.long_press_speed_label) + " " +
+                        String.format("%.1f×", longPressSpeedTarget)
+                    gestureTextView.visibility = View.VISIBLE
+                } else {
+                    player.playbackSpeed = savedPlaybackSpeed
+                    gestureTextView.visibility = View.GONE
+                    // H1：退出倍速必须释放 VIDEO 锁，避免锁泄漏
+                    timelineGestureLock.release(GestureLockOwner.VIDEO)
+                }
+            }
+        }
+    }
+
+    // V2-INTERACT-1 切片 A：TouchGesturesObserver 调度长按检查
+    // 每次 ACTION_DOWN 调度一次，500ms 后回调 gestures.checkLongPress()
+    // 先 removeCallbacks 避免重复调度
+    override fun scheduleLongPressCheck() {
+        longPressHandler.removeCallbacks(longPressRunnable)
+        longPressHandler.postDelayed(longPressRunnable, 500L)
+    }
+
+    // V2-INTERACT-1 切片 D：收藏当前播放文件
+    // 从 currentFilepath 解析 rootId（C1 修复：不再从 intent extra 取）
+    // rootId 解析失败（nassmb:// 但 URI 异常）→ Toast 拒绝并返回（M4 修复）
+    // path+rootId 去重：已存在则 Toast 提示，否则新增
+    // H2-2 修复：对齐 saveRecent 模式加 try-catch，避免数据库异常被 GlobalScope 静默吞掉
+    private fun addCurrentFavorite() {
+        val path = currentFilepath ?: run {
+            Toast.makeText(this, R.string.player_favorite_root_missing, Toast.LENGTH_SHORT).show()
+            return
+        }
+        kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val dao = `is`.xyz.mpv.data.dao.ManualQuickAccessDao(this@MPVActivity)
+                val result = `is`.xyz.mpv.player.FavoriteController.addFavorite(dao, path)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    val msgRes = when (result) {
+                        `is`.xyz.mpv.player.AddFavoriteResult.Added -> R.string.player_favorite_added
+                        `is`.xyz.mpv.player.AddFavoriteResult.Updated -> R.string.player_favorite_exists
+                        `is`.xyz.mpv.player.AddFavoriteResult.RejectedRootMissing -> R.string.player_favorite_root_missing
+                    }
+                    Toast.makeText(this@MPVActivity, msgRes, Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "addCurrentFavorite failed: ${e.message}")
             }
         }
     }

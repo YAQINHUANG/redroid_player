@@ -19,10 +19,17 @@ enum class PropertyChange {
     SeekFixed,
     PlayPause,
     Custom,
+
+    /* Long press gestures */
+    LongPressSpeed,
 }
 
 internal interface TouchGesturesObserver {
     fun onPropertyChange(p: PropertyChange, diff: Float)
+
+    // 调度长按倍速检查：由 MPVActivity 用 Handler.postDelayed(500ms) 实现，
+    // 500ms 后回调 gestures.checkLongPress()。
+    fun scheduleLongPressCheck()
 }
 
 internal class TouchGestures(private val observer: TouchGesturesObserver) {
@@ -33,6 +40,7 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
         ControlSeek,
         ControlVolume,
         ControlBright,
+        LongPressSpeed,
     }
 
     private var state = State.Up
@@ -53,6 +61,9 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
     private var height = 0f
     // minimum movement which triggers a Control state
     private var trigger = 0f
+
+    // 长按倍速调度标记：ACTION_DOWN 时置 true，500ms 后由 checkLongPress() 消费
+    private var longPressScheduled = false
 
     // which property change should be invoked where
     private var gestureHoriz = State.Down
@@ -100,6 +111,12 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
         // do not trigger on X% of screen top/bottom
         // this is so that user can open android status bar
         private const val DEADZONE = 5
+
+        // 长按倍速触发的延迟（ms）
+        private const val LONG_PRESS_DELAY = 500L
+
+        // 长按倍速期间的移动死区倍率（trigger * 此值），超出则退出倍速
+        private const val LONG_PRESS_EXIT_TRIGGER_MULT = 2f
     }
 
     private fun processTap(p: PointF): Boolean {
@@ -169,12 +186,37 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
                 sendPropertyChange(PropertyChange.Volume, CONTROL_VOLUME_MAX * dr)
             State.ControlBright ->
                 sendPropertyChange(PropertyChange.Bright, CONTROL_BRIGHT_MAX * dr)
+            State.LongPressSpeed -> {
+                // 倍速期间不进入 ControlSeek；移动超出死区则退出倍速
+                val moved = PointF(initialPos.x - p.x, initialPos.y - p.y).length()
+                if (moved > trigger * LONG_PRESS_EXIT_TRIGGER_MULT) {
+                    exitLongPressSpeed()
+                }
+            }
         }
         return state != State.Up && state != State.Down
     }
 
     private fun sendPropertyChange(p: PropertyChange, diff: Float) {
         observer.onPropertyChange(p, diff)
+    }
+
+    // 长按倍速：由 observer 在 ACTION_DOWN 后 500ms 调度调用
+    fun checkLongPress() {
+        if (state == State.Down && longPressScheduled) {
+            longPressScheduled = false
+            state = State.LongPressSpeed
+            // 禁止后续双击触发（与 processTap 的 lastTapTime 机制配合）
+            lastTapTime = 0
+            sendPropertyChange(PropertyChange.LongPressSpeed, 1.0f)
+        }
+    }
+
+    // 退出倍速模式：发 exit 事件，state=Up（不再进 ControlSeek，需重新 ACTION_DOWN）
+    private fun exitLongPressSpeed() {
+        longPressScheduled = false
+        sendPropertyChange(PropertyChange.LongPressSpeed, 0.0f)
+        state = State.Up
     }
 
     fun syncSettings(prefs: SharedPreferences, resources: Resources) {
@@ -212,12 +254,19 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
         }
         var gestureHandled = false
         val point = PointF(e.x, e.y)
-        when (e.action) {
-            MotionEvent.ACTION_UP -> {
-                gestureHandled = processMovement(point) or processTap(point)
-                if (state != State.Down)
-                    sendPropertyChange(PropertyChange.Finalize, 0f)
-                state = State.Up
+        when (e.actionMasked) {
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                longPressScheduled = false
+                if (state == State.LongPressSpeed) {
+                    // 倍速模式抬指：发 exit，跳过 Finalize（H2 修复）
+                    sendPropertyChange(PropertyChange.LongPressSpeed, 0.0f)
+                    state = State.Up
+                } else {
+                    gestureHandled = processMovement(point) or processTap(point)
+                    if (state != State.Down)
+                        sendPropertyChange(PropertyChange.Finalize, 0f)
+                    state = State.Up
+                }
             }
             MotionEvent.ACTION_DOWN -> {
                 // deadzone on top/bottom
@@ -227,11 +276,31 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
                 processTap(point)
                 lastPos.set(point)
                 state = State.Down
+                // 调度长按倍速检查（500ms 后由 observer 回调 checkLongPress）
+                longPressScheduled = true
+                observer.scheduleLongPressCheck()
                 // always return true on ACTION_DOWN to continue receiving events
                 gestureHandled = true
             }
             MotionEvent.ACTION_MOVE -> {
-                gestureHandled = processMovement(point)
+                if (state == State.LongPressSpeed) {
+                    // 倍速期间消费 MOVE 但不走 ControlSeek；超死区则退出
+                    processMovement(point)
+                    gestureHandled = true
+                } else {
+                    gestureHandled = processMovement(point)
+                }
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                if (state == State.LongPressSpeed) {
+                    // 倍速期间第二指落下：立即退出倍速并释放 VIDEO 锁（H3 修复）
+                    // 注意：Android 事件分发不会把 player 的事件路由到兄弟 TimelineStripView，
+                    // 因此这里只是让 TouchGestures 不消费该事件，让 player.setOnTouchListener 返回 false，
+                    // 由用户抬起第一指后重新双指触发时间线密度缩放。
+                    // 真机双指验收要求见 AGENTS.md 时间线硬门禁。
+                    exitLongPressSpeed()
+                    return false
+                }
             }
         }
         return gestureHandled
