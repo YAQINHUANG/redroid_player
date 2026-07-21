@@ -1,7 +1,8 @@
 # 项目进度事实源
 
 **修订历史:**
-- V52 (2026-07-21): **切片 `V2-INTERACT-1` 开发侧完成（未 commit）**。PRD V2 第 55 行衍生交互 5 项全部落地：长按倍速（默认 2×，松手恢复）/ 双击快进后退（左 -10s / 右 +10s）/ 画面横滑（GestureZone 锁定规则）/ 收藏（pathInShare 存储 + 首页快速访问持久化）/ HDR/缓存信息面板（MediaInfoSectionBuilder 三段：基础/HDR色彩/播放）。内环①→⑥ 全通过：基线 BUILD SUCCESSFUL → 计划 V3 落盘 + 对抗审查 → 多 Subagent 并行 TDD → 全量 262 单测绿 + assembleDefaultDebug 绿 → 5 维度对抗审查第一轮发现 2 Critical + 8 High 全部修复 → 第二轮 0 Critical / 0 High 通过。顺手清理 V50 遗留 3 处英文硬编码（`player.xml:109` 1.0× → `@string/speed_chip_default`；`activity_smb_config.xml:80` 445 → `@string/smb_port_default`；`dialog_advanced_menu.xml` 序号 → `@string/advanced_menu_label_1/2/3`）。5556 真机 6 项场景验证：长按倍速/双击快进后退/画面横滑/收藏/HDR信息面板/回归全部 PASS，双指缩放保持 V46 弱旁证（本轮无相关代码改动）。改动文件 12 修改 + 5 新增（含 1 计划文档；业务源码 16 个，超 ≤12 软约束，主因 5 子任务横切多文件，已在对抗审查报告说明）。C1 Critical 修复：`FavoriteController` 改为存储 pathInShare（与 `FileBrowserFragment.addBookmark` 一致），避免 `HomeFragment.onQuickAccessClick` 双重前缀 URI 损坏。H1/H2/H3 修复：`HomeFragment` 加 `local_video` 分支；`MPVActivity` 生命周期清理 `longPressHandler` + `addCurrentFavorite` try-catch + 入口守卫；`TouchGestures` 注释纠正。`build.gradle` 修 Robolectric 锁文件 configuration cache 兼容。计划 `docs/superpowers/plans/2026-07-21-v2-interact-1.md` V3；对抗审查 `docs/superpowers/reviews/2026-07-21-v2-interact-1-adversarial-review.md`；真机证据 `build_output/v2_interact_1_qa/`。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed（A/D 弱旁证保持）。**不得**触碰 R0-7（libsmb2 凭证）。R0-7 仍 Critical 开放。等待用户授权 commit、不 push。
+- V53 (2026-07-21): **外环 1+2+3 V52 切片四维对抗审查通过**（代码 / 文档 / UI / PRD；0 新增 Critical / 0 新增 High）。同步实际 `HEAD=3dd4741`（V52 切片 commit；功能父 `975f77b` V49 文档关），纠正 V52 修订条目「未 commit / 等待用户授权 commit」与实际已 commit 的漂移；同步「当前基线」表 HEAD 字段（`975f77b` → `3dd4741`）与「当前阶段与下一切片」首行。基线 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE）。V52 五项 PRD V2 衍生交互（长按倍速 / 双击快进后退 / 画面横滑 / 收藏 / HDR/缓存信息面板）全部落地验证通过；V50 轻微跑偏消除（PRD V2 衍生交互补齐）。审查发现 6 Low（注释/描述错位，不阻断）：L-2 `MPVActivity.kt:2487/2499` 注释 H1↔H3 标号错位；L-3 V52 修订条目「GestureZone 锁定规则」描述错位（实际由 `timelineGestureLock` + `MpvCommandGate` 串行化）；L-4 倍速硬门禁注释措辞偏强；L-5 文件数 5 vs 6 不一致；L-6 `BackgroundPlaybackService.grabThumbnail` 不受 H2 守卫覆盖（当前无副作用）；L-1 沿用 `activityIsForeground` 入口守卫超范围（保守修复）。UI 漂移：`values-zh-rCN/strings.xml` 缺 17 个 V52 新增 key（运行时因默认 values 已简体中文不致英文外溢，双语同步流程漂移）；`player.xml:228-293` 与 `view_timeline_detail.xml` 重复定义仍存在（V50 遗留，V52 未触及）。建议下一切片 `V2-PERF-ACCEPT`（100GB 4K 30 分钟稳定性 + SMB 断线恢复测试矩阵，PRD §性能目标 + §验收原则硬性验收）或 `R0-7`（libsmb2 凭证，需用户授权）。审查报告 `docs/superpowers/reviews/2026-07-21-v52-cross-slice-adversarial-review.md`。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed（A/D 弱旁证保持；100GB/SMB 断线恢复未验收）。R0-7 仍 Critical 开放。用户授权 commit、不 push。
+- V52 (2026-07-21): **切片 `V2-INTERACT-1` 开发侧完成（已 commit `3dd4741`）**。PRD V2 第 55 行衍生交互 5 项全部落地：长按倍速（默认 2×，松手恢复）/ 双击快进后退（左 -10s / 右 +10s）/ 画面横滑（GestureZone 锁定规则）/ 收藏（pathInShare 存储 + 首页快速访问持久化）/ HDR/缓存信息面板（MediaInfoSectionBuilder 三段：基础/HDR色彩/播放）。内环①→⑥ 全通过：基线 BUILD SUCCESSFUL → 计划 V3 落盘 + 对抗审查 → 多 Subagent 并行 TDD → 全量 262 单测绿 + assembleDefaultDebug 绿 → 5 维度对抗审查第一轮发现 2 Critical + 8 High 全部修复 → 第二轮 0 Critical / 0 High 通过。顺手清理 V50 遗留 3 处英文硬编码（`player.xml:109` 1.0× → `@string/speed_chip_default`；`activity_smb_config.xml:80` 445 → `@string/smb_port_default`；`dialog_advanced_menu.xml` 序号 → `@string/advanced_menu_label_1/2/3`）。5556 真机 6 项场景验证：长按倍速/双击快进后退/画面横滑/收藏/HDR信息面板/回归全部 PASS，双指缩放保持 V46 弱旁证（本轮无相关代码改动）。改动文件 12 修改 + 5 新增（含 1 计划文档；业务源码 16 个，超 ≤12 软约束，主因 5 子任务横切多文件，已在对抗审查报告说明）。C1 Critical 修复：`FavoriteController` 改为存储 pathInShare（与 `FileBrowserFragment.addBookmark` 一致），避免 `HomeFragment.onQuickAccessClick` 双重前缀 URI 损坏。H1/H2/H3 修复：`HomeFragment` 加 `local_video` 分支；`MPVActivity` 生命周期清理 `longPressHandler` + `addCurrentFavorite` try-catch + 入口守卫；`TouchGestures` 注释纠正。`build.gradle` 修 Robolectric 锁文件 configuration cache 兼容。计划 `docs/superpowers/plans/2026-07-21-v2-interact-1.md` V3；对抗审查 `docs/superpowers/reviews/2026-07-21-v2-interact-1-adversarial-review.md`；真机证据 `build_output/v2_interact_1_qa/`。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed（A/D 弱旁证保持）。**不得**触碰 R0-7（libsmb2 凭证）。R0-7 仍 Critical 开放。等待用户授权 commit、不 push。
 - V51 (2026-07-20): **文档对齐更新**（用户授权「有问题的文档要对齐更新」）。AGENTS.md V3 修正「黑底紫色未获视觉验收」过期描述为「V3.5 浅暖蓝已落地」（R0-5-A/B/C 已入库，`ui_acc=#185FA5`、`ui_acc2=#85B7EB`，三套隔离主题 `AppTheme` / `AppTheme.Browser` / `AppTheme.Preference`）；`docs/superpowers/reviews/2026-07-20-timeline-baseline-adversarial-review.md` V2 修正 §4 「黑底紫主题仍未获视觉验收」事实错误；`docs/superpowers/reviews/2026-07-20-cross-slice-adversarial-review.md` 同步标注 AGENTS.md 已更新。零业务 diff；不 push。
 - V50 (2026-07-20): **外环 1+2+3 跨切片四维对抗审查通过**（代码 / 文档 / UI / PRD；0 新增 Critical / 0 新增 High）。同步实际 `HEAD=975f77b`（V49 文档关 commit；功能父 `b5d2b9c` Task A→D），纠正 V49 修订条目未同步顶层 HEAD 字段导致的漂移。基线 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE）。新增建议下一切片 `V2-INTERACT-1`（PRD V2 衍生交互：长按倍速 / 双击快进后退 / 画面横滑 / 收藏 + HDR/缓存信息面板）。R0-7（libsmb2 凭证）仍 Critical 开放，需用户授权另开切片。审查报告 `docs/superpowers/reviews/2026-07-20-cross-slice-adversarial-review.md`。**不得**标时间线完整交付 / Task E 全契约 Closed。用户授权 commit、不 push。
 - V49 (2026-07-20): **切片 `R0-TL-PLAYING-STRIP-UX` 分支 A 文档关**（用户确认播放中迷你条+详情条空槽观感「可以」/可接受）。**仅**关闭「播放中空槽观感」子债；零业务 diff；PLAY-ZERO 保持。**不得**整项关闭 R0-THUMB-FILL / 时间线完整交付 / Task E 4.1–4.4 Closed；A/D 弱旁证保持。用户授权 commit、不 push。计划/验收：`docs/superpowers/plans/2026-07-20-r0-tl-playing-strip-ux.md` V3；用户结论 `2026-07-20-r0-tl-playing-strip-ux-task1-user-verdict.md` V2；实现对抗审查 N/A `2026-07-20-r0-tl-playing-strip-ux-adversarial-review.md`。
@@ -62,10 +63,10 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`975f77b`**（V49 文档关 commit；功能父 `b5d2b9c` Task A→D；更早 `2be5cc9` 迷你条+历史 PLAY-A） |
+| 根仓提交（当前开发基线） | **`3dd4741`**（V52 切片 V2-INTERACT-1 commit；功能父 `975f77b` V49 文档关；更早 `b5d2b9c` Task A→D；`2be5cc9` 迷你条+历史 PLAY-A） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-20 V50 复跑：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE） |
+| 构建 | 2026-07-21 V53 复跑：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE） |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | `192.168.192.159:5556`，当前包 `versionCode=8046`；**B 拖动 + C 双指用户确认通过**；A 弱旁证；D 弱旁证；B/C logcat 可选补采 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
@@ -93,17 +94,17 @@
 
 ## 当前阶段与下一切片
 
-HEAD=`975f77b`（V49 文档关 commit + **V50 跨切片四维对抗审查**；功能父 `b5d2b9c` Task A→D；**未 push**）。A/B/C/D 切片对抗审查 + V48 基线总对抗审查 + V50 跨切片四维对抗审查均已通过。**V52 切片 `V2-INTERACT-1` 开发侧完成（未 commit）**：内环①→⑥ 全通过，5 项 PRD 衍生交互落地，5556 真机 6 项场景验证全部 PASS（双指缩放保持 V46 弱旁证）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed（A/D 弱旁证保持）。R0-7 仍禁止擅自触碰。
+HEAD=`3dd4741`（V52 切片 `V2-INTERACT-1` commit + **V53 四维对抗审查**；功能父 `975f77b` V49 文档关；**未 push**）。A/B/C/D 切片对抗审查 + V48 基线总对抗审查 + V50 跨切片四维对抗审查 + V53 V52 切片四维对抗审查均已通过。V52 五项 PRD V2 衍生交互（长按倍速 / 双击快进后退 / 画面横滑 / 收藏 / HDR/缓存信息面板）全部落地验证通过，5556 真机 6 项场景 PASS（双指缩放保持 V46 弱旁证）。V50 轻微跑偏消除。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed（A/D 弱旁证保持；100GB/SMB 断线恢复未验收）。R0-7 仍禁止擅自触碰。
 
 下一动作：
 
-1. **用户授权 commit** `V2-INTERACT-1` 切片（中文 commit message；不 push）。
-2. **后续债**：标尺帧缓存、A/D 弱旁证强化、Scrub 深度增强仍暂缓；R0-7 libsmb2 凭证须用户授权另开切片；`player.xml` 与 `view_timeline_detail.xml` 重复定义 + `TimelineController.preview` UNUSED_PARAMETER 残留 + `TimelineCoordinateModel.zoomByDeltaSpan` 死代码待后续清理（V52 已清理 V50 遗留 3 处英文硬编码）。
-3. **下一切片建议**：用户决定（候选：R0-7 libsmb2 凭证切片 / 时间线后续债 / 其他 PRD 衍生交互）。
-4. **勿 push** 直至用户另行要求。
+1. **下一切片**：`V2-PERF-ACCEPT`（100GB 4K 30 分钟稳定性 + SMB 断线恢复测试矩阵；PRD §性能目标 + §验收原则硬性验收）或 `R0-7`（libsmb2 凭证，需用户授权）。
+2. **后续债**：标尺帧缓存、A/D 弱旁证强化、Scrub 深度增强仍暂缓；R0-7 libsmb2 凭证须用户授权另开切片；`player.xml` 与 `view_timeline_detail.xml` 重复定义 + `TimelineController.preview` UNUSED_PARAMETER 残留 + `TimelineCoordinateModel.zoomByDeltaSpan` 死代码待后续清理（V52 已清理 V50 遗留 3 处英文硬编码）；`values-zh-rCN/strings.xml` 缺 17 个 V52 新增 key 待补齐；V53 审查 6 Low（注释/描述错位）待后续切片顺手清理。
+3. **勿 push** 直至用户另行要求。
 
 ## 证据与审计
 
+- **V53 V52 切片四维对抗审查**：`docs/superpowers/reviews/2026-07-21-v52-cross-slice-adversarial-review.md`（代码 / 文档 / UI / PRD 四维；0 新增 Critical / 0 新增 High；6 Low 不阻断；R0-7 仍 Critical 开放）
 - **V52 切片 `V2-INTERACT-1` 对抗审查**：`docs/superpowers/reviews/2026-07-21-v2-interact-1-adversarial-review.md`（5 维度：需求/模块/交叉/回归/文档；第二轮 0 Critical / 0 High 通过）；真机证据 `build_output/v2_interact_1_qa/`（6 项场景全部 PASS，双指缩放保持 V46 弱旁证）
 - **V50 跨切片四维对抗审查**：`docs/superpowers/reviews/2026-07-20-cross-slice-adversarial-review.md`（代码 / 文档 / UI / PRD 四维；0 新增 Critical / 0 新增 High；R0-7 仍 Critical 开放）
 - 当前详细审计：`docs/superpowers/reviews/2026-07-18-project-status-audit.md`
