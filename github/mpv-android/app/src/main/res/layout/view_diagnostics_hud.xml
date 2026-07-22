@@ -21,13 +21,59 @@
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/diagnosticsHudBody"
+        android:id="@+id/diagnosticsHudDecode"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:lineSpacingExtra="2dp"
         android:textColor="@color/ui_bar_on_dark"
         android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/diagnosticsHudSpeed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/ui_bar_on_dark"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/diagnosticsHudDropped"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/ui_bar_on_dark"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/diagnosticsHudCache"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/ui_bar_on_dark"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/diagnosticsHudSmb"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/ui_bar_on_dark"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/diagnosticsHudNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/ui_warn"
+        android:textSize="11sp"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/diagnosticsHudDetails"

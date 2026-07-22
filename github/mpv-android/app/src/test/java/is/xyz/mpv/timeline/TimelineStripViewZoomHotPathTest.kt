@@ -132,7 +132,7 @@ class TimelineStripViewZoomHotPathTest {
         val host = DualStripHost()
         // 避免 width=0 的 onDraw 把 viewportWidthPx 夹成 0，进而密度无法变化。
         host.layoutStrips(800, 120)
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.attachStripListeners()
         controller.onDurationOrViewport(120.0, 800f)
         // uiCoalescer 走 postOnAnimation，Robolectric idle 未必刷帧；此处同步绑模型以测热路径。
@@ -193,13 +193,6 @@ class TimelineStripViewZoomHotPathTest {
             0,
             0,
         )
-    }
-
-    private class RecordingPreview : TimelinePreviewProvider {
-        override fun request(gen: Long, t: Double, outSize: Int, cb: (Long, android.graphics.Bitmap?) -> Unit) {}
-        override fun grabCurrent(outSize: Int, cb: (android.graphics.Bitmap?) -> Unit) {}
-        override fun cancelAll() {}
-        override fun release() {}
     }
 
     private class DualStripHost : TimelineController.Host {

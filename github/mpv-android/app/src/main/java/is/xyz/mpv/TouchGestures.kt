@@ -293,7 +293,7 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 if (state == State.LongPressSpeed) {
-                    // 倍速期间第二指落下：立即退出倍速并释放 VIDEO 锁（H3 修复）
+                    // 倍速期间第二指落下：立即退出倍速并释放 VIDEO 锁（H1 修复）
                     // 注意：Android 事件分发不会把 player 的事件路由到兄弟 TimelineStripView，
                     // 因此这里只是让 TouchGestures 不消费该事件，让 player.setOnTouchListener 返回 false，
                     // 由用户抬起第一指后重新双指触发时间线密度缩放。

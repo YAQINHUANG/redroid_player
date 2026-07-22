@@ -57,29 +57,12 @@ class TimelineCoordinateModel(
         densityPxPerSec = (densityPxPerSec * exp(logDensityDelta)).coerceIn(minD, maxD)
     }
 
-    /**
-     * 单测对比旁路：按双指间距位移线性更新密度。
-     * **不得**用于生产 `onScale` 热路径（见计划 §3.1 / Task C R4）。
-     */
-    @Deprecated(
-        message = "生产热路径请用 zoomBySpanVelocity；本方法仅保留单测对比",
-        replaceWith = ReplaceWith("zoomBySpanVelocity(spanVelocityPxPerSec, elapsedMs)"),
-    )
-    fun zoomByDeltaSpan(deltaSpanPx: Float) {
-        if (!deltaSpanPx.isFinite() || deltaSpanPx == 0f) return
-        val (minD, maxD) = clampDensityBounds()
-        val vw = viewportWidthPx.coerceAtLeast(1f)
-        val factor = (1f + ZOOM_SENSITIVITY * deltaSpanPx / vw).coerceAtLeast(MIN_ZOOM_FACTOR)
-        densityPxPerSec = (densityPxPerSec * factor).coerceIn(minD, maxD)
-    }
-
     companion object {
-        /** 指尖每滑过约 1/6 视口宽，密度相对变化约 100%（deltaSpan 旁路）。 */
+        /** 指尖每滑过约 1/6 视口宽时的参考灵敏度（用于 SPAN_VELOCITY_LOG_GAIN）。 */
         const val ZOOM_SENSITIVITY = 6f
-        private const val MIN_ZOOM_FACTOR = 1f / 16f
         /**
          * 速度→对数密度增益。
-         * 与旧 deltaSpan 旁路在参考视口 1000px 上同阶：GAIN = ZOOM_SENSITIVITY / 1000，
+         * 与历史 deltaSpan 旁路在参考视口 1000px 上同阶：GAIN = ZOOM_SENSITIVITY / 1000，
          * 使 Δlog(d) ≈ 6·Δspan/vw（Δt_frame≈Δt_event 时），慢速可感知、快速更大。
          */
         internal const val SPAN_VELOCITY_LOG_GAIN = ZOOM_SENSITIVITY / 1000f

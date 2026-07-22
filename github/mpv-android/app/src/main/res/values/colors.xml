@@ -65,4 +65,8 @@
     <color name="player_diag_bg">@color/player_chrome_bar</color>
     <color name="player_diag_title">@color/ui_warn</color>
     <color name="player_diag_link">@color/ui_acc2</color>
+
+    <!-- LOW-CLEANUP-1：解码模式面板选中/未选中（替代硬编码 Indigo） -->
+    <color name="player_decode_selected">@color/ui_acc</color>
+    <color name="player_decode_unselected">#33FFFFFF</color>
 </resources>

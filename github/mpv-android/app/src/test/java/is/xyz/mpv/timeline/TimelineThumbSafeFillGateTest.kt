@@ -156,7 +156,6 @@ class TimelineThumbSafeFillGateTest {
         val host = AppHost(paused = true)
         val controller = TimelineController(
             host = host,
-            preview = NoopPreview(),
             memoryCache = cache,
             enabled = true,
             frameSource = source,
@@ -192,13 +191,6 @@ class TimelineThumbSafeFillGateTest {
             grabCount++
             return bitmap
         }
-    }
-
-    private class NoopPreview : TimelinePreviewProvider {
-        override fun request(gen: Long, t: Double, outSize: Int, cb: (Long, Bitmap?) -> Unit) {}
-        override fun grabCurrent(outSize: Int, cb: (Bitmap?) -> Unit) {}
-        override fun cancelAll() {}
-        override fun release() {}
     }
 
     private open class DetailHost(paused: Boolean) : TimelineController.Host {

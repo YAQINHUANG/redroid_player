@@ -15,6 +15,7 @@ import `is`.xyz.mpv.settings.DecodeMode
 /**
  * 屏㉓ 诊断 HUD：仅可见时 1s 轮询；路径经 PathRedactor；无密码。
  * 独立于 statsTextView / stats.lua。
+ * LOW-CLEANUP-1：5 字段分块 TextView（解码/读取/丢帧/缓存/SMB）+ 可选备注。
  */
 class DiagnosticsHudController(
     private val context: Context,
@@ -23,7 +24,12 @@ class DiagnosticsHudController(
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private var root: View? = null
-    private var body: TextView? = null
+    private var decodeView: TextView? = null
+    private var speedView: TextView? = null
+    private var droppedView: TextView? = null
+    private var cacheView: TextView? = null
+    private var smbView: TextView? = null
+    private var noteView: TextView? = null
     private var visible = false
 
     private val tick = object : Runnable {
@@ -41,7 +47,12 @@ class DiagnosticsHudController(
     fun show() {
         if (root == null) {
             val v = LayoutInflater.from(context).inflate(R.layout.view_diagnostics_hud, host, false)
-            body = v.findViewById(R.id.diagnosticsHudBody)
+            decodeView = v.findViewById(R.id.diagnosticsHudDecode)
+            speedView = v.findViewById(R.id.diagnosticsHudSpeed)
+            droppedView = v.findViewById(R.id.diagnosticsHudDropped)
+            cacheView = v.findViewById(R.id.diagnosticsHudCache)
+            smbView = v.findViewById(R.id.diagnosticsHudSmb)
+            noteView = v.findViewById(R.id.diagnosticsHudNote)
             v.findViewById<View>(R.id.diagnosticsHudDetails).setOnClickListener { onDetails() }
             host.addView(v)
             root = v
@@ -64,12 +75,31 @@ class DiagnosticsHudController(
         hide()
         root?.let { host.removeView(it) }
         root = null
-        body = null
+        decodeView = null
+        speedView = null
+        droppedView = null
+        cacheView = null
+        smbView = null
+        noteView = null
     }
 
     private fun refresh() {
-        body?.text = collectSnapshot().toHudLines(context)
-            .joinToString("\n") { (k, v) -> "$k: $v" }
+        val snap = collectSnapshot()
+        val ctx = context
+        decodeView?.text =
+            "${ctx.getString(R.string.diag_decode)}: ${snap.preferredLabel} → ${snap.actualDecoder}"
+        speedView?.text = "${ctx.getString(R.string.diag_speed)}: ${snap.speedText}"
+        droppedView?.text = "${ctx.getString(R.string.diag_dropped)}: ${snap.droppedFrames}"
+        cacheView?.text = "${ctx.getString(R.string.diag_cache)}: ${snap.cacheText}"
+        smbView?.text = "${ctx.getString(R.string.diag_smb)}: ${snap.smbText}"
+        noteView?.apply {
+            if (snap.fallbackNote.isBlank()) {
+                visibility = View.GONE
+            } else {
+                visibility = View.VISIBLE
+                text = "${ctx.getString(R.string.diag_note)}: ${snap.fallbackNote}"
+            }
+        }
     }
 
     fun collectSnapshot(): DiagnosticSnapshot {

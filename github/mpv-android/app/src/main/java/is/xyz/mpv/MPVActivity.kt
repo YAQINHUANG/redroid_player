@@ -15,7 +15,6 @@ import `is`.xyz.mpv.player.SubtitleOptions
 import `is`.xyz.mpv.player.SubtitlePanel
 import `is`.xyz.mpv.player.TrackRow
 import `is`.xyz.mpv.settings.PathRedactor
-import `is`.xyz.mpv.timeline.DisabledPreviewProvider
 import `is`.xyz.mpv.timeline.GestureLockOwner
 import `is`.xyz.mpv.timeline.TimelineController
 import `is`.xyz.mpv.timeline.TimelineGestureLock
@@ -1557,7 +1556,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         val prefs = getDefaultSharedPreferences(this)
         val enabled = prefs.getBoolean("timeline_enabled", true)
         // 拖动预览改走主 Surface seek，不再用 MainGrab 截图遮罩
-        val preview = DisabledPreviewProvider()
         val host = object : TimelineController.Host {
             override fun context() = this@MPVActivity
             // live 读空时回退 psc.pause（属性回调缓存），避免 4× 暂停补图被误判为 playing。
@@ -1614,7 +1612,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 userIsOperatingTimeline = active
             }
         }
-        timelineController = TimelineController(host, preview, enabled = enabled).also {
+        timelineController = TimelineController(host = host, enabled = enabled).also {
             it.attachStripListeners()
             it.onDurationOrViewport(psc.durationSec.toDouble().coerceAtLeast(1.0), resources.displayMetrics.widthPixels.toFloat())
             // 勿在此处读 video-params：onCreate 时 libmpv 可能尚未 init。
@@ -2485,7 +2483,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             /* V2-INTERACT-1 切片 A：长按倍速
              * diff > 0.5f 表示进入倍速；diff == 0.0f 表示退出倍速（松手或第二指落下）
              * 进入时保存原速并切换到 longPressSpeedTarget，退出时恢复原速并释放 VIDEO 锁（H1）
-             * 倍速期间禁发 seek/截图/解码/SMB 请求（硬门禁 M2） */
+             * 倍速期间不调度 seek/截图/解码/SMB（与时间线手势锁配合，避免热路径干扰） */
             PropertyChange.LongPressSpeed -> {
                 if (diff > 0.5f) {
                     savedPlaybackSpeed = player.playbackSpeed ?: 1.0

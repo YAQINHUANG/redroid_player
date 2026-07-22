@@ -14,7 +14,6 @@ import kotlin.math.abs
 
 class TimelineController(
     private val host: Host,
-    @Suppress("UNUSED_PARAMETER") preview: TimelinePreviewProvider? = null,
     private val memoryCache: ThumbnailMemoryCache = ThumbnailMemoryCache(),
     private val enabled: Boolean = true,
     private val frameSource: CurrentFrameThumbnailSource = MpvCurrentFrameThumbnailSource,

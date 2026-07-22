@@ -138,7 +138,7 @@
     <string name="decode_mode_mediacodec">硬解 MediaCodec</string>
     <string name="decode_mode_mediacodec_copy">MediaCodec-copy</string>
     <string name="decode_mode_vaapi">硬解 VAAPI</string>
-    <string name="decode_mode_vaapi_copy">VAAPI-copy</string>
+    <string name="decode_mode_vaapi_copy">VA-API (copy)</string>
     <string name="decode_mode_software">软件解码</string>
 
     <!-- Media info labels -->
@@ -153,7 +153,7 @@
     <string name="diag_decode">解码</string>
     <string name="diag_dropped">丢帧</string>
     <string name="diag_cache">缓存</string>
-    <string name="diag_speed">速度</string>
+    <string name="diag_speed">读取</string>
     <string name="diag_smb">SMB</string>
     <string name="diag_note">备注</string>
     <string name="diag_fallback">回退</string>
@@ -365,4 +365,34 @@
     <string name="pref_material_you_theming_title">Material You</string>
     <string name="pref_new_intent_replace_title">立即播放新文件</string>
     <string name="ui_time_pair">%1$s / %2$s</string>
+
+    <!-- LOW-CLEANUP-1: sync missing keys from values/ -->
+    <string name="timeline_hud_placeholder">0:00 / 0:00</string>
+    <string name="media_info_section_basic">基础</string>
+    <string name="media_info_section_hdr">HDR / 色彩</string>
+    <string name="media_info_section_playback">播放</string>
+    <string name="media_info_hdr_encoding">HDR 编码</string>
+    <string name="media_info_hdr_type">HDR 类型</string>
+    <string name="media_info_color_primaries">色彩原色</string>
+    <string name="media_info_color_matrix">色彩矩阵</string>
+    <string name="media_info_color_range">色彩范围</string>
+    <string name="media_info_framerate">帧率</string>
+    <string name="media_info_bitrate">码率 (视频 / 音频)</string>
+    <string name="media_info_hwdec">解码器 (格式 / 硬件)</string>
+    <string name="media_info_cache">缓存 (状态 / 速度 / 时长)</string>
+    <string name="media_info_dropped">丢帧 (vo / 总计)</string>
+    <string name="long_press_speed_label">倍速</string>
+    <string name="pref_long_press_speed_title">长按倍速目标速度</string>
+    <string name="player_menu_favorite">收藏</string>
+    <string name="player_favorite_added">已加入收藏</string>
+    <string name="player_favorite_exists">已收藏</string>
+    <string name="player_favorite_root_missing">无法收藏：SMB 根未配置</string>
+    <string name="pref_header_general_summary"></string>
+    <string name="pref_header_video_summary"></string>
+    <string name="pref_header_ui_summary"></string>
+    <string name="pref_header_gestures_summary"></string>
+    <string name="pref_header_developer_summary"></string>
+    <string name="pref_header_advanced_summary"></string>
+    <string name="pref_header_about_mpv_summary"></string>
+    <string name="menu_switch_orientation">横竖屏</string>
 </resources>

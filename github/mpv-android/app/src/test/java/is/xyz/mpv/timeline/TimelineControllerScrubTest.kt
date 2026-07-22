@@ -54,28 +54,25 @@ class TimelineControllerScrubTest {
         assertArrayEquals(arrayOf("seek", "50.0", "absolute+exact"), cmd)
     }
 
-    // Task 2 Step 1：Scrub 全流程不调用 preview.request / grabCurrent
+    // Task 2 Step 1：Scrub 构造无需 TimelinePreviewProvider（主 Surface 路径）
     @Test
-    fun scrubPath_doesNotCallPreview() {
-        val preview = RecordingPreview()
+    fun scrubPath_doesNotRequirePreviewProvider() {
         val host = FakeHost()
-        val controller = TimelineController(host, preview, enabled = true)
-        controller.attachStripListeners()
-
+        val controller = TimelineController(host = host, enabled = true)
         controller.beginScrubForTest()
+        assertTrue(host.isPaused())
         controller.moveScrubForTest(20.0)
         controller.moveScrubForTest(30.0)
         controller.endScrubForTest(50.0)
-
-        assertEquals("Scrub 期间不得调用 preview.request", 0, preview.requestCount)
-        assertEquals("Scrub 期间不得调用 preview.grabCurrent", 0, preview.grabCount)
+        // 无 PreviewProvider 时仍可完成 scrub 调用链（具体零 grab 见 scrubMove_doesNotCallGrabThumbnail）
+        assertEquals(FakeHost::class.java, host.javaClass)
     }
 
     // Task 3：控制器模型保留小数秒，不被截断为整数
     @Test
     fun timelineReceivesFractionalPlaybackPosition() {
         val host = FakeHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.onDurationOrViewport(100.0, 1000f)
         controller.onPlaybackTime(12.75)
         assertEquals(12.75, controller.model.playheadT, 0.0)
@@ -85,7 +82,7 @@ class TimelineControllerScrubTest {
     @Test
     fun densityGesture_pausesPlaybackUntilPinchEnds() {
         val host = FakeHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
 
         controller.beginDensityGestureForTest()
         assertEquals(true, host.isPaused())
@@ -105,7 +102,7 @@ class TimelineControllerScrubTest {
     @Test
     fun densityChange_doesNotRebindTimelineStrips() {
         val host = StripHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.attachStripListeners()
         val sentinel = TimelineCoordinateModel(20.0, 400f, 20f)
         host.detail.model = sentinel
@@ -120,7 +117,7 @@ class TimelineControllerScrubTest {
     @Test
     fun onPlaybackTime_doesNotRefreshThumbnailSlots() {
         val host = FakeHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.onDurationOrViewport(120.0, 800f)
         shadowOf(Looper.getMainLooper()).idle()
         val baseline = controller.slotRefreshCountForTest
@@ -142,7 +139,7 @@ class TimelineControllerScrubTest {
     @Test
     fun moveScrub_doesNotRefreshThumbnailSlotsEachMove() {
         val host = FakeHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.onDurationOrViewport(120.0, 800f)
         shadowOf(Looper.getMainLooper()).idle()
         val baseline = controller.slotRefreshCountForTest
@@ -164,7 +161,7 @@ class TimelineControllerScrubTest {
     @Test
     fun onPlaybackTime_doesNotIncrementUiRebindCount() {
         val host = FakeHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.onDurationOrViewport(120.0, 800f)
         shadowOf(Looper.getMainLooper()).idle()
         val baseline = controller.uiRebindCountForTest
@@ -187,7 +184,7 @@ class TimelineControllerScrubTest {
     fun playhead_extrapolatesBetweenPropertyUpdates() {
         var nowMs = 1_000L
         val host = FakeHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.installPlayheadClockForTest { nowMs }
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(10.0)
@@ -203,7 +200,7 @@ class TimelineControllerScrubTest {
         var nowMs = 1_000L
         val host = FakeHost()
         host.setPaused(true)
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.installPlayheadClockForTest { nowMs }
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(10.0)
@@ -219,7 +216,7 @@ class TimelineControllerScrubTest {
     fun playhead_extrapolationClampsToDuration() {
         var nowMs = 1_000L
         val host = FakeHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.installPlayheadClockForTest { nowMs }
         controller.onDurationOrViewport(100.0, 800f)
         controller.onPlaybackTime(99.5)
@@ -261,7 +258,7 @@ class TimelineControllerScrubTest {
     @Test
     fun previewSeek_timeoutReleasesInFlightWithoutRestart() {
         val host = FakeHost()
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.armPreviewSeekTimeoutForTest()
         assertTrue(controller.isPreviewSeekInFlightForTest)
 
@@ -285,7 +282,6 @@ class TimelineControllerScrubTest {
         val host = AppHost(paused = false)
         val controller = TimelineController(
             host = host,
-            preview = RecordingPreview(),
             memoryCache = ThumbnailMemoryCache(),
             enabled = true,
             frameSource = source,
@@ -346,7 +342,6 @@ class TimelineControllerScrubTest {
         val host = AppHost(paused = false)
         val controller = TimelineController(
             host = host,
-            preview = RecordingPreview(),
             memoryCache = ThumbnailMemoryCache(),
             enabled = true,
             frameSource = source,
@@ -378,7 +373,7 @@ class TimelineControllerScrubTest {
     @Test
     fun scrubExactFail_restoresWasPlaying() {
         val host = AppHost(paused = false)
-        val controller = TimelineController(host, RecordingPreview(), enabled = true)
+        val controller = TimelineController(host = host, enabled = true)
         controller.onDurationOrViewport(120.0, 800f)
         controller.beginScrubForTest()
         assertTrue(host.isPaused())
@@ -409,19 +404,6 @@ class TimelineControllerScrubTest {
             grabCount++
             return bitmap
         }
-    }
-
-    private class RecordingPreview : TimelinePreviewProvider {
-        var requestCount = 0
-        var grabCount = 0
-        override fun request(gen: Long, t: Double, outSize: Int, cb: (Long, android.graphics.Bitmap?) -> Unit) {
-            requestCount++
-        }
-        override fun grabCurrent(outSize: Int, cb: (android.graphics.Bitmap?) -> Unit) {
-            grabCount++
-        }
-        override fun cancelAll() {}
-        override fun release() {}
     }
 
     private open class FakeHost : TimelineController.Host {

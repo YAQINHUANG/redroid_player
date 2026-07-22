@@ -144,7 +144,7 @@
     <string name="decode_mode_mediacodec">硬解 MediaCodec</string>
     <string name="decode_mode_mediacodec_copy">MediaCodec-copy</string>
     <string name="decode_mode_vaapi">硬解 VAAPI</string>
-    <string name="decode_mode_vaapi_copy">VAAPI-copy</string>
+    <string name="decode_mode_vaapi_copy">VA-API (copy)</string>
     <string name="decode_mode_software">软件解码</string>
 
     <!-- Media info labels -->
@@ -188,7 +188,7 @@
     <string name="diag_decode">解码</string>
     <string name="diag_dropped">丢帧</string>
     <string name="diag_cache">缓存</string>
-    <string name="diag_speed">速度</string>
+    <string name="diag_speed">读取</string>
     <string name="diag_smb">SMB</string>
     <string name="diag_note">备注</string>
     <string name="diag_fallback">回退</string>

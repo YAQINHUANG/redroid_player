@@ -154,17 +154,4 @@ class TimelineCoordinateModelTest {
         assertEquals(500f, v, 0.01f)
     }
 
-    /** deltaSpan 仅作单测对比旁路，不得用于生产热路径。 */
-    @Test
-    fun deltaSpan_bypass_stillLinearForComparison() {
-        val slow = TimelineCoordinateModel(100.0, 1000f, 50f)
-        val fast = TimelineCoordinateModel(100.0, 1000f, 50f)
-
-        slow.zoomByDeltaSpan(50f)
-        fast.zoomByDeltaSpan(100f)
-
-        val slowRel = slow.densityPxPerSec / 50f - 1f
-        val fastRel = fast.densityPxPerSec / 50f - 1f
-        assertEquals(2f, fastRel / slowRel, 0.01f)
-    }
 }
