@@ -1,6 +1,7 @@
-# 项目进度事实源
+﻿# 项目进度事实源
 
 **修订历史:**
+- V60 (2026-07-22): **外环 1+2+3 V57/V58/V59 三切片四维对抗审查通过**（代码 / 文档 / UI / PRD；0 新增 Critical / 0 新增 High；1 Medium + 4 Low 不阻断）。审查基线 `HEAD=83406ee`（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab` V59 R0-7 Closed；功能基线 `9da0be1` LOW-CLEANUP-1）。本 V60 文档 commit 不更新顶层 HEAD 字段（避免递归漂移；下次切片审查同步）（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab` V59 R0-7 Closed；功能基线 `9da0be1` LOW-CLEANUP-1），纠正 V59 修订条目未同步顶层 HEAD 字段（`85d5eab` 落后 2 个 commit）的漂移（V52/V54/V55/V59 漂移类型再现，记为流程债）。修正「证据与审计」安全审查版本号 `V2 → V2.1`。**scrub**：`docs/superpowers/reviews/2026-07-20-cross-slice-adversarial-review.md:22` 残留明文凭证（`admin123` / `QWEasd123..` / `192.168.192.159` / `172.22.0.1`）替换为占位符 `<redacted>`，对齐 V58 R0-7 删除含密测试文件后的工作区现状。基线 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 6 场景全部 PASS-WEAK 客户端侧模拟 + A/D 弱旁证保持 + R0-8 M-1 GPU 负载/稳定帧未采集）。审查发现 1 Medium（既有审查文档残留明文凭证已 scrub）+ 4 Low（`view_timeline_detail.xml` 孤儿残留建议删除；`AspectRotatePanel.kt:51,75` / `SpeedPanelController.kt:33` / `SubtitlePanel.kt:64` 仍存 `0xFF3949AB` Indigo 硬编码；空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 历史债保持；`activityIsForeground` 入口守卫 13 处未清理）。审查报告 `docs/superpowers/reviews/2026-07-22-v57-v59-cross-slice-adversarial-review.md`。下一切片建议 `DOC-SCRUB-1`（孤儿删除 + UI Indigo Token 化 + 空文件重填）或 `V2-PERF-ACCEPT-2`（GPU 负载/稳定帧补采 + 100GB 偏差补强）。用户授权 commit、不 push。
 - V59 (2026-07-22): **R0-7 整项 Closed**。用户口头确认「密码已经更换」；安全审查升 V2；三退出条件（删除 / 安全复审 / 轮换）齐。随后用户再确认「新 smb 密码已经更改」，并授权将 libsmb2 `.gitignore` 单独 commit=`de22679`（**未 push**）。**不得**标 V2 完整交付 Closed。
 - V58 (2026-07-22): **切片 `R0-7` 文件侧处置完成（本 commit）**。主工作流 `code-review-bugfix` + `security-and-hardening`。用户授权触碰 `github/libsmb2`。内环①→⑦：取证确认两文件仅为独立仓 `??`、从未入库、根仓跟踪 0 → 计划 V1 + 计划对抗 PASS-WARN → **删除** `test_smb2.c`/`test_smb2_b.c` → libsmb2 `.gitignore` 追加忽略（工作区；第三方仓默认不 commit/push）→ 安全审查 + 用户轮换清单 → 内环⑥ PASS-WARN。**R0-7 状态分拆：文件处置 Closed；凭证轮换待用户确认**（Agent 不能代改 NAS 密码）。计划 `docs/superpowers/plans/2026-07-22-r0-7-libsmb2-credentials.md`；安全审查 `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md`；对抗审查 `docs/superpowers/reviews/2026-07-22-r0-7-adversarial-review.md`。**禁止**将含密文件提交任一仓；文档无明文。无业务/APK 改动；5555 未改动 ✓。**不得**标「凭证风险已完全关闭」直至用户确认轮换；**不得**标 V2 完整交付 Closed。用户授权后 commit、不 push。
 - V57 (2026-07-22): **切片 `LOW-CLEANUP-1` 技术债清理完成（本 commit）**。主工作流 refactoring。内环①→⑦：基线 HEAD=`394411d` 293 单测绿 → 计划 V3（2 agent PASS-WITH-FIXES）→ TDD 落地 A–F → 全量单测+assembleDefaultDebug 绿 → 5556 真机 7 场景（HUD/硬解/解码面板 PASS；拖动/双指/收藏/媒体信息 PASS-WEAK）→ 内环⑥ PASS-WARN。**A**：补齐 R0-8 内环⑥报告 `docs/superpowers/reviews/2026-07-22-r0-8-vaapi-harddec-adversarial-review.md`（PASS-WARN；V56 Medium 不升本切片）。**B**：`values-zh-rCN/strings.xml` 补齐 28 缺失 key（含空 `pref_header_*_summary`；相对文档「17」已说明）。**C**：`DecodeModePanel` 选中态 `player_decode_selected`→`@color/ui_acc`，去除 Indigo `0xFF3949AB`。**D**：**否决**合并 DecodeMode 为原型 5 项（保留 6 项对齐 R0-8 §11.3）；label 软对齐 `VA-API (copy)`。**E**：诊断 HUD 字段化为 5 TextView；`diag_speed`「速度」→「读取」。**F**：`TouchGestures` H3→H1；倍速注释描述化；删除 `TimelineController.preview` 未用形参与 `zoomByDeltaSpan` 死代码。计划 `docs/superpowers/plans/2026-07-23-low-cleanup-1.md` V3；对抗审查 `docs/superpowers/reviews/2026-07-22-low-cleanup-1-adversarial-review.md`；真机证据 `build_output/low_cleanup_1_qa/`（不入库）。5555 未改动 ✓；libsmb2 未触碰 ✓。**不得**标 V2 完整交付 Closed / Task E 全契约 Closed。R0-7 仍 Critical 开放。旁注：V56 审查文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 在 git 中仍为 0 字节空文件（历史债）。用户授权后 commit、不 push。
@@ -69,7 +70,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`85d5eab`**（V59 R0-7 Closed；父 `241c5c3`；R0-7 文件侧 `f48d1b8`；功能 `9da0be1`） |
+| 根仓提交（当前开发基线） | **`83406ee`**（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab` V59 R0-7 Closed；R0-7 文件侧 `f48d1b8`；功能 `9da0be1`；V60 审查基线） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-22 LOW-CLEANUP-1：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
@@ -100,7 +101,7 @@
 
 ## 当前阶段与下一切片
 
-HEAD=`85d5eab`（V59 R0-7 Closed；父 `241c5c3`；文件侧 `f48d1b8`；**未 push**）。**R0-7 整项 Closed**（文件处置 + 用户确认密码已更换）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。
+HEAD=`83406ee`（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab` V59 R0-7 Closed；R0-7 文件侧 `f48d1b8`；V60 审查基线；**未 push**）。V60 文档 commit 不更新顶层 HEAD 字段（避免递归漂移）。。**R0-7 整项 Closed**（文件处置 + 用户确认密码已更换）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。
 
 下一动作：
 
@@ -110,7 +111,8 @@ HEAD=`85d5eab`（V59 R0-7 Closed；父 `241c5c3`；文件侧 `f48d1b8`；**未 p
 
 ## 证据与审计
 
-- **V59 R0-7 Closed**：用户确认密码已更换；安全审查 `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md` V2
+- **V60 V57/V58/V59 三切片四维对抗审查**：`docs/superpowers/reviews/2026-07-22-v57-v59-cross-slice-adversarial-review.md`（代码 / 文档 / UI / PRD 四维；0 新增 Critical / 0 新增 High；1 Medium 已 scrub + 4 Low 不阻断；R0-7 整项 Closed）
+- **V59 R0-7 Closed**：用户确认密码已更换；安全审查 `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md` V2.1
 - **V58 R0-7**：计划 `docs/superpowers/plans/2026-07-22-r0-7-libsmb2-credentials.md`；计划对抗 `docs/superpowers/reviews/2026-07-22-r0-7-plan-adversarial-review.md`；安全审查 `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-22-r0-7-adversarial-review.md`（PASS-WARN）
 - **V57 LOW-CLEANUP-1**：计划 `docs/superpowers/plans/2026-07-23-low-cleanup-1.md` V3；对抗审查 `docs/superpowers/reviews/2026-07-22-low-cleanup-1-adversarial-review.md`；R0-8 内环⑥补做 `docs/superpowers/reviews/2026-07-22-r0-8-vaapi-harddec-adversarial-review.md`；真机证据 `build_output/low_cleanup_1_qa/`（不入库）
 - **V56 V54/V55 双切片四维对抗审查**：`docs/superpowers/reviews/2026-07-22-v54-v55-cross-slice-adversarial-review.md`（**注意：git 中为 0 字节空文件**；实质内容见 V56 修订条目；R0-7 仍 Critical 开放）

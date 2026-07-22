@@ -2,6 +2,7 @@
 
 **修订历史:**
 - V1 (2026-07-20): 初始版本。外环 1+2+3 跨切片四维对抗审查汇总（代码 / 文档 / UI / PRD），对应 PROJECT-PROGRESS V50。
+- V2 (2026-07-22): **scrub** §1 C-1 证据行残留明文凭证（`admin123` / `QWEasd123..` / `192.168.192.159` / `172.22.0.1`），对齐 V58 R0-7 删除含密测试文件后的工作区现状；凭证已替换为 `<redacted>`。原文撰写时（V50）工作区仍含密文件，引用属事实记录；V58 已删除文件，本条 scrub 防止历史审查文档继续作为凭证泄露源。其他结论不变。
 
 ## 审查范围
 
@@ -19,8 +20,8 @@
 ### Critical
 
 - **C-1: R0-7 libsmb2 仓内未跟踪测试程序仍硬编码 SMB 凭证**（已知阻断项，未解决）
-  - 证据：`github/libsmb2/test_smb2.c:16-20`、`github/libsmb2/test_smb2_b.c:14-18` 硬编码 `admin123` / `QWEasd123..` / `192.168.192.159` / `172.22.0.1`。
-  - 状态：根仓 `.gitignore:30` 已忽略 `github/libsmb2/`，不会进入提交；但凭证仍躺工作区文件系统。退出条件未满足，需用户授权另开切片。
+  - 证据：`github/libsmb2/test_smb2.c:16-20`、`github/libsmb2/test_smb2_b.c:14-18` 硬编码 `<redacted>` / `<redacted>` / `<redacted>` / `<redacted>`（原明文 SMB 凭证与 NAS/容器 IP；V58 已删除两文件，本行 V2 scrub）。
+  - 状态：根仓 `.gitignore:30` 已忽略 `github/libsmb2/`，不会进入提交；V58（2026-07-22）已删除两含密测试文件，工作区不再含明文。R0-7 整项已于 V59 Closed（用户确认密码已更换）。本条 Critical 状态保留为历史记录。
 
 ### High
 
