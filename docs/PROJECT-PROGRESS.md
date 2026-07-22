@@ -69,7 +69,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`241c5c3`**（V58 tip；R0-7 文档 `f48d1b8`；功能 `9da0be1`；V59 为轮换确认文档） |
+| 根仓提交（当前开发基线） | **`85d5eab`**（V59 R0-7 Closed；父 `241c5c3`；R0-7 文件侧 `f48d1b8`；功能 `9da0be1`） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-22 LOW-CLEANUP-1：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
@@ -100,7 +100,7 @@
 
 ## 当前阶段与下一切片
 
-HEAD=`241c5c3`（V58 tip；功能文档 `f48d1b8`；**未 push**；V59 为轮换确认文档 commit）。**R0-7 整项 Closed**（文件处置 + 用户确认密码已更换）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。
+HEAD=`85d5eab`（V59 R0-7 Closed；父 `241c5c3`；文件侧 `f48d1b8`；**未 push**）。**R0-7 整项 Closed**（文件处置 + 用户确认密码已更换）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。
 
 下一动作：
 
