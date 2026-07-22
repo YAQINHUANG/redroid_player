@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.GridLayout
 import android.widget.PopupWindow
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import `is`.xyz.mpv.R
 
 /** 八档调速面板（屏⑭） */
@@ -23,6 +24,8 @@ class SpeedPanelController(
         val root = LayoutInflater.from(context).inflate(R.layout.panel_speed, null)
         val grid = root.findViewById<GridLayout>(R.id.speedGrid)
         val selected = SpeedPresets.nearestIndex(currentSpeed)
+        val selectedBg = ContextCompat.getColor(context, R.color.player_decode_selected)
+        val unselectedBg = ContextCompat.getColor(context, R.color.player_decode_unselected)
         SpeedPresets.ALL.forEachIndexed { index, speed ->
             val tv = TextView(context).apply {
                 text = SpeedPresets.formatLabel(speed)
@@ -30,7 +33,7 @@ class SpeedPanelController(
                 setPadding(24, 28, 24, 28)
                 setTextColor(Color.WHITE)
                 textSize = 15f
-                setBackgroundColor(if (index == selected) 0xFF3949AB.toInt() else 0x33FFFFFF)
+                setBackgroundColor(if (index == selected) selectedBg else unselectedBg)
                 setOnClickListener {
                     onSpeedSelected(speed)
                     dismiss()

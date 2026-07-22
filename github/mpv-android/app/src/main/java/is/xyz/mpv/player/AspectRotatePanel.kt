@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.content.ContextCompat
 import `is`.xyz.mpv.R
 
 /** 比例/旋转面板（屏⑱）；AUTO/ORIGINAL 选中态本地维护 */
@@ -42,13 +43,15 @@ class AspectRotatePanel(
             AspectOptions.Mode.FILL to context.getString(R.string.aspect_mode_fill),
             AspectOptions.Mode.RATIO_9_16 to "9:16"
         )
+        val selectedBg = ContextCompat.getColor(context, R.color.player_decode_selected)
+        val unselectedBg = ContextCompat.getColor(context, R.color.player_decode_unselected)
         labels.forEach { (mode, label) ->
             val tv = TextView(context).apply {
                 text = label
                 gravity = Gravity.CENTER
                 setPadding(12, 20, 12, 20)
                 setTextColor(Color.WHITE)
-                setBackgroundColor(if (mode == selectedMode) 0xFF3949AB.toInt() else 0x33FFFFFF)
+                setBackgroundColor(if (mode == selectedMode) selectedBg else unselectedBg)
                 setOnClickListener {
                     selectedMode = mode
                     callbacks.onMode(mode)
@@ -72,7 +75,7 @@ class AspectRotatePanel(
                 gravity = Gravity.CENTER
                 setPadding(16, 20, 16, 20)
                 setTextColor(Color.WHITE)
-                setBackgroundColor(if (deg == curRot) 0xFF3949AB.toInt() else 0x33FFFFFF)
+                setBackgroundColor(if (deg == curRot) selectedBg else unselectedBg)
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                     setMargins(4, 4, 4, 4)
                 }

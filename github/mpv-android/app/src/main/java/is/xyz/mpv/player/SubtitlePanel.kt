@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.content.ContextCompat
 import `is`.xyz.mpv.R
 
 /** 字幕面板（屏⑰） */
@@ -58,10 +59,11 @@ class SubtitlePanel(
         tracks.forEach { addRow(it.label, it.mpvId, it.mpvId == currentSid) }
 
         val scale = callbacks.currentScale()
+        val selectedBg = ContextCompat.getColor(context, R.color.player_decode_selected)
         fun highlightSize(viewId: Int, size: SubtitleOptions.Size) {
             val v = root.findViewById<TextView>(viewId)
             val selected = kotlin.math.abs(scale - size.scale) < 0.05
-            v.setBackgroundColor(if (selected) 0xFF3949AB.toInt() else 0)
+            v.setBackgroundColor(if (selected) selectedBg else 0)
             v.setOnClickListener {
                 callbacks.onSize(size)
                 dismiss()
