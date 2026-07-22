@@ -1,7 +1,7 @@
 # 项目进度事实源
 
 **修订历史:**
-- V59 (2026-07-22): **R0-7 整项 Closed**。用户口头确认「密码已经更换」；安全审查升 V2；三退出条件（删除 / 安全复审 / 轮换）齐。libsmb2 `.gitignore` 仍仅工作区（第三方仓未 commit，Low 残留）。**不得**标 V2 完整交付 Closed。用户授权后 commit、不 push。
+- V59 (2026-07-22): **R0-7 整项 Closed**。用户口头确认「密码已经更换」；安全审查升 V2；三退出条件（删除 / 安全复审 / 轮换）齐。随后用户再确认「新 smb 密码已经更改」，并授权将 libsmb2 `.gitignore` 单独 commit=`de22679`（**未 push**）。**不得**标 V2 完整交付 Closed。
 - V58 (2026-07-22): **切片 `R0-7` 文件侧处置完成（本 commit）**。主工作流 `code-review-bugfix` + `security-and-hardening`。用户授权触碰 `github/libsmb2`。内环①→⑦：取证确认两文件仅为独立仓 `??`、从未入库、根仓跟踪 0 → 计划 V1 + 计划对抗 PASS-WARN → **删除** `test_smb2.c`/`test_smb2_b.c` → libsmb2 `.gitignore` 追加忽略（工作区；第三方仓默认不 commit/push）→ 安全审查 + 用户轮换清单 → 内环⑥ PASS-WARN。**R0-7 状态分拆：文件处置 Closed；凭证轮换待用户确认**（Agent 不能代改 NAS 密码）。计划 `docs/superpowers/plans/2026-07-22-r0-7-libsmb2-credentials.md`；安全审查 `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md`；对抗审查 `docs/superpowers/reviews/2026-07-22-r0-7-adversarial-review.md`。**禁止**将含密文件提交任一仓；文档无明文。无业务/APK 改动；5555 未改动 ✓。**不得**标「凭证风险已完全关闭」直至用户确认轮换；**不得**标 V2 完整交付 Closed。用户授权后 commit、不 push。
 - V57 (2026-07-22): **切片 `LOW-CLEANUP-1` 技术债清理完成（本 commit）**。主工作流 refactoring。内环①→⑦：基线 HEAD=`394411d` 293 单测绿 → 计划 V3（2 agent PASS-WITH-FIXES）→ TDD 落地 A–F → 全量单测+assembleDefaultDebug 绿 → 5556 真机 7 场景（HUD/硬解/解码面板 PASS；拖动/双指/收藏/媒体信息 PASS-WEAK）→ 内环⑥ PASS-WARN。**A**：补齐 R0-8 内环⑥报告 `docs/superpowers/reviews/2026-07-22-r0-8-vaapi-harddec-adversarial-review.md`（PASS-WARN；V56 Medium 不升本切片）。**B**：`values-zh-rCN/strings.xml` 补齐 28 缺失 key（含空 `pref_header_*_summary`；相对文档「17」已说明）。**C**：`DecodeModePanel` 选中态 `player_decode_selected`→`@color/ui_acc`，去除 Indigo `0xFF3949AB`。**D**：**否决**合并 DecodeMode 为原型 5 项（保留 6 项对齐 R0-8 §11.3）；label 软对齐 `VA-API (copy)`。**E**：诊断 HUD 字段化为 5 TextView；`diag_speed`「速度」→「读取」。**F**：`TouchGestures` H3→H1；倍速注释描述化；删除 `TimelineController.preview` 未用形参与 `zoomByDeltaSpan` 死代码。计划 `docs/superpowers/plans/2026-07-23-low-cleanup-1.md` V3；对抗审查 `docs/superpowers/reviews/2026-07-22-low-cleanup-1-adversarial-review.md`；真机证据 `build_output/low_cleanup_1_qa/`（不入库）。5555 未改动 ✓；libsmb2 未触碰 ✓。**不得**标 V2 完整交付 Closed / Task E 全契约 Closed。R0-7 仍 Critical 开放。旁注：V56 审查文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 在 git 中仍为 0 字节空文件（历史债）。用户授权后 commit、不 push。
 - V56 (2026-07-22): **外环 1+2+3 V54/V55 双切片四维对抗审查通过**（代码 / 文档 / UI / PRD；0 新增 Critical / 0 新增 High；1 Medium + 4 Low 不阻断）。同步实际 `HEAD=c3eff32`（R0-8 切片 commit；功能父 `ffeb498` V54 测试验收 commit），纠正 V54/V55 修订条目「未 commit / 等待用户授权 commit」与实际已 commit 的漂移（V52 漂移类型再现）；同步「当前基线」表 HEAD 字段（`af0ff1f` → `c3eff32`）与「当前阶段与下一切片」首行。基线 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% 不可升级 + SMB 断线 6 场景全部 PASS-WEAK 客户端侧模拟 + R0-8 内环⑥对抗审查报告缺失 + A/D 弱旁证保持）。审查发现 1 Medium（R0-8 证据采集缺 GPU 负载 + 稳定帧指标，仅完成解码器名 + 丢帧 + 缓存 1/3）+ 4 Low（V53 L-1/L-2/L-3/L-4 部分清理；`BackgroundPlaybackService.grabThumbnail` H2 守卫已修复；`player.xml` 重复定义已清理；`values-zh-rCN` 17 key 仍未补）。UI 漂移：`DecodeModePanel.kt:38` 硬编码 `0xFF3949AB` Indigo 与 V3.5 蓝冲突；`DecodeMode` 枚举 6 项 vs 原型 5 项；`values-zh-rCN` 17 key 仍缺。**R0-8 内环⑥对抗审查报告缺失**（R0-8 计划 §10.4 + §11 第 11 项要求生成但未生成；本审查 V56 作为 V54/V55 跨切片对抗审查替代，但不替代 R0-8 切片自身内环⑥）。建议下一切片 `LOW-CLEANUP-1`（V53/V54/V55 遗留 Low 集中清理 + R0-8 内环⑥补做 + `values-zh-rCN` 17 key 补齐 + `DecodeModePanel` Token 化）或 `R0-7`（libsmb2 凭证，需用户授权）。审查报告 `docs/superpowers/reviews/2026-07-22-v54-v55-cross-slice-adversarial-review.md`。用户授权 commit、不 push。
@@ -96,7 +96,7 @@
 | R0-5 | Closed（评估） | 浏览 A + 播放器壳 B + 设置/诊断 C 已齐；无新增 UI 屏债（V33 评估）。 | 保持 Token/主题回归；新屏另开切片。 |
 | R0-THUMB-FILL | Partial | Idle+SEEK-A 游标冻结已验收；**SEEK-B**；迷你条 `filmstripVisible` 保留；**PLAY-A 已随 `d7a82a1` 按选项 A（PLAY-ZERO）废止**（A 真机仍弱旁证）。**播放中空槽观感**子债已于 V49 用户确认 Closed（分支 A 零业务 diff）；整项仍 Partial（标尺帧缓存等后续债）。 | 禁止复活播放中 owned-pause SEEK；标尺缓存为后续债；**不得**因 V49 标整项 Closed 或时间线完整交付 Closed。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
-| R0-7 | **Closed（用户确认轮换）** | 含密 `test_smb2*.c` 已删且从未入库；安全审查完成；**2026-07-22 用户确认密码已更换**。libsmb2 `.gitignore` 工作区防护仍在（第三方仓未 commit）。 | 保持禁令：不得再提交含密测试文件；可选授权提交 libsmb2 `.gitignore`。 |
+| R0-7 | **Closed（用户确认轮换）** | 含密 `test_smb2*.c` 已删且从未入库；安全审查完成；用户确认密码已更换（含再次确认新 SMB 密码已更改）。libsmb2 `.gitignore` 已 commit=`de22679`（**未 push**）。 | 保持禁令：不得再提交含密测试文件；勿 push libsmb2 除非明确要求。 |
 
 ## 当前阶段与下一切片
 
@@ -105,9 +105,8 @@ HEAD=`85d5eab`（V59 R0-7 Closed；父 `241c5c3`；文件侧 `f48d1b8`；**未 p
 下一动作：
 
 1. **下一切片（产品）**：标尺帧缓存 / A/D 弱旁证强化 / 100GB 媒体偏差专项。
-2. **可选**：授权将 libsmb2 `.gitignore` 单独 commit（不 push 除非明确要求）。
-3. **后续债**：GPU 负载+稳定帧补采（R0-8 M-1）；V54 SMB browse session 错误码；100GB 媒体偏差；空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 可另开文档债重填；AspectRotatePanel/SpeedPanel 等处仍有 Indigo 硬编码。
-4. **勿 push** 直至用户另行要求。
+2. **后续债**：GPU 负载+稳定帧补采（R0-8 M-1）；V54 SMB browse session 错误码；100GB 媒体偏差；空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 可另开文档债重填；AspectRotatePanel/SpeedPanel 等处仍有 Indigo 硬编码。
+3. **勿 push**（根仓与 libsmb2）直至用户另行要求。
 
 ## 证据与审计
 
