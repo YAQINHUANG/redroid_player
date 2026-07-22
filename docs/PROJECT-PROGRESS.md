@@ -67,7 +67,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **LOW-CLEANUP-1 本切片 commit**（父 `394411d` V56；功能父链 `c3eff32` R0-8 → `ffeb498` V54 → `3dd4741` V52） |
+| 根仓提交（当前开发基线） | **`9da0be1`**（LOW-CLEANUP-1 功能交付；父 `394411d` V56；`c3eff32` R0-8；tip 可能另有文档同步 commit） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-22 LOW-CLEANUP-1：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
@@ -98,7 +98,7 @@
 
 ## 当前阶段与下一切片
 
-HEAD=本切片 commit（父 `394411d` V56；功能父 `c3eff32` R0-8；**未 push**）。V57 已完成 V53/V54/V55 遗留 Low 清理 + R0-8 内环⑥补做。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。R0-7 仍禁止擅自触碰。
+HEAD=`bb4ba94`（V57 文档同步；功能 `9da0be1` LOW-CLEANUP-1；父 `394411d` V56；`c3eff32` R0-8；**未 push**）。V57 已完成 V53/V54/V55 遗留 Low 清理 + R0-8 内环⑥补做。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。R0-7 仍禁止擅自触碰。
 
 下一动作：
 
