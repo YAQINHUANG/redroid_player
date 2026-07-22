@@ -1,6 +1,7 @@
 ﻿# 项目进度事实源
 
 **修订历史:**
+- V62 (2026-07-22): **外环 1+2+3 DOC-SCRUB-1 切片四维对抗审查通过**（代码 / 文档 / UI / PRD；0 新增 Critical / 0 新增 High；0 Medium + 2 Low 不阻断）。同步实际 `HEAD=5cef136`（V61 DOC-SCRUB-1 commit；父 `00fc57e`；祖父 `1c663ab` V60），执行 V60 期望的「下次切片审查同步」顶层 HEAD 字段。修复「当前阶段」首行「。。」双句号笔误。基线 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE）。DOC-SCRUB-1 四项 Low 全部处置：L-1 删除 `view_timeline_detail.xml` 孤儿 ✓；L-2 `AspectRotatePanel`/`SpeedPanelController`/`SubtitlePanel` Indigo `0xFF3949AB` → `@color/player_decode_selected`（≡ `ui_acc` `#185FA5`）Token 化 ✓；L-3 `git rm` 空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` ✓；L-4 `activityIsForeground` 入口守卫保守保持 ✓。审查发现 2 Low（L-A V61 修订条目未记录本切片 commit hash；L-B `PlayerPanelIndigoTokenTest` 的 `resolvePlayerSource` cwd 路径猜测在 CI 可能 fragile）不阻断。**V2 完整交付判定：仍不可标 Closed**（5 项阻断保持：100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + 错误码 PARTIAL + A/D 弱旁证 + R0-8 M-1 GPU 负载/稳定帧未采集）。审查报告 `docs/superpowers/reviews/2026-07-22-v62-doc-scrub-1-cross-slice-adversarial-review.md`。下一切片建议 `V2-PERF-ACCEPT-2`（GPU 负载/稳定帧补采 + 100GB 偏差补强）。用户授权 commit、不 push。
 - V61 (2026-07-22): **切片 `DOC-SCRUB-1` 完成（本 commit）**。主工作流 refactoring + ui-refactor。内环①→⑧：基线 `HEAD=1c663ab`（V60）→ 计划 V2（2 agent PASS-WITH-FIXES）→ TDD：`PlayerPanelIndigoTokenTest` RED→GREEN → L-1 删除孤儿 `view_timeline_detail.xml` → L-2 `AspectRotatePanel`/`SpeedPanelController`/`SubtitlePanel` Indigo → `player_decode_*`（Subtitle 未选保持 0）→ L-3 `git rm` 空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md`（实质内容见 V56 修订条目）→ L-4 **评估结论：保守保持** `activityIsForeground` → 全量单测+assembleDefaultDebug BUILD SUCCESSFUL → 5556：字幕选中态像素 `#185FA5`（Indigo=0）；详情时间线仍在；速度面板自动化坐标未稳定命中，单测门禁+同 Token 旁证 PASS-WEAK → 内环⑥ PASS-WARN（0C/0H）。计划 `docs/superpowers/plans/2026-07-23-doc-scrub-1.md` V2；对抗审查 `docs/superpowers/reviews/2026-07-23-doc-scrub-1-adversarial-review.md`；真机 `build_output/doc_scrub_1_qa/`（不入库）。5555 未改动 ✓；第三方仓未触碰 ✓。**不得**标 V2 完整交付 Closed。本 commit 不强制改写顶层 HEAD 字段（对齐 V60 反漂移）。用户授权 commit、不 push。
 - V60 (2026-07-22): **外环 1+2+3 V57/V58/V59 三切片四维对抗审查通过**（代码 / 文档 / UI / PRD；0 新增 Critical / 0 新增 High；1 Medium + 4 Low 不阻断）。审查基线 `HEAD=83406ee`（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab` V59 R0-7 Closed；功能基线 `9da0be1` LOW-CLEANUP-1）。本 V60 文档 commit 不更新顶层 HEAD 字段（避免递归漂移；下次切片审查同步）（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab` V59 R0-7 Closed；功能基线 `9da0be1` LOW-CLEANUP-1），纠正 V59 修订条目未同步顶层 HEAD 字段（`85d5eab` 落后 2 个 commit）的漂移（V52/V54/V55/V59 漂移类型再现，记为流程债）。修正「证据与审计」安全审查版本号 `V2 → V2.1`。**scrub**：`docs/superpowers/reviews/2026-07-20-cross-slice-adversarial-review.md:22` 残留明文凭证（`admin123` / `QWEasd123..` / `192.168.192.159` / `172.22.0.1`）替换为占位符 `<redacted>`，对齐 V58 R0-7 删除含密测试文件后的工作区现状。基线 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 6 场景全部 PASS-WEAK 客户端侧模拟 + A/D 弱旁证保持 + R0-8 M-1 GPU 负载/稳定帧未采集）。审查发现 1 Medium（既有审查文档残留明文凭证已 scrub）+ 4 Low（`view_timeline_detail.xml` 孤儿残留建议删除；`AspectRotatePanel.kt:51,75` / `SpeedPanelController.kt:33` / `SubtitlePanel.kt:64` 仍存 `0xFF3949AB` Indigo 硬编码；空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 历史债保持；`activityIsForeground` 入口守卫 13 处未清理）。审查报告 `docs/superpowers/reviews/2026-07-22-v57-v59-cross-slice-adversarial-review.md`。下一切片建议 `DOC-SCRUB-1`（孤儿删除 + UI Indigo Token 化 + 空文件重填）或 `V2-PERF-ACCEPT-2`（GPU 负载/稳定帧补采 + 100GB 偏差补强）。用户授权 commit、不 push。
 - V59 (2026-07-22): **R0-7 整项 Closed**。用户口头确认「密码已经更换」；安全审查升 V2；三退出条件（删除 / 安全复审 / 轮换）齐。随后用户再确认「新 smb 密码已经更改」，并授权将 libsmb2 `.gitignore` 单独 commit=`de22679`（**未 push**）。**不得**标 V2 完整交付 Closed。
@@ -71,7 +72,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`83406ee`**（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab` V59 R0-7 Closed；R0-7 文件侧 `f48d1b8`；功能 `9da0be1`；V60 审查基线） |
+| 根仓提交（当前开发基线） | **`5cef136`**（V61 DOC-SCRUB-1 commit；父 `00fc57e`；祖父 `1c663ab` V60；V59 R0-7 Closed `85d5eab`；R0-7 文件侧 `f48d1b8`；功能 `9da0be1`） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-22 LOW-CLEANUP-1：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
@@ -102,7 +103,7 @@
 
 ## 当前阶段与下一切片
 
-HEAD=`83406ee`（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab` V59 R0-7 Closed；R0-7 文件侧 `f48d1b8`；V60 审查基线；**未 push**）。V60 文档 commit 不更新顶层 HEAD 字段（避免递归漂移）。。**R0-7 整项 Closed**（文件处置 + 用户确认密码已更换）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。
+HEAD=`5cef136`（V61 DOC-SCRUB-1 commit；父 `00fc57e`；祖父 `1c663ab` V60；V59 R0-7 Closed `85d5eab`；R0-7 文件侧 `f48d1b8`；**未 push**）。V62 跨切片审查同步顶层 HEAD（V60 期望「下次切片审查同步」已执行）。**R0-7 整项 Closed**（文件处置 + 用户确认密码已更换）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。
 
 下一动作：
 
