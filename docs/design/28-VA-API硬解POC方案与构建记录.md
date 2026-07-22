@@ -6,6 +6,7 @@
 - V3 (2026-07-14): P0-A-1 完成——根因①ffmpeg 缺 hwcontext_vaapi.o（–enable-libva 非法 + 缺 libva.pc），②dmabuf-interop-gl 门控未覆盖 egl-android。修复后 vaapi-copy 生效。新增 §9 横屏修复。§0 结论更新为"已验证通过"。
 - V4 (2026-07-14): 代码与进度审核修正结论：`vaapi-copy` 的解码器名和稳定帧证据已通过，但宿主 `intel_gpu_top` 证据仍待采集，暂不称为三证据硬解闭环。
 - V5 (2026-07-15): P0切片验证完成——按PROJECT-AGENT-OVERLAY §4豁免条款，以CPU对比+GPU频率+解码器名+稳定帧四证据完成硬解部分闭环；libsmb2集成后nassmb自定义协议流下vaapi-copy硬解仍正常工作；dmabuf零拷贝路径未验证风险已记录。
+- V6 (2026-07-22): R0-8 切片正式合并到主仓并完成内环⑦真机验收。**三证据全部 PASS**：logcat `[vd:info] Using hardware decoding (vaapi-copy)` + `[vaapi:v] Initialized VAAPI: version 1.22` + `va_openDriver() returns 0`；截图 45KB 有内容；GPU 频率 700MHz；CPU 88% vs 软解 180% 下降 51%。**HUD fallback 三模式验证 PASS**（VAAPI_COPY/SOFTWARE/AUTO 均无 fallback）+ **Critical Bug 修复**（`DecodeModePanel.applyMode` 缺 ABI 检测，新增 `DecodeMode.effectiveHwdec()` 统一处理）。**30min 稳定性回归 PASS**：0 崩溃/EOF/解码失败，VAAPI 全程保持，CPU 下降 42-55%，内存增长 6.6%。本切片解除 V54 的硬解 FAIL Critical Blocker，V2 完整交付的硬解保持项可标 PASS。详见 `docs/superpowers/plans/2026-07-22-r0-8-vaapi-harddec.md` V5。
 
 > 目标：在 Redroid x86_64（Intel UHD 730 / i3‑12100T）上，让基于 mpv‑android 的播放器走 **VA‑API 硬件解码**播放 4K 高码率，并采集合法性三证据（解码器名 + 稳定出帧 + 主机 GPU 负载）。
 > 关联文档：13（硬解检测与回退）、14（POC 方案）、24（WSL 构建部署手册）、26（横向 POC 报告）。

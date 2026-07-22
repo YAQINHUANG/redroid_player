@@ -73,7 +73,7 @@ class DecodeModePanel(
                 .putString(DecodeMode.PREF_KEY, mode.prefValue)
                 .putBoolean("hardware_decoding", mode != DecodeMode.SOFTWARE)
                 .apply()
-            MPVLib.setPropertyString("hwdec", mode.hwdec)
+            MPVLib.setPropertyString("hwdec", mode.effectiveHwdec())
         }
     }
 }

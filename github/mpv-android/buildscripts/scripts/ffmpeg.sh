@@ -42,6 +42,11 @@ args=(
 	# useful for the `dump-cache` command
 	--enable-muxer=mov,matroska,mpegts
 )
+# R0-8: VAAPI 仅 x86_64 启用（其他 ABI prefix 无 libva.pc，configure 会失败）
+if [[ "$ndk_triple" == "x86_64-linux-android" ]]; then
+	args+=(--enable-vaapi)
+fi
+
 ../configure "${args[@]}"
 
 make -j$cores

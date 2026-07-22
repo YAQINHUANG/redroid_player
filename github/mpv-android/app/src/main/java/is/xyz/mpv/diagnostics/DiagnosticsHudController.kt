@@ -89,17 +89,7 @@ class DiagnosticsHudController(
         val speedBytes = MPVLib.getPropertyDouble("cache-speed")?.toLong() ?: speed
         val path = MPVLib.getPropertyString("path")
         val fallback = context.getString(R.string.diag_fallback)
-        val note = if (mode != DecodeMode.SOFTWARE &&
-            actual.equals("no", ignoreCase = true)
-        ) {
-            fallback
-        } else if (mode == DecodeMode.MEDIACODEC &&
-            !actual.contains("mediacodec", ignoreCase = true)
-        ) {
-            fallback
-        } else {
-            ""
-        }
+        val note = if (shouldShowFallback(mode, actual)) fallback else ""
         val smbRaw = DiagnosticFormat.smbStatusFromPath(path)
         val smbText = if (smbRaw == "local") context.getString(R.string.diag_local) else smbRaw
         return DiagnosticSnapshot(
@@ -111,5 +101,43 @@ class DiagnosticsHudController(
             smbText = smbText,
             fallbackNote = note
         )
+    }
+
+    companion object {
+        /**
+         * R0-8: HUD fallback 纯函数判定。
+         *
+         * 设计决策：
+         * - SOFTWARE 模式从不显示 fallback（用户主动选软解，actual="no" 是预期）
+         * - 其他模式 actual="no" 表示硬解失败，显示 fallback
+         * - MEDIACODEC 模式期望 actual 含 "mediacodec"，否则 fallback
+         * - MEDIACODEC_COPY 模式严格期望 actual 含 "mediacodec-copy"（actual="mediacodec" 视为升级回退）
+         * - VAAPI 模式接受任何含 "vaapi" 的 actual（含 "vaapi-copy" 自动降级）
+         * - VAAPI_COPY 模式严格期望 actual 含 "vaapi-copy"（actual="vaapi" 视为升级回退）
+         * - AUTO 模式不显式判定（actual="no" 由通用分支捕获，其他值都视为成功）
+         */
+        fun shouldShowFallback(mode: DecodeMode, actual: String): Boolean {
+            // SOFTWARE 模式从不显示 fallback
+            if (mode == DecodeMode.SOFTWARE) return false
+            // 所有非 SOFTWARE 模式：actual="no" 表示硬解失败
+            if (actual.equals("no", ignoreCase = true)) return true
+            // MEDIACODEC 模式：期望 actual 含 "mediacodec"
+            if (mode == DecodeMode.MEDIACODEC &&
+                !actual.contains("mediacodec", ignoreCase = true)
+            ) return true
+            // R0-8: MEDIACODEC_COPY 模式：严格期望 actual 含 "mediacodec-copy"
+            if (mode == DecodeMode.MEDIACODEC_COPY &&
+                !actual.contains("mediacodec-copy", ignoreCase = true)
+            ) return true
+            // R0-8: VAAPI 模式：接受任何含 "vaapi" 的 actual（含 vaapi-copy 自动降级）
+            if (mode == DecodeMode.VAAPI &&
+                !actual.contains("vaapi", ignoreCase = true)
+            ) return true
+            // R0-8: VAAPI_COPY 模式：严格期望 actual 含 "vaapi-copy"
+            if (mode == DecodeMode.VAAPI_COPY &&
+                !actual.contains("vaapi-copy", ignoreCase = true)
+            ) return true
+            return false
+        }
     }
 }

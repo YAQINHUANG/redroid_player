@@ -29,7 +29,9 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
             "gpu")
 
         // hwdec：优先 decode_mode，回退 hardware_decoding
-        val hwdec = `is`.xyz.mpv.settings.DecodeMode.resolve(sharedPreferences).hwdec
+        val decodeMode = `is`.xyz.mpv.settings.DecodeMode.resolve(sharedPreferences)
+        // R0-8: x86_64 设备上 AUTO 模式注入 VAAPI 优先回退链；effectiveHwdec() 统一供初始化和运行期切换共用
+        val hwdec = decodeMode.effectiveHwdec()
 
         // vo: set display fps as reported by android
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -394,7 +396,9 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
     companion object {
         private const val TAG = "mpv"
 
-        // mpv option `hwdec` is set to this
-        private const val HWDECS = "mediacodec,mediacodec-copy"
+        // R0-8: HWDECS 供 cycleHwdec() 使用。cycleHwdec() 当前无调用方（既有 dead code，非 R0-8 引入），
+        // HWDECS 扩展为含 VAAPI 的回退链属于预备性修改，未来 cycle 功能启用时自动支持 VAAPI 优先回退。
+        // cycle-values 把整个逗号分隔串作为单个 hwdec 值传入，mpv hwdec 选项支持逗号分隔回退链。
+        private const val HWDECS = "vaapi-copy,vaapi,mediacodec,mediacodec-copy"
     }
 }

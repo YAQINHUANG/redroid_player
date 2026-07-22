@@ -90,12 +90,9 @@ ifneq (,$(wildcard $(LOCAL_SRC_FILES)))
 include $(PREBUILT_SHARED_LIBRARY)
 endif
 
-include $(CLEAR_VARS)
-LOCAL_MODULE := iHD_drv_video
-LOCAL_SRC_FILES := $(PREFIX)/lib/iHD_drv_video.so
-ifneq (,$(wildcard $(LOCAL_SRC_FILES)))
-include $(PREBUILT_SHARED_LIBRARY)
-endif
+# R0-8: iHD_drv_video.so 不通过 PREBUILT 打包（libva 驱动应运行时 dlopen，不应在 libplayer.so
+# 的 DT_NEEDED 中声明，避免驱动异常时 app 崩溃）。由 mpv-android.sh 在 ndk-build 后
+# 手动复制到 app/src/main/libs/x86_64/，保持原文件名供 libva 通过 LIBVA_DRIVER_NAME=iHD 加载。
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := igdgmm
@@ -127,6 +124,10 @@ LOCAL_SRC_FILES := \
 	smb_stream.cpp
 LOCAL_LDLIBS    := -llog -latomic
 LOCAL_SHARED_LIBRARIES := swscale avcodec mpv
+# R0-8: x86_64 链入 5 个 VAAPI 链接依赖（iHD_drv_video.so 由 mpv-android.sh 手动复制，不进 DT_NEEDED）
+ifeq ($(TARGET_ARCH_ABI),x86_64)
+    LOCAL_SHARED_LIBRARIES += libva libva-drm libdrm libdrm_intel igdgmm
+endif
 LOCAL_STATIC_LIBRARIES := libsmb2
 
 include $(BUILD_SHARED_LIBRARY)

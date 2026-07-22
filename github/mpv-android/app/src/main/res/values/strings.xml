@@ -143,6 +143,8 @@
     <string name="decode_mode_auto">自动</string>
     <string name="decode_mode_mediacodec">硬解 MediaCodec</string>
     <string name="decode_mode_mediacodec_copy">MediaCodec-copy</string>
+    <string name="decode_mode_vaapi">硬解 VAAPI</string>
+    <string name="decode_mode_vaapi_copy">VAAPI-copy</string>
     <string name="decode_mode_software">软件解码</string>
 
     <!-- Media info labels -->
