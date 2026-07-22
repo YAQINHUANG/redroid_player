@@ -1,6 +1,7 @@
 # 项目进度事实源
 
 **修订历史:**
+- V58 (2026-07-22): **切片 `R0-7` 文件侧处置完成（本 commit）**。主工作流 `code-review-bugfix` + `security-and-hardening`。用户授权触碰 `github/libsmb2`。内环①→⑦：取证确认两文件仅为独立仓 `??`、从未入库、根仓跟踪 0 → 计划 V1 + 计划对抗 PASS-WARN → **删除** `test_smb2.c`/`test_smb2_b.c` → libsmb2 `.gitignore` 追加忽略（工作区；第三方仓默认不 commit/push）→ 安全审查 + 用户轮换清单 → 内环⑥ PASS-WARN。**R0-7 状态分拆：文件处置 Closed；凭证轮换待用户确认**（Agent 不能代改 NAS 密码）。计划 `docs/superpowers/plans/2026-07-22-r0-7-libsmb2-credentials.md`；安全审查 `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md`；对抗审查 `docs/superpowers/reviews/2026-07-22-r0-7-adversarial-review.md`。**禁止**将含密文件提交任一仓；文档无明文。无业务/APK 改动；5555 未改动 ✓。**不得**标「凭证风险已完全关闭」直至用户确认轮换；**不得**标 V2 完整交付 Closed。用户授权后 commit、不 push。
 - V57 (2026-07-22): **切片 `LOW-CLEANUP-1` 技术债清理完成（本 commit）**。主工作流 refactoring。内环①→⑦：基线 HEAD=`394411d` 293 单测绿 → 计划 V3（2 agent PASS-WITH-FIXES）→ TDD 落地 A–F → 全量单测+assembleDefaultDebug 绿 → 5556 真机 7 场景（HUD/硬解/解码面板 PASS；拖动/双指/收藏/媒体信息 PASS-WEAK）→ 内环⑥ PASS-WARN。**A**：补齐 R0-8 内环⑥报告 `docs/superpowers/reviews/2026-07-22-r0-8-vaapi-harddec-adversarial-review.md`（PASS-WARN；V56 Medium 不升本切片）。**B**：`values-zh-rCN/strings.xml` 补齐 28 缺失 key（含空 `pref_header_*_summary`；相对文档「17」已说明）。**C**：`DecodeModePanel` 选中态 `player_decode_selected`→`@color/ui_acc`，去除 Indigo `0xFF3949AB`。**D**：**否决**合并 DecodeMode 为原型 5 项（保留 6 项对齐 R0-8 §11.3）；label 软对齐 `VA-API (copy)`。**E**：诊断 HUD 字段化为 5 TextView；`diag_speed`「速度」→「读取」。**F**：`TouchGestures` H3→H1；倍速注释描述化；删除 `TimelineController.preview` 未用形参与 `zoomByDeltaSpan` 死代码。计划 `docs/superpowers/plans/2026-07-23-low-cleanup-1.md` V3；对抗审查 `docs/superpowers/reviews/2026-07-22-low-cleanup-1-adversarial-review.md`；真机证据 `build_output/low_cleanup_1_qa/`（不入库）。5555 未改动 ✓；libsmb2 未触碰 ✓。**不得**标 V2 完整交付 Closed / Task E 全契约 Closed。R0-7 仍 Critical 开放。旁注：V56 审查文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 在 git 中仍为 0 字节空文件（历史债）。用户授权后 commit、不 push。
 - V56 (2026-07-22): **外环 1+2+3 V54/V55 双切片四维对抗审查通过**（代码 / 文档 / UI / PRD；0 新增 Critical / 0 新增 High；1 Medium + 4 Low 不阻断）。同步实际 `HEAD=c3eff32`（R0-8 切片 commit；功能父 `ffeb498` V54 测试验收 commit），纠正 V54/V55 修订条目「未 commit / 等待用户授权 commit」与实际已 commit 的漂移（V52 漂移类型再现）；同步「当前基线」表 HEAD 字段（`af0ff1f` → `c3eff32`）与「当前阶段与下一切片」首行。基线 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（全量 UP-TO-DATE）。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% 不可升级 + SMB 断线 6 场景全部 PASS-WEAK 客户端侧模拟 + R0-8 内环⑥对抗审查报告缺失 + A/D 弱旁证保持）。审查发现 1 Medium（R0-8 证据采集缺 GPU 负载 + 稳定帧指标，仅完成解码器名 + 丢帧 + 缓存 1/3）+ 4 Low（V53 L-1/L-2/L-3/L-4 部分清理；`BackgroundPlaybackService.grabThumbnail` H2 守卫已修复；`player.xml` 重复定义已清理；`values-zh-rCN` 17 key 仍未补）。UI 漂移：`DecodeModePanel.kt:38` 硬编码 `0xFF3949AB` Indigo 与 V3.5 蓝冲突；`DecodeMode` 枚举 6 项 vs 原型 5 项；`values-zh-rCN` 17 key 仍缺。**R0-8 内环⑥对抗审查报告缺失**（R0-8 计划 §10.4 + §11 第 11 项要求生成但未生成；本审查 V56 作为 V54/V55 跨切片对抗审查替代，但不替代 R0-8 切片自身内环⑥）。建议下一切片 `LOW-CLEANUP-1`（V53/V54/V55 遗留 Low 集中清理 + R0-8 内环⑥补做 + `values-zh-rCN` 17 key 补齐 + `DecodeModePanel` Token 化）或 `R0-7`（libsmb2 凭证，需用户授权）。审查报告 `docs/superpowers/reviews/2026-07-22-v54-v55-cross-slice-adversarial-review.md`。用户授权 commit、不 push。
 - V55 (2026-07-22): **切片 `R0-8` 启用 VAAPI 硬解内环⑦真机验收全部 PASS（已 commit `c3eff32`）**。修复 V54 的 Critical Blocker（4K HEVC Main 10 长媒退化为软解）。**三证据采集 PASS**：证据1 logcat `[vd:info] Using hardware decoding (vaapi-copy)` + `[vaapi:v] Initialized VAAPI: version 1.22` + `va_openDriver() returns 0`；证据2 截图 45KB 有内容；证据3 GPU 频率 700MHz（≥700MHz）；CPU 占用 88% vs 软解 180% 下降 51%（≥40% 达标）。**HUD fallback 三模式验证 PASS + Critical Bug 修复**：VAAPI_COPY 模式 HUD 显示 `VAAPI-copy → vaapi-copy` 无 fallback；SOFTWARE 模式 HUD 显示 `软件解码 → no` 无 fallback；AUTO 模式 HUD 显示 `自动 → vaapi-copy` 无 fallback。真机验收中发现 Critical Bug：`DecodeModePanel.applyMode` 直接用 `mode.hwdec` 缺 ABI 检测，导致 x86_64 设备上从其他模式切回 AUTO 时设置 `mediacodec,mediacodec-copy` 而非 `vaapi-copy,vaapi,mediacodec,mediacodec-copy`，VAAPI 优先逻辑失效。修复：`DecodeMode.kt` 新增 `effectiveHwdec()` 方法统一 ABI 检测，`MPVView.kt:34` + `DecodeModePanel.kt:76` 共用；新增 `DecodeModeEffectiveHwdecTest` 3 个 Robolectric 测试（x86_64/arm64/非 AUTO）。**30min 稳定性回归 PASS**：0 崩溃/ANR/OOM，0 EOF 提前，0 解码失败，VAAPI 全程保持（GPU 700MHz），CPU 80-104% vs 软解 180% 下降 42-55%，内存 371→396MB 增长 6.6%（<10%），HUD 全程显示 vaapi-copy 无 fallback。**构建细节**：WSL 构建环境已清理，本次从旧 APK 提取 17 个 native .so 到 `app/src/main/jniLibs/x86_64/` 后用 Windows Gradle 重建 APK（39.45MB）；修复了 WSL 克隆缺 UI 重构问题（rsync 主仓 `app/` 同步 V3.5 浅暖蓝主题 + V52 交互）。**改动文件**：`DecodeMode.kt`（新增 effectiveHwdec）、`MPVView.kt`（改用 effectiveHwdec）、`DecodeModePanel.kt`（改用 effectiveHwdec）、`DecodeModeEffectiveHwdecTest.kt`（新增 3 测试）、计划 V5、PROJECT-PROGRESS V55。**对 V54 的影响**：V54 的硬解 FAIL Critical Blocker 已解除，V2 完整交付的硬解保持项可标 PASS；V2-INTERACT-1 场景 5/6.3 硬解验收结论可复核确认（原 hevc_mediacodec 现应改为 vaapi-copy）。计划 `docs/superpowers/plans/2026-07-22-r0-8-vaapi-harddec.md` V5；证据 `build_output/r0_8_qa/`（three_evidence + hud_fallback + stability_30min，不入库 git）。5555 未被改动 ✓；libsmb2 仓未触碰 ✓。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed（A/D 弱旁证保持；SMB 断线恢复客户端侧模拟保持）。R0-7 仍 Critical 开放。等待用户授权 commit、不 push。
@@ -67,7 +68,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`9da0be1`**（LOW-CLEANUP-1 功能交付；父 `394411d` V56；`c3eff32` R0-8；tip 可能另有文档同步 commit） |
+| 根仓提交（当前开发基线） | **`d99c71d`**（V57 tip；功能 `9da0be1` LOW-CLEANUP-1；父 `394411d` V56；`c3eff32` R0-8；V58 为 R0-7 文档 commit） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-22 LOW-CLEANUP-1：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
@@ -94,20 +95,22 @@
 | R0-5 | Closed（评估） | 浏览 A + 播放器壳 B + 设置/诊断 C 已齐；无新增 UI 屏债（V33 评估）。 | 保持 Token/主题回归；新屏另开切片。 |
 | R0-THUMB-FILL | Partial | Idle+SEEK-A 游标冻结已验收；**SEEK-B**；迷你条 `filmstripVisible` 保留；**PLAY-A 已随 `d7a82a1` 按选项 A（PLAY-ZERO）废止**（A 真机仍弱旁证）。**播放中空槽观感**子债已于 V49 用户确认 Closed（分支 A 零业务 diff）；整项仍 Partial（标尺帧缓存等后续债）。 | 禁止复活播放中 owned-pause SEEK；标尺缓存为后续债；**不得**因 V49 标整项 Closed 或时间线完整交付 Closed。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
-| R0-7 | Critical | 独立 `github/libsmb2` 仓的未跟踪测试程序含硬编码 SMB 凭证。 | 轮换凭证；删除或改为运行时注入；完成安全复审后方可单独提交。 |
+| R0-7 | **文件处置 Closed；凭证轮换待确认** | 已删除 `github/libsmb2/test_smb2*.c`（从未入库）；libsmb2 `.gitignore` 已防护（工作区，第三方仓未 commit）；安全审查已完成。 | 用户确认 NAS/测试账号密码已轮换（或账号已禁用）后，可将整项标 Closed；**禁止**再提交含密测试文件。 |
 
 ## 当前阶段与下一切片
 
-HEAD=`bb4ba94`（V57 文档同步；功能 `9da0be1` LOW-CLEANUP-1；父 `394411d` V56；`c3eff32` R0-8；**未 push**）。V57 已完成 V53/V54/V55 遗留 Low 清理 + R0-8 内环⑥补做。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。R0-7 仍禁止擅自触碰。
+HEAD=`d99c71d`（V57 tip；功能 `9da0be1`；V58 为本切片文档 commit；**未 push**）。V58 完成 R0-7 **文件侧**处置（删除含密未跟踪测试 + ignore + 安全审查）。**凭证轮换仍待用户确认**。**V2 完整交付判定：仍不可标 Closed**（100GB 媒体偏差 47.5% + SMB 断线 PASS-WEAK + A/D 弱旁证 + R0-8 证据3 Medium 保持）。**不得**标 V2 完整交付 Closed / Task E 全契约 4.1–4.4 Closed。
 
 下一动作：
 
-1. **下一切片**：`R0-7`（libsmb2 凭证，需用户授权）或标尺帧缓存 / A/D 弱旁证强化 / 100GB 媒体偏差专项。
-2. **后续债**：R0-7；GPU 负载+稳定帧补采（R0-8 M-1）；V54 SMB browse session 错误码；100GB 媒体偏差；空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 可另开文档债重填；AspectRotatePanel/SpeedPanel 等处仍有 Indigo 硬编码（非本切片范围）。
-3. **勿 push** 直至用户另行要求。
+1. **阻塞用户动作**：按 `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md` §4 轮换 NAS/测试账号密码，并回复确认「R0-7 密码已轮换」。
+2. **下一切片（产品）**：标尺帧缓存 / A/D 弱旁证强化 / 100GB 媒体偏差专项；或授权将 libsmb2 `.gitignore` 单独 commit（不 push 除非明确要求）。
+3. **后续债**：R0-7 轮换确认；GPU 负载+稳定帧补采（R0-8 M-1）；V54 SMB browse session 错误码；100GB 媒体偏差；空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 可另开文档债重填；AspectRotatePanel/SpeedPanel 等处仍有 Indigo 硬编码。
+4. **勿 push** 直至用户另行要求。
 
 ## 证据与审计
 
+- **V58 R0-7**：计划 `docs/superpowers/plans/2026-07-22-r0-7-libsmb2-credentials.md`；计划对抗 `docs/superpowers/reviews/2026-07-22-r0-7-plan-adversarial-review.md`；安全审查 `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-22-r0-7-adversarial-review.md`（PASS-WARN）
 - **V57 LOW-CLEANUP-1**：计划 `docs/superpowers/plans/2026-07-23-low-cleanup-1.md` V3；对抗审查 `docs/superpowers/reviews/2026-07-22-low-cleanup-1-adversarial-review.md`；R0-8 内环⑥补做 `docs/superpowers/reviews/2026-07-22-r0-8-vaapi-harddec-adversarial-review.md`；真机证据 `build_output/low_cleanup_1_qa/`（不入库）
 - **V56 V54/V55 双切片四维对抗审查**：`docs/superpowers/reviews/2026-07-22-v54-v55-cross-slice-adversarial-review.md`（**注意：git 中为 0 字节空文件**；实质内容见 V56 修订条目；R0-7 仍 Critical 开放）
 - **V54 V2-PERF-ACCEPT 切片对抗审查**：`docs/superpowers/reviews/2026-07-22-v2-perf-accept-adversarial-review.md`（5 维度：需求/模块/交叉/回归/文档；PASS-WARN，0C/0 未修复 H/8M/2L；H-1 场景 B 降级 PARTIAL 已修复；8 Medium 全部记入 QA summary 已知偏差说明；V2 不可标 Closed，硬解 FAIL Critical Blocker）
