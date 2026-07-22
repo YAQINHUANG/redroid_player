@@ -68,7 +68,7 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`d99c71d`**（V57 tip；功能 `9da0be1` LOW-CLEANUP-1；父 `394411d` V56；`c3eff32` R0-8；V58 为 R0-7 文档 commit） |
+| 根仓提交（当前开发基线） | **`f48d1b8`**（V58 R0-7 文档；父 `d99c71d` V57 tip；功能 `9da0be1` LOW-CLEANUP-1） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-22 LOW-CLEANUP-1：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
