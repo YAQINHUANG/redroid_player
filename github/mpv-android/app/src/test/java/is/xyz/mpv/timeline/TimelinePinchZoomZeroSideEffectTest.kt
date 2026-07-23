@@ -25,6 +25,8 @@ class TimelinePinchZoomZeroSideEffectTest {
     fun resetFlags() {
         TimelineController.setOperatingFlag(false)
         TimelineController.setPausedAdjacentFillActive(false)
+        // 本文件若干用例依赖 SEEK-B 基线 seek 列表
+        TimelineController.useMainSeekFill = true
     }
 
     @Test

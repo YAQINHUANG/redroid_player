@@ -361,6 +361,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         player.addObserver(this)
         player.initialize(filesDir.path, cacheDir.path)
         currentFilepath = filepath
+        timelineController?.setPlaybackUri(filepath)
         player.playFile(filepath)
 
         mediaSession = initMediaSession()
@@ -445,6 +446,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (filepath == null) {
             return
         }
+        currentFilepath = filepath
+        timelineController?.setPlaybackUri(filepath)
 
         if (!activityIsForeground && didResumeBackgroundPlayback) {
             if (this.newIntentReplace) {
@@ -1611,8 +1614,24 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             override fun setUserOperatingTimeline(active: Boolean) {
                 userIsOperatingTimeline = active
             }
+            override fun showPlayerFillFreeze(bitmap: android.graphics.Bitmap?) {
+                val iv = binding.playerFillFreeze
+                if (bitmap == null) {
+                    iv.setImageDrawable(null)
+                    iv.visibility = View.GONE
+                    return
+                }
+                iv.setImageBitmap(bitmap)
+                iv.visibility = View.VISIBLE
+                iv.bringToFront()
+            }
+            override fun hidePlayerFillFreeze() {
+                binding.playerFillFreeze.setImageDrawable(null)
+                binding.playerFillFreeze.visibility = View.GONE
+            }
         }
         timelineController = TimelineController(host = host, enabled = enabled).also {
+            it.setPlaybackUri(currentFilepath)
             it.attachStripListeners()
             it.onDurationOrViewport(psc.durationSec.toDouble().coerceAtLeast(1.0), resources.displayMetrics.widthPixels.toFloat())
             // 勿在此处读 video-params：onCreate 时 libmpv 可能尚未 init。

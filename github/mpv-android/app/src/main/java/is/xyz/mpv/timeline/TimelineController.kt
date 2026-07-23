@@ -18,12 +18,18 @@ class TimelineController(
     private val enabled: Boolean = true,
     private val frameSource: CurrentFrameThumbnailSource = MpvCurrentFrameThumbnailSource,
     private val idleGrabDispatcher: IdleGrabDispatcher = MpvIdleGrabDispatcher,
-    seekDispatcher: PausedFillSeekDispatcher? = null
+    seekDispatcher: PausedFillSeekDispatcher? = null,
+    private val filmstripFrameSource: FilmstripFrameSource? = null,
+    private val filmstripWorkerExecutor: java.util.concurrent.Executor? = null
 ) {
     private val pausedFillSeekDispatcher: PausedFillSeekDispatcher =
         seekDispatcher ?: PausedFillSeekDispatcher { tSec ->
             dispatchPausedFillSeekCommand(tSec)
         }
+    /** 当前播放 URI；cache-fill 抽帧用。 */
+    private var playbackUri: String? = null
+    private var filmstripWorker: FilmstripThumbnailWorker? = null
+    private var cacheFillActive: Boolean = false
     interface Host {
         fun context(): android.content.Context
         fun isPaused(): Boolean
@@ -42,6 +48,9 @@ class TimelineController(
         fun gestureLock(): TimelineGestureLock
         fun setUserOperatingTimeline(active: Boolean)
         fun setDetailHud(text: String)
+        /** nassmb SEEK-B 填槽冻结遮罩；默认空实现供单测。 */
+        fun showPlayerFillFreeze(bitmap: Bitmap?) {}
+        fun hidePlayerFillFreeze() {}
     }
 
     val gestureLock get() = host.gestureLock()
@@ -102,7 +111,7 @@ class TimelineController(
     internal val idleFillGenerationForTest: Int
         get() = idleFillGeneration
     internal val pausedFillActiveForTest: Boolean
-        get() = pausedFillSession.active
+        get() = pausedFillSession.active || cacheFillActive
 
     private val isSeeking: Boolean
         get() = coordinator.scrubbingActive || exactInFlight
@@ -725,22 +734,33 @@ class TimelineController(
      * @return abandon 时的锚点时间；dispatchRestore 时返回 null。
      */
     private fun cancelPausedAdjacentFill(dispatchRestore: Boolean): Double? {
+        cancelCacheFill()
         clearPausedFillSeekTimeout()
         pausedFillSeekInFlight = false
         pausedFillCurrentSlot = null
         if (!dispatchRestore) {
             val anchor = pausedFillSession.abandon()
-            setPausedAdjacentFillActive(false)
+            if (!cacheFillActive) setPausedAdjacentFillActive(false)
+            host.hidePlayerFillFreeze()
             return anchor
         }
         val restore = pausedFillSession.cancel()
         if (restore != null) {
             setPausedAdjacentFillActive(true)
             beginPausedFillRestoreSeek(restore)
-        } else if (!pausedFillSession.active) {
+        } else if (!pausedFillSession.active && !cacheFillActive) {
             setPausedAdjacentFillActive(false)
+            host.hidePlayerFillFreeze()
         }
         return null
+    }
+
+    private fun cancelCacheFill() {
+        val w = filmstripWorker
+        if (w != null && (cacheFillActive || w.isBusy)) {
+            w.cancel()
+        }
+        cacheFillActive = false
     }
 
     /**
@@ -752,8 +772,87 @@ class TimelineController(
     }
 
     private fun maybeSchedulePausedAdjacentFill(treatAsPaused: Boolean = false) {
+        if (shouldUseMainSeekFill()) {
+            maybeSchedulePausedSeekFill(treatAsPaused)
+        } else {
+            maybeSchedulePausedCacheFill(treatAsPaused)
+        }
+    }
+
+    /**
+     * nassmb 上 MediaMetadataRetriever 对常见 4K MKV/HEVC 抽帧恒为 null；
+     * 对该 URI 走主 seek 填槽 + 冻结遮罩。本地 file/content 仍走独立 Worker。
+     */
+    private fun shouldUseMainSeekFill(): Boolean {
+        if (useMainSeekFill) return true
+        val uri = playbackUri ?: return false
+        return uri.startsWith("nassmb://")
+    }
+
+    /** R0-THUMB-RULER-CACHE：独立 FrameSource 填槽，零主 Surface seek。 */
+    private fun maybeSchedulePausedCacheFill(treatAsPaused: Boolean = false) {
         if (!canFillThumbnails(treatAsPaused) || !isFilmstripVisible()) return
-        if (pausedFillSession.active || fillScheduler.isInFlight) return
+        if (cacheFillActive || pausedFillSession.active || fillScheduler.isInFlight) return
+        val uri = playbackUri
+        if (uri.isNullOrEmpty()) return
+        val worker = ensureFilmstripWorker() ?: return
+        val visible = planner.plan(model, visibleOnly = true).toList()
+        if (visible.isEmpty()) return
+        val playheadBucket = planner.bucketFor(model, model.playheadT)
+        val slots = adjacentPlanner.pickEmptyAdjacent(visible, playheadBucket) { b ->
+            memoryCache.get(TimelineThumbnailKeys.forBucket(model, b)) != null
+        }
+        if (slots.isEmpty()) return
+        cacheFillActive = true
+        setPausedAdjacentFillActive(true)
+        Log.d(PERF_TAG, "cacheFill enqueue n=${slots.size}")
+        worker.enqueue(
+            uri = uri,
+            slots = slots,
+            onFrame = { slot, raw -> applyCacheFillFrame(slot, raw) },
+            onDone = {
+                cacheFillActive = false
+                if (!pausedFillSession.active) setPausedAdjacentFillActive(false)
+            }
+        )
+    }
+
+    private fun applyCacheFillFrame(slot: ThumbSlot, raw: Bitmap?) {
+        if (!canFillThumbnails(treatAsPaused = true) || densityGestureActive ||
+            coordinator.scrubbingActive || !host.isPaused()
+        ) {
+            return
+        }
+        if (raw == null) {
+            Log.d(PERF_TAG, "cacheFill bucket=${slot.timeBucketSec} ok=false")
+            return
+        }
+        val key = TimelineThumbnailKeys.forBucket(model, slot.timeBucketSec)
+        val bmp = scaleToSlot(raw)
+        memoryCache.put(key, bmp, bmp.byteCount)
+        refreshSlotsFromCacheOnly()
+        Log.d(PERF_TAG, "cacheFill bucket=${slot.timeBucketSec} ok=true")
+    }
+
+    private fun ensureFilmstripWorker(): FilmstripThumbnailWorker? {
+        filmstripWorker?.let { return it }
+        val source = filmstripFrameSource ?: runCatching {
+            RetrieverFilmstripFrameSource(host.context())
+        }.getOrNull() ?: return null
+        val exec = filmstripWorkerExecutor
+        val created = if (exec != null) {
+            FilmstripThumbnailWorker(source, exec)
+        } else {
+            FilmstripThumbnailWorker(source)
+        }
+        filmstripWorker = created
+        return created
+    }
+
+    /** SEEK-B 旧路径：仅 kill-switch [useMainSeekFill]=true 时使用。 */
+    private fun maybeSchedulePausedSeekFill(treatAsPaused: Boolean = false) {
+        if (!canFillThumbnails(treatAsPaused) || !isFilmstripVisible()) return
+        if (pausedFillSession.active || fillScheduler.isInFlight || cacheFillActive) return
         val visible = planner.plan(model, visibleOnly = true).toList()
         if (visible.isEmpty()) return
         val playheadBucket = planner.bucketFor(model, model.playheadT)
@@ -771,7 +870,27 @@ class TimelineController(
         playheadAnchorT = start.restoreT
         playheadAnchorElapsedMs = playheadClock()
         setPausedAdjacentFillActive(true)
-        beginPausedFillSeek(start.first!!)
+        Log.d(PERF_TAG, "pausedFill(seek+freeze) enqueue n=${slots.size}")
+        // 先抓当前帧盖住 Surface，再开始邻槽 seek，避免播放区闪跳。
+        val first = start.first!!
+        idleGrabDispatcher.dispatch {
+            val raw = try {
+                frameSource.grabCurrentFrame(FILL_FREEZE_DIMENSION)
+            } catch (_: Throwable) {
+                null
+            }
+            main.post {
+                if (!pausedFillSession.active || densityGestureActive ||
+                    coordinator.scrubbingActive || !host.isPaused()
+                ) {
+                    return@post
+                }
+                if (raw != null) {
+                    host.showPlayerFillFreeze(raw)
+                }
+                beginPausedFillSeek(first)
+            }
+        }
     }
 
     private fun beginPausedFillSeek(slot: ThumbSlot) {
@@ -827,6 +946,7 @@ class TimelineController(
                 playheadAnchorElapsedMs = playheadClock()
             }
             setPausedAdjacentFillActive(false)
+            host.hidePlayerFillFreeze()
             schedulePlayheadPaint()
             if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
                 Log.v(PERF_TAG, "pausedFill restore done ok=$ok")
@@ -836,6 +956,7 @@ class TimelineController(
         if (densityGestureActive || coordinator.scrubbingActive || !host.isPaused()) {
             pausedFillSession.abandon()
             setPausedAdjacentFillActive(false)
+            host.hidePlayerFillFreeze()
             return
         }
         if (pausedFillSession.phase != PausedFillPhase.Seeking) return
@@ -900,6 +1021,10 @@ class TimelineController(
         }
     }
 
+    fun setPlaybackUri(uri: String?) {
+        playbackUri = uri
+    }
+
     fun release() {
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
@@ -907,8 +1032,12 @@ class TimelineController(
         previewSeekInFlight = false
         pausedFillSeekInFlight = false
         cancelIdleFill()
+        cancelCacheFill()
+        filmstripWorker?.release()
+        filmstripWorker = null
         pausedFillSession.abandon()
         setPausedAdjacentFillActive(false)
+        host.hidePlayerFillFreeze()
         cancelScrub()
         memoryCache.clear()
     }
@@ -922,12 +1051,20 @@ class TimelineController(
         /** 播放倍速达到该阈值时跳过播放中 Idle 填槽（暂停仍可填）。 */
         internal const val PLAYING_IDLE_SKIP_SPEED = 2.0
         private const val IDLE_GRAB_DIMENSION = 384
+        /** 填槽冻结遮罩抓取边长（全屏观感，不进胶片 cache）。 */
+        private const val FILL_FREEZE_DIMENSION = 720
         /**
          * 暂停填槽硬上限（SEEK-B）：选槽仍受 `plan(visibleOnly=true)` 约束，
          * 实际最多填满当前可见窗空槽；48 仅防异常密度下队列失控。
          */
         private const val MAX_PAUSED_VISIBLE_FILL_SLOTS = 48
         private const val PERF_TAG = "TimelinePerf"
+
+        /**
+         * kill-switch：true 恢复 SEEK-B 主 seek 填槽（默认 false = 标尺帧缓存路径）。
+         */
+        @Volatile
+        var useMainSeekFill: Boolean = false
 
         @Volatile
         var operatingTimeline: Boolean = false
@@ -972,7 +1109,7 @@ class TimelineController(
         densityGestureActive -> TimelineInteractionPhase.PinchZooming
         coordinator.scrubbingActive -> TimelineInteractionPhase.Scrubbing
         exactInFlight -> TimelineInteractionPhase.CommittingExact
-        canFillThumbnails() && (fillScheduler.isInFlight || pausedFillSession.active) ->
+        canFillThumbnails() && (fillScheduler.isInFlight || pausedFillSession.active || cacheFillActive) ->
             TimelineInteractionPhase.PostGestureSafeIdleFill
         host.isPaused() -> TimelineInteractionPhase.IdlePaused
         else -> TimelineInteractionPhase.IdlePlaying

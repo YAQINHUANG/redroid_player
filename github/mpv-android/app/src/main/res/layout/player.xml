@@ -11,6 +11,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- R0-THUMB-RULER-CACHE：nassmb SEEK-B 填槽期间盖住主 Surface，避免邻槽 seek 闪跳 -->
+    <ImageView
+        android:id="@+id/playerFillFreeze"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:contentDescription="@null"
+        android:focusable="false"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
     <RelativeLayout
         android:id="@+id/outside"
         android:layout_width="match_parent"

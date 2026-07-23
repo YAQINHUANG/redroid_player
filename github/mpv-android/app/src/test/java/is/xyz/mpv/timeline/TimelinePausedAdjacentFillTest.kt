@@ -20,6 +20,8 @@ class TimelinePausedAdjacentFillTest {
     fun resetOperatingFlag() {
         TimelineController.setOperatingFlag(false)
         TimelineController.setPausedAdjacentFillActive(false)
+        // 本文件钉死 SEEK-B 旧契约；生产默认 cache-fill（useMainSeekFill=false）
+        TimelineController.useMainSeekFill = true
     }
 
     @Test

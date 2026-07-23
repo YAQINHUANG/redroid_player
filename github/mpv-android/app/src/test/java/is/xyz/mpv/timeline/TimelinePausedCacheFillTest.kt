@@ -1,0 +1,193 @@
+package `is`.xyz.mpv.timeline
+
+import android.graphics.Bitmap
+import android.os.Looper
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.util.concurrent.Executors
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class TimelinePausedCacheFillTest {
+
+    @Before
+    fun resetFlags() {
+        TimelineController.setOperatingFlag(false)
+        TimelineController.setPausedAdjacentFillActive(false)
+        TimelineController.useMainSeekFill = false
+    }
+
+    @Test
+    fun pausedFill_usesCacheWorker_zeroMainSeek() {
+        val seeks = mutableListOf<Double>()
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val cache = ThumbnailMemoryCache()
+        val host = DetailHost(paused = true)
+        val syncExec = Executors.newSingleThreadExecutor()
+        val filmSource = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? = bmp
+        }
+        val controller = TimelineController(
+            host = host,
+            memoryCache = cache,
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { seeks.add(it) },
+            filmstripFrameSource = filmSource,
+            filmstripWorkerExecutor = syncExec
+        )
+        controller.setPlaybackUri("file:///tmp/test.mkv")
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.model.setDensityPxPerSec(40f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        cache.clear()
+        seeks.clear()
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        // 抽帧在 worker 线程；回调回主线程
+        val deadline = System.currentTimeMillis() + 3000
+        while (System.currentTimeMillis() < deadline && cache.size() < 1) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("cache-fill 不得主 seek", 0, seeks.size)
+        assertTrue("应写入 cache", cache.size() >= 1)
+        controller.release()
+        syncExec.shutdownNow()
+    }
+
+    @Test
+    fun densityGesture_cancelsCacheFill_zeroDecodeAfter() {
+        val decodeCount = intArrayOf(0)
+        val bmp = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        val filmSource = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+                decodeCount[0]++
+                return bmp
+            }
+        }
+        val syncExec = Executors.newSingleThreadExecutor()
+        val host = DetailHost(paused = true)
+        val controller = TimelineController(
+            host = host,
+            memoryCache = ThumbnailMemoryCache(),
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { },
+            filmstripFrameSource = filmSource,
+            filmstripWorkerExecutor = syncExec
+        )
+        controller.setPlaybackUri("file:///tmp/test.mkv")
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.beginDensityGestureForTest()
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(50)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(0, decodeCount[0])
+        controller.release()
+        syncExec.shutdownNow()
+    }
+
+    @Test
+    fun killSwitch_useMainSeekFill_stillSeeks() {
+        TimelineController.useMainSeekFill = true
+        val seeks = mutableListOf<Double>()
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        lateinit var controller: TimelineController
+        controller = TimelineController(
+            host = DetailHost(paused = true),
+            memoryCache = ThumbnailMemoryCache(),
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { t ->
+                seeks.add(t)
+                controller.onMpvPlaybackRestart()
+            }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(seeks.isNotEmpty())
+        TimelineController.useMainSeekFill = false
+        controller.release()
+    }
+
+    @Test
+    fun nassmbUri_usesSeekFillNotRetriever() {
+        TimelineController.useMainSeekFill = false
+        val seeks = mutableListOf<Double>()
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val cache = ThumbnailMemoryCache()
+        lateinit var controller: TimelineController
+        controller = TimelineController(
+            host = DetailHost(paused = true),
+            memoryCache = cache,
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { t ->
+                seeks.add(t)
+                controller.onMpvPlaybackRestart()
+            },
+            filmstripFrameSource = object : FilmstripFrameSource {
+                override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? =
+                    error("nassmb 不应走 Retriever decode")
+            }
+        )
+        controller.setPlaybackUri("nassmb://smb/r1/Movies/test.mkv")
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        // 清掉 Idle 可能写入的桶，强制邻槽 seek 填槽
+        cache.clear()
+        seeks.clear()
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("nassmb 应走主 seek 填槽", seeks.isNotEmpty())
+        controller.release()
+    }
+
+    private class CountingFrameSource(
+        private val bitmap: Bitmap? = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+    ) : CurrentFrameThumbnailSource {
+        override fun grabCurrentFrame(dimension: Int): Bitmap? = bitmap
+    }
+
+    private open class DetailHost(paused: Boolean) : TimelineController.Host {
+        private var pausedState = paused
+        private var mutedState = false
+        private val lock = TimelineGestureLock()
+        override fun context(): android.content.Context =
+            throw UnsupportedOperationException()
+        override fun isPaused(): Boolean = pausedState
+        override fun setPaused(paused: Boolean) { pausedState = paused }
+        override fun isMuted(): Boolean = mutedState
+        override fun setMuted(muted: Boolean) { mutedState = muted }
+        override fun playbackSpeed(): Double = 1.0
+        override fun setPlaybackSpeed(speed: Double) {}
+        override fun durationSec(): Double = 120.0
+        override fun timePosSec(): Double = 12.0
+        override fun showDetail(show: Boolean) {}
+        override fun isDetailVisible(): Boolean = true
+        override fun miniStrip(): TimelineStripView? = null
+        override fun detailStrip(): TimelineStripView? = null
+        override fun onTimelineSeekCommitted(t: Double) {}
+        override fun gestureLock(): TimelineGestureLock = lock
+        override fun setUserOperatingTimeline(active: Boolean) {}
+        override fun setDetailHud(text: String) {}
+    }
+}

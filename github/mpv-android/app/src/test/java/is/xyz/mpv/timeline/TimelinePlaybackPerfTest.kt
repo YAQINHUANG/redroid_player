@@ -25,6 +25,8 @@ class TimelinePlaybackPerfTest {
     @Before
     fun resetOperatingFlag() {
         TimelineController.setOperatingFlag(false)
+        // pausedAt4x_schedulesAdjacentFillAfterIdle 依赖 SEEK-B seek 列表
+        TimelineController.useMainSeekFill = true
     }
 
     @Test
