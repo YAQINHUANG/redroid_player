@@ -63,6 +63,25 @@ static void prepare_environment(JNIEnv *env, jobject appctx) {
         av_jni_set_android_app_ctx(global_appctx, NULL);
 
     init_methods_cache(env);
+
+    /* R0-8: 设置 LIBVA_DRIVERS_PATH 供 libva 查找 iHD_drv_video.so */
+    jclass context_class = env->GetObjectClass(appctx);
+    jmethodID get_application_info = env->GetMethodID(context_class, "getApplicationInfo", "()Landroid/content/pm/ApplicationInfo;");
+    jobject app_info = env->CallObjectMethod(appctx, get_application_info);
+    if (app_info) {
+        jclass app_info_class = env->GetObjectClass(app_info);
+        jfieldID native_lib_dir_field = env->GetFieldID(app_info_class, "nativeLibraryDir", "Ljava/lang/String;");
+        jstring native_lib_dir_str = (jstring)env->GetObjectField(app_info, native_lib_dir_field);
+        if (native_lib_dir_str) {
+            const char *native_lib_dir = env->GetStringUTFChars(native_lib_dir_str, NULL);
+            if (native_lib_dir) {
+                setenv("LIBVA_DRIVERS_PATH", native_lib_dir, 1);
+                setenv("LIBVA_DRIVER_NAME", "iHD", 1);
+                ALOGV("prepare_environment: LIBVA_DRIVERS_PATH=%s", native_lib_dir);
+                env->ReleaseStringUTFChars(native_lib_dir_str, native_lib_dir);
+            }
+        }
+    }
 }
 
 jni_func(void, create, jobject appctx) {

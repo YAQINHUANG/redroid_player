@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <string>
+#include <unistd.h>
 
 #include <jni.h>
 #include <android/bitmap.h>
@@ -30,6 +31,7 @@ extern "C" {
 
 /* 独立于 g_mpv 的第二实例 handle */
 static mpv_handle *g_thumb = NULL;
+static char g_native_lib_dir[512] = {0};
 
 /* 等待指定事件，超时返回 -1 */
 static int wait_event(mpv_handle *h, mpv_event_id id, double timeout_sec) {
@@ -57,6 +59,28 @@ jni_func(void, thumbCreate, jobject appctx) {
     if (g_thumb) {
         ALOGE("thumbCreate: already created");
         return;
+    }
+
+    /* 获取 native library 目录，设置 LIBVA_DRIVERS_PATH 供 libva 查找 iHD_drv_video.so */
+    if (g_native_lib_dir[0] == '\0') {
+        jclass context_class = env->GetObjectClass(appctx);
+        jmethodID get_application_info = env->GetMethodID(context_class, "getApplicationInfo", "()Landroid/content/pm/ApplicationInfo;");
+        jobject app_info = env->CallObjectMethod(appctx, get_application_info);
+        if (app_info) {
+            jclass app_info_class = env->GetObjectClass(app_info);
+            jfieldID native_lib_dir_field = env->GetFieldID(app_info_class, "nativeLibraryDir", "Ljava/lang/String;");
+            jstring native_lib_dir_str = (jstring)env->GetObjectField(app_info, native_lib_dir_field);
+            if (native_lib_dir_str) {
+                const char *native_lib_dir = env->GetStringUTFChars(native_lib_dir_str, NULL);
+                if (native_lib_dir) {
+                    strncpy(g_native_lib_dir, native_lib_dir, sizeof(g_native_lib_dir) - 1);
+                    setenv("LIBVA_DRIVERS_PATH", g_native_lib_dir, 1);
+                    setenv("LIBVA_DRIVER_NAME", "iHD", 1);
+                    ALOGV("thumbCreate: LIBVA_DRIVERS_PATH=%s", g_native_lib_dir);
+                    env->ReleaseStringUTFChars(native_lib_dir_str, native_lib_dir);
+                }
+            }
+        }
     }
 
     g_thumb = mpv_create();
