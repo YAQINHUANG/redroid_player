@@ -1,0 +1,89 @@
+package `is`.xyz.mpv.timeline
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.util.Log
+import `is`.xyz.mpv.MPVLib
+
+/**
+ * 第二 mpv 无头实例抽帧源（vo=null + hwdec=vaapi-copy）。
+ *
+ * 独立于主播放器 g_mpv，用于 nassmb:// 时间线胶片填槽。
+ * 所有调用已在 [FilmstripThumbnailWorker] 的单线程 Executor 中，无需额外同步。
+ *
+ * 生命周期：懒创建 → 批次间保留实例（连接复用）→ [destroy] 释放 native 资源。
+ */
+class MpvHeadlessFilmstripFrameSource(
+    private val context: Context
+) : FilmstripFrameSource {
+
+    private var initialized = false
+    private var currentUri: String? = null
+
+    override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+        if (uri.isEmpty()) return null
+        ensureInitialized()
+        if (!initialized) return null
+
+        // URI 切换时重新加载文件
+        if (currentUri != uri) {
+            val ret = MPVLib.thumbLoadFile(uri)
+            if (ret != 0) {
+                Log.w(TAG, "thumbLoadFile failed: ret=$ret uri=$uri")
+                return null
+            }
+            currentUri = uri
+        }
+
+        return try {
+            MPVLib.thumbSeekAndGrab(tSec, dimension)
+        } catch (t: Throwable) {
+            Log.w(TAG, "thumbSeekAndGrab failed: ${t.javaClass.simpleName}")
+            null
+        }
+    }
+
+    /**
+     * 批次结束：卸载当前文件释放解码器，但保留 mpv 实例供下批复用。
+     */
+    override fun releaseSession() {
+        if (!initialized) return
+        currentUri?.let {
+            try {
+                MPVLib.thumbLoadFile("")  // 空 URI = stop
+            } catch (_: Throwable) {
+            }
+        }
+        currentUri = null
+    }
+
+    /**
+     * 销毁 native 实例，释放全部资源。Activity onDestroy 时调用。
+     */
+    fun destroy() {
+        if (!initialized) return
+        try {
+            MPVLib.thumbDestroy()
+        } catch (_: Throwable) {
+        }
+        initialized = false
+        currentUri = null
+    }
+
+    private fun ensureInitialized() {
+        if (initialized) return
+        try {
+            MPVLib.thumbCreate(context)
+            MPVLib.thumbInit()
+            initialized = true
+            Log.d(TAG, "headless mpv instance created")
+        } catch (t: Throwable) {
+            Log.e(TAG, "headless mpv init failed: ${t.javaClass.simpleName}: ${t.message}")
+            initialized = false
+        }
+    }
+
+    companion object {
+        private const val TAG = "HeadlessThumb"
+    }
+}

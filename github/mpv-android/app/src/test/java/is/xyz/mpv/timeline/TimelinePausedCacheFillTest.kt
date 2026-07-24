@@ -127,7 +127,47 @@ class TimelinePausedCacheFillTest {
     }
 
     @Test
-    fun nassmbUri_usesSeekFillNotRetriever() {
+    fun nassmbUri_withSource_usesCacheFillNotSeek() {
+        TimelineController.useMainSeekFill = false
+        val seeks = mutableListOf<Double>()
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val cache = ThumbnailMemoryCache()
+        val syncExec = Executors.newSingleThreadExecutor()
+        val filmSource = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? = bmp
+        }
+        val controller = TimelineController(
+            host = DetailHost(paused = true),
+            memoryCache = cache,
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { seeks.add(it) },
+            filmstripFrameSource = filmSource,
+            filmstripWorkerExecutor = syncExec
+        )
+        controller.setPlaybackUri("nassmb://smb/r1/Movies/test.mkv")
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        cache.clear()
+        seeks.clear()
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        // 抽帧在 worker 线程；回调回主线程
+        val deadline = System.currentTimeMillis() + 3000
+        while (System.currentTimeMillis() < deadline && cache.size() < 1) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("nassmb 有源时不得主 seek", 0, seeks.size)
+        assertTrue("应写入 cache", cache.size() >= 1)
+        controller.release()
+        syncExec.shutdownNow()
+    }
+
+    @Test
+    fun nassmbUri_noSource_fallsBackToSeekFill() {
         TimelineController.useMainSeekFill = false
         val seeks = mutableListOf<Double>()
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
@@ -142,22 +182,18 @@ class TimelinePausedCacheFillTest {
             seekDispatcher = PausedFillSeekDispatcher { t ->
                 seeks.add(t)
                 controller.onMpvPlaybackRestart()
-            },
-            filmstripFrameSource = object : FilmstripFrameSource {
-                override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? =
-                    error("nassmb 不应走 Retriever decode")
             }
+            // filmstripFrameSource = null → nassmb 回退 SEEK-B
         )
         controller.setPlaybackUri("nassmb://smb/r1/Movies/test.mkv")
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(12.0)
         shadowOf(Looper.getMainLooper()).idle()
-        // 清掉 Idle 可能写入的桶，强制邻槽 seek 填槽
         cache.clear()
         seeks.clear()
         controller.maybeSchedulePausedAdjacentFillForTest()
         shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("nassmb 应走主 seek 填槽", seeks.isNotEmpty())
+        assertTrue("nassmb 无源时应走主 seek 填槽", seeks.isNotEmpty())
         controller.release()
     }
 

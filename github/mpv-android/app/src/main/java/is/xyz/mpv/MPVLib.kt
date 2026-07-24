@@ -27,6 +27,13 @@ object MPVLib {
 
     external fun grabThumbnail(dimension: Int): Bitmap?
 
+    // 第二 mpv 无头实例（缩略图抽帧专用，独立于主播放器 g_mpv）
+    external fun thumbCreate(appctx: Context)
+    external fun thumbInit()
+    external fun thumbDestroy()
+    external fun thumbLoadFile(uri: String): Int
+    external fun thumbSeekAndGrab(tSec: Double, dimension: Int): Bitmap?
+
     external fun getPropertyInt(property: String): Int?
     external fun setPropertyInt(property: String, value: Int)
     external fun getPropertyDouble(property: String): Double?

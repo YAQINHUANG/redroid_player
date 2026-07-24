@@ -98,6 +98,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var userIsOperatingTimeline = false
     private val timelineGestureLock = TimelineGestureLock()
     private var timelineController: TimelineController? = null
+    private var headlessThumbSource: `is`.xyz.mpv.timeline.MpvHeadlessFilmstripFrameSource? = null
 
     private var toast: Toast? = null
 
@@ -404,6 +405,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // Suppress any further callbacks
         activityIsForeground = false
         timelineController?.release()
+        headlessThumbSource?.destroy()
+        headlessThumbSource = null
         timelineController = null
         // H2-1 修复：双保险，onDestroy 也清理长按倍速调度
         longPressHandler.removeCallbacks(longPressRunnable)
@@ -1630,7 +1633,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 binding.playerFillFreeze.visibility = View.GONE
             }
         }
-        timelineController = TimelineController(host = host, enabled = enabled).also {
+        timelineController = TimelineController(
+            host = host,
+            enabled = enabled,
+            filmstripFrameSource = `is`.xyz.mpv.timeline.MpvHeadlessFilmstripFrameSource(this).also {
+                headlessThumbSource = it
+            }
+        ).also {
             it.setPlaybackUri(currentFilepath)
             it.attachStripListeners()
             it.onDurationOrViewport(psc.durationSec.toDouble().coerceAtLeast(1.0), resources.displayMetrics.widthPixels.toFloat())

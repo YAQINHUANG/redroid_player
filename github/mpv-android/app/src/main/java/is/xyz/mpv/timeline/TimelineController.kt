@@ -781,12 +781,12 @@ class TimelineController(
 
     /**
      * nassmb 上 MediaMetadataRetriever 对常见 4K MKV/HEVC 抽帧恒为 null；
-     * 对该 URI 走主 seek 填槽 + 冻结遮罩。本地 file/content 仍走独立 Worker。
+     * 有独立抽帧源注入时走 Worker；无源时回退主 seek 填槽 + 冻结遮罩。
      */
     private fun shouldUseMainSeekFill(): Boolean {
         if (useMainSeekFill) return true
         val uri = playbackUri ?: return false
-        return uri.startsWith("nassmb://")
+        return uri.startsWith("nassmb://") && filmstripFrameSource == null
     }
 
     /** R0-THUMB-RULER-CACHE：独立 FrameSource 填槽，零主 Surface seek。 */

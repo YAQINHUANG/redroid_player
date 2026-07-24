@@ -1,0 +1,278 @@
+/**
+ * thumbnail_headless.cpp — 第二 mpv 无头实例（缩略图抽帧专用）
+ *
+ * 独立于主播放器 g_mpv，vo=null + hwdec=vaapi-copy。
+ * 用于 nassmb:// 时间线胶片填槽，零干扰主 Surface。
+ */
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+
+#include <jni.h>
+#include <android/bitmap.h>
+#include <mpv/client.h>
+
+extern "C" {
+    #include <libswscale/swscale.h>
+}
+
+#include "jni_utils.h"
+#include "log.h"
+#include "smb_stream.h"
+
+extern "C" {
+    jni_func(void, thumbCreate, jobject appctx);
+    jni_func(void, thumbInit);
+    jni_func(void, thumbDestroy);
+    jni_func(jint, thumbLoadFile, jstring juri);
+    jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension);
+}
+
+/* 独立于 g_mpv 的第二实例 handle */
+static mpv_handle *g_thumb = NULL;
+
+/* 等待指定事件，超时返回 -1 */
+static int wait_event(mpv_handle *h, mpv_event_id id, double timeout_sec) {
+    double elapsed = 0.0;
+    const double step = 0.05;
+    while (elapsed < timeout_sec) {
+        mpv_event *ev = mpv_wait_event(h, step);
+        elapsed += step;
+        if (ev->event_id == id)
+            return 0;
+        if (ev->event_id == MPV_EVENT_SHUTDOWN)
+            return -1;
+    }
+    return -1;
+}
+
+static inline mpv_node make_node_str(const char *s) {
+    mpv_node r{};
+    r.format = MPV_FORMAT_STRING;
+    r.u.string = const_cast<char*>(s);
+    return r;
+}
+
+jni_func(void, thumbCreate, jobject appctx) {
+    if (g_thumb) {
+        ALOGE("thumbCreate: already created");
+        return;
+    }
+
+    g_thumb = mpv_create();
+    if (!g_thumb) {
+        ALOGE("thumbCreate: mpv_create failed");
+        return;
+    }
+
+    /* 无头模式：无视频/音频输出 */
+    mpv_set_option_string(g_thumb, "vo", "null");
+    mpv_set_option_string(g_thumb, "ao", "null");
+    mpv_set_option_string(g_thumb, "config", "no");
+    mpv_set_option_string(g_thumb, "terminal", "no");
+    mpv_set_option_string(g_thumb, "msg-level", "all=warn");
+
+    /* 硬解：vaapi-copy 确保 CPU 可访问帧数据供 screenshot-raw */
+    mpv_set_option_string(g_thumb, "hwdec", "vaapi-copy,mediacodec-copy,no");
+    mpv_set_option_string(g_thumb, "hwdec-codecs", "h264,hevc,mpeg4,vp9,av1");
+
+    /* 内存限制 */
+    mpv_set_option_string(g_thumb, "demuxer-max-bytes", "16MiB");
+    mpv_set_option_string(g_thumb, "demuxer-max-back-bytes", "4MiB");
+
+    /* 保持打开、无时钟约束 */
+    mpv_set_option_string(g_thumb, "keep-open", "yes");
+    mpv_set_option_string(g_thumb, "idle", "yes");
+    mpv_set_option_string(g_thumb, "video-sync", "no");
+
+    /* 加速：跳过非关键帧环路滤波 */
+    mpv_set_option_string(g_thumb, "vd-lavc-fast", "yes");
+    mpv_set_option_string(g_thumb, "vd-lavc-skiploopfilter", "nonkey");
+
+    ALOGV("thumbCreate: ok");
+}
+
+jni_func(void, thumbInit) {
+    if (!g_thumb) {
+        ALOGE("thumbInit: not created");
+        return;
+    }
+
+    if (mpv_initialize(g_thumb) < 0) {
+        ALOGE("thumbInit: mpv_initialize failed");
+        mpv_terminate_destroy(g_thumb);
+        g_thumb = NULL;
+        return;
+    }
+
+    /* 注册 nassmb:// 协议到第二实例 */
+    smb_stream_register(g_thumb);
+
+    ALOGV("thumbInit: ok");
+}
+
+jni_func(void, thumbDestroy) {
+    if (!g_thumb)
+        return;
+    mpv_terminate_destroy(g_thumb);
+    g_thumb = NULL;
+    ALOGV("thumbDestroy: ok");
+}
+
+jni_func(jint, thumbLoadFile, jstring juri) {
+    if (!g_thumb)
+        return -1;
+
+    const char *uri = env->GetStringUTFChars(juri, NULL);
+    if (!uri || uri[0] == '\0') {
+        if (uri) env->ReleaseStringUTFChars(juri, uri);
+        /* 空 URI = 卸载当前文件 */
+        const char *stop_cmd[] = {"stop", NULL};
+        mpv_command(g_thumb, stop_cmd);
+        return 0;
+    }
+
+    const char *args[] = {"loadfile", uri, "replace", NULL};
+    int ret = mpv_command(g_thumb, args);
+    env->ReleaseStringUTFChars(juri, uri);
+
+    if (ret < 0) {
+        ALOGE("thumbLoadFile: command failed %d", ret);
+        return ret;
+    }
+
+    /* 等待文件加载完成（10s 超时） */
+    if (wait_event(g_thumb, MPV_EVENT_FILE_LOADED, 10.0) < 0) {
+        ALOGE("thumbLoadFile: FILE_LOADED timeout");
+        return -2;
+    }
+
+    ALOGV("thumbLoadFile: ok");
+    return 0;
+}
+
+jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension) {
+    if (!g_thumb || dimension <= 0)
+        return NULL;
+
+    /* seek 到目标时间 */
+    char tbuf[32];
+    snprintf(tbuf, sizeof(tbuf), "%.3f", (double)tSec);
+    const char *seek_args[] = {"seek", tbuf, "absolute+exact", NULL};
+    if (mpv_command(g_thumb, seek_args) < 0) {
+        ALOGE("thumbSeekAndGrab: seek command failed");
+        return NULL;
+    }
+
+    /* 等待 seek 完成（5s 超时） */
+    if (wait_event(g_thumb, MPV_EVENT_PLAYBACK_RESTART, 5.0) < 0) {
+        ALOGE("thumbSeekAndGrab: PLAYBACK_RESTART timeout");
+        return NULL;
+    }
+
+    /* screenshot-raw 抓帧 */
+    mpv_node result{};
+    {
+        mpv_node c{}, c_args[2];
+        mpv_node_list c_array{};
+        c_args[0] = make_node_str("screenshot-raw");
+        c_args[1] = make_node_str("video");
+        c_array.num = 2;
+        c_array.values = c_args;
+        c.format = MPV_FORMAT_NODE_ARRAY;
+        c.u.list = &c_array;
+        if (mpv_command_node(g_thumb, &c, &result) < 0) {
+            ALOGE("thumbSeekAndGrab: screenshot-raw failed");
+            return NULL;
+        }
+    }
+
+    /* 解析帧数据（复用 thumbnail.cpp 模式） */
+    int w = 0, h = 0, stride = 0;
+    bool format_ok = false;
+    struct mpv_byte_array *data = NULL;
+    do {
+        if (result.format != MPV_FORMAT_NODE_MAP)
+            break;
+        for (int i = 0; i < result.u.list->num; i++) {
+            std::string key(result.u.list->keys[i]);
+            const mpv_node *val = &result.u.list->values[i];
+            if (key == "w" || key == "h" || key == "stride") {
+                if (val->format != MPV_FORMAT_INT64)
+                    break;
+                if (key == "w")
+                    w = (int)val->u.int64;
+                else if (key == "h")
+                    h = (int)val->u.int64;
+                else
+                    stride = (int)val->u.int64;
+            } else if (key == "format") {
+                if (val->format != MPV_FORMAT_STRING)
+                    break;
+                format_ok = !strcmp(val->u.string, "bgr0");
+            } else if (key == "data") {
+                if (val->format != MPV_FORMAT_BYTE_ARRAY)
+                    break;
+                data = val->u.ba;
+            }
+        }
+    } while (0);
+
+    if (!w || !h || !stride || !format_ok || !data) {
+        ALOGE("thumbSeekAndGrab: frame data extraction failed");
+        mpv_free_node_contents(&result);
+        return NULL;
+    }
+
+    /* 保持宽高比缩放到 dimension 盒 */
+    int dst_w, dst_h;
+    if (w >= h) {
+        dst_w = dimension;
+        dst_h = (int)((long long)dimension * h / w);
+        if (dst_h < 1) dst_h = 1;
+    } else {
+        dst_h = dimension;
+        dst_w = (int)((long long)dimension * w / h);
+        if (dst_w < 1) dst_w = 1;
+    }
+
+    uint8_t *src_data = reinterpret_cast<uint8_t*>(data->data);
+
+    struct SwsContext *ctx = sws_getContext(
+        w, h, AV_PIX_FMT_BGR0,
+        dst_w, dst_h, AV_PIX_FMT_RGB32,
+        SWS_BICUBIC, NULL, NULL, NULL);
+    if (!ctx) {
+        mpv_free_node_contents(&result);
+        return NULL;
+    }
+
+    jintArray arr = env->NewIntArray(dst_w * dst_h);
+    if (!arr) {
+        sws_freeContext(ctx);
+        mpv_free_node_contents(&result);
+        return NULL;
+    }
+    jint *scaled = env->GetIntArrayElements(arr, NULL);
+
+    uint8_t *src_p[4] = { src_data }, *dst_p[4] = { (uint8_t*)scaled };
+    int src_stride[4] = { stride },
+        dst_stride[4] = { (int)sizeof(jint) * dst_w };
+    sws_scale(ctx, src_p, src_stride, 0, h, dst_p, dst_stride);
+    sws_freeContext(ctx);
+
+    mpv_free_node_contents(&result);
+
+    env->ReleaseIntArrayElements(arr, scaled, 0);
+
+    jobject bitmap_config =
+        env->GetStaticObjectField(android_graphics_Bitmap_Config, android_graphics_Bitmap_Config_ARGB_8888);
+    jobject bitmap =
+        env->CallStaticObjectMethod(android_graphics_Bitmap, android_graphics_Bitmap_createBitmap,
+            arr, dst_w, dst_h, bitmap_config);
+    env->DeleteLocalRef(arr);
+    env->DeleteLocalRef(bitmap_config);
+
+    ALOGV("thumbSeekAndGrab: ok t=%.1f %dx%d", (double)tSec, dst_w, dst_h);
+    return bitmap;
+}

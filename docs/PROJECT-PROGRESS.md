@@ -1,6 +1,7 @@
 ﻿# 项目进度事实源
 
 **修订历史:**
+- V66 (2026-07-23): **切片 `HEADLESS-MPV-THUMB` 开发落地**。主工作流 feature-addition + performance-optimization。开工 HEAD=`d6b3e93`（V65 文档链）。新建第二 mpv 无头实例（`vo=null, hwdec=vaapi-copy`）用于 nassmb 时间线缩略图抽帧，完全解耦主播放器。JNI `thumbnail_headless.cpp`（独立 `g_thumb` handle）+ Kotlin `MpvHeadlessFilmstripFrameSource` 实现 `FilmstripFrameSource` 接口；`shouldUseMainSeekFill()` 有源时走 Worker 零主 seek，无源回退 SEEK-B；kill-switch `useMainSeekFill=true` 保留。TDD：`nassmbUri_withSource_usesCacheFillNotSeek` + `nassmbUri_noSource_fallsBackToSeekFill`。全量单测+assembleDefaultDebug 绿。对抗审查 `docs/superpowers/reviews/2026-07-23-headless-mpv-thumb-adversarial-review.md`（PASS，0C/0H）。**待做**：WSL2 ndk-build 重编译 `libplayer.so`；5556 真机验证暂停胶片刷新无跳闪+速度对比。5555 未改动 ✓；第三方仓未触碰 ✓。
 - V65 (2026-07-23): **用户决策：A 类验收不再追加**。用户确认「目前的方案就差不多这个性能了」，V2 性能/断线/弱旁证阻断项由用户口头接受关闭。**V2 完整交付可标 Closed（用户接受）**。下一方向：B 技术债（JNI 抽帧 / 错误码 / activityIsForeground）或 C V1.5（复制/移动）。外环 1 对抗审核 PASS（0C/0H）；工作区干净无待 commit。
 - V64 (2026-07-23): **切片 `R0-THUMB-RULER-CACHE` 开发落地**（commit=`0f29f36`；父 `5f623be`）。主工作流 feature-addition + performance-optimization。开工 HEAD=`5f623be`（V63 文档链）。计划 V2（对抗 PASS-WITH-FIXES：无 NDK/PREFIX → 初版 nassmb 用 smbj+MMR）。真机发现 **MMR 对 4K MKV/HEVC 抽帧恒 null**（仅 Idle 一张）；吸收修复：**nassmb 走 SEEK-B + `playerFillFreeze` 冻结遮罩**（不跳）；本地 file/content 仍可走独立 Worker。**用户口头确认（2026-07-23）：暂停可刷新多槽且不跳画面**。TDD：`FilmstripThumbnailWorker` / `TimelinePausedCacheFillTest`（含 nassmb→seek 路径）+ 旧 SEEK-B 单测 `useMainSeekFill=true`。全量单测+assembleDefaultDebug 绿；5556 已装。计划 `docs/superpowers/plans/2026-07-23-r0-thumb-ruler-cache.md` V2；计划/实现对抗 `docs/superpowers/reviews/2026-07-23-r0-thumb-ruler-cache-*-adversarial-review.md`；证据 `build_output/ruler_cache_qa/`（不入库）。**不得**标 R0-THUMB-FILL 整项 Closed / 时间线完整交付 / V2 Closed（播放中补图仍受 PLAY-ZERO 禁止）。5555 未改动 ✓；第三方仓未触碰 ✓。
 - V63 (2026-07-23): **切片 `V2-PERF-ACCEPT-2` 测试验收补强完成**（commit=`a14a3b9`；父 `0482d7e` V62）。主工作流 verification-before-completion + performance-optimization。0 业务源码改动。内环①→⑧：开工 HEAD=`0482d7e`（V62）→ 计划 V5（计划对抗 PASS 后吸收执行偏差）→ TDD 采集脚本 16/16 PASS → 5556 真机主线1/2 → 内环⑥三维对抗第一轮 0C/2H（vo-drop 门禁口径 + meminfo TOTAL PSS 解析）→ 计划 V5 + 脚本/摘要修复 → 第二轮 **PASS（0 新增 C/H）**。**主线1 PASS-WEAK**：VAAPI CPU avg 85.91% / SOFTWARE 163.26% / 下降 47.4% / GPU max 700MHz；estimated-vf-fps 23.98×30；HUD drop +0；hwdec=vaapi-copy；**vo-drop UNAVAILABLE（UNVERIFIABLE）**；方案 B 替代（MediaInfo + HUD，非 estimated-vps-fps/container-fps/drop-frame-count 原始三属性）。**主线2 PASS-WEAK**：用户接受 ~42GB；15min VAAPI 补强（PSS end +4.1%、0 崩溃/ANR、引 V55 30min PASS）；非 PRD 满量 100GB×30min。**主线3 A/D PASS-WEAK**（用户未真机目视）。**主线4 PASS-WEAK + 错误码 PARTIAL**：复用 V54 客户端模拟（保留场景 B=PARTIAL、8 Medium，不隐瞒）。计划 `docs/superpowers/plans/2026-07-23-v2-perf-accept-2.md` V5；计划对抗 `docs/superpowers/reviews/2026-07-23-v2-perf-accept-2-plan-adversarial-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-23-v2-perf-accept-2-adversarial-review.md`；脚本 `build_assets/v2_perf_accept_2_qa/`；证据 `build_output/v2_perf_accept_2_qa/`（不入库）。5555 未改动 ✓；第三方仓未触碰 ✓；密码不入日志 ✓。**V2 完整交付判定：仍不可标 Closed**（100GB 偏差保持 + SMB PASS-WEAK 保持 + 错误码 PARTIAL 保持 + A/D 弱旁证保持 + R0-8 M-1 仅「部分采集有替代」未完全消除）。用户授权 commit、不 push。
@@ -106,20 +107,23 @@
 
 ## 当前阶段与下一切片
 
-文档基线 `HEAD=0f29f36`（V64 `R0-THUMB-RULER-CACHE`；父 `5f623be`；**未 push**）。**R0-7 整项 Closed**。
+文档基线 `HEAD=d6b3e93`（V65 用户决策 commit；父 `ff12141`；**未 push**）。**R0-7 整项 Closed**。
 
-**用户决策（2026-07-23）**：A 类验收（100GB 媒体 / 服务端断线 / A/D 目视）**不再追加**，用户确认「目前的方案就差不多这个性能了」。V2 性能/断线/弱旁证阻断项由用户口头接受关闭。
+**用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
-**V2 完整交付判定：可标 Closed（用户接受）**。R0-THUMB-FILL 标尺缓存待用户目视后可评估升格。
+**当前切片 `HEADLESS-MPV-THUMB`**：第二 mpv 无头实例缩略图引擎已落地（Kotlin/Java 层完成，单测绿）。**待做**：WSL2 ndk-build 重编译 `libplayer.so`；5556 真机验证。
 
 下一动作：
 
-1. **技术债（B）**：真正无 VO 抽帧（JNI/FFmpeg）以摆脱 nassmb 对 SEEK-B+遮罩的依赖；V54 SMB browse session 错误码；`activityIsForeground` 收敛。
-2. **V1.5 开发（C）**：复制/移动/传输列表/后台传输/冲突处理。
-3. **勿 push**（根仓与 libsmb2）直至用户另行要求。
+1. **WSL2 构建**：`thumbnail_headless.cpp` 需 ndk-build 重编译 `libplayer.so`（x86_64）。
+2. **真机验证**：5556 暂停胶片刷新无跳闪 + 速度对比。
+3. **技术债（B）**：V54 SMB browse session 错误码；`activityIsForeground` 收敛。
+4. **V1.5 开发（C）**：复制/移动/传输列表/后台传输/冲突处理。
+5. **勿 push**（根仓与 libsmb2）直至用户另行要求。
 
 ## 证据与审计
 
+- **V66 HEADLESS-MPV-THUMB**：对抗审查 `docs/superpowers/reviews/2026-07-23-headless-mpv-thumb-adversarial-review.md`（PASS，0C/0H）；待 WSL2 构建后真机证据 `build_output/headless_thumb_qa/`（不入库）
 - **V64 R0-THUMB-RULER-CACHE**：计划 `docs/superpowers/plans/2026-07-23-r0-thumb-ruler-cache.md` V2；计划对抗 `docs/superpowers/reviews/2026-07-23-r0-thumb-ruler-cache-plan-adversarial-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-23-r0-thumb-ruler-cache-adversarial-review.md`（PASS，0C/0H）；真机证据 `build_output/ruler_cache_qa/`（不入库）
 - **V63 V2-PERF-ACCEPT-2**：计划 `docs/superpowers/plans/2026-07-23-v2-perf-accept-2.md` V5；计划对抗 `docs/superpowers/reviews/2026-07-23-v2-perf-accept-2-plan-adversarial-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-23-v2-perf-accept-2-adversarial-review.md`（PASS，0C/0H）；脚本 `build_assets/v2_perf_accept_2_qa/`；真机证据 `build_output/v2_perf_accept_2_qa/`（main1_gpu/main1_fps/main2_15min/main3_ad/main4_smb_disconnect，不入库）
 - **V61 DOC-SCRUB-1**：计划 `docs/superpowers/plans/2026-07-23-doc-scrub-1.md` V2；计划对抗 `docs/superpowers/reviews/2026-07-23-doc-scrub-1-plan-adversarial-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-23-doc-scrub-1-adversarial-review.md`（PASS-WARN，0C/0H）；真机证据 `build_output/doc_scrub_1_qa/`（不入库）
