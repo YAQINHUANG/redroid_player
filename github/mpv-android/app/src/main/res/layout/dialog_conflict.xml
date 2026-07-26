@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/ui_card"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/conflictTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/file_op_conflict_title"
+        android:textColor="@color/ui_ink"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/conflictExists"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/ui_mut"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btnOverwrite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/file_op_overwrite"
+        android:textColor="@color/ui_bar_on_dark"
+        android:backgroundTint="@color/ui_acc" />
+
+    <Button
+        android:id="@+id/btnSkip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/file_op_skip"
+        android:textColor="@color/ui_ink" />
+
+    <Button
+        android:id="@+id/btnRename"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/file_op_rename_to"
+        android:textColor="@color/ui_acc"
+        android:textAllCaps="false" />
+
+    <CheckBox
+        android:id="@+id/applyToAll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/file_op_apply_to_all"
+        android:textColor="@color/ui_mut" />
+
+    <Button
+        android:id="@+id/btnCancel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/file_op_cancel_task"
+        android:textColor="@color/ui_ink"
+        style="?android:attr/borderlessButtonStyle" />
+</LinearLayout>

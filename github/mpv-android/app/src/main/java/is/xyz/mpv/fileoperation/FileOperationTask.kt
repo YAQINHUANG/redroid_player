@@ -1,0 +1,107 @@
+package `is`.xyz.mpv.fileoperation
+
+/**
+ * 文件操作类型。
+ */
+enum class FileOperationType {
+    COPY,  // 复制（保留源）
+    MOVE   // 移动（同根 rename / 跨根 copy+删源）
+}
+
+/**
+ * 任务状态机：
+ * ```
+ *   QUEUED ──start()──> RUNNING ──markCompleted()──> COMPLETED
+ *                          │  ├──markFailed()──────> FAILED
+ *                          │  ├──markCanceled()────> CANCELED
+ *                          │  └──awaitConflict()──> AWAITING_CONFLICT ──resume()──> RUNNING
+ * ```
+ */
+enum class TaskState {
+    QUEUED,             // 已入队，等待执行
+    RUNNING,            // 正在传输
+    AWAITING_CONFLICT,  // 冲突挂起，等用户决策
+    COMPLETED,          // 成功完成
+    FAILED,             // 失败（含网络断线，H3）
+    CANCELED            // 用户取消
+}
+
+/**
+ * 单个文件操作任务（一个文件或一个目录递归）。
+ *
+ * @param id 任务唯一 ID（Manager 分配）
+ * @param type COPY/MOVE
+ * @param srcRootId 源 SMB 根 ID
+ * @param srcPath 源路径（共享内绝对路径，如 "/Movies/a.mkv"）
+ * @param dstRootId 目标 SMB 根 ID
+ * @param dstPath 目标路径
+ * @param isDir true=目录递归，false=单文件
+ * @param totalBytes 预估总字节数（目录=所有子项累加；估算漂移由 [percent] clamp 兜底）
+ * @param totalItems 目录总项数（文件+子目录；文件任务=1）
+ * @param transferredBytes 已传输字节数
+ * @param transferredItems 已完成项数（仅目录任务有意义）
+ * @param state 当前状态
+ * @param error 失败/取消原因（错误码名或网络断线标记）
+ * @param residualTempPath 取消时 unlink 临时文件失败的残留路径（M-7，下次复制将 O_TRUNC 覆盖无害）
+ */
+data class FileOperationTask(
+    val id: String,
+    val type: FileOperationType,
+    val srcRootId: Long,
+    val srcPath: String,
+    val dstRootId: Long,
+    val dstPath: String,
+    val isDir: Boolean = false,
+    var totalBytes: Long = 0L,
+    var totalItems: Int = 1,
+    var transferredBytes: Long = 0L,
+    var transferredItems: Int = 0,
+    var state: TaskState = TaskState.QUEUED,
+    var error: String? = null,
+    var residualTempPath: String? = null
+) {
+    /**
+     * 进度百分比，clamp [0,100]。
+     * - totalBytes<=0 时返回 0（容忍估算漂移）
+     * - transferredBytes 超过 totalBytes 时返回 100
+     */
+    val percent: Int
+        get() {
+            if (totalBytes <= 0) return 0
+            val raw = (transferredBytes.toDouble() / totalBytes * 100).toInt()
+            return raw.coerceIn(0, 100)
+        }
+
+    /** 开始执行：QUEUED → RUNNING */
+    fun start() {
+        state = TaskState.RUNNING
+    }
+
+    /** 标记完成：transferredBytes 对齐 totalBytes，state → COMPLETED */
+    fun markCompleted() {
+        transferredBytes = totalBytes
+        state = TaskState.COMPLETED
+    }
+
+    /** 标记失败：记录错误，state → FAILED */
+    fun markFailed(error: String) {
+        this.error = error
+        state = TaskState.FAILED
+    }
+
+    /** 标记取消：state → CANCELED；可选记录残留临时路径（M-7） */
+    fun markCanceled(residualTempPath: String? = null) {
+        this.residualTempPath = residualTempPath
+        state = TaskState.CANCELED
+    }
+
+    /** 冲突挂起：RUNNING → AWAITING_CONFLICT（等待用户决策后 [resume]） */
+    fun awaitConflict() {
+        state = TaskState.AWAITING_CONFLICT
+    }
+
+    /** 恢复执行：AWAITING_CONFLICT → RUNNING */
+    fun resume() {
+        state = TaskState.RUNNING
+    }
+}

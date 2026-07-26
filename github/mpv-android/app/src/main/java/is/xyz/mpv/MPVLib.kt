@@ -66,6 +66,10 @@ object MPVLib {
     external fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int
     // B7 防护：获取当前正在播放的文件 URI，删除前比对
     external fun smbGetActivePlayPath(): String?
+    // V1.5 文件复制：分块拷贝 src→dst（dstRootId 可与 srcRootId 不同），返回 SmbErrorCode
+    external fun smbCopyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String): Int
+    // V1.5 取消当前复制（native 全局原子量，拷贝循环在下一分块边界退出并清理临时文件）
+    external fun smbCancelCopy()
 
     private val observers = mutableListOf<EventObserver>()
 

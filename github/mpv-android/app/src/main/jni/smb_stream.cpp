@@ -1220,3 +1220,230 @@ int smb_verify_trash(long rootId, const char *trashRelPath) {
     pthread_mutex_unlock(&sess->mutex);
     return err;
 }
+
+/* ============ V1.5 文件复制 ============ */
+
+#define SMB_COPY_CHUNK_SIZE (256 * 1024)   /* 256KB 分块，兼容协商 max_read/write 较小的 NAS */
+#define SMB_COPY_TMP_SUFFIX ".nasplayer.tmp"
+#define SMB_ERR_CANCELED 12
+
+/* 拷贝进度/取消全局量（同一时刻仅一个拷贝在执行，由 Kotlin 串行队列保证） */
+static std::atomic<long long> g_copy_transferred(0);
+static std::atomic<long long> g_copy_total(0);
+static std::atomic<bool> g_copy_canceled(false);
+
+void smb_cancel_copy(void) {
+    g_copy_canceled.store(true);
+    ALOGI("smb_stream: copy cancel requested");
+}
+
+long long smb_get_copy_progress(void) {
+    return g_copy_transferred.load();
+}
+
+long long smb_get_copy_total(void) {
+    return g_copy_total.load();
+}
+
+/* 为拷贝建立独立 SMB 连接（不复用浏览会话，避免大文件拷贝阻塞浏览/跨根锁序问题）
+ * 返回已连接的 smb2_context 或 NULL（错误码已设置） */
+static struct smb2_context *copy_connect(const SmbRootConfig &cfg, long rootId) {
+    struct smb2_context *smb2 = smb2_init_context();
+    if (!smb2) {
+        set_smb_error_code(99, "smb2_init_context failed");
+        return NULL;
+    }
+    if (!cfg.user.empty()) smb2_set_user(smb2, cfg.user.c_str());
+    if (!cfg.pass.empty()) smb2_set_password(smb2, cfg.pass.c_str());
+
+    std::string srv = make_server_str(cfg.host.c_str(), cfg.port);
+    int rc = smb2_connect_share(smb2, srv.c_str(), cfg.share.c_str(),
+                                 cfg.user.empty() ? NULL : cfg.user.c_str());
+    if (rc != 0) {
+        /* P0 教训：destroy 前立即抓取错误信息 */
+        const char *err = smb2_get_error(smb2);
+        int code = (rc == -EACCES || rc == -ECONNREFUSED) ? 1 : 7;
+        set_smb_error_code(code, "copy connect failed: %s", err ? err : "unknown");
+        ALOGE("smb_stream: copy connect failed rootId=%ld rc=%d err='%s'", rootId, rc, err ? err : "unknown");
+        smb2_destroy_context(smb2);
+        return NULL;
+    }
+    return smb2;
+}
+
+int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const char *dstPath) {
+    if (!srcPath || !dstPath) {
+        set_smb_error_code(99, "copy: null path");
+        return 99;
+    }
+
+    SmbRootConfig srcCfg, dstCfg;
+    if (!get_root_config(srcRootId, srcCfg)) {
+        set_smb_error_code(3, "src rootId %ld not found", srcRootId);
+        return 3;
+    }
+    if (!get_root_config(dstRootId, dstCfg)) {
+        set_smb_error_code(3, "dst rootId %ld not found", dstRootId);
+        return 3;
+    }
+
+    std::string src_smb = build_full_path(srcCfg, srcPath);
+    std::string dst_smb = build_full_path(dstCfg, dstPath);
+    std::string tmp_smb = dst_smb + SMB_COPY_TMP_SUFFIX;
+
+    /* 重置进度/取消状态 */
+    g_copy_transferred.store(0);
+    g_copy_total.store(0);
+    g_copy_canceled.store(false);
+
+    ALOGI("smb_stream: copy start r%ld:'%s' -> r%ld:'%s'", srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str());
+
+    /* 独立连接：同根复用一条，跨根各建一条 */
+    struct smb2_context *src_ctx = copy_connect(srcCfg, srcRootId);
+    if (!src_ctx) return 7;
+    struct smb2_context *dst_ctx = src_ctx;
+    bool same_root = (srcRootId == dstRootId);
+    if (!same_root) {
+        dst_ctx = copy_connect(dstCfg, dstRootId);
+        if (!dst_ctx) {
+            smb2_disconnect_share(src_ctx);
+            smb2_destroy_context(src_ctx);
+            return 7;
+        }
+    }
+
+    int err = 0;
+    struct smb2fh *src_fh = NULL;
+    struct smb2fh *dst_fh = NULL;
+    uint8_t *buf = NULL;
+
+    do {
+        /* 源文件属性（总字节数） */
+        struct smb2_stat_64 st;
+        int rc = smb2_stat(src_ctx, src_smb.c_str(), &st);
+        if (rc != 0) {
+            const char *emsg = smb2_get_error(src_ctx);
+            err = errno_to_smb_error(rc);
+            if (err == 99) err = 3;  /* stat 失败大概率不存在 */
+            set_smb_error_code(err, "copy stat src '%s' failed: %s", src_smb.c_str(), emsg ? emsg : "unknown");
+            break;
+        }
+        if (st.smb2_type == SMB2_TYPE_DIRECTORY) {
+            err = 8;
+            set_smb_error_code(err, "copy src '%s' is a directory", src_smb.c_str());
+            break;
+        }
+        long long total = (long long)st.smb2_size;
+        g_copy_total.store(total);
+
+        /* 打开源文件 */
+        src_fh = smb2_open(src_ctx, src_smb.c_str(), O_RDONLY);
+        if (!src_fh) {
+            const char *emsg = smb2_get_error(src_ctx);
+            err = 7;
+            set_smb_error_code(err, "copy open src '%s' failed: %s", src_smb.c_str(), emsg ? emsg : "unknown");
+            break;
+        }
+
+        /* 预清理残留临时文件（忽略不存在错误），再创建临时文件 */
+        smb2_unlink(dst_ctx, tmp_smb.c_str());
+        dst_fh = smb2_open(dst_ctx, tmp_smb.c_str(), O_WRONLY | O_CREAT | O_TRUNC);
+        if (!dst_fh) {
+            const char *emsg = smb2_get_error(dst_ctx);
+            err = 2;
+            set_smb_error_code(err, "copy create tmp '%s' failed: %s", tmp_smb.c_str(), emsg ? emsg : "unknown");
+            break;
+        }
+
+        buf = (uint8_t*)malloc(SMB_COPY_CHUNK_SIZE);
+        if (!buf) {
+            err = 99;
+            set_smb_error_code(err, "copy: out of memory");
+            break;
+        }
+
+        /* 分块循环：pread → pwrite（pwrite 处理部分写） */
+        long long offset = 0;
+        while (offset < total) {
+            if (g_copy_canceled.load()) {
+                err = SMB_ERR_CANCELED;
+                set_smb_error_code(err, "copy canceled by user");
+                break;
+            }
+            uint32_t to_read = SMB_COPY_CHUNK_SIZE;
+            if ((long long)to_read > total - offset) to_read = (uint32_t)(total - offset);
+
+            int n = smb2_pread(src_ctx, src_fh, buf, to_read, (uint64_t)offset);
+            if (n <= 0) {
+                const char *emsg = smb2_get_error(src_ctx);
+                err = 7;
+                set_smb_error_code(err, "copy pread at %lld failed: %s", offset, emsg ? emsg : "unknown");
+                break;
+            }
+
+            int written = 0;
+            while (written < n) {
+                if (g_copy_canceled.load()) break;
+                int w = smb2_pwrite(dst_ctx, dst_fh, buf + written, (uint32_t)(n - written),
+                                    (uint64_t)(offset + written));
+                if (w <= 0) {
+                    const char *emsg = smb2_get_error(dst_ctx);
+                    err = 7;
+                    set_smb_error_code(err, "copy pwrite at %lld failed: %s", offset + (long long)written, emsg ? emsg : "unknown");
+                    break;
+                }
+                written += w;
+            }
+            if (err != 0) break;
+            if (g_copy_canceled.load()) {
+                err = SMB_ERR_CANCELED;
+                set_smb_error_code(err, "copy canceled by user");
+                break;
+            }
+
+            offset += n;
+            g_copy_transferred.store(offset);
+        }
+        if (err != 0) break;
+
+        /* 完整性校验：已传输字节数必须等于源文件大小 */
+        if (offset != total) {
+            err = 8;
+            set_smb_error_code(err, "copy incomplete: %lld/%lld bytes", offset, total);
+            break;
+        }
+
+        /* 关闭临时文件后原子落位：先删已存在目标（覆盖语义），再 rename */
+        smb2_close(dst_ctx, dst_fh);
+        dst_fh = NULL;
+        smb2_unlink(dst_ctx, dst_smb.c_str());  /* 忽略不存在错误 */
+        rc = smb2_rename(dst_ctx, tmp_smb.c_str(), dst_smb.c_str());
+        if (rc != 0) {
+            const char *emsg = smb2_get_error(dst_ctx);
+            err = errno_to_smb_error(rc);
+            set_smb_error_code(err, "copy rename tmp->dst '%s' failed: %s", dst_smb.c_str(), emsg ? emsg : "unknown");
+            break;
+        }
+
+        ALOGI("smb_stream: copy OK r%ld:'%s' -> r%ld:'%s' bytes=%lld",
+              srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str(), total);
+    } while (0);
+
+    /* 清理：失败/取消时删除临时文件 */
+    if (buf) free(buf);
+    if (src_fh) smb2_close(src_ctx, src_fh);
+    if (dst_fh) smb2_close(dst_ctx, dst_fh);
+    if (err != 0) {
+        smb2_unlink(dst_ctx, tmp_smb.c_str());
+        ALOGE("smb_stream: copy failed err=%d r%ld:'%s' -> r%ld:'%s'",
+              err, srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str());
+    }
+
+    smb2_disconnect_share(src_ctx);
+    smb2_destroy_context(src_ctx);
+    if (!same_root) {
+        smb2_disconnect_share(dst_ctx);
+        smb2_destroy_context(dst_ctx);
+    }
+    return err;
+}

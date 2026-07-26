@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- V1.5 文件操作前台服务（dataSync 类型，Android 14+ 必须声明） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".MpvApp"
@@ -290,6 +293,20 @@
             android:name=".BackgroundPlaybackService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="false" />
+
+        <!-- V1.5 文件操作前台服务（复制/移动/传输列表） -->
+        <service
+            android:name=".fileoperation.FileOperationService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+
+        <!-- V1.5 传输列表 Activity（屏㉑） -->
+        <activity
+            android:name=".fileoperation.TransferListActivity"
+            android:theme="@style/AppTheme.Browser"
+            android:exported="false"
+            android:label="@string/file_op_transfer_list"
+            android:parentActivityName=".home.HomeActivity" />
 
         <receiver android:name=".NotificationButtonReceiver" android:exported="false">
             <intent-filter>

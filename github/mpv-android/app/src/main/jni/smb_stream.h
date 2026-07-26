@@ -44,6 +44,16 @@ int smb_restore_from_trash(long rootId, const char *trashPath, const char *origP
 int smb_purge_from_trash(long rootId, const char *trashPath);
 int smb_verify_trash(long rootId, const char *trashRelPath);
 
+/* V1.5 文件复制：分块拷贝 src→dst（同根或跨根），临时文件 + 原子改名，覆盖语义。
+ * 使用独立 SMB 连接（不占用浏览会话锁），返回 0 成功或 SmbErrorCode（CANCELED=12）。
+ * 同一时刻仅允许一个拷贝在执行（Kotlin FileOperationManager 串行队列保证）。 */
+int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const char *dstPath);
+/* 取消当前拷贝（线程安全，随时可调；拷贝循环在下一分块边界退出并清理临时文件） */
+void smb_cancel_copy(void);
+/* 当前拷贝进度（已传输字节 / 总字节），无拷贝进行时为上次结果 */
+long long smb_get_copy_progress(void);
+long long smb_get_copy_total(void);
+
 #ifdef __cplusplus
 }
 #endif

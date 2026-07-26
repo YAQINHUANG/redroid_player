@@ -50,6 +50,36 @@
             android:contentDescription="@string/browser_menu_view_sort"
             android:scaleType="center"
             android:tint="@color/ui_ink" />
+
+        <!-- 传输列表常驻入口（有进行中任务时角标） -->
+        <FrameLayout
+            android:layout_width="48dp"
+            android:layout_height="48dp">
+            <ImageButton
+                android:id="@+id/btnTransferList"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_playlist_play_black_24dp"
+                android:contentDescription="@string/file_op_transfer_list"
+                android:scaleType="center"
+                android:tint="@color/ui_ink" />
+            <TextView
+                android:id="@+id/transferBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|top"
+                android:minWidth="16dp"
+                android:minHeight="16dp"
+                android:padding="2dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/transfer_badge_bg"
+                android:textColor="@android:color/white"
+                android:textSize="11sp"
+                android:gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 
     <View
@@ -123,7 +153,7 @@
             android:textSize="16sp" />
     </FrameLayout>
 
-    <!-- 选择模式底部工具栏：全选 / 反选 / 删除 -->
+    <!-- 选择模式底部工具栏：全选 / 反选 / 复制 / 移动 / 删除 -->
     <LinearLayout
         android:id="@+id/selectionBar"
         android:layout_width="match_parent"
@@ -141,6 +171,7 @@
             android:layout_weight="1"
             android:text="@string/browser_select_all"
             android:textColor="@color/ui_bar_on_dark"
+            android:textSize="13sp"
             style="?android:attr/borderlessButtonStyle" />
 
         <Button
@@ -150,6 +181,27 @@
             android:layout_weight="1"
             android:text="@string/browser_invert"
             android:textColor="@color/ui_bar_on_dark"
+            android:textSize="13sp"
+            style="?android:attr/borderlessButtonStyle" />
+
+        <Button
+            android:id="@+id/btnCopy"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/file_op_copy"
+            android:textColor="@color/ui_bar_on_dark"
+            android:textSize="13sp"
+            style="?android:attr/borderlessButtonStyle" />
+
+        <Button
+            android:id="@+id/btnMove"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/file_op_move"
+            android:textColor="@color/ui_bar_on_dark"
+            android:textSize="13sp"
             style="?android:attr/borderlessButtonStyle" />
 
         <Button
@@ -159,6 +211,44 @@
             android:layout_weight="1"
             android:text="@string/browser_menu_delete"
             android:textColor="@color/ui_acc2"
+            android:textSize="13sp"
+            style="?android:attr/borderlessButtonStyle" />
+    </LinearLayout>
+
+    <!-- 粘贴条：复制/移动后进入，导航到目标目录后贴上（N 项）/ 取消 -->
+    <LinearLayout
+        android:id="@+id/pasteBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/ui_card"
+        android:elevation="4dp"
+        android:visibility="gone"
+        android:padding="8dp"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/pasteLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/ui_ink"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnPaste"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/file_op_paste"
+            android:textColor="@color/ui_acc"
+            style="?android:attr/borderlessButtonStyle" />
+
+        <Button
+            android:id="@+id/btnCancelPaste"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/file_op_cancel_paste"
+            android:textColor="@color/ui_mut"
             style="?android:attr/borderlessButtonStyle" />
     </LinearLayout>
 

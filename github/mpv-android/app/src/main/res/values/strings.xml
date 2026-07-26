@@ -292,6 +292,43 @@
     <string name="trash_empty_result">已清除 %1$d 个，失败 %2$d 个</string>
     <string name="trash_restored">已还原</string>
 
+    <!-- V1.5 文件操作：复制/移动/传输列表/冲突处理 -->
+    <string name="file_op_copy">复制</string>
+    <string name="file_op_move">移动</string>
+    <string name="file_op_paste">贴上（%1$d 项）</string>
+    <string name="file_op_cancel_paste">取消</string>
+    <string name="file_op_transfer_list">传输列表</string>
+    <string name="file_op_in_progress">进行中（播放优先限流）</string>
+    <string name="file_op_completed">已完成</string>
+    <string name="file_op_canceled">已取消</string>
+    <string name="file_op_failed">失败</string>
+    <string name="file_op_conflict_title">目标已存在</string>
+    <string name="file_op_conflict_exists">「%1$s」已存在于「%2$s」</string>
+    <string name="file_op_overwrite">覆盖</string>
+    <string name="file_op_skip">跳过</string>
+    <string name="file_op_rename_to">重命名为 %1$s</string>
+    <string name="file_op_apply_to_all">应用于全部</string>
+    <string name="file_op_cancel_task">取消</string>
+    <string name="file_op_notif_channel">文件传输</string>
+    <string name="file_op_notif_preparing">准备传输…</string>
+    <string name="file_op_notif_progress">%1$s · %2$d%%</string>
+    <string name="file_op_paused_partial">部分已传输</string>
+    <string name="file_op_paste_local_unsupported">本地存储暂不支持</string>
+    <string name="file_op_speed_format">%1$s/s</string>
+    <string name="file_op_eta_format">剩余 %1$s</string>
+    <string name="file_op_move_confirm_title">确认移动</string>
+    <string name="file_op_move_confirm_message">将「%1$s」移动到「%2$s」？\n移动后源将删除。</string>
+    <string name="file_op_transfer_list_badge">%1$d</string>
+    <string name="file_op_transfer_in_progress_hint">传输中</string>
+    <string name="file_op_residual_conflict">上次冲突未解决，已取消</string>
+    <string name="file_op_network_interrupted">网络中断，已取消</string>
+    <string name="file_op_empty_list">暂无传输任务</string>
+    <string name="file_op_items_format">%1$d / %2$d 项</string>
+    <string name="file_op_dst_label_copy">复制 → %1$s</string>
+    <string name="file_op_dst_label_move">移动 → %1$s</string>
+    <string name="file_op_items_count">%1$d 项</string>
+    <string name="file_op_submitted">已提交 %1$d 个任务</string>
+
     <!-- Strings related to Settings -->
     <string name="pref_header_general">常规</string>
     <string name="pref_header_general_summary"></string>

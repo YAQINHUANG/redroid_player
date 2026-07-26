@@ -18,6 +18,10 @@ interface SmbNative {
     fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int
     fun smbGetActivePlayPath(): String?
     fun smbGetLastError(): String?
+    // V1.5 文件复制（分块拷贝 + 临时文件 + 原子改名，详见 smb_stream.cpp smb_copy_file）
+    fun smbCopyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String): Int
+    // V1.5 取消当前复制
+    fun smbCancelCopy() {}
 
     // 默认实现：委托 MPVLib JNI 调用
     object Default : SmbNative {
@@ -36,5 +40,8 @@ interface SmbNative {
         override fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int = MPVLib.smbVerifyTrash(rootId, trashRelPath)
         override fun smbGetActivePlayPath(): String? = MPVLib.smbGetActivePlayPath()
         override fun smbGetLastError(): String? = MPVLib.smbGetLastError()
+        override fun smbCopyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String): Int =
+            MPVLib.smbCopyFile(srcRootId, srcPath, dstRootId, dstPath)
+        override fun smbCancelCopy() = MPVLib.smbCancelCopy()
     }
 }

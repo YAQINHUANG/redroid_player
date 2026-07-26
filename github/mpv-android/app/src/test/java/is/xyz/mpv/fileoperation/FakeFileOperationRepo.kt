@@ -1,0 +1,83 @@
+package `is`.xyz.mpv.fileoperation
+
+import `is`.xyz.mpv.smb.SmbEntry
+import `is`.xyz.mpv.smb.SmbErrorCode
+import `is`.xyz.mpv.smb.SmbRepository
+
+/**
+ * 测试用 FileOperationRepo 假实现，可配置各操作返回值并记录调用。
+ *
+ * 设计：
+ * - per-path 配置（statEntries/listDirEntries）控制存在性
+ * - 全局默认返回值 + per-call 覆盖（copyFileResults/renameResults）
+ * - 调用记录便于断言
+ */
+class FakeFileOperationRepo : FileOperationRepo {
+    // per-path 存在性
+    val statEntries: MutableMap<String, SmbEntry> = mutableMapOf()
+    val listDirEntries: MutableMap<String, List<SmbEntry>> = mutableMapOf()
+
+    // 全局默认返回
+    var mkdirResult: Int = SmbErrorCode.OK
+    var renameResult: Int = SmbErrorCode.OK
+    var deleteResult: Int = SmbErrorCode.OK
+    var copyFileResult: Int = SmbErrorCode.OK
+    var isFileInUseResult: Boolean = false
+    var isFileInDirPlayedResult: Boolean = false
+
+    // per-call 覆盖（key 格式："srcPath->dstPath"）
+    val copyFileResults: MutableMap<String, Int> = mutableMapOf()
+    val renameResults: MutableMap<String, Int> = mutableMapOf()
+    val deleteResults: MutableMap<String, Int> = mutableMapOf()
+
+    // 调用记录
+    data class CopyCall(val srcRootId: Long, val srcPath: String, val dstRootId: Long, val dstPath: String)
+    data class DeleteCall(val rootId: Long, val path: String, val isDir: Boolean)
+
+    val copyFileCalls = mutableListOf<CopyCall>()
+    val renameCalls = mutableListOf<Triple<Long, String, String>>()
+    val deleteCalls = mutableListOf<DeleteCall>()
+    val mkdirCalls = mutableListOf<Pair<Long, String>>()
+    val listDirCalls = mutableListOf<Pair<Long, String>>()
+    val statCalls = mutableListOf<Pair<Long, String>>()
+
+    override suspend fun listDir(rootId: Long, path: String): SmbRepository.ListResult {
+        listDirCalls.add(rootId to path)
+        val entries = listDirEntries[path] ?: return SmbRepository.ListResult.Error(SmbErrorCode.NOT_FOUND)
+        return SmbRepository.ListResult.Success(entries)
+    }
+
+    override suspend fun stat(rootId: Long, path: String): SmbEntry? {
+        statCalls.add(rootId to path)
+        return statEntries[path]
+    }
+
+    override suspend fun mkdir(rootId: Long, path: String): Int {
+        mkdirCalls.add(rootId to path)
+        return mkdirResult
+    }
+
+    override suspend fun rename(rootId: Long, oldPath: String, newPath: String): Int {
+        renameCalls.add(Triple(rootId, oldPath, newPath))
+        return renameResults["$oldPath->$newPath"] ?: renameResult
+    }
+
+    override suspend fun delete(rootId: Long, path: String, isDir: Boolean): Int {
+        deleteCalls.add(DeleteCall(rootId, path, isDir))
+        return deleteResults[path] ?: deleteResult
+    }
+
+    override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String): Int {
+        copyFileCalls.add(CopyCall(srcRootId, srcPath, dstRootId, dstPath))
+        return copyFileResults["$srcPath->$dstPath"] ?: copyFileResult
+    }
+
+    override fun isFileInUse(rootId: Long, path: String): Boolean = isFileInUseResult
+
+    override fun isFileInDirPlayed(rootId: Long, dirPath: String): Boolean = isFileInDirPlayedResult
+
+    /** 辅助：配置某路径存在（带 size） */
+    fun statExists(path: String, size: Long = 100L, isDir: Boolean = false) {
+        statEntries[path] = SmbEntry(name = path.substringAfterLast('/'), isDirectory = isDir, size = size, mtime = 0L)
+    }
+}

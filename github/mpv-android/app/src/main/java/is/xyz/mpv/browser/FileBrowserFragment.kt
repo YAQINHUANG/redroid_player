@@ -33,13 +33,37 @@ import `is`.xyz.mpv.trash.RecycleBinManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import `is`.xyz.mpv.fileoperation.ConflictDialogFragment
+import `is`.xyz.mpv.fileoperation.FileOperationManager
+import `is`.xyz.mpv.fileoperation.TransferListActivity
+import `is`.xyz.mpv.fileoperation.FileOperationService
+import `is`.xyz.mpv.fileoperation.FileOperationTask
+import `is`.xyz.mpv.fileoperation.FileOperationType
+import `is`.xyz.mpv.fileoperation.TaskState
+import android.widget.TextView
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 
 // 文件浏览器 Fragment：
 // - 根列表模式：显示所有 SMB 根，单击进入浏览
 // - 浏览模式：列目录、下钻、面包屑跳层、单击视频播放
+
+/** 剪贴板单项（源 root 内相对共享路径） */
+private data class ClipboardItem(
+    val name: String,
+    val isDir: Boolean,
+    val fullPath: String
+)
+
+/** 复制/移动剪贴板：操作类型 + 源 root + 选中项列表 */
+private data class Clipboard(
+    val type: FileOperationType,
+    val srcRootId: Long,
+    val items: List<ClipboardItem>
+)
+
 class FileBrowserFragment : Fragment() {
 
     private lateinit var breadcrumb: BreadcrumbView
@@ -48,6 +72,12 @@ class FileBrowserFragment : Fragment() {
     private lateinit var emptyState: View
     private lateinit var btnNewFolder: View
     private lateinit var btnViewSort: View
+    private lateinit var pasteBar: View
+    private lateinit var pasteLabel: TextView
+    private lateinit var btnPaste: Button
+    private lateinit var btnCancelPaste: Button
+    private lateinit var btnTransferList: View
+    private lateinit var transferBadge: TextView
     private lateinit var selectionBar: View
     private lateinit var searchBar: View
     private lateinit var searchInput: EditText
@@ -60,6 +90,9 @@ class FileBrowserFragment : Fragment() {
     // 当前路径分段：segs[0]=根名（根列表模式时为 "SMB"），后续为各级目录名
     private val pathSegments = mutableListOf<String>()
     private var currentRoot: SmbRoot? = null  // null = 根列表模式
+
+    // 复制/移动剪贴板（粘贴模式下非空）
+    private var clipboard: Clipboard? = null
 
     // 当前已加载目录原始项（未过滤），用于搜索框实时过滤
     private var currentEntries: List<SmbEntry> = emptyList()
@@ -101,6 +134,17 @@ class FileBrowserFragment : Fragment() {
         view.findViewById<View>(R.id.btnSelectAll).setOnClickListener { adapter.selectAll() }
         view.findViewById<View>(R.id.btnInvert).setOnClickListener { adapter.invertSelection() }
         view.findViewById<View>(R.id.btnBatchDelete).setOnClickListener { confirmBatchDelete() }
+        view.findViewById<View>(R.id.btnCopy).setOnClickListener { startClipboard(FileOperationType.COPY) }
+        view.findViewById<View>(R.id.btnMove).setOnClickListener { startClipboard(FileOperationType.MOVE) }
+        pasteBar = view.findViewById(R.id.pasteBar)
+        pasteLabel = view.findViewById(R.id.pasteLabel)
+        btnPaste = view.findViewById(R.id.btnPaste)
+        btnCancelPaste = view.findViewById(R.id.btnCancelPaste)
+        btnTransferList = view.findViewById(R.id.btnTransferList)
+        transferBadge = view.findViewById(R.id.transferBadge)
+        btnPaste.setOnClickListener { onPaste() }
+        btnCancelPaste.setOnClickListener { exitPasteMode() }
+        btnTransferList.setOnClickListener { startActivity(TransferListActivity.intent(requireContext())) }
         view.findViewById<View>(R.id.btnBack).setOnClickListener {
             if (!handleBackPressed()) requireActivity().finish()
         }
@@ -298,6 +342,156 @@ class FileBrowserFragment : Fragment() {
         adapter.exitSelectionMode()
         selectionBar.visibility = View.GONE
         if (currentRoot != null) btnNewFolder.visibility = View.VISIBLE
+    }
+
+    // ---------- 复制/移动 剪贴板 + 粘贴条（V1.5 子任务 E） ----------
+
+    /** 选择项 → 复制/移动：保存剪贴板，退出选择模式，进入粘贴模式 */
+    private fun startClipboard(type: FileOperationType) {
+        val root = currentRoot ?: return
+        val selected = adapter.getSelectedEntries()
+        if (selected.isEmpty()) {
+            toast(R.string.browser_empty)
+            return
+        }
+        val items = selected.map { (entry, _) ->
+            val fullPath = if (currentSmbPath().isEmpty()) entry.name
+                           else "${currentSmbPath()}/${entry.name}"
+            ClipboardItem(entry.name, entry.isDirectory, fullPath)
+        }
+        exitSelectionMode()
+        enterPasteMode(Clipboard(type, root.id, items))
+    }
+
+    private fun enterPasteMode(clip: Clipboard) {
+        clipboard = clip
+        selectionBar.visibility = View.GONE
+        btnNewFolder.visibility = View.GONE
+        pasteBar.visibility = View.VISIBLE
+        refreshPasteBar()
+    }
+
+    private fun exitPasteMode() {
+        clipboard = null
+        pasteBar.visibility = View.GONE
+        if (currentRoot != null) btnNewFolder.visibility = View.VISIBLE
+        refreshPasteBar()
+    }
+
+    /** 同步粘贴条目的地标签与计数；根列表模式（无目标目录）禁用贴上 */
+    private fun refreshPasteBar() {
+        val clip = clipboard ?: return
+        val root = currentRoot
+        if (root == null) {
+            pasteLabel.text = getString(R.string.file_op_paste_local_unsupported)
+            btnPaste.isEnabled = false
+            return
+        }
+        val dstName = if (currentSmbPath().isEmpty()) root.displayName else currentSmbPath()
+        val labelRes = if (clip.type == FileOperationType.MOVE) R.string.file_op_dst_label_move
+                       else R.string.file_op_dst_label_copy
+        pasteLabel.text = getString(labelRes, dstName)
+        btnPaste.text = getString(R.string.file_op_paste, clip.items.size)
+        btnPaste.isEnabled = true
+    }
+
+    /** 点贴上：MOVE 弹确认对话框（源→目标完整路径）；COPY 直接提交 */
+    private fun onPaste() {
+        val clip = clipboard ?: return
+        if (currentRoot == null) {
+            toast(getString(R.string.file_op_paste_local_unsupported))
+            return
+        }
+        if (clip.type == FileOperationType.MOVE) showMoveConfirmDialog()
+        else submitClipboard()
+    }
+
+    private fun showMoveConfirmDialog() {
+        val clip = clipboard ?: return
+        val root = currentRoot ?: return
+        val srcLabel = if (clip.items.size == 1) clip.items.first().name
+                       else getString(R.string.file_op_items_count, clip.items.size)
+        val dstPath = currentSmbPath()
+        val dstDisplay = "//${root.host}/${root.share}" + if (dstPath.isEmpty()) "" else "/$dstPath"
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.file_op_move_confirm_title)
+            .setMessage(getString(R.string.file_op_move_confirm_message, srcLabel, dstDisplay))
+            .setPositiveButton(R.string.file_op_move) { _, _ -> submitClipboard() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** 提交剪贴板为若干 FileOperationTask，启动前台服务并逐任务提交 */
+    private fun submitClipboard() {
+        val clip = clipboard ?: return
+        val root = currentRoot ?: run {
+            toast(getString(R.string.file_op_paste_local_unsupported))
+            return
+        }
+        val tasks = clip.items.map { item ->
+            val dstPath = if (currentSmbPath().isEmpty()) item.name
+                          else "${currentSmbPath()}/${item.name}"
+            FileOperationTask(
+                id = UUID.randomUUID().toString(),
+                type = clip.type,
+                srcRootId = clip.srcRootId,
+                srcPath = item.fullPath,
+                dstRootId = root.id,
+                dstPath = dstPath,
+                isDir = item.isDir
+            )
+        }
+        exitPasteMode()
+        FileOperationService.start(requireContext())
+        lifecycleScope.launch {
+            val mgr = FileOperationService.getManager(requireContext())
+            for (task in tasks) {
+                mgr.submit(task)
+            }
+        }
+        toast(getString(R.string.file_op_submitted, tasks.size))
+    }
+
+    // 文件操作服务监听：冲突弹窗 + 传输列表角标
+    private val fileOpListener = object : FileOperationManager.ManagerListener {
+        override fun onTaskUpdated(task: FileOperationTask) {
+            requireActivity().runOnUiThread { updateBadge() }
+        }
+
+        override fun onConflict(task: FileOperationTask, srcPath: String, dstPath: String) {
+            requireActivity().runOnUiThread { showConflictDialog(task, srcPath, dstPath) }
+        }
+    }
+
+    private fun showConflictDialog(task: FileOperationTask, srcPath: String, dstPath: String) {
+        if (!isResumed) return
+        ConflictDialogFragment.newInstance(task.id, task.dstRootId, srcPath, dstPath)
+            .show(parentFragmentManager, "conflict")
+    }
+
+    /** 顶栏传输列表入口角标：有进行中/冲突任务时显示数量 */
+    private fun updateBadge() {
+        val mgr = FileOperationService.getManager(requireContext())
+        val active = mgr.snapshot().count {
+            it.state == TaskState.RUNNING || it.state == TaskState.AWAITING_CONFLICT
+        }
+        if (active > 0) {
+            transferBadge.visibility = View.VISIBLE
+            transferBadge.text = getString(R.string.file_op_transfer_list_badge, active)
+        } else {
+            transferBadge.visibility = View.GONE
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        FileOperationService.getManager(requireContext()).addListener(fileOpListener)
+        updateBadge()
+    }
+
+    override fun onPause() {
+        FileOperationService.getManager(requireContext()).removeListener(fileOpListener)
+        super.onPause()
     }
 
     // 批量删除确认
@@ -539,7 +733,15 @@ class FileBrowserFragment : Fragment() {
                 loadRootList()
                 true
             }
-            BrowserBackAction.FINISH -> false
+            BrowserBackAction.FINISH -> {
+                // 顶层仍有未粘贴的剪贴板时，Back 先取消粘贴，不退出浏览器
+                if (clipboard != null) {
+                    exitPasteMode()
+                    true
+                } else {
+                    false
+                }
+            }
         }
     }
 
@@ -618,6 +820,8 @@ class FileBrowserFragment : Fragment() {
         (requireActivity() as? AppCompatActivity)?.supportActionBar?.title =
             if (pathSegments.size <= 1) pathSegments.getOrElse(0) { getString(R.string.browser_root_name) }
             else pathSegments.last()
+        // 粘贴模式：导航改变目标目录时同步更新目的地标签
+        refreshPasteBar()
     }
 
     private fun showEmpty(msg: String?) {
