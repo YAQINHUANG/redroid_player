@@ -65,7 +65,7 @@ class SmbRepositoryCopyTest {
     @Test
     fun `copyFile_sameRoot_callsNativeSmbCopyFile_andReturnsOk`() = runBlocking {
         val (repo, fake) = makeRepo(rootId = 1L)
-        val err = repo.copyFile(srcRootId = 1L, srcPath = "/Movies/a.mkv", dstRootId = 1L, dstPath = "/TV/a.mkv")
+        val err = repo.copyFile(srcRootId = 1L, srcPath = "/Movies/a.mkv", dstRootId = 1L, dstPath = "/TV/a.mkv", overwrite = false)
         assertEquals(SmbErrorCode.OK, err)
         assertEquals(1, fake.copyFileCalls.size)
         val call = fake.copyFileCalls[0]
@@ -78,7 +78,7 @@ class SmbRepositoryCopyTest {
     @Test
     fun `copyFile_crossRoot_ensuresBothRoots_andCallsNative`() = runBlocking {
         val (repo, fake) = makeCrossRootRepo(srcRootId = 1L, dstRootId = 2L)
-        val err = repo.copyFile(srcRootId = 1L, srcPath = "/Movies/a.mkv", dstRootId = 2L, dstPath = "/Backup/a.mkv")
+        val err = repo.copyFile(srcRootId = 1L, srcPath = "/Movies/a.mkv", dstRootId = 2L, dstPath = "/Backup/a.mkv", overwrite = false)
         assertEquals(SmbErrorCode.OK, err)
         assertEquals(1, fake.copyFileCalls.size)
         val call = fake.copyFileCalls[0]
@@ -96,7 +96,7 @@ class SmbRepositoryCopyTest {
         }
         val mockEncryptor = mock<Encryptor> {}
         val repo = SmbRepository(mockDao, mockEncryptor, FakeNative())
-        val err = repo.copyFile(srcRootId = 99L, srcPath = "/x.mkv", dstRootId = 1L, dstPath = "/y.mkv")
+        val err = repo.copyFile(srcRootId = 99L, srcPath = "/x.mkv", dstRootId = 1L, dstPath = "/y.mkv", overwrite = false)
         assertEquals(SmbErrorCode.NOT_FOUND, err)
     }
 
@@ -104,7 +104,7 @@ class SmbRepositoryCopyTest {
     fun `copyFile_nativeUnavailable_returnsNativeUnavailable`() = runBlocking {
         val (repo, fake) = makeRepo(rootId = 1L)
         fake.copyFileThrowsUle = true
-        val err = repo.copyFile(srcRootId = 1L, srcPath = "/Movies/a.mkv", dstRootId = 1L, dstPath = "/TV/a.mkv")
+        val err = repo.copyFile(srcRootId = 1L, srcPath = "/Movies/a.mkv", dstRootId = 1L, dstPath = "/TV/a.mkv", overwrite = false)
         assertEquals(SmbErrorCode.NATIVE_UNAVAILABLE, err)
     }
 
@@ -112,7 +112,7 @@ class SmbRepositoryCopyTest {
     fun `copyFile_nativeReturnsError_forwardsError`() = runBlocking {
         val (repo, fake) = makeRepo(rootId = 1L)
         fake.copyFileResult = SmbErrorCode.NETWORK
-        val err = repo.copyFile(srcRootId = 1L, srcPath = "/Movies/a.mkv", dstRootId = 1L, dstPath = "/TV/a.mkv")
+        val err = repo.copyFile(srcRootId = 1L, srcPath = "/Movies/a.mkv", dstRootId = 1L, dstPath = "/TV/a.mkv", overwrite = false)
         assertEquals(SmbErrorCode.NETWORK, err)
     }
 

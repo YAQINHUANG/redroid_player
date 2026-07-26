@@ -15,12 +15,14 @@
 #include <ctime>
 
 #include <fcntl.h>
+#include <unistd.h>
 #include <smb2/smb2.h>
 #include <smb2/libsmb2.h>
 
 #define SMB_MAX_READ_SIZE (1024 * 1024)
 #define SMB_ERR_BUF_SIZE 512
 #define SMB_SESSION_IDLE_TIMEOUT 300  // 浏览会话空闲超时 5 分钟（秒）
+#define PLAYBACK_THROTTLE_US 50000    // 播放优先限流：每块后让出 50ms（H2/§3.8）
 
 #ifndef ALOGW
 #define ALOGW(...) __android_log_print(ANDROID_LOG_WARN, LOG_TAG, __VA_ARGS__)
@@ -1232,6 +1234,14 @@ static std::atomic<long long> g_copy_transferred(0);
 static std::atomic<long long> g_copy_total(0);
 static std::atomic<bool> g_copy_canceled(false);
 
+/* H-1 播放优先限流（§3.8）：检查当前是否有 SMB 文件正在播放 */
+static bool is_playback_active(void) {
+    pthread_mutex_lock(&g_active_mutex);
+    bool active = !g_active_play_uri.empty();
+    pthread_mutex_unlock(&g_active_mutex);
+    return active;
+}
+
 void smb_cancel_copy(void) {
     g_copy_canceled.store(true);
     ALOGI("smb_stream: copy cancel requested");
@@ -1271,7 +1281,7 @@ static struct smb2_context *copy_connect(const SmbRootConfig &cfg, long rootId) 
     return smb2;
 }
 
-int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const char *dstPath) {
+int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const char *dstPath, int overwrite) {
     if (!srcPath || !dstPath) {
         set_smb_error_code(99, "copy: null path");
         return 99;
@@ -1403,6 +1413,11 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
 
             offset += n;
             g_copy_transferred.store(offset);
+
+            /* H-1 播放优先限流（§3.8）：播放中每块后让出 50ms，避免抢占 SMB 带宽导致播放卡顿 */
+            if (is_playback_active()) {
+                usleep(PLAYBACK_THROTTLE_US);
+            }
         }
         if (err != 0) break;
 
@@ -1413,15 +1428,27 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
             break;
         }
 
-        /* 关闭临时文件后原子落位：先删已存在目标（覆盖语义），再 rename */
+        /* 关闭临时文件后原子落位（H-4：分策略改名） */
         smb2_close(dst_ctx, dst_fh);
         dst_fh = NULL;
-        smb2_unlink(dst_ctx, dst_smb.c_str());  /* 忽略不存在错误 */
+        /* overwrite=1（OVERWRITE）：先 unlink 已存在目标再 rename（覆盖语义）
+         * overwrite=0（RENAME 或无冲突）：dst 应不存在，直接 rename；
+         *   竞态 EEXIST 时不 unlink 他人文件，返回 ALREADY_EXISTS(4) 让 Kotlin 重新 suggestRename 重试 */
+        if (overwrite) {
+            smb2_unlink(dst_ctx, dst_smb.c_str());  /* 忽略不存在错误 */
+        }
         rc = smb2_rename(dst_ctx, tmp_smb.c_str(), dst_smb.c_str());
         if (rc != 0) {
             const char *emsg = smb2_get_error(dst_ctx);
-            err = errno_to_smb_error(rc);
-            set_smb_error_code(err, "copy rename tmp->dst '%s' failed: %s", dst_smb.c_str(), emsg ? emsg : "unknown");
+            int mapped = errno_to_smb_error(rc);
+            /* H-4：非 overwrite 场景 rename 遇 EEXIST → 返回 ALREADY_EXISTS(4)，禁 unlink */
+            if (!overwrite && mapped == 4) {
+                err = 4;
+                set_smb_error_code(err, "copy rename tmp->dst '%s' race: target exists", dst_smb.c_str());
+            } else {
+                err = mapped;
+                set_smb_error_code(err, "copy rename tmp->dst '%s' failed: %s", dst_smb.c_str(), emsg ? emsg : "unknown");
+            }
             break;
         }
 

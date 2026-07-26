@@ -45,8 +45,10 @@ extern "C" {
     jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath);
     jni_func(jint, smbVerifyTrash, jlong jrootId, jstring jtrashRelPath);
     /* V1.5 文件复制 */
-    jni_func(jint, smbCopyFile, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath);
+    jni_func(jint, smbCopyFile, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath, jint joverwrite);
     jni_func(void, smbCancelCopy);
+    jni_func(jlong, smbGetCopyProgress);
+    jni_func(jlong, smbGetCopyTotal);
 };
 
 JavaVM *g_vm;
@@ -331,10 +333,10 @@ jni_func(jint, smbVerifyTrash, jlong jrootId, jstring jtrashRelPath) {
 
 /* ============ V1.5 文件复制 JNI 桥接 ============ */
 
-jni_func(jint, smbCopyFile, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath) {
+jni_func(jint, smbCopyFile, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath, jint joverwrite) {
     const char *srcPath = jsrcPath ? env->GetStringUTFChars(jsrcPath, NULL) : NULL;
     const char *dstPath = jdstPath ? env->GetStringUTFChars(jdstPath, NULL) : NULL;
-    int ret = smb_copy_file((long)jsrcRootId, srcPath, (long)jdstRootId, dstPath);
+    int ret = smb_copy_file((long)jsrcRootId, srcPath, (long)jdstRootId, dstPath, (int)joverwrite);
     if (srcPath) env->ReleaseStringUTFChars(jsrcPath, srcPath);
     if (dstPath) env->ReleaseStringUTFChars(jdstPath, dstPath);
     return ret;
@@ -342,4 +344,12 @@ jni_func(jint, smbCopyFile, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId
 
 jni_func(void, smbCancelCopy) {
     smb_cancel_copy();
+}
+
+jni_func(jlong, smbGetCopyProgress) {
+    return (jlong)smb_get_copy_progress();
+}
+
+jni_func(jlong, smbGetCopyTotal) {
+    return (jlong)smb_get_copy_total();
 }

@@ -1,6 +1,8 @@
-﻿# 项目进度事实源
+# 项目进度事实源
 
 **修订历史:**
+- V68 (2026-07-27): **V1.5 文件操作 - H-3/M-2/M-6 真机验证修复 + JNI 链路打通**。本会话续 V67，修复真机验证发现的链路缺陷与 UI 性能 bug。**关键修复 1（H-3 完整落地）**：`item_transfer.xml` 新增 `bytesText` TextView（与 `percentText`/`speedText`/`etaText` 同行），`TransferListAdapter` 绑定逻辑更新（仅 RUNNING 文件任务 VISIBLE），`TransferListAdapterTest` 新增 4 个 bytesText 单测。**关键修复 2（M-2 分区标题）**：新建 `item_transfer_section.xml`（粗体 13sp 标题），`TransferListAdapter` 重构为多视图类型（`TYPE_SECTION` + `TYPE_TASK`），按任务状态分组：活跃任务（QUEUED/RUNNING/AWAITING_CONFLICT）置顶插入"进行中（播放优先限流）"分区头，终态任务（COMPLETED/CANCELED/FAILED）置底插入"已完成"分区头，结构变化时 `notifyDataSetChanged`，仅数据更新时 `notifyItemRangeChanged`。**关键修复 3（M-6 临时文件后缀统一）**：`FileOperationTaskTest` 残留 `.xferpart` 改为 `.nasplayer.tmp`，与 `smb_stream.cpp` `SMB_COPY_TMP_SUFFIX` 对齐。**关键修复 4（JNI 链路打通）**：V67 描述"M-6 阻断已解除"实为高估——`libplayer.so` 含 `smb_get_copy_progress` C 函数符号但 `main.cpp` JNI 桥 `Java_is_xyz_mpv_MPVLib_smbGetCopyProgress` 未编入，导致 logcat 持续报 `No implementation found for smbGetCopyProgress`，speed/ETA 永远 GONE。修复：WSL ndk-build 重编译 `libplayer.so`（387584→388320 字节），`strings` 验证含 `Java_is_xyz_mpv_MPVLib_smbGetCopyProgress/Total/Cancel`；APK 重建装 5556，logcat 不再报 JNI 错误。**关键修复 5（FileOperationManager 编译错误）**：`deleteDirRecursive` 函数返回类型 `SmbErrorCode`（object，非类型）改为 `Int`，与 `repo.delete` 返回类型对齐。**关键修复 6（TransferListActivity 永续刷新 bug）**：原 `refreshRunnable` 每 1s 无条件 `refresh()`，即使无活跃任务也持续 `notifyItemRangeChanged`，导致 RecyclerView 永不 idle（`uiautomator dump` 持续失败）。修复：周期刷新改为 `refresh(onlyIfActive=true)`，仅当存在活跃任务时刷新；状态变化由 `managerListener.onTaskUpdated` 触发即时刷新，速度/ETA 周期更新与状态变化即时刷新职责分离。**验证**：全量 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL；5556 真机验证：(a) `uiautomator dump` 现可成功（UI idle 恢复）；(b) 空列表显示"暂无传输任务"；(c) 真实 241MB 文件复制任务 RUNNING 时分区标题 `sectionTitle` VISIBLE、`bytesText` VISIBLE、`btnCancel` VISIBLE；(d) 任务 COMPLETED 后 `bytesText`/`speedText`/`etaText`/`btnCancel` GONE，"已完成"分区标题出现；(e) logcat 无 `No implementation found` 错误、无 FATAL/AndroidRuntime 崩溃。**已知限制**：SMB 同 share 服务器端复制速度极快（241MB/240ms≈1056 MB/s），首次 500ms 轮询前任务已完成，`task.speed` 始终为 0，故 `speedText`/`etaText` 在该场景下 GONE（代码逻辑正确，需跨 share/跨 server 大文件场景才能触发）。**测试残留**：NAS `//172.22.0.1/1` 创建 `transfer_test/` 目录及 `timeline_4k_smb_100s.mp4` 副本（241MB），用户允许保留。5555 未改动 ✓；第三方仓未触碰 ✓；密码不入日志 ✓。
+- V67 (2026-07-27): **切片 `V1.5 文件操作` 开发落地**（commit=`7d0756e`；父 `59f7cf2` V66）。主工作流 feature-addition + frontend-ui-engineering + test-driven-development。开工 HEAD=`59f7cf2`。计划 `docs/superpowers/plans/2026-07-24-v1.5-file-operations.md` V2（双路对抗审查吸收 1C/4H/8M/4L 修复）。**核心交付**：JNI `smb_copy_file`（分块读写+取消原子量+临时名+校验+限流+断线映射 NETWORK）；`SmbRepository.copyFile/rename/cancelCopy/isFileInDirPlayed`；`FileOperationManager`（串行队列+目录递归 MAX_DEPTH=64+单次 listDir 入队+冲突挂起/恢复+applyToAll 记忆+B7 文件+目录守卫+取消清理+断线 FAILED）；`FileOperationService`（foreground dataSync+500ms/1% 通知节流）；`ConflictDialogFragment`（覆盖/跳过/重命名/取消+应用于全部，取消=取消整个任务）；`ConflictResolver`（`(1)`/`(2)` 格式+重试+applyToAll 记忆同 dstPath）；`FileBrowserFragment`（剪贴板+粘贴条+冲突触发+MOVE 确认对话框 M5+顶栏传输列表入口 M8）；`TransferListActivity`/`TransferListAdapter`（分区+文件行字节/速度/ETA/目标路径/取消+目录行项数）。修复：冲突对话框副标题空目录名（根目录粘贴时显示 `//host/share`）+重命名建议大小写（`textAllCaps=false`）。**测试**：`ConflictResolverTest`/`FileOperationManagerTest`/`FileOperationTaskTest`/`TransferListAdapterTest`/`SmbRepositoryCopyTest` 5 个测试类。全量 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL。**M-6 阻断已解除**：`jniLibs/x86_64/libplayer.so` 已含 `smb_copy_file`/`smb_get_copy_progress`/`smb_get_copy_total`/`smb_cancel_copy` 符号（findstr 验证）；APK 44MB 2026-07-27 01:58 构建；5556 已装 versionCode=8046；上一会话端到端真机验证通过（复制/移动+冲突处理 UI）。**不宣称**：不得标 V1.5 完整交付 Closed（计划 §9 要求所有验收项真机通过，含 4K>10GB 大文件传输/断线处理/播放限流等场景未逐一采集证据）。5555 未改动 ✓；第三方仓未触碰 ✓；密码不入日志 ✓。用户授权 commit、不 push。
 - V66 (2026-07-23): **切片 `HEADLESS-MPV-THUMB` 开发落地**。主工作流 feature-addition + performance-optimization。开工 HEAD=`d6b3e93`（V65 文档链）。新建第二 mpv 无头实例（`vo=null, hwdec=vaapi-copy`）用于 nassmb 时间线缩略图抽帧，完全解耦主播放器。JNI `thumbnail_headless.cpp`（独立 `g_thumb` handle）+ Kotlin `MpvHeadlessFilmstripFrameSource` 实现 `FilmstripFrameSource` 接口；`shouldUseMainSeekFill()` 有源时走 Worker 零主 seek，无源回退 SEEK-B；kill-switch `useMainSeekFill=true` 保留。TDD：`nassmbUri_withSource_usesCacheFillNotSeek` + `nassmbUri_noSource_fallsBackToSeekFill`。全量单测+assembleDefaultDebug 绿。对抗审查 `docs/superpowers/reviews/2026-07-23-headless-mpv-thumb-adversarial-review.md`（PASS，0C/0H）。**待做**：WSL2 ndk-build 重编译 `libplayer.so`；5556 真机验证暂停胶片刷新无跳闪+速度对比。5555 未改动 ✓；第三方仓未触碰 ✓。
 - V65 (2026-07-23): **用户决策：A 类验收不再追加**。用户确认「目前的方案就差不多这个性能了」，V2 性能/断线/弱旁证阻断项由用户口头接受关闭。**V2 完整交付可标 Closed（用户接受）**。下一方向：B 技术债（JNI 抽帧 / 错误码 / activityIsForeground）或 C V1.5（复制/移动）。外环 1 对抗审核 PASS（0C/0H）；工作区干净无待 commit。
 - V64 (2026-07-23): **切片 `R0-THUMB-RULER-CACHE` 开发落地**（commit=`0f29f36`；父 `5f623be`）。主工作流 feature-addition + performance-optimization。开工 HEAD=`5f623be`（V63 文档链）。计划 V2（对抗 PASS-WITH-FIXES：无 NDK/PREFIX → 初版 nassmb 用 smbj+MMR）。真机发现 **MMR 对 4K MKV/HEVC 抽帧恒 null**（仅 Idle 一张）；吸收修复：**nassmb 走 SEEK-B + `playerFillFreeze` 冻结遮罩**（不跳）；本地 file/content 仍可走独立 Worker。**用户口头确认（2026-07-23）：暂停可刷新多槽且不跳画面**。TDD：`FilmstripThumbnailWorker` / `TimelinePausedCacheFillTest`（含 nassmb→seek 路径）+ 旧 SEEK-B 单测 `useMainSeekFill=true`。全量单测+assembleDefaultDebug 绿；5556 已装。计划 `docs/superpowers/plans/2026-07-23-r0-thumb-ruler-cache.md` V2；计划/实现对抗 `docs/superpowers/reviews/2026-07-23-r0-thumb-ruler-cache-*-adversarial-review.md`；证据 `build_output/ruler_cache_qa/`（不入库）。**不得**标 R0-THUMB-FILL 整项 Closed / 时间线完整交付 / V2 Closed（播放中补图仍受 PLAY-ZERO 禁止）。5555 未改动 ✓；第三方仓未触碰 ✓。
@@ -76,10 +78,10 @@
 
 | 项目 | 当前事实 |
 |---|---|
-| 根仓提交（当前开发基线） | **`5cef136`**（V61 DOC-SCRUB-1 commit；父 `00fc57e`；祖父 `1c663ab` V60；V59 R0-7 Closed `85d5eab`；R0-7 文件侧 `f48d1b8`；功能 `9da0be1`） |
+| 根仓提交（当前开发基线） | **`7d0756e`**（V67 V1.5 文件操作 commit；父 `59f7cf2` V66；祖父 `e9d3a99` VAAPI 驱动路径；功能基线 `5cef136` V61） |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-22 LOW-CLEANUP-1：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
+| 构建 | 2026-07-27 V1.5 文件操作：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | `192.168.192.159:5556`，当前包 `versionCode=8046`；**B 拖动 + C 双指用户确认通过**；A 弱旁证；D 弱旁证；B/C logcat 可选补采 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
@@ -107,18 +109,18 @@
 
 ## 当前阶段与下一切片
 
-文档基线 `HEAD=d6b3e93`（V65 用户决策 commit；父 `ff12141`；**未 push**）。**R0-7 整项 Closed**。
+文档基线 `HEAD=7d0756e`（V67 V1.5 文件操作 commit；父 `59f7cf2` V66；**未 push**）。**R0-7 整项 Closed**。**V2 完整交付 Closed（用户接受）**。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
-**当前切片 `HEADLESS-MPV-THUMB`**：第二 mpv 无头实例缩略图引擎已落地（Kotlin/Java 层完成，单测绿）。**待做**：WSL2 ndk-build 重编译 `libplayer.so`；5556 真机验证。
+**当前切片 `V1.5 文件操作`**：复制/移动/冲突处理/传输列表已落地（commit=`7d0756e`）。Native 库含 `smb_copy_file` 符号；5556 已装 versionCode=8046；上一会话端到端真机验证通过。**待做**：V1.5 内环⑥对抗审查报告（AGENTS.md 硬要求）；计划 §7 12 项验收清单剩余项证据采集（4K>10GB 大文件/断线处理/播放限流等）。
 
 下一动作：
 
-1. **WSL2 构建**：`thumbnail_headless.cpp` 需 ndk-build 重编译 `libplayer.so`（x86_64）。
-2. **真机验证**：5556 暂停胶片刷新无跳闪 + 速度对比。
-3. **技术债（B）**：V54 SMB browse session 错误码；`activityIsForeground` 收敛。
-4. **V1.5 开发（C）**：复制/移动/传输列表/后台传输/冲突处理。
+1. **V1.5 对抗审查**：代码/文档/UI/PRD 四维审查（AGENTS.md 内环⑥硬要求）。
+2. **V1.5 验收补强**：计划 §7 12 项逐一采集真机证据（可选，按用户感知优先级）。
+3. **HEADLESS-MPV-THUMB 真机验证**：WSL2 ndk-build 重编译 `libplayer.so`；5556 暂停胶片刷新无跳闪+速度对比（后台优化，用户感知低）。
+4. **技术债（B）**：V54 SMB browse session 错误码；`activityIsForeground` 收敛。
 5. **勿 push**（根仓与 libsmb2）直至用户另行要求。
 
 ## 证据与审计

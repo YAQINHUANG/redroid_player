@@ -19,9 +19,11 @@ import androidx.recyclerview.widget.RecyclerView
  * 传输列表 Activity（屏㉕）。
  *
  * 展示所有文件操作任务（复制/移动），支持取消活跃任务。
- * 每 1 秒刷新一次快照；并注册 [FileOperationManager.ManagerListener]：
- * - 状态变更 → 立即刷新
- * - 冲突挂起 → 弹出 [ConflictDialogFragment] 由用户决策
+ * 刷新策略（M-2 性能优化）：
+ * - 状态变更（RUNNING→COMPLETED 等）由 [managerListener] 触发即时刷新
+ * - 周期刷新（1s）仅在有活跃任务时执行，用于更新 speed/ETA
+ * - 空列表或全部终态时停止周期刷新，避免 RecyclerView 永不 idle
+ * 冲突挂起 → 弹出 [ConflictDialogFragment] 由用户决策。
  * 通知栏点击亦跳转本页。
  */
 class TransferListActivity : AppCompatActivity() {
@@ -33,7 +35,10 @@ class TransferListActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val refreshRunnable = object : Runnable {
         override fun run() {
-            refresh()
+            // M-2 性能修复：仅在有活跃任务时周期刷新（speed/ETA 更新）。
+            // 状态变化（RUNNING→COMPLETED 等）由 managerListener 触发即时刷新，无需周期调度。
+            // 空列表或全部终态时停止刷新，避免 RecyclerView 永不 idle（导致 uiautomator dump 失败）。
+            refresh(onlyIfActive = true)
             handler.postDelayed(this, REFRESH_INTERVAL_MS)
         }
     }
@@ -84,8 +89,11 @@ class TransferListActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    private fun refresh() {
+    private fun refresh(onlyIfActive: Boolean = false) {
         val tasks = FileOperationService.getManager(this).snapshot()
+        // 周期刷新模式：仅当存在活跃任务时刷新 UI（speed/ETA 更新）
+        // 即时刷新模式（onlyIfActive=false，由 listener 触发）：始终刷新
+        if (onlyIfActive && tasks.none { it.state in ACTIVE_STATES }) return
         adapter.submit(tasks)
         if (tasks.isEmpty()) {
             recycler.visibility = View.GONE
@@ -103,6 +111,9 @@ class TransferListActivity : AppCompatActivity() {
 
     companion object {
         private const val REFRESH_INTERVAL_MS = 1000L
+        private val ACTIVE_STATES = setOf(
+            TaskState.RUNNING, TaskState.AWAITING_CONFLICT, TaskState.QUEUED
+        )
 
         fun intent(context: Context): Intent = Intent(context, TransferListActivity::class.java)
     }

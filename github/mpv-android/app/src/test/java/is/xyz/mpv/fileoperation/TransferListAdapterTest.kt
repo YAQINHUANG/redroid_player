@@ -199,6 +199,38 @@ class TransferListAdapterTest {
         assertNull(item.etaText)
     }
 
+    // ---------- H-3：字节文本可见性 ----------
+
+    @Test
+    fun `bytesText_nonNull_forRunningFile`() {
+        val item = formatter.format(newFileTask(state = TaskState.RUNNING, totalBytes = 200L, transferredBytes = 50L), resolver)
+        assertNotNull(item.bytesText)
+        assertTrue(item.bytesText!!.contains("50"))
+        assertTrue(item.bytesText!!.contains("200"))
+    }
+
+    @Test
+    fun `bytesText_null_forRunningDir`() {
+        val task = newDirTask(state = TaskState.RUNNING)
+        assertNull(formatter.format(task, resolver).bytesText)
+    }
+
+    @Test
+    fun `bytesText_null_forCompletedFile`() {
+        assertNull(formatter.format(newFileTask(state = TaskState.COMPLETED), resolver).bytesText)
+    }
+
+    @Test
+    fun `bytesText_showsTransferredAndTotal`() {
+        val item = formatter.format(
+            newFileTask(state = TaskState.RUNNING, totalBytes = 1024L, transferredBytes = 512L),
+            resolver
+        )
+        // 形如 "512 B / 1.0 KB"
+        assertNotNull(item.bytesText)
+        assertTrue(item.bytesText!!.contains("/"))
+    }
+
     // ---------- 字节/速度/ETA 格式化 ----------
 
     @Test

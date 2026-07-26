@@ -27,6 +27,7 @@ class TransferItemFormatter {
         val percent: Int,
         val showCancel: Boolean,
         val showSpeedEta: Boolean,
+        val bytesText: String?,
         val speedText: String?,
         val etaText: String?
     )
@@ -53,6 +54,15 @@ class TransferItemFormatter {
         val dstLabel = String.format(Locale.ROOT, dstTemplate, task.dstPath)
         val showCancel = task.state in ACTIVE_STATES
         val showSpeedEta = task.state == TaskState.RUNNING && !task.isDir
+        // H-3：文件任务 RUNNING 显示"已传输/总字节"+ 速度 + ETA
+        val bytesText = if (showSpeedEta) {
+            "${formatBytes(task.transferredBytes)} / ${formatBytes(task.totalBytes)}"
+        } else null
+        val speedText = if (showSpeedEta && task.speed > 0) formatSpeed(task.speed) else null
+        val etaText = if (showSpeedEta && task.speed > 0) {
+            val remaining = (task.totalBytes - task.transferredBytes).coerceAtLeast(0L)
+            formatEta(remaining, task.speed)
+        } else null
         return DisplayItem(
             fileName = fileName,
             stateLabel = stateLabel,
@@ -60,8 +70,9 @@ class TransferItemFormatter {
             percent = task.percent,
             showCancel = showCancel,
             showSpeedEta = showSpeedEta,
-            speedText = null,
-            etaText = null
+            bytesText = bytesText,
+            speedText = speedText,
+            etaText = etaText
         )
     }
 

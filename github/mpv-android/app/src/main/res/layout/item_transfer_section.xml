@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 传输列表分区标题（M-2：进行中/已完成） -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sectionTitle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="6dp"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ui_mut"
+    android:background="@color/ui_bg"
+    android:singleLine="true"
+    android:ellipsize="end" />

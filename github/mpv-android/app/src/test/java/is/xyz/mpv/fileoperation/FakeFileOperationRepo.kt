@@ -31,7 +31,7 @@ class FakeFileOperationRepo : FileOperationRepo {
     val deleteResults: MutableMap<String, Int> = mutableMapOf()
 
     // 调用记录
-    data class CopyCall(val srcRootId: Long, val srcPath: String, val dstRootId: Long, val dstPath: String)
+    data class CopyCall(val srcRootId: Long, val srcPath: String, val dstRootId: Long, val dstPath: String, val overwrite: Boolean)
     data class DeleteCall(val rootId: Long, val path: String, val isDir: Boolean)
 
     val copyFileCalls = mutableListOf<CopyCall>()
@@ -67,8 +67,8 @@ class FakeFileOperationRepo : FileOperationRepo {
         return deleteResults[path] ?: deleteResult
     }
 
-    override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String): Int {
-        copyFileCalls.add(CopyCall(srcRootId, srcPath, dstRootId, dstPath))
+    override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Boolean): Int {
+        copyFileCalls.add(CopyCall(srcRootId, srcPath, dstRootId, dstPath, overwrite))
         return copyFileResults["$srcPath->$dstPath"] ?: copyFileResult
     }
 

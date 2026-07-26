@@ -163,7 +163,8 @@ class SmbRepository(
 
     // V1.5 复制文件（同根或跨根），返回 SmbErrorCode
     // 跨根时按锁顺序 ensure 两个 rootId；native smbCopyFile 内部分块拷贝 + 临时文件 + 原子改名
-    override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String): Int {
+    // overwrite=true 覆盖（先 unlink dst）；false 不覆盖（竞态 EEXIST 返回 ALREADY_EXISTS=4，由调用方重新 suggestRename 重试）
+    override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Boolean): Int {
         return withContext(Dispatchers.IO) {
             val srcRoot = smbRootDao.getById(srcRootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             val dstRoot = smbRootDao.getById(dstRootId) ?: return@withContext SmbErrorCode.NOT_FOUND
@@ -179,7 +180,7 @@ class SmbRepository(
                 }
             }
             try {
-                native.smbCopyFile(srcRootId, srcPath, dstRootId, dstPath)
+                native.smbCopyFile(srcRootId, srcPath, dstRootId, dstPath, if (overwrite) 1 else 0)
             } catch (_: UnsatisfiedLinkError) {
                 SmbErrorCode.NATIVE_UNAVAILABLE
             }
@@ -194,6 +195,15 @@ class SmbRepository(
             // JNI 未编入时无正在执行的 native 拷贝，无需处理
         }
     }
+
+    // V1.5 当前拷贝进度查询（同步，读 native 全局原子量，无 IO；H-3 速度/ETA 轮询用）
+    override fun getCopyProgress(): Long = try {
+        native.smbGetCopyProgress()
+    } catch (_: UnsatisfiedLinkError) { 0L }
+
+    override fun getCopyTotal(): Long = try {
+        native.smbGetCopyTotal()
+    } catch (_: UnsatisfiedLinkError) { 0L }
 
     // V1.5 B7 目录防护（H-2）：检查目录内是否包含正在播放的文件
     // 通过 URI 前缀比对：活跃播放 URI 以 "nassmb://smb/r<rootId>/<dirPath>/" 开头即命中

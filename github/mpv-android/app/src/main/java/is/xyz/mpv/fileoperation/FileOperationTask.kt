@@ -40,6 +40,7 @@ enum class TaskState {
  * @param totalItems 目录总项数（文件+子目录；文件任务=1）
  * @param transferredBytes 已传输字节数
  * @param transferredItems 已完成项数（仅目录任务有意义）
+ * @param speed 当前传输速度（字节/秒；H-3 轮询计算，仅 RUNNING 文件任务有意义）
  * @param state 当前状态
  * @param error 失败/取消原因（错误码名或网络断线标记）
  * @param residualTempPath 取消时 unlink 临时文件失败的残留路径（M-7，下次复制将 O_TRUNC 覆盖无害）
@@ -56,6 +57,7 @@ data class FileOperationTask(
     var totalItems: Int = 1,
     var transferredBytes: Long = 0L,
     var transferredItems: Int = 0,
+    var speed: Long = 0L,
     var state: TaskState = TaskState.QUEUED,
     var error: String? = null,
     var residualTempPath: String? = null
