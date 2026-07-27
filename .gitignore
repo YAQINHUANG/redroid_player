@@ -66,3 +66,17 @@ cmake-build-*/
 *.log
 .DS_Store
 Thumbs.db
+
+# 临时调试产物（变体扩展）
+build_log_*.txt
+activity_top*.txt
+tl.png
+nul
+find_*.ps1
+check_sel.ps1
+parse_ui3.ps1
+dump_ui.ps1
+dump_loop.sh
+
+# CodeGraph 索引产物（本机生成，不入库）
+.codegraph/
