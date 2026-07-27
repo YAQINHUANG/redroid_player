@@ -41,7 +41,7 @@ class SubtitlePanel(
 
     /**
      * 测试可观测的渲染产物：行（按渲染顺序）。
-     * backgroundColor=0 表示未选中；textColor=0 表示未选中（颜色未单独记录，由 selected 标志推导）。
+     * textColor 记录文字颜色，selected 表示当前选中项。
      */
     data class BuiltRow(
         val label: String,

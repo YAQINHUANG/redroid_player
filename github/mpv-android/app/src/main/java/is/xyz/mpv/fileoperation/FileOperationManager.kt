@@ -52,10 +52,44 @@ class FileOperationManager(
         @Volatile var conflictDstPath: String? = null
     )
 
+    private enum class FileCopyOutcome {
+        COPIED,
+        SKIPPED,
+        FAILED
+    }
+
+    private data class DirectoryCopyOutcome(
+        val success: Boolean,
+        val allEntriesMoved: Boolean
+    )
+
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val tasks = mutableMapOf<String, TaskContext>()
+    private val taskQueue = Channel<TaskContext>(Channel.UNLIMITED)
     private val listeners = CopyOnWriteArrayList<ManagerListener>()
-    init { listener?.let { listeners.add(it) } }
+    @Volatile
+    private var activeTaskId: String? = null
+
+    init {
+        listener?.let { listeners.add(it) }
+        scope.launch {
+            for (ctx in taskQueue) {
+                if (ctx.task.state == TaskState.CANCELED) {
+                    completeSignals(ctx)
+                    continue
+                }
+                activeTaskId = ctx.task.id
+                ctx.task.start()
+                listeners.forEach { it.onTaskUpdated(ctx.task) }
+                try {
+                    executeTask(ctx)
+                } finally {
+                    activeTaskId = null
+                    completeSignals(ctx)
+                }
+            }
+        }
+    }
     private val conflictResolver = ConflictResolver(existsProbe = { rootId, path ->
         repo.stat(rootId, path) != null
     })
@@ -68,22 +102,14 @@ class FileOperationManager(
      * - 有冲突且有 applyToAll 记忆：自动套用策略，不挂起，执行到终态返回。
      */
     suspend fun submit(task: FileOperationTask) {
-        task.start()
-        listeners.forEach { it.onTaskUpdated(task) }
         val ctx = TaskContext(
             task = task,
             firstPauseSignal = CompletableDeferred(),
             finishSignal = CompletableDeferred()
         )
         synchronized(tasks) { tasks[task.id] = ctx }
-        scope.launch {
-            try {
-                executeTask(ctx)
-            } finally {
-                if (!ctx.firstPauseSignal.isCompleted) ctx.firstPauseSignal.complete(Unit)
-                if (!ctx.finishSignal.isCompleted) ctx.finishSignal.complete(Unit)
-            }
-        }
+        listeners.forEach { it.onTaskUpdated(task) }
+        taskQueue.send(ctx)
         ctx.firstPauseSignal.await()
     }
 
@@ -125,9 +151,15 @@ class FileOperationManager(
 
     fun cancel(taskId: String) {
         val ctx = synchronized(tasks) { tasks[taskId] } ?: return
+        if (ctx.task.state in TERMINAL_STATES) return
         ctx.task.markCanceled()
-        // 中断正在执行的 native 拷贝（分块边界退出并清理临时文件）
-        repo.cancelCopy()
+        listeners.forEach { it.onTaskUpdated(ctx.task) }
+        if (activeTaskId == taskId) {
+            // native 取消/进度是进程级单例，只能中断当前串行任务。
+            repo.cancelCopy()
+        } else {
+            completeSignals(ctx)
+        }
         ctx.resumeChannel.trySend(Unit)
     }
 
@@ -157,6 +189,11 @@ class FileOperationManager(
         }
     }
 
+    private fun completeSignals(ctx: TaskContext) {
+        if (!ctx.firstPauseSignal.isCompleted) ctx.firstPauseSignal.complete(Unit)
+        if (!ctx.finishSignal.isCompleted) ctx.finishSignal.complete(Unit)
+    }
+
     private suspend fun executeFileTask(ctx: TaskContext) {
         val task = ctx.task
         // stat 源
@@ -175,8 +212,11 @@ class FileOperationManager(
             return
         }
 
-        // MOVE 同根 → rename（秒级原子）
-        if (task.type == FileOperationType.MOVE && task.srcRootId == task.dstRootId) {
+        // MOVE 同根且目标不存在 → rename（秒级原子）；有冲突则进入统一决策路径。
+        if (task.type == FileOperationType.MOVE &&
+            task.srcRootId == task.dstRootId &&
+            repo.stat(task.dstRootId, task.dstPath) == null
+        ) {
             val err = repo.rename(task.srcRootId, task.srcPath, task.dstPath)
             if (err != SmbErrorCode.OK) {
                 task.markFailed(errorName(err))
@@ -185,12 +225,18 @@ class FileOperationManager(
             return
         }
 
-        // COPY 或 MOVE 跨根 → copyFile（含冲突处理）
-        if (!copyOneFileWithConflict(ctx, task.srcRootId, task.srcPath, task.dstRootId, task.dstPath, srcStat.size)) {
-            return
-        }
-        // MOVE 跨根删源
-        if (task.type == FileOperationType.MOVE) {
+        // COPY 或 MOVE 冲突/跨根 → copyFile（含冲突处理）
+        val outcome = copyOneFileWithConflict(
+            ctx,
+            task.srcRootId,
+            task.srcPath,
+            task.dstRootId,
+            task.dstPath,
+            srcStat.size
+        )
+        if (outcome == FileCopyOutcome.FAILED) return
+        // MOVE 仅在目标副本确实落位后删源；SKIP 和取消均保留源。
+        if (task.type == FileOperationType.MOVE && outcome == FileCopyOutcome.COPIED) {
             val delErr = repo.delete(task.srcRootId, task.srcPath, isDir = false)
             if (delErr != SmbErrorCode.OK) {
                 task.markFailed(errorName(delErr))
@@ -207,11 +253,18 @@ class FileOperationManager(
             listeners.forEach { it.onTaskUpdated(task) }
             return
         }
-        // 递归 copyDir
-        if (!copyDir(ctx, task.srcRootId, task.srcPath, task.dstRootId, task.dstPath, depth = 0)) return
-        // MOVE 目录删源（自底向上：unlink 子文件 + rmdir 子目录 + rmdir 顶层）
-        if (task.type == FileOperationType.MOVE) {
-            val delErr = deleteDirRecursive(task.srcRootId, task.srcPath)
+        val outcome = copyDir(
+            ctx,
+            task.srcRootId,
+            task.srcPath,
+            task.dstRootId,
+            task.dstPath,
+            depth = 0
+        )
+        if (!outcome.success) return
+        // 仅全部后代均实际复制成功时删除顶层目录；跳过项及其祖先必须保留。
+        if (task.type == FileOperationType.MOVE && outcome.allEntriesMoved) {
+            val delErr = repo.delete(task.srcRootId, task.srcPath, isDir = true)
             if (delErr != SmbErrorCode.OK) {
                 task.markFailed(errorName(delErr))
                 listeners.forEach { it.onTaskUpdated(task) }
@@ -219,57 +272,33 @@ class FileOperationManager(
         }
     }
 
-    /**
-     * 自底向上递归删除目录（H-2 修复：MOVE 目录删源）。
-     *
-     * 流程：listDir → 逐项（文件 unlink / 子目录递归）→ rmdir 自身。
-     * 取消时立即返回；listDir/delete 失败返回错误码（[SmbErrorCode] 常量，Int 类型）。
-     */
-    private suspend fun deleteDirRecursive(rootId: Long, path: String): Int {
-        val task = synchronized(tasks) { tasks.values.firstOrNull { it.task.srcRootId == rootId && it.task.srcPath == path }?.task }
-        if (task != null && task.state == TaskState.CANCELED) return SmbErrorCode.CANCELED
-        val result = repo.listDir(rootId, path)
-        if (result is SmbRepository.ListResult.Error) return result.code
-        val entries = (result as SmbRepository.ListResult.Success).entries
-        for (entry in entries) {
-            if (task != null && task.state == TaskState.CANCELED) return SmbErrorCode.CANCELED
-            val childPath = joinPath(path, entry.name)
-            if (entry.isDirectory) {
-                val err = deleteDirRecursive(rootId, childPath)
-                if (err != SmbErrorCode.OK) return err
-            } else {
-                val err = repo.delete(rootId, childPath, isDir = false)
-                if (err != SmbErrorCode.OK) return err
-            }
-        }
-        return repo.delete(rootId, path, isDir = true)
-    }
-
     /** 目录递归拷贝 */
     private suspend fun copyDir(
         ctx: TaskContext, srcRootId: Long, srcPath: String,
         dstRootId: Long, dstPath: String, depth: Int
-    ): Boolean {
+    ): DirectoryCopyOutcome {
         val task = ctx.task
         if (depth > MAX_DEPTH) {
             task.markFailed("DIRECTORY_TOO_DEEP")
             listeners.forEach { it.onTaskUpdated(task) }
-            return false
+            return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
         }
-        if (task.state == TaskState.CANCELED) return false
+        if (task.state == TaskState.CANCELED) {
+            return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
+        }
         // mkdir dst（已存在视为成功）
         val mkdirErr = repo.mkdir(dstRootId, dstPath)
         if (mkdirErr != SmbErrorCode.OK && mkdirErr != SmbErrorCode.ALREADY_EXISTS) {
             task.markFailed(errorName(mkdirErr))
             listeners.forEach { it.onTaskUpdated(task) }
-            return false
+            return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
         }
         // 单次 listDir 入队（M-3，不二次 stat）
         val result = repo.listDir(srcRootId, srcPath)
         if (result is SmbRepository.ListResult.Error) {
             task.markFailed(errorName(result.code))
             listeners.forEach { it.onTaskUpdated(task) }
-            return false
+            return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
         }
         val entries = (result as SmbRepository.ListResult.Success).entries
         // 入队时累加 total（仅文件 size；目录 size 通常为 0）+ 项数（M-1）
@@ -278,20 +307,64 @@ class FileOperationManager(
             if (!entry.isDirectory) task.totalBytes += entry.size
         }
         // 逐项处理
+        var allEntriesMoved = true
         for (entry in entries) {
-            if (task.state == TaskState.CANCELED) return false
+            if (task.state == TaskState.CANCELED) {
+                return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
+            }
             val childSrc = joinPath(srcPath, entry.name)
             val childDst = joinPath(dstPath, entry.name)
             if (entry.isDirectory) {
-                if (!copyDir(ctx, srcRootId, childSrc, dstRootId, childDst, depth + 1)) return false
+                val childOutcome = copyDir(
+                    ctx,
+                    srcRootId,
+                    childSrc,
+                    dstRootId,
+                    childDst,
+                    depth + 1
+                )
+                if (!childOutcome.success) return childOutcome
+                if (!childOutcome.allEntriesMoved) allEntriesMoved = false
+                if (task.type == FileOperationType.MOVE && childOutcome.allEntriesMoved) {
+                    val delErr = repo.delete(srcRootId, childSrc, isDir = true)
+                    if (delErr != SmbErrorCode.OK) {
+                        task.markFailed(errorName(delErr))
+                        listeners.forEach { it.onTaskUpdated(task) }
+                        return DirectoryCopyOutcome(false, false)
+                    }
+                }
             } else {
-                if (!copyOneFileWithConflict(ctx, srcRootId, childSrc, dstRootId, childDst, entry.size)) return false
+                val fileOutcome = copyOneFileWithConflict(
+                    ctx,
+                    srcRootId,
+                    childSrc,
+                    dstRootId,
+                    childDst,
+                    entry.size
+                )
+                if (fileOutcome == FileCopyOutcome.FAILED) {
+                    return DirectoryCopyOutcome(false, false)
+                }
+                if (fileOutcome == FileCopyOutcome.SKIPPED) allEntriesMoved = false
+                if (task.type == FileOperationType.MOVE &&
+                    fileOutcome == FileCopyOutcome.COPIED
+                ) {
+                    val delErr = repo.delete(srcRootId, childSrc, isDir = false)
+                    if (delErr != SmbErrorCode.OK) {
+                        task.markFailed(errorName(delErr))
+                        listeners.forEach { it.onTaskUpdated(task) }
+                        return DirectoryCopyOutcome(false, false)
+                    }
+                }
             }
             // 每完成一项累加（M-1）
             task.transferredItems += 1
             listeners.forEach { it.onTaskUpdated(task) }
         }
-        return true
+        return DirectoryCopyOutcome(
+            success = true,
+            allEntriesMoved = allEntriesMoved
+        )
     }
 
     /**
@@ -344,19 +417,20 @@ class FileOperationManager(
     private suspend fun copyOneFileWithConflict(
         ctx: TaskContext, srcRootId: Long, srcPath: String,
         dstRootId: Long, dstPath: String, size: Long
-    ): Boolean {
+    ): FileCopyOutcome {
         val task = ctx.task
-        if (task.state == TaskState.CANCELED) return false
+        if (task.state == TaskState.CANCELED) return FileCopyOutcome.FAILED
         val dstExists = repo.stat(dstRootId, dstPath) != null
         if (!dstExists) {
             // 无冲突直接 copyFile（overwrite=false：dst 应不存在；竞态 EEXIST 标记失败）
             val err = copyFileWithProgress(ctx, srcRootId, srcPath, dstRootId, dstPath, overwrite = false, size)
+            if (task.state == TaskState.CANCELED) return FileCopyOutcome.FAILED
             if (err != SmbErrorCode.OK) {
                 task.markFailed(errorName(err))
                 listeners.forEach { it.onTaskUpdated(task) }
-                return false
+                return FileCopyOutcome.FAILED
             }
-            return true
+            return FileCopyOutcome.COPIED
         }
         // 冲突：查 applyToAll 记忆，命中自动套用不挂起
         val remembered = conflictResolver.lookupRemembered(dstPath)
@@ -370,12 +444,12 @@ class FileOperationManager(
         listeners.forEach { it.onTaskUpdated(task) }
         ctx.firstPauseSignal.complete(Unit)
         ctx.resumeChannel.receive()
-        if (task.state == TaskState.CANCELED) return false
+        if (task.state == TaskState.CANCELED) return FileCopyOutcome.FAILED
         task.resume()
         val decision = ctx.pendingDecision ?: run {
             task.markFailed("NO_DECISION")
             listeners.forEach { it.onTaskUpdated(task) }
-            return false
+            return FileCopyOutcome.FAILED
         }
         return executeConflictAction(ctx, srcRootId, srcPath, dstRootId, dstPath, size, decision)
     }
@@ -384,57 +458,63 @@ class FileOperationManager(
         ctx: TaskContext, srcRootId: Long, srcPath: String,
         dstRootId: Long, dstPath: String, size: Long,
         decision: ConflictDecision
-    ): Boolean {
+    ): FileCopyOutcome {
         val task = ctx.task
         val action = conflictResolver.resolve(dstRootId, dstPath, decision)
         return when (action) {
             is ConflictAction.Skip -> {
                 task.transferredBytes += size
-                true
+                FileCopyOutcome.SKIPPED
             }
             is ConflictAction.Fail -> {
                 task.markFailed("ALREADY_EXISTS")
                 listeners.forEach { it.onTaskUpdated(task) }
-                false
+                FileCopyOutcome.FAILED
             }
             is ConflictAction.Proceed -> {
                 if (action.resolution == ConflictResolution.OVERWRITE) {
-                    // OVERWRITE：copyFile(overwrite=true)，JNI 先 unlink dst 再 rename
+                    // OVERWRITE：copyFile(overwrite=true)，JNI 备份旧目标并支持落位失败回滚。
                     val err = copyFileWithProgress(ctx, srcRootId, srcPath, dstRootId, action.effectivePath, overwrite = true, size)
+                    if (task.state == TaskState.CANCELED) return FileCopyOutcome.FAILED
                     if (err != SmbErrorCode.OK) {
                         task.markFailed(errorName(err))
                         listeners.forEach { it.onTaskUpdated(task) }
-                        return false
+                        return FileCopyOutcome.FAILED
                     }
-                    true
+                    FileCopyOutcome.COPIED
                 } else {
                     // RENAME：copyFile(overwrite=false)，竞态 EEXIST 时重新 suggestRename 重试（M-4，最多 10 次）
                     var currentPath = action.effectivePath
                     for (attempt in 0 until MAX_RENAME_ATTEMPTS) {
-                        if (task.state == TaskState.CANCELED) return false
+                        if (task.state == TaskState.CANCELED) {
+                            return FileCopyOutcome.FAILED
+                        }
                         val err = copyFileWithProgress(ctx, srcRootId, srcPath, dstRootId, currentPath, overwrite = false, size)
+                        if (task.state == TaskState.CANCELED) {
+                            return FileCopyOutcome.FAILED
+                        }
                         when {
-                            err == SmbErrorCode.OK -> return true
+                            err == SmbErrorCode.OK -> return FileCopyOutcome.COPIED
                             err == SmbErrorCode.ALREADY_EXISTS -> {
                                 // 竞态：currentPath 在 suggestRename 后被占用，重新探测下一序号
                                 val next = conflictResolver.suggestRename(dstRootId, currentPath)
                                 if (next == null) {
                                     task.markFailed("RENAME_EXHAUSTED")
                                     listeners.forEach { it.onTaskUpdated(task) }
-                                    return false
+                                    return FileCopyOutcome.FAILED
                                 }
                                 currentPath = next
                             }
                             else -> {
                                 task.markFailed(errorName(err))
                                 listeners.forEach { it.onTaskUpdated(task) }
-                                return false
+                                return FileCopyOutcome.FAILED
                             }
                         }
                     }
                     task.markFailed("RENAME_EXHAUSTED")
                     listeners.forEach { it.onTaskUpdated(task) }
-                    false
+                    FileCopyOutcome.FAILED
                 }
             }
         }
@@ -469,5 +549,10 @@ class FileOperationManager(
         private const val MAX_RENAME_ATTEMPTS = 10
         /** 进度轮询间隔（H-3：speed/ETA 计算用，500ms 平衡实时性与开销） */
         private const val PROGRESS_POLL_INTERVAL_MS = 500L
+        private val TERMINAL_STATES = setOf(
+            TaskState.COMPLETED,
+            TaskState.FAILED,
+            TaskState.CANCELED
+        )
     }
 }

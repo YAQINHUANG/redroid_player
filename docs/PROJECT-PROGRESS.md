@@ -2,6 +2,31 @@
 
 **修订历史:**
 
+- V73 (2026-07-28): **PROJECT-AUDIT-2 修复闭环与最终真机门禁**。
+  静态对抗审查发现的 2 Critical / 7 High / 4 Medium 已全部修复；修复后
+  真机压力又暴露并关闭 2 个生命周期 Critical：主/无头 mpv 并行销毁导致
+  destroyed-mutex `SIGABRT`，以及已排队时间线 UI 帧在主实例销毁后读取
+  libmpv。全量 78 suites / 499 tests / 0 failure / 0 error / 0 skipped；
+  WSL2 NDK r29 原生全量重编通过，`libplayer.so` SHA-256 为
+  `9D064A0CF1167C6288D3562C8B7E75E2276414118D0AAE330DB92E19EAF442C5`；
+  通用 Debug APK SHA-256 为
+  `98E69E7E001841FEF10FAA6A49958CD43AB5FAA40A20ADD14ED231DB205CFEEC`。
+  5556 最终 APK 连续 20 轮 4K SMB 快速进入/退出均成功且保持同一进程，
+  native/Java fatal、销毁后 libmpv 访问均为 0；8016 字节 URI 与 `..`
+  穿越均被拒绝且无崩溃；VAAPI-copy 与无头抽帧持续工作。V1.5 代码级
+  Critical/High 已关闭，但破坏性 NAS 数据安全硬验收未在本轮重跑，状态仍
+  Required；HEADLESS 功能/生命周期通过，性能对照和真实双指零 I/O 仍
+  Partial。
+- V72 (2026-07-28): **项目级对抗审查与 HEADLESS 生命周期热修**。
+  V1.6 已提交为 `333b353`。项目审查初判 FAIL，发现 V1.5 硬验收未闭环、
+  HEADLESS 事实漂移，以及退出播放时 `FilmstripThumb` 与 `thumbDestroy`
+  并发导致的 native `SIGABRT`。新增失败回归后，将 source 的会话释放和
+  销毁串行排到 worker executor，Activity 不再直接销毁正在抽帧的 handle。
+  全量 75 suites / 477 tests 通过；最新通用 Debug APK SHA-256 为
+  `AF4A019BCA76D403FCA94B915BBFC181E62725A322C44C22237E80E51A9EE90D`。
+  5556 原崩溃路径连续 8 轮退出无 FATAL；暂停 12 秒时主视频区域像素变化
+  0%，胶片区域变化 15.89%，确认后台填槽不推动主画面。V1.5 状态更正为
+  Required；HEADLESS 保持 Partial，尚缺受控开关性能对照和真实双指零 I/O。
 - V71 (2026-07-28): **V1.6 字幕/音轨偏好与外挂字幕切片 Closed，等待本次提交**。
   四轮独立代码复审最终 0 Critical / 0 High / 0 Medium；UI、PRD、文档复审
   0 Critical / 0 High。稳定身份、严格三级读取、字幕/音轨独立锁、会话代次、
@@ -93,12 +118,12 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓提交（当前开发基线） | **`178f493`**（V69）；V71 V1.6 已通过提交门禁，等待本次提交。 |
+| 根仓提交（当前开发基线） | **`333b353`**（V1.6）；V73 审查修复待本次提交。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-28 V71：全量 476/476；单测与通用 Debug APK BUILD SUCCESSFUL |
+| 构建 | 2026-07-28 V73：全量 499/499；WSL2 native 与通用 Debug APK 构建通过 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`，`versionCode=8046`；V1.6 最新 APK 真机矩阵通过 |
+| 新机 | `192.168.192.159:5556`；V1.6 矩阵通过，HEADLESS 退出压力 20/20 通过 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -118,48 +143,58 @@
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；预览为 `DisabledPreviewProvider` + 主 Surface；keyframes 表述已清除。 | 后续改 seek/Provider 时须同步修订历史，不得再写回 keyframes 预览。 |
 | R0-5 | Closed（评估） | 浏览 A + 播放器壳 B + 设置/诊断 C 已齐；无新增 UI 屏债（V33 评估）。 | 保持 Token/主题回归；新屏另开切片。 |
-| R0-THUMB-FILL | Partial | Idle+SEEK-A 游标冻结已验收；SEEK-B 保留为 kill-switch；迷你条 `filmstripVisible` 保留；PLAY-A 已废止；播放中空槽 UX 子债 V49 Closed。**V64 标尺帧缓存已落地**（默认 cache-fill，零主 seek）；待用户真机目视「不跳+更快」后可评估升格。 | 禁止复活播放中 owned-pause SEEK；**不得**因 V64 标整项 Closed 或时间线完整交付 Closed。 |
+| R0-THUMB-FILL | Partial | HEADLESS native 已编入且真实 4K SMB 抽帧可用；退出竞态已修复。 | 补受控开关性能对照、播放负载与真实双指零 I/O。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | **Closed（用户确认轮换）** | 含密 `test_smb2*.c` 已删且从未入库；安全审查完成；用户确认密码已更换（含再次确认新 SMB 密码已更改）。libsmb2 `.gitignore` 已 commit=`de22679`（**未 push**）。 | 保持禁令：不得再提交含密测试文件；勿 push libsmb2 除非明确要求。 |
 
 ## 当前阶段与下一切片
 
-文档基线 `HEAD=178f493`（V69 V1.5 文件操作内环⑥对抗审查 V2 复审 + 文档同步 commit；父 `4fd2c84` V68；**未 push**）。**R0-7 整项 Closed**。**V2 完整交付 Closed（用户接受）**。
+文档基线 `HEAD=333b353`（V1.6 字幕/音轨偏好与外挂匹配；**未 push**）。
+R0-7 与 V2 保持用户接受的 Closed；V1.5 因硬验收缺口重开为 Required。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
-**当前切片 `V1.6 字幕/音轨偏好 + 外挂字幕自动匹配`：Closed，等待本次提交。**
-开工 HEAD=`178f493`。内环①→⑧完成：TDD、全量 476/476、通用 Debug APK、
-独立四维审查 0 Critical / 0 High、正式文档同步和 5556 真机矩阵均通过。
-目录继承与全局降级已在不同影片/不同目录验证，不再列为补强项。自动加载关闭
-时 0 外挂轨道，开启时加载 2 个候选；真实 4K SMB 保持 VAAPI-copy。
+**当前切片 `PROJECT-AUDIT-2 + HEADLESS-LIFECYCLE-HOTFIX`：验证完成，
+等待本次提交。**
+
+V1.6 已于 `333b353` Closed。项目级代码、文档、UI 审查发现并复现
+HEADLESS 退出竞态与延迟 UI 帧越界；RED→GREEN 修复、全量 499/499 和
+5556 原路径 20 轮压力均通过。V1.5 的代码 Critical/High 已关闭，但计划
+硬验收尚未执行，不再标 Closed。
 
 下一动作：
 
-1. 提交 V1.6，清理工作区，不 push。
-2. 提交后执行项目代码、文档、UI 跨切片对抗审查。
-3. 输出下一阶段 agent 提示词，并要求开发完成后 5556 真机验收。
+1. 完成本切片独立复审、文档 lint 和提交，不 push。
+2. 下一阶段执行 V1.5 文件操作硬验收补强。
+3. V1.5 关闭后再补 HEADLESS 性能对照和真实双指零 I/O。
 
 ### 下一切片候选
 
 | 候选 | 范围 | 用户感知 | 主工作流 |
 | --- | --- | --- | --- |
-| V1.5 验收补强 | 计划 §7 12 项剩余证据采集（跨 share 大文件传输/断线处理/播放限流实际触发） | 中（速度/ETA 显示+断线鲁棒性） | verification-before-completion |
+| V1.5 验收补强 | 跨 share 大文件、取消、断线、冲突、限流与数据安全 | 高 | verification-before-completion |
 | V1.7 播放历史增强 | 播放进度云端同步+多设备续播（PRD §V1.7） | 中（依赖 NAS 服务端配合） | feature-addition |
-| HEADLESS-MPV-THUMB 真机验证 | WSL2 重编译 libplayer.so；5556 暂停胶片刷新无跳闪+速度对比 | 低（后台优化） | verification-before-completion |
+| HEADLESS 性能闭环 | 受控开关对照、播放负载、真实双指零 I/O | 中 | performance-optimization |
 | 技术债 B | V54 SMB browse session 错误码；`activityIsForeground` 收敛 | 低（代码质量） | refactoring |
 
-**推荐下一阶段切片**：优先完成 `HEADLESS-MPV-THUMB` 真机验证，
-关闭 V66 留下的 native 构建与用户可见时间线证据，再进入 V1.7。
+**推荐下一阶段切片**：`V1.5-ACCEPTANCE-1`。复制、移动和覆盖涉及数据安全，
+其未执行硬验收优先于 V1.7 与 HEADLESS 性能优化。
 
 ## 证据与审计
 
+- **V73 项目级对抗审查与 HEADLESS 生命周期热修**：
+  `docs/superpowers/reviews/2026-07-28-project-adversarial-review.md`；
+  全量 499/499；最终 native/APK SHA-256、20/20 退出压力、URI 安全、
+  VAAPI-copy 与无头抽帧证据见报告；截图在
+  `build_output/project_audit_final/`（不入库）
 - **V71 V1.6 字幕/音轨偏好切片**：计划 V3、设计 V3、四维审查 V2；
-  全量 476/476；真机证据 `build_output/v16_qa_final/`（不入库）
-- **V69 V1.5 文件操作内环⑥对抗审查**：`docs/superpowers/reviews/2026-07-27-v1.5-file-operations-adversarial-review.md` V2（代码/文档/UI/PRD 四维；V1 初审 FAIL 0C/4H/7M/5L+3 偏差；V2 复审 PASS-WARN 0C/0H/5M/5L+3 偏差，4 项 High 全部修复且真机验证通过；功能性 Closed）
+  commit=`333b353`；全量 476/476；真机证据 `build_output/v16_qa_final/`
+- **V69 V1.5 文件操作审查**：报告 V3 已更正为 Required；代码 High 已关闭，
+  但计划硬验收与可复核真机工件不足，不得标 Closed
 - **V68 V1.5 真机验证 bug 修复**：commit=`4fd2c84`（父 `7d0756e` V67）；6 项修复（H-3 bytesText + M-2 分区标题 + M-6 临时后缀统一 + JNI 链路打通 + deleteDirRecursive 编译错误 + TransferListActivity 永续刷新 bug）；真机证据 `build_output/v15_qa/`（不入库）
 - **V67 V1.5 文件操作计划/实现**：计划 `docs/superpowers/plans/2026-07-24-v1.5-file-operations.md` V2（双路对抗审查吸收 1C/4H/8M/4L 修复）；commit=`7d0756e`（父 `59f7cf2` V66）
-- **V66 HEADLESS-MPV-THUMB**：对抗审查 `docs/superpowers/reviews/2026-07-23-headless-mpv-thumb-adversarial-review.md`（PASS，0C/0H）；待 WSL2 构建后真机证据 `build_output/headless_thumb_qa/`（不入库）
+- **V66 HEADLESS-MPV-THUMB**：报告 V2；native 已编入，功能与退出竞态热修
+  已真机验证；性能对照和真实双指零 I/O 仍待补
 - **V64 R0-THUMB-RULER-CACHE**：计划 `docs/superpowers/plans/2026-07-23-r0-thumb-ruler-cache.md` V2；计划对抗 `docs/superpowers/reviews/2026-07-23-r0-thumb-ruler-cache-plan-adversarial-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-23-r0-thumb-ruler-cache-adversarial-review.md`（PASS，0C/0H）；真机证据 `build_output/ruler_cache_qa/`（不入库）
 - **V63 V2-PERF-ACCEPT-2**：计划 `docs/superpowers/plans/2026-07-23-v2-perf-accept-2.md` V5；计划对抗 `docs/superpowers/reviews/2026-07-23-v2-perf-accept-2-plan-adversarial-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-23-v2-perf-accept-2-adversarial-review.md`（PASS，0C/0H）；脚本 `build_assets/v2_perf_accept_2_qa/`；真机证据 `build_output/v2_perf_accept_2_qa/`（main1_gpu/main1_fps/main2_15min/main3_ad/main4_smb_disconnect，不入库）
 - **V61 DOC-SCRUB-1**：计划 `docs/superpowers/plans/2026-07-23-doc-scrub-1.md` V2；计划对抗 `docs/superpowers/reviews/2026-07-23-doc-scrub-1-plan-adversarial-review.md`；实现对抗 `docs/superpowers/reviews/2026-07-23-doc-scrub-1-adversarial-review.md`（PASS-WARN，0C/0H）；真机证据 `build_output/doc_scrub_1_qa/`（不入库）

@@ -11,12 +11,16 @@ import android.view.SurfaceView
 // Contains only the essential code needed to get a picture on the screen
 
 abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(context, attrs), SurfaceHolder.Callback {
+    @Volatile
+    private var destroyed = false
+
     /**
      * Initialize libmpv.
      *
      * Call this once before the view is shown.
      */
     fun initialize(configDir: String, cacheDir: String) {
+        destroyed = false
         MPVLib.create(context)
 
         /* set normal options (user-supplied config can override) */
@@ -48,6 +52,8 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
      * Call this once before the view is destroyed.
      */
     fun destroy() {
+        if (destroyed) return
+        destroyed = true
         // Disable surface callbacks to avoid using uninitialized mpv state
         holder.removeCallback(this)
 
@@ -82,10 +88,12 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
     // Surface callbacks
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+        if (destroyed) return
         MPVLib.setPropertyString("android-surface-size", "${width}x$height")
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
+        if (destroyed) return
         Log.w(TAG, "attaching surface")
         MPVLib.attachSurface(holder.surface)
         // This forces mpv to render subs/osd/whatever into our surface even if it would ordinarily not
@@ -101,6 +109,7 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
+        if (destroyed) return
         Log.w(TAG, "detaching surface")
         MPVLib.setPropertyString("vo", "null")
         MPVLib.setPropertyString("force-window", "no")

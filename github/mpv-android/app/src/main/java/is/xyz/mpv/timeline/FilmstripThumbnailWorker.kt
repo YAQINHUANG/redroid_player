@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import java.util.ArrayDeque
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -13,12 +15,12 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class FilmstripThumbnailWorker(
     private val source: FilmstripFrameSource,
-    private val executor: Executor = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "FilmstripThumb").apply { isDaemon = true }
-    },
+    private val executor: Executor = SHARED_EXECUTOR,
     private val mainHandler: Handler = Handler(Looper.getMainLooper())
 ) {
     private val generation = AtomicInteger(0)
+    private val released = AtomicBoolean(false)
+    private val releaseDone = CountDownLatch(1)
     private val lock = Any()
     private val queue = ArrayDeque<ThumbSlot>()
     private var running = false
@@ -35,6 +37,10 @@ class FilmstripThumbnailWorker(
         onFrame: (ThumbSlot, Bitmap?) -> Unit,
         onDone: () -> Unit
     ) {
+        if (released.get()) {
+            mainHandler.post(onDone)
+            return
+        }
         if (uri.isEmpty() || slots.isEmpty()) {
             mainHandler.post(onDone)
             return
@@ -54,24 +60,56 @@ class FilmstripThumbnailWorker(
     }
 
     fun cancel() {
+        cancel(notifyDone = true)
+    }
+
+    private fun cancel(notifyDone: Boolean) {
         generation.incrementAndGet()
+        try {
+            source.cancelPending()
+        } catch (_: Throwable) {
+        }
         synchronized(lock) {
             queue.clear()
             onFrame = null
             val done = onDone
             onDone = null
             running = false
-            if (done != null) mainHandler.post(done)
-        }
-        try {
-            source.releaseSession()
-        } catch (_: Throwable) {
+            if (notifyDone && done != null) mainHandler.post(done)
         }
     }
 
     fun release() {
-        cancel()
-        (executor as? java.util.concurrent.ExecutorService)?.shutdownNow()
+        if (!released.compareAndSet(false, true)) return
+        cancel(notifyDone = false)
+        executor.execute {
+            try {
+                try {
+                    source.releaseSession()
+                } catch (_: Throwable) {
+                }
+                try {
+                    source.destroy()
+                } catch (_: Throwable) {
+                }
+            } finally {
+                releaseDone.countDown()
+            }
+        }
+    }
+
+    fun releaseAndWait() {
+        release()
+        var interrupted = false
+        while (true) {
+            try {
+                releaseDone.await()
+                break
+            } catch (_: InterruptedException) {
+                interrupted = true
+            }
+        }
+        if (interrupted) Thread.currentThread().interrupt()
     }
 
     private fun drain(genAtStart: Int) {
@@ -126,5 +164,8 @@ class FilmstripThumbnailWorker(
 
     companion object {
         const val DECODE_DIMENSION = 384
+        private val SHARED_EXECUTOR = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "FilmstripThumb").apply { isDaemon = true }
+        }
     }
 }

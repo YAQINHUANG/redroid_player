@@ -35,6 +35,7 @@ extern "C" {
     jni_func(jstring, smbListDir, jlong jrootId, jstring jpath);
     jni_func(jstring, smbStat, jlong jrootId, jstring jpath);
     jni_func(jstring, smbGetActivePlayPath);
+    jni_func(void, smbSetActivePlayPath, jlong jownerId, jstring juri);
     /* V1 文件操作 */
     jni_func(jint, smbRename, jlong jrootId, jstring joldPath, jstring jnewPath);
     jni_func(jint, smbUnlink, jlong jrootId, jstring jpath);
@@ -257,6 +258,12 @@ jni_func(jstring, smbGetActivePlayPath) {
         return NULL;
     }
     return env->NewStringUTF(path);
+}
+
+jni_func(void, smbSetActivePlayPath, jlong jownerId, jstring juri) {
+    const char *uri = juri ? env->GetStringUTFChars(juri, NULL) : NULL;
+    smb_set_active_play_path((long long)jownerId, uri);
+    if (uri) env->ReleaseStringUTFChars(juri, uri);
 }
 
 /* ============ V1 文件操作 JNI 桥接 ============ */

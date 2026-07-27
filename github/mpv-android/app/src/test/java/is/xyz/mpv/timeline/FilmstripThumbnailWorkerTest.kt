@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -68,6 +69,181 @@ class FilmstripThumbnailWorkerTest {
         assertEquals(0, frameCount)
         worker.release()
         executor.shutdownNow()
+    }
+
+    @Test
+    fun cancel_interruptsPendingSourceDecode() {
+        val decodeEntered = CountDownLatch(1)
+        val allowDecodeToFinish = CountDownLatch(1)
+        val cancelCalled = CountDownLatch(1)
+        val source = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+                decodeEntered.countDown()
+                allowDecodeToFinish.await(3, TimeUnit.SECONDS)
+                return null
+            }
+
+            override fun cancelPending() {
+                cancelCalled.countDown()
+            }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val worker = FilmstripThumbnailWorker(source, executor)
+        worker.enqueue(
+            "file:///tmp/a.mkv",
+            listOf(ThumbSlot(1, 1.5)),
+            { _, _ -> },
+            {}
+        )
+
+        assertTrue(decodeEntered.await(3, TimeUnit.SECONDS))
+        worker.cancel()
+
+        assertTrue("取消必须立即传递到在途解码源", cancelCalled.await(1, TimeUnit.SECONDS))
+        allowDecodeToFinish.countDown()
+        worker.release()
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun release_doesNotReleaseSourceWhileDecodeIsRunning() {
+        val decodeEntered = CountDownLatch(1)
+        val allowDecodeToFinish = CountDownLatch(1)
+        val sourceReleased = CountDownLatch(1)
+        val sourceDestroyed = CountDownLatch(1)
+        val decoding = AtomicBoolean(false)
+        val releasedDuringDecode = AtomicBoolean(false)
+        val destroyedDuringDecode = AtomicBoolean(false)
+        val source = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+                decoding.set(true)
+                decodeEntered.countDown()
+                allowDecodeToFinish.await(3, TimeUnit.SECONDS)
+                decoding.set(false)
+                return null
+            }
+
+            override fun releaseSession() {
+                releasedDuringDecode.set(decoding.get())
+                sourceReleased.countDown()
+            }
+
+            override fun destroy() {
+                destroyedDuringDecode.set(decoding.get())
+                sourceDestroyed.countDown()
+            }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val worker = FilmstripThumbnailWorker(source, executor)
+        worker.enqueue(
+            "file:///tmp/a.mkv",
+            listOf(ThumbSlot(1, 1.5)),
+            { _, _ -> },
+            {}
+        )
+
+        assertTrue(decodeEntered.await(3, TimeUnit.SECONDS))
+        worker.release()
+
+        assertEquals(false, sourceReleased.await(100, TimeUnit.MILLISECONDS))
+        assertEquals(false, sourceDestroyed.await(100, TimeUnit.MILLISECONDS))
+        allowDecodeToFinish.countDown()
+        assertTrue(sourceReleased.await(3, TimeUnit.SECONDS))
+        assertTrue(sourceDestroyed.await(3, TimeUnit.SECONDS))
+        assertEquals(false, releasedDuringDecode.get())
+        assertEquals(false, destroyedDuringDecode.get())
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun releaseAndWait_waitsForSourceDestroy() {
+        val decodeEntered = CountDownLatch(1)
+        val allowDecodeToFinish = CountDownLatch(1)
+        val sourceDestroyed = CountDownLatch(1)
+        val waitFinished = CountDownLatch(1)
+        val source = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+                decodeEntered.countDown()
+                allowDecodeToFinish.await(3, TimeUnit.SECONDS)
+                return null
+            }
+
+            override fun destroy() {
+                sourceDestroyed.countDown()
+            }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val worker = FilmstripThumbnailWorker(source, executor)
+        worker.enqueue(
+            "file:///tmp/a.mkv",
+            listOf(ThumbSlot(1, 1.5)),
+            { _, _ -> },
+            {}
+        )
+
+        assertTrue(decodeEntered.await(3, TimeUnit.SECONDS))
+        Thread {
+            worker.releaseAndWait()
+            waitFinished.countDown()
+        }.start()
+
+        assertEquals(false, waitFinished.await(100, TimeUnit.MILLISECONDS))
+        allowDecodeToFinish.countDown()
+        assertTrue(sourceDestroyed.await(3, TimeUnit.SECONDS))
+        assertTrue(waitFinished.await(3, TimeUnit.SECONDS))
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun defaultExecutor_serializesOldDestroyBeforeNewWorkerDecode() {
+        val firstDecodeEntered = CountDownLatch(1)
+        val allowFirstDecodeToFinish = CountDownLatch(1)
+        val firstDestroyed = CountDownLatch(1)
+        val secondDecodeEntered = CountDownLatch(1)
+        val firstSource = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+                firstDecodeEntered.countDown()
+                allowFirstDecodeToFinish.await(3, TimeUnit.SECONDS)
+                return null
+            }
+
+            override fun destroy() {
+                firstDestroyed.countDown()
+            }
+        }
+        val secondSource = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+                secondDecodeEntered.countDown()
+                return null
+            }
+        }
+        val firstWorker = FilmstripThumbnailWorker(firstSource)
+        val secondWorker = FilmstripThumbnailWorker(secondSource)
+        firstWorker.enqueue(
+            "file:///tmp/first.mkv",
+            listOf(ThumbSlot(1, 1.5)),
+            { _, _ -> },
+            {}
+        )
+        assertTrue(firstDecodeEntered.await(3, TimeUnit.SECONDS))
+
+        firstWorker.release()
+        secondWorker.enqueue(
+            "file:///tmp/second.mkv",
+            listOf(ThumbSlot(2, 2.5)),
+            { _, _ -> },
+            {}
+        )
+
+        assertEquals(
+            "新 Activity 不得在旧实例销毁前访问进程级 g_thumb",
+            false,
+            secondDecodeEntered.await(150, TimeUnit.MILLISECONDS)
+        )
+        allowFirstDecodeToFinish.countDown()
+        assertTrue(firstDestroyed.await(3, TimeUnit.SECONDS))
+        assertTrue(secondDecodeEntered.await(3, TimeUnit.SECONDS))
+        secondWorker.release()
     }
 
     private fun awaitWithMainIdle(latch: CountDownLatch, timeoutMs: Long = 3000): Boolean {

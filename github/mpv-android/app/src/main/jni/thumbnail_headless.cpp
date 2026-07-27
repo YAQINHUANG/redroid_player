@@ -6,6 +6,7 @@
  */
 #include <stdlib.h>
 #include <string.h>
+#include <atomic>
 #include <string>
 #include <unistd.h>
 
@@ -22,9 +23,10 @@ extern "C" {
 #include "smb_stream.h"
 
 extern "C" {
-    jni_func(void, thumbCreate, jobject appctx);
-    jni_func(void, thumbInit);
+    jni_func(jint, thumbCreate, jobject appctx);
+    jni_func(jint, thumbInit);
     jni_func(void, thumbDestroy);
+    jni_func(void, thumbCancel);
     jni_func(jint, thumbLoadFile, jstring juri);
     jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension);
 }
@@ -32,15 +34,44 @@ extern "C" {
 /* 独立于 g_mpv 的第二实例 handle */
 static mpv_handle *g_thumb = NULL;
 static char g_native_lib_dir[512] = {0};
+static std::atomic<bool> g_thumb_canceled{false};
+static std::atomic<uint64_t> g_thumb_request_id{1};
 
-/* 等待指定事件，超时返回 -1 */
-static int wait_event(mpv_handle *h, mpv_event_id id, double timeout_sec) {
+static int drain_events(mpv_handle *h) {
+    while (true) {
+        mpv_event *event = mpv_wait_event(h, 0);
+        if (event->event_id == MPV_EVENT_NONE)
+            return 0;
+        if (event->event_id == MPV_EVENT_SHUTDOWN)
+            return -1;
+    }
+}
+
+/* 同时等待指定异步命令回执与目标事件，避免把上一请求的迟到事件错配给当前抽帧。 */
+static int wait_request_and_event(
+    mpv_handle *h,
+    uint64_t request_id,
+    mpv_event_id target_event,
+    double timeout_sec
+) {
     double elapsed = 0.0;
     const double step = 0.05;
+    bool command_replied = false;
+    bool target_seen = false;
     while (elapsed < timeout_sec) {
+        if (g_thumb_canceled.load())
+            return -2;
         mpv_event *ev = mpv_wait_event(h, step);
         elapsed += step;
-        if (ev->event_id == id)
+        if (ev->event_id == MPV_EVENT_COMMAND_REPLY &&
+            ev->reply_userdata == request_id) {
+            if (ev->error < 0)
+                return ev->error;
+            command_replied = true;
+        }
+        if (ev->event_id == target_event)
+            target_seen = true;
+        if (command_replied && target_seen)
             return 0;
         if (ev->event_id == MPV_EVENT_SHUTDOWN)
             return -1;
@@ -55,11 +86,12 @@ static inline mpv_node make_node_str(const char *s) {
     return r;
 }
 
-jni_func(void, thumbCreate, jobject appctx) {
+jni_func(jint, thumbCreate, jobject appctx) {
     if (g_thumb) {
         ALOGE("thumbCreate: already created");
-        return;
+        return -1;
     }
+    g_thumb_canceled.store(false);
 
     /* 获取 native library 目录，设置 LIBVA_DRIVERS_PATH 供 libva 查找 iHD_drv_video.so */
     if (g_native_lib_dir[0] == '\0') {
@@ -86,7 +118,7 @@ jni_func(void, thumbCreate, jobject appctx) {
     g_thumb = mpv_create();
     if (!g_thumb) {
         ALOGE("thumbCreate: mpv_create failed");
-        return;
+        return -1;
     }
 
     /* 无头模式：无视频/音频输出 */
@@ -114,25 +146,27 @@ jni_func(void, thumbCreate, jobject appctx) {
     mpv_set_option_string(g_thumb, "vd-lavc-skiploopfilter", "nonkey");
 
     ALOGV("thumbCreate: ok");
+    return 0;
 }
 
-jni_func(void, thumbInit) {
+jni_func(jint, thumbInit) {
     if (!g_thumb) {
         ALOGE("thumbInit: not created");
-        return;
+        return -1;
     }
 
     if (mpv_initialize(g_thumb) < 0) {
         ALOGE("thumbInit: mpv_initialize failed");
         mpv_terminate_destroy(g_thumb);
         g_thumb = NULL;
-        return;
+        return -2;
     }
 
     /* 注册 nassmb:// 协议到第二实例 */
     smb_stream_register(g_thumb);
 
     ALOGV("thumbInit: ok");
+    return 0;
 }
 
 jni_func(void, thumbDestroy) {
@@ -140,7 +174,18 @@ jni_func(void, thumbDestroy) {
         return;
     mpv_terminate_destroy(g_thumb);
     g_thumb = NULL;
+    g_thumb_canceled.store(false);
     ALOGV("thumbDestroy: ok");
+}
+
+jni_func(void, thumbCancel) {
+    g_thumb_canceled.store(true);
+    mpv_handle *thumb = g_thumb;
+    if (!thumb)
+        return;
+    const char *stop_cmd[] = {"stop", NULL};
+    mpv_command_async(thumb, 0, stop_cmd);
+    mpv_wakeup(thumb);
 }
 
 jni_func(jint, thumbLoadFile, jstring juri) {
@@ -155,9 +200,13 @@ jni_func(jint, thumbLoadFile, jstring juri) {
         mpv_command(g_thumb, stop_cmd);
         return 0;
     }
+    g_thumb_canceled.store(false);
+    if (drain_events(g_thumb) < 0)
+        return -1;
 
     const char *args[] = {"loadfile", uri, "replace", NULL};
-    int ret = mpv_command(g_thumb, args);
+    uint64_t request_id = g_thumb_request_id.fetch_add(1);
+    int ret = mpv_command_async(g_thumb, request_id, args);
     env->ReleaseStringUTFChars(juri, uri);
 
     if (ret < 0) {
@@ -166,7 +215,12 @@ jni_func(jint, thumbLoadFile, jstring juri) {
     }
 
     /* 等待文件加载完成（10s 超时） */
-    if (wait_event(g_thumb, MPV_EVENT_FILE_LOADED, 10.0) < 0) {
+    if (wait_request_and_event(
+            g_thumb,
+            request_id,
+            MPV_EVENT_FILE_LOADED,
+            10.0
+        ) < 0) {
         ALOGE("thumbLoadFile: FILE_LOADED timeout");
         return -2;
     }
@@ -178,18 +232,27 @@ jni_func(jint, thumbLoadFile, jstring juri) {
 jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension) {
     if (!g_thumb || dimension <= 0)
         return NULL;
+    g_thumb_canceled.store(false);
+    if (drain_events(g_thumb) < 0)
+        return NULL;
 
     /* seek 到目标时间 */
     char tbuf[32];
     snprintf(tbuf, sizeof(tbuf), "%.3f", (double)tSec);
     const char *seek_args[] = {"seek", tbuf, "absolute+exact", NULL};
-    if (mpv_command(g_thumb, seek_args) < 0) {
+    uint64_t request_id = g_thumb_request_id.fetch_add(1);
+    if (mpv_command_async(g_thumb, request_id, seek_args) < 0) {
         ALOGE("thumbSeekAndGrab: seek command failed");
         return NULL;
     }
 
     /* 等待 seek 完成（5s 超时） */
-    if (wait_event(g_thumb, MPV_EVENT_PLAYBACK_RESTART, 5.0) < 0) {
+    if (wait_request_and_event(
+            g_thumb,
+            request_id,
+            MPV_EVENT_PLAYBACK_RESTART,
+            5.0
+        ) < 0) {
         ALOGE("thumbSeekAndGrab: PLAYBACK_RESTART timeout");
         return NULL;
     }

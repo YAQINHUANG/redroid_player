@@ -191,6 +191,7 @@
     <string name="browser_props_type">类型</string>
     <string name="browser_rename_title">重命名</string>
     <string name="browser_new_folder_title">新建文件夹</string>
+    <string name="browser_invalid_name">名称不能为 . 或 ..，不能包含 / 或 \\，且不能超过 255 字节</string>
     <string name="browser_delete_title">删除</string>
     <string name="browser_delete_confirm">删除「%1$s」？</string>
     <string name="browser_delete_permanent_warning">此操作将永久删除该项目。</string>

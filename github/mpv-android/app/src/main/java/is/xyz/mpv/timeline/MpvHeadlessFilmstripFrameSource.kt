@@ -43,6 +43,14 @@ class MpvHeadlessFilmstripFrameSource(
         }
     }
 
+    override fun cancelPending() {
+        if (!initialized) return
+        try {
+            MPVLib.thumbCancel()
+        } catch (_: Throwable) {
+        }
+    }
+
     /**
      * 批次结束：卸载当前文件释放解码器，但保留 mpv 实例供下批复用。
      */
@@ -60,7 +68,7 @@ class MpvHeadlessFilmstripFrameSource(
     /**
      * 销毁 native 实例，释放全部资源。Activity onDestroy 时调用。
      */
-    fun destroy() {
+    override fun destroy() {
         if (!initialized) return
         try {
             MPVLib.thumbDestroy()
@@ -73,8 +81,15 @@ class MpvHeadlessFilmstripFrameSource(
     private fun ensureInitialized() {
         if (initialized) return
         try {
-            MPVLib.thumbCreate(context)
-            MPVLib.thumbInit()
+            if (MPVLib.thumbCreate(context) != 0) {
+                Log.e(TAG, "headless mpv create failed")
+                return
+            }
+            if (MPVLib.thumbInit() != 0) {
+                MPVLib.thumbDestroy()
+                Log.e(TAG, "headless mpv init failed")
+                return
+            }
             initialized = true
             Log.d(TAG, "headless mpv instance created")
         } catch (t: Throwable) {

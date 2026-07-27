@@ -80,6 +80,20 @@ class SmbRepositoryTest {
     }
 
     @Test
+    fun `重命名和新建拒绝目录穿越`() = runBlocking {
+        val (repo, _, _) = makeMockSetup()
+
+        assertEquals(
+            SmbErrorCode.PROTOCOL,
+            repo.rename(1L, "/safe.mkv", "/../escaped.mkv")
+        )
+        assertEquals(
+            SmbErrorCode.PROTOCOL,
+            repo.mkdir(1L, "/safe/../escaped")
+        )
+    }
+
+    @Test
     fun `移动到回收站成功返回OK`() = runBlocking {
         val fakeNative = FakeNative(moveToTrashResult = SmbErrorCode.OK, activePlayPath = null)
         val (repo, _, _) = makeMockSetup(fakeNative = fakeNative)

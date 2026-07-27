@@ -33,6 +33,8 @@ void smb_free_string(char *str);
 
 /* B7 防护：获取当前正在播放的 SMB URI，删除前比对 */
 const char *smb_get_active_play_path(void);
+/* 仅主播放器按 Activity 所有者更新；空 URI 只清除同一所有者，避免旧 Activity 误清新会话。 */
+void smb_set_active_play_path(long long ownerId, const char *uri);
 
 /* V1 文件操作：返回 0 成功，非 0 为 SmbErrorCode */
 int smb_rename(long rootId, const char *oldPath, const char *newPath);
@@ -47,7 +49,7 @@ int smb_verify_trash(long rootId, const char *trashRelPath);
 /* V1.5 文件复制：分块拷贝 src→dst（同根或跨根），临时文件 + 原子改名。
  * 使用独立 SMB 连接（不占用浏览会话锁），返回 0 成功或 SmbErrorCode（CANCELED=12）。
  * 同一时刻仅允许一个拷贝在执行（Kotlin FileOperationManager 串行队列保证）。
- * overwrite：1=OVERWRITE（先 unlink dst 再 rename）；0=RENAME/无冲突（直接 rename，竞态 EEXIST 返回 ALREADY_EXISTS=4） */
+ * overwrite：1=OVERWRITE（备份旧目标后原子替换并支持失败回滚）；0=RENAME/无冲突（直接 rename，竞态 EEXIST 返回 ALREADY_EXISTS=4） */
 int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const char *dstPath, int overwrite);
 /* 取消当前拷贝（线程安全，随时可调；拷贝循环在下一分块边界退出并清理临时文件） */
 void smb_cancel_copy(void);

@@ -21,4 +21,8 @@ class TimelineUiFrameCoalescer(
             run?.invoke()
         }
     }
+
+    fun cancel() {
+        action = null
+    }
 }

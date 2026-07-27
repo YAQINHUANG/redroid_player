@@ -24,6 +24,8 @@ class FakeFileOperationRepo : FileOperationRepo {
     var copyFileResult: Int = SmbErrorCode.OK
     var isFileInUseResult: Boolean = false
     var isFileInDirPlayedResult: Boolean = false
+    var copyFileHook: (suspend (CopyCall) -> Unit)? = null
+    var cancelCopyCalls: Int = 0
 
     // per-call 覆盖（key 格式："srcPath->dstPath"）
     val copyFileResults: MutableMap<String, Int> = mutableMapOf()
@@ -68,8 +70,14 @@ class FakeFileOperationRepo : FileOperationRepo {
     }
 
     override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Boolean): Int {
-        copyFileCalls.add(CopyCall(srcRootId, srcPath, dstRootId, dstPath, overwrite))
+        val call = CopyCall(srcRootId, srcPath, dstRootId, dstPath, overwrite)
+        copyFileCalls.add(call)
+        copyFileHook?.invoke(call)
         return copyFileResults["$srcPath->$dstPath"] ?: copyFileResult
+    }
+
+    override fun cancelCopy() {
+        cancelCopyCalls += 1
     }
 
     override fun isFileInUse(rootId: Long, path: String): Boolean = isFileInUseResult

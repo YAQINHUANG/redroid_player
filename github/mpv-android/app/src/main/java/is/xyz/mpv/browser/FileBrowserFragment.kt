@@ -26,6 +26,7 @@ import `is`.xyz.mpv.data.entity.QuickAccessEntity
 import `is`.xyz.mpv.smb.SmbEntry
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRepository
+import `is`.xyz.mpv.smb.SmbPathPolicy
 import `is`.xyz.mpv.smb.SmbRoot
 import `is`.xyz.mpv.smb.SmbUriBuilder
 import `is`.xyz.mpv.trash.DeleteMode
@@ -593,6 +594,10 @@ class FileBrowserFragment : Fragment() {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val newName = edit.text.toString().trim()
                 if (newName.isEmpty() || newName == entry.name) return@setPositiveButton
+                if (!SmbPathPolicy.isValidName(newName)) {
+                    toast(R.string.browser_invalid_name)
+                    return@setPositiveButton
+                }
                 val newPath = if (currentSmbPath().isEmpty()) newName else "${currentSmbPath()}/$newName"
                 viewLifecycleOwner.lifecycleScope.launch {
                     val code = withContext(Dispatchers.IO) { repo.rename(root.id, fullPath, newPath) }
@@ -624,6 +629,10 @@ class FileBrowserFragment : Fragment() {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val name = edit.text.toString().trim()
                 if (name.isEmpty()) return@setPositiveButton
+                if (!SmbPathPolicy.isValidName(name)) {
+                    toast(R.string.browser_invalid_name)
+                    return@setPositiveButton
+                }
                 val path = if (currentSmbPath().isEmpty()) name else "${currentSmbPath()}/$name"
                 viewLifecycleOwner.lifecycleScope.launch {
                     val code = withContext(Dispatchers.IO) { repo.mkdir(root.id, path) }

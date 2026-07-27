@@ -22,4 +22,17 @@ class TimelineUiFrameCoalescerTest {
         posted.removeFirst().run()
         assertEquals(1, runs)
     }
+
+    @Test
+    fun cancel_dropsAlreadyPostedAction() {
+        val posted = ArrayDeque<Runnable>()
+        val coalescer = TimelineUiFrameCoalescer { posted.addLast(it) }
+        var runs = 0
+        coalescer.schedule { runs++ }
+
+        coalescer.cancel()
+        posted.removeFirst().run()
+
+        assertEquals(0, runs)
+    }
 }

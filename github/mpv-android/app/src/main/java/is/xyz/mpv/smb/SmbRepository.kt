@@ -20,6 +20,7 @@ class SmbRepository(
 ) : FileOperationRepo {
     // 列目录，成功返回条目列表，失败返回错误码
     override suspend fun listDir(rootId: Long, path: String): ListResult {
+        if (!SmbPathPolicy.isSafePath(path)) return ListResult.Error(SmbErrorCode.PROTOCOL)
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId)
                 ?: return@withContext ListResult.Error(SmbErrorCode.NOT_FOUND)
@@ -50,6 +51,7 @@ class SmbRepository(
 
     // 查询单个条目属性
     override suspend fun stat(rootId: Long, path: String): SmbEntry? {
+        if (!SmbPathPolicy.isSafePath(path)) return null
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext null
             when (val inject = ensureNativeRoot(root)) {
@@ -67,6 +69,7 @@ class SmbRepository(
 
     // 删除文件或目录（B7: 文件正在播放时返回 FILE_IN_USE）
     override suspend fun delete(rootId: Long, path: String, isDir: Boolean): Int {
+        if (!SmbPathPolicy.isSafePath(path)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -83,6 +86,9 @@ class SmbRepository(
 
     // 重命名
     override suspend fun rename(rootId: Long, oldPath: String, newPath: String): Int {
+        if (!SmbPathPolicy.isSafePath(oldPath) || !SmbPathPolicy.isSafePath(newPath)) {
+            return SmbErrorCode.PROTOCOL
+        }
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -95,6 +101,7 @@ class SmbRepository(
 
     // 新建文件夹
     override suspend fun mkdir(rootId: Long, path: String): Int {
+        if (!SmbPathPolicy.isSafePath(path)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -107,6 +114,9 @@ class SmbRepository(
 
     // 移动到回收站（B7: 文件正在播放时返回 FILE_IN_USE）
     suspend fun moveToTrash(rootId: Long, path: String, trashRelPath: String): Int {
+        if (!SmbPathPolicy.isSafePath(path) || !SmbPathPolicy.isSafePath(trashRelPath)) {
+            return SmbErrorCode.PROTOCOL
+        }
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -123,6 +133,9 @@ class SmbRepository(
 
     // 从回收站恢复（B7: 原路径文件正在播放时返回 FILE_IN_USE）
     suspend fun restoreFromTrash(rootId: Long, trashPath: String, origPath: String): Int {
+        if (!SmbPathPolicy.isSafePath(trashPath) || !SmbPathPolicy.isSafePath(origPath)) {
+            return SmbErrorCode.PROTOCOL
+        }
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -139,6 +152,7 @@ class SmbRepository(
 
     // 从回收站彻底删除
     suspend fun purgeFromTrash(rootId: Long, trashPath: String): Int {
+        if (!SmbPathPolicy.isSafePath(trashPath)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -151,6 +165,7 @@ class SmbRepository(
 
     // 验证回收站能力（同共享回收路径 + 权限 + 原子重命名）
     suspend fun verifyTrash(rootId: Long, trashRelPath: String): Int {
+        if (!SmbPathPolicy.isSafePath(trashRelPath)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -163,8 +178,11 @@ class SmbRepository(
 
     // V1.5 复制文件（同根或跨根），返回 SmbErrorCode
     // 跨根时按锁顺序 ensure 两个 rootId；native smbCopyFile 内部分块拷贝 + 临时文件 + 原子改名
-    // overwrite=true 覆盖（先 unlink dst）；false 不覆盖（竞态 EEXIST 返回 ALREADY_EXISTS=4，由调用方重新 suggestRename 重试）
+    // overwrite=true 先备份旧目标再原子替换，落位失败回滚；false 不覆盖（竞态 EEXIST 返回 ALREADY_EXISTS=4）
     override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Boolean): Int {
+        if (!SmbPathPolicy.isSafePath(srcPath) || !SmbPathPolicy.isSafePath(dstPath)) {
+            return SmbErrorCode.PROTOCOL
+        }
         return withContext(Dispatchers.IO) {
             val srcRoot = smbRootDao.getById(srcRootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             val dstRoot = smbRootDao.getById(dstRootId) ?: return@withContext SmbErrorCode.NOT_FOUND
@@ -209,6 +227,7 @@ class SmbRepository(
     // 通过 URI 前缀比对：活跃播放 URI 以 "nassmb://smb/r<rootId>/<dirPath>/" 开头即命中
     // 非挂起函数：仅读 native 全局量，无网络 IO
     override fun isFileInDirPlayed(rootId: Long, dirPath: String): Boolean {
+        if (!SmbPathPolicy.isSafePath(dirPath)) return false
         val activePath = native.smbGetActivePlayPath() ?: return false
         val normalizedDir = dirPath.trim('/')
         val prefix = SmbUriBuilder.build(rootId, normalizedDir)
@@ -235,6 +254,7 @@ class SmbRepository(
 
     // V1.5 B7 文件防护：检查文件是否正在播放（URI 全等比对），供 FileOperationManager MOVE 时调用
     override fun isFileInUse(rootId: Long, path: String): Boolean {
+        if (!SmbPathPolicy.isSafePath(path)) return false
         val activePath = native.smbGetActivePlayPath() ?: return false
         // 构建被删文件的 URI 用于比对
         val targetUri = SmbUriBuilder.build(rootId, path.trimStart('/'))

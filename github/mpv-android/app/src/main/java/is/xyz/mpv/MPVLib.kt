@@ -28,9 +28,10 @@ object MPVLib {
     external fun grabThumbnail(dimension: Int): Bitmap?
 
     // 第二 mpv 无头实例（缩略图抽帧专用，独立于主播放器 g_mpv）
-    external fun thumbCreate(appctx: Context)
-    external fun thumbInit()
+    external fun thumbCreate(appctx: Context): Int
+    external fun thumbInit(): Int
     external fun thumbDestroy()
+    external fun thumbCancel()
     external fun thumbLoadFile(uri: String): Int
     external fun thumbSeekAndGrab(tSec: Double, dimension: Int): Bitmap?
 
@@ -66,6 +67,7 @@ object MPVLib {
     external fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int
     // B7 防护：获取当前正在播放的文件 URI，删除前比对
     external fun smbGetActivePlayPath(): String?
+    external fun smbSetActivePlayPath(ownerId: Long, uri: String?)
     // V1.5 文件复制：分块拷贝 src→dst（dstRootId 可与 srcRootId 不同），返回 SmbErrorCode
     // overwrite=true 覆盖（先 unlink dst 再 rename）；false 不覆盖（直接 rename，竞态 EEXIST 返回 ALREADY_EXISTS=4）
     external fun smbCopyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Int): Int

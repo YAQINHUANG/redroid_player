@@ -82,6 +82,7 @@ import androidx.media.AudioManagerCompat
 import androidx.lifecycle.lifecycleScope
 import java.io.File
 import java.lang.IllegalArgumentException
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -110,7 +111,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var userIsOperatingTimeline = false
     private val timelineGestureLock = TimelineGestureLock()
     private var timelineController: TimelineController? = null
-    private var headlessThumbSource: `is`.xyz.mpv.timeline.MpvHeadlessFilmstripFrameSource? = null
 
     private var toast: Toast? = null
 
@@ -124,6 +124,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // 当前播放路径，用于写入最近播放（V1-UI-1 Task 12）
     @Volatile
     private var currentFilepath: String? = null
+    private val activePlaybackOwnerId = nextActivePlaybackOwnerId.incrementAndGet()
 
     // V1.6 字幕/音轨偏好持久化
     private lateinit var trackPrefStore: TrackPreferenceStore
@@ -388,6 +389,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         player.addObserver(this)
         player.initialize(filesDir.path, cacheDir.path)
         currentFilepath = filepath
+        MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, filepath)
         timelineController?.setPlaybackUri(filepath)
         player.playFile(filepath)
 
@@ -432,15 +434,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         activityIsForeground = false
         trackPrefSession.destroy()
         eventUiHandler.removeCallbacksAndMessages(null)
-        timelineController?.release()
-        headlessThumbSource?.destroy()
-        headlessThumbSource = null
+        timelineController?.releaseAndWait()
         timelineController = null
         // H2-1 修复：双保险，onDestroy 也清理长按倍速调度
         longPressHandler.removeCallbacks(longPressRunnable)
         // V1.6 取消未完成的外挂字幕扫描
         trackPrefScanJob?.cancel()
         trackPrefScanJob = null
+        MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
 
         if (becomingNoisyReceiverRegistered) {
             unregisterReceiver(becomingNoisyReceiver)
@@ -1910,9 +1911,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         timelineController = TimelineController(
             host = host,
             enabled = enabled,
-            filmstripFrameSource = `is`.xyz.mpv.timeline.MpvHeadlessFilmstripFrameSource(this).also {
-                headlessThumbSource = it
-            }
+            filmstripFrameSource = `is`.xyz.mpv.timeline.MpvHeadlessFilmstripFrameSource(this)
         ).also {
             it.setPlaybackUri(currentFilepath)
             it.attachStripListeners()
@@ -2668,6 +2667,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun event(eventId: Int) {
         if (trackPrefSession.isDestroyed()) return
         if (eventId == MpvEvent.MPV_EVENT_END_FILE) {
+            MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
             psc.eof()
             updateMediaSession()
         }
@@ -2682,6 +2682,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             pendingSubtitleAdd.clear()
             pendingAudioAdd.clear()
             currentFilepath = null
+            MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
             val cmds = onloadCommands.toTypedArray()
             onloadCommands.clear()
             for (c in cmds)
@@ -2702,6 +2703,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             if (uri == null) {
                 Log.w(TAG, "mpv path is unavailable at START_FILE; skip track preference")
             } else {
+                MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, uri)
                 eventUiHandler.post {
                     if (!trackPrefSession.isCurrent(generation)) return@post
                     currentFilepath = uri
@@ -2889,6 +2891,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     companion object {
+        private val nextActivePlaybackOwnerId = AtomicLong(0)
         private const val TAG = "mpv"
         // how long should controls be displayed on screen (ms)
         private const val CONTROLS_DISPLAY_TIMEOUT = 3000L

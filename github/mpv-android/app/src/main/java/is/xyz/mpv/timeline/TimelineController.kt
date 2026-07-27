@@ -89,6 +89,7 @@ class TimelineController(
     private var playheadAnchorElapsedMs: Long = 0L
     private var playheadClock: () -> Long = { SystemClock.elapsedRealtime() }
     private var playheadFramePosted: Boolean = false
+    private var released = false
     private val fillScheduler = IdleCurrentFrameFillScheduler()
     private var lastObservedFillBucket: Long = Long.MIN_VALUE
     private var idleFillGeneration: Int = 0
@@ -215,7 +216,7 @@ class TimelineController(
 
     private fun scheduleUiRefresh(refreshSlots: Boolean = true) {
         // 缩放期由详情条带自行 invalidate；避免播放/拖动回调在捏合中重绑或扫槽位。
-        if (densityGestureActive) return
+        if (released || densityGestureActive) return
         refreshSlotsRequested = refreshSlotsRequested || refreshSlots
         uiCoalescer.schedule {
             rebindViews()
@@ -228,7 +229,7 @@ class TimelineController(
 
     /** 正常播放：只重绘当前可见条带；HUD 按整秒节流，避免 TextView 每帧 setText。 */
     private fun schedulePlayheadPaint() {
-        if (densityGestureActive) return
+        if (released || densityGestureActive) return
         uiCoalescer.schedule {
             if (!isSeeking && !densityGestureActive && !host.isPaused()) {
                 model.playheadT = extrapolatedPlayhead()
@@ -280,12 +281,12 @@ class TimelineController(
 
     /** 有可见条带时按显示帧外推，避免属性稀疏导致游标时快时慢；无条带时不挂帧以免测试空转。 */
     private fun ensurePlayheadFrames() {
-        if (playheadFramePosted || host.isPaused() || isSeeking || densityGestureActive) return
+        if (released || playheadFramePosted || host.isPaused() || isSeeking || densityGestureActive) return
         val strip = host.miniStrip() ?: host.detailStrip() ?: return
         playheadFramePosted = true
         strip.postOnAnimation {
             playheadFramePosted = false
-            if (host.isPaused() || isSeeking || densityGestureActive) return@postOnAnimation
+            if (released || host.isPaused() || isSeeking || densityGestureActive) return@postOnAnimation
             schedulePlayheadPaint()
         }
     }
@@ -1041,6 +1042,17 @@ class TimelineController(
     }
 
     fun release() {
+        releaseInternal(waitForFilmstrip = false)
+    }
+
+    fun releaseAndWait() {
+        releaseInternal(waitForFilmstrip = true)
+    }
+
+    private fun releaseInternal(waitForFilmstrip: Boolean) {
+        if (released) return
+        released = true
+        uiCoalescer.cancel()
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
         clearPausedFillSeekTimeout()
@@ -1048,7 +1060,16 @@ class TimelineController(
         pausedFillSeekInFlight = false
         cancelIdleFill()
         cancelCacheFill()
-        filmstripWorker?.release()
+        val worker = filmstripWorker
+        if (worker != null) {
+            if (waitForFilmstrip) {
+                worker.releaseAndWait()
+            } else {
+                worker.release()
+            }
+        } else {
+            filmstripFrameSource?.destroy()
+        }
         filmstripWorker = null
         pausedFillSession.abandon()
         setPausedAdjacentFillActive(false)

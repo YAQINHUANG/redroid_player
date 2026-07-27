@@ -1,14 +1,20 @@
 # 项目覆盖层：Redroid NAS 视频播放器
 
 **修订历史:**
+
 - V1 (2026-07-18): 新增项目级规则与进度事实源入口；明确 5555 为只读参考机、5556 为新机，并将时间线性能与 UI 漂移列为重新开发前置门禁。
+- V2 (2026-07-28): 同步 V1.5/V1.6/HEADLESS 当前状态、最新审查入口和
+  阶段退出门禁，删除已过期的 P0 冲突口径。
+- V3 (2026-07-28): 同步 PROJECT-AUDIT-2 最终 499 项测试、5556 连续
+  20 轮退出稳定性与下一切片 `V1.5-ACCEPTANCE-1`；明确 HEADLESS 仅剩
+  性能对照和真实双指零 I/O 门禁。
 
 > 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
 
 ## 1. 身份
 
 | 字段 | 填写 |
-|---|---|
+| --- | --- |
 | 项目名 | Redroid NAS 视频播放器 |
 | 覆盖层路径 | `docs/PROJECT-AGENT-OVERLAY.md` |
 | 产品一句话 | 在 Redroid x86_64 上通过 SMB 播放 NAS 4K 高码率视频，加剪辑式固定中线时间线 |
@@ -16,7 +22,7 @@
 ## 2. 真源文档（Agent 必读）
 
 | 角色 | 路径 |
-|---|---|
+| --- | --- |
 | 索引与结论 | `docs/design/00-索引与结论.md` |
 | 需求 PRD | `docs/design/06-产品需求规格PRD.md` |
 | 推荐技术路线 | `docs/design/05-推荐技术路线.md` |
@@ -33,12 +39,12 @@
 | 对抗性审核记录 | `docs/design/27-对抗性审核记录.md` |
 | VA-API 硬解 POC | `docs/design/28-VA-API硬解POC方案与构建记录.md` |
 | 当前进度事实源 | `docs/PROJECT-PROGRESS.md` |
-| 当前对抗性审计 | `docs/superpowers/reviews/2026-07-18-project-status-audit.md` |
+| 当前对抗性审计 | `docs/superpowers/reviews/2026-07-28-project-adversarial-review.md` |
 
 ## 3. 基线命令
 
 | 用途 | 命令 |
-|---|---|
+| --- | --- |
 | 参考机（只读） | `192.168.192.159:5555`；禁止安装、停止、清数据和修改配置 |
 | 新机安装与测试 | `D:\Dev\Android\sdk\platform-tools\adb.exe -s 192.168.192.159:5556 install -r <通用APK路径>` |
 | mpv 构建 (WSL2) | **必须** `wsl -d Ubuntu`；见 `docs/design/24-WSL构建与部署手册.md` + 文档 23「Agent 踩坑备忘」 |
@@ -49,26 +55,26 @@
 
 - **界面强制简体中文**（PRD V12）：用户可见文案默认中文；不跟随系统 `en-US`；新增 UI 禁止只写英文硬编码
 - **底座已冻结为 mpv-android 单底座**（2026-07-14 决策）；LibVLC 路线已放弃（官方 AAR 仅软解、UI 不符合剪辑式时间线需求），poc-libvlc 冻结为只读历史
-- 禁止写任何依赖具体底座（libmpv）的业务代码，除非 P0 准入项全部通过
+- libmpv 底座已冻结；新增依赖须保持 JNI 边界、回归测试和真机证据
 - 硬解证据要求：证据1（解码器名）+ 证据2（稳定帧）必须齐全；证据3（intel_gpu_top）在 fnOS SSH 不可得时，允许以"CPU 对比 + GPU 频率 + 稳定帧"作为部分闭环判据，但必须在底座冻结决策中显式标注此例外
 - 5 秒样片 liveness 不等于流畅度/硬解判定，长片测试必须用 ≥5 分钟真实文件
 - 真实 SMB 长片测试是底座冻结的前置条件
 - 禁止擅自 push；git 操作仅在用户明确要求时执行
 - 双指缩放期间禁止 seek、截图、解码、SMB 请求和双时间线/HUD 重绑；真实双指验收只能在 `192.168.192.159:5556` 完成。
-- 当前重新开发前置为 `docs/PROJECT-PROGRESS.md` 的 R0-1 至 R0-5；未关闭前不得宣称时间线或 UI 切片完成。
+- 当前阶段与阻断项只以 `docs/PROJECT-PROGRESS.md` 为准。
 
 ## 5. 阶段顺序与切片
 
 | 阶段/切片 ID | 范围 | 退出/硬门禁 | 建议主工作流 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | ~~P0-B-1 LibVLC AAR 嵌入~~ | ~~LibVLC AAR 嵌入~~ | ✅ 已完成（软解通过，硬解证伪，路线放弃） | — |
 | ~~P0-B-2 LibVLC 内建 SMB~~ | ~~LibVLC SMB~~ | ❌ 已删除（LibVLC 路线放弃） | — |
 | ~~P0-B-3 LibVLC 时间线评估~~ | ~~LibVLC 时间线~~ | ❌ 已删除（LibVLC 路线放弃） | — |
 | P0-A-1 mpv VA-API 构建 | WSL2 补 VA-API 特性构建 x86_64 APK | ✅ 已完成（vaapi-copy 确认） | — |
-| P0-A-2 mpv VA-API 硬解证据 | 本地 4K + 硬解证据 + EGL 输出 | 🟡 证据1/2 已落盘，证据3 待采集或显式豁免 | code-review-bugfix |
+| P0-A-2 mpv VA-API 硬解证据 | 本地 4K + 解码与稳定证据 | ✅ 已完成；GPU 频率替代证据已接受 | — |
 | P0-A-3 mpv libsmb2 库集成 | libsmb2 交叉编译 + stream_cb 注册 + 本地流验证 | ✅ 已完成（libsmb2.a x86_64 + nassmb://local/ 播放+硬解正常） | — |
 | P0-A-3a SMB 登录配置界面 | SMB 配置 Activity + SharedPreferences 存储 + JNI 凭证传递 + libsmb2 真实连接 | ✅ 已完成（4K HDR杜比视界片源通过nassmb://smb/成功播放） | feature-addition |
-| P0-A-4 mpv 时间线预评估 | seek 精度 + 缩略图可行性 + 双实例资源 | seek ≤1帧偏差 + 缩略图方案确定 + 双实例资源上限 | feature-addition |
+| P0-A-4 mpv 时间线预评估 | seek、缩略图、双实例 | ✅ 底座评估完成；性能闭环转 HEADLESS 切片 | — |
 | P0-C-1 真实 SMB 长片 | mpv 单底座：真实 NAS 4K ≥5min + seek + 断线 | ✅ 已完成（4K HDR杜比视界片源nassmb://smb/播放验证通过，音视频同步正常） | code-review-bugfix |
 | P0-C-2 底座冻结决策 | mpv 单底座冻结决策 + 更新全文档 | ✅ 已完成（mpv单底座冻结，P0全部通过） | documentation-and-adrs |
 | V1 基础播放器 | PlayerCore 实现 + SMB 浏览 + 播放闭环 | 可安装 APK + 测试报告 | feature-addition |
@@ -76,11 +82,15 @@
 | V1-UI-2 播放界面 | 播放器UI（V3.5屏⑬-㉑）：时间置顶+5列控制+调速预设+进度条拖动+手势三分区+菜单面板 | 播放/暂停/seek/调速/手势/音轨字幕/比例旋转可用 | feature-addition |
 | V1-UI-3 设置与诊断 | 设置页+诊断HUD+媒体信息+解码模式+SMB根管理+打开方式（V3.5屏㉒-㉛） | 设置可保存+诊断显示+SMB根可编辑+Intent可打开 | feature-addition |
 | V2 固定中线时间线 | 时间模型 + 缩略图 + 预览实例 | 时间线可交互 + 降级回退 | feature-addition |
+| V1.5 文件操作验收 | 复制、移动、冲突与传输 | 硬验收和数据安全矩阵全部通过 | verification-before-completion |
+| V1.6 轨道偏好 | 字幕、音轨、外挂匹配 | ✅ `333b353` Closed | — |
+| HEADLESS 性能闭环 | 独立抽帧与手势零 I/O | 性能对照、负载、真实双指通过 | performance-optimization |
+| V1.7 播放历史 | 云端同步与多设备续播 | V1.5 与 HEADLESS 阻断关闭 | feature-addition |
 
 ## 6. 外环 5 总测清单
 
 | Agent | 职责 |
-|---|---|
+| --- | --- |
 | T1 功能 | SMB 多根浏览 → 播放 → 时间线 → 预览 全旅程 |
 | T2 内容/门禁 | 4K 硬解三项证据 + 许可证审计 + 构建可复现 |
 | T3 性能 | 30min 长播 + 100GB seek + 内存峰值 + scrcpy 帧率 |
