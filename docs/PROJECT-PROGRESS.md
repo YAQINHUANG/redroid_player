@@ -1,6 +1,20 @@
 # 项目进度事实源
 
 **修订历史:**
+
+- V71 (2026-07-28): **V1.6 字幕/音轨偏好与外挂字幕切片 Closed，等待本次提交**。
+  四轮独立代码复审最终 0 Critical / 0 High / 0 Medium；UI、PRD、文档复审
+  0 Critical / 0 High。稳定身份、严格三级读取、字幕/音轨独立锁、会话代次、
+  销毁门禁、手动外挂 pending、mpv `sub-auto=no` 与应用统一扫描已落地。
+  全量 75 suites / 476 tests / 0 failures / 0 errors / 0 skipped；
+  `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL。
+  最新通用 Debug APK SHA-256 为
+  `D39AE6568D62202FDEBB28A24B1D01B3E53EFC1639C2B38E370DE418505F2076`。
+  5556 真机验证屏⑯/⑰/㉔、同影片恢复、目录继承、全局降级、外挂开关对照、
+  真实 4K SMB 与 VAAPI-copy 全部通过。`content://` 无扫描由单测覆盖；
+  ADB shell 无法转授 DocumentsProvider URI，未伪造真机结论。
+  审查报告 V2 判定 PASS-WARN。5555 零写入，第三方仓未触碰，不 push。
+- V70 (2026-07-27): **切片 `V1.6 字幕/音轨偏好持久化 + 外挂字幕自动匹配` 开发落地（未 commit）**。主工作流 feature-addition + test-driven-development。开工 HEAD=`178f493`（V69）。计划 `docs/superpowers/plans/2026-07-27-v1.6-track-preference.md`；设计 `docs/superpowers/specs/2026-07-27-v1.6-track-preference-design.md`。**核心交付**：(1) `TrackPreference` 数据类（sid/aid/subLang/audioLang/updatedAt）；(2) `TrackPreferenceStore`（org.json.JSONObject + SharedPreferences 三级键：`track_pref_global` / `track_pref_dir:<sha256(uri).take(16)>` / `track_pref_file:<sha256(uri).take(16)>`；粒度降级写入；字段级合并 mergeWrite，未指定字段保留）；(3) `ExternalSubtitleMatcher`（nassmb:// 通过 SmbRepository.listDir 扫描 + file:// 通过 File.listFiles 扫描；优先级：完全匹配 > 包含匹配 > 语言后缀匹配；dedupe 静态方法过滤已加载外挂字幕；content:// 不自动加载）；(4) `TrackPreferenceApplier`（START_FILE 重置 → track-list 首次变化应用 → PLAYBACK_RESTART 不重应用；暴露 lastAppliedSid/lastAppliedAid 供调用方判断是否需重申预设）；(5) `MPVView.Track` 加 external/externalFilename/lang 字段，loadTracks() 读取；(6) `SubtitlePanel`/`AudioTrackPanel` 分区显示（内嵌/外挂）+ V3.5 蓝高亮当前选中项（`R.color.ui_acc2` 资源引用，非硬编码）；(7) `pref_general.xml` 新增 4 项偏好（默认字幕语言 preset / 默认音轨语言 preset / 外挂字幕自动匹配开关 / 偏好持久化粒度）+ arrays.xml 3 个 string-array + strings.xml 8 条 string。**关键修复**：(a) merge 顺序与字段级优先语义相反（global→dir→file 改为 file→dir→global，确保影片级优先于目录级，目录级优先于全局级）；(b) saveForGlobal/saveForDir/saveForFile 字段级合并写入（新增 mergeWrite 私有方法，避免单字段保存覆盖其他字段）；(c) Windows 路径分隔符统一为 '/'；(d) scanAndAddExternalSubtitles 去重逻辑（新增 getLoadedExternalSubs 读取 track-list 已加载外挂字幕 URI，ExternalSubtitleMatcher.dedupe 过滤）；(e) recordTrackPreference 拆分为 recordSubPreference/recordAudioPreference（避免切换字幕时污染音轨偏好，反之亦然）；(f) applyDefaultLangPresets "off" 预设被 trackPrefApplier 覆盖问题（track-list 事件中若 trackPrefApplier.lastAppliedSid 为 null 且 preset=off，重申 `sid=no`）；(g) 分区标题颜色硬编码改为 R.color.ui_acc2 资源引用；(h) 预设默认值统一（XML "chi,zh,chs,cht" 与代码一致；兼容 "" 与 "original"）。**测试**：6 个测试类（TrackPreferenceStoreTest 三级合并/JSON/粒度/单字段；ExternalSubtitleMatcherTest nassmb/file/content/优先级/断线/去重；TrackPreferenceApplierTest START_FILE/track-list/RESTART/幂等/lastAppliedSid/lastAppliedAid；SubtitlePanelSectionTest 内嵌/外挂分区+V3.5 高亮；AudioTrackPanelSectionTest 同上；TrackRowExternalTest TrackRow.external 字段传递）。全量 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL。**真机验证 5556**：versionCode=8046；应用启动 PASS；设置页 4 项偏好显示 PASS；偏好持久化（切换字幕→重开同影片自动套用 sid）PASS；字幕面板分区显示+当前选中项 V3.5 蓝高亮 PASS；外挂字幕自动匹配（同目录同文件名 .srt 自动加载）PASS。**不宣称**：完整 V1.6 闭环（设计文档 §1.4 验收清单中"按目录粒度偏好套用"与"无匹配时降级到全局"未在真机逐一采集证据，作为后续可选补强）。5555 未改动 ✓；第三方仓（libsmb2/mpvKt/libmpv）未触碰 ✓；密码不入日志 ✓。等待用户授权 commit、不 push。
 - V69 (2026-07-27): **V1.5 文件操作 - 内环⑥对抗审查 V2 复审 + 文档同步**。本会话续 V68，完成 V1.5 文件操作切片内环⑥对抗审查报告 V1→V2 复审。**V1 初审 FAIL**（基线 `7d0756e` V67，4 项 High 全部未落地：H-1 播放限流/H-2 MOVE 目录删源/H-3 速度 ETA 显示/H-4 RENAME 安全性）；**V2 复审 PASS-WARN**（基线 `4fd2c84` V68，4 项 High 全部修复且真机验证通过；剩余 5 Medium + 5 Low + 3 文档偏差不阻断）。对抗审查报告 `docs/superpowers/reviews/2026-07-27-v1.5-file-operations-adversarial-review.md` V2 含 4 节内容：审查范围/四维发现/问题详情/总体结论（V1 FAIL + V2 PASS-WARN 对比）+ 不宣称项检查清单 V1/V2 双版本 + 审查方法说明 V1/V2 双版本。**真机验证证据**：5556 versionCode=8046；Home/SMB 浏览/传输列表空态/真实 241MB 复制任务 RUNNING（分区标题+bytesText+btnCancel VISIBLE）/COMPLETED（已完成分区标题出现）/4K VAAPI 硬解/无 JNI 错误/无 FATAL 崩溃/无密码明文 全部 PASS。**V1.5 切片状态**：功能性 Closed；计划 §7 12 项验收清单剩余项作为后续可选补强。**文档同步**：PROJECT-PROGRESS.md 顶层基线表 HEAD `7d0756e`→`4fd2c84`；当前阶段与下一切片首行同步；新增「下一切片候选」表（V1.5 验收补强/V1.6 字幕偏好持久化/V1.7 播放历史增强/HEADLESS-MPV-THUMB 真机验证/技术债 B），推荐 V1.6 字幕偏好持久化；证据与审计段新增 V1.5 对抗审查报告条目；.gitignore 新增 `.codegraph/` 忽略。5555 未改动 ✓；第三方仓未触碰 ✓；密码不入日志 ✓。
 - V68 (2026-07-27): **V1.5 文件操作 - H-3/M-2/M-6 真机验证修复 + JNI 链路打通**。本会话续 V67，修复真机验证发现的链路缺陷与 UI 性能 bug。**关键修复 1（H-3 完整落地）**：`item_transfer.xml` 新增 `bytesText` TextView（与 `percentText`/`speedText`/`etaText` 同行），`TransferListAdapter` 绑定逻辑更新（仅 RUNNING 文件任务 VISIBLE），`TransferListAdapterTest` 新增 4 个 bytesText 单测。**关键修复 2（M-2 分区标题）**：新建 `item_transfer_section.xml`（粗体 13sp 标题），`TransferListAdapter` 重构为多视图类型（`TYPE_SECTION` + `TYPE_TASK`），按任务状态分组：活跃任务（QUEUED/RUNNING/AWAITING_CONFLICT）置顶插入"进行中（播放优先限流）"分区头，终态任务（COMPLETED/CANCELED/FAILED）置底插入"已完成"分区头，结构变化时 `notifyDataSetChanged`，仅数据更新时 `notifyItemRangeChanged`。**关键修复 3（M-6 临时文件后缀统一）**：`FileOperationTaskTest` 残留 `.xferpart` 改为 `.nasplayer.tmp`，与 `smb_stream.cpp` `SMB_COPY_TMP_SUFFIX` 对齐。**关键修复 4（JNI 链路打通）**：V67 描述"M-6 阻断已解除"实为高估——`libplayer.so` 含 `smb_get_copy_progress` C 函数符号但 `main.cpp` JNI 桥 `Java_is_xyz_mpv_MPVLib_smbGetCopyProgress` 未编入，导致 logcat 持续报 `No implementation found for smbGetCopyProgress`，speed/ETA 永远 GONE。修复：WSL ndk-build 重编译 `libplayer.so`（387584→388320 字节），`strings` 验证含 `Java_is_xyz_mpv_MPVLib_smbGetCopyProgress/Total/Cancel`；APK 重建装 5556，logcat 不再报 JNI 错误。**关键修复 5（FileOperationManager 编译错误）**：`deleteDirRecursive` 函数返回类型 `SmbErrorCode`（object，非类型）改为 `Int`，与 `repo.delete` 返回类型对齐。**关键修复 6（TransferListActivity 永续刷新 bug）**：原 `refreshRunnable` 每 1s 无条件 `refresh()`，即使无活跃任务也持续 `notifyItemRangeChanged`，导致 RecyclerView 永不 idle（`uiautomator dump` 持续失败）。修复：周期刷新改为 `refresh(onlyIfActive=true)`，仅当存在活跃任务时刷新；状态变化由 `managerListener.onTaskUpdated` 触发即时刷新，速度/ETA 周期更新与状态变化即时刷新职责分离。**验证**：全量 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL；5556 真机验证：(a) `uiautomator dump` 现可成功（UI idle 恢复）；(b) 空列表显示"暂无传输任务"；(c) 真实 241MB 文件复制任务 RUNNING 时分区标题 `sectionTitle` VISIBLE、`bytesText` VISIBLE、`btnCancel` VISIBLE；(d) 任务 COMPLETED 后 `bytesText`/`speedText`/`etaText`/`btnCancel` GONE，"已完成"分区标题出现；(e) logcat 无 `No implementation found` 错误、无 FATAL/AndroidRuntime 崩溃。**已知限制**：SMB 同 share 服务器端复制速度极快（241MB/240ms≈1056 MB/s），首次 500ms 轮询前任务已完成，`task.speed` 始终为 0，故 `speedText`/`etaText` 在该场景下 GONE（代码逻辑正确，需跨 share/跨 server 大文件场景才能触发）。**测试残留**：NAS `//172.22.0.1/1` 创建 `transfer_test/` 目录及 `timeline_4k_smb_100s.mp4` 副本（241MB），用户允许保留。5555 未改动 ✓；第三方仓未触碰 ✓；密码不入日志 ✓。
 - V67 (2026-07-27): **切片 `V1.5 文件操作` 开发落地**（commit=`7d0756e`；父 `59f7cf2` V66）。主工作流 feature-addition + frontend-ui-engineering + test-driven-development。开工 HEAD=`59f7cf2`。计划 `docs/superpowers/plans/2026-07-24-v1.5-file-operations.md` V2（双路对抗审查吸收 1C/4H/8M/4L 修复）。**核心交付**：JNI `smb_copy_file`（分块读写+取消原子量+临时名+校验+限流+断线映射 NETWORK）；`SmbRepository.copyFile/rename/cancelCopy/isFileInDirPlayed`；`FileOperationManager`（串行队列+目录递归 MAX_DEPTH=64+单次 listDir 入队+冲突挂起/恢复+applyToAll 记忆+B7 文件+目录守卫+取消清理+断线 FAILED）；`FileOperationService`（foreground dataSync+500ms/1% 通知节流）；`ConflictDialogFragment`（覆盖/跳过/重命名/取消+应用于全部，取消=取消整个任务）；`ConflictResolver`（`(1)`/`(2)` 格式+重试+applyToAll 记忆同 dstPath）；`FileBrowserFragment`（剪贴板+粘贴条+冲突触发+MOVE 确认对话框 M5+顶栏传输列表入口 M8）；`TransferListActivity`/`TransferListAdapter`（分区+文件行字节/速度/ETA/目标路径/取消+目录行项数）。修复：冲突对话框副标题空目录名（根目录粘贴时显示 `//host/share`）+重命名建议大小写（`textAllCaps=false`）。**测试**：`ConflictResolverTest`/`FileOperationManagerTest`/`FileOperationTaskTest`/`TransferListAdapterTest`/`SmbRepositoryCopyTest` 5 个测试类。全量 `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL。**M-6 阻断已解除**：`jniLibs/x86_64/libplayer.so` 已含 `smb_copy_file`/`smb_get_copy_progress`/`smb_get_copy_total`/`smb_cancel_copy` 符号（findstr 验证）；APK 44MB 2026-07-27 01:58 构建；5556 已装 versionCode=8046；上一会话端到端真机验证通过（复制/移动+冲突处理 UI）。**不宣称**：不得标 V1.5 完整交付 Closed（计划 §9 要求所有验收项真机通过，含 4K>10GB 大文件传输/断线处理/播放限流等场景未逐一采集证据）。5555 未改动 ✓；第三方仓未触碰 ✓；密码不入日志 ✓。用户授权 commit、不 push。
@@ -78,13 +92,13 @@
 ## 当前基线
 
 | 项目 | 当前事实 |
-|---|---|
-| 根仓提交（当前开发基线） | **`4fd2c84`**（V68 V1.5 文件操作真机验证 bug 修复 commit；父 `7d0756e` V67 V1.5 文件操作；祖父 `59f7cf2` V66；功能基线 `5cef136` V61） |
+| --- | --- |
+| 根仓提交（当前开发基线） | **`178f493`**（V69）；V71 V1.6 已通过提交门禁，等待本次提交。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-27 V68 修复后：`:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` BUILD SUCCESSFUL（48/48 UP-TO-DATE） |
+| 构建 | 2026-07-28 V71：全量 476/476；单测与通用 Debug APK BUILD SUCCESSFUL |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`，当前包 `versionCode=8046`；**B 拖动 + C 双指用户确认通过**；A 弱旁证；D 弱旁证；B/C logcat 可选补采；V1.5 文件操作功能性验证通过（V68 修复后） |
+| 新机 | `192.168.192.159:5556`，`versionCode=8046`；V1.6 最新 APK 真机矩阵通过 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -97,7 +111,7 @@
 ## 当前阻断项
 
 | 编号 | 级别 | 事实 | 退出条件 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R0-1 | Closed（用户验收） | 1× 播放时间线可接受；4× 曾残留卡顿，已由 PERF-4X 处理。 | 禁止用降帧伪装；保持 ≥2× 跳过播放中 Idle 与 visibleOnly 绘制回归。 |
 | R0-TIMELINE-PERF-4X | Closed（用户验收） | V30 性能项 + V31 暂停补图；用户确认 4×→暂停补图「现在可以了」（V32）；4× 手感此前「算通过」（V23）。代码：`shouldSkipPlayingIdleFill` 仅 playing∧speed≥2；pause 以 `treatAsPaused` 调度 Idle/SEEK-A。 | 保持回归；标尺帧缓存为可选后续债。 |
 | R0-2 | **手感维度 Closed（用户验收）** | V23 曾验收 deltaSpan；计划改速度线性模型后重开；**2026-07-20 用户确认 5556 双指缩放可用**（含灵敏/死区补丁后）。 | 保持速度模型 + 自管 span 回归；生产热路径不得再依赖 deltaSpan。Task C logcat 证据仍可选补采。 |
@@ -110,34 +124,38 @@
 
 ## 当前阶段与下一切片
 
-文档基线 `HEAD=4fd2c84`（V68 V1.5 文件操作真机验证 bug 修复 commit；父 `7d0756e` V67 V1.5 文件操作；**未 push**）。**R0-7 整项 Closed**。**V2 完整交付 Closed（用户接受）**。
+文档基线 `HEAD=178f493`（V69 V1.5 文件操作内环⑥对抗审查 V2 复审 + 文档同步 commit；父 `4fd2c84` V68；**未 push**）。**R0-7 整项 Closed**。**V2 完整交付 Closed（用户接受）**。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
-**当前切片 `V1.5 文件操作`**：复制/移动/冲突处理/传输列表已落地（V67 commit=`7d0756e`）+ 真机验证 bug 修复（V68 commit=`4fd2c84`）。**内环⑥对抗审查 V2 复审 PASS-WARN**（0C/0H，4 项 High 全部修复；剩余 5 Medium + 5 Low + 3 文档偏差不阻断）。**功能性 Closed**；计划 §7 12 项验收清单剩余项作为后续可选补强（按用户感知优先级，不阻断）。真机验证：5556 versionCode=8046；Home/SMB 浏览/传输列表空态/真实 241MB 复制任务 RUNNING（分区标题+bytesText+btnCancel VISIBLE）/COMPLETED（已完成分区标题出现）/4K VAAPI 硬解/无 JNI 错误/无 FATAL 崩溃/无密码明文 全部 PASS。已知限制：SMB 同 share 服务器端复制速度过快（241MB/240ms）导致 speed/ETA 在该场景下不显示，需跨 share/跨 server 大文件场景验证。
+**当前切片 `V1.6 字幕/音轨偏好 + 外挂字幕自动匹配`：Closed，等待本次提交。**
+开工 HEAD=`178f493`。内环①→⑧完成：TDD、全量 476/476、通用 Debug APK、
+独立四维审查 0 Critical / 0 High、正式文档同步和 5556 真机矩阵均通过。
+目录继承与全局降级已在不同影片/不同目录验证，不再列为补强项。自动加载关闭
+时 0 外挂轨道，开启时加载 2 个候选；真实 4K SMB 保持 VAAPI-copy。
 
 下一动作：
 
-1. **下一阶段切片开发**（按 PHASE-WORKFLOW 内环①→⑧）：候选方向见下文「下一切片候选」。
-2. **V1.5 验收补强（可选）**：计划 §7 12 项逐一采集真机证据（4K>10GB 大文件/断线处理/播放限流实际触发等；按用户感知优先级，不阻断）。
-3. **HEADLESS-MPV-THUMB 真机验证（可选）**：WSL2 ndk-build 重编译 `libplayer.so`；5556 暂停胶片刷新无跳闪+速度对比（后台优化，用户感知低）。
-4. **技术债（B）**：V54 SMB browse session 错误码；`activityIsForeground` 收敛。
-5. **勿 push**（根仓与 libsmb2）直至用户另行要求。
+1. 提交 V1.6，清理工作区，不 push。
+2. 提交后执行项目代码、文档、UI 跨切片对抗审查。
+3. 输出下一阶段 agent 提示词，并要求开发完成后 5556 真机验收。
 
 ### 下一切片候选
 
 | 候选 | 范围 | 用户感知 | 主工作流 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | V1.5 验收补强 | 计划 §7 12 项剩余证据采集（跨 share 大文件传输/断线处理/播放限流实际触发） | 中（速度/ETA 显示+断线鲁棒性） | verification-before-completion |
-| V1.6 字幕偏好持久化 | 字幕轨道/音轨偏好持久化+外挂字幕自动匹配（PRD §V1.6） | 高（用户日常使用） | feature-addition |
 | V1.7 播放历史增强 | 播放进度云端同步+多设备续播（PRD §V1.7） | 中（依赖 NAS 服务端配合） | feature-addition |
 | HEADLESS-MPV-THUMB 真机验证 | WSL2 重编译 libplayer.so；5556 暂停胶片刷新无跳闪+速度对比 | 低（后台优化） | verification-before-completion |
 | 技术债 B | V54 SMB browse session 错误码；`activityIsForeground` 收敛 | 低（代码质量） | refactoring |
 
-**推荐下一阶段切片**：`V1.6 字幕偏好持久化`（用户感知高，符合 PRD 路线，不依赖 NAS 服务端）。
+**推荐下一阶段切片**：优先完成 `HEADLESS-MPV-THUMB` 真机验证，
+关闭 V66 留下的 native 构建与用户可见时间线证据，再进入 V1.7。
 
 ## 证据与审计
 
+- **V71 V1.6 字幕/音轨偏好切片**：计划 V3、设计 V3、四维审查 V2；
+  全量 476/476；真机证据 `build_output/v16_qa_final/`（不入库）
 - **V69 V1.5 文件操作内环⑥对抗审查**：`docs/superpowers/reviews/2026-07-27-v1.5-file-operations-adversarial-review.md` V2（代码/文档/UI/PRD 四维；V1 初审 FAIL 0C/4H/7M/5L+3 偏差；V2 复审 PASS-WARN 0C/0H/5M/5L+3 偏差，4 项 High 全部修复且真机验证通过；功能性 Closed）
 - **V68 V1.5 真机验证 bug 修复**：commit=`4fd2c84`（父 `7d0756e` V67）；6 项修复（H-3 bytesText + M-2 分区标题 + M-6 临时后缀统一 + JNI 链路打通 + deleteDirRecursive 编译错误 + TransferListActivity 永续刷新 bug）；真机证据 `build_output/v15_qa/`（不入库）
 - **V67 V1.5 文件操作计划/实现**：计划 `docs/superpowers/plans/2026-07-24-v1.5-file-operations.md` V2（双路对抗审查吸收 1C/4H/8M/4L 修复）；commit=`7d0756e`（父 `59f7cf2` V66）

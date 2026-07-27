@@ -21,6 +21,8 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
 
         // apply phone-optimized defaults
         MPVLib.setOptionString("profile", "fast")
+        // 外挂字幕由 ExternalSubtitleMatcher 统一调度，使应用开关可彻底关闭自动加载。
+        MPVLib.setOptionString("sub-auto", "no")
 
         // vo
         setVo(if (sharedPreferences.getBoolean("gpu_next", false))
@@ -209,7 +211,13 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         MPVLib.removeObserver(o)
     }
 
-    data class Track(val mpvId: Int, val name: String)
+    data class Track(
+        val mpvId: Int,
+        val name: String,
+        val external: Boolean = false,
+        val externalFilename: String? = null,
+        val lang: String? = null
+    )
     var tracks = mapOf<String, MutableList<Track>>(
             "audio" to arrayListOf(),
             "video" to arrayListOf(),
@@ -221,7 +229,7 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
             // pseudo-track to allow disabling audio/subs
             list.add(Track(-1, context.getString(R.string.track_off)))
         }
-        val count = MPVLib.getPropertyInt("track-list/count")!!
+        val count = MPVLib.getPropertyInt("track-list/count") ?: return
         // Note that because events are async, properties might disappear at any moment
         // so use ?: continue instead of !!
         for (i in 0 until count) {
@@ -233,6 +241,8 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
             val mpvId = MPVLib.getPropertyInt("track-list/$i/id") ?: continue
             val lang = MPVLib.getPropertyString("track-list/$i/lang")
             val title = MPVLib.getPropertyString("track-list/$i/title")
+            val external = MPVLib.getPropertyBoolean("track-list/$i/external") ?: false
+            val externalFilename = MPVLib.getPropertyString("track-list/$i/external-filename")
 
             val trackName = if (!lang.isNullOrEmpty() && !title.isNullOrEmpty())
                 context.getString(R.string.ui_track_title_lang, mpvId, title, lang)
@@ -242,7 +252,10 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
                 context.getString(R.string.ui_track, mpvId)
             tracks.getValue(type).add(Track(
                     mpvId=mpvId,
-                    name=trackName
+                    name=trackName,
+                    external=external,
+                    externalFilename=externalFilename,
+                    lang=lang
             ))
         }
     }

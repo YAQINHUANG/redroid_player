@@ -80,3 +80,6 @@ dump_loop.sh
 
 # CodeGraph 索引产物（本机生成，不入库）
 .codegraph/
+
+# Serena 项目索引（本机生成，不入库）
+.serena/

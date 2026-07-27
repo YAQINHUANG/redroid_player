@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Redroid NAS 播放器 · UI 完整原型 V3.5</title>
+<!--
+修订历史:
+- V1 (2026-07-18): 建立 V3.5 完整原型。
+- V2 (2026-07-28): 屏㉔补齐字幕和音轨语言、外挂字幕自动加载及记忆范围四项设置。
+-->
 <style>
   :root{
     --bg:#F6F6F4; --card:#FFFFFF; --ink:#2C2C2A; --mut:#888780; --mut2:#B4B2A9;
@@ -845,10 +850,14 @@
             <div class="set-row"><div class="sl">显示隐藏文件</div><div class="toggle off"></div></div>
             <div class="set-row"><div class="sl">显示缩略图</div><div class="toggle"></div></div>
             <div class="set-row"><div class="sl">音频输出</div><div class="sr">解码 PCM</div></div>
+            <div class="set-row"><div class="sl">默认字幕语言</div><div class="sr">中文</div></div>
+            <div class="set-row"><div class="sl">默认音轨语言</div><div class="sr">中文</div></div>
+            <div class="set-row"><div class="sl">自动加载外挂字幕</div><div class="toggle"></div></div>
+            <div class="set-row"><div class="sl">字幕/音轨记忆范围</div><div class="sr">按影片</div></div>
             <div class="set-row"><div class="sl">关于 / 许可证</div><div class="sr">›</div></div>
           </div>
         </div>
-        <div class="caption"><b>交互：</b>设置聚合全部配置；SMB/URL 管理从此进入（不常用）；手势时长、解码模式、显示偏好、音频输出（解码/透传）、关于与许可证（文档 18）。</div>
+        <div class="caption"><b>交互：</b>设置聚合全部配置；字幕/音轨选择可按影片、目录或全部影片记忆，同名外挂字幕可自动加载；SMB/URL、手势、解码、显示、音频与许可证仍从此进入（文档 18）。</div>
       </div>
 
       <!-- 25 传输列表 -->

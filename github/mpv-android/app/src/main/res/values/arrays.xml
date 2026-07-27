@@ -173,4 +173,42 @@
         <item>vaapi-copy</item>
         <item>no</item>
     </string-array>
+
+    <!-- V1.6 默认字幕语言预设 -->
+    <string-array name="subtitle_lang_preset_entries">
+        <item>中文</item>
+        <item>英文</item>
+        <item>原始</item>
+        <item>关闭</item>
+    </string-array>
+    <string-array name="subtitle_lang_preset_values" translatable="false">
+        <item>chi,zh,chs,cht</item>
+        <item>eng</item>
+        <item></item>
+        <item>off</item>
+    </string-array>
+
+    <!-- V1.6 默认音轨语言预设 -->
+    <string-array name="audio_lang_preset_entries">
+        <item>中文</item>
+        <item>英文</item>
+        <item>原始</item>
+    </string-array>
+    <string-array name="audio_lang_preset_values" translatable="false">
+        <item>chi,zh,chs,cht</item>
+        <item>eng</item>
+        <item></item>
+    </string-array>
+
+    <!-- V1.6 字幕/音轨记忆范围 -->
+    <string-array name="track_preference_granularity_entries">
+        <item>按影片</item>
+        <item>按目录</item>
+        <item>仅全局</item>
+    </string-array>
+    <string-array name="track_preference_granularity_values" translatable="false">
+        <item>file</item>
+        <item>dir</item>
+        <item>global</item>
+    </string-array>
 </resources>

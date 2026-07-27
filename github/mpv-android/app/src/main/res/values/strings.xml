@@ -465,4 +465,17 @@
     <string name="nnf_name">名称</string>
     <string name="nnf_permission_external_write_denied">未被准许访问文件系统权限</string>
     <string name="ui_time_pair">%1$s / %2$s</string>
+
+    <!-- V1.6 字幕/音轨偏好 -->
+    <string name="pref_default_subtitle_lang_preset_title">默认字幕语言</string>
+    <string name="pref_default_subtitle_lang_preset_summary">新影片首次播放时优先选择的字幕语言</string>
+    <string name="pref_default_audio_lang_preset_title">默认音轨语言</string>
+    <string name="pref_default_audio_lang_preset_summary">新影片首次播放时优先选择的音轨语言</string>
+    <string name="pref_external_subtitle_auto_match_title">自动加载外挂字幕</string>
+    <string name="pref_external_subtitle_auto_match_summary">扫描同目录同文件名的 .srt/.ass/.ssa/.sub/.vtt 并自动加载</string>
+    <string name="pref_track_preference_granularity_title">字幕/音轨记忆范围</string>
+    <string name="pref_track_preference_granularity_summary">选择按影片、目录或全部影片记住字幕/音轨选择</string>
+    <string name="sub_internal_prefix">内置：</string>
+    <string name="sub_external_prefix">外部：</string>
+    <string name="audio_external_prefix">外部：</string>
 </resources>

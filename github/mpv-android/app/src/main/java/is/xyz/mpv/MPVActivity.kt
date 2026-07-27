@@ -7,14 +7,24 @@ import `is`.xyz.mpv.databinding.PlayerBinding
 import `is`.xyz.mpv.player.AspectOptions
 import `is`.xyz.mpv.player.AspectRotatePanel
 import `is`.xyz.mpv.player.AudioTrackPanel
+import `is`.xyz.mpv.player.ExternalSubtitleMatcher
+import `is`.xyz.mpv.player.PendingTrackPreferenceAdd
 import `is`.xyz.mpv.player.PlayerMenuPopup
 import `is`.xyz.mpv.player.SeekController
 import `is`.xyz.mpv.player.SpeedPanelController
 import `is`.xyz.mpv.player.SpeedPresets
 import `is`.xyz.mpv.player.SubtitleOptions
 import `is`.xyz.mpv.player.SubtitlePanel
+import `is`.xyz.mpv.player.TrackPreferenceApplier
+import `is`.xyz.mpv.player.TrackPreferenceSelection
+import `is`.xyz.mpv.player.TrackPreferenceSessionGate
+import `is`.xyz.mpv.player.TrackPreferenceStore
+import `is`.xyz.mpv.player.TrackIdentity
 import `is`.xyz.mpv.player.TrackRow
+import `is`.xyz.mpv.data.KeystoreCrypto
+import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.settings.PathRedactor
+import `is`.xyz.mpv.smb.SmbRepository
 import `is`.xyz.mpv.timeline.GestureLockOwner
 import `is`.xyz.mpv.timeline.TimelineController
 import `is`.xyz.mpv.timeline.TimelineGestureLock
@@ -69,11 +79,13 @@ import androidx.core.view.updateLayoutParams
 import androidx.media.AudioAttributesCompat
 import androidx.media.AudioFocusRequestCompat
 import androidx.media.AudioManagerCompat
+import androidx.lifecycle.lifecycleScope
 import java.io.File
 import java.lang.IllegalArgumentException
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 typealias ActivityResultCallback = (Int, Intent?) -> Unit
@@ -110,7 +122,19 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var mediaSession: MediaSessionCompat? = null
 
     // 当前播放路径，用于写入最近播放（V1-UI-1 Task 12）
+    @Volatile
     private var currentFilepath: String? = null
+
+    // V1.6 字幕/音轨偏好持久化
+    private lateinit var trackPrefStore: TrackPreferenceStore
+    private lateinit var trackPrefApplier: TrackPreferenceApplier
+    private lateinit var externalSubtitleMatcher: ExternalSubtitleMatcher
+    @Volatile
+    private var trackPrefScanJob: Job? = null
+    private var lastTrackPrefGranularity: String = "file"
+    private val trackPrefSession = TrackPreferenceSessionGate()
+    private val pendingSubtitleAdd = PendingTrackPreferenceAdd()
+    private val pendingAudioAdd = PendingTrackPreferenceAdd()
 
     // V2-INTERACT-1 切片 A：长按倍速
     // 长按进入倍速前的原速，松手恢复
@@ -359,6 +383,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             return
         }
 
+        // 偏好状态机必须先于 playFile 初始化，避免 START_FILE 抢先到达。
+        initTrackPreference()
         player.addObserver(this)
         player.initialize(filesDir.path, cacheDir.path)
         currentFilepath = filepath
@@ -404,12 +430,17 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
         // Suppress any further callbacks
         activityIsForeground = false
+        trackPrefSession.destroy()
+        eventUiHandler.removeCallbacksAndMessages(null)
         timelineController?.release()
         headlessThumbSource?.destroy()
         headlessThumbSource = null
         timelineController = null
         // H2-1 修复：双保险，onDestroy 也清理长按倍速调度
         longPressHandler.removeCallbacks(longPressRunnable)
+        // V1.6 取消未完成的外挂字幕扫描
+        trackPrefScanJob?.cancel()
+        trackPrefScanJob = null
 
         if (becomingNoisyReceiverRegistered) {
             unregisterReceiver(becomingNoisyReceiver)
@@ -449,9 +480,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (filepath == null) {
             return
         }
-        currentFilepath = filepath
-        timelineController?.setPlaybackUri(filepath)
-
         if (!activityIsForeground && didResumeBackgroundPlayback) {
             if (this.newIntentReplace) {
                 MPVLib.command(arrayOf("loadfile", filepath, "replace"))
@@ -586,6 +614,247 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // V2-INTERACT-1 切片 A：长按倍速目标速度（默认 2.0）
         this.longPressSpeedTarget = prefs.getString("long_press_speed", getString(R.string.pref_long_press_speed_default))
             ?.toDoubleOrNull() ?: 2.0
+
+        // V1.6 偏好粒度变化时重建 store
+        val granularity = prefs.getString("track_preference_granularity", "file") ?: "file"
+        if (granularity != lastTrackPrefGranularity) {
+            lastTrackPrefGranularity = granularity
+            trackPrefStore = TrackPreferenceStore(prefs, granularity)
+            trackPrefApplier = TrackPreferenceApplier(trackPrefStore, MpvTrackPrefController())
+            currentFilepath?.let { uri ->
+                startTrackPreferenceSession(
+                    uri,
+                    trackPrefSession.currentGeneration()
+                )
+                player.loadTracks()
+                applyTrackPreferences()
+            }
+        }
+    }
+
+    /** V1.6 字幕/音轨偏好 + 外挂字幕扫描初始化。 */
+    private fun initTrackPreference() {
+        val prefs = getDefaultSharedPreferences(applicationContext)
+        val granularity = prefs.getString("track_preference_granularity", "file") ?: "file"
+        lastTrackPrefGranularity = granularity
+        trackPrefStore = TrackPreferenceStore(prefs, granularity)
+        trackPrefApplier = TrackPreferenceApplier(trackPrefStore, MpvTrackPrefController())
+        // SMB 注入：复用 FileBrowserFragment 的构造方式
+        val smbRepo = SmbRepository(ManualSmbRootDao(applicationContext), KeystoreCrypto)
+        externalSubtitleMatcher = ExternalSubtitleMatcher(smbRepo)
+    }
+
+    /** V1.6 偏好应用的 mpv 控制器实现。 */
+    private inner class MpvTrackPrefController : TrackPreferenceApplier.MpvController {
+        override fun setSid(sid: Int) {
+            if (sid == -1) {
+                MPVLib.setPropertyString("sid", "no")
+            } else {
+                MPVLib.setPropertyInt("sid", sid)
+            }
+        }
+        override fun setAid(aid: Int) {
+            if (aid == -1) {
+                MPVLib.setPropertyString("aid", "no")
+            } else {
+                MPVLib.setPropertyInt("aid", aid)
+            }
+        }
+    }
+
+    /** V1.6 记录用户字幕选择；目录/全局粒度不保存临时轨道 ID。 */
+    private fun recordSubPreference(sid: Int) {
+        val uri = currentFilepath ?: return
+        val track = trackIdentity("sub", sid)
+        val pref = TrackPreferenceSelection.forSubtitle(
+            trackPrefStore.granularityExposed(),
+            track
+        )
+        trackPrefStore.saveSubtitleForFile(uri, pref)
+        trackPrefApplier.onUserSubtitleSelected()
+    }
+
+    /** V1.6 记录用户音轨选择；目录/全局粒度不保存临时轨道 ID。 */
+    private fun recordAudioPreference(aid: Int) {
+        val uri = currentFilepath ?: return
+        val track = trackIdentity("audio", aid)
+        val pref = TrackPreferenceSelection.forAudio(
+            trackPrefStore.granularityExposed(),
+            track
+        )
+        trackPrefStore.saveAudioForFile(uri, pref)
+        trackPrefApplier.onUserAudioSelected()
+    }
+
+    private fun trackIdentity(type: String, id: Int): TrackIdentity {
+        val track = player.tracks[type]?.firstOrNull { it.mpvId == id }
+        return TrackIdentity(
+            id = id,
+            lang = track?.lang,
+            externalFilename = track?.externalFilename
+        )
+    }
+
+    private fun trackIdentities(type: String): List<TrackIdentity> =
+        player.tracks[type].orEmpty().map {
+            TrackIdentity(it.mpvId, it.lang, it.externalFilename)
+        }
+
+    private fun startTrackPreferenceSession(uri: String, generation: Long) {
+        if (!trackPrefSession.isCurrent(generation)) return
+        val prefs = getDefaultSharedPreferences(applicationContext)
+        val subPreset = prefs.getString(
+            "default_subtitle_lang_preset",
+            "chi,zh,chs,cht"
+        ) ?: "chi,zh,chs,cht"
+        val audioPreset = prefs.getString(
+            "default_audio_lang_preset",
+            "chi,zh,chs,cht"
+        ) ?: "chi,zh,chs,cht"
+        val externalSubtitleAutoMatch = prefs.getBoolean(
+            "external_subtitle_auto_match",
+            true
+        )
+        trackPrefApplier.onStartFile(uri, subPreset, audioPreset)
+        loadPreferredExternalTracks(uri, generation, externalSubtitleAutoMatch)
+        scanAndAddExternalSubtitles(uri, generation)
+    }
+
+    private fun applyTrackPreferences() {
+        trackPrefApplier.onTrackListReady(
+            trackIdentities("sub"),
+            trackIdentities("audio")
+        )
+    }
+
+    private fun consumePendingTrackAdditions(generation: Long) {
+        pendingSubtitleAdd.consume(generation, trackIdentities("sub"))?.let {
+            recordSubPreference(it.id)
+        }
+        pendingAudioAdd.consume(generation, trackIdentities("audio"))?.let {
+            recordAudioPreference(it.id)
+        }
+    }
+
+    private fun loadPreferredExternalTracks(
+        uri: String,
+        generation: Long,
+        externalSubtitleAutoMatch: Boolean
+    ) {
+        if (!trackPrefSession.isCurrent(generation)) return
+        val pref = trackPrefStore.get(uri)
+        if (externalSubtitleAutoMatch) {
+            pref.subExternalFilename?.let {
+                try {
+                    // cached 会复用 Intent/mpv 已加载的同名轨道，避免重复添加。
+                    MPVLib.command(arrayOf("sub-add", it, "cached"))
+                } catch (e: Exception) {
+                    Log.w(TAG, "preferred sub-add failed: ${e.message}")
+                }
+            }
+        }
+        pref.audioExternalFilename?.let {
+            try {
+                MPVLib.command(arrayOf("audio-add", it, "cached"))
+            } catch (e: Exception) {
+                Log.w(TAG, "preferred audio-add failed: ${e.message}")
+            }
+        }
+    }
+
+    /** V1.6 扫描同目录外挂字幕并 sub-add(auto)。仅当设置开关开启时执行。 */
+    private fun scanAndAddExternalSubtitles(uri: String, generation: Long) {
+        trackPrefScanJob?.cancel()
+        val prefs = getDefaultSharedPreferences(applicationContext)
+        val enabled = prefs.getBoolean("external_subtitle_auto_match", true)
+        if (!enabled) {
+            finishExternalSubtitleLookup(generation)
+            return
+        }
+        trackPrefScanJob = lifecycleScope.launch {
+            try {
+                val candidates = externalSubtitleMatcher.findCandidates(uri)
+                if (!trackPrefSession.isCurrent(generation) || currentFilepath != uri) {
+                    return@launch
+                }
+                if (candidates.isEmpty()) {
+                    finishExternalSubtitleLookup(generation)
+                    return@launch
+                }
+                val loaded = getLoadedExternalSubs()
+                val toAdd = ExternalSubtitleMatcher.dedupe(candidates, loaded)
+                for (subUri in toAdd) {
+                    if (!trackPrefSession.isCurrent(generation) || currentFilepath != uri) {
+                        return@launch
+                    }
+                    try {
+                        MPVLib.command(
+                            ExternalSubtitleMatcher.buildSubAddCommand(uri, subUri)
+                        )
+                    } catch (e: Exception) {
+                        Log.w(TAG, "sub-add failed for $subUri: ${e.message}")
+                    }
+                }
+                if (toAdd.isNotEmpty()) delay(EXTERNAL_TRACK_SETTLE_MS)
+                finishExternalSubtitleLookup(generation)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "External subtitle scan failed: ${e.message}")
+                finishExternalSubtitleLookup(generation)
+            }
+        }
+    }
+
+    private fun finishExternalSubtitleLookup(generation: Long) {
+        if (!trackPrefSession.isCurrent(generation)) return
+        trackPrefApplier.onExternalSubtitleLookupFinished()
+        player.loadTracks()
+        consumePendingTrackAdditions(generation)
+        applyTrackPreferences()
+    }
+
+    private fun addExternalTrack(command: String, path: String) {
+        val generation = trackPrefSession.currentGeneration()
+        if (!trackPrefSession.isCurrent(generation)) return
+        val pending = if (command == "sub-add") {
+            trackPrefApplier.onUserSubtitleSelected()
+            pendingSubtitleAdd
+        } else {
+            trackPrefApplier.onUserAudioSelected()
+            pendingAudioAdd
+        }
+        pending.begin(generation, path)
+        try {
+            MPVLib.command(arrayOf(command, path, "cached"))
+        } catch (e: Exception) {
+            pending.clear()
+            throw e
+        }
+        // JNI command 当前不暴露 mpv 返回码；成功会先被 track-list consume，
+        // 普通命令失败则由超时清理，且不会误清理后发起的其他添加。
+        lifecycleScope.launch {
+            delay(PENDING_TRACK_ADD_TIMEOUT_MS)
+            pending.expire(generation, path)
+        }
+    }
+
+    /**
+     * V1.6 读取 mpv track-list 中已加载的外挂字幕 external-filename 集合。
+     * 必须在主线程调用（MPVLib 属性读取非线程安全）。
+     */
+    private fun getLoadedExternalSubs(): Set<String> {
+        val result = mutableSetOf<String>()
+        val count = try { MPVLib.getPropertyInt("track-list/count") ?: 0 } catch (_: Exception) { 0 }
+        for (i in 0 until count) {
+            val type = try { MPVLib.getPropertyString("track-list/$i/type") } catch (_: Exception) { null } ?: continue
+            if (type != "sub") continue
+            val external = try { MPVLib.getPropertyBoolean("track-list/$i/external") } catch (_: Exception) { false } ?: false
+            if (!external) continue
+            val filename = try { MPVLib.getPropertyString("track-list/$i/external-filename") } catch (_: Exception) { null } ?: continue
+            result.add(filename)
+        }
+        return result
     }
 
     private fun writeSettings() {
@@ -1321,10 +1590,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun cycleAudio() = trackSwitchNotification {
-        player.cycleAudio(); TrackData(player.aid, "audio")
+        player.cycleAudio(); recordAudioPreference(player.aid); TrackData(player.aid, "audio")
     }
     private fun cycleSub() = trackSwitchNotification {
-        player.cycleSub(); TrackData(player.sid, "sub")
+        player.cycleSub(); recordSubPreference(player.sid); TrackData(player.sid, "sub")
     }
 
     private fun selectTrack(type: String, get: () -> Int, set: (Int) -> Unit) {
@@ -1338,6 +1607,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 val trackId = tracks[item].mpvId
 
                 set(trackId)
+                // V1.6 按类型记录单字段偏好，避免污染另一类型
+                if (type == "audio") recordAudioPreference(trackId)
+                else if (type == "sub") recordSubPreference(trackId)
                 dialog.dismiss()
                 trackSwitchNotification { TrackData(trackId, type) }
             }
@@ -1355,8 +1627,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         impl.listener = { it, secondary ->
             if (secondary)
                 player.secondarySid = it.mpvId
-            else
+            else {
                 player.sid = it.mpvId
+                recordSubPreference(it.mpvId)
+            }
             dialog.dismiss()
             trackSwitchNotification { TrackData(it.mpvId, SubTrackDialog.TRACK_TYPE) }
         }
@@ -1688,20 +1962,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 } else {
                     track.name ?: getString(R.string.ui_track, track.mpvId)
                 }
-                TrackRow(track.mpvId, label)
+                TrackRow(track.mpvId, label, external = track.external)
             }
     }
 
     private fun openAudioTrackPanel() {
         AudioTrackPanel(
             this,
-            onSelect = { id -> player.aid = id; showControls() },
+            onSelect = { id -> player.aid = id; recordAudioPreference(id); showControls() },
             onAddExternal = {
                 openFilePickerFor(RCODE_EXTERNAL_AUDIO, R.string.open_external_audio) { result, data ->
                     if (result == RESULT_OK && data != null) {
                         val path = data.getStringExtra("path") ?: return@openFilePickerFor
                         val path2 = if (path.startsWith("content://")) translateContentUri(Uri.parse(path)) else path
-                        MPVLib.command(arrayOf("audio-add", path2, "cached"))
+                        addExternalTrack("audio-add", path2)
                     }
                 }
             }
@@ -1710,7 +1984,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun openSubtitlePanel() {
         SubtitlePanel(this, object : SubtitlePanel.Callbacks {
-            override fun onSelectPrimary(sid: Int) { player.sid = sid; showControls() }
+            override fun onSelectPrimary(sid: Int) { player.sid = sid; recordSubPreference(sid); showControls() }
             override fun onSelectSecondary(sid: Int) { player.secondarySid = sid; showControls() }
             override fun onSize(size: SubtitleOptions.Size) {
                 MPVLib.setPropertyDouble("sub-scale", size.scale)
@@ -1731,7 +2005,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     if (result == RESULT_OK && data != null) {
                         val path = data.getStringExtra("path") ?: return@openFilePickerFor
                         val path2 = if (path.startsWith("content://")) translateContentUri(Uri.parse(path)) else path
-                        MPVLib.command(arrayOf("sub-add", path2, "cached"))
+                        addExternalTrack("sub-add", path2)
                     }
                 }
             }
@@ -1775,7 +2049,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 translateContentUri(Uri.parse(path))
             else
                 path
-            MPVLib.command(arrayOf(cmd, path2, "cached"))
+            addExternalTrack(cmd, path2)
         }
 
         /******/
@@ -2235,7 +2509,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun eventPropertyUi(property: String, dummy: Any?, metaUpdated: Boolean) {
         if (!activityIsForeground) return
         when (property) {
-            "track-list" -> player.loadTracks()
             "current-tracks/audio/selected", "current-tracks/video/image" -> updateAudioUI()
             "hwdec-current" -> updateDecoderButton()
         }
@@ -2298,10 +2571,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (!activityIsForeground) return
         if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
             timelineController?.onMpvPlaybackRestart()
+            // V1.6 通知偏好 applier（当前空实现，保留以维持状态机完整性）
+            trackPrefApplier.onPlaybackRestart()
         }
     }
 
     override fun eventProperty(property: String) {
+        if (trackPrefSession.isDestroyed()) return
         val metaUpdated = psc.update(property)
         if (metaUpdated)
             updateMediaSession()
@@ -2318,11 +2594,30 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (property == "pause" || property == "current-tracks/audio/selected")
             handleAudioFocus()
 
+        if (property == "track-list") {
+            // 偏好恢复不属于前台 UI；后台播放时也必须处理。
+            val generation = trackPrefSession.currentGeneration()
+            eventUiHandler.post {
+                if (!trackPrefSession.isCurrent(generation)) return@post
+                val path = try {
+                    MPVLib.getPropertyString("path")
+                } catch (_: Exception) {
+                    null
+                }
+                if (path == null || path != currentFilepath) return@post
+                player.loadTracks()
+                consumePendingTrackAdditions(generation)
+                applyTrackPreferences()
+            }
+            return
+        }
+
         if (!activityIsForeground) return
         eventUiHandler.post { eventPropertyUi(property, null, metaUpdated) }
     }
 
     override fun eventProperty(property: String, value: Boolean) {
+        if (trackPrefSession.isDestroyed()) return
         val metaUpdated = psc.update(property, value)
         if (metaUpdated)
             updateMediaSession()
@@ -2343,6 +2638,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun eventProperty(property: String, value: Long) {
+        if (trackPrefSession.isDestroyed()) return
         if (psc.update(property, value))
             updateMediaSession()
 
@@ -2351,6 +2647,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun eventProperty(property: String, value: Double) {
+        if (trackPrefSession.isDestroyed()) return
         if (psc.update(property, value))
             updateMediaSession()
 
@@ -2359,6 +2656,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun eventProperty(property: String, value: String) {
+        if (trackPrefSession.isDestroyed()) return
         val metaUpdated = psc.update(property, value)
         if (metaUpdated)
             updateMediaSession()
@@ -2368,6 +2666,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun event(eventId: Int) {
+        if (trackPrefSession.isDestroyed()) return
         if (eventId == MpvEvent.MPV_EVENT_END_FILE) {
             psc.eof()
             updateMediaSession()
@@ -2377,6 +2676,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             finishWithResult(if (playbackHasStarted) RESULT_OK else RESULT_CANCELED)
 
         if (eventId == MpvEvent.MPV_EVENT_START_FILE) {
+            // 先在回调线程使旧会话立即失效，主线程排队任务只能处理本代。
+            val generation = trackPrefSession.startNewSession()
+            trackPrefScanJob?.cancel()
+            pendingSubtitleAdd.clear()
+            pendingAudioAdd.clear()
+            currentFilepath = null
             val cmds = onloadCommands.toTypedArray()
             onloadCommands.clear()
             for (c in cmds)
@@ -2386,6 +2691,24 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
 
             playbackHasStarted = true
+
+            // path 是 mpv 当前实际播放项，覆盖 Intent append 和播放列表切换场景。
+            val uri = try {
+                MPVLib.getPropertyString("path")
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to read mpv path at START_FILE: ${e.message}")
+                null
+            }
+            if (uri == null) {
+                Log.w(TAG, "mpv path is unavailable at START_FILE; skip track preference")
+            } else {
+                eventUiHandler.post {
+                    if (!trackPrefSession.isCurrent(generation)) return@post
+                    currentFilepath = uri
+                    timelineController?.setPlaybackUri(uri)
+                    startTrackPreferenceSession(uri, generation)
+                }
+            }
         }
 
         if (!activityIsForeground) return
@@ -2569,6 +2892,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         private const val TAG = "mpv"
         // how long should controls be displayed on screen (ms)
         private const val CONTROLS_DISPLAY_TIMEOUT = 3000L
+        private const val EXTERNAL_TRACK_SETTLE_MS = 1000L
+        private const val PENDING_TRACK_ADD_TIMEOUT_MS = 5000L
         // how long controls fade to disappear (ms)
         private const val CONTROLS_FADE_DURATION = 500L
         // smallest aspect ratio that is considered non-square

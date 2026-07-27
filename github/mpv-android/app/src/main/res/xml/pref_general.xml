@@ -66,4 +66,39 @@
         android:summary="@string/pref_new_intent_replace_summary"
         android:title="@string/pref_new_intent_replace_title" />
 
+    <!-- V1.6 字幕/音轨偏好 -->
+    <ListPreference
+        android:key="default_subtitle_lang_preset"
+        android:title="@string/pref_default_subtitle_lang_preset_title"
+        android:summary="@string/pref_default_subtitle_lang_preset_summary"
+        android:entries="@array/subtitle_lang_preset_entries"
+        android:entryValues="@array/subtitle_lang_preset_values"
+        android:defaultValue="chi,zh,chs,cht"
+        app:iconSpaceReserved="false" />
+
+    <ListPreference
+        android:key="default_audio_lang_preset"
+        android:title="@string/pref_default_audio_lang_preset_title"
+        android:summary="@string/pref_default_audio_lang_preset_summary"
+        android:entries="@array/audio_lang_preset_entries"
+        android:entryValues="@array/audio_lang_preset_values"
+        android:defaultValue="chi,zh,chs,cht"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:key="external_subtitle_auto_match"
+        android:title="@string/pref_external_subtitle_auto_match_title"
+        android:summary="@string/pref_external_subtitle_auto_match_summary"
+        android:defaultValue="true"
+        app:iconSpaceReserved="false" />
+
+    <ListPreference
+        android:key="track_preference_granularity"
+        android:title="@string/pref_track_preference_granularity_title"
+        android:summary="@string/pref_track_preference_granularity_summary"
+        android:entries="@array/track_preference_granularity_entries"
+        android:entryValues="@array/track_preference_granularity_values"
+        android:defaultValue="file"
+        app:iconSpaceReserved="false" />
+
 </PreferenceScreen>

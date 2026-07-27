@@ -13,7 +13,14 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import `is`.xyz.mpv.R
 
-/** 字幕面板（屏⑰） */
+/**
+ * 字幕面板（屏⑰）。
+ *
+ * V1.6 审查修复 U-1：移除内嵌/外挂分区标题，按 UI 原型 V3 屏⑰ 改为行内前缀
+ *   "内置：xxx" / "外部：xxx" 区分类型，与原型图一致。
+ * V1.6 审查修复 U-2：选中态从背景色改为文字颜色（R.color.ui_acc = #185FA5）
+ *   + 右侧 "✓" 标记，对齐原型图 `.pitem.on { color: var(--acc); }` + `.pitem .sr:✓`。
+ */
 class SubtitlePanel(
     private val context: Context,
     private val callbacks: Callbacks
@@ -32,6 +39,20 @@ class SubtitlePanel(
 
     private var popup: PopupWindow? = null
 
+    /**
+     * 测试可观测的渲染产物：行（按渲染顺序）。
+     * backgroundColor=0 表示未选中；textColor=0 表示未选中（颜色未单独记录，由 selected 标志推导）。
+     */
+    data class BuiltRow(
+        val label: String,
+        val selected: Boolean = false,
+        val textColor: Int = Color.WHITE,
+        val selectionIndicatorSeparated: Boolean = true,
+        val onClick: () -> Unit = {}
+    )
+    var lastBuiltRows: List<BuiltRow> = emptyList()
+        private set
+
     fun show(
         anchor: View,
         tracks: List<TrackRow>,
@@ -41,29 +62,61 @@ class SubtitlePanel(
         dismiss()
         val root = LayoutInflater.from(context).inflate(R.layout.panel_subtitles, null)
         val list = root.findViewById<LinearLayout>(R.id.subTrackList)
+        val selectedColor = ContextCompat.getColor(context, R.color.ui_acc)
+        val built = mutableListOf<BuiltRow>()
 
         fun addRow(label: String, id: Int, selected: Boolean) {
-            val tv = TextView(context).apply {
-                text = if (selected) "✓ $label" else label
-                setTextColor(Color.WHITE)
-                textSize = 14f
+            val color = if (selected) selectedColor else Color.WHITE
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
                 setPadding(8, 18, 8, 18)
                 setOnClickListener {
                     callbacks.onSelectPrimary(id)
                     dismiss()
                 }
             }
-            list.addView(tv)
+            val labelView = TextView(context).apply {
+                text = label
+                setTextColor(color)
+                textSize = 14f
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f
+                )
+            }
+            val indicator = TextView(context).apply {
+                text = if (selected) "✓" else ""
+                setTextColor(color)
+                textSize = 14f
+                gravity = Gravity.END
+            }
+            row.addView(labelView)
+            row.addView(indicator)
+            list.addView(row)
+            built.add(BuiltRow(label, selected, color, true) {
+                callbacks.onSelectPrimary(id)
+                dismiss()
+            })
         }
+
+        // V1.6 U-1：按原型图屏⑰ 移除分区标题，用行内前缀区分内嵌/外挂
         addRow(context.getString(R.string.track_off), -1, currentSid == -1)
-        tracks.forEach { addRow(it.label, it.mpvId, it.mpvId == currentSid) }
+        tracks.forEach { row ->
+            val prefix = if (row.external) {
+                context.getString(R.string.sub_external_prefix)
+            } else {
+                context.getString(R.string.sub_internal_prefix)
+            }
+            addRow("$prefix${row.label}", row.mpvId, row.mpvId == currentSid)
+        }
 
         val scale = callbacks.currentScale()
-        val selectedBg = ContextCompat.getColor(context, R.color.player_decode_selected)
         fun highlightSize(viewId: Int, size: SubtitleOptions.Size) {
             val v = root.findViewById<TextView>(viewId)
             val selected = kotlin.math.abs(scale - size.scale) < 0.05
-            v.setBackgroundColor(if (selected) selectedBg else 0)
+            v.setBackgroundColor(if (selected) ContextCompat.getColor(context, R.color.player_decode_selected) else 0)
             v.setOnClickListener {
                 callbacks.onSize(size)
                 dismiss()
@@ -123,6 +176,8 @@ class SubtitlePanel(
             callbacks.onAddExternal()
         }
 
+        // 先赋值 lastBuiltRows，再 show PopupWindow，避免 showAtLocation 抛异常导致赋值不执行
+        lastBuiltRows = built
         popup = PopupWindow(
             root,
             ViewGroup.LayoutParams.MATCH_PARENT,
