@@ -2,6 +2,24 @@
 
 **修订历史:**
 
+- V74 (2026-07-28): **V1.5-ACCEPTANCE-1 破坏性 NAS 数据安全验收矩阵执行**
+  （基线 HEAD=`c44070f`，无业务代码改动）。12 项矩阵执行结果：**2 PASS
+  和 2 PASS-WARN 与 8 Required**。M1 同根 COPY 矩阵（无冲突/Skip/Rename/
+  Overwrite）PASS，源/目标 size 一致无 `.nasplayer.tmp` 残留；M2 同根
+  MOVE Skip 后源保留 PASS；M10 B7 防护 PASS-WARN（代码层与单测 PASS，真机
+  UI MOVE 阻断于 FileBrowserActivity 未导出与 MPVActivity 全屏遮挡，记
+  Required）；M11 路径安全 PASS-WARN（native 拒绝 `..`/`.`/超长 URI，
+  反斜杠由 Repository 层拦截，H4 native 反斜杠语义不一致记 Required）。
+  M3-M9/M12 因 root 2 未配置（SmbRootManageActivity 未导出，需通过
+  HomeActivity 抽屉 UI 流程涉及 SMB 凭证输入）与 5556 反复掉线（tap 后
+  device offline）与上下文限制未执行，明确记 Required 与阻断原因，未
+  改写为"可选补强"。**V1.5 切片状态保持 Required**（4 项 PASS-WARN
+  不构成完整闭环，8 项 Required 阻断数据安全硬验收关闭）。后续需执行
+  `V1.5-ACCEPTANCE-2` 切片完成 8 项 Required 项后才能关闭 V1.5。计划
+  `docs/superpowers/plans/2026-07-28-v1.5-acceptance-1.md` V2；对抗审查
+  报告 V4 `docs/superpowers/reviews/2026-07-27-v1.5-file-operations-adversarial-review.md`
+  §7。证据 `build_output/v15_acceptance_1_qa/`（不入库 git）。5555 未连接 ✓；
+  5556 仅装既有 APK ✓；第三方仓未触碰 ✓；密码不入日志 ✓；不 push。
 - V73 (2026-07-28): **PROJECT-AUDIT-2 修复闭环与最终真机门禁**。
   静态对抗审查发现的 2 Critical / 7 High / 4 Medium 已全部修复；修复后
   真机压力又暴露并关闭 2 个生命周期 Critical：主/无头 mpv 并行销毁导致
@@ -118,12 +136,12 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓提交（当前开发基线） | **`333b353`**（V1.6）；V73 审查修复待本次提交。 |
+| 根仓提交（当前开发基线） | **`c44070f`**（V73）；V74 V1.5-ACCEPTANCE-1 验收文档同步待本次提交。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-28 V73：全量 499/499；WSL2 native 与通用 Debug APK 构建通过 |
+| 构建 | 2026-07-28 V73：全量 499/499；WSL2 native 与通用 Debug APK 构建通过；V74 无代码改动复用 V73 APK |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`；V1.6 矩阵通过，HEADLESS 退出压力 20/20 通过 |
+| 新机 | `192.168.192.159:5556`；V1.6 矩阵通过，HEADLESS 退出压力 20/20 通过；V74 V1.5 验收 4/12 PASS-WARN，8/12 Required |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -149,39 +167,54 @@
 
 ## 当前阶段与下一切片
 
-文档基线 `HEAD=333b353`（V1.6 字幕/音轨偏好与外挂匹配；**未 push**）。
+文档基线 `HEAD=c44070f`（V73 项目对抗审查与生命周期修复；**未 push**）。
 R0-7 与 V2 保持用户接受的 Closed；V1.5 因硬验收缺口重开为 Required。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
-**当前切片 `PROJECT-AUDIT-2 + HEADLESS-LIFECYCLE-HOTFIX`：验证完成，
+**当前切片 `V1.5-ACCEPTANCE-1`：破坏性 NAS 数据安全验收矩阵执行完成，
 等待本次提交。**
 
-V1.6 已于 `333b353` Closed。项目级代码、文档、UI 审查发现并复现
-HEADLESS 退出竞态与延迟 UI 帧越界；RED→GREEN 修复、全量 499/499 和
-5556 原路径 20 轮压力均通过。V1.5 的代码 Critical/High 已关闭，但计划
-硬验收尚未执行，不再标 Closed。
+V1.6 已于 `333b353` Closed。V73 已关闭 V1.5 代码级 Critical/High 与
+HEADLESS 生命周期 Critical。V74 执行 V1.5-ACCEPTANCE-1 验收矩阵：
+12 项中 2 PASS + 2 PASS-WARN + 8 Required；M1 同根 COPY 矩阵、M2 同根
+MOVE Skip、M10 B7 防护代码层、M11 路径安全基本契约已验证；M3-M9/M12
+阻断于 root 2 未配置 + 5556 反复掉线 + 上下文限制，记 Required。
+V1.5 切片状态保持 Required，需执行 `V1.5-ACCEPTANCE-2` 完成 8 项
+Required 项后才能关闭。
 
 下一动作：
 
-1. 完成本切片独立复审、文档 lint 和提交，不 push。
-2. 下一阶段执行 V1.5 文件操作硬验收补强。
+1. 完成本切片文档同步与提交，不 push。
+2. 下一阶段执行 `V1.5-ACCEPTANCE-2`：配置 root 2、设备稳定后执行
+   M3 跨根 COPY/MOVE、M4 目录递归、M5 Overwrite 原子性、M6 Cancel、
+   M7 Disconnect、M8 串行性、M9 播放优先限流、M12 UI 对照原型屏。
 3. V1.5 关闭后再补 HEADLESS 性能对照和真实双指零 I/O。
 
 ### 下一切片候选
 
 | 候选 | 范围 | 用户感知 | 主工作流 |
 | --- | --- | --- | --- |
-| V1.5 验收补强 | 跨 share 大文件、取消、断线、冲突、限流与数据安全 | 高 | verification-before-completion |
+| V1.5-ACCEPTANCE-2 | 8 项 Required 验收（M3 跨根/M4 递归/M5 原子性/M6 Cancel/M7 断线/M8 串行/M9 限流/M12 UI） | 高 | verification-before-completion |
 | V1.7 播放历史增强 | 播放进度云端同步+多设备续播（PRD §V1.7） | 中（依赖 NAS 服务端配合） | feature-addition |
 | HEADLESS 性能闭环 | 受控开关对照、播放负载、真实双指零 I/O | 中 | performance-optimization |
-| 技术债 B | V54 SMB browse session 错误码；`activityIsForeground` 收敛 | 低（代码质量） | refactoring |
+| 技术债 B | V54 SMB browse session 错误码；`activityIsForeground` 收敛；H4 native 反斜杠语义统一 | 低（代码质量） | refactoring |
 
-**推荐下一阶段切片**：`V1.5-ACCEPTANCE-1`。复制、移动和覆盖涉及数据安全，
-其未执行硬验收优先于 V1.7 与 HEADLESS 性能优化。
+**推荐下一阶段切片**：`V1.5-ACCEPTANCE-2`。完成 V1.5-ACCEPTANCE-1 中
+8 项 Required 验收（M3 跨根 COPY/MOVE、M4 目录递归、M5 Overwrite 原子性、
+M6 Cancel、M7 Disconnect、M8 串行性、M9 播放优先限流、M12 UI 对照原型屏），
+需先配置 root 2、确保 5556 设备稳定，才能关闭 V1.5 数据安全硬验收。
 
 ## 证据与审计
 
+- **V74 V1.5-ACCEPTANCE-1 验收矩阵执行**：计划
+  `docs/superpowers/plans/2026-07-28-v1.5-acceptance-1.md` V2；对抗审查
+  报告 V4 `docs/superpowers/reviews/2026-07-27-v1.5-file-operations-adversarial-review.md`
+  §7（12 项矩阵：2 PASS + 2 PASS-WARN + 8 Required）；证据
+  `build_output/v15_acceptance_1_qa/`（M10_evidence/M11_evidence
+  与 m1_*/m2_*/m10_*/m11_*.xml uiautomator dump 与 logcat，不入库 git）。
+  5556 仅装既有 APK（versionCode=8046）；无业务代码改动；5555 未连接 ✓；
+  第三方仓未触碰 ✓；密码不入日志 ✓；不 push。
 - **V73 项目级对抗审查与 HEADLESS 生命周期热修**：
   `docs/superpowers/reviews/2026-07-28-project-adversarial-review.md`；
   全量 499/499；最终 native/APK SHA-256、20/20 退出压力、URI 安全、
