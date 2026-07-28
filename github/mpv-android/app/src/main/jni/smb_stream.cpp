@@ -216,7 +216,9 @@ static bool is_safe_smb_relative_path(const char *path) {
         return false;
     const char *segment = path;
     for (const char *cursor = path; ; cursor++) {
-        if (*cursor == '\\' || *cursor == '\0' || *cursor == '/') {
+        if (*cursor == '\\')
+            return false;
+        if (*cursor == '\0' || *cursor == '/') {
             size_t length = (size_t)(cursor - segment);
             if ((length == 1 && segment[0] == '.') ||
                 (length == 2 && segment[0] == '.' && segment[1] == '.')) {

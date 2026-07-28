@@ -74,6 +74,16 @@ class SmbNativeSafetyWiringTest {
     }
 
     @Test
+    fun `Native路径策略必须直接拒绝反斜杠`() {
+        val helper = source.substring(
+            source.indexOf("static bool is_safe_smb_relative_path"),
+            source.indexOf("static bool validate_operation_path")
+        )
+        assertTrue(helper.contains("if (*cursor == '\\\\')"))
+        assertTrue(helper.contains("if (*cursor == '\\0' || *cursor == '/')"))
+    }
+
+    @Test
     fun `SMB读取期间必须持有cookie锁直到pread结束`() {
         val readBody = source.substring(
             source.indexOf("static int64_t smb_read_cb"),

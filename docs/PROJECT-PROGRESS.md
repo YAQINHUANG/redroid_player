@@ -2,6 +2,22 @@
 
 **修订历史:**
 
+- V75 (2026-07-28): **PROJECT-AUDIT-3 数据安全补漏与终审通过**。关闭终审
+  新增的 2 个数据安全阻断：同根 MOVE 目标等于源时可能覆盖后删源，以及
+  目录 MOVE 到自身或后代时可能递归写入源树；任务现在于任何仓库读写前以
+  `INVALID_DESTINATION` 失败。同步关闭 M11/H4：native
+  `is_safe_smb_relative_path` 不再把反斜杠当分隔符，而是直接拒绝，与
+  Kotlin `SmbPathPolicy` 对齐。新增 4 个回归测试并完成 RED→GREEN；终审
+  结果为 0 Critical / 0 High。全量 78 suites / 503 tests / 0 failure /
+  0 error / 0 skipped；WSL2 NDK r29 `ndk-build -B` 通过，
+  `libplayer.so` SHA-256 为
+  `0DBB08E256EE5343C9707A87432C72D3C49B8A86183C8738AA7CC12E722CF314`；
+  通用 Debug APK SHA-256 为
+  `5029FE1F62145F5BFB6163DA1862D0D6E5BC3B20A236EB003D902D4ACB573852`，
+  且 APK 内 `libplayer.so` 哈希一致。5556 重装与 HomeActivity 启动通过，
+  `FATAL_LINES=0`；5555 未触碰，第三方仓未修改，未 push。此结论仅关闭
+  本轮代码审查问题；V1.5 仍因 M3-M9/M12 破坏性 NAS/完整 UI 矩阵未完成
+  而保持 Required。
 - V74 (2026-07-28): **V1.5-ACCEPTANCE-1 破坏性 NAS 数据安全验收矩阵执行**
   （基线 HEAD=`c44070f`，无业务代码改动）。12 项矩阵执行结果：**2 PASS
   和 2 PASS-WARN 与 8 Required**。M1 同根 COPY 矩阵（无冲突/Skip/Rename/
@@ -136,12 +152,12 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓提交（当前开发基线） | **`c44070f`**（V73）；V74 V1.5-ACCEPTANCE-1 验收文档同步待本次提交。 |
+| 根仓提交（当前开发基线） | **`697681e`**（V74）；V75 修复与终审文档纳入本次提交。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-28 V73：全量 499/499；WSL2 native 与通用 Debug APK 构建通过；V74 无代码改动复用 V73 APK |
+| 构建 | 2026-07-28 V75：全量 503/503；WSL2 NDK r29 与通用 Debug APK 构建通过 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`；V1.6 矩阵通过，HEADLESS 退出压力 20/20 通过；V74 V1.5 验收 4/12 PASS-WARN，8/12 Required |
+| 新机 | `192.168.192.159:5556`；V75 最终 APK 重装与 HomeActivity 启动通过，fatal=0；V1.5 仍有 8 项 Required |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归

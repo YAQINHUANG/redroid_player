@@ -5,6 +5,9 @@
 - V1 (2026-07-28): 审查 V1.5、V1.6、HEADLESS 与当前进度事实源；关闭
   2 Critical / 7 High / 4 Medium，并记录真机门禁追加发现的 2 个
   Critical 生命周期缺陷及最终证据。
+- V2 (2026-07-28): 终审补充关闭同根 MOVE 同路径删源、目录 MOVE 到
+  自身/后代递归写入，以及 native 反斜杠语义不一致；新增 4 个回归测试，
+  全量 503 项测试、NDK、APK 与 5556 启动门禁通过。
 
 ## 1. 结论
 
@@ -109,3 +112,25 @@ libsmb2 context/file handle。
 - 第三方仓零修改；无 push。
 - APK、native 二进制、截图、日志和设备导出物不纳入提交。
 - 当前切片可提交；不得把 V1.5 或 HEADLESS 性能整体标 Closed。
+
+## 9. V2 终审增量
+
+终审在 V1 报告之外新增发现并关闭以下问题：
+
+| 编号 | 级别 | 问题 | 处置 |
+| --- | --- | --- | --- |
+| V2-C1 | Critical | 同根 MOVE 的源与目标相同时，冲突覆盖后仍可能删除源/目标 | 执行前拒绝同路径，零 copy/rename/delete |
+| V2-C2 | Critical | 目录 MOVE 到自身或后代可递归创建、枚举并改写源树 | 执行前拒绝自身与后代目标，零 mkdir/list/delete |
+| V2-H1 | High | native 把反斜杠当路径分隔符，与 Kotlin 拒绝策略不一致 | native 直接拒绝反斜杠 |
+
+最终验证为 78 suites / 503 tests / 0 failure / 0 error / 0 skipped；
+WSL2 NDK r29 强制全量构建与通用 Debug APK 构建成功。`libplayer.so`
+SHA-256 为
+`0DBB08E256EE5343C9707A87432C72D3C49B8A86183C8738AA7CC12E722CF314`，
+APK SHA-256 为
+`5029FE1F62145F5BFB6163DA1862D0D6E5BC3B20A236EB003D902D4ACB573852`；
+APK 内 native 哈希一致。5556 重装后 HomeActivity 为顶部 resumed activity，
+进程 fatal 行为 0。
+
+**V2 终审结论：PASS，0 开放 Critical / 0 开放 High。**V1.5 的剩余
+破坏性 NAS 与 UI 矩阵、HEADLESS 性能门禁不因本轮代码修复而关闭。

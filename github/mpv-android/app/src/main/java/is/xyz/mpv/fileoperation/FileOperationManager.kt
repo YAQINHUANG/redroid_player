@@ -173,6 +173,11 @@ class FileOperationManager(
     private suspend fun executeTask(ctx: TaskContext) {
         val task = ctx.task
         try {
+            if (isInvalidMoveDestination(task)) {
+                task.markFailed("INVALID_DESTINATION")
+                listeners.forEach { it.onTaskUpdated(task) }
+                return
+            }
             if (task.isDir) executeDirTask(ctx) else executeFileTask(ctx)
             if (task.state == TaskState.RUNNING) {
                 task.markCompleted()
@@ -541,6 +546,21 @@ class FileOperationManager(
         val p = parent.trimEnd('/')
         return if (p.isEmpty()) "/$child" else "$p/$child"
     }
+
+    /** MOVE 不允许目标等于源，目录目标也不得位于源目录内部。 */
+    private fun isInvalidMoveDestination(task: FileOperationTask): Boolean {
+        if (task.type != FileOperationType.MOVE || task.srcRootId != task.dstRootId) {
+            return false
+        }
+        val source = normalizeOperationPath(task.srcPath)
+        val destination = normalizeOperationPath(task.dstPath)
+        if (source == destination) return true
+        if (!task.isDir) return false
+        return source.isEmpty() || destination.startsWith("$source/")
+    }
+
+    private fun normalizeOperationPath(path: String): String =
+        path.split('/').filter { it.isNotEmpty() }.joinToString("/")
 
     companion object {
         /** 目录递归最大深度（M-2） */

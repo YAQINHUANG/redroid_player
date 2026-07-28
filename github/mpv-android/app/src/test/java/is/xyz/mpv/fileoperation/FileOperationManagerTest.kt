@@ -112,6 +112,66 @@ class FileOperationManagerTest {
         assertTrue(repo.deleteCalls.isEmpty())
     }
 
+    @Test
+    fun `move_sameRoot_samePath_rejectedWithoutWrites`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        val mgr = FileOperationManager(repo)
+        val task = newTask(
+            type = FileOperationType.MOVE,
+            srcPath = "/Movies/a.mkv",
+            dstPath = "/Movies/a.mkv"
+        )
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals("INVALID_DESTINATION", task.error)
+        assertTrue(repo.copyFileCalls.isEmpty())
+        assertTrue(repo.renameCalls.isEmpty())
+        assertTrue(repo.deleteCalls.isEmpty())
+    }
+
+    @Test
+    fun `move_sameRoot_directoryIntoItself_rejectedWithoutWrites`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        val mgr = FileOperationManager(repo)
+        val task = newTask(
+            type = FileOperationType.MOVE,
+            srcPath = "/Movies/Dir",
+            dstPath = "/Movies/Dir",
+            isDir = true
+        )
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals("INVALID_DESTINATION", task.error)
+        assertTrue(repo.mkdirCalls.isEmpty())
+        assertTrue(repo.listDirCalls.isEmpty())
+        assertTrue(repo.deleteCalls.isEmpty())
+    }
+
+    @Test
+    fun `move_sameRoot_directoryIntoDescendant_rejectedWithoutWrites`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        val mgr = FileOperationManager(repo)
+        val task = newTask(
+            type = FileOperationType.MOVE,
+            srcPath = "/Movies/Dir",
+            dstPath = "/Movies/Dir/Sub/Dir",
+            isDir = true
+        )
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals("INVALID_DESTINATION", task.error)
+        assertTrue(repo.mkdirCalls.isEmpty())
+        assertTrue(repo.listDirCalls.isEmpty())
+        assertTrue(repo.deleteCalls.isEmpty())
+    }
+
     // ---------- 3. MOVE 跨根 copy + 删源 ----------
 
     @Test
