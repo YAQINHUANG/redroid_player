@@ -2,6 +2,7 @@
 
 **修订历史:**
 
+- V76 (2026-07-28): 同步当前根仓 HEAD=`721e483` 与 `V1.5-ACCEPTANCE-2` 代码门禁事实。新增排队取消、MOVE 源删除竞态、目录取消目标清理、SMB 根子路径双层校验、Native 临时文件清理可观测性和串行日志修复；全量 79 suites / 513 tests / 0 failure / 0 error / 0 skipped，WSL2 NDK r29 `ndk-build -B` 通过。当前 APK/native 哈希与代码门禁证据已更新，但 root 2、破坏性 NAS 矩阵、M3-M9/M12 真机验收仍未完成，V1.5 保持 Required。
 - V75 (2026-07-28): **PROJECT-AUDIT-3 数据安全补漏与终审通过**。关闭终审
   新增的 2 个数据安全阻断：同根 MOVE 目标等于源时可能覆盖后删源，以及
   目录 MOVE 到自身或后代时可能递归写入源树；任务现在于任何仓库读写前以
@@ -152,12 +153,12 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓提交（当前开发基线） | **`697681e`**（V74）；V75 修复与终审文档纳入本次提交。 |
+| 根仓提交（当前开发基线） | **`721e483`**（当前 HEAD）；当前 ACCEPTANCE-2 代码与测试仍在工作树，未作为完成提交。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-28 V75：全量 503/503；WSL2 NDK r29 与通用 Debug APK 构建通过 |
+| 构建 | 2026-07-28 V76：全量 513/513；WSL2 NDK r29 与通用 Debug APK 构建通过；Native SHA-256=`58341BB02E719E2DA530695F44BF12F770C11673AEFC5B4EB47AF724852795DE` |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`；V75 最终 APK 重装与 HomeActivity 启动通过，fatal=0；V1.5 仍有 8 项 Required |
+| 新机 | `192.168.192.159:5556`；当前代码门禁 APK 尚未完成本轮安装与 M3-M9/M12 验收；V1.5 仍为 Required |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -183,28 +184,27 @@
 
 ## 当前阶段与下一切片
 
-文档基线 `HEAD=c44070f`（V73 项目对抗审查与生命周期修复；**未 push**）。
+文档基线 `HEAD=721e483`（当前根仓 HEAD；**未 push**）。
 R0-7 与 V2 保持用户接受的 Closed；V1.5 因硬验收缺口重开为 Required。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
-**当前切片 `V1.5-ACCEPTANCE-1`：破坏性 NAS 数据安全验收矩阵执行完成，
-等待本次提交。**
+**当前切片 `V1.5-ACCEPTANCE-2`：代码门禁已完成，等待 root 2 与 5556 稳定后的破坏性 NAS/UI 验收。**
 
 V1.6 已于 `333b353` Closed。V73 已关闭 V1.5 代码级 Critical/High 与
-HEADLESS 生命周期 Critical。V74 执行 V1.5-ACCEPTANCE-1 验收矩阵：
-12 项中 2 PASS + 2 PASS-WARN + 8 Required；M1 同根 COPY 矩阵、M2 同根
-MOVE Skip、M10 B7 防护代码层、M11 路径安全基本契约已验证；M3-M9/M12
-阻断于 root 2 未配置 + 5556 反复掉线 + 上下文限制，记 Required。
+HEADLESS 生命周期 Critical。V74 的 V1.5-ACCEPTANCE-1 结果仍为 2 PASS +
+2 PASS-WARN + 8 Required；V76 已完成 ACCEPTANCE-2 代码门禁并通过 513 项单测、
+Native 重编译与 APK/native 哈希核对。M3-M9/M12 仍阻断于 root 2 尚未配置和本轮
+5556 真机工件尚未采集，继续记 Required。
 V1.5 切片状态保持 Required，需执行 `V1.5-ACCEPTANCE-2` 完成 8 项
 Required 项后才能关闭。
 
 下一动作：
 
-1. 完成本切片文档同步与提交，不 push。
-2. 下一阶段执行 `V1.5-ACCEPTANCE-2`：配置 root 2、设备稳定后执行
-   M3 跨根 COPY/MOVE、M4 目录递归、M5 Overwrite 原子性、M6 Cancel、
-   M7 Disconnect、M8 串行性、M9 播放优先限流、M12 UI 对照原型屏。
+1. 完成本切片文档同步与代码/文档独立提交，不 push。
+2. 在用户允许的 `/v15_acceptance_1/` 范围内配置 root 2，确认 5556 稳定后执行
+   M3 跨根 COPY/MOVE、M4 目录递归、M5 Overwrite 原子性、M6 Cancel、M7 Disconnect、
+   M8 串行性、M9 播放优先限流、M12 UI 对照原型屏；证据不足的项目保持 Required。
 3. V1.5 关闭后再补 HEADLESS 性能对照和真实双指零 I/O。
 
 ### 下一切片候选
@@ -214,15 +214,14 @@ Required 项后才能关闭。
 | V1.5-ACCEPTANCE-2 | 8 项 Required 验收（M3 跨根/M4 递归/M5 原子性/M6 Cancel/M7 断线/M8 串行/M9 限流/M12 UI） | 高 | verification-before-completion |
 | V1.7 播放历史增强 | 播放进度云端同步+多设备续播（PRD §V1.7） | 中（依赖 NAS 服务端配合） | feature-addition |
 | HEADLESS 性能闭环 | 受控开关对照、播放负载、真实双指零 I/O | 中 | performance-optimization |
-| 技术债 B | V54 SMB browse session 错误码；`activityIsForeground` 收敛；H4 native 反斜杠语义统一 | 低（代码质量） | refactoring |
+| 技术债 B | V54 SMB browse session 错误码；`activityIsForeground` 收敛 | 低（代码质量） | refactoring |
 
-**推荐下一阶段切片**：`V1.5-ACCEPTANCE-2`。完成 V1.5-ACCEPTANCE-1 中
-8 项 Required 验收（M3 跨根 COPY/MOVE、M4 目录递归、M5 Overwrite 原子性、
-M6 Cancel、M7 Disconnect、M8 串行性、M9 播放优先限流、M12 UI 对照原型屏），
-需先配置 root 2、确保 5556 设备稳定，才能关闭 V1.5 数据安全硬验收。
+**当前推荐切片**：继续执行 `V1.5-ACCEPTANCE-2`。代码门禁已通过；完成 root 2、
+5556 真机数据安全矩阵和 M12 UI 对照原型屏后，才能关闭 V1.5 数据安全硬验收。
 
 ## 证据与审计
 
+- **V76 ACCEPTANCE-2 代码门禁**：计划 `docs/superpowers/plans/2026-07-28-v1.5-acceptance-2.md` V2；计划审查 `docs/superpowers/reviews/2026-07-28-v1.5-acceptance-2-plan-adversarial-review.md`；全量 79 suites / 513 tests、WSL2 NDK r29 `ndk-build -B`、APK/native 内嵌 `libplayer.so` 哈希核对通过。root 2、M3-M9/M12 真机证据待采集。
 - **V74 V1.5-ACCEPTANCE-1 验收矩阵执行**：计划
   `docs/superpowers/plans/2026-07-28-v1.5-acceptance-1.md` V2；对抗审查
   报告 V4 `docs/superpowers/reviews/2026-07-27-v1.5-file-operations-adversarial-review.md`

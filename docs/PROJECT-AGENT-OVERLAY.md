@@ -8,6 +8,9 @@
 - V3 (2026-07-28): 同步 PROJECT-AUDIT-2 最终 499 项测试、5556 连续
   20 轮退出稳定性与下一切片 `V1.5-ACCEPTANCE-1`；明确 HEADLESS 仅剩
   性能对照和真实双指零 I/O 门禁。
+- V4 (2026-07-28): 同步根仓 HEAD=`721e483`、V1.5-ACCEPTANCE-2 代码门禁
+  与 79 suites / 513 tests；明确 root 2、M3-M9 和 M12 真机验收仍为 Required，
+  并将 H4 Native 反斜杠语义从技术债清单移除。
 
 > 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
 
@@ -82,7 +85,7 @@
 | V1-UI-2 播放界面 | 播放器UI（V3.5屏⑬-㉑）：时间置顶+5列控制+调速预设+进度条拖动+手势三分区+菜单面板 | 播放/暂停/seek/调速/手势/音轨字幕/比例旋转可用 | feature-addition |
 | V1-UI-3 设置与诊断 | 设置页+诊断HUD+媒体信息+解码模式+SMB根管理+打开方式（V3.5屏㉒-㉛） | 设置可保存+诊断显示+SMB根可编辑+Intent可打开 | feature-addition |
 | V2 固定中线时间线 | 时间模型 + 缩略图 + 预览实例 | 时间线可交互 + 降级回退 | feature-addition |
-| V1.5 文件操作验收 | 复制、移动、冲突与传输 | 硬验收和数据安全矩阵全部通过 | verification-before-completion |
+| V1.5-ACCEPTANCE-2 文件操作验收 | 跨根复制/移动、递归、冲突、取消、断线、串行、播放限流与 UI | 代码门禁已通过；root 2、M3-M9、M12 真机矩阵全部通过 | verification-before-completion |
 | V1.6 轨道偏好 | 字幕、音轨、外挂匹配 | ✅ `333b353` Closed | — |
 | HEADLESS 性能闭环 | 独立抽帧与手势零 I/O | 性能对照、负载、真实双指通过 | performance-optimization |
 | V1.7 播放历史 | 云端同步与多设备续播 | V1.5 与 HEADLESS 阻断关闭 | feature-addition |
