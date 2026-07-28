@@ -14,9 +14,11 @@
 - V5 (2026-07-28): 同步根仓 HEAD=`1d2042f`、79 suites / 520 tests、最新
   Native/APK 哈希和 5556 当前 APK 安装；明确 root 2、M3-M9 和 M12 仍为
   Required，新增 Native 根配置更新时失效旧浏览会话的代码门禁事实。
-- V6 (2026-07-28): 同步根仓 HEAD=`a9cad34`；ACCEPTANCE-2 代码、测试和
+- V6 (2026-07-28): 同步 ACCEPTANCE-2 业务提交 `a9cad34`；代码、测试和
   终审文档已提交，79 suites / 520 tests 通过，Native/APK 哈希和 5556
   HomeActivity 装机证据保持有效；root 2、M3-M9 和 M12 仍为 Required，未 push。
+- V7 (2026-07-28): 明确业务提交之后仅有事实源同步提交，避免把文档自身提交
+  的哈希写成下一次提交的当前 HEAD；验收状态与 V6 保持不变。
 
 > 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
 
