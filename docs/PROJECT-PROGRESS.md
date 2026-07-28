@@ -2,6 +2,7 @@
 
 **修订历史:**
 
+- V79 (2026-07-28): 同步 ACCEPTANCE-2 业务提交 `a9cad34` 为当前根仓 HEAD；代码、测试、Native 构建、APK 哈希和 5556 HomeActivity 证据均已在该提交交付，root 2、M3-M9、M12 仍为 Required，未 push。
 - V78 (2026-07-28): 更正 ACCEPTANCE-2 最终构建哈希并同步最终 5556 装机证据：79 suites / 520 tests / 0 failure / 0 error / 0 skipped；Native SHA-256=`913D2C96A80F61A4941BB58652CA0300037BC9B12AB65F543C483EBE52F7C82C`；通用 Debug APK SHA-256=`09BC76F64670E26A9A63563A2DCA4384A860F125554DDDD40B33B7E6442B4812`，APK 内 Native 哈希一致；5556 安装成功并启动 HomeActivity。root 2、M3-M9、M12 仍未完成，V1.5 保持 Required。
 - V77 (2026-07-28): 同步 ACCEPTANCE-2 最新取消提交保护、Native 根配置更新会话失效与最终构建事实：全量 79 suites / 520 tests / 0 failure / 0 error / 0 skipped；WSL2 NDK r29 `ndk-build -B` 通过；Native SHA-256=`459F515822DCE007A32089876AA31149EF382EC5F385888C8326B7DA18D3DC17`；通用 Debug APK SHA-256=`CF2B356CEBC04BBE493CA47169C6F385B8057011427335ECB9210CFB558AEDCF`，APK 内 Native 哈希一致；5556 已安装当前 APK 并启动 HomeActivity。root 2 未配置，M3-M9/M12 真机验收仍 Required，V1.5 保持 Required。
 - V76 (2026-07-28): 同步当前根仓 HEAD=`721e483` 与 `V1.5-ACCEPTANCE-2` 代码门禁事实。新增排队取消、MOVE 源删除竞态、目录取消目标清理、SMB 根子路径双层校验、Native 临时文件清理可观测性和串行日志修复；全量 79 suites / 513 tests / 0 failure / 0 error / 0 skipped，WSL2 NDK r29 `ndk-build -B` 通过。当前 APK/native 哈希与代码门禁证据已更新，但 root 2、破坏性 NAS 矩阵、M3-M9/M12 真机验收仍未完成，V1.5 保持 Required。
@@ -155,7 +156,7 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓提交（当前开发基线） | **`1d2042f`**（当前 HEAD）；当前 ACCEPTANCE-2 代码与测试仍在工作树，未作为完成提交。 |
+| 根仓提交（当前开发基线） | **`a9cad34`**（当前 HEAD）；ACCEPTANCE-2 代码、测试和审查文档已提交，未 push。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | 2026-07-28 V78：全量 520/520；WSL2 NDK r29 与通用 Debug APK 构建通过；Native SHA-256=`913D2C96A80F61A4941BB58652CA0300037BC9B12AB65F543C483EBE52F7C82C`；APK SHA-256=`09BC76F64670E26A9A63563A2DCA4384A860F125554DDDD40B33B7E6442B4812`，APK 内 Native 哈希一致 |
@@ -186,7 +187,7 @@
 
 ## 当前阶段与下一切片
 
-文档基线 `HEAD=1d2042f`（当前根仓 HEAD；**未 push**）。
+文档基线 `HEAD=a9cad34`（当前根仓 HEAD；**未 push**）。
 R0-7 与 V2 保持用户接受的 Closed；V1.5 因硬验收缺口重开为 Required。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
