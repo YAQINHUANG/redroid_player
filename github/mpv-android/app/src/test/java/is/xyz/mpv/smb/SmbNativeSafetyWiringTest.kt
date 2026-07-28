@@ -84,6 +84,46 @@ class SmbNativeSafetyWiringTest {
     }
 
     @Test
+    fun `Native注册根时必须校验子路径`() {
+        val addRootBody = source.substring(
+            source.indexOf("int smb_add_root"),
+            source.indexOf("void smb_remove_root")
+        )
+        assertTrue(addRootBody.contains("is_safe_smb_relative_path(subpath)"))
+    }
+
+    @Test
+    fun `Native更新根配置必须失效旧浏览会话`() {
+        val addRootBody = source.substring(
+            source.indexOf("int smb_add_root"),
+            source.indexOf("void smb_remove_root")
+        )
+        assertTrue(addRootBody.contains("invalidate_browse_session(rootId)"))
+    }
+
+    @Test
+    fun `Native临时文件清理失败不得静默吞掉`() {
+        val copyBody = source.substring(
+            source.indexOf("int smb_copy_file"),
+            source.length
+        )
+        assertTrue(copyBody.contains("int cleanup_rc = smb2_unlink"))
+        assertTrue(copyBody.contains("temp cleanup failed path='"))
+        assertTrue(copyBody.contains("copy cleanup stale tmp"))
+    }
+
+    @Test
+    fun `Native拷贝日志必须带任务序号和单调时间`() {
+        val copyBody = source.substring(
+            source.indexOf("int smb_copy_file"),
+            source.length
+        )
+        assertTrue(copyBody.contains("g_copy_sequence"))
+        assertTrue(copyBody.contains("copy end id=%llu"))
+        assertTrue(copyBody.contains("start_ms=%lld"))
+    }
+
+    @Test
     fun `SMB读取期间必须持有cookie锁直到pread结束`() {
         val readBody = source.substring(
             source.indexOf("static int64_t smb_read_cb"),

@@ -2,6 +2,8 @@
 
 **修订历史:**
 
+- V78 (2026-07-28): 更正 ACCEPTANCE-2 最终构建哈希并同步最终 5556 装机证据：79 suites / 520 tests / 0 failure / 0 error / 0 skipped；Native SHA-256=`913D2C96A80F61A4941BB58652CA0300037BC9B12AB65F543C483EBE52F7C82C`；通用 Debug APK SHA-256=`09BC76F64670E26A9A63563A2DCA4384A860F125554DDDD40B33B7E6442B4812`，APK 内 Native 哈希一致；5556 安装成功并启动 HomeActivity。root 2、M3-M9、M12 仍未完成，V1.5 保持 Required。
+- V77 (2026-07-28): 同步 ACCEPTANCE-2 最新取消提交保护、Native 根配置更新会话失效与最终构建事实：全量 79 suites / 520 tests / 0 failure / 0 error / 0 skipped；WSL2 NDK r29 `ndk-build -B` 通过；Native SHA-256=`459F515822DCE007A32089876AA31149EF382EC5F385888C8326B7DA18D3DC17`；通用 Debug APK SHA-256=`CF2B356CEBC04BBE493CA47169C6F385B8057011427335ECB9210CFB558AEDCF`，APK 内 Native 哈希一致；5556 已安装当前 APK 并启动 HomeActivity。root 2 未配置，M3-M9/M12 真机验收仍 Required，V1.5 保持 Required。
 - V76 (2026-07-28): 同步当前根仓 HEAD=`721e483` 与 `V1.5-ACCEPTANCE-2` 代码门禁事实。新增排队取消、MOVE 源删除竞态、目录取消目标清理、SMB 根子路径双层校验、Native 临时文件清理可观测性和串行日志修复；全量 79 suites / 513 tests / 0 failure / 0 error / 0 skipped，WSL2 NDK r29 `ndk-build -B` 通过。当前 APK/native 哈希与代码门禁证据已更新，但 root 2、破坏性 NAS 矩阵、M3-M9/M12 真机验收仍未完成，V1.5 保持 Required。
 - V75 (2026-07-28): **PROJECT-AUDIT-3 数据安全补漏与终审通过**。关闭终审
   新增的 2 个数据安全阻断：同根 MOVE 目标等于源时可能覆盖后删源，以及
@@ -153,12 +155,12 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓提交（当前开发基线） | **`721e483`**（当前 HEAD）；当前 ACCEPTANCE-2 代码与测试仍在工作树，未作为完成提交。 |
+| 根仓提交（当前开发基线） | **`1d2042f`**（当前 HEAD）；当前 ACCEPTANCE-2 代码与测试仍在工作树，未作为完成提交。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | 2026-07-28 V76：全量 513/513；WSL2 NDK r29 与通用 Debug APK 构建通过；Native SHA-256=`58341BB02E719E2DA530695F44BF12F770C11673AEFC5B4EB47AF724852795DE` |
+| 构建 | 2026-07-28 V78：全量 520/520；WSL2 NDK r29 与通用 Debug APK 构建通过；Native SHA-256=`913D2C96A80F61A4941BB58652CA0300037BC9B12AB65F543C483EBE52F7C82C`；APK SHA-256=`09BC76F64670E26A9A63563A2DCA4384A860F125554DDDD40B33B7E6442B4812`，APK 内 Native 哈希一致 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`；当前代码门禁 APK 尚未完成本轮安装与 M3-M9/M12 验收；V1.5 仍为 Required |
+| 新机 | `192.168.192.159:5556`；当前 APK 已重装并启动 HomeActivity；root 2、M3-M9/M12 验收仍未完成；V1.5 仍为 Required |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -184,7 +186,7 @@
 
 ## 当前阶段与下一切片
 
-文档基线 `HEAD=721e483`（当前根仓 HEAD；**未 push**）。
+文档基线 `HEAD=1d2042f`（当前根仓 HEAD；**未 push**）。
 R0-7 与 V2 保持用户接受的 Closed；V1.5 因硬验收缺口重开为 Required。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
@@ -193,9 +195,9 @@ R0-7 与 V2 保持用户接受的 Closed；V1.5 因硬验收缺口重开为 Requ
 
 V1.6 已于 `333b353` Closed。V73 已关闭 V1.5 代码级 Critical/High 与
 HEADLESS 生命周期 Critical。V74 的 V1.5-ACCEPTANCE-1 结果仍为 2 PASS +
-2 PASS-WARN + 8 Required；V76 已完成 ACCEPTANCE-2 代码门禁并通过 513 项单测、
-Native 重编译与 APK/native 哈希核对。M3-M9/M12 仍阻断于 root 2 尚未配置和本轮
-5556 真机工件尚未采集，继续记 Required。
+2 PASS-WARN + 8 Required；V78 已完成 ACCEPTANCE-2 代码修复、520 项单测、
+Native 重编译、APK/native 哈希核对与 5556 当前 APK 安装。M3-M9/M12 仍阻断于
+root 2 尚未配置和跨根真机工件尚未采集，继续记 Required。
 V1.5 切片状态保持 Required，需执行 `V1.5-ACCEPTANCE-2` 完成 8 项
 Required 项后才能关闭。
 

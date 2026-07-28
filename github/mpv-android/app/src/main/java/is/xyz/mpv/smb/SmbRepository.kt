@@ -238,6 +238,9 @@ class SmbRepository(
 
     // 确保 Native 映射表已包含该 rootId（解密密码后注入）；缺 JNI 时返回错误码而非崩溃
     private fun ensureNativeRoot(root: SmbRootEntity): Int {
+        if (!SmbPathPolicy.isSafePath(root.subpath)) {
+            return SmbErrorCode.PROTOCOL
+        }
         val pass = try {
             encryptor.decrypt(root.encryptedPass)
         } catch (e: Exception) {

@@ -48,9 +48,20 @@ class FileOperationManager(
         val firstPauseSignal: CompletableDeferred<Unit>,
         val finishSignal: CompletableDeferred<Unit>,
         val resumeChannel: Channel<Unit> = Channel(capacity = 1),
+        val createdTargets: MutableList<CreatedTarget> = mutableListOf(),
+        val moveSourcesToDelete: MutableList<MoveSource> = mutableListOf(),
         @Volatile var pendingDecision: ConflictDecision? = null,
-        @Volatile var conflictDstPath: String? = null
+        @Volatile var conflictDstPath: String? = null,
+        @Volatile var moveDeleteInProgress: Boolean = false,
+        @Volatile var commitInProgress: Boolean = false,
+        @Volatile var copyInProgress: Boolean = false,
+        @Volatile var overwriteCopyInProgress: Boolean = false,
+        @Volatile var cancelRequestedDuringOverwrite: Boolean = false
     )
+
+    private data class CreatedTarget(val rootId: Long, val path: String, val isDir: Boolean)
+
+    private data class MoveSource(val rootId: Long, val path: String, val isDir: Boolean)
 
     private enum class FileCopyOutcome {
         COPIED,
@@ -64,6 +75,7 @@ class FileOperationManager(
     )
 
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val executionLock = Any()
     private val tasks = mutableMapOf<String, TaskContext>()
     private val taskQueue = Channel<TaskContext>(Channel.UNLIMITED)
     private val listeners = CopyOnWriteArrayList<ManagerListener>()
@@ -74,17 +86,25 @@ class FileOperationManager(
         listener?.let { listeners.add(it) }
         scope.launch {
             for (ctx in taskQueue) {
-                if (ctx.task.state == TaskState.CANCELED) {
+                val started = synchronized(executionLock) {
+                    if (!ctx.task.tryStart()) {
+                        false
+                    } else {
+                        activeTaskId = ctx.task.id
+                        true
+                    }
+                }
+                if (!started) {
                     completeSignals(ctx)
                     continue
                 }
-                activeTaskId = ctx.task.id
-                ctx.task.start()
                 listeners.forEach { it.onTaskUpdated(ctx.task) }
                 try {
                     executeTask(ctx)
                 } finally {
-                    activeTaskId = null
+                    synchronized(executionLock) {
+                        if (activeTaskId == ctx.task.id) activeTaskId = null
+                    }
                     completeSignals(ctx)
                 }
             }
@@ -122,9 +142,17 @@ class FileOperationManager(
      */
     suspend fun resolveConflict(taskId: String, decision: ConflictDecision) {
         val ctx = synchronized(tasks) { tasks[taskId] } ?: return
-        val dstPath = ctx.conflictDstPath ?: ctx.task.dstPath
-        conflictResolver.rememberDecision(dstPath, decision)
-        ctx.pendingDecision = decision
+        val accepted = synchronized(executionLock) {
+            if (ctx.task.state != TaskState.AWAITING_CONFLICT) {
+                false
+            } else {
+                val dstPath = ctx.conflictDstPath ?: ctx.task.dstPath
+                conflictResolver.rememberDecision(dstPath, decision)
+                ctx.pendingDecision = decision
+                true
+            }
+        }
+        if (!accepted) return
         ctx.resumeChannel.trySend(Unit)
         ctx.finishSignal.await()
     }
@@ -151,10 +179,21 @@ class FileOperationManager(
 
     fun cancel(taskId: String) {
         val ctx = synchronized(tasks) { tasks[taskId] } ?: return
-        if (ctx.task.state in TERMINAL_STATES) return
-        ctx.task.markCanceled()
+        val cancelNative = synchronized(executionLock) {
+            if (ctx.task.state in TERMINAL_STATES || ctx.moveDeleteInProgress || ctx.commitInProgress) {
+                null
+            } else if (ctx.overwriteCopyInProgress) {
+                ctx.cancelRequestedDuringOverwrite = true
+                activeTaskId == taskId && ctx.task.state == TaskState.RUNNING
+            } else {
+                val nativeActive = activeTaskId == taskId &&
+                    ctx.task.state == TaskState.RUNNING && ctx.copyInProgress
+                ctx.task.markCanceled()
+                nativeActive
+            }
+        } ?: return
         listeners.forEach { it.onTaskUpdated(ctx.task) }
-        if (activeTaskId == taskId) {
+        if (cancelNative) {
             // native 取消/进度是进程级单例，只能中断当前串行任务。
             repo.cancelCopy()
         } else {
@@ -179,16 +218,30 @@ class FileOperationManager(
                 return
             }
             if (task.isDir) executeDirTask(ctx) else executeFileTask(ctx)
-            if (task.state == TaskState.RUNNING) {
-                task.markCompleted()
+            val completed = synchronized(executionLock) {
+                if (task.state != TaskState.RUNNING) {
+                    false
+                } else {
+                    task.markCompleted()
+                    true
+                }
+            }
+            if (completed) {
                 listeners.forEach { it.onTaskUpdated(task) }
+            } else if (task.state == TaskState.CANCELED) {
+                cleanupCreatedTargets(ctx)
             }
         } catch (e: Exception) {
+            if (task.isDir) cleanupCreatedTargets(ctx)
             if (task.state != TaskState.CANCELED && task.state != TaskState.FAILED) {
                 task.markFailed("UNKNOWN")
                 listeners.forEach { it.onTaskUpdated(task) }
             }
         } finally {
+            synchronized(executionLock) {
+                ctx.commitInProgress = false
+                ctx.moveDeleteInProgress = false
+            }
             // 任务终态清理：清空 applyToAll 记忆（M-3，避免跨任务误套用）
             conflictResolver.clearRemembered()
         }
@@ -222,6 +275,7 @@ class FileOperationManager(
             task.srcRootId == task.dstRootId &&
             repo.stat(task.dstRootId, task.dstPath) == null
         ) {
+            if (!beginSingleFileCommit(ctx)) return
             val err = repo.rename(task.srcRootId, task.srcPath, task.dstPath)
             if (err != SmbErrorCode.OK) {
                 task.markFailed(errorName(err))
@@ -242,7 +296,12 @@ class FileOperationManager(
         if (outcome == FileCopyOutcome.FAILED) return
         // MOVE 仅在目标副本确实落位后删源；SKIP 和取消均保留源。
         if (task.type == FileOperationType.MOVE && outcome == FileCopyOutcome.COPIED) {
-            val delErr = repo.delete(task.srcRootId, task.srcPath, isDir = false)
+            if (!beginMoveSourceDelete(ctx)) return
+            val delErr = try {
+                repo.delete(task.srcRootId, task.srcPath, isDir = false)
+            } finally {
+                endMoveSourceDelete(ctx)
+            }
             if (delErr != SmbErrorCode.OK) {
                 task.markFailed(errorName(delErr))
                 listeners.forEach { it.onTaskUpdated(task) }
@@ -266,14 +325,16 @@ class FileOperationManager(
             task.dstPath,
             depth = 0
         )
-        if (!outcome.success) return
+        if (!outcome.success) {
+            cleanupCreatedTargets(ctx)
+            return
+        }
         // 仅全部后代均实际复制成功时删除顶层目录；跳过项及其祖先必须保留。
-        if (task.type == FileOperationType.MOVE && outcome.allEntriesMoved) {
-            val delErr = repo.delete(task.srcRootId, task.srcPath, isDir = true)
-            if (delErr != SmbErrorCode.OK) {
-                task.markFailed(errorName(delErr))
-                listeners.forEach { it.onTaskUpdated(task) }
+        if (task.type == FileOperationType.MOVE) {
+            if (outcome.allEntriesMoved) {
+                ctx.moveSourcesToDelete.add(MoveSource(task.srcRootId, task.srcPath, isDir = true))
             }
+            deleteMovedSources(ctx)
         }
     }
 
@@ -297,6 +358,9 @@ class FileOperationManager(
             task.markFailed(errorName(mkdirErr))
             listeners.forEach { it.onTaskUpdated(task) }
             return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
+        }
+        if (mkdirErr == SmbErrorCode.OK) {
+            ctx.createdTargets.add(CreatedTarget(dstRootId, dstPath, isDir = true))
         }
         // 单次 listDir 入队（M-3，不二次 stat）
         val result = repo.listDir(srcRootId, srcPath)
@@ -331,12 +395,7 @@ class FileOperationManager(
                 if (!childOutcome.success) return childOutcome
                 if (!childOutcome.allEntriesMoved) allEntriesMoved = false
                 if (task.type == FileOperationType.MOVE && childOutcome.allEntriesMoved) {
-                    val delErr = repo.delete(srcRootId, childSrc, isDir = true)
-                    if (delErr != SmbErrorCode.OK) {
-                        task.markFailed(errorName(delErr))
-                        listeners.forEach { it.onTaskUpdated(task) }
-                        return DirectoryCopyOutcome(false, false)
-                    }
+                    ctx.moveSourcesToDelete.add(MoveSource(srcRootId, childSrc, isDir = true))
                 }
             } else {
                 val fileOutcome = copyOneFileWithConflict(
@@ -354,12 +413,7 @@ class FileOperationManager(
                 if (task.type == FileOperationType.MOVE &&
                     fileOutcome == FileCopyOutcome.COPIED
                 ) {
-                    val delErr = repo.delete(srcRootId, childSrc, isDir = false)
-                    if (delErr != SmbErrorCode.OK) {
-                        task.markFailed(errorName(delErr))
-                        listeners.forEach { it.onTaskUpdated(task) }
-                        return DirectoryCopyOutcome(false, false)
-                    }
+                    ctx.moveSourcesToDelete.add(MoveSource(srcRootId, childSrc, isDir = false))
                 }
             }
             // 每完成一项累加（M-1）
@@ -389,6 +443,12 @@ class FileOperationManager(
     ): Int {
         val task = ctx.task
         val baseline = task.transferredBytes
+        synchronized(executionLock) {
+            if (task.state != TaskState.RUNNING) return SmbErrorCode.CANCELED
+            ctx.copyInProgress = true
+            ctx.overwriteCopyInProgress = overwrite
+            ctx.cancelRequestedDuringOverwrite = false
+        }
         val pollJob = scope.launch {
             var lastProgress = 0L
             var lastTime = System.currentTimeMillis()
@@ -406,14 +466,35 @@ class FileOperationManager(
                 lastTime = now
             }
         }
-        val err = try {
-            repo.copyFile(srcRootId, srcPath, dstRootId, dstPath, overwrite)
+        var result: Int? = null
+        var failure: Throwable? = null
+        try {
+            result = repo.copyFile(srcRootId, srcPath, dstRootId, dstPath, overwrite)
+        } catch (t: Throwable) {
+            failure = t
         } finally {
             pollJob.cancel()
             task.speed = 0L
+            synchronized(executionLock) {
+                val canceledOverwrite = ctx.cancelRequestedDuringOverwrite
+                ctx.copyInProgress = false
+                ctx.overwriteCopyInProgress = false
+                if (canceledOverwrite && (result != SmbErrorCode.OK || task.isDir)) {
+                    task.markCanceled()
+                }
+                if (result == SmbErrorCode.OK && !task.isDir && task.state == TaskState.RUNNING) {
+                    ctx.commitInProgress = true
+                }
+                ctx.cancelRequestedDuringOverwrite = false
+            }
         }
+        failure?.let { throw it }
+        val err = checkNotNull(result)
         if (err == SmbErrorCode.OK) {
             task.transferredBytes = baseline + size
+        }
+        if (task.state == TaskState.CANCELED && overwrite && err != SmbErrorCode.OK) {
+            listeners.forEach { it.onTaskUpdated(task) }
         }
         return err
     }
@@ -429,6 +510,14 @@ class FileOperationManager(
         if (!dstExists) {
             // 无冲突直接 copyFile（overwrite=false：dst 应不存在；竞态 EEXIST 标记失败）
             val err = copyFileWithProgress(ctx, srcRootId, srcPath, dstRootId, dstPath, overwrite = false, size)
+            if (err == SmbErrorCode.OK) {
+                synchronized(executionLock) {
+                    ctx.createdTargets.add(CreatedTarget(dstRootId, dstPath, isDir = false))
+                    if (!task.isDir && task.state == TaskState.RUNNING) {
+                        ctx.commitInProgress = true
+                    }
+                }
+            }
             if (task.state == TaskState.CANCELED) return FileCopyOutcome.FAILED
             if (err != SmbErrorCode.OK) {
                 task.markFailed(errorName(err))
@@ -443,14 +532,13 @@ class FileOperationManager(
             return executeConflictAction(ctx, srcRootId, srcPath, dstRootId, dstPath, size, remembered)
         }
         // 无记忆 → 挂起等用户决策
-        task.awaitConflict()
+        if (!task.awaitConflict()) return FileCopyOutcome.FAILED
         ctx.conflictDstPath = dstPath
         listeners.forEach { it.onConflict(task, srcPath, dstPath) }
         listeners.forEach { it.onTaskUpdated(task) }
         ctx.firstPauseSignal.complete(Unit)
         ctx.resumeChannel.receive()
-        if (task.state == TaskState.CANCELED) return FileCopyOutcome.FAILED
-        task.resume()
+        if (!task.resume()) return FileCopyOutcome.FAILED
         val decision = ctx.pendingDecision ?: run {
             task.markFailed("NO_DECISION")
             listeners.forEach { it.onTaskUpdated(task) }
@@ -486,6 +574,11 @@ class FileOperationManager(
                         listeners.forEach { it.onTaskUpdated(task) }
                         return FileCopyOutcome.FAILED
                     }
+                    synchronized(executionLock) {
+                        if (!task.isDir && task.state == TaskState.RUNNING) {
+                            ctx.commitInProgress = true
+                        }
+                    }
                     FileCopyOutcome.COPIED
                 } else {
                     // RENAME：copyFile(overwrite=false)，竞态 EEXIST 时重新 suggestRename 重试（M-4，最多 10 次）
@@ -495,6 +588,14 @@ class FileOperationManager(
                             return FileCopyOutcome.FAILED
                         }
                         val err = copyFileWithProgress(ctx, srcRootId, srcPath, dstRootId, currentPath, overwrite = false, size)
+                        if (err == SmbErrorCode.OK) {
+                            synchronized(executionLock) {
+                                ctx.createdTargets.add(CreatedTarget(dstRootId, currentPath, isDir = false))
+                                if (!task.isDir && task.state == TaskState.RUNNING) {
+                                    ctx.commitInProgress = true
+                                }
+                            }
+                        }
                         if (task.state == TaskState.CANCELED) {
                             return FileCopyOutcome.FAILED
                         }
@@ -521,6 +622,64 @@ class FileOperationManager(
                     listeners.forEach { it.onTaskUpdated(task) }
                     FileCopyOutcome.FAILED
                 }
+            }
+        }
+    }
+
+    private fun beginMoveSourceDelete(ctx: TaskContext): Boolean = synchronized(executionLock) {
+        if (ctx.task.state != TaskState.RUNNING || ctx.moveDeleteInProgress) return false
+        ctx.moveDeleteInProgress = true
+        ctx.commitInProgress = true
+        true
+    }
+
+    private fun beginSingleFileCommit(ctx: TaskContext): Boolean = synchronized(executionLock) {
+        if (ctx.task.state != TaskState.RUNNING) return false
+        ctx.commitInProgress = true
+        true
+    }
+
+    private fun endMoveSourceDelete(ctx: TaskContext) {
+        synchronized(executionLock) {
+            ctx.moveDeleteInProgress = false
+        }
+    }
+
+    private suspend fun deleteMovedSources(ctx: TaskContext) {
+        if (ctx.moveSourcesToDelete.isEmpty()) return
+        if (!beginMoveSourceDelete(ctx)) {
+            if (ctx.task.state == TaskState.CANCELED) cleanupCreatedTargets(ctx)
+            return
+        }
+        try {
+            val sources = ctx.moveSourcesToDelete
+                .distinctBy { Triple(it.rootId, it.path, it.isDir) }
+                .sortedByDescending { it.path.count { char -> char == '/' } }
+            for (source in sources) {
+                val delErr = repo.delete(source.rootId, source.path, source.isDir)
+                if (delErr != SmbErrorCode.OK) {
+                    ctx.task.markFailed(errorName(delErr))
+                    listeners.forEach { it.onTaskUpdated(ctx.task) }
+                    return
+                }
+            }
+        } finally {
+            endMoveSourceDelete(ctx)
+        }
+    }
+
+    private suspend fun cleanupCreatedTargets(ctx: TaskContext) {
+        val targets = synchronized(executionLock) {
+            ctx.createdTargets
+                .distinctBy { Triple(it.rootId, it.path, it.isDir) }
+                .sortedByDescending { it.path.count { char -> char == '/' } }
+                .also { ctx.createdTargets.clear() }
+        }
+        for (target in targets) {
+            val delErr = repo.delete(target.rootId, target.path, target.isDir)
+            if (delErr != SmbErrorCode.OK) {
+                ctx.task.error = "TARGET_CLEANUP_FAILED:${target.path}"
+                listeners.forEach { it.onTaskUpdated(ctx.task) }
             }
         }
     }

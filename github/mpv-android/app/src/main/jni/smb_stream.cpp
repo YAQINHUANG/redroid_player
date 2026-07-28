@@ -676,12 +676,36 @@ const char *smb_get_last_error(void) {
 
 /* ============ V1 多根管理 ============ */
 
+static void invalidate_browse_session(long rootId) {
+    pthread_mutex_lock(&g_sessions_mutex);
+    auto it = g_browse_sessions.find(rootId);
+    if (it != g_browse_sessions.end()) {
+        SmbBrowseSession *sess = it->second;
+        pthread_mutex_lock(&sess->mutex);
+        if (sess->smb2) {
+            if (sess->connected) {
+                smb2_disconnect_share(sess->smb2);
+            }
+            smb2_destroy_context(sess->smb2);
+            sess->smb2 = nullptr;
+        }
+        sess->connected = false;
+        sess->last_access = 0;
+        pthread_mutex_unlock(&sess->mutex);
+    }
+    pthread_mutex_unlock(&g_sessions_mutex);
+}
+
 int smb_add_root(long rootId, const char *host, int port,
                  const char *user, const char *pass,
                  const char *share, const char *subpath) {
     if (!host || !host[0] || !share || !share[0]) {
         set_smb_error_code(7, "host and share are required");
         return 7;  // NETWORK
+    }
+    if (subpath && !is_safe_smb_relative_path(subpath)) {
+        set_smb_error_code(8, "unsafe SMB root subpath");
+        return 8;  // PROTOCOL
     }
 
     pthread_mutex_lock(&g_roots_mutex);
@@ -693,6 +717,7 @@ int smb_add_root(long rootId, const char *host, int port,
     cfg.share = share;
     cfg.subpath = subpath ? subpath : "";
     g_roots[rootId] = cfg;
+    invalidate_browse_session(rootId);
     pthread_mutex_unlock(&g_roots_mutex);
 
     ALOGI("smb_stream: root added: rootId=%ld host=%s port=%d share=%s subpath=%s",
@@ -767,8 +792,6 @@ static SmbBrowseSession *get_or_create_browse_session(long rootId) {
         return NULL;
     }
     SmbRootConfig cfg = root_it->second;
-    pthread_mutex_unlock(&g_roots_mutex);
-
     /* 查找或创建浏览会话 */
     pthread_mutex_lock(&g_sessions_mutex);
     auto it = g_browse_sessions.find(rootId);
@@ -783,10 +806,10 @@ static SmbBrowseSession *get_or_create_browse_session(long rootId) {
         pthread_mutex_init(&sess->mutex, nullptr);
         g_browse_sessions[rootId] = sess;
     }
-    pthread_mutex_unlock(&g_sessions_mutex);
-
     /* 锁定 session 进行连接 */
     pthread_mutex_lock(&sess->mutex);
+    pthread_mutex_unlock(&g_sessions_mutex);
+    pthread_mutex_unlock(&g_roots_mutex);
 
     /* 检查空闲超时：超过 5 分钟未使用则重连 */
     time_t now = time(NULL);
@@ -1336,6 +1359,13 @@ static std::atomic<long long> g_copy_transferred(0);
 static std::atomic<long long> g_copy_total(0);
 static std::atomic<bool> g_copy_canceled(false);
 static std::atomic<unsigned long long> g_copy_backup_sequence(0);
+static std::atomic<unsigned long long> g_copy_sequence(0);
+
+static long long monotonic_millis(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
+}
 
 /* H-1 播放优先限流（§3.8）：检查当前是否有 SMB 文件正在播放 */
 static bool is_playback_active(void) {
@@ -1403,17 +1433,25 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
     std::string tmp_smb = dst_smb + SMB_COPY_TMP_SUFFIX;
     std::string bak_smb = dst_smb + SMB_COPY_BAK_SUFFIX +
         std::to_string(g_copy_backup_sequence.fetch_add(1) + 1);
+    unsigned long long copy_id = g_copy_sequence.fetch_add(1) + 1;
+    long long start_ms = monotonic_millis();
 
     /* 重置进度/取消状态 */
     g_copy_transferred.store(0);
     g_copy_total.store(0);
     g_copy_canceled.store(false);
 
-    ALOGI("smb_stream: copy start r%ld:'%s' -> r%ld:'%s'", srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str());
+    ALOGI(
+        "smb_stream: copy start id=%llu start_ms=%lld r%ld:'%s' -> r%ld:'%s'",
+        copy_id, start_ms, srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str()
+    );
 
     /* 独立连接：同根复用一条，跨根各建一条 */
     struct smb2_context *src_ctx = copy_connect(srcCfg, srcRootId);
-    if (!src_ctx) return 7;
+    if (!src_ctx) {
+        ALOGE("smb_stream: copy end id=%llu end_ms=%lld err=7", copy_id, monotonic_millis());
+        return 7;
+    }
     struct smb2_context *dst_ctx = src_ctx;
     bool same_root = (srcRootId == dstRootId);
     if (!same_root) {
@@ -1421,6 +1459,7 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
         if (!dst_ctx) {
             smb2_disconnect_share(src_ctx);
             smb2_destroy_context(src_ctx);
+            ALOGE("smb_stream: copy end id=%llu end_ms=%lld err=7", copy_id, monotonic_millis());
             return 7;
         }
     }
@@ -1459,8 +1498,19 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
             break;
         }
 
-        /* 预清理残留临时文件（忽略不存在错误），再创建临时文件 */
-        smb2_unlink(dst_ctx, tmp_smb.c_str());
+        /* 预清理残留临时文件；无法确认删除时禁止覆盖未知残留。 */
+        rc = smb2_unlink(dst_ctx, tmp_smb.c_str());
+        if (rc != 0 && errno_to_smb_error(rc) != 3) {
+            const char *emsg = smb2_get_error(dst_ctx);
+            err = errno_to_smb_error(rc);
+            set_smb_error_code(
+                err,
+                "copy cleanup stale tmp '%s' failed: %s",
+                tmp_smb.c_str(),
+                emsg ? emsg : "unknown"
+            );
+            break;
+        }
         dst_fh = smb2_open(dst_ctx, tmp_smb.c_str(), O_WRONLY | O_CREAT | O_TRUNC);
         if (!dst_fh) {
             const char *emsg = smb2_get_error(dst_ctx);
@@ -1621,7 +1671,23 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
     if (src_fh) smb2_close(src_ctx, src_fh);
     if (dst_fh) smb2_close(dst_ctx, dst_fh);
     if (err != 0) {
-        smb2_unlink(dst_ctx, tmp_smb.c_str());
+        int cleanup_rc = smb2_unlink(dst_ctx, tmp_smb.c_str());
+        if (cleanup_rc != 0 && errno_to_smb_error(cleanup_rc) != 3) {
+            const char *emsg = smb2_get_error(dst_ctx);
+            ALOGE(
+                "smb_stream: copy temp cleanup failed path='%s' err=%d: %s",
+                tmp_smb.c_str(),
+                cleanup_rc,
+                emsg ? emsg : "unknown"
+            );
+            set_smb_error_code(
+                err,
+                "copy failed err=%d; temp cleanup failed '%s': %s",
+                err,
+                tmp_smb.c_str(),
+                emsg ? emsg : "unknown"
+            );
+        }
         ALOGE("smb_stream: copy failed err=%d r%ld:'%s' -> r%ld:'%s'",
               err, srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str());
     }
@@ -1632,5 +1698,9 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
         smb2_disconnect_share(dst_ctx);
         smb2_destroy_context(dst_ctx);
     }
+    ALOGI(
+        "smb_stream: copy end id=%llu end_ms=%lld err=%d bytes=%lld",
+        copy_id, monotonic_millis(), err, g_copy_transferred.load()
+    );
     return err;
 }

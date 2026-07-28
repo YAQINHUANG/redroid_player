@@ -12,13 +12,14 @@ class SmbRepositoryTest {
 
     private fun makeMockSetup(
         rootId: Long = 1L,
-        fakeNative: FakeNative = FakeNative()
+        fakeNative: FakeNative = FakeNative(),
+        subpath: String = ""
     ): Triple<SmbRepository, SmbRootDao, FakeNative> {
         val mockDao = mock<SmbRootDao> {
             onBlocking { getById(rootId) } doReturn SmbRootEntity(
                 id = rootId, displayName = "test", host = "192.168.1.50",
                 port = 445, user = "user", encryptedPass = "enc",
-                share = "Media", subpath = ""
+                share = "Media", subpath = subpath
             )
         }
         val mockEncryptor = mock<Encryptor> {
@@ -91,6 +92,21 @@ class SmbRepositoryTest {
             SmbErrorCode.PROTOCOL,
             repo.mkdir(1L, "/safe/../escaped")
         )
+    }
+
+    @Test
+    fun `持久化根子路径穿越时不得注入Native`() = runBlocking {
+        val fakeNative = FakeNative()
+        val (repo, _, _) = makeMockSetup(
+            fakeNative = fakeNative,
+            subpath = "/v15_acceptance_1/../escape"
+        )
+
+        val result = repo.listDir(1L, "/")
+
+        assertTrue(result is SmbRepository.ListResult.Error)
+        assertEquals(SmbErrorCode.PROTOCOL, (result as SmbRepository.ListResult.Error).code)
+        assertTrue(fakeNative.addRootCalls.isEmpty())
     }
 
     @Test

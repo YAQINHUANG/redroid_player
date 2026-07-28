@@ -92,6 +92,35 @@ class FileOperationManagerTest {
     }
 
     @Test
+    fun `cancel_duringSameRootRename_doesNotOverrideCompletedTask`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        lateinit var mgr: FileOperationManager
+        repo.renameAfterHook = { mgr.cancel("t1") }
+        mgr = FileOperationManager(repo)
+        val task = newTask(type = FileOperationType.MOVE)
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.COMPLETED, task.state)
+    }
+
+    @Test
+    fun `cancel_afterSingleFileCopy_returns_cleansNewTarget`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        lateinit var mgr: FileOperationManager
+        repo.copyFileAfterHook = { mgr.cancel("t1") }
+        mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.CANCELED, task.state)
+        assertEquals(listOf("/TV/a.mkv"), repo.deleteCalls.map { it.path })
+    }
+
+    @Test
     fun `move_sameRoot_conflict_skip_keepsSource`() = runBlocking {
         val repo = FakeFileOperationRepo()
         repo.statExists("/Movies/a.mkv", size = 1000L)
@@ -258,6 +287,24 @@ class FileOperationManagerTest {
         assertEquals(TaskState.CANCELED, task.state)
     }
 
+    @Test
+    fun `resolve_afterCancel_doesNotRememberConflictDecision`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        repo.statExists("/TV/a.mkv", size = 2000L)
+        val mgr = FileOperationManager(repo)
+        val first = newTask()
+
+        mgr.submit(first)
+        mgr.cancel(first.id)
+        mgr.resolveConflict(first.id, ConflictDecision(ConflictResolution.OVERWRITE, applyToAll = true))
+
+        val second = newTask().copy(id = "t2")
+        mgr.submit(second)
+        assertEquals(TaskState.AWAITING_CONFLICT, second.state)
+        mgr.cancel(second.id)
+    }
+
     // ---------- 7. 冲突无 applyToAll 挂起 ----------
 
     @Test
@@ -296,6 +343,48 @@ class FileOperationManagerTest {
         assertEquals(TaskState.COMPLETED, task.state)
         assertEquals(1, repo.copyFileCalls.size)
         assertEquals("/TV/a.mkv", repo.copyFileCalls[0].dstPath)
+    }
+
+    @Test
+    fun `cancel_atOverwriteCopyReturn_commitsInsteadOfLeavingCanceled`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        repo.statExists("/TV/a.mkv", size = 2000L)
+        lateinit var mgr: FileOperationManager
+        repo.copyFileResultHook = { mgr.cancel("t1") }
+        mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        mgr.submit(task)
+        mgr.resolveConflict(task.id, ConflictDecision(ConflictResolution.OVERWRITE, applyToAll = false))
+
+        assertEquals(TaskState.COMPLETED, task.state)
+        assertEquals(1, repo.copyFileCalls.size)
+        assertEquals(1, repo.cancelCopyCalls)
+    }
+
+    @Test
+    fun `cancel_atDirectoryOverwriteCopyReturn_keepsMoveSource`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.listDirEntries["/Movies/Dir"] = listOf(SmbEntry("a.mkv", false, 100L, 0L))
+        repo.statExists("/Backup/Dir/a.mkv", size = 200L)
+        lateinit var mgr: FileOperationManager
+        repo.copyFileResultHook = { mgr.cancel("t1") }
+        mgr = FileOperationManager(repo)
+        val task = newTask(
+            type = FileOperationType.MOVE,
+            srcRootId = 1L,
+            srcPath = "/Movies/Dir",
+            dstRootId = 2L,
+            dstPath = "/Backup/Dir",
+            isDir = true
+        )
+
+        mgr.submit(task)
+        mgr.resolveConflict(task.id, ConflictDecision(ConflictResolution.OVERWRITE, applyToAll = false))
+
+        assertEquals(TaskState.CANCELED, task.state)
+        assertTrue(repo.deleteCalls.none { it.path.startsWith("/Movies/") })
     }
 
     // ---------- 9. MOVE 文件正在播放 ----------
@@ -516,6 +605,38 @@ class FileOperationManagerTest {
     }
 
     @Test
+    fun `cancel_queuedTask_neverStartsNativeCopy`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv")
+        repo.statExists("/Movies/b.mkv")
+        val firstStarted = CompletableDeferred<Unit>()
+        val allowFirstToFinish = CompletableDeferred<Unit>()
+        repo.copyFileHook = { call ->
+            if (call.srcPath == "/Movies/a.mkv") {
+                firstStarted.complete(Unit)
+                allowFirstToFinish.await()
+            }
+        }
+        val mgr = FileOperationManager(repo)
+        val first = newTask()
+        val second = newTask(srcPath = "/Movies/b.mkv", dstPath = "/TV/b.mkv").copy(id = "t2")
+
+        val firstJob = async { mgr.submit(first) }
+        firstStarted.await()
+        val secondJob = async { mgr.submit(second) }
+        delay(50)
+        mgr.cancel(second.id)
+        secondJob.await()
+
+        assertEquals(TaskState.CANCELED, second.state)
+        assertTrue(repo.copyFileCalls.none { it.srcPath == "/Movies/b.mkv" })
+
+        allowFirstToFinish.complete(Unit)
+        firstJob.await()
+        assertEquals(TaskState.COMPLETED, first.state)
+    }
+
+    @Test
     fun `cancel_directoryMove_doesNotDeleteCopiedOrRemainingSource`() = runBlocking {
         val repo = FakeFileOperationRepo()
         repo.listDirEntries["/Movies/Dir"] = listOf(
@@ -551,10 +672,82 @@ class FileOperationManagerTest {
         assertTrue(listener.updateStates.contains(TaskState.CANCELED))
         assertEquals(1, repo.cancelCopyCalls)
         assertEquals(1, repo.copyFileCalls.size)
+        assertTrue(repo.deleteCalls.none { it.path.startsWith("/Movies/") })
+    }
+
+    @Test
+    fun `cancel_duringMoveSourceDelete_doesNotReleaseCompletionEarly`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        val deleteStarted = CompletableDeferred<Unit>()
+        val allowDeleteToFinish = CompletableDeferred<Unit>()
+        repo.deleteHook = {
+            deleteStarted.complete(Unit)
+            allowDeleteToFinish.await()
+        }
+        val mgr = FileOperationManager(repo)
+        val task = newTask(type = FileOperationType.MOVE, srcRootId = 1L, dstRootId = 2L)
+
+        val submitJob = async { mgr.submit(task) }
+        deleteStarted.await()
+        mgr.cancel(task.id)
+        delay(50)
+
+        assertFalse("源删除提交期间不得提前释放任务完成信号", submitJob.isCompleted)
+        assertEquals(TaskState.RUNNING, task.state)
+
+        allowDeleteToFinish.complete(Unit)
+        submitJob.await()
+        assertEquals(TaskState.COMPLETED, task.state)
+    }
+
+    @Test
+    fun `cancel_directoryCopy_cleansOnlyCreatedTargets`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.listDirEntries["/Movies/Dir"] = listOf(
+            SmbEntry("a.mkv", false, 100L, 0L),
+            SmbEntry("b.mkv", false, 200L, 0L)
+        )
+        val firstStarted = CompletableDeferred<Unit>()
+        val allowFirstToFinish = CompletableDeferred<Unit>()
+        repo.copyFileHook = { call ->
+            if (call.srcPath.endsWith("/a.mkv")) {
+                firstStarted.complete(Unit)
+                allowFirstToFinish.await()
+            }
+        }
+        val mgr = FileOperationManager(repo)
+        val task = newTask(
+            srcPath = "/Movies/Dir",
+            dstPath = "/Backup/Dir",
+            isDir = true
+        )
+
+        val submitJob = async { mgr.submit(task) }
+        firstStarted.await()
+        mgr.cancel(task.id)
+        allowFirstToFinish.complete(Unit)
+        submitJob.await()
+
+        assertEquals(TaskState.CANCELED, task.state)
         assertEquals(
-            "取消后即使 native 临界竞态返回成功，也不得删除任何源项",
-            emptyList<String>(),
+            listOf("/Backup/Dir/a.mkv", "/Backup/Dir"),
             repo.deleteCalls.map { it.path }
         )
+        assertFalse(repo.deleteCalls.first().isDir)
+        assertTrue(repo.deleteCalls.last().isDir)
+    }
+
+    @Test
+    fun `directoryTargetCleanupFailure_recordsResidualPath`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.deleteResults["/Backup/Dir"] = SmbErrorCode.NETWORK
+        val mgr = FileOperationManager(repo)
+        val task = newTask(srcPath = "/Movies/Dir", dstPath = "/Backup/Dir", isDir = true)
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals("TARGET_CLEANUP_FAILED:/Backup/Dir", task.error)
     }
 }

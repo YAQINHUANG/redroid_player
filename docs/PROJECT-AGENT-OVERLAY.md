@@ -11,6 +11,9 @@
 - V4 (2026-07-28): 同步根仓 HEAD=`721e483`、V1.5-ACCEPTANCE-2 代码门禁
   与 79 suites / 513 tests；明确 root 2、M3-M9 和 M12 真机验收仍为 Required，
   并将 H4 Native 反斜杠语义从技术债清单移除。
+- V5 (2026-07-28): 同步根仓 HEAD=`1d2042f`、79 suites / 520 tests、最新
+  Native/APK 哈希和 5556 当前 APK 安装；明确 root 2、M3-M9 和 M12 仍为
+  Required，新增 Native 根配置更新时失效旧浏览会话的代码门禁事实。
 
 > 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
 

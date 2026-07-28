@@ -58,7 +58,7 @@ data class FileOperationTask(
     var transferredBytes: Long = 0L,
     var transferredItems: Int = 0,
     var speed: Long = 0L,
-    var state: TaskState = TaskState.QUEUED,
+    @Volatile var state: TaskState = TaskState.QUEUED,
     var error: String? = null,
     var residualTempPath: String? = null
 ) {
@@ -75,35 +75,56 @@ data class FileOperationTask(
         }
 
     /** 开始执行：QUEUED → RUNNING */
+    @Synchronized
     fun start() {
+        if (state == TaskState.QUEUED) state = TaskState.RUNNING
+    }
+
+    /** 仅允许排队任务原子进入执行态；已取消任务不可被执行协程重新启动。 */
+    @Synchronized
+    fun tryStart(): Boolean {
+        if (state != TaskState.QUEUED) return false
         state = TaskState.RUNNING
+        return true
     }
 
     /** 标记完成：transferredBytes 对齐 totalBytes，state → COMPLETED */
+    @Synchronized
     fun markCompleted() {
+        if (state != TaskState.RUNNING) return
         transferredBytes = totalBytes
         state = TaskState.COMPLETED
     }
 
     /** 标记失败：记录错误，state → FAILED */
+    @Synchronized
     fun markFailed(error: String) {
+        if (state == TaskState.COMPLETED || state == TaskState.FAILED || state == TaskState.CANCELED) return
         this.error = error
         state = TaskState.FAILED
     }
 
     /** 标记取消：state → CANCELED；可选记录残留临时路径（M-7） */
+    @Synchronized
     fun markCanceled(residualTempPath: String? = null) {
+        if (state == TaskState.COMPLETED || state == TaskState.FAILED || state == TaskState.CANCELED) return
         this.residualTempPath = residualTempPath
         state = TaskState.CANCELED
     }
 
     /** 冲突挂起：RUNNING → AWAITING_CONFLICT（等待用户决策后 [resume]） */
-    fun awaitConflict() {
+    @Synchronized
+    fun awaitConflict(): Boolean {
+        if (state != TaskState.RUNNING) return false
         state = TaskState.AWAITING_CONFLICT
+        return true
     }
 
     /** 恢复执行：AWAITING_CONFLICT → RUNNING */
-    fun resume() {
+    @Synchronized
+    fun resume(): Boolean {
+        if (state != TaskState.AWAITING_CONFLICT) return false
         state = TaskState.RUNNING
+        return true
     }
 }

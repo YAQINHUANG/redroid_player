@@ -25,6 +25,10 @@ class FakeFileOperationRepo : FileOperationRepo {
     var isFileInUseResult: Boolean = false
     var isFileInDirPlayedResult: Boolean = false
     var copyFileHook: (suspend (CopyCall) -> Unit)? = null
+    var copyFileAfterHook: (suspend (CopyCall) -> Unit)? = null
+    var copyFileResultHook: (suspend (CopyCall) -> Unit)? = null
+    var deleteHook: (suspend (DeleteCall) -> Unit)? = null
+    var renameAfterHook: (suspend (Triple<Long, String, String>) -> Unit)? = null
     var cancelCopyCalls: Int = 0
 
     // per-call 覆盖（key 格式："srcPath->dstPath"）
@@ -60,12 +64,16 @@ class FakeFileOperationRepo : FileOperationRepo {
     }
 
     override suspend fun rename(rootId: Long, oldPath: String, newPath: String): Int {
-        renameCalls.add(Triple(rootId, oldPath, newPath))
+        val call = Triple(rootId, oldPath, newPath)
+        renameCalls.add(call)
+        renameAfterHook?.invoke(call)
         return renameResults["$oldPath->$newPath"] ?: renameResult
     }
 
     override suspend fun delete(rootId: Long, path: String, isDir: Boolean): Int {
-        deleteCalls.add(DeleteCall(rootId, path, isDir))
+        val call = DeleteCall(rootId, path, isDir)
+        deleteCalls.add(call)
+        deleteHook?.invoke(call)
         return deleteResults[path] ?: deleteResult
     }
 
@@ -73,7 +81,10 @@ class FakeFileOperationRepo : FileOperationRepo {
         val call = CopyCall(srcRootId, srcPath, dstRootId, dstPath, overwrite)
         copyFileCalls.add(call)
         copyFileHook?.invoke(call)
-        return copyFileResults["$srcPath->$dstPath"] ?: copyFileResult
+        copyFileAfterHook?.invoke(call)
+        val result = copyFileResults["$srcPath->$dstPath"] ?: copyFileResult
+        copyFileResultHook?.invoke(call)
+        return result
     }
 
     override fun cancelCopy() {

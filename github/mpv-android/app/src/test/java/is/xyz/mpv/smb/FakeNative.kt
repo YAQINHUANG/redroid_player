@@ -15,6 +15,7 @@ class FakeNative(
     var verifyTrashResult: Int = SmbErrorCode.OK,
     var activePlayPath: String? = null,
     var lastError: String? = null,
+    var addRootCalls: MutableList<String> = mutableListOf(),
     // V1.5 文件操作
     var copyFileResult: Int = SmbErrorCode.OK,
     var copyFileThrowsUle: Boolean = false,
@@ -22,7 +23,10 @@ class FakeNative(
     var copyProgress: Long = 0L,
     var copyTotal: Long = 0L
 ) : SmbNative {
-    override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int = addRootResult
+    override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int {
+        addRootCalls.add(subpath)
+        return addRootResult
+    }
     override fun smbRemoveRoot(rootId: Long) {}
     override fun smbListDir(rootId: Long, path: String): String? = listDirResult
     override fun smbStat(rootId: Long, path: String): String? = statResult

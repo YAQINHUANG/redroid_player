@@ -92,7 +92,9 @@ class FileOperationService : Service() {
         }
         val tasks = mgr.snapshot()
         val active = tasks.filter {
-            it.state == TaskState.RUNNING || it.state == TaskState.AWAITING_CONFLICT
+            it.state == TaskState.QUEUED ||
+                it.state == TaskState.RUNNING ||
+                it.state == TaskState.AWAITING_CONFLICT
         }
         if (active.isEmpty()) {
             handler.removeCallbacks(notifyRunnable)

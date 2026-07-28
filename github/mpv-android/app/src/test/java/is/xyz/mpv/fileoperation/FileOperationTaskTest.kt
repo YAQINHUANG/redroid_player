@@ -144,4 +144,24 @@ class FileOperationTaskTest {
         assertNotNull(task.residualTempPath)
         assertEquals("/TV/a.mkv.nasplayer.tmp", task.residualTempPath)
     }
+
+    @Test
+    fun `canceled_queued_task_cannot_start`() {
+        val task = newTask()
+        task.markCanceled()
+
+        assertFalse(task.tryStart())
+        assertEquals(TaskState.CANCELED, task.state)
+    }
+
+    @Test
+    fun `canceled_task_cannot_resume_or_fail`() {
+        val task = newTask()
+        task.start()
+        task.markCanceled()
+
+        assertFalse(task.resume())
+        task.markFailed("NETWORK")
+        assertEquals(TaskState.CANCELED, task.state)
+    }
 }
