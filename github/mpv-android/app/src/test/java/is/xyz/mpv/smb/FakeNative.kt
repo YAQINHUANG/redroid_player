@@ -5,6 +5,9 @@ class FakeNative(
     var addRootResult: Int = SmbErrorCode.OK,
     var listDirResult: String? = "[]",
     var statResult: String? = null,
+    var sha256Result: String? = null,
+    var sha256ThrowsUle: Boolean = false,
+    var sha256Calls: MutableList<Pair<Long, String>> = mutableListOf(),
     var renameResult: Int = SmbErrorCode.OK,
     var deleteResult: Int = SmbErrorCode.OK,
     var rmdirResult: Int = SmbErrorCode.OK,
@@ -18,8 +21,12 @@ class FakeNative(
     var addRootCalls: MutableList<String> = mutableListOf(),
     // V1.5 文件操作
     var copyFileResult: Int = SmbErrorCode.OK,
+    var copyFileCommitted: Boolean = true,
+    var copyResidualPaths: List<String> = emptyList(),
     var copyFileThrowsUle: Boolean = false,
     var copyFileCalls: MutableList<Triple<Long, String, Pair<Long, String>>> = mutableListOf(),
+    var copyFileTokens: MutableList<Long> = mutableListOf(),
+    var cancelCopyTokens: MutableList<Long> = mutableListOf(),
     var copyProgress: Long = 0L,
     var copyTotal: Long = 0L
 ) : SmbNative {
@@ -30,6 +37,11 @@ class FakeNative(
     override fun smbRemoveRoot(rootId: Long) {}
     override fun smbListDir(rootId: Long, path: String): String? = listDirResult
     override fun smbStat(rootId: Long, path: String): String? = statResult
+    override fun smbSha256(rootId: Long, path: String): String? {
+        if (sha256ThrowsUle) throw UnsatisfiedLinkError("stub smbSha256")
+        sha256Calls.add(rootId to path)
+        return sha256Result
+    }
     override fun smbRename(rootId: Long, oldPath: String, newPath: String): Int = renameResult
     override fun smbUnlink(rootId: Long, path: String): Int = deleteResult
     override fun smbRmdir(rootId: Long, path: String): Int = rmdirResult
@@ -40,11 +52,25 @@ class FakeNative(
     override fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int = verifyTrashResult
     override fun smbGetActivePlayPath(): String? = activePlayPath
     override fun smbGetLastError(): String? = lastError
-    override fun smbCopyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Int): Int {
+    override fun smbCopyFileResult(
+        srcRootId: Long,
+        srcPath: String,
+        dstRootId: Long,
+        dstPath: String,
+        overwrite: Int,
+        copyToken: Long
+    ): String? {
         if (copyFileThrowsUle) throw UnsatisfiedLinkError("stub smbCopyFile")
         copyFileCalls.add(Triple(srcRootId, srcPath, Pair(dstRootId, dstPath)))
-        return copyFileResult
+        copyFileTokens.add(copyToken)
+        val residualJson = copyResidualPaths.joinToString(",") { path ->
+            "\"" + path
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"") + "\""
+        }
+        return """{"code":$copyFileResult,"committed":$copyFileCommitted,"residualPaths":[$residualJson]}"""
     }
+    override fun smbCancelCopy(copyToken: Long) { cancelCopyTokens.add(copyToken) }
     override fun smbGetCopyProgress(): Long = copyProgress
     override fun smbGetCopyTotal(): Long = copyTotal
 }

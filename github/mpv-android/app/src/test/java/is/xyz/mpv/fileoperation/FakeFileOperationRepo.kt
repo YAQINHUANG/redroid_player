@@ -16,12 +16,16 @@ class FakeFileOperationRepo : FileOperationRepo {
     // per-path 存在性
     val statEntries: MutableMap<String, SmbEntry> = mutableMapOf()
     val listDirEntries: MutableMap<String, List<SmbEntry>> = mutableMapOf()
+    var statError: Int = SmbErrorCode.NOT_FOUND
 
     // 全局默认返回
     var mkdirResult: Int = SmbErrorCode.OK
     var renameResult: Int = SmbErrorCode.OK
     var deleteResult: Int = SmbErrorCode.OK
-    var copyFileResult: Int = SmbErrorCode.OK
+    var copyFileResult: FileCopyResult = FileCopyResult(
+        code = SmbErrorCode.OK,
+        committed = true
+    )
     var isFileInUseResult: Boolean = false
     var isFileInDirPlayedResult: Boolean = false
     var copyFileHook: (suspend (CopyCall) -> Unit)? = null
@@ -30,14 +34,22 @@ class FakeFileOperationRepo : FileOperationRepo {
     var deleteHook: (suspend (DeleteCall) -> Unit)? = null
     var renameAfterHook: (suspend (Triple<Long, String, String>) -> Unit)? = null
     var cancelCopyCalls: Int = 0
+    val cancelCopyTokens = mutableListOf<Long>()
 
     // per-call 覆盖（key 格式："srcPath->dstPath"）
-    val copyFileResults: MutableMap<String, Int> = mutableMapOf()
+    val copyFileResults: MutableMap<String, FileCopyResult> = mutableMapOf()
     val renameResults: MutableMap<String, Int> = mutableMapOf()
     val deleteResults: MutableMap<String, Int> = mutableMapOf()
 
     // 调用记录
-    data class CopyCall(val srcRootId: Long, val srcPath: String, val dstRootId: Long, val dstPath: String, val overwrite: Boolean)
+    data class CopyCall(
+        val srcRootId: Long,
+        val srcPath: String,
+        val dstRootId: Long,
+        val dstPath: String,
+        val overwrite: Boolean,
+        val copyToken: Long
+    )
     data class DeleteCall(val rootId: Long, val path: String, val isDir: Boolean)
 
     val copyFileCalls = mutableListOf<CopyCall>()
@@ -54,8 +66,16 @@ class FakeFileOperationRepo : FileOperationRepo {
     }
 
     override suspend fun stat(rootId: Long, path: String): SmbEntry? {
+        return statWithResult(rootId, path).entry
+    }
+
+    override suspend fun statWithResult(rootId: Long, path: String): FileStatResult {
         statCalls.add(rootId to path)
-        return statEntries[path]
+        val entry = statEntries[path]
+        return FileStatResult(
+            entry = entry,
+            code = if (entry == null) statError else SmbErrorCode.OK
+        )
     }
 
     override suspend fun mkdir(rootId: Long, path: String): Int {
@@ -77,8 +97,15 @@ class FakeFileOperationRepo : FileOperationRepo {
         return deleteResults[path] ?: deleteResult
     }
 
-    override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Boolean): Int {
-        val call = CopyCall(srcRootId, srcPath, dstRootId, dstPath, overwrite)
+    override suspend fun copyFile(
+        srcRootId: Long,
+        srcPath: String,
+        dstRootId: Long,
+        dstPath: String,
+        overwrite: Boolean,
+        copyToken: Long
+    ): FileCopyResult {
+        val call = CopyCall(srcRootId, srcPath, dstRootId, dstPath, overwrite, copyToken)
         copyFileCalls.add(call)
         copyFileHook?.invoke(call)
         copyFileAfterHook?.invoke(call)
@@ -87,8 +114,9 @@ class FakeFileOperationRepo : FileOperationRepo {
         return result
     }
 
-    override fun cancelCopy() {
+    override fun cancelCopy(copyToken: Long) {
         cancelCopyCalls += 1
+        cancelCopyTokens.add(copyToken)
     }
 
     override fun isFileInUse(rootId: Long, path: String): Boolean = isFileInUseResult

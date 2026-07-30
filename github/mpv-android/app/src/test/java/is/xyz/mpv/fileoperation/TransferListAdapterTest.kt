@@ -27,7 +27,10 @@ class TransferListAdapterTest {
         R.string.file_op_failed to "失败",
         R.string.file_op_items_format to "%1\$d / %2\$d 项",
         R.string.file_op_dst_label_copy to "复制 → %1\$s",
-        R.string.file_op_dst_label_move to "移动 → %1\$s"
+        R.string.file_op_dst_label_move to "移动 → %1\$s",
+        R.string.file_op_residual_warning to "已完成，但需手动清理：\n%1\$s",
+        R.string.file_op_residual_error to "存在未清理残留：\n%1\$s",
+        R.string.file_op_error_detail to "详情：%1\$s"
     )
     private val resolver = { resId: Int -> stringMap[resId] ?: "" }
 
@@ -140,6 +143,28 @@ class TransferListAdapterTest {
     fun `state_canceled_label_isCanceled`() {
         val item = formatter.format(newFileTask(state = TaskState.CANCELED), resolver)
         assertEquals("已取消", item.stateLabel)
+    }
+
+    @Test
+    fun `completedTaskWithBackupResidual_showsManualCleanupWarning`() {
+        val task = newFileTask(state = TaskState.COMPLETED)
+        task.residualPaths = listOf("root/sub/TV/a.mkv.nasplayer.bak.1")
+
+        val item = formatter.format(task, resolver)
+
+        assertEquals("已完成，但需手动清理：\nroot/sub/TV/a.mkv.nasplayer.bak.1", item.detailText)
+        assertTrue(item.detailWarning)
+    }
+
+    @Test
+    fun `failedTaskWithTempResidual_showsExactCleanupError`() {
+        val task = newFileTask(state = TaskState.FAILED)
+        task.residualPaths = listOf("root/sub/TV/a.mkv.nasplayer.tmp")
+
+        val item = formatter.format(task, resolver)
+
+        assertEquals("存在未清理残留：\nroot/sub/TV/a.mkv.nasplayer.tmp", item.detailText)
+        assertFalse(item.detailWarning)
     }
 
     // ---------- 取消按钮可见性 ----------

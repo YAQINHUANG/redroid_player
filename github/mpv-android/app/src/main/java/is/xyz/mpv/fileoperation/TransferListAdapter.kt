@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.mpv.R
 
@@ -117,6 +118,7 @@ class TransferListAdapter(
         val fileName: TextView = itemView.findViewById(R.id.fileName)
         val stateLabel: TextView = itemView.findViewById(R.id.stateLabel)
         val dstPath: TextView = itemView.findViewById(R.id.dstPath)
+        val detailText: TextView = itemView.findViewById(R.id.detailText)
         val progressBar: ProgressBar = itemView.findViewById(R.id.progressBar)
         val percentText: TextView = itemView.findViewById(R.id.percentText)
         val bytesText: TextView = itemView.findViewById(R.id.bytesText)
@@ -130,6 +132,18 @@ class TransferListAdapter(
             fileName.text = item.fileName
             stateLabel.text = item.stateLabel
             dstPath.text = item.dstLabel
+            if (item.detailText != null) {
+                detailText.text = item.detailText
+                detailText.setTextColor(
+                    ContextCompat.getColor(
+                        itemView.context,
+                        if (item.detailWarning) R.color.ui_warn else R.color.ui_bad
+                    )
+                )
+                detailText.visibility = View.VISIBLE
+            } else {
+                detailText.visibility = View.GONE
+            }
             progressBar.progress = item.percent
             percentText.text = "${item.percent}%"
             btnCancel.visibility = if (item.showCancel) View.VISIBLE else View.GONE

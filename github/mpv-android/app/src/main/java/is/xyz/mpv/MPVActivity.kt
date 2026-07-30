@@ -2588,6 +2588,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             })
         } else if (property == "current-tracks/audio/selected") {
             updateAudioPresence()
+            player.refreshPlaybackTimingPolicy()
         }
 
         if (property == "pause" || property == "current-tracks/audio/selected")

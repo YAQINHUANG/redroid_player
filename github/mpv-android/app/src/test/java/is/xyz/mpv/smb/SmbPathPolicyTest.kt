@@ -1,6 +1,8 @@
 package `is`.xyz.mpv.smb
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -23,5 +25,24 @@ class SmbPathPolicyTest {
             assertFalse("应拒绝路径：$it", SmbPathPolicy.isSafePath(it))
         }
         assertFalse(SmbPathPolicy.isSafePath("a".repeat(4096)))
+    }
+
+    @Test
+    fun `根子路径规范化为不带首尾斜杠的相对路径`() {
+        assertEquals(
+            "v15_acceptance_1/rootB",
+            SmbPathPolicy.normalizeSubpath("/v15_acceptance_1/rootB/")
+        )
+    }
+
+    @Test
+    fun `根子路径拒绝穿越和反斜杠`() {
+        assertNull(SmbPathPolicy.normalizeSubpath("/v15_acceptance_1/../escape"))
+        assertNull(SmbPathPolicy.normalizeSubpath("v15_acceptance_1\\rootB"))
+    }
+
+    @Test
+    fun `空根子路径表示共享根`() {
+        assertEquals("", SmbPathPolicy.normalizeSubpath(" / "))
     }
 }

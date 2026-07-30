@@ -1,7 +1,99 @@
 package `is`.xyz.mpv.fileoperation
 
 import `is`.xyz.mpv.smb.SmbEntry
+import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRepository
+
+/** Native 单次复制结果；残留路径由 Native 按根 subpath 后的真实路径直接返回。 */
+data class FileCopyResult(
+    val code: Int,
+    val committed: Boolean = false,
+    val residualPaths: List<String> = emptyList()
+) {
+    companion object {
+        private const val CODE_PREFIX = "{\"code\":"
+        private const val COMMITTED_PREFIX = ",\"committed\":"
+        private const val RESIDUAL_PREFIX = ",\"residualPaths\":["
+        private const val RESULT_SUFFIX = "]}"
+
+        fun parseNative(value: String?): FileCopyResult? {
+            if (value == null) return null
+            if (!value.startsWith(CODE_PREFIX) || !value.endsWith(RESULT_SUFFIX)) return null
+            val committedIndex = value.indexOf(COMMITTED_PREFIX, CODE_PREFIX.length)
+            if (committedIndex < 0) return null
+            val code = value.substring(CODE_PREFIX.length, committedIndex).toIntOrNull() ?: return null
+            val residualIndex = value.indexOf(RESIDUAL_PREFIX, committedIndex + COMMITTED_PREFIX.length)
+            if (residualIndex < 0) return null
+            val committed = when (value.substring(
+                committedIndex + COMMITTED_PREFIX.length,
+                residualIndex
+            )) {
+                "true" -> true
+                "false" -> false
+                else -> return null
+            }
+            val residualPaths = parseJsonStringArray(
+                value.substring(residualIndex + RESIDUAL_PREFIX.length, value.length - RESULT_SUFFIX.length)
+            )
+                ?: return null
+            return FileCopyResult(code, committed, residualPaths)
+        }
+
+        private fun parseJsonStringArray(value: String): List<String>? {
+            if (value.isEmpty()) return emptyList()
+            val result = mutableListOf<String>()
+            var index = 0
+            while (index < value.length) {
+                if (value[index] != '"') return null
+                index += 1
+                val item = StringBuilder()
+                var closed = false
+                while (index < value.length) {
+                    val char = value[index++]
+                    if (char == '"') {
+                        closed = true
+                        break
+                    }
+                    if (char != '\\') {
+                        item.append(char)
+                        continue
+                    }
+                    if (index >= value.length) return null
+                    when (val escaped = value[index++]) {
+                        '"', '\\', '/' -> item.append(escaped)
+                        'n' -> item.append('\n')
+                        'r' -> item.append('\r')
+                        't' -> item.append('\t')
+                        'b' -> item.append('\b')
+                        'f' -> item.append('\u000C')
+                        'u' -> {
+                            if (index + 4 > value.length) return null
+                            val decoded = value.substring(index, index + 4)
+                                .toIntOrNull(16)
+                                ?: return null
+                            item.append(decoded.toChar())
+                            index += 4
+                        }
+                        else -> return null
+                    }
+                }
+                if (!closed) return null
+                result.add(item.toString())
+                if (index == value.length) break
+                if (value[index] != ',') return null
+                index += 1
+                if (index == value.length) return null
+            }
+            return result
+        }
+    }
+}
+
+/** 单项属性查询结果；entry 为空时保留 Native 的明确错误码。 */
+data class FileStatResult(
+    val entry: SmbEntry?,
+    val code: Int
+)
 
 /**
  * 文件操作仓库抽象（供 [FileOperationManager] 依赖，便于单测注入 fake）。
@@ -16,6 +108,15 @@ interface FileOperationRepo {
     /** 查询单个条目属性，不存在返回 null */
     suspend fun stat(rootId: Long, path: String): SmbEntry?
 
+    /** 查询单个条目属性，并保留不存在以外的失败原因。 */
+    suspend fun statWithResult(rootId: Long, path: String): FileStatResult {
+        val entry = stat(rootId, path)
+        return FileStatResult(
+            entry = entry,
+            code = if (entry == null) SmbErrorCode.NOT_FOUND else SmbErrorCode.OK
+        )
+    }
+
     /** 新建文件夹，返回 SmbErrorCode */
     suspend fun mkdir(rootId: Long, path: String): Int
 
@@ -25,12 +126,23 @@ interface FileOperationRepo {
     /** 删除文件或目录（isDir=true 走 rmdir，false 走 unlink；含 B7 文件防护），返回 SmbErrorCode */
     suspend fun delete(rootId: Long, path: String, isDir: Boolean): Int
 
-    /** 复制文件（同根或跨根），返回 SmbErrorCode
-     * @param overwrite true=覆盖（先 unlink dst）；false=不覆盖（竞态 EEXIST 返回 ALREADY_EXISTS=4） */
-    suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Boolean): Int
+    /**
+     * 复制文件（同根或跨根），返回一次性 [FileCopyResult]。
+     *
+     * @param overwrite true=备份旧目标后原子替换；false=不覆盖（竞态 EEXIST 返回 ALREADY_EXISTS=4）
+     * @param copyToken 本次复制的唯一令牌；取消请求须携带同一令牌，覆盖 JNI 启动前窗口。
+     */
+    suspend fun copyFile(
+        srcRootId: Long,
+        srcPath: String,
+        dstRootId: Long,
+        dstPath: String,
+        overwrite: Boolean,
+        copyToken: Long
+    ): FileCopyResult
 
-    /** 取消当前正在执行的复制（native 分块边界中断；默认空实现，测试 fake 不必覆盖） */
-    fun cancelCopy() {}
+    /** 取消指定复制；传输态会立即中断，提交态保持原子事务完成。 */
+    fun cancelCopy(copyToken: Long) {}
 
     /** 当前拷贝已传输字节（同步，读 native 全局量；H-3 速度/ETA 轮询用，默认 0） */
     fun getCopyProgress(): Long = 0L

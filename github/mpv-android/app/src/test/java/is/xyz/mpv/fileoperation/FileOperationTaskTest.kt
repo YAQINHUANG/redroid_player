@@ -134,15 +134,32 @@ class FileOperationTaskTest {
     // ---------- 残留临时路径（M-7）----------
 
     @Test
-    fun `cancel_residualTempPath_recorded`() {
+    fun `cancel_residualPaths_recorded`() {
         // 取消时若 unlink temp 失败，残留路径写入 task.error 字段
         // M-6：JNI 实际临时文件后缀为 .nasplayer.tmp（与 smb_stream.cpp SMB_COPY_TMP_SUFFIX 对齐）
         val task = newTask()
         task.start()
-        task.markCanceled(residualTempPath = "/TV/a.mkv.nasplayer.tmp")
+        task.markCanceled(residualPaths = listOf("/TV/a.mkv.nasplayer.tmp"))
         assertEquals(TaskState.CANCELED, task.state)
-        assertNotNull(task.residualTempPath)
-        assertEquals("/TV/a.mkv.nasplayer.tmp", task.residualTempPath)
+        assertTrue(task.residualPaths.isNotEmpty())
+        assertEquals(
+            listOf("/TV/a.mkv.nasplayer.tmp"),
+            task.residualPaths
+        )
+    }
+
+    @Test
+    fun `cancel_withoutNewResiduals_preservesPreviouslyRecordedResiduals`() {
+        val task = newTask()
+        task.residualPaths = listOf("root/sub/TV/a.mkv.nasplayer.bak.1")
+        task.start()
+
+        task.markCanceled()
+
+        assertEquals(
+            listOf("root/sub/TV/a.mkv.nasplayer.bak.1"),
+            task.residualPaths
+        )
     }
 
     @Test

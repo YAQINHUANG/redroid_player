@@ -140,6 +140,9 @@ jni_func(jint, thumbCreate, jobject appctx) {
     mpv_set_option_string(g_thumb, "keep-open", "yes");
     mpv_set_option_string(g_thumb, "idle", "yes");
     mpv_set_option_string(g_thumb, "video-sync", "no");
+    mpv_set_option_string(g_thumb, "sws-scaler", "bilinear");
+    mpv_set_option_string(g_thumb, "sws-fast", "yes");
+    mpv_set_option_string(g_thumb, "vf", "scale=384:-2");
 
     /* 加速：跳过非关键帧环路滤波 */
     mpv_set_option_string(g_thumb, "vd-lavc-fast", "yes");
@@ -239,7 +242,7 @@ jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension) {
     /* seek 到目标时间 */
     char tbuf[32];
     snprintf(tbuf, sizeof(tbuf), "%.3f", (double)tSec);
-    const char *seek_args[] = {"seek", tbuf, "absolute+exact", NULL};
+    const char *seek_args[] = {"seek", tbuf, "absolute+keyframes", NULL};
     uint64_t request_id = g_thumb_request_id.fetch_add(1);
     if (mpv_command_async(g_thumb, request_id, seek_args) < 0) {
         ALOGE("thumbSeekAndGrab: seek command failed");

@@ -4,7 +4,9 @@ import `is`.xyz.mpv.data.Encryptor
 import `is`.xyz.mpv.data.SmbSessionStore
 import `is`.xyz.mpv.data.dao.SmbRootDao
 import `is`.xyz.mpv.data.entity.SmbRootEntity
+import `is`.xyz.mpv.fileoperation.FileCopyResult
 import `is`.xyz.mpv.fileoperation.FileOperationRepo
+import `is`.xyz.mpv.fileoperation.FileStatResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -50,24 +52,47 @@ class SmbRepository(
     }
 
     // 查询单个条目属性
-    override suspend fun stat(rootId: Long, path: String): SmbEntry? {
-        if (!SmbPathPolicy.isSafePath(path)) return null
+    override suspend fun stat(rootId: Long, path: String): SmbEntry? =
+        statWithResult(rootId, path).entry
+
+    override suspend fun statWithResult(rootId: Long, path: String): FileStatResult {
+        if (!SmbPathPolicy.isSafePath(path)) {
+            return FileStatResult(entry = null, code = SmbErrorCode.PROTOCOL)
+        }
         return withContext(Dispatchers.IO) {
-            val root = smbRootDao.getById(rootId) ?: return@withContext null
+            val root = smbRootDao.getById(rootId)
+                ?: return@withContext FileStatResult(null, SmbErrorCode.NOT_FOUND)
             when (val inject = ensureNativeRoot(root)) {
                 SmbErrorCode.OK -> Unit
-                else -> return@withContext null
+                else -> return@withContext FileStatResult(null, inject)
             }
             val json = try {
                 native.smbStat(rootId, path)
             } catch (_: UnsatisfiedLinkError) {
-                return@withContext null
-            } ?: return@withContext null
-            parseEntry(JSONObject(json))
+                return@withContext FileStatResult(null, SmbErrorCode.NATIVE_UNAVAILABLE)
+            }
+            if (json == null) {
+                return@withContext FileStatResult(null, parseErrorCode(native.smbGetLastError()))
+            }
+            FileStatResult(parseEntry(JSONObject(json)), SmbErrorCode.OK)
         }
     }
 
     // 删除文件或目录（B7: 文件正在播放时返回 FILE_IN_USE）
+    // 计算单个 SMB 文件的 SHA-256；仅使用已配置根的只读 Native 通道。
+    suspend fun sha256(rootId: Long, path: String): String? {
+        if (!SmbPathPolicy.isSafePath(path)) return null
+        return withContext(Dispatchers.IO) {
+            val root = smbRootDao.getById(rootId) ?: return@withContext null
+            if (ensureNativeRoot(root) != SmbErrorCode.OK) return@withContext null
+            try {
+                native.smbSha256(rootId, path)
+            } catch (_: UnsatisfiedLinkError) {
+                null
+            }
+        }
+    }
+
     override suspend fun delete(rootId: Long, path: String, isDir: Boolean): Int {
         if (!SmbPathPolicy.isSafePath(path)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
@@ -176,39 +201,67 @@ class SmbRepository(
         }
     }
 
-    // V1.5 复制文件（同根或跨根），返回 SmbErrorCode
+    // V1.5 复制文件（同根或跨根），返回单次 Native 结构化结果。
     // 跨根时按锁顺序 ensure 两个 rootId；native smbCopyFile 内部分块拷贝 + 临时文件 + 原子改名
     // overwrite=true 先备份旧目标再原子替换，落位失败回滚；false 不覆盖（竞态 EEXIST 返回 ALREADY_EXISTS=4）
-    override suspend fun copyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Boolean): Int {
+    suspend fun copyFile(
+        srcRootId: Long,
+        srcPath: String,
+        dstRootId: Long,
+        dstPath: String,
+        overwrite: Boolean
+    ): FileCopyResult = copyFile(
+        srcRootId, srcPath, dstRootId, dstPath, overwrite, copyToken = 0L
+    )
+
+    override suspend fun copyFile(
+        srcRootId: Long,
+        srcPath: String,
+        dstRootId: Long,
+        dstPath: String,
+        overwrite: Boolean,
+        copyToken: Long
+    ): FileCopyResult {
         if (!SmbPathPolicy.isSafePath(srcPath) || !SmbPathPolicy.isSafePath(dstPath)) {
-            return SmbErrorCode.PROTOCOL
+            return FileCopyResult(SmbErrorCode.PROTOCOL)
         }
         return withContext(Dispatchers.IO) {
-            val srcRoot = smbRootDao.getById(srcRootId) ?: return@withContext SmbErrorCode.NOT_FOUND
-            val dstRoot = smbRootDao.getById(dstRootId) ?: return@withContext SmbErrorCode.NOT_FOUND
+            val srcRoot = smbRootDao.getById(srcRootId)
+                ?: return@withContext FileCopyResult(SmbErrorCode.NOT_FOUND)
+            val dstRoot = smbRootDao.getById(dstRootId)
+                ?: return@withContext FileCopyResult(SmbErrorCode.NOT_FOUND)
             when (val injectSrc = ensureNativeRoot(srcRoot)) {
                 SmbErrorCode.OK -> Unit
-                else -> return@withContext injectSrc
+                else -> return@withContext FileCopyResult(injectSrc)
             }
             // 跨根时还需 ensure 目标根（同根已 ensure）
             if (dstRootId != srcRootId) {
                 when (val injectDst = ensureNativeRoot(dstRoot)) {
                     SmbErrorCode.OK -> Unit
-                    else -> return@withContext injectDst
+                    else -> return@withContext FileCopyResult(injectDst)
                 }
             }
             try {
-                native.smbCopyFile(srcRootId, srcPath, dstRootId, dstPath, if (overwrite) 1 else 0)
+                FileCopyResult.parseNative(
+                    native.smbCopyFileResult(
+                        srcRootId,
+                        srcPath,
+                        dstRootId,
+                        dstPath,
+                        if (overwrite) 1 else 0,
+                        copyToken
+                    )
+                ) ?: FileCopyResult(SmbErrorCode.PROTOCOL)
             } catch (_: UnsatisfiedLinkError) {
-                SmbErrorCode.NATIVE_UNAVAILABLE
+                FileCopyResult(SmbErrorCode.NATIVE_UNAVAILABLE)
             }
         }
     }
 
-    // V1.5 取消当前复制（native 分块边界中断，自动清理临时文件）
-    override fun cancelCopy() {
+    // V1.5 取消指定复制；令牌可在 Repository 做根注入时提前抵达 Native。
+    override fun cancelCopy(copyToken: Long) {
         try {
-            native.smbCancelCopy()
+            native.smbCancelCopy(copyToken)
         } catch (_: UnsatisfiedLinkError) {
             // JNI 未编入时无正在执行的 native 拷贝，无需处理
         }

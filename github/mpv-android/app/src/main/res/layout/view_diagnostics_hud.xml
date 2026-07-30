@@ -30,6 +30,15 @@
         android:textSize="11sp" />
 
     <TextView
+        android:id="@+id/diagnosticsHudFps"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/ui_bar_on_dark"
+        android:textSize="11sp" />
+
+    <TextView
         android:id="@+id/diagnosticsHudSpeed"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

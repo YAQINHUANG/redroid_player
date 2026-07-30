@@ -29,6 +29,8 @@ void smb_clear_roots(void);
 /* stat JSON 格式: {"name":"...","isDirectory":0|1,"size":N,"mtime":N} */
 char *smb_list_dir(long rootId, const char *path);
 char *smb_stat(long rootId, const char *path);
+/* 只读计算单个文件的 SHA-256；成功返回 64 位小写十六进制，调用方以 smb_free_string 释放。 */
+char *smb_sha256(long rootId, const char *path);
 void smb_free_string(char *str);
 
 /* B7 防护：获取当前正在播放的 SMB URI，删除前比对 */
@@ -47,12 +49,12 @@ int smb_purge_from_trash(long rootId, const char *trashPath);
 int smb_verify_trash(long rootId, const char *trashRelPath);
 
 /* V1.5 文件复制：分块拷贝 src→dst（同根或跨根），临时文件 + 原子改名。
- * 使用独立 SMB 连接（不占用浏览会话锁），返回 0 成功或 SmbErrorCode（CANCELED=12）。
+ * 使用独立 SMB 连接（不占用浏览会话锁），一次返回 code/committed/residualPaths JSON。
  * 同一时刻仅允许一个拷贝在执行（Kotlin FileOperationManager 串行队列保证）。
  * overwrite：1=OVERWRITE（备份旧目标后原子替换并支持失败回滚）；0=RENAME/无冲突（直接 rename，竞态 EEXIST 返回 ALREADY_EXISTS=4） */
-int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const char *dstPath, int overwrite);
-/* 取消当前拷贝（线程安全，随时可调；拷贝循环在下一分块边界退出并清理临时文件） */
-void smb_cancel_copy(void);
+char *smb_copy_file_result(long srcRootId, const char *srcPath, long dstRootId, const char *dstPath, int overwrite, unsigned long long copy_token);
+/* 取消指定拷贝（线程安全；令牌可在 JNI 启动前到达，且仅传输态中断连接）。 */
+void smb_cancel_copy(unsigned long long copy_token);
 /* 当前拷贝进度（已传输字节 / 总字节），无拷贝进行时为上次结果 */
 long long smb_get_copy_progress(void);
 long long smb_get_copy_total(void);

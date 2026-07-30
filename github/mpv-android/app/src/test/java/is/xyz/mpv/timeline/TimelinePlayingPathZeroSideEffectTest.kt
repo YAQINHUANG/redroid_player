@@ -58,7 +58,6 @@ class TimelinePlayingPathZeroSideEffectTest {
         controller.tickPlayheadFrameForTest()
         shadowOf(Looper.getMainLooper()).idle()
         controller.maybeScheduleIdleFillForTest()
-        controller.maybeSchedulePlayingLookaheadFillForTest()
         shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(0, host.playingPathSetPausedCount)

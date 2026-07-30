@@ -13,9 +13,13 @@ import `is`.xyz.mpv.MPVLib.MpvFormat.MPV_FORMAT_FLAG
 import `is`.xyz.mpv.MPVLib.MpvFormat.MPV_FORMAT_INT64
 import `is`.xyz.mpv.MPVLib.MpvFormat.MPV_FORMAT_NONE
 import `is`.xyz.mpv.MPVLib.MpvFormat.MPV_FORMAT_STRING
+import `is`.xyz.mpv.player.PlaybackTimingPolicy
 import kotlin.reflect.KProperty
 
 internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(context, attrs) {
+    private var configuredVideoSync = "audio"
+    private var appliedDecoderSkipFrame = "default"
+
     override fun initOptions() {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 
@@ -82,7 +86,8 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         }
 
         val vidsync = sharedPreferences.getString("video_sync", resources.getString(R.string.pref_video_interpolation_sync_default))
-        MPVLib.setOptionString("video-sync", vidsync!!)
+        configuredVideoSync = vidsync!!
+        MPVLib.setOptionString("video-sync", configuredVideoSync)
 
         if (sharedPreferences.getBoolean("video_interpolation", false))
             MPVLib.setOptionString("interpolation", "yes")
@@ -308,7 +313,54 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         get() = MPVLib.getPropertyDouble("speed")
             // observe 注册为 STRING 时 double 读取可能为空，回退解析字符串，避免 Host 误判为 1.0。
             ?: MPVLib.getPropertyString("speed")?.toDoubleOrNull()
-        set(speed) = MPVLib.setPropertyDouble("speed", speed!!)
+        set(speed) {
+            val requestedSpeed = speed!!
+            applyPlaybackTimingPolicy(requestedSpeed)
+            MPVLib.setPropertyDouble("speed", requestedSpeed)
+        }
+
+    internal fun refreshPlaybackTimingPolicy() {
+        val requestedSpeed = playbackSpeed ?: return
+        applyPlaybackTimingPolicy(requestedSpeed)
+    }
+
+    private fun applyPlaybackTimingPolicy(requestedSpeed: Double) {
+            val selectedAudio = MPVLib.getPropertyBoolean("current-tracks/audio/selected")
+            val aid = MPVLib.getPropertyInt("aid")
+            val hasAudioTrack = hasAudioTrackForTiming()
+            val hasAudio = PlaybackTimingPolicy.hasSelectedAudio(selectedAudio, aid, hasAudioTrack)
+            val videoSync = PlaybackTimingPolicy.videoSyncFor(requestedSpeed, hasAudio, configuredVideoSync)
+            val frameDrop = PlaybackTimingPolicy.frameDropFor(requestedSpeed)
+            val decoderSkipFrame = PlaybackTimingPolicy.decoderSkipFrameFor(requestedSpeed, hasAudio)
+            val skipFrameResult = if (decoderSkipFrame != appliedDecoderSkipFrame) {
+                val result = MPVLib.setOptionString("vd-lavc-skipframe", decoderSkipFrame)
+                if (result == 0)
+                    appliedDecoderSkipFrame = decoderSkipFrame
+                result
+            } else {
+                0
+            }
+            val syncResult = MPVLib.setOptionString("video-sync", videoSync)
+            val frameDropResult = MPVLib.setOptionString("framedrop", frameDrop)
+            Log.v(
+                TAG,
+                "timing policy speed=$requestedSpeed selectedAudio=$selectedAudio aid=$aid " +
+                    "hasAudioTrack=$hasAudioTrack hasAudio=$hasAudio videoSync=$videoSync result=$syncResult " +
+                    "framedrop=$frameDrop result=$frameDropResult " +
+                    "decoderSkipFrame=$decoderSkipFrame result=$skipFrameResult " +
+                    "appliedVideoSync=${MPVLib.getPropertyString("video-sync") ?: "unknown"} " +
+                    "appliedFramedrop=${MPVLib.getPropertyString("framedrop") ?: "unknown"}"
+            )
+    }
+
+    /** 选中音轨属性不可用时，从已加载的 track-list 判断是否存在音轨。 */
+    private fun hasAudioTrackForTiming(): Boolean? {
+        val count = MPVLib.getPropertyInt("track-list/count") ?: return null
+        for (index in 0 until count) {
+            if (MPVLib.getPropertyString("track-list/$index/type") == "audio") return true
+        }
+        return false
+    }
 
     var subDelay: Double?
         get() = MPVLib.getPropertyDouble("sub-delay")

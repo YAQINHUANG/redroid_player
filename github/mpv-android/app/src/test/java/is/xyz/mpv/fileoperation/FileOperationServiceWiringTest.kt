@@ -1,6 +1,7 @@
 package `is`.xyz.mpv.fileoperation
 
 import java.io.File
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,5 +21,10 @@ class FileOperationServiceWiringTest {
             source.indexOf("if (active.isEmpty())")
         )
         assertTrue(filterBody.contains("TaskState.QUEUED"))
+    }
+
+    @Test
+    fun `服务创建不得把当前冲突等待任务误判为重启残留`() {
+        assertFalse(source.contains("RESIDUAL_CONFLICT"))
     }
 }

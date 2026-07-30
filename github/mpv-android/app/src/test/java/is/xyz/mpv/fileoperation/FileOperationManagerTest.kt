@@ -428,7 +428,7 @@ class FileOperationManagerTest {
     fun `networkError_marksFailed_noRetry`() = runBlocking {
         val repo = FakeFileOperationRepo()
         repo.statExists("/Movies/a.mkv", size = 1000L)
-        repo.copyFileResult = SmbErrorCode.NETWORK
+        repo.copyFileResult = FileCopyResult(SmbErrorCode.NETWORK)
         val mgr = FileOperationManager(repo)
         val task = newTask()
         mgr.submit(task)
@@ -566,6 +566,35 @@ class FileOperationManagerTest {
     }
 
     @Test
+    fun `sourceStatTimeout_marksTimeoutRatherThanNotFound`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statError = SmbErrorCode.TIMEOUT
+        val mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals("TIMEOUT", task.error)
+        assertTrue(repo.copyFileCalls.isEmpty())
+    }
+
+    @Test
+    fun `destinationStatTimeout_marksTimeoutWithoutStartingCopy`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv")
+        repo.statError = SmbErrorCode.TIMEOUT
+        val mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals("TIMEOUT", task.error)
+        assertTrue(repo.copyFileCalls.isEmpty())
+    }
+
+    @Test
     fun `submit_serializesNativeCopyTasks`() = runBlocking {
         val repo = FakeFileOperationRepo()
         repo.statExists("/Movies/a.mkv")
@@ -673,6 +702,144 @@ class FileOperationManagerTest {
         assertEquals(1, repo.cancelCopyCalls)
         assertEquals(1, repo.copyFileCalls.size)
         assertTrue(repo.deleteCalls.none { it.path.startsWith("/Movies/") })
+    }
+
+    @Test
+    fun `cancel_copyWithTempCleanupFailure_recordsExactResidualPath`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        repo.copyFileResult = FileCopyResult(
+            code = SmbErrorCode.CANCELED,
+            residualPaths = listOf("root/sub/TV/a.mkv.nasplayer.tmp")
+        )
+        val copyStarted = CompletableDeferred<Unit>()
+        val allowCopyToReturn = CompletableDeferred<Unit>()
+        repo.copyFileHook = {
+            copyStarted.complete(Unit)
+            allowCopyToReturn.await()
+        }
+        val mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        val submitJob = async { mgr.submit(task) }
+        copyStarted.await()
+        mgr.cancel(task.id)
+        allowCopyToReturn.complete(Unit)
+        submitJob.await()
+
+        assertEquals(TaskState.CANCELED, task.state)
+        assertEquals(
+            listOf("root/sub/TV/a.mkv.nasplayer.tmp"),
+            task.residualPaths
+        )
+        assertEquals(
+            "CANCELED_RESIDUAL:root/sub/TV/a.mkv.nasplayer.tmp",
+            task.error
+        )
+    }
+
+    @Test
+    fun `cancel_beforeNativeStart_usesTheSameCopyTokenForDeferredNativeCancellation`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        val copyStarted = CompletableDeferred<Unit>()
+        val allowCopyToReturn = CompletableDeferred<Unit>()
+        repo.copyFileHook = {
+            copyStarted.complete(Unit)
+            allowCopyToReturn.await()
+        }
+        val mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        val submitJob = async { mgr.submit(task) }
+        copyStarted.await()
+        mgr.cancel(task.id)
+        allowCopyToReturn.complete(Unit)
+        submitJob.await()
+
+        assertEquals(TaskState.CANCELED, task.state)
+        assertEquals(1, repo.copyFileCalls.size)
+        assertEquals(listOf(repo.copyFileCalls.single().copyToken), repo.cancelCopyTokens)
+    }
+
+    @Test
+    fun `failedCopyWithTempCleanupFailure_recordsExactResidualPath`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        repo.copyFileResult = FileCopyResult(
+            code = SmbErrorCode.NETWORK,
+            residualPaths = listOf("root/sub/TV/a.mkv.nasplayer.tmp")
+        )
+        val mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        mgr.submit(task)
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals(
+            listOf("root/sub/TV/a.mkv.nasplayer.tmp"),
+            task.residualPaths
+        )
+        assertEquals(
+            "NETWORK_RESIDUAL:root/sub/TV/a.mkv.nasplayer.tmp",
+            task.error
+        )
+    }
+
+    @Test
+    fun `renameRaceWithResidual_stopsBeforeTryingAnotherName`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        repo.statExists("/TV/a.mkv", size = 2000L)
+        repo.copyFileResult = FileCopyResult(
+            code = SmbErrorCode.ALREADY_EXISTS,
+            residualPaths = listOf("root/sub/TV/a(1).mkv.nasplayer.tmp")
+        )
+        val mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        mgr.submit(task)
+        mgr.resolveConflict(
+            task.id,
+            ConflictDecision(ConflictResolution.RENAME, applyToAll = false)
+        )
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals(1, repo.copyFileCalls.size)
+        assertEquals(
+            "ALREADY_EXISTS_RESIDUAL:root/sub/TV/a(1).mkv.nasplayer.tmp",
+            task.error
+        )
+    }
+
+    @Test
+    fun `committedOverwriteWithBackupResidual_completesAndReportsExactPath`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.statExists("/Movies/a.mkv", size = 1000L)
+        repo.statExists("/TV/a.mkv", size = 2000L)
+        repo.copyFileResult = FileCopyResult(
+            code = SmbErrorCode.OK,
+            committed = true,
+            residualPaths = listOf("root/sub/TV/a.mkv.nasplayer.bak.42")
+        )
+        val mgr = FileOperationManager(repo)
+        val task = newTask()
+
+        mgr.submit(task)
+        mgr.resolveConflict(
+            task.id,
+            ConflictDecision(ConflictResolution.OVERWRITE, applyToAll = false)
+        )
+
+        assertEquals(TaskState.COMPLETED, task.state)
+        assertEquals(
+            listOf("root/sub/TV/a.mkv.nasplayer.bak.42"),
+            task.residualPaths
+        )
+        assertEquals(
+            "COMPLETED_RESIDUAL:root/sub/TV/a.mkv.nasplayer.bak.42",
+            task.error
+        )
     }
 
     @Test

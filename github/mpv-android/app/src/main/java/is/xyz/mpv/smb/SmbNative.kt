@@ -8,6 +8,8 @@ interface SmbNative {
     fun smbRemoveRoot(rootId: Long)
     fun smbListDir(rootId: Long, path: String): String?
     fun smbStat(rootId: Long, path: String): String?
+    // 对已配置 SMB 根中的单个文件计算 SHA-256；只读，失败返回 null。
+    fun smbSha256(rootId: Long, path: String): String?
     fun smbRename(rootId: Long, oldPath: String, newPath: String): Int
     fun smbUnlink(rootId: Long, path: String): Int
     fun smbRmdir(rootId: Long, path: String): Int
@@ -18,11 +20,10 @@ interface SmbNative {
     fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int
     fun smbGetActivePlayPath(): String?
     fun smbGetLastError(): String?
-    // V1.5 文件复制（分块拷贝 + 临时文件 + 原子改名，详见 smb_stream.cpp smb_copy_file）
-    // overwrite=true 覆盖；false 不覆盖（竞态 EEXIST 返回 ALREADY_EXISTS=4）
-    fun smbCopyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Int): Int
-    // V1.5 取消当前复制
-    fun smbCancelCopy() {}
+    // V1.5 文件复制：一次返回结构化结果；copyToken 与取消请求绑定，覆盖 JNI 启动前窗口。
+    fun smbCopyFileResult(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Int, copyToken: Long): String?
+    // V1.5 取消指定复制；仅传输态关闭 socket，提交态保持事务完整。
+    fun smbCancelCopy(copyToken: Long) {}
     // V1.5 当前拷贝进度查询（同步，读 native 全局原子量，无 IO）
     fun smbGetCopyProgress(): Long
     fun smbGetCopyTotal(): Long
@@ -34,6 +35,7 @@ interface SmbNative {
         override fun smbRemoveRoot(rootId: Long) = MPVLib.smbRemoveRoot(rootId)
         override fun smbListDir(rootId: Long, path: String): String? = MPVLib.smbListDir(rootId, path)
         override fun smbStat(rootId: Long, path: String): String? = MPVLib.smbStat(rootId, path)
+        override fun smbSha256(rootId: Long, path: String): String? = MPVLib.smbSha256(rootId, path)
         override fun smbRename(rootId: Long, oldPath: String, newPath: String): Int = MPVLib.smbRename(rootId, oldPath, newPath)
         override fun smbUnlink(rootId: Long, path: String): Int = MPVLib.smbUnlink(rootId, path)
         override fun smbRmdir(rootId: Long, path: String): Int = MPVLib.smbRmdir(rootId, path)
@@ -44,9 +46,9 @@ interface SmbNative {
         override fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int = MPVLib.smbVerifyTrash(rootId, trashRelPath)
         override fun smbGetActivePlayPath(): String? = MPVLib.smbGetActivePlayPath()
         override fun smbGetLastError(): String? = MPVLib.smbGetLastError()
-        override fun smbCopyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Int): Int =
-            MPVLib.smbCopyFile(srcRootId, srcPath, dstRootId, dstPath, overwrite)
-        override fun smbCancelCopy() = MPVLib.smbCancelCopy()
+        override fun smbCopyFileResult(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Int, copyToken: Long): String? =
+            MPVLib.smbCopyFileResult(srcRootId, srcPath, dstRootId, dstPath, overwrite, copyToken)
+        override fun smbCancelCopy(copyToken: Long) = MPVLib.smbCancelCopy(copyToken)
         override fun smbGetCopyProgress(): Long = MPVLib.smbGetCopyProgress()
         override fun smbGetCopyTotal(): Long = MPVLib.smbGetCopyTotal()
     }

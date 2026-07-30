@@ -3,6 +3,7 @@ package `is`.xyz.mpv.diagnostics
 import android.content.Context
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.settings.PathRedactor
+import java.util.Locale
 
 data class DiagnosticSnapshot(
     val preferredLabel: String,
@@ -11,12 +12,27 @@ data class DiagnosticSnapshot(
     val cacheText: String,
     val speedText: String,
     val smbText: String,
-    val fallbackNote: String = ""
+    val fallbackNote: String = "",
+    val containerFps: Double? = null,
+    val outputFps: Double? = null,
+    val decoderDroppedFrames: Long? = null,
+    val voDroppedFrames: Long? = null
 ) {
+    val fpsText: String
+        get() = DiagnosticFormat.formatFps(containerFps, outputFps)
+
+    val droppedText: String
+        get() = DiagnosticFormat.formatDroppedFrames(
+            decoderDroppedFrames,
+            voDroppedFrames,
+            droppedFrames
+        )
+
     fun toHudLines(context: Context): List<Pair<String, String>> {
         val lines = mutableListOf(
             context.getString(R.string.diag_decode) to "$preferredLabel → $actualDecoder",
-            context.getString(R.string.diag_dropped) to "$droppedFrames",
+            context.getString(R.string.diag_fps) to fpsText,
+            context.getString(R.string.diag_dropped) to droppedText,
             context.getString(R.string.diag_cache) to cacheText,
             context.getString(R.string.diag_speed) to speedText,
             context.getString(R.string.diag_smb) to smbText
@@ -29,6 +45,15 @@ data class DiagnosticSnapshot(
 }
 
 object DiagnosticFormat {
+    fun formatFps(containerFps: Double?, outputFps: Double?): String {
+        return "源=${formatFpsValue(containerFps)} / 输出=${formatFpsValue(outputFps)}"
+    }
+
+    fun formatDroppedFrames(decoder: Long?, vo: Long?, fallback: Long): String {
+        if (decoder == null && vo == null) return fallback.toString()
+        return "解码=${decoder ?: "—"}, 输出=${vo ?: "—"}"
+    }
+
     fun formatSpeed(bytesPerSec: Long): String {
         if (bytesPerSec <= 0L) return "0 bps"
         val bits = bytesPerSec * 8.0
@@ -42,6 +67,11 @@ object DiagnosticFormat {
     fun formatCachePercent(state: Long?): String {
         if (state == null || state < 0) return "—"
         return "${state.coerceIn(0, 100)}%"
+    }
+
+    private fun formatFpsValue(value: Double?): String {
+        if (value == null || !value.isFinite() || value <= 0.0) return "—"
+        return String.format(Locale.US, "%.2f", value)
     }
 
     /** 从路径提取 SMB host:port；非 SMB → local；绝不含密码 */

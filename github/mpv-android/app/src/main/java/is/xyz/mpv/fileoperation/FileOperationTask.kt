@@ -43,7 +43,7 @@ enum class TaskState {
  * @param speed 当前传输速度（字节/秒；H-3 轮询计算，仅 RUNNING 文件任务有意义）
  * @param state 当前状态
  * @param error 失败/取消原因（错误码名或网络断线标记）
- * @param residualTempPath 取消时 unlink 临时文件失败的残留路径（M-7，下次复制将 O_TRUNC 覆盖无害）
+ * @param residualPaths Native 复制清理后仍存在的精确路径（临时文件或覆盖备份）
  */
 data class FileOperationTask(
     val id: String,
@@ -60,7 +60,7 @@ data class FileOperationTask(
     var speed: Long = 0L,
     @Volatile var state: TaskState = TaskState.QUEUED,
     var error: String? = null,
-    var residualTempPath: String? = null
+    var residualPaths: List<String> = emptyList()
 ) {
     /**
      * 进度百分比，clamp [0,100]。
@@ -104,11 +104,13 @@ data class FileOperationTask(
         state = TaskState.FAILED
     }
 
-    /** 标记取消：state → CANCELED；可选记录残留临时路径（M-7） */
+    /** 标记取消：state → CANCELED；无新路径时保留既有残留，有新路径时去重合并。 */
     @Synchronized
-    fun markCanceled(residualTempPath: String? = null) {
+    fun markCanceled(residualPaths: List<String>? = null) {
         if (state == TaskState.COMPLETED || state == TaskState.FAILED || state == TaskState.CANCELED) return
-        this.residualTempPath = residualTempPath
+        if (residualPaths != null) {
+            this.residualPaths = (this.residualPaths + residualPaths).distinct()
+        }
         state = TaskState.CANCELED
     }
 

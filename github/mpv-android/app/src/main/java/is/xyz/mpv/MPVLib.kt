@@ -56,6 +56,7 @@ object MPVLib {
     // 目录枚举/属性：返回 JSON 字符串或 null（错误码通过 smbGetLastError 查询）
     external fun smbListDir(rootId: Long, path: String): String?
     external fun smbStat(rootId: Long, path: String): String?
+    external fun smbSha256(rootId: Long, path: String): String?
     // 文件操作：返回错误码（0=成功，非 0 见 SmbErrorCode）
     external fun smbRename(rootId: Long, oldPath: String, newPath: String): Int
     external fun smbUnlink(rootId: Long, path: String): Int
@@ -68,11 +69,10 @@ object MPVLib {
     // B7 防护：获取当前正在播放的文件 URI，删除前比对
     external fun smbGetActivePlayPath(): String?
     external fun smbSetActivePlayPath(ownerId: Long, uri: String?)
-    // V1.5 文件复制：分块拷贝 src→dst（dstRootId 可与 srcRootId 不同），返回 SmbErrorCode
-    // overwrite=true 覆盖（先 unlink dst 再 rename）；false 不覆盖（直接 rename，竞态 EEXIST 返回 ALREADY_EXISTS=4）
-    external fun smbCopyFile(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Int): Int
-    // V1.5 取消当前复制（native 全局原子量，拷贝循环在下一分块边界退出并清理临时文件）
-    external fun smbCancelCopy()
+    // V1.5 文件复制：dst→bak→tmp→dst；单次返回 code/committed/residualPaths JSON。
+    // copyToken 与取消绑定；传输态立即中断，提交态不打断原子事务。
+    external fun smbCopyFileResult(srcRootId: Long, srcPath: String, dstRootId: Long, dstPath: String, overwrite: Int, copyToken: Long): String?
+    external fun smbCancelCopy(copyToken: Long)
     // V1.5 当前拷贝进度（已传输字节 / 总字节），无拷贝进行时为上次结果
     external fun smbGetCopyProgress(): Long
     external fun smbGetCopyTotal(): Long

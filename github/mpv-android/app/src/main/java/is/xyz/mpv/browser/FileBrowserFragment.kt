@@ -99,6 +99,7 @@ class FileBrowserFragment : Fragment() {
     private var currentEntries: List<SmbEntry> = emptyList()
     private var currentQuery: String = ""
     private var currentTypeFilter: EntryType? = null
+    private var refreshAfterTransferList = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_file_browser, container, false)
@@ -145,7 +146,10 @@ class FileBrowserFragment : Fragment() {
         transferBadge = view.findViewById(R.id.transferBadge)
         btnPaste.setOnClickListener { onPaste() }
         btnCancelPaste.setOnClickListener { exitPasteMode() }
-        btnTransferList.setOnClickListener { startActivity(TransferListActivity.intent(requireContext())) }
+        btnTransferList.setOnClickListener {
+            refreshAfterTransferList = true
+            startActivity(TransferListActivity.intent(requireContext()))
+        }
         view.findViewById<View>(R.id.btnBack).setOnClickListener {
             if (!handleBackPressed()) requireActivity().finish()
         }
@@ -488,6 +492,10 @@ class FileBrowserFragment : Fragment() {
         super.onResume()
         FileOperationService.getManager(requireContext()).addListener(fileOpListener)
         updateBadge()
+        if (refreshAfterTransferList) {
+            refreshAfterTransferList = false
+            loadCurrentDir()
+        }
     }
 
     override fun onPause() {
@@ -565,17 +573,45 @@ class FileBrowserFragment : Fragment() {
                 entry.isVideo() -> getString(R.string.browser_type_video)
                 else -> getString(R.string.browser_type_file)
             }
-            val msg = buildString {
+            val canHash = !entry.isDirectory
+            val unknownHash = getString(R.string.browser_props_sha256_unknown)
+            fun renderMessage(sha256: String?) = buildString {
                 append("${getString(R.string.browser_props_type)}: $typeStr\n")
                 append("${getString(R.string.browser_props_size)}: $sizeStr\n")
                 append("${getString(R.string.browser_props_modified)}: $modStr\n")
                 append("${getString(R.string.browser_props_path)}: ${root.share}/$fullPath")
+                if (canHash) {
+                    append("\n${getString(R.string.browser_props_sha256)}: ${sha256 ?: unknownHash}")
+                }
             }
-            AlertDialog.Builder(requireContext())
+            val builder = AlertDialog.Builder(requireContext())
                 .setTitle(entry.name)
-                .setMessage(msg)
-                .setPositiveButton(android.R.string.ok, null)
-                .show()
+                .setMessage(renderMessage(null))
+                .setPositiveButton(
+                    if (canHash) R.string.browser_props_sha256_calculate else android.R.string.ok,
+                    null
+                )
+            if (canHash) {
+                builder.setNegativeButton(android.R.string.cancel, null)
+            }
+            val dialog = builder.create()
+            dialog.setOnShowListener {
+                if (!canHash) return@setOnShowListener
+                val hashButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                hashButton.setOnClickListener {
+                    hashButton.isEnabled = false
+                    hashButton.text = getString(R.string.browser_props_sha256_calculating)
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val sha256 = withContext(Dispatchers.IO) { repo.sha256(root.id, fullPath) }
+                        if (!dialog.isShowing) return@launch
+                        dialog.setMessage(renderMessage(sha256))
+                        hashButton.isEnabled = true
+                        hashButton.text = getString(android.R.string.ok)
+                        hashButton.setOnClickListener { dialog.dismiss() }
+                    }
+                }
+            }
+            dialog.show()
         }
     }
 

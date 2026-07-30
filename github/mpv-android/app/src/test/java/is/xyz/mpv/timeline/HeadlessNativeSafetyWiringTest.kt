@@ -32,6 +32,15 @@ class HeadlessNativeSafetyWiringTest {
     }
 
     @Test
+    fun `thumbnail scaler uses fast software options`() {
+        val nativeSource = source("src/main/jni/thumbnail_headless.cpp")
+        assertTrue(nativeSource.contains("mpv_set_option_string(g_thumb, \"sws-scaler\", \"bilinear\")"))
+        assertTrue(nativeSource.contains("mpv_set_option_string(g_thumb, \"sws-fast\", \"yes\")"))
+        assertTrue(nativeSource.contains("mpv_set_option_string(g_thumb, \"vf\", \"scale=384:-2\")"))
+        assertTrue(nativeSource.contains("absolute+keyframes"))
+    }
+
+    @Test
     fun `Activity销毁主实例前必须等待无头实例销毁完成`() {
         val activity = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
         val controller = source(

@@ -27,7 +27,6 @@ import `is`.xyz.mpv.smb.SmbRepository
  * 职责：
  * - 持有单例 [FileOperationManager]（跨 Activity 共享）。
  * - 前台 dataSync 保活；通知栏进度（500ms 节流，H-1）。
- * - onCreate 检查残留 AWAITING_CONFLICT 任务标记 FAILED（L-5）。
  * - 队列空（无 RUNNING/AWAITING_CONFLICT 任务）时 stopSelf。
  *
  * 使用方式：
@@ -43,13 +42,6 @@ class FileOperationService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        // L-5: 残留 AWAITING_CONFLICT 任务标记 FAILED（服务被杀重启后无法恢复对话框）
-        val mgr = getManager(this)
-        for (task in mgr.snapshot()) {
-            if (task.state == TaskState.AWAITING_CONFLICT) {
-                task.markFailed("RESIDUAL_CONFLICT")
-            }
-        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

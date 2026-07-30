@@ -81,6 +81,18 @@ class SmbRepositoryTest {
     }
 
     @Test
+    fun `属性查询超时保留Native错误码`() = runBlocking {
+        val (repo, _, _) = makeMockSetup(
+            fakeNative = FakeNative(lastError = "${SmbErrorCode.TIMEOUT}:timed out")
+        )
+
+        val result = repo.statWithResult(1L, "/Movies/a.mkv")
+
+        assertNull(result.entry)
+        assertEquals(SmbErrorCode.TIMEOUT, result.code)
+    }
+
+    @Test
     fun `重命名和新建拒绝目录穿越`() = runBlocking {
         val (repo, _, _) = makeMockSetup()
 

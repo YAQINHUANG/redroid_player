@@ -29,7 +29,9 @@ class TransferItemFormatter {
         val showSpeedEta: Boolean,
         val bytesText: String?,
         val speedText: String?,
-        val etaText: String?
+        val etaText: String?,
+        val detailText: String?,
+        val detailWarning: Boolean
     )
 
     /**
@@ -63,6 +65,24 @@ class TransferItemFormatter {
             val remaining = (task.totalBytes - task.transferredBytes).coerceAtLeast(0L)
             formatEta(remaining, task.speed)
         } else null
+        val detailWarning = task.state == TaskState.COMPLETED && task.residualPaths.isNotEmpty()
+        val detailText = when {
+            task.residualPaths.isNotEmpty() -> {
+                val resId = if (detailWarning) {
+                    R.string.file_op_residual_warning
+                } else {
+                    R.string.file_op_residual_error
+                }
+                String.format(
+                    Locale.ROOT,
+                    stateLabelRes(resId),
+                    task.residualPaths.joinToString("\n")
+                )
+            }
+            task.state in TERMINAL_STATES && task.error != null ->
+                String.format(Locale.ROOT, stateLabelRes(R.string.file_op_error_detail), task.error)
+            else -> null
+        }
         return DisplayItem(
             fileName = fileName,
             stateLabel = stateLabel,
@@ -72,7 +92,9 @@ class TransferItemFormatter {
             showSpeedEta = showSpeedEta,
             bytesText = bytesText,
             speedText = speedText,
-            etaText = etaText
+            etaText = etaText,
+            detailText = detailText,
+            detailWarning = detailWarning
         )
     }
 
@@ -117,6 +139,9 @@ class TransferItemFormatter {
     companion object {
         private val ACTIVE_STATES = setOf(
             TaskState.RUNNING, TaskState.AWAITING_CONFLICT, TaskState.QUEUED
+        )
+        private val TERMINAL_STATES = setOf(
+            TaskState.COMPLETED, TaskState.FAILED, TaskState.CANCELED
         )
     }
 }

@@ -15,4 +15,11 @@ object SmbPathPolicy {
         if (path.toByteArray(Charsets.UTF_8).size > MAX_PATH_BYTES) return false
         return path.split('/').none { it == "." || it == ".." }
     }
+
+    /** 将 UI 输入规范化为 Native 使用的共享内相对路径。 */
+    fun normalizeSubpath(raw: String): String? {
+        val normalized = raw.trim().trim('/')
+        if (normalized.isEmpty()) return ""
+        return normalized.takeIf(::isSafePath)
+    }
 }

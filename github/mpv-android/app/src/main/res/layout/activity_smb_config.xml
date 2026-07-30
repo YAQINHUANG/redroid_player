@@ -136,6 +136,24 @@
                 android:textColorHint="@color/ui_mut"
                 android:backgroundTint="@color/ui_line2" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/smb_subpath_hint"
+                android:textColor="@color/ui_ink"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="4dp" />
+
+            <EditText
+                android:id="@+id/subpathEdit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textUri"
+                android:singleLine="true"
+                android:textColor="@color/ui_ink"
+                android:textColorHint="@color/ui_mut"
+                android:backgroundTint="@color/ui_line2" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

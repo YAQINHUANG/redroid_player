@@ -34,6 +34,7 @@ extern "C" {
     jni_func(void, smbRemoveRoot, jlong jrootId);
     jni_func(jstring, smbListDir, jlong jrootId, jstring jpath);
     jni_func(jstring, smbStat, jlong jrootId, jstring jpath);
+    jni_func(jstring, smbSha256, jlong jrootId, jstring jpath);
     jni_func(jstring, smbGetActivePlayPath);
     jni_func(void, smbSetActivePlayPath, jlong jownerId, jstring juri);
     /* V1 文件操作 */
@@ -46,8 +47,8 @@ extern "C" {
     jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath);
     jni_func(jint, smbVerifyTrash, jlong jrootId, jstring jtrashRelPath);
     /* V1.5 文件复制 */
-    jni_func(jint, smbCopyFile, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath, jint joverwrite);
-    jni_func(void, smbCancelCopy);
+    jni_func(jstring, smbCopyFileResult, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath, jint joverwrite, jlong jcopyToken);
+    jni_func(void, smbCancelCopy, jlong jcopyToken);
     jni_func(jlong, smbGetCopyProgress);
     jni_func(jlong, smbGetCopyTotal);
 };
@@ -252,6 +253,17 @@ jni_func(jstring, smbStat, jlong jrootId, jstring jpath) {
     return result;
 }
 
+jni_func(jstring, smbSha256, jlong jrootId, jstring jpath) {
+    long rootId = (long)jrootId;
+    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    char *hash = smb_sha256(rootId, path);
+    if (path) env->ReleaseStringUTFChars(jpath, path);
+    if (!hash) return NULL;
+    jstring result = env->NewStringUTF(hash);
+    smb_free_string(hash);
+    return result;
+}
+
 jni_func(jstring, smbGetActivePlayPath) {
     const char *path = smb_get_active_play_path();
     if (!path || !path[0]) {
@@ -340,17 +352,27 @@ jni_func(jint, smbVerifyTrash, jlong jrootId, jstring jtrashRelPath) {
 
 /* ============ V1.5 文件复制 JNI 桥接 ============ */
 
-jni_func(jint, smbCopyFile, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath, jint joverwrite) {
+jni_func(jstring, smbCopyFileResult, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath, jint joverwrite, jlong jcopyToken) {
     const char *srcPath = jsrcPath ? env->GetStringUTFChars(jsrcPath, NULL) : NULL;
     const char *dstPath = jdstPath ? env->GetStringUTFChars(jdstPath, NULL) : NULL;
-    int ret = smb_copy_file((long)jsrcRootId, srcPath, (long)jdstRootId, dstPath, (int)joverwrite);
+    char *result = smb_copy_file_result(
+        (long)jsrcRootId,
+        srcPath,
+        (long)jdstRootId,
+        dstPath,
+        (int)joverwrite,
+        (unsigned long long)jcopyToken
+    );
     if (srcPath) env->ReleaseStringUTFChars(jsrcPath, srcPath);
     if (dstPath) env->ReleaseStringUTFChars(jdstPath, dstPath);
+    if (!result) return NULL;
+    jstring ret = env->NewStringUTF(result);
+    smb_free_string(result);
     return ret;
 }
 
-jni_func(void, smbCancelCopy) {
-    smb_cancel_copy();
+jni_func(void, smbCancelCopy, jlong jcopyToken) {
+    smb_cancel_copy((unsigned long long)jcopyToken);
 }
 
 jni_func(jlong, smbGetCopyProgress) {

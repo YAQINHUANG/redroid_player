@@ -25,6 +25,7 @@ class DiagnosticsHudController(
     private val handler = Handler(Looper.getMainLooper())
     private var root: View? = null
     private var decodeView: TextView? = null
+    private var fpsView: TextView? = null
     private var speedView: TextView? = null
     private var droppedView: TextView? = null
     private var cacheView: TextView? = null
@@ -48,6 +49,7 @@ class DiagnosticsHudController(
         if (root == null) {
             val v = LayoutInflater.from(context).inflate(R.layout.view_diagnostics_hud, host, false)
             decodeView = v.findViewById(R.id.diagnosticsHudDecode)
+            fpsView = v.findViewById(R.id.diagnosticsHudFps)
             speedView = v.findViewById(R.id.diagnosticsHudSpeed)
             droppedView = v.findViewById(R.id.diagnosticsHudDropped)
             cacheView = v.findViewById(R.id.diagnosticsHudCache)
@@ -76,6 +78,7 @@ class DiagnosticsHudController(
         root?.let { host.removeView(it) }
         root = null
         decodeView = null
+        fpsView = null
         speedView = null
         droppedView = null
         cacheView = null
@@ -88,8 +91,9 @@ class DiagnosticsHudController(
         val ctx = context
         decodeView?.text =
             "${ctx.getString(R.string.diag_decode)}: ${snap.preferredLabel} → ${snap.actualDecoder}"
+        fpsView?.text = "${ctx.getString(R.string.diag_fps)}: ${snap.fpsText}"
         speedView?.text = "${ctx.getString(R.string.diag_speed)}: ${snap.speedText}"
-        droppedView?.text = "${ctx.getString(R.string.diag_dropped)}: ${snap.droppedFrames}"
+        droppedView?.text = "${ctx.getString(R.string.diag_dropped)}: ${snap.droppedText}"
         cacheView?.text = "${ctx.getString(R.string.diag_cache)}: ${snap.cacheText}"
         smbView?.text = "${ctx.getString(R.string.diag_smb)}: ${snap.smbText}"
         noteView?.apply {
@@ -106,9 +110,11 @@ class DiagnosticsHudController(
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val mode = DecodeMode.resolve(prefs)
         val actual = MPVLib.getPropertyString("hwdec-current") ?: "—"
-        val dropped = (MPVLib.getPropertyInt("frame-drop-count")
-            ?: MPVLib.getPropertyInt("decoder-frame-drop-count")
-            ?: 0).toLong()
+        val voDropped = MPVLib.getPropertyInt("frame-drop-count")?.toLong()
+        val decoderDropped = MPVLib.getPropertyInt("decoder-frame-drop-count")?.toLong()
+        val dropped = (voDropped ?: decoderDropped ?: 0L)
+        val containerFps = MPVLib.getPropertyDouble("container-fps")
+        val outputFps = MPVLib.getPropertyDouble("estimated-vf-fps")
         val cacheState = MPVLib.getPropertyInt("cache-buffering-state")?.toLong()
         val cacheText = DiagnosticFormat.formatCachePercent(cacheState)
             .let { pct ->
@@ -129,7 +135,11 @@ class DiagnosticsHudController(
             cacheText = cacheText,
             speedText = DiagnosticFormat.formatSpeed(speedBytes),
             smbText = smbText,
-            fallbackNote = note
+            fallbackNote = note,
+            containerFps = containerFps,
+            outputFps = outputFps,
+            decoderDroppedFrames = decoderDropped,
+            voDroppedFrames = voDropped
         )
     }
 

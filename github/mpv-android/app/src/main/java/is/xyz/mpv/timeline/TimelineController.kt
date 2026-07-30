@@ -608,8 +608,6 @@ class TimelineController(
         if (coordinator.scrubbingActive) return false
         if (exactInFlight) return false
         if (operatingTimeline) return false
-        // 有 headless 源时播放中也可填槽（零主播放器干扰）
-        if (filmstripFrameSource != null) return true
         return treatAsPaused || host.isPaused()
     }
 
@@ -626,10 +624,9 @@ class TimelineController(
         }
         val paused = treatAsPaused || host.isPaused()
         val bucket = planner.bucketFor(model, model.playheadT)
-        // 播放中：有 headless 源时调度播放中填槽；否则只读 cache。
+        // 播放中只推进播放头；暂停后再调度缩略图填槽。
         if (!paused) {
             lastObservedFillBucket = bucket
-            maybeSchedulePlayingLookaheadFill()
             return true
         }
         // D：统一门禁；Scrub/Pinch/exact/operating 即使 treatAsPaused 也不得补图。
@@ -767,24 +764,6 @@ class TimelineController(
         cacheFillActive = false
     }
 
-    /**
-     * 播放中填槽：有 headless 源时用独立实例抽帧，零主播放器干扰。
-     * 无 headless 源时保持 PLAY-ZERO（no-op）。
-     */
-    private fun maybeSchedulePlayingLookaheadFill() {
-        // 无 headless 源：保持 PLAY-ZERO
-        if (filmstripFrameSource == null) return
-        // 播放中才调度
-        if (host.isPaused()) return
-        // 节流：播放中最多 2s 调度一次
-        val now = System.currentTimeMillis()
-        if (now - lastPlayingFillAtMs < PLAYING_FILL_INTERVAL_MS) return
-        lastPlayingFillAtMs = now
-        // 复用 cache fill 逻辑
-        maybeSchedulePausedCacheFill(treatAsPaused = true)
-    }
-    private var lastPlayingFillAtMs: Long = 0L
-
     private fun maybeSchedulePausedAdjacentFill(treatAsPaused: Boolean = false) {
         if (shouldUseMainSeekFill()) {
             maybeSchedulePausedSeekFill(treatAsPaused)
@@ -832,10 +811,8 @@ class TimelineController(
     }
 
     private fun applyCacheFillFrame(slot: ThumbSlot, raw: Bitmap?) {
-        // 有 headless 源时播放中也可应用帧；无源时仅暂停可应用。
-        val allowDuringPlayback = filmstripFrameSource != null
-        if (!canFillThumbnails(treatAsPaused = allowDuringPlayback) || densityGestureActive ||
-            coordinator.scrubbingActive || (!allowDuringPlayback && !host.isPaused())
+        if (!canFillThumbnails() || densityGestureActive ||
+            coordinator.scrubbingActive || !host.isPaused()
         ) {
             return
         }
@@ -1095,9 +1072,6 @@ class TimelineController(
          */
         private const val MAX_PAUSED_VISIBLE_FILL_SLOTS = 48
         private const val PERF_TAG = "TimelinePerf"
-        /** 播放中填槽节流间隔（ms）：避免 headless 实例过载。 */
-        private const val PLAYING_FILL_INTERVAL_MS = 2000L
-
         /**
          * kill-switch：true 恢复 SEEK-B 主 seek 填槽（默认 false = 标尺帧缓存路径）。
          */
@@ -1136,7 +1110,6 @@ class TimelineController(
     internal fun endDensityGestureForTest() = endDensityGesture()
     internal fun maybeScheduleIdleFillForTest() = maybeScheduleIdleFill()
     internal fun maybeSchedulePausedAdjacentFillForTest() = maybeSchedulePausedAdjacentFill()
-    internal fun maybeSchedulePlayingLookaheadFillForTest() = maybeSchedulePlayingLookaheadFill()
     internal fun canFillThumbnailsForTest(treatAsPaused: Boolean = false): Boolean =
         canFillThumbnails(treatAsPaused)
 

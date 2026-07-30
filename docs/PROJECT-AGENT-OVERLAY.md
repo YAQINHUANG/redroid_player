@@ -19,6 +19,12 @@
   HomeActivity 装机证据保持有效；root 2、M3-M9 和 M12 仍为 Required，未 push。
 - V7 (2026-07-28): 明确业务提交之后仅有事实源同步提交，避免把文档自身提交
   的哈希写成下一次提交的当前 HEAD；验收状态与 V6 保持不变。
+- V8 (2026-07-29): 同步 V1.5-ACCEPTANCE-2 最终终审；M3-M9/M12 真机门禁、
+  最终 APK 构建和 5556 总回归通过，V1.5-ACCEPTANCE-2 已 Closed；M10/M11
+  PASS-WARN 与 R0-TIMELINE-PERF-4X 仍保持独立限制。
+- V9 (2026-07-30): 同步关闭后对抗复审修复、562 项全量单测、WSL Native
+  重建和 5556 冷启动/UI 烟测；取消/断网残留矩阵因 SMB 凭证缺失保持
+  Required。该门禁关闭后，下一切片固定为 R0-TIMELINE-PERF-4X。
 
 > 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
 
@@ -93,7 +99,7 @@
 | V1-UI-2 播放界面 | 播放器UI（V3.5屏⑬-㉑）：时间置顶+5列控制+调速预设+进度条拖动+手势三分区+菜单面板 | 播放/暂停/seek/调速/手势/音轨字幕/比例旋转可用 | feature-addition |
 | V1-UI-3 设置与诊断 | 设置页+诊断HUD+媒体信息+解码模式+SMB根管理+打开方式（V3.5屏㉒-㉛） | 设置可保存+诊断显示+SMB根可编辑+Intent可打开 | feature-addition |
 | V2 固定中线时间线 | 时间模型 + 缩略图 + 预览实例 | 时间线可交互 + 降级回退 | feature-addition |
-| V1.5-ACCEPTANCE-2 文件操作验收 | 跨根复制/移动、递归、冲突、取消、断线、串行、播放限流与 UI | 代码门禁已通过；root 2、M3-M9、M12 真机矩阵全部通过 | verification-before-completion |
+| V1.5-ACCEPTANCE-2 文件操作验收 | 跨根复制/移动、递归、冲突、取消、断线、串行、播放限流与 UI | ✅ M3-M9/M12 真机矩阵与最终总回归通过；M10/M11 保留 PASS-WARN | verification-before-completion |
 | V1.6 轨道偏好 | 字幕、音轨、外挂匹配 | ✅ `333b353` Closed | — |
 | HEADLESS 性能闭环 | 独立抽帧与手势零 I/O | 性能对照、负载、真实双指通过 | performance-optimization |
 | V1.7 播放历史 | 云端同步与多设备续播 | V1.5 与 HEADLESS 阻断关闭 | feature-addition |

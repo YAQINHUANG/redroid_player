@@ -11,7 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** LOW-CLEANUP-1：诊断 HUD 字段化——5 独立 TextView + diag_speed=读取。 */
+/** M9：诊断 HUD 字段化——6 独立 TextView + 帧率与丢帧分源显示。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class DiagnosticsHudFieldBindingTest {
@@ -28,6 +28,7 @@ class DiagnosticsHudFieldBindingTest {
         )
         assertEquals(0, legacyBodyId)
         assertNotNull(root.findViewById(R.id.diagnosticsHudDecode))
+        assertNotNull(root.findViewById(R.id.diagnosticsHudFps))
         assertNotNull(root.findViewById(R.id.diagnosticsHudSpeed))
         assertNotNull(root.findViewById(R.id.diagnosticsHudDropped))
         assertNotNull(root.findViewById(R.id.diagnosticsHudCache))

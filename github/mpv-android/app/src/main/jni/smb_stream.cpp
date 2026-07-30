@@ -12,9 +12,12 @@
 #include <pthread.h>
 #include <string>
 #include <unordered_map>
+#include <vector>
 #include <ctime>
 
 #include <fcntl.h>
+#include <poll.h>
+#include <sys/socket.h>
 #include <unistd.h>
 #include <smb2/smb2.h>
 #include <smb2/libsmb2.h>
@@ -22,6 +25,7 @@
 #define SMB_MAX_READ_SIZE (1024 * 1024)
 #define SMB_ERR_BUF_SIZE 512
 #define SMB_SESSION_IDLE_TIMEOUT 300  // 浏览会话空闲超时 5 分钟（秒）
+#define SMB_OPERATION_TIMEOUT_SECONDS 10  // SMB 同步操作的最长等待时间（秒）
 #define PLAYBACK_THROTTLE_US 50000    // 播放优先限流：每块后让出 50ms（H2/§3.8）
 
 #ifndef ALOGW
@@ -32,6 +36,8 @@
 #endif
 
 static char g_smb_last_error[SMB_ERR_BUF_SIZE] = {0};
+static pthread_mutex_t g_smb_error_mutex = PTHREAD_MUTEX_INITIALIZER;
+static thread_local char g_smb_last_error_snapshot[SMB_ERR_BUF_SIZE] = {0};
 
 /* P0 兼容：单全局配置（deprecated，V1 主路径走 smb_add_root） */
 static struct {
@@ -95,7 +101,9 @@ struct SmbCookie {
 static void set_smb_error(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
+    pthread_mutex_lock(&g_smb_error_mutex);
     vsnprintf(g_smb_last_error, SMB_ERR_BUF_SIZE, fmt, ap);
+    pthread_mutex_unlock(&g_smb_error_mutex);
     va_end(ap);
 }
 
@@ -106,8 +114,13 @@ static void set_smb_error_code(int code, const char *fmt, ...) {
     va_start(ap, fmt);
     vsnprintf(msg, sizeof(msg), fmt, ap);
     va_end(ap);
+    pthread_mutex_lock(&g_smb_error_mutex);
     snprintf(g_smb_last_error, SMB_ERR_BUF_SIZE, "%d:%s", code, msg);
+    pthread_mutex_unlock(&g_smb_error_mutex);
 }
+
+/* 浏览和文件操作共用 libsmb2 返回值到稳定错误码的映射。 */
+static int errno_to_smb_error(int rc);
 
 static bool url_decode(char *dst, size_t dst_capacity, const char *src) {
     if (!dst || dst_capacity == 0 || !src) {
@@ -623,9 +636,8 @@ void smb_set_config(const char *host, int port, const char *user, const char *pa
     g_smb_config.share = share ? share : "";
     g_smb_config.configured = !g_smb_config.host.empty() && !g_smb_config.share.empty();
     pthread_mutex_unlock(&g_smb_config.mutex);
-    ALOGI("smb_stream: SMB config set: host=%s port=%d share=%s user=%s pass_len=%d configured=%d",
-          host ? host : "", port, share ? share : "", user ? user : "",
-          pass ? (int)strlen(pass) : 0, g_smb_config.configured ? 1 : 0);
+    ALOGI("smb_stream: SMB config set: host=%s port=%d share=%s configured=%d",
+          host ? host : "", port, share ? share : "", g_smb_config.configured ? 1 : 0);
 }
 
 int smb_test_connection(const char *host, int port, const char *user, const char *pass, const char *share) {
@@ -649,8 +661,8 @@ int smb_test_connection(const char *host, int port, const char *user, const char
 
     std::string srv = make_server_str(host, port > 0 ? port : 445);
 
-    ALOGI("smb_stream: test connecting to server='%s' share='%s' user='%s' pass_len=%d",
-          srv.c_str(), share, user ? user : "(null)", pass ? (int)strlen(pass) : 0);
+    ALOGI("smb_stream: test connecting to server='%s' share='%s'",
+          srv.c_str(), share);
 
     int rc = smb2_connect_share(smb2, srv.c_str(), share, user && user[0] ? user : NULL);
     if (rc != 0) {
@@ -671,7 +683,10 @@ int smb_test_connection(const char *host, int port, const char *user, const char
 }
 
 const char *smb_get_last_error(void) {
-    return g_smb_last_error[0] ? g_smb_last_error : NULL;
+    pthread_mutex_lock(&g_smb_error_mutex);
+    memcpy(g_smb_last_error_snapshot, g_smb_last_error, SMB_ERR_BUF_SIZE);
+    pthread_mutex_unlock(&g_smb_error_mutex);
+    return g_smb_last_error_snapshot[0] ? g_smb_last_error_snapshot : NULL;
 }
 
 /* ============ V1 多根管理 ============ */
@@ -696,6 +711,15 @@ static void invalidate_browse_session(long rootId) {
     pthread_mutex_unlock(&g_sessions_mutex);
 }
 
+static bool same_root_config(const SmbRootConfig &left, const SmbRootConfig &right) {
+    return left.host == right.host &&
+           left.port == right.port &&
+           left.user == right.user &&
+           left.pass == right.pass &&
+           left.share == right.share &&
+           left.subpath == right.subpath;
+}
+
 int smb_add_root(long rootId, const char *host, int port,
                  const char *user, const char *pass,
                  const char *share, const char *subpath) {
@@ -708,7 +732,6 @@ int smb_add_root(long rootId, const char *host, int port,
         return 8;  // PROTOCOL
     }
 
-    pthread_mutex_lock(&g_roots_mutex);
     SmbRootConfig cfg;
     cfg.host = host;
     cfg.port = port > 0 ? port : 445;
@@ -716,12 +739,23 @@ int smb_add_root(long rootId, const char *host, int port,
     cfg.pass = pass ? pass : "";
     cfg.share = share;
     cfg.subpath = subpath ? subpath : "";
-    g_roots[rootId] = cfg;
-    invalidate_browse_session(rootId);
-    pthread_mutex_unlock(&g_roots_mutex);
 
-    ALOGI("smb_stream: root added: rootId=%ld host=%s port=%d share=%s subpath=%s",
-          rootId, host, cfg.port, share, subpath ? subpath : "");
+    bool config_changed = false;
+    pthread_mutex_lock(&g_roots_mutex);
+    auto existing = g_roots.find(rootId);
+    if (existing == g_roots.end() || !same_root_config(existing->second, cfg)) {
+        g_roots[rootId] = cfg;
+        config_changed = true;
+    }
+    pthread_mutex_unlock(&g_roots_mutex);
+    if (config_changed) {
+        invalidate_browse_session(rootId);
+    }
+
+    ALOGI(
+        "smb_stream: root configured: rootId=%ld host=%s port=%d share=%s subpath=%s changed=%d",
+        rootId, host, cfg.port, share, subpath ? subpath : "", config_changed ? 1 : 0
+    );
     return 0;
 }
 
@@ -828,6 +862,7 @@ static SmbBrowseSession *get_or_create_browse_session(long rootId) {
             set_smb_error_code(99, "smb2_init_context failed");
             return NULL;
         }
+        smb2_set_timeout(sess->smb2, SMB_OPERATION_TIMEOUT_SECONDS);
 
         if (!cfg.user.empty()) {
             smb2_set_user(sess->smb2, cfg.user.c_str());
@@ -977,7 +1012,7 @@ char *smb_stat(long rootId, const char *path) {
     int rc = smb2_stat(sess->smb2, stat_path.c_str(), &st);
     if (rc != 0) {
         const char *err = smb2_get_error(sess->smb2);
-        int code = 3;  // NOT_FOUND
+        int code = errno_to_smb_error(rc);
         set_smb_error_code(code, "stat '%s' failed: %s", stat_path.c_str(), err ? err : "unknown");
         ALOGE("smb_stream: stat failed rootId=%ld path='%s': %s", rootId, stat_path.c_str(), err ? err : "unknown");
         sess->last_access = time(NULL);
@@ -1353,18 +1388,97 @@ int smb_verify_trash(long rootId, const char *trashRelPath) {
 #define SMB_COPY_TMP_SUFFIX ".nasplayer.tmp"
 #define SMB_COPY_BAK_SUFFIX ".nasplayer.bak."
 #define SMB_ERR_CANCELED 12
+#define SMB_COPY_IO_TIMEOUT_SECONDS SMB_OPERATION_TIMEOUT_SECONDS
+#define SMB_COPY_IO_STALL_TIMEOUT_MS (SMB_COPY_IO_TIMEOUT_SECONDS * 1000LL)
+#define SMB_COPY_CLEANUP_RETRY_COUNT 20
+#define SMB_COPY_CLEANUP_RETRY_DELAY_US (500 * 1000)
+
+enum CopyPhase {
+    COPY_PHASE_IDLE = 0,
+    COPY_PHASE_TRANSFER = 1,
+    COPY_PHASE_CANCEL_REQUESTED = 2,
+    COPY_PHASE_COMMIT = 3,
+};
 
 /* 拷贝进度/取消全局量（同一时刻仅一个拷贝在执行，由 Kotlin 串行队列保证） */
 static std::atomic<long long> g_copy_transferred(0);
 static std::atomic<long long> g_copy_total(0);
 static std::atomic<bool> g_copy_canceled(false);
+static std::atomic<int> g_copy_phase(COPY_PHASE_IDLE);
+static std::atomic<int> g_copy_src_fd(-1);
+static std::atomic<int> g_copy_dst_fd(-1);
+static std::atomic<bool> g_copy_watchdog_stop(true);
 static std::atomic<unsigned long long> g_copy_backup_sequence(0);
 static std::atomic<unsigned long long> g_copy_sequence(0);
+/* 取消令牌独立于当前 phase；在 Kotlin/Room→JNI 启动窗口也不能丢失。 */
+static std::atomic<unsigned long long> g_active_copy_token(0);
+static std::atomic<unsigned long long> g_canceled_copy_token(0);
+
+static void clear_copy_token(unsigned long long copy_token) {
+    unsigned long long expected = copy_token;
+    g_active_copy_token.compare_exchange_strong(expected, 0);
+    expected = copy_token;
+    g_canceled_copy_token.compare_exchange_strong(expected, 0);
+}
 
 static long long monotonic_millis(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (long long)ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
+}
+
+static void shutdown_active_copy_sockets(void) {
+    int src_fd = g_copy_src_fd.exchange(-1);
+    int dst_fd = g_copy_dst_fd.exchange(-1);
+    if (src_fd >= 0) shutdown(src_fd, SHUT_RDWR);
+    if (dst_fd >= 0 && dst_fd != src_fd) shutdown(dst_fd, SHUT_RDWR);
+}
+
+static bool interrupt_copy_transfer(void) {
+    int expected = COPY_PHASE_TRANSFER;
+    if (!g_copy_phase.compare_exchange_strong(
+            expected,
+            COPY_PHASE_CANCEL_REQUESTED
+        )) {
+        return false;
+    }
+    g_copy_canceled.store(true);
+    shutdown_active_copy_sockets();
+    return true;
+}
+
+static void *copy_io_watchdog(void *) {
+    long long observed_bytes = g_copy_transferred.load();
+    long long last_progress_ms = monotonic_millis();
+    while (!g_copy_watchdog_stop.load()) {
+        if (g_copy_canceled.load()) {
+            interrupt_copy_transfer();
+            return NULL;
+        }
+        long long current_bytes = g_copy_transferred.load();
+        if (current_bytes != observed_bytes) {
+            observed_bytes = current_bytes;
+            last_progress_ms = monotonic_millis();
+        } else if (monotonic_millis() - last_progress_ms >=
+                   SMB_COPY_IO_STALL_TIMEOUT_MS) {
+            ALOGW(
+                "smb_stream: copy I/O watchdog stalled after seconds=%d",
+                SMB_COPY_IO_TIMEOUT_SECONDS
+            );
+            interrupt_copy_transfer();
+            return NULL;
+        }
+        usleep(100 * 1000);
+    }
+    return NULL;
+}
+
+static void stop_copy_watchdog(pthread_t watchdog, bool *started) {
+    g_copy_watchdog_stop.store(true);
+    if (started && *started) {
+        pthread_join(watchdog, NULL);
+        *started = false;
+    }
 }
 
 /* H-1 播放优先限流（§3.8）：检查当前是否有 SMB 文件正在播放 */
@@ -1375,9 +1489,22 @@ static bool is_playback_active(void) {
     return active;
 }
 
-void smb_cancel_copy(void) {
-    g_copy_canceled.store(true);
-    ALOGI("smb_stream: copy cancel requested");
+void smb_cancel_copy(unsigned long long copy_token) {
+    if (copy_token == 0) return;
+    unsigned long long observed = g_canceled_copy_token.load();
+    while (observed < copy_token &&
+           !g_canceled_copy_token.compare_exchange_weak(observed, copy_token)) {
+    }
+    bool interrupted = false;
+    if (g_active_copy_token.load() == copy_token) {
+        interrupted = interrupt_copy_transfer();
+    }
+    ALOGI(
+        "smb_stream: copy cancel requested token=%llu phase=%d interrupted=%d",
+        copy_token,
+        g_copy_phase.load(),
+        interrupted ? 1 : 0
+    );
 }
 
 long long smb_get_copy_progress(void) {
@@ -1390,18 +1517,229 @@ long long smb_get_copy_total(void) {
 
 /* 为拷贝建立独立 SMB 连接（不复用浏览会话，避免大文件拷贝阻塞浏览/跨根锁序问题）
  * 返回已连接的 smb2_context 或 NULL（错误码已设置） */
-static struct smb2_context *copy_connect(const SmbRootConfig &cfg, long rootId) {
+/* SHA-256 实现只服务于只读完整性校验，不依赖未打包的系统加密库。 */
+struct Sha256State {
+    uint32_t state[8];
+    uint64_t bit_length;
+    uint8_t block[64];
+    size_t block_length;
+};
+
+static const uint32_t SHA256_K[64] = {
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
+    0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+    0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
+    0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,
+    0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+};
+
+static uint32_t sha256_rotr(uint32_t value, uint32_t bits) {
+    return (value >> bits) | (value << (32 - bits));
+}
+
+static void sha256_transform(Sha256State &ctx, const uint8_t block[64]) {
+    uint32_t words[64];
+    for (size_t i = 0; i < 16; ++i) {
+        const size_t offset = i * 4;
+        words[i] = (static_cast<uint32_t>(block[offset]) << 24) |
+                   (static_cast<uint32_t>(block[offset + 1]) << 16) |
+                   (static_cast<uint32_t>(block[offset + 2]) << 8) |
+                   static_cast<uint32_t>(block[offset + 3]);
+    }
+    for (size_t i = 16; i < 64; ++i) {
+        const uint32_t s0 = sha256_rotr(words[i - 15], 7) ^
+                            sha256_rotr(words[i - 15], 18) ^
+                            (words[i - 15] >> 3);
+        const uint32_t s1 = sha256_rotr(words[i - 2], 17) ^
+                            sha256_rotr(words[i - 2], 19) ^
+                            (words[i - 2] >> 10);
+        words[i] = words[i - 16] + s0 + words[i - 7] + s1;
+    }
+
+    uint32_t a = ctx.state[0];
+    uint32_t b = ctx.state[1];
+    uint32_t c = ctx.state[2];
+    uint32_t d = ctx.state[3];
+    uint32_t e = ctx.state[4];
+    uint32_t f = ctx.state[5];
+    uint32_t g = ctx.state[6];
+    uint32_t h = ctx.state[7];
+    for (size_t i = 0; i < 64; ++i) {
+        const uint32_t s1 = sha256_rotr(e, 6) ^ sha256_rotr(e, 11) ^ sha256_rotr(e, 25);
+        const uint32_t choice = (e & f) ^ ((~e) & g);
+        const uint32_t temp1 = h + s1 + choice + SHA256_K[i] + words[i];
+        const uint32_t s0 = sha256_rotr(a, 2) ^ sha256_rotr(a, 13) ^ sha256_rotr(a, 22);
+        const uint32_t majority = (a & b) ^ (a & c) ^ (b & c);
+        const uint32_t temp2 = s0 + majority;
+        h = g;
+        g = f;
+        f = e;
+        e = d + temp1;
+        d = c;
+        c = b;
+        b = a;
+        a = temp1 + temp2;
+    }
+
+    ctx.state[0] += a;
+    ctx.state[1] += b;
+    ctx.state[2] += c;
+    ctx.state[3] += d;
+    ctx.state[4] += e;
+    ctx.state[5] += f;
+    ctx.state[6] += g;
+    ctx.state[7] += h;
+}
+
+static void sha256_init(Sha256State &ctx) {
+    ctx.state[0] = 0x6a09e667;
+    ctx.state[1] = 0xbb67ae85;
+    ctx.state[2] = 0x3c6ef372;
+    ctx.state[3] = 0xa54ff53a;
+    ctx.state[4] = 0x510e527f;
+    ctx.state[5] = 0x9b05688c;
+    ctx.state[6] = 0x1f83d9ab;
+    ctx.state[7] = 0x5be0cd19;
+    ctx.bit_length = 0;
+    ctx.block_length = 0;
+}
+
+static void sha256_update(Sha256State &ctx, const uint8_t *data, size_t length) {
+    if (ctx.block_length != 0) {
+        const size_t needed = 64 - ctx.block_length;
+        const size_t take = length < needed ? length : needed;
+        memcpy(ctx.block + ctx.block_length, data, take);
+        ctx.block_length += take;
+        data += take;
+        length -= take;
+        if (ctx.block_length == 64) {
+            sha256_transform(ctx, ctx.block);
+            ctx.bit_length += 512;
+            ctx.block_length = 0;
+        }
+    }
+
+    while (length >= 64) {
+        sha256_transform(ctx, data);
+        ctx.bit_length += 512;
+        data += 64;
+        length -= 64;
+    }
+    if (length != 0) {
+        memcpy(ctx.block, data, length);
+        ctx.block_length = length;
+    }
+}
+
+static void sha256_final(Sha256State &ctx, uint8_t digest[32]) {
+    ctx.bit_length += static_cast<uint64_t>(ctx.block_length) * 8;
+    size_t offset = ctx.block_length;
+    ctx.block[offset++] = 0x80;
+    if (offset > 56) {
+        memset(ctx.block + offset, 0, 64 - offset);
+        sha256_transform(ctx, ctx.block);
+        offset = 0;
+    }
+    memset(ctx.block + offset, 0, 56 - offset);
+    for (size_t i = 0; i < 8; ++i) {
+        ctx.block[63 - i] = static_cast<uint8_t>(ctx.bit_length >> (i * 8));
+    }
+    sha256_transform(ctx, ctx.block);
+    for (size_t i = 0; i < 8; ++i) {
+        digest[i * 4] = static_cast<uint8_t>(ctx.state[i] >> 24);
+        digest[i * 4 + 1] = static_cast<uint8_t>(ctx.state[i] >> 16);
+        digest[i * 4 + 2] = static_cast<uint8_t>(ctx.state[i] >> 8);
+        digest[i * 4 + 3] = static_cast<uint8_t>(ctx.state[i]);
+    }
+}
+
+static bool sha256_self_test(void) {
+    static const uint8_t input[] = {'a', 'b', 'c'};
+    static const uint8_t expected[32] = {
+        0xba, 0x78, 0x16, 0xbf, 0x8f, 0x01, 0xcf, 0xea,
+        0x41, 0x41, 0x40, 0xde, 0x5d, 0xae, 0x22, 0x23,
+        0xb0, 0x03, 0x61, 0xa3, 0x96, 0x17, 0x7a, 0x9c,
+        0xb4, 0x10, 0xff, 0x61, 0xf2, 0x00, 0x15, 0xad
+    };
+    Sha256State ctx;
+    uint8_t digest[32];
+    sha256_init(ctx);
+    sha256_update(ctx, input, sizeof(input));
+    sha256_final(ctx, digest);
+    return memcmp(digest, expected, sizeof(expected)) == 0;
+}
+
+static void sha256_to_hex(const uint8_t digest[32], char output[65]) {
+    static const char digits[] = "0123456789abcdef";
+    for (size_t i = 0; i < 32; ++i) {
+        output[i * 2] = digits[digest[i] >> 4];
+        output[i * 2 + 1] = digits[digest[i] & 0x0f];
+    }
+    output[64] = '\0';
+}
+
+struct CopyConnectState {
+    bool completed;
+    int status;
+};
+
+static void copy_connect_callback(
+    struct smb2_context *,
+    int status,
+    void *,
+    void *cb_data
+) {
+    CopyConnectState *state = static_cast<CopyConnectState *>(cb_data);
+    state->status = status;
+    state->completed = true;
+}
+
+/* 独立复制建连必须自行驱动异步事件循环，避免内核建连重试绕过 PDU 超时。 */
+static struct smb2_context *copy_connect(
+    const SmbRootConfig &cfg,
+    long rootId,
+    bool cancelable = false,
+    long long timeout_ms = SMB_COPY_IO_STALL_TIMEOUT_MS
+) {
     struct smb2_context *smb2 = smb2_init_context();
     if (!smb2) {
         set_smb_error_code(99, "smb2_init_context failed");
         return NULL;
     }
+    const long long effective_timeout_ms = timeout_ms > 0 ? timeout_ms : 1;
+    const int timeout_seconds = static_cast<int>(
+        (effective_timeout_ms + 999) / 1000
+    );
+    smb2_set_timeout(smb2, timeout_seconds);
+    ALOGI(
+        "smb_stream: copy I/O timeout rootId=%ld seconds=%d",
+        rootId,
+        timeout_seconds
+    );
     if (!cfg.user.empty()) smb2_set_user(smb2, cfg.user.c_str());
     if (!cfg.pass.empty()) smb2_set_password(smb2, cfg.pass.c_str());
 
     std::string srv = make_server_str(cfg.host.c_str(), cfg.port);
-    int rc = smb2_connect_share(smb2, srv.c_str(), cfg.share.c_str(),
-                                 cfg.user.empty() ? NULL : cfg.user.c_str());
+    CopyConnectState state{false, 0};
+    int rc = smb2_connect_share_async(
+        smb2,
+        srv.c_str(),
+        cfg.share.c_str(),
+        cfg.user.empty() ? NULL : cfg.user.c_str(),
+        copy_connect_callback,
+        &state
+    );
     if (rc != 0) {
         /* P0 教训：destroy 前立即抓取错误信息 */
         const char *err = smb2_get_error(smb2);
@@ -1411,10 +1749,325 @@ static struct smb2_context *copy_connect(const SmbRootConfig &cfg, long rootId) 
         smb2_destroy_context(smb2);
         return NULL;
     }
+
+    const long long deadline = monotonic_millis() + effective_timeout_ms;
+    while (!state.completed) {
+        if (cancelable && g_copy_phase.load() != COPY_PHASE_TRANSFER) {
+            set_smb_error_code(SMB_ERR_CANCELED, "copy canceled during connection");
+            smb2_destroy_context(smb2);
+            return NULL;
+        }
+        const long long remaining = deadline - monotonic_millis();
+        if (remaining <= 0) {
+            set_smb_error_code(7, "copy connect timed out after seconds=%d",
+                               timeout_seconds);
+            ALOGE("smb_stream: copy connect timed out rootId=%ld seconds=%d",
+                  rootId, timeout_seconds);
+            smb2_destroy_context(smb2);
+            return NULL;
+        }
+        struct pollfd pfd{};
+        pfd.fd = smb2_get_fd(smb2);
+        pfd.events = smb2_which_events(smb2);
+        const int wait_ms = remaining > 1000 ? 1000 : static_cast<int>(remaining);
+        const int poll_rc = poll(&pfd, 1, wait_ms);
+        if (poll_rc < 0) {
+            if (errno == EINTR) continue;
+            set_smb_error_code(7, "copy connect poll failed: %s", strerror(errno));
+            smb2_destroy_context(smb2);
+            return NULL;
+        }
+        const int service_rc = smb2_service(smb2, poll_rc == 0 ? 0 : pfd.revents);
+        if (service_rc < 0 && !state.completed) {
+            const char *err = smb2_get_error(smb2);
+            set_smb_error_code(7, "copy connect service failed: %s",
+                               err ? err : "unknown");
+            smb2_destroy_context(smb2);
+            return NULL;
+        }
+    }
+    if (state.status != 0) {
+        const char *err = smb2_get_error(smb2);
+        int code = (state.status == -EACCES || state.status == -ECONNREFUSED) ? 1 : 7;
+        set_smb_error_code(code, "copy connect failed: %s", err ? err : "unknown");
+        ALOGE("smb_stream: copy connect failed rootId=%ld rc=%d err='%s'",
+              rootId, state.status, err ? err : "unknown");
+        smb2_destroy_context(smb2);
+        return NULL;
+    }
     return smb2;
 }
 
-int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const char *dstPath, int overwrite) {
+static bool cleanup_copy_temp(
+    const SmbRootConfig &dst_cfg,
+    long dst_root_id,
+    const std::string &tmp_path,
+    int original_err,
+    std::vector<std::string> &residual_paths
+) {
+    int cleanup_rc = -ETXTBSY;
+    int cleanup_err = 99;
+    std::string cleanup_message;
+    const long long cleanup_deadline =
+        monotonic_millis() + SMB_COPY_IO_STALL_TIMEOUT_MS;
+    for (int attempt = 0; attempt < SMB_COPY_CLEANUP_RETRY_COUNT; ++attempt) {
+        const long long remaining_ms = cleanup_deadline - monotonic_millis();
+        if (remaining_ms <= 0) {
+            cleanup_message = "cleanup retry budget exhausted";
+            break;
+        }
+        struct smb2_context *cleanup_ctx =
+            copy_connect(dst_cfg, dst_root_id, false, remaining_ms);
+        if (!cleanup_ctx) {
+            cleanup_rc = -ENETUNREACH;
+            cleanup_err = errno_to_smb_error(cleanup_rc);
+            cleanup_message = "reconnect failed";
+            if ((original_err == SMB_ERR_CANCELED || original_err == 7) &&
+                attempt + 1 < SMB_COPY_CLEANUP_RETRY_COUNT) {
+                ALOGW(
+                    "smb_stream: copy cleanup reconnect retry path='%s' attempt=%d",
+                    tmp_path.c_str(),
+                    attempt + 1
+                );
+                usleep(SMB_COPY_CLEANUP_RETRY_DELAY_US);
+                continue;
+            }
+            break;
+        }
+
+        cleanup_rc = smb2_unlink(cleanup_ctx, tmp_path.c_str());
+        cleanup_err = errno_to_smb_error(cleanup_rc);
+        if (cleanup_rc != 0 && cleanup_err != 3) {
+            const char *emsg = smb2_get_error(cleanup_ctx);
+            cleanup_message = emsg ? emsg : "unknown";
+        }
+        smb2_disconnect_share(cleanup_ctx);
+        smb2_destroy_context(cleanup_ctx);
+
+        if (cleanup_rc == 0 || cleanup_err == 3) return true;
+        if (cleanup_rc != -ETXTBSY || attempt + 1 == SMB_COPY_CLEANUP_RETRY_COUNT)
+            break;
+        ALOGW(
+            "smb_stream: copy temp cleanup retry path='%s' attempt=%d",
+            tmp_path.c_str(),
+            attempt + 1
+        );
+        usleep(SMB_COPY_CLEANUP_RETRY_DELAY_US);
+    }
+
+    if (cleanup_rc != 0 && cleanup_err != 3) {
+        residual_paths.push_back(tmp_path);
+        ALOGE(
+            "smb_stream: copy temp cleanup failed path='%s' err=%d: %s",
+            tmp_path.c_str(),
+            cleanup_rc,
+            cleanup_message.c_str()
+        );
+        set_smb_error_code(
+            original_err,
+            "copy failed err=%d; TEMP_CLEANUP_FAILED path='%s': %s",
+            original_err,
+            tmp_path.c_str(),
+            cleanup_message.c_str()
+        );
+        return false;
+    }
+    return true;
+}
+
+static bool rollback_copy_backup(
+    const SmbRootConfig &dst_cfg,
+    long dst_root_id,
+    const std::string &bak_path,
+    const std::string &dst_path,
+    std::vector<std::string> &residual_paths
+) {
+    struct smb2_context *rollback_ctx = copy_connect(dst_cfg, dst_root_id);
+    if (!rollback_ctx) {
+        residual_paths.push_back(bak_path);
+        return false;
+    }
+    int rollback_rc = smb2_rename(
+        rollback_ctx,
+        bak_path.c_str(),
+        dst_path.c_str()
+    );
+    std::string rollback_message;
+    if (rollback_rc != 0) {
+        const char *emsg = smb2_get_error(rollback_ctx);
+        rollback_message = emsg ? emsg : "unknown";
+    }
+    smb2_disconnect_share(rollback_ctx);
+    smb2_destroy_context(rollback_ctx);
+    if (rollback_rc == 0) return true;
+    residual_paths.push_back(bak_path);
+    ALOGE(
+        "smb_stream: fresh backup rollback failed path='%s': %s",
+        bak_path.c_str(),
+        rollback_message.c_str()
+    );
+    return false;
+}
+
+static bool cleanup_copy_backup(
+    const SmbRootConfig &dst_cfg,
+    long dst_root_id,
+    const std::string &bak_path,
+    std::vector<std::string> &residual_paths
+) {
+    struct smb2_context *cleanup_ctx = copy_connect(dst_cfg, dst_root_id);
+    if (!cleanup_ctx) {
+        residual_paths.push_back(bak_path);
+        return false;
+    }
+    int cleanup_rc = smb2_unlink(cleanup_ctx, bak_path.c_str());
+    int cleanup_err = errno_to_smb_error(cleanup_rc);
+    std::string cleanup_message;
+    if (cleanup_rc != 0 && cleanup_err != 3) {
+        const char *emsg = smb2_get_error(cleanup_ctx);
+        cleanup_message = emsg ? emsg : "unknown";
+    }
+    smb2_disconnect_share(cleanup_ctx);
+    smb2_destroy_context(cleanup_ctx);
+    if (cleanup_rc == 0 || cleanup_err == 3) return true;
+    residual_paths.push_back(bak_path);
+    ALOGE(
+        "smb_stream: fresh backup cleanup failed path='%s': %s",
+        bak_path.c_str(),
+        cleanup_message.c_str()
+    );
+    return false;
+}
+
+char *smb_sha256(long rootId, const char *path) {
+    if (!validate_operation_path(path))
+        return NULL;
+
+    SmbRootConfig cfg;
+    if (!get_root_config(rootId, cfg)) {
+        set_smb_error_code(3, "sha256 rootId %ld not found", rootId);
+        return NULL;
+    }
+    if (!sha256_self_test()) {
+        set_smb_error_code(99, "sha256 self-test failed");
+        return NULL;
+    }
+
+    std::string full_path = build_full_path(cfg, path);
+    struct smb2_context *smb2 = copy_connect(cfg, rootId);
+    if (!smb2)
+        return NULL;
+
+    struct smb2fh *fh = NULL;
+    uint8_t *buffer = NULL;
+    char hash_hex[65] = {0};
+    bool success = false;
+
+    do {
+        struct smb2_stat_64 before;
+        int rc = smb2_stat(smb2, full_path.c_str(), &before);
+        if (rc != 0) {
+            const char *err = smb2_get_error(smb2);
+            set_smb_error_code(7, "sha256 stat '%s' failed: %s",
+                               full_path.c_str(), err ? err : "unknown");
+            break;
+        }
+        if (before.smb2_type == SMB2_TYPE_DIRECTORY) {
+            set_smb_error_code(8, "sha256 path '%s' is a directory", full_path.c_str());
+            break;
+        }
+        if (before.smb2_size < 0) {
+            set_smb_error_code(8, "sha256 path '%s' has invalid size", full_path.c_str());
+            break;
+        }
+
+        fh = smb2_open(smb2, full_path.c_str(), O_RDONLY);
+        if (!fh) {
+            const char *err = smb2_get_error(smb2);
+            set_smb_error_code(7, "sha256 open '%s' failed: %s",
+                               full_path.c_str(), err ? err : "unknown");
+            break;
+        }
+        buffer = static_cast<uint8_t *>(malloc(SMB_MAX_READ_SIZE));
+        if (!buffer) {
+            set_smb_error_code(99, "sha256: out of memory");
+            break;
+        }
+
+        Sha256State state;
+        sha256_init(state);
+        uint64_t remaining = static_cast<uint64_t>(before.smb2_size);
+        while (remaining > 0) {
+            const uint32_t request = remaining > SMB_MAX_READ_SIZE
+                ? SMB_MAX_READ_SIZE
+                : static_cast<uint32_t>(remaining);
+            const int n = smb2_read(smb2, fh, buffer, request);
+            if (n <= 0) {
+                const char *err = smb2_get_error(smb2);
+                set_smb_error_code(7, "sha256 read '%s' failed: %s",
+                                   full_path.c_str(), err ? err : "unexpected EOF");
+                break;
+            }
+            sha256_update(state, buffer, static_cast<size_t>(n));
+            remaining -= static_cast<uint64_t>(n);
+        }
+        if (remaining != 0)
+            break;
+
+        uint8_t digest[32];
+        sha256_final(state, digest);
+        const int close_rc = smb2_close(smb2, fh);
+        fh = NULL;
+        if (close_rc != 0) {
+            const char *err = smb2_get_error(smb2);
+            set_smb_error_code(7, "sha256 close '%s' failed: %s",
+                               full_path.c_str(), err ? err : "unknown");
+            break;
+        }
+
+        struct smb2_stat_64 after;
+        rc = smb2_stat(smb2, full_path.c_str(), &after);
+        if (rc != 0 ||
+            after.smb2_size != before.smb2_size ||
+            after.smb2_ino != before.smb2_ino ||
+            after.smb2_mtime != before.smb2_mtime ||
+            after.smb2_mtime_nsec != before.smb2_mtime_nsec ||
+            after.smb2_ctime != before.smb2_ctime ||
+            after.smb2_ctime_nsec != before.smb2_ctime_nsec) {
+            set_smb_error_code(8, "sha256 file changed during read: '%s'", full_path.c_str());
+            break;
+        }
+        sha256_to_hex(digest, hash_hex);
+        success = true;
+    } while (0);
+
+    if (fh)
+        smb2_close(smb2, fh);
+    if (buffer)
+        free(buffer);
+    smb2_disconnect_share(smb2);
+    smb2_destroy_context(smb2);
+
+    if (!success)
+        return NULL;
+    char *result = strdup(hash_hex);
+    if (!result)
+        set_smb_error_code(99, "sha256: strdup failed");
+    return result;
+}
+
+static int smb_copy_file_impl(
+    long srcRootId,
+    const char *srcPath,
+    long dstRootId,
+    const char *dstPath,
+    int overwrite,
+    unsigned long long copy_token,
+    bool &committed,
+    std::vector<std::string> &residual_paths
+) {
+    committed = false;
+    residual_paths.clear();
     if (!validate_operation_path(srcPath) || !validate_operation_path(dstPath))
         return 8;
 
@@ -1434,12 +2087,29 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
     std::string bak_smb = dst_smb + SMB_COPY_BAK_SUFFIX +
         std::to_string(g_copy_backup_sequence.fetch_add(1) + 1);
     unsigned long long copy_id = g_copy_sequence.fetch_add(1) + 1;
+    const unsigned long long active_copy_token = copy_token != 0 ? copy_token : copy_id;
     long long start_ms = monotonic_millis();
 
     /* 重置进度/取消状态 */
     g_copy_transferred.store(0);
     g_copy_total.store(0);
     g_copy_canceled.store(false);
+    g_copy_phase.store(COPY_PHASE_TRANSFER);
+    g_active_copy_token.store(active_copy_token);
+    g_copy_src_fd.store(-1);
+    g_copy_dst_fd.store(-1);
+    g_copy_watchdog_stop.store(true);
+
+    if (g_canceled_copy_token.load() == active_copy_token) {
+        interrupt_copy_transfer();
+    }
+    if (g_copy_phase.load() != COPY_PHASE_TRANSFER) {
+        set_smb_error_code(SMB_ERR_CANCELED, "copy canceled before connection");
+        g_copy_phase.store(COPY_PHASE_IDLE);
+        clear_copy_token(active_copy_token);
+        ALOGI("smb_stream: copy end id=%llu end_ms=%lld err=%d", copy_id, monotonic_millis(), SMB_ERR_CANCELED);
+        return SMB_ERR_CANCELED;
+    }
 
     ALOGI(
         "smb_stream: copy start id=%llu start_ms=%lld r%ld:'%s' -> r%ld:'%s'",
@@ -1447,21 +2117,83 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
     );
 
     /* 独立连接：同根复用一条，跨根各建一条 */
-    struct smb2_context *src_ctx = copy_connect(srcCfg, srcRootId);
+    struct smb2_context *src_ctx = copy_connect(srcCfg, srcRootId, true);
     if (!src_ctx) {
-        ALOGE("smb_stream: copy end id=%llu end_ms=%lld err=7", copy_id, monotonic_millis());
-        return 7;
+        const int connection_err = g_copy_phase.load() != COPY_PHASE_TRANSFER ? SMB_ERR_CANCELED : 7;
+        if (connection_err == SMB_ERR_CANCELED) {
+            set_smb_error_code(connection_err, "copy canceled during source connection");
+        }
+        g_copy_phase.store(COPY_PHASE_IDLE);
+        clear_copy_token(active_copy_token);
+        ALOGE("smb_stream: copy end id=%llu end_ms=%lld err=%d", copy_id, monotonic_millis(), connection_err);
+        return connection_err;
+    }
+    if (g_copy_phase.load() != COPY_PHASE_TRANSFER) {
+        smb2_disconnect_share(src_ctx);
+        smb2_destroy_context(src_ctx);
+        set_smb_error_code(SMB_ERR_CANCELED, "copy canceled during source connection");
+        g_copy_phase.store(COPY_PHASE_IDLE);
+        clear_copy_token(active_copy_token);
+        ALOGI("smb_stream: copy end id=%llu end_ms=%lld err=%d", copy_id, monotonic_millis(), SMB_ERR_CANCELED);
+        return SMB_ERR_CANCELED;
     }
     struct smb2_context *dst_ctx = src_ctx;
     bool same_root = (srcRootId == dstRootId);
     if (!same_root) {
-        dst_ctx = copy_connect(dstCfg, dstRootId);
+        dst_ctx = copy_connect(dstCfg, dstRootId, true);
         if (!dst_ctx) {
+            const int connection_err = g_copy_phase.load() != COPY_PHASE_TRANSFER ? SMB_ERR_CANCELED : 7;
             smb2_disconnect_share(src_ctx);
             smb2_destroy_context(src_ctx);
-            ALOGE("smb_stream: copy end id=%llu end_ms=%lld err=7", copy_id, monotonic_millis());
-            return 7;
+            if (connection_err == SMB_ERR_CANCELED) {
+                set_smb_error_code(connection_err, "copy canceled during destination connection");
+            }
+            g_copy_phase.store(COPY_PHASE_IDLE);
+            clear_copy_token(active_copy_token);
+            ALOGE("smb_stream: copy end id=%llu end_ms=%lld err=%d", copy_id, monotonic_millis(), connection_err);
+            return connection_err;
         }
+    }
+
+    if (g_copy_phase.load() != COPY_PHASE_TRANSFER) {
+        smb2_disconnect_share(src_ctx);
+        smb2_destroy_context(src_ctx);
+        if (!same_root) {
+            smb2_disconnect_share(dst_ctx);
+            smb2_destroy_context(dst_ctx);
+        }
+        set_smb_error_code(SMB_ERR_CANCELED, "copy canceled during destination connection");
+        g_copy_phase.store(COPY_PHASE_IDLE);
+        clear_copy_token(active_copy_token);
+        ALOGI("smb_stream: copy end id=%llu end_ms=%lld err=%d", copy_id, monotonic_millis(), SMB_ERR_CANCELED);
+        return SMB_ERR_CANCELED;
+    }
+
+    g_copy_src_fd.store(smb2_get_fd(src_ctx));
+    if (!same_root) g_copy_dst_fd.store(smb2_get_fd(dst_ctx));
+    /* 取消可恰好发生在 phase 检查与 fd 发布之间；此处补一次关闭，避免新 fd 漏过。 */
+    if (g_copy_phase.load() != COPY_PHASE_TRANSFER) {
+        shutdown_active_copy_sockets();
+        smb2_disconnect_share(src_ctx);
+        smb2_destroy_context(src_ctx);
+        if (!same_root) {
+            smb2_disconnect_share(dst_ctx);
+            smb2_destroy_context(dst_ctx);
+        }
+        set_smb_error_code(SMB_ERR_CANCELED, "copy canceled before transfer I/O");
+        g_copy_phase.store(COPY_PHASE_IDLE);
+        clear_copy_token(active_copy_token);
+        ALOGI("smb_stream: copy end id=%llu end_ms=%lld err=%d", copy_id, monotonic_millis(), SMB_ERR_CANCELED);
+        return SMB_ERR_CANCELED;
+    }
+    pthread_t copy_watchdog{};
+    bool copy_watchdog_started = false;
+    g_copy_watchdog_stop.store(false);
+    if (pthread_create(&copy_watchdog, NULL, copy_io_watchdog, NULL) == 0) {
+        copy_watchdog_started = true;
+    } else {
+        g_copy_watchdog_stop.store(true);
+        ALOGW("smb_stream: copy I/O watchdog unavailable");
     }
 
     int err = 0;
@@ -1540,7 +2272,7 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
             int n = smb2_pread(src_ctx, src_fh, buf, to_read, (uint64_t)offset);
             if (n <= 0) {
                 const char *emsg = smb2_get_error(src_ctx);
-                err = 7;
+                err = g_copy_canceled.load() ? SMB_ERR_CANCELED : 7;
                 set_smb_error_code(err, "copy pread at %lld failed: %s", offset, emsg ? emsg : "unknown");
                 break;
             }
@@ -1552,7 +2284,7 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
                                     (uint64_t)(offset + written));
                 if (w <= 0) {
                     const char *emsg = smb2_get_error(dst_ctx);
-                    err = 7;
+                    err = g_copy_canceled.load() ? SMB_ERR_CANCELED : 7;
                     set_smb_error_code(err, "copy pwrite at %lld failed: %s", offset + (long long)written, emsg ? emsg : "unknown");
                     break;
                 }
@@ -1573,7 +2305,28 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
                 usleep(PLAYBACK_THROTTLE_US);
             }
         }
+        stop_copy_watchdog(copy_watchdog, &copy_watchdog_started);
         if (err != 0) break;
+
+        /*
+         * 传输与提交的原子分界：
+         * - 取消先赢：phase=取消，禁止进入重命名事务；
+         * - 提交先赢：phase=提交，后续取消只记录请求，不再关闭事务连接。
+         */
+        int expected_phase = COPY_PHASE_TRANSFER;
+        if (!g_copy_phase.compare_exchange_strong(
+                expected_phase,
+                COPY_PHASE_COMMIT
+            )) {
+            err = g_copy_canceled.load() ? SMB_ERR_CANCELED : 6;
+            set_smb_error_code(
+                err,
+                g_copy_canceled.load()
+                    ? "copy canceled before commit"
+                    : "copy transfer watchdog interrupted before commit"
+            );
+            break;
+        }
 
         /* 完整性校验：已传输字节数必须等于源文件大小 */
         if (offset != total) {
@@ -1583,8 +2336,19 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
         }
 
         /* 关闭临时文件后原子落位。覆盖时先保全旧目标，任何落位失败都尝试回滚。 */
-        smb2_close(dst_ctx, dst_fh);
+        rc = smb2_close(dst_ctx, dst_fh);
         dst_fh = NULL;
+        if (rc != 0) {
+            const char *emsg = smb2_get_error(dst_ctx);
+            err = 7;
+            set_smb_error_code(
+                err,
+                "copy close tmp '%s' failed: %s",
+                tmp_smb.c_str(),
+                emsg ? emsg : "unknown"
+            );
+            break;
+        }
         if (overwrite) {
             rc = smb2_rename(dst_ctx, dst_smb.c_str(), bak_smb.c_str());
             if (rc == 0) {
@@ -1616,12 +2380,14 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
                 if (rollback_rc == 0) {
                     backup_created = false;
                 } else {
-                    rollback_failed = true;
-                    ALOGE(
-                        "smb_stream: copy rollback failed; original preserved at '%s': %s",
-                        bak_smb.c_str(),
-                        smb2_get_error(dst_ctx)
+                    rollback_failed = !rollback_copy_backup(
+                        dstCfg,
+                        dstRootId,
+                        bak_smb,
+                        dst_smb,
+                        residual_paths
                     );
+                    if (!rollback_failed) backup_created = false;
                 }
             }
             if (!overwrite && mapped == 4) {
@@ -1647,50 +2413,40 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
             }
             break;
         }
+        committed = true;
         if (backup_created) {
             rc = smb2_unlink(dst_ctx, bak_smb.c_str());
             if (rc != 0) {
-                err = errno_to_smb_error(rc);
-                set_smb_error_code(
-                    err,
-                    "copy replaced dst but backup cleanup '%s' failed: %s",
-                    bak_smb.c_str(),
-                    smb2_get_error(dst_ctx)
-                );
-                break;
+                if (!cleanup_copy_backup(
+                        dstCfg,
+                        dstRootId,
+                        bak_smb,
+                        residual_paths
+                    )) {
+                    ALOGW(
+                        "smb_stream: copy committed with backup residual path='%s'",
+                        bak_smb.c_str()
+                    );
+                } else {
+                    backup_created = false;
+                }
+            } else {
+                backup_created = false;
             }
-            backup_created = false;
         }
 
         ALOGI("smb_stream: copy OK r%ld:'%s' -> r%ld:'%s' bytes=%lld",
               srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str(), total);
     } while (0);
 
+    stop_copy_watchdog(copy_watchdog, &copy_watchdog_started);
+    g_copy_src_fd.store(-1);
+    g_copy_dst_fd.store(-1);
+
     /* 清理：失败/取消时删除临时文件 */
     if (buf) free(buf);
     if (src_fh) smb2_close(src_ctx, src_fh);
     if (dst_fh) smb2_close(dst_ctx, dst_fh);
-    if (err != 0) {
-        int cleanup_rc = smb2_unlink(dst_ctx, tmp_smb.c_str());
-        if (cleanup_rc != 0 && errno_to_smb_error(cleanup_rc) != 3) {
-            const char *emsg = smb2_get_error(dst_ctx);
-            ALOGE(
-                "smb_stream: copy temp cleanup failed path='%s' err=%d: %s",
-                tmp_smb.c_str(),
-                cleanup_rc,
-                emsg ? emsg : "unknown"
-            );
-            set_smb_error_code(
-                err,
-                "copy failed err=%d; temp cleanup failed '%s': %s",
-                err,
-                tmp_smb.c_str(),
-                emsg ? emsg : "unknown"
-            );
-        }
-        ALOGE("smb_stream: copy failed err=%d r%ld:'%s' -> r%ld:'%s'",
-              err, srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str());
-    }
 
     smb2_disconnect_share(src_ctx);
     smb2_destroy_context(src_ctx);
@@ -1698,9 +2454,56 @@ int smb_copy_file(long srcRootId, const char *srcPath, long dstRootId, const cha
         smb2_disconnect_share(dst_ctx);
         smb2_destroy_context(dst_ctx);
     }
+    if (err != 0) {
+        cleanup_copy_temp(
+            dstCfg,
+            dstRootId,
+            tmp_smb,
+            err,
+            residual_paths
+        );
+        ALOGE("smb_stream: copy failed err=%d r%ld:'%s' -> r%ld:'%s'",
+              err, srcRootId, src_smb.c_str(), dstRootId, dst_smb.c_str());
+    }
+    g_copy_phase.store(COPY_PHASE_IDLE);
+    clear_copy_token(active_copy_token);
     ALOGI(
         "smb_stream: copy end id=%llu end_ms=%lld err=%d bytes=%lld",
         copy_id, monotonic_millis(), err, g_copy_transferred.load()
     );
     return err;
+}
+
+char *smb_copy_file_result(
+    long srcRootId,
+    const char *srcPath,
+    long dstRootId,
+    const char *dstPath,
+    int overwrite,
+    unsigned long long copy_token
+) {
+    bool committed = false;
+    std::vector<std::string> residual_paths;
+    int code = smb_copy_file_impl(
+        srcRootId,
+        srcPath,
+        dstRootId,
+        dstPath,
+        overwrite,
+        copy_token,
+        committed,
+        residual_paths
+    );
+    std::string json = "{\"code\":" + std::to_string(code);
+    json += R"(,"committed":)";
+    json += committed ? "true" : "false";
+    json += R"(,"residualPaths":[)";
+    for (size_t index = 0; index < residual_paths.size(); ++index) {
+        if (index > 0) json += ",";
+        json += "\"";
+        json += json_escape(residual_paths[index].c_str());
+        json += "\"";
+    }
+    json += "]}";
+    return strdup(json.c_str());
 }

@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import `is`.xyz.mpv.data.KeystoreCrypto
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.data.entity.SmbRootEntity
+import `is`.xyz.mpv.smb.SmbPathPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -23,6 +24,7 @@ class SmbConfigActivity : AppCompatActivity() {
     private lateinit var userEdit: EditText
     private lateinit var passEdit: EditText
     private lateinit var shareEdit: EditText
+    private lateinit var subpathEdit: EditText
     private lateinit var nameEdit: EditText
     private lateinit var testBtn: Button
     private lateinit var saveBtn: Button
@@ -43,6 +45,7 @@ class SmbConfigActivity : AppCompatActivity() {
         userEdit = findViewById(R.id.userEdit)
         passEdit = findViewById(R.id.passEdit)
         shareEdit = findViewById(R.id.shareEdit)
+        subpathEdit = findViewById(R.id.subpathEdit)
         nameEdit = findViewById(R.id.nameEdit)
         testBtn = findViewById(R.id.testBtn)
         saveBtn = findViewById(R.id.saveBtn)
@@ -61,6 +64,7 @@ class SmbConfigActivity : AppCompatActivity() {
                 existingEncryptedPass = root.encryptedPass
                 passEdit.hint = getString(R.string.smb_pass_leave_blank)
                 passEdit.setText("")
+                subpathEdit.setText(root.subpath)
             }
         } else {
             // 兼容：若 Dao 空且有 legacy SP，预填（不显示密码）
@@ -104,20 +108,26 @@ class SmbConfigActivity : AppCompatActivity() {
             val port = portEdit.text.toString().trim().toIntOrNull() ?: 445
             val user = userEdit.text.toString().trim()
             val share = shareEdit.text.toString().trim()
+            val subpath = SmbPathPolicy.normalizeSubpath(subpathEdit.text.toString())
             val displayName = nameEdit.text.toString().trim().ifEmpty { host }
+            val typedPassword = passEdit.text.toString()
             if (host.isEmpty() || share.isEmpty()) {
                 Toast.makeText(this, R.string.smb_err_host_share_required, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (subpath == null) {
+                Toast.makeText(this, R.string.smb_err_subpath_invalid, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             lifecycleScope.launch {
                 try {
                     val encrypted = withContext(Dispatchers.IO) {
-                        val plain = resolvePasswordForSave()
+                        val plain = resolvePasswordForSave(typedPassword)
                         if (plain != null) KeystoreCrypto.encrypt(plain) else existingEncryptedPass
                     }
                     val dao = ManualSmbRootDao(this@SmbConfigActivity)
-                    withContext(Dispatchers.IO) {
-                        if (editRootId > 0) {
+                    val savedRootId = withContext(Dispatchers.IO) {
+                        val rootId = if (editRootId > 0) {
                             val old = dao.getById(editRootId)
                             dao.update(
                                 SmbRootEntity(
@@ -128,12 +138,13 @@ class SmbConfigActivity : AppCompatActivity() {
                                     user = user,
                                     encryptedPass = encrypted,
                                     share = share,
-                                    subpath = old?.subpath ?: "",
+                                    subpath = subpath,
                                     trashRelativePath = old?.trashRelativePath,
                                     trashVerified = old?.trashVerified ?: false,
                                     sortOrder = old?.sortOrder ?: 0
                                 )
                             )
+                            editRootId
                         } else {
                             val all = dao.getAll()
                             val order = (all.maxOfOrNull { it.sortOrder } ?: -1) + 1
@@ -145,20 +156,41 @@ class SmbConfigActivity : AppCompatActivity() {
                                     user = user,
                                     encryptedPass = encrypted,
                                     share = share,
+                                    subpath = subpath,
                                     sortOrder = order
                                 )
                             )
                         }
-                        // 清除 legacy 明文键
-                        PreferenceManager.getDefaultSharedPreferences(this@SmbConfigActivity)
-                            .edit()
-                            .remove(KEY_HOST).remove(KEY_PORT).remove(KEY_USER)
-                            .remove(KEY_PASS).remove(KEY_SHARE)
-                            .apply()
+                        rootId
                     }
-                    // 会话内立即注入（不写日志密码）
-                    val plain = resolvePasswordForUse()
-                    MPVLib.smbSetConfig(host, port, user, plain, share)
+                    // 清除 legacy 明文键
+                    PreferenceManager.getDefaultSharedPreferences(this@SmbConfigActivity)
+                        .edit()
+                        .remove(KEY_HOST).remove(KEY_PORT).remove(KEY_USER)
+                        .remove(KEY_PASS).remove(KEY_SHARE)
+                        .apply()
+                    // Native 可能同步断开旧浏览会话，必须离开主线程。
+                    val nativeResult = withContext(Dispatchers.IO) {
+                        val plain = resolvePasswordForUse(typedPassword)
+                        MPVLib.smbSetConfig(host, port, user, plain, share)
+                        MPVLib.smbAddRoot(
+                            savedRootId,
+                            host,
+                            port,
+                            user,
+                            plain,
+                            share,
+                            subpath
+                        )
+                    }
+                    if (nativeResult != 0) {
+                        Toast.makeText(
+                            this@SmbConfigActivity,
+                            R.string.smb_save_failed_native,
+                            Toast.LENGTH_LONG
+                        ).show()
+                        return@launch
+                    }
                     Toast.makeText(this@SmbConfigActivity, R.string.smb_saved, Toast.LENGTH_SHORT).show()
                     finish()
                 } catch (e: Exception) {
@@ -173,8 +205,7 @@ class SmbConfigActivity : AppCompatActivity() {
     }
 
     /** 测试/会话注入用：输入框优先，否则解密已有 */
-    private fun resolvePasswordForUse(): String {
-        val typed = passEdit.text.toString()
+    private fun resolvePasswordForUse(typed: String = passEdit.text.toString()): String {
         if (typed.isNotEmpty()) return typed
         if (existingEncryptedPass.isBlank()) return ""
         return try {
@@ -185,8 +216,7 @@ class SmbConfigActivity : AppCompatActivity() {
     }
 
     /** 保存用：有输入则更新；null 表示保留原 encryptedPass */
-    private fun resolvePasswordForSave(): String? {
-        val typed = passEdit.text.toString()
+    private fun resolvePasswordForSave(typed: String = passEdit.text.toString()): String? {
         if (typed.isNotEmpty()) return typed
         if (editRootId > 0 && existingEncryptedPass.isNotBlank()) return null
         return ""
