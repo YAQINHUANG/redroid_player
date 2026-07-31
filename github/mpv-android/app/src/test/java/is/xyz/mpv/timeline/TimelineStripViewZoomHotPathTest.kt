@@ -128,6 +128,87 @@ class TimelineStripViewZoomHotPathTest {
     }
 
     @Test
+    fun realMotionEvent_scrubThenSecondFingerStartsPinchWithoutScrubCancel() {
+        var scrubStarts = 0
+        var scrubCancels = 0
+        var densityStarts = 0
+        var densityEnds = 0
+        val view = TimelineStripView(RuntimeEnvironment.getApplication()).apply {
+            allowPinch = true
+            miniMode = false
+            listener = object : TimelineStripView.Listener {
+                override fun onScrubStart() {
+                    scrubStarts++
+                }
+
+                override fun onScrubMove(t: Double) {}
+
+                override fun onScrubEnd(t: Double) {}
+
+                override fun onScrubCancel() {
+                    scrubCancels++
+                }
+
+                override fun onOpenDetailRequested() {}
+
+                override fun onDensityGestureStart() {
+                    densityStarts++
+                }
+
+                override fun onDensityGestureEnd() {
+                    densityEnds++
+                }
+
+                override fun onDensityChanged() {}
+            }
+        }
+        view.bindModel(TimelineCoordinateModel(120.0, 800f, 40f))
+        val downTime = 1000L
+        view.onTouchEvent(singleFingerEvent(downTime, downTime, MotionEvent.ACTION_DOWN, 100f))
+        view.onTouchEvent(singleFingerEvent(downTime, downTime + 40L, MotionEvent.ACTION_MOVE, 140f))
+        assertEquals(1, scrubStarts)
+
+        view.onTouchEvent(
+            twoFingerEvent(
+                downTime,
+                downTime + 60L,
+                MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+                140f,
+                60f,
+                180f,
+                60f,
+            ),
+        )
+        view.onTouchEvent(
+            twoFingerEvent(
+                downTime,
+                downTime + 80L,
+                MotionEvent.ACTION_MOVE,
+                132f,
+                60f,
+                188f,
+                60f,
+            ),
+        )
+        view.onTouchEvent(
+            twoFingerEvent(
+                downTime,
+                downTime + 90L,
+                MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+                132f,
+                60f,
+                188f,
+                60f,
+            ),
+        )
+        view.onTouchEvent(singleFingerEvent(downTime, downTime + 100L, MotionEvent.ACTION_UP, 132f))
+
+        assertEquals(1, densityStarts)
+        assertEquals(1, densityEnds)
+        assertEquals("第二指接管时不得派发 Scrub cancel", 0, scrubCancels)
+    }
+
+    @Test
     fun pinchHotPath_attachedController_doesNotRebindDuringGesture() {
         val host = DualStripHost()
         // 避免 width=0 的 onDraw 把 viewportWidthPx 夹成 0，进而密度无法变化。
@@ -182,6 +263,44 @@ class TimelineStripViewZoomHotPathTest {
             eventTime,
             action,
             pointerCount,
+            props,
+            coords,
+            0,
+            0,
+            1f,
+            1f,
+            0,
+            0,
+            0,
+            0,
+        )
+    }
+
+    private fun singleFingerEvent(
+        downTime: Long,
+        eventTime: Long,
+        action: Int,
+        x: Float,
+    ): MotionEvent {
+        val props = arrayOf(
+            MotionEvent.PointerProperties().apply {
+                id = 0
+                toolType = MotionEvent.TOOL_TYPE_FINGER
+            },
+        )
+        val coords = arrayOf(
+            MotionEvent.PointerCoords().apply {
+                this.x = x
+                y = 60f
+                pressure = 1f
+                size = 1f
+            },
+        )
+        return MotionEvent.obtain(
+            downTime,
+            eventTime,
+            action,
+            1,
             props,
             coords,
             0,

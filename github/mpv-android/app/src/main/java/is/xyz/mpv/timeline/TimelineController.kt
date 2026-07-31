@@ -84,6 +84,12 @@ class TimelineController(
     private var slotRefreshCount: Int = 0
     private var previewSeekTimeout: Runnable? = null
     private var previewSeekStartedAtMs: Long = 0L
+    @Volatile
+    private var previewSeekGeneration: Long = 0L
+    @Volatile
+    private var previewSeekCommandGeneration: Long = -1L
+    private var previewRestartQuarantine: Runnable? = null
+    private var deferredFastSeek: TimelineSeekAction.Fast? = null
     private var lastDetailHudSecond: Int = Int.MIN_VALUE
     private var playheadAnchorT: Double = 0.0
     private var playheadAnchorElapsedMs: Long = 0L
@@ -344,13 +350,30 @@ class TimelineController(
     private fun beginDensityGesture() {
         if (!enabled || densityGestureActive) return
         densityGestureActive = true
-        densityWasPlaying = !host.isPaused()
+        val scrubWasPlaying = snapshot?.wasPlaying
+        densityWasPlaying = scrubWasPlaying ?: !host.isPaused()
         refreshSlotsRequested = false
+        uiCoalescer.cancel()
         cancelIdleFill()
+        if (coordinator.scrubbingActive && !exactInFlight) {
+            clearPreviewIntervalWake()
+            clearPreviewSeekTimeout()
+            if (previewSeekInFlight) armPreviewRestartQuarantine()
+            previewSeekGeneration++
+            previewSeekInFlight = false
+            deferredFastSeek = null
+            coordinator.abortForDensityGesture()
+            snapshot = null
+            gestureLock.release(GestureLockOwner.TIMELINE)
+            host.setUserOperatingTimeline(false)
+            setOperatingFlag(false)
+        }
         // R0-TL-ZOOM-VELOCITY / §3.2：起手 abandon 填槽，禁止 restore seek（与 Scrub 一致）。
         cancelPausedAdjacentFill(dispatchRestore = false)
         coordinator.suspendPreview()
         host.setPaused(true)
+        // 仅记录双指边界，供真机按时间窗审计；热路径不产生日志。
+        Log.d(PERF_TAG, "pinch_begin wasPlaying=$densityWasPlaying")
     }
 
     private fun endDensityGesture() {
@@ -364,6 +387,8 @@ class TimelineController(
         if (wasPlaying != null && !isSeeking) {
             host.setPaused(!wasPlaying)
         }
+        // 与 begin 成对，先封闭手势审计窗口，再允许松手后的安全补图。
+        Log.d(PERF_TAG, "pinch_end restorePlaying=$wasPlaying")
         if (canFillThumbnails()) {
             maybeScheduleIdleFill()
             maybeSchedulePausedAdjacentFill()
@@ -404,15 +429,25 @@ class TimelineController(
     }
 
     private fun dispatchFastSeek(action: TimelineSeekAction.Fast) {
+        if (previewRestartQuarantine != null) {
+            deferredFastSeek = action
+            return
+        }
         val cmd = buildSeekCommand(action)
+        val generation = ++previewSeekGeneration
         previewSeekInFlight = true
         previewSeekStartedAtMs = SystemClock.uptimeMillis()
-        armPreviewSeekTimeout()
+        armPreviewSeekTimeout(generation)
         MpvCommandGate.execute {
+            if (generation != previewSeekGeneration || densityGestureActive) {
+                main.post { completePreviewSeek("stale", generation) }
+                return@execute
+            }
+            previewSeekCommandGeneration = generation
             try {
                 MPVLib.command(cmd)
             } catch (_: Throwable) {
-                main.post { completePreviewSeek("error") }
+                main.post { completePreviewSeek("error", generation) }
             }
         }
     }
@@ -422,7 +457,9 @@ class TimelineController(
             completePausedFillSeek(ok = true)
             return
         }
-        completePreviewSeek("restart")
+        if (previewRestartQuarantine != null) return
+        if (previewSeekInFlight && previewSeekCommandGeneration != previewSeekGeneration) return
+        completePreviewSeek("restart", previewSeekGeneration)
     }
 
     /** 宿主 pause 属性变化：恢复播放时取消填槽并 restore；暂停时可启动相邻填槽。 */
@@ -439,8 +476,9 @@ class TimelineController(
         }
     }
 
-    private fun completePreviewSeek(reason: String = "timeout") {
+    private fun completePreviewSeek(reason: String = "timeout", generation: Long? = null) {
         if (!previewSeekInFlight) return
+        if (generation != null && generation != previewSeekGeneration) return
         previewSeekInFlight = false
         clearPreviewSeekTimeout()
         if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
@@ -475,11 +513,11 @@ class TimelineController(
         previewIntervalWake = null
     }
 
-    private fun armPreviewSeekTimeout() {
+    private fun armPreviewSeekTimeout(generation: Long = previewSeekGeneration) {
         clearPreviewSeekTimeout()
         val timeout = Runnable {
             previewSeekTimeout = null
-            completePreviewSeek("timeout")
+            completePreviewSeek("timeout", generation)
         }
         previewSeekTimeout = timeout
         main.postDelayed(timeout, PREVIEW_SEEK_TIMEOUT_MS)
@@ -488,6 +526,29 @@ class TimelineController(
     private fun clearPreviewSeekTimeout() {
         previewSeekTimeout?.let { main.removeCallbacks(it) }
         previewSeekTimeout = null
+    }
+
+    /**
+     * 放弃已发出的 fast seek 后保留一个协议超时窗口。
+     * 在该窗口内忽略迟到 restart，并延后下一轮 fast seek，避免旧事件结算新请求。
+     */
+    private fun armPreviewRestartQuarantine() {
+        clearPreviewRestartQuarantine()
+        val timeout = Runnable {
+            previewRestartQuarantine = null
+            val deferred = deferredFastSeek
+            deferredFastSeek = null
+            if (deferred != null && coordinator.scrubbingActive && !densityGestureActive && !exactInFlight) {
+                dispatchFastSeek(deferred)
+            }
+        }
+        previewRestartQuarantine = timeout
+        main.postDelayed(timeout, PREVIEW_SEEK_TIMEOUT_MS)
+    }
+
+    private fun clearPreviewRestartQuarantine() {
+        previewRestartQuarantine?.let { main.removeCallbacks(it) }
+        previewRestartQuarantine = null
     }
 
     private fun dispatchExactSeek(action: TimelineSeekAction.Exact) {
@@ -1032,8 +1093,12 @@ class TimelineController(
         uiCoalescer.cancel()
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
+        clearPreviewRestartQuarantine()
         clearPausedFillSeekTimeout()
         previewSeekInFlight = false
+        previewSeekGeneration++
+        previewSeekCommandGeneration = -1L
+        deferredFastSeek = null
         pausedFillSeekInFlight = false
         cancelIdleFill()
         cancelCacheFill()

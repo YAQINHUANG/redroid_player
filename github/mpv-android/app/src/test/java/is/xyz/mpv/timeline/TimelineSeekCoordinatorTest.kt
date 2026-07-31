@@ -57,6 +57,20 @@ class TimelineSeekCoordinatorTest {
         )
     }
 
+    @Test
+    fun abortForDensityGesture_dropsInFlightFastWithoutExactAndAllowsNewScrub() {
+        val coordinator = TimelineSeekCoordinator()
+        coordinator.begin(10.0)
+        assertEquals(TimelineSeekAction.Fast(20.0), coordinator.move(20.0))
+
+        coordinator.abortForDensityGesture()
+
+        assertEquals(false, coordinator.scrubbingActive)
+        assertNull(coordinator.onFastSeekFinished())
+        coordinator.begin(30.0)
+        assertEquals(TimelineSeekAction.Fast(40.0), coordinator.move(40.0))
+    }
+
     // Task 1 Step 3：松手时无执行中的 fast seek，立即输出 Exact
     @Test
     fun endWithoutFastSeek_startsExactSeekImmediately() {

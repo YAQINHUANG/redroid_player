@@ -146,6 +146,21 @@ class TimelineSeekCoordinator(
         previewSuspended = false
     }
 
+    /**
+     * 双指接管时无条件结束 Scrub；不能走 cancel，因为 cancel 会生成恢复 seek。
+     */
+    fun abortForDensityGesture() {
+        if (phase == Phase.IDLE) return
+        phase = Phase.IDLE
+        startTarget = 0.0
+        pendingFastTarget = null
+        finalTarget = null
+        lastFastTarget = null
+        fastInFlight = false
+        nextFastAllowedAtMs = 0L
+        previewSuspended = false
+    }
+
     private fun startFastSeek(timeSec: Double, now: Long): TimelineSeekAction.Fast {
         fastInFlight = true
         lastFastTarget = timeSec

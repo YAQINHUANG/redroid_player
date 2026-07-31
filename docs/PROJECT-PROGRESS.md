@@ -2,81 +2,65 @@
 
 **修订历史:**
 
-- V101 (2026-07-30): 最终审查修正 `copy_connect` 超时日志仍打印固定 10 秒、未反映
-  剩余清理预算的问题，并新增 RED→GREEN 回归。全量 87 个测试 XML / 589 tests /
-  0 failure / 0 error / 0 skipped、WSL2 NDK r29 重建和通用 Debug APK 通过；APK
-  SHA-256 为
-  `14DF97DA8DD11AE36F4CCEEB898C1EE0464EB0CD7E2A675E8B926E4B5F0EC193`，Native
-  SHA-256 为
-  `AAC5722BD489FF1473B7C1806B0D261CD6EF17EF2B641C7002135986D4132D6B`，5556
-  已安装包哈希一致。仅 `install -r`，最终 APK 启动后两条既有 SMB 根仍在，未清数据、
-  未改 SMB 配置，5555 未触碰；可进入 R0-TIMELINE-PERF-4X，M10/M11 仍为 PASS-WARN。
-- V100 (2026-07-30): 对 V99 的对抗审查将清理重连的总等待从最多 20 次各 10 秒
-  收敛为全程 10 秒截止，避免断网时最坏约 200 秒的后台占用。全量 87 个测试 XML /
-  589 tests / 0 failure / 0 error / 0 skipped、WSL2 NDK r29 重建和通用 Debug APK
-  通过；APK SHA-256 为
-  `EFC429463CBBB3902ECC0025D4FD84C5CC73CC9E71B9486C816B0A12BA22AE55`，Native
-  SHA-256 为
-  `2CD88A44D10F6C4B6345E5B5F2BFCA6E189414C39DB4F1BC29FF92F09A3797B0`，5556
-  已安装包哈希一致。保留的两条 SMB 根配置未变；42.0 GB 覆盖传输在定向断网后
-  显示 `CANCELED`，路由恢复、旧 2.0 MB 目标 SHA-256 不变及无 tmp/bak 均已复查。
-  可进入 R0-TIMELINE-PERF-4X；M10/M11 仍为 PASS-WARN。
-- V99 (2026-07-30): 当前 APK 在保留的 5556 SMB 双根配置上完成 M5/M6/M7 与超时
-  回归。修复取消后 NAS 句柄释放延迟造成的 `.nasplayer.tmp` 误残留、网络恢复前
-  清理重连只尝试一次、前台服务将当前冲突误判为 `RESIDUAL_CONFLICT`，以及从传输
-  列表返回目录不刷新。全量 87 个测试 XML / 588 tests / 0 failure / 0 error / 0
-  skipped、WSL2 NDK r29 和通用 Debug APK 重建通过；APK SHA-256 为
-  `11A3D68FD2169D971C0B866B428AE1068E2E4E238E6F185C757695FB37E26648`，
-  Native SHA-256 为
-  `D25FFFE90BC61EFDFFBC56D2B60D8DF037AB41AE95DED98DC5CC6AEABDA6E14A`，与
-  5556 已安装包一致。42.0 GB 主动取消、42.0 GB 覆盖中断回滚和 241.6 MB 预检
-  超时均在 `v15_acceptance_1/M97_current_apk/` 隔离目录通过；旧 2.0 MB 目标
-  SHA-256 不变，所有复查目录无 `.nasplayer.tmp` / `.nasplayer.bak.*`。仅使用
-  `install -r`，未清数据或改 SMB 配置，5555 未触碰；可进入 R0-TIMELINE-PERF-4X，
-  M10/M11 仍为 PASS-WARN。
-- V98 (2026-07-30): 当前 APK 对真实 SMB 配置进行回归时发现并修复三项错误：
-  Android ICU 不兼容的复制结果正则、复制建连/浏览预检无界等待、`smb_stat` 将
-  超时硬编码为 `NOT_FOUND`。全量 87 个测试 XML / 584 tests / 0 failure / 0 error /
-  0 skipped、WSL2 NDK r29 与通用 Debug APK 重建通过；APK SHA-256 为
-  `AFC2ED15DE6948D62FF5EDD263130E98CD6FA58942905941A799AE0D09BFE84C`，
-  Native SHA-256 为
-  `7E78753BD6021353CEA68C42967B97D38AD8AF2ABA5A603D9EDC181DF508C78D`。
-  5556 仅使用 `install -r` 覆盖安装，SMB 根配置保留；NAS 定向断网后约 11 秒
-  显示 `TIMEOUT`，隔离 `timeout2` 目录为空且无 `.nasplayer.tmp` / `.bak`。
-  传输中取消与覆盖失败回滚仍缺当前 APK 的安全大文件样本，不得进入下一切片或提交。
-- V97 (2026-07-30): 第三轮对抗复审修复仍在未提交工作区：取消令牌贯通
-  Manager/Repository/JNI/Native，取消不再丢失于 JNI 启动前窗口；目录取消保留
-  已记录残留，传输列表即时展示终态错误与精确 tmp/bak 路径。全量 87 个测试 XML /
-  578 tests / 0 failure / 0 error / 0 skipped、WSL2 NDK r29 和通用 Debug APK
-  重建通过，APK SHA-256 为
-  `7B827CF200FF7186DA6934D6D297A4A0095A71C4B7A6A5AE0C607C5A5CDA5617`，
-  Native 与 APK 内嵌 Native SHA-256 均为
-  `EC46396A788BE80937EE1326ADB844702E805EDA5BB7F2BAE26006E38F0315CF`。
-  5556 重装、冷启动和主页视觉烟测通过，已安装包哈希一致；
-  但应用数据已清除且无 SMB 凭证，当前 APK 的取消/断网/超时/覆盖及 tmp/bak
-  残留真机矩阵仍为 Required，不得进入下一切片或提交为交付版本；5555 未触碰。
-- V96 (2026-07-30): 完成 V1.5 关闭后的对抗复审与最小修复。关闭播放中
-  headless 填槽旁路、SMB 根配置主线程 Native 调用、SHA-256 同大小并发变更、
-  传输列表终态轮询、高倍速音轨切换策略刷新，以及 Native 取消/落位看门狗
-  竞态、失效会话清理和重复根配置会话失效；恢复路径安全边界测试。WSL2
-  NDK r29 重建通过；全量 86 个测试 XML / 562 tests / 0 failure / 0 error /
-  0 skipped；通用 Debug APK SHA-256 为
-  `551A4CFD9958C97E85A0555A1582F3F0BBFE31EB523AB9C15D6B1557FA43E393`，
-  Native SHA-256 为
-  `155A4F7B6AE690860239F46613C948A6B85359B1D39327E0DF07E4A552C0F453`。
-  5556 重装、冷启动、主页与 SMB 配置 UI 烟测通过；重复根注入由 `changed=1`
-  变为 `changed=0`，无 ANR。因应用数据清除后缺 SMB 凭证，本轮取消/断网
-  临时文件残留矩阵仍为 Required；5555 未触碰，未执行 Git 提交或 push。
-- V95 (2026-07-29): 完成 V1.5-ACCEPTANCE-2 最终总回归与独立终审。
-  最终 APK 全量构建为 84 个测试 XML / 549 tests / 0 failure / 0 error /
-  0 skipped，APK 与 5556 安装包 SHA-256 一致；5556 最终 APK 真实 4K
-  快速进入/退出 20/20 轮通过，收尾为 HomeActivity，当前 logcat 无
-  FATAL/SIGABRT/Fatal signal。M3-M9/M12 全部 PASS，V1.5-ACCEPTANCE-2
-  标记 Closed；M10/M11 保持 PASS-WARN，R0-TIMELINE-PERF-4X 仍为独立
-  Required。未执行 Git 提交或 push。
-- V87-V94 (2026-07-29): 历史 V1.5-ACCEPTANCE-2 关闭 M4 65 层边界、M5/M7
-  中断清理、M9 7.2 GB 4K 传输与 M12 UI 证据；M9 性能诊断保留 PASS-WARN，详细
-  历史证据见“证据与审计”。
+- V108 (2026-07-31): 以 P5 所用最终包重新执行 WSL2 NDK r29、全量 Gradle
+  `--rerun-tasks` 与 APK 一致性复核：87 XML / 594 tests / 0 failure / 0 error /
+  0 skipped；Native、APK 内嵌 Native 均为
+  `E65627E426258FC8E89148B4436038C705F2AC58728F97BEE0E933C2A4ED6D20`；本地和
+  5556 `base.apk` 同为
+  `195036F0F755EB9BECF418CC09B00CE66A5BCAC2AA3214561DBCB426A5F2620A`，SMB 双根
+  配置哈希未变。当前根目录可见 42.0 GB X-Men 文件，仍低于已延期的 80–100 GB 门槛。
+- V107 (2026-07-31): 用户在 5556 的播放态详情时间线完成真实物理双指。日志有 8 组
+  `pinch_begin wasPlaying=true` → `pinch_end restorePlaying=true`（0.533–3.083 秒）；
+  每组 begin 后 1 ms 为 `pause=true`，end 同毫秒为 `pause=false`，精确窗口内 seek、
+  截图、解码/重配、headless 与 SMB I/O 均为 0，末组后 MediaSession 仍为播放态
+  88.266 秒。松手每次仅走一次 cache-only 完整刷新由回归覆盖。用户明确将 30 分钟、
+  80–100 GB 4K Remux 延期，未测试且不作为本轮通过证据；在该授权范围内可进入下一阶段。
+- V106 (2026-07-31): 当前最终 APK 在 5556 只读浏览两条既有 SMB 根：历史 X-Men
+  Remux 目录与 73.8 GB《头号玩家》目录均返回“无项目”，唯一可见《黑鹰坠落》4K
+  MKV 为 34.4 GB；因此当前没有可用于 30 分钟、80–100 GB 门禁的媒体。未改 SMB
+  配置、未触碰 5555；长 Remux 与真实物理双指仍为 Required。
+- V105 (2026-07-31): 最终通用 APK 在 5556 的真实 4K SMB 文件上复测：3×在
+  10.006 秒内由 5.000 秒推进到 35.000 秒，实测 2.998×；4×在 10.016 秒内由
+  5.000 秒推进到 45.000 秒，实测 3.993×。两窗口的 headless、主实例抽帧、SMB
+  I/O 和 FATAL 计数均为 0。详情 Scrub 可见目标为 `1:20`，拖动中暂停在 80.066 秒，
+  松手后恢复播放至 81.233 秒。暂停冷缓存位置 0.933 秒保持 5 秒零漂移，7 槽填充、
+  headless 创建、SMB 打开与 7 次抽帧约 1.27 秒完成；HUD 显示 `vaapi-copy`、30 FPS
+  和 `nassmb`。真实物理双指及 30 分钟 80–100 GB 4K Remux 仍为 Required。
+- V104 (2026-07-31): 为真实物理双指审计新增每次手势仅一对
+  `pinch_begin`/`pinch_end` 边界日志，结束标记位于恢复原播放态后、松手补图调度前。
+  全量为 87 XML / 594 tests / 0 failure / 0 error / 0 skipped；WSL2 NDK r29
+  重建的 Native 与新通用 APK 内嵌哈希均为
+  `E65627E426258FC8E89148B4436038C705F2AC58728F97BEE0E933C2A4ED6D20`。
+  5556 仅 `install -r` 后的 APK SHA-256 为
+  `195036F0F755EB9BECF418CC09B00CE66A5BCAC2AA3214561DBCB426A5F2620A`，与设备
+  `base.apk` 一致；SMB 双根配置仍为
+  `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。P5 真实
+  物理双指和 30 分钟 80–100 GB 4K Remux 长窗口仍为 Required，不得进入下一阶段。
+- V103 (2026-07-31): 修正 V102 的安装结论：被拒绝的是旧签名 APK；以当前 Windows
+  debug keystore 强制重打通用 APK 后，签名与 5556 已装包一致，`install -r` 成功。
+  最终 APK SHA-256 为
+  `2561AF488C03021E7FBEDC1BAC26F482F2C280CC45F85E3B8D6246E3B0B3E0AF`，SMB
+  双根配置文件 SHA-256 仍为
+  `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。5556 的
+  `timeline_4k_smb_100s.mp4`（SMB、HEVC、3840×2160）在 10 秒窗口实测 3×为
+  3.328×、4×为 3.822×，同窗口 headless 创建/抽帧、cache-fill、主实例抽帧和
+  FATAL 计数均为 0。详情 Scrub 目标 31 秒，最终位置 32.066 秒，误差 1.066 秒；
+  暂停冷缓存填入 7 槽约 1.28 秒，HUD 显示 `vaapi-copy`、30 FPS、缓存和 `nassmb`。
+  真实物理双指连续缩放及其零 seek/解码/SMB I/O 证据、30 分钟 80–100 GB 4K Remux
+  长窗口仍为 Required，不得进入下一阶段。
+- V101-V102 (2026-07-30): 修复 `copy_connect` 清理预算、Scrub→Pinch 无 seek 放弃、
+  旧 fast seek restart 隔离与已排队 UI 刷新取消；两版完成 87 XML 单测、NDK r29、
+  通用 APK 与配置保留审计。旧签名 APK 曾被 `install -r` 拒绝，未采取卸载或清数据。
+- V99-V100 (2026-07-30): 修复取消后 NAS 句柄释放、目录刷新、冲突分类与清理重连
+  截止时间；5556 的覆盖中断、主动取消、预检超时和 tmp/bak 回查均通过。两版均完成
+  87 XML 单测、NDK r29、通用 APK 及 `install -r`，SMB 双根保留；详细哈希见“证据与审计”。
+- V97-V98 (2026-07-30): 对取消令牌贯通、复制结果正则、建连/浏览有界等待和
+  `smb_stat` 超时分类完成修复与 5556 回归；两版均完成 87 XML 单测、NDK r29 和
+  通用 APK 重建，SMB 根配置保留。详细哈希、断网 `TIMEOUT` 与 tmp/bak 审计见
+  “证据与审计”。
+- V87-V96 (2026-07-29 至 2026-07-30): 历史 V1.5-ACCEPTANCE-2 关闭 M4 65 层
+  边界、M5/M7 中断清理、M9 7.2 GB 4K 传输与 M12 UI 证据，并完成最终回归、
+  对抗审查和恢复路径安全修复；详细历史证据见“证据与审计”。
 
 ## 产品目标
 
@@ -86,10 +70,10 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓提交（当前开发基线） | HEAD=`f8a8154`；当前复审修复仍在未提交工作区，未 push。 |
+| 根仓提交（交付父基线） | `3795ccb`；R0-TIMELINE-PERF-4X 随本次本地提交交付，未 push。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | V101 未提交工作区；全量构建、NDK 重建和 5556 最终 APK 安装复验通过。详见 V101。 |
+| 构建 | V108 本次交付；594 项单测、NDK r29 重建、通用 APK 与 5556 `install -r` 通过。 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | 5556；SMB 双根配置已保留，当前 APK 的覆盖中断回滚和 tmp/bak 复验已通过。 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
@@ -105,8 +89,8 @@
 
 | 编号 | 级别 | 事实 | 退出条件 |
 | --- | --- | --- | --- |
-| R0-1 | 代码修复完成，5556 已复测，待用户验收 | 4K 播放中不再启动 headless 缩略图预填；播放头和播放速度保持主路径更新，暂停后仍可补图。无音轨 2×以上临时切换 `display-vdrop`，≥2×启用解码丢帧，≥3×使用 `nonkey`。 | 用户复验 4K SMB 的 3×/4×实际推进、播放/暂停切换、时间线刷新和画面流畅度；保持播放中零 headless 抽帧。 |
-| R0-TIMELINE-PERF-4X | Required | V84 在 5556 复测无音轨 4K：3×、4×分别按约 3×、4×推进；暂停 6 槽缩略图约 2.94 秒内返回，播放中无 headless 抽帧。 | 用户确认高倍速画面流畅、暂停/恢复时间线刷新和 Scrub 真实拖动；再补完整 NAS/UI 矩阵后关闭。 |
+| R0-1 | Closed（本轮 P5 已真机通过） | 5556 真实 4K SMB 的 3×/4×实际推进、硬解、高倍速策略、播放中零 headless 抽帧、暂停补图、Scrub、HUD 与 8 组真实双指均已复测。 | 维持回归；不得以 ADB 单指替代未来手势验收。 |
+| R0-TIMELINE-PERF-4X | Closed（80–100 GB 长窗口延期） | V105 的 P1–P4/P6/P7 当前 5556 证据加 V107 的 8 组播放态物理双指：每组 pause→restore，窗口内 seek/截图/解码/headless/SMB I/O 均为 0；手势帧仅详情条重绘、松手单次刷新由回归覆盖。 | 30 分钟、80–100 GB 4K Remux 按用户指示延期，仍是产品长期性能债，不能反向写作已通过。 |
 | R0-2 | **手感维度 Closed（用户验收）** | V23 曾验收 deltaSpan；计划改速度线性模型后重开；**2026-07-20 用户确认 5556 双指缩放可用**（含灵敏/死区补丁后）。 | 保持速度模型 + 自管 span 回归；生产热路径不得再依赖 deltaSpan。Task C logcat 证据仍可选补采。 |
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；拖动预览为 `DisabledPreviewProvider` + 主 Surface；仅暂停后的无头缩略图缓存使用 `absolute+keyframes`，不改变 Scrub 精确定位。 | 后续改 seek/Provider 时须同步修订历史；不得把 keyframe 缓存路径用于主 Surface Scrub。 |
@@ -137,9 +121,9 @@ M10/M11 的 UI/历史证据限制与 R0-TIMELINE-PERF-4X 继续单独保留。
 
 下一动作：
 
-1. 进入 `R0-TIMELINE-PERF-4X`，完成受控性能对照、真实双指零 I/O、4K SMB
-   高倍速与 Scrub 真机验收。
-2. 保留 M10/M11 PASS-WARN 边界；当前工作区等待 Git 授权，默认不 push。
+1. 进入下一阶段前保留本轮时间线回归与 5556 证据；30 分钟、80–100 GB 4K Remux
+   按用户指示延期，不得标为已通过。
+2. 保留 M10/M11 PASS-WARN 边界；本轮已获 Git 授权并随交付本地提交，默认不 push。
 
 ### 下一切片候选
 

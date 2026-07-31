@@ -13,6 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 
 /**
  * R0-TL-ZOOM-VELOCITY：PinchZooming 起手 abandon + begin→end 零 seek/grab（计划 §4.3 / §5.1 / §3.0）。
@@ -111,6 +112,81 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertEquals(0, seeks.size)
         assertEquals(0, source.grabCount)
         TimelineController.setOperatingFlag(false)
+    }
+
+    @Test
+    fun pinchBeginToEnd_emitsOneBoundaryMarkerForPhysicalDeviceAudit() {
+        val host = DetailHost(paused = false)
+        val controller = TimelineController(host = host, enabled = true)
+        ShadowLog.clear()
+
+        controller.beginDensityGestureForTest()
+        controller.beginDensityGestureForTest()
+        controller.endDensityGestureForTest()
+
+        val markers = ShadowLog.getLogsForTag("TimelinePerf")
+            .map { it.msg }
+            .filter { it.startsWith("pinch_") }
+        assertEquals(
+            listOf(
+                "pinch_begin wasPlaying=true",
+                "pinch_end restorePlaying=true"
+            ),
+            markers
+        )
+    }
+
+    @Test
+    fun pinchStartingAfterScrub_abandonsScrubWithoutSeekAndRestoresPlayback() {
+        val seeks = mutableListOf<Double>()
+        val host = DetailHost(paused = false)
+        lateinit var controller: TimelineController
+        controller = TimelineController(
+            host = host,
+            memoryCache = ThumbnailMemoryCache(),
+            enabled = true,
+            frameSource = CountingFrameSource(),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { t ->
+                seeks.add(t)
+                controller.onMpvPlaybackRestart()
+            }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        controller.beginScrubForTest()
+        assertTrue(host.isPaused())
+
+        controller.beginDensityGestureForTest()
+        assertTrue(host.isPaused())
+        assertFalse("双指起手后不得残留 Scrub 状态", controller.isScrubbingForTest)
+        assertEquals(TimelineInteractionPhase.PinchZooming, controller.interactionPhaseForTest())
+        assertEquals("从 Scrub 切换到双指不得补发 seek", 0, seeks.size)
+
+        controller.endDensityGestureForTest()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse("结束双指后应恢复进入组合手势前的播放态", host.isPaused())
+        assertFalse(controller.isScrubbingForTest)
+        assertEquals(0, seeks.size)
+    }
+
+    @Test
+    fun pinchBegin_cancelsQueuedFullRefresh() {
+        val host = DetailHost(paused = false)
+        val controller = TimelineController(host = host, enabled = true)
+        controller.onDurationOrViewport(120.0, 800f)
+        shadowOf(Looper.getMainLooper()).idle()
+        val rebindBaseline = controller.uiRebindCountForTest
+
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.beginDensityGestureForTest()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("双指期间不得执行已排队的完整重绑", rebindBaseline, controller.uiRebindCountForTest)
+        controller.endDensityGestureForTest()
     }
 
     @Test
