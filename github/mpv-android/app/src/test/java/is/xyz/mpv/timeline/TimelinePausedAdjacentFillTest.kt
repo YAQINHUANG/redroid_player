@@ -292,6 +292,33 @@ class TimelinePausedAdjacentFillTest {
     }
 
     @Test
+    fun quiesceMediaAccess_blocksQueuedPausedFillFreezeGrab() {
+        val queuedGrabs = mutableListOf<() -> Unit>()
+        val source = CountingFrameSource()
+        val host = DetailHost(paused = true)
+        val seeks = mutableListOf<Double>()
+        val controller = TimelineController(
+            host = host,
+            memoryCache = ThumbnailMemoryCache(),
+            enabled = true,
+            frameSource = source,
+            idleGrabDispatcher = IdleGrabDispatcher { queuedGrabs.add(it) },
+            seekDispatcher = PausedFillSeekDispatcher { seeks.add(it) },
+        )
+
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        assertEquals("暂停填槽应先排队冻结帧", 1, queuedGrabs.size)
+
+        controller.quiesceMediaAccess()
+        queuedGrabs.single().invoke()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("删除准备后不得抓取主播放器帧", 0, source.grabCount)
+        assertTrue("删除准备后不得继续暂停填槽 seek", seeks.isEmpty())
+    }
+
+    @Test
     fun mainGrabStillAbsentFromClasspath() {
         val exists = runCatching {
             Class.forName("is.xyz.mpv.timeline.MainGrabThumbnailProvider")

@@ -138,6 +138,69 @@ class PlayerDeleteWiringTest {
     }
 
     @Test
+    fun `删除失败恢复成功后必须重新启用历史检查点`() {
+        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+        val restoreBlock = source.substringAfter("private fun restoreDeleteSnapshot")
+            .substringBefore("private fun failDeleteRecovery")
+
+        assertTrue(restoreBlock.contains("historyDeleteRequested = false"))
+    }
+
+    @Test
+    fun `删除恢复FILE_LOADED必须匹配当前媒体`() {
+        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+        val fileLoadedBlock = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
+            .substringBefore("if (!activityIsForeground)")
+
+        val snapshotCapture = fileLoadedBlock.indexOf("val recoverySnapshot = deleteRecoverySnapshot")
+        val uriCheck = fileLoadedBlock.indexOf(
+            "checkpointController.currentUri(generation) != recoverySnapshot.uri",
+        )
+        val recoveryLoaded = fileLoadedBlock.indexOf("deleteCoordinator.onRecoveryLoaded")
+
+        assertTrue(snapshotCapture >= 0)
+        assertTrue(uriCheck > snapshotCapture)
+        assertTrue(fileLoadedBlock.contains("failDeleteRecovery(deleteRecoverySessionId)"))
+        assertTrue(uriCheck < recoveryLoaded)
+    }
+
+    @Test
+    fun `恢复错配后必须保留当前媒体的历史查询`() {
+        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+        val historyBlock = source.substringAfter("private fun beginHistorySession")
+            .substringBefore("private fun isHistoryCurrent")
+        val fileLoadedBlock = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
+            .substringBefore("if (!activityIsForeground)")
+        val mismatchBlock = fileLoadedBlock
+            .substringAfter("checkpointController.currentUri(generation) != recoverySnapshot.uri")
+            .substringBefore("val effect = deleteCoordinator.onRecoveryLoaded")
+        val failureBlock = source.substringAfter("private fun failDeleteRecovery")
+            .substringBefore("private fun completeDeleteSuccess")
+
+        assertTrue(historyBlock.contains("historyGeneration != generation"))
+        assertTrue(historyBlock.contains("checkpointController.currentUri(generation) != uri"))
+        assertTrue(mismatchBlock.contains("failDeleteRecovery(deleteRecoverySessionId)"))
+        assertTrue(failureBlock.contains("applyHistoryResumeIfReady()"))
+    }
+
+    @Test
+    fun `恢复命令和收尾必须绑定恢复媒体代次`() {
+        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+        val restoreBlock = source.substringAfter("private fun restoreDeleteSnapshot")
+            .substringBefore("private fun failDeleteRecovery")
+        val commandGuard = restoreBlock.substringAfter("val restored = try {")
+            .substringBefore("MPVLib.command(arrayOf(\"seek\"")
+        val completionGuard = restoreBlock.substringAfter("eventUiHandler.post")
+            .substringBefore("historyQueryJob?.cancel()")
+
+        assertTrue(commandGuard.contains("historyGeneration != generation"))
+        assertTrue(commandGuard.contains("checkpointController.currentUri(generation) != snapshot.uri"))
+        assertTrue(completionGuard.contains("historyGeneration != generation"))
+        assertTrue(completionGuard.contains("checkpointController.currentUri(generation) != snapshot.uri"))
+        assertTrue(completionGuard.contains("failDeleteRecovery(effect.sessionId)"))
+    }
+
+    @Test
     fun `播放器销毁必须终止删除状态机以拒绝晚到回调`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
         val destroyBlock = source.substringAfter("override fun onDestroy()")
@@ -205,5 +268,19 @@ class PlayerDeleteWiringTest {
 
         assertTrue(deleteBlock.contains("NonCancellable"))
         assertTrue(deleteBlock.contains("recentPlaybackRecorder.deleteByUri"))
+    }
+
+    @Test
+    fun `删除历史前必须等待已有历史写入完成`() {
+        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+        val deleteBlock = source.substringAfter("is CurrentMediaDeleteCoordinator.Effect.Delete ->")
+            .substringBefore("is CurrentMediaDeleteCoordinator.Effect.Recover ->")
+
+        val waitForHistoryWrite = deleteBlock.indexOf("historyWriteJob?.join()")
+        val deleteHistory = deleteBlock.indexOf("recentPlaybackRecorder.deleteByUri")
+
+        assertTrue(waitForHistoryWrite >= 0)
+        assertTrue(deleteHistory > waitForHistoryWrite)
+        assertTrue(source.contains("@Volatile\n    private var historyWriteJob"))
     }
 }

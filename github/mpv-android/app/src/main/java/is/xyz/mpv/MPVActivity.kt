@@ -164,6 +164,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     @Volatile
     private var historyDeleteRequested = false
     private var historyQueryJob: Job? = null
+    @Volatile
     private var historyWriteJob: Job? = null
     private var resumeNoticeGeneration = 0L
     private var historyResumeSuppressed = false
@@ -1029,10 +1030,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 null
             }
             eventUiHandler.post {
-                if (!isHistoryCurrent(generation, uri)) return@post
+                if (historyGeneration != generation ||
+                    !checkpointController.isCurrent(generation) ||
+                    checkpointController.currentUri(generation) != uri
+                ) return@post
                 pendingHistory = item
                 historyQueryFinished = true
-                applyHistoryResumeIfReady()
+                // 删除恢复中保留当前媒体查询结果，但不能在封锁期间发起 seek。
+                if (isHistoryCurrent(generation, uri)) applyHistoryResumeIfReady()
             }
         }
     }
@@ -1444,6 +1449,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                         }
                         val historyRemoved = if (mediaDeleted) {
                             try {
+                                // 删除记录前串行等待已开始的写入，避免旧检查点在删除后回写。
+                                historyWriteJob?.join()
                                 recentPlaybackRecorder.deleteByUri(effect.snapshot.uri)
                             } catch (e: Exception) {
                                 Log.w(TAG, "delete recent history failed: ${e.message}")
@@ -1528,7 +1535,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         val generation = historyGeneration
         `is`.xyz.mpv.timeline.MpvCommandGate.execute {
             val restored = try {
-                if (deleteRecoverySessionId != effect.sessionId || !checkpointController.isCurrent(generation)) {
+                if (deleteRecoverySessionId != effect.sessionId ||
+                    historyGeneration != generation ||
+                    !checkpointController.isCurrent(generation) ||
+                    checkpointController.currentUri(generation) != snapshot.uri
+                ) {
                     false
                 } else {
                     MPVLib.command(arrayOf("seek", (snapshot.positionMs / 1000.0).toString(), "absolute+exact"))
@@ -1541,10 +1552,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
             eventUiHandler.post {
                 if (deleteRecoverySessionId != effect.sessionId) return@post
+                if (historyGeneration != generation ||
+                    !checkpointController.isCurrent(generation) ||
+                    checkpointController.currentUri(generation) != snapshot.uri
+                ) {
+                    failDeleteRecovery(effect.sessionId)
+                    return@post
+                }
                 if (!restored) {
                     failDeleteRecovery(effect.sessionId)
                     return@post
                 }
+                if (!deleteCoordinator.onRecoveryRestored(effect.sessionId)) return@post
                 historyQueryJob?.cancel()
                 pendingHistory = null
                 historyQueryFinished = true
@@ -1554,6 +1573,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 historyResumeSuppressed = true
                 deleteRecoverySnapshot = null
                 deleteRecoverySessionId = 0L
+                historyDeleteRequested = false
                 deleteBusy = false
                 restorePlayerAfterDelete()
                 timelineController?.setPlaybackUri(snapshot.uri)
@@ -1580,6 +1600,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         deleteBusy = false
         restorePlayerAfterDelete()
         setDeleteBusy(false)
+        currentFilepath?.let { uri ->
+            refreshDeleteCapability(uri)
+            timelineController?.setPlaybackUri(uri)
+        }
+        if (isHistoryCurrent(historyGeneration)) applyHistoryResumeIfReady()
         showToast(getString(R.string.player_delete_recovery_failed))
     }
 
@@ -3497,7 +3522,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             eventUiHandler.post {
                 if (historyGeneration != generation || !checkpointController.isCurrent(generation)) return@post
                 historyFileLoaded = true
-                if (deleteRecoverySnapshot != null) {
+                val recoverySnapshot = deleteRecoverySnapshot
+                if (recoverySnapshot != null) {
+                    // 迟到的恢复回调不能把 A 的位置恢复到随后加载的 B。
+                    if (checkpointController.currentUri(generation) != recoverySnapshot.uri) {
+                        failDeleteRecovery(deleteRecoverySessionId)
+                        return@post
+                    }
                     val effect = deleteCoordinator.onRecoveryLoaded(deleteRecoverySessionId)
                     if (effect is CurrentMediaDeleteCoordinator.Effect.Restore) {
                         restoreDeleteSnapshot(effect)

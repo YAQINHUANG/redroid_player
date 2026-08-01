@@ -733,7 +733,7 @@ class TimelineController(
         val gen = ++idleFillGeneration
         idleGrabDispatcher.dispatch {
             val blocked = gen != idleFillGeneration || densityGestureActive ||
-                operatingTimeline || coordinator.scrubbingActive
+                operatingTimeline || coordinator.scrubbingActive || mediaAccessSuspended
             val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
             main.post {
                 applyIdleGrabResult(gen, captureBucket, key, raw, treatAsPaused)
@@ -933,13 +933,13 @@ class TimelineController(
         // 先抓当前帧盖住 Surface，再开始邻槽 seek，避免播放区闪跳。
         val first = start.first!!
         idleGrabDispatcher.dispatch {
-            val raw = try {
+            val raw = if (mediaAccessSuspended) null else try {
                 frameSource.grabCurrentFrame(FILL_FREEZE_DIMENSION)
             } catch (_: Throwable) {
                 null
             }
             main.post {
-                if (!pausedFillSession.active || densityGestureActive ||
+                if (mediaAccessSuspended || !pausedFillSession.active || densityGestureActive ||
                     coordinator.scrubbingActive || !host.isPaused()
                 ) {
                     return@post
@@ -1038,7 +1038,7 @@ class TimelineController(
         idleGrabDispatcher.dispatch {
             // 不检查 operatingTimeline：暂停填槽使用 pausedAdjacentFillActive，允许 grab。
             val blocked = gen != pausedFillSession.generation || densityGestureActive ||
-                coordinator.scrubbingActive || !host.isPaused()
+                coordinator.scrubbingActive || mediaAccessSuspended || !host.isPaused()
             val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
             main.post {
                 applyPausedFillGrab(gen, slot, key, raw)

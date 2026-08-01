@@ -2,7 +2,17 @@ package `is`.xyz.mpv.player
 
 // 当前媒体删除状态机：只产生动作，不直接触碰 Activity、View 或删除 API。
 class CurrentMediaDeleteCoordinator {
-    enum class State { IDLE, PREPARING, STOPPING, WAITING_FOR_RELEASE, DELETING, SUCCEEDED, RECOVERING, DESTROYED }
+    enum class State {
+        IDLE,
+        PREPARING,
+        STOPPING,
+        WAITING_FOR_RELEASE,
+        DELETING,
+        SUCCEEDED,
+        RECOVERING,
+        RESTORING,
+        DESTROYED,
+    }
 
     data class Snapshot(
         val uri: String,
@@ -110,14 +120,24 @@ class CurrentMediaDeleteCoordinator {
     fun onRecoveryLoaded(sessionId: Long): Effect? {
         if (!isActiveSession(sessionId) || state != State.RECOVERING) return null
         val snapshot = activeSnapshot ?: return null
-        state = State.IDLE
-        activeSnapshot = null
+        // 精确定位和播放状态恢复尚未完成，必须继续拦截 SHUTDOWN。
+        state = State.RESTORING
         return Effect.Restore(sessionId, snapshot)
     }
 
     @Synchronized
+    fun onRecoveryRestored(sessionId: Long): Boolean {
+        if (!isActiveSession(sessionId) || state != State.RESTORING) return false
+        state = State.IDLE
+        activeSnapshot = null
+        return true
+    }
+
+    @Synchronized
     fun onRecoveryFailed(sessionId: Long): Boolean {
-        if (!isActiveSession(sessionId) || state != State.RECOVERING) return false
+        if (!isActiveSession(sessionId) ||
+            (state != State.RECOVERING && state != State.RESTORING)
+        ) return false
         state = State.IDLE
         activeSnapshot = null
         return true

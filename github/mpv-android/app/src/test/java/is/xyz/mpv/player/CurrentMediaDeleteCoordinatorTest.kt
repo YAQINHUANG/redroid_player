@@ -126,7 +126,7 @@ class CurrentMediaDeleteCoordinatorTest {
     }
 
     @Test
-    fun `删除失败恢复原位置和播放状态且历史不删除`() {
+    fun `删除失败恢复定位完成前必须保持删除会话`() {
         val coordinator = CurrentMediaDeleteCoordinator()
         val prepare = coordinator.confirm(snapshot) as CurrentMediaDeleteCoordinator.Effect.Prepare
         val stop = coordinator.onPreparationCompleted(prepare.sessionId) as
@@ -142,6 +142,10 @@ class CurrentMediaDeleteCoordinatorTest {
             CurrentMediaDeleteCoordinator.Effect.Restore(stop.sessionId, snapshot),
             coordinator.onRecoveryLoaded(stop.sessionId),
         )
+        assertEquals(CurrentMediaDeleteCoordinator.State.RESTORING, coordinator.state)
+        assertTrue(coordinator.shouldHoldShutdown)
+        assertTrue(coordinator.shouldSuppressHistoryWrite)
+        assertTrue(coordinator.onRecoveryRestored(stop.sessionId))
         assertEquals(CurrentMediaDeleteCoordinator.State.IDLE, coordinator.state)
         assertTrue(!coordinator.shouldSuppressHistoryWrite)
     }
