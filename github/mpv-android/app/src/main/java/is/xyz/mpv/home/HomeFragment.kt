@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -18,7 +19,9 @@ import `is`.xyz.mpv.data.dao.ManualQuickAccessDao
 import `is`.xyz.mpv.data.dao.ManualRecentDao
 import `is`.xyz.mpv.data.entity.QuickAccessEntity
 import `is`.xyz.mpv.data.entity.RecentEntity
+import `is`.xyz.mpv.data.RecentPlaybackRecorder
 import `is`.xyz.mpv.smb.SmbUriBuilder
+import `is`.xyz.mpv.settings.PathRedactor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -120,6 +123,24 @@ class HomeFragment : Fragment() {
 
     // 单击最近播放项：直接播放该 URI
     private fun onRecentClick(item: RecentEntity) {
+        val scheme = Uri.parse(item.uri).scheme
+        val valid = scheme in setOf("nassmb", "file", "content") &&
+            !PathRedactor.containsCredentials(item.uri)
+        if (!valid) {
+            AlertDialog.Builder(requireContext())
+                .setMessage(R.string.home_recent_invalid)
+                .setPositiveButton(R.string.home_recent_remove) { _, _ ->
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        withContext(Dispatchers.IO) {
+                            RecentPlaybackRecorder(ManualRecentDao(requireContext())).deleteByUri(item.uri)
+                        }
+                        loadRecent()
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
         val intent = Intent(requireContext(), MPVActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = Uri.parse(item.uri)

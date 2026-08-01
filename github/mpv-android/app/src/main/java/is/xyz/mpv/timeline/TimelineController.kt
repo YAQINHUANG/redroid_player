@@ -28,6 +28,9 @@ class TimelineController(
         }
     /** 当前播放 URI；cache-fill 抽帧用。 */
     private var playbackUri: String? = null
+    // 正常控制器沿用既有暂停填槽契约；仅显式清空 URI 或删除静默阶段暂停媒体访问。
+    @Volatile
+    private var mediaAccessSuspended = false
     private var filmstripWorker: FilmstripThumbnailWorker? = null
     private var cacheFillActive: Boolean = false
     interface Host {
@@ -324,7 +327,7 @@ class TimelineController(
     }
 
     private fun beginScrub() {
-        if (!enabled) return
+        if (!enabled || mediaAccessSuspended) return
         if (!coordinator.canBegin || exactInFlight) return
         if (!gestureLock.tryAcquire(GestureLockOwner.TIMELINE) &&
             gestureLock.owner != GestureLockOwner.TIMELINE
@@ -348,7 +351,7 @@ class TimelineController(
     }
 
     private fun beginDensityGesture() {
-        if (!enabled || densityGestureActive) return
+        if (!enabled || mediaAccessSuspended || densityGestureActive) return
         densityGestureActive = true
         val scrubWasPlaying = snapshot?.wasPlaying
         densityWasPlaying = scrubWasPlaying ?: !host.isPaused()
@@ -439,7 +442,7 @@ class TimelineController(
         previewSeekStartedAtMs = SystemClock.uptimeMillis()
         armPreviewSeekTimeout(generation)
         MpvCommandGate.execute {
-            if (generation != previewSeekGeneration || densityGestureActive) {
+            if (mediaAccessSuspended || generation != previewSeekGeneration || densityGestureActive) {
                 main.post { completePreviewSeek("stale", generation) }
                 return@execute
             }
@@ -558,6 +561,7 @@ class TimelineController(
         model.playheadT = target
         val cmd = buildSeekCommand(action)
         MpvCommandGate.execute {
+            if (mediaAccessSuspended) return@execute
             try {
                 MPVLib.command(cmd)
             } catch (_: Throwable) {
@@ -665,6 +669,7 @@ class TimelineController(
      * ≡ §3.0 硬条件：非 Scrub/Pinch/CommittingExact/operating；恢复后仍暂停（或 pause 事件权威）。
      */
     private fun canFillThumbnails(treatAsPaused: Boolean = false): Boolean {
+        if (mediaAccessSuspended) return false
         if (densityGestureActive) return false
         if (coordinator.scrubbingActive) return false
         if (exactInFlight) return false
@@ -964,6 +969,7 @@ class TimelineController(
 
     private fun dispatchPausedFillSeekCommand(tSec: Double) {
         MpvCommandGate.execute {
+            if (mediaAccessSuspended) return@execute
             try {
                 MPVLib.command(arrayOf("seek", "$tSec", "absolute+exact"))
             } catch (_: Throwable) {
@@ -1077,6 +1083,40 @@ class TimelineController(
 
     fun setPlaybackUri(uri: String?) {
         playbackUri = uri
+        mediaAccessSuspended = uri == null
+    }
+
+    /** 删除当前媒体前立即封锁手势、排队 seek 与抽帧入口。 */
+    fun quiesceMediaAccess() {
+        playbackUri = null
+        mediaAccessSuspended = true
+        clearPreviewIntervalWake()
+        clearPreviewSeekTimeout()
+        previewSeekGeneration++
+        previewSeekInFlight = false
+        deferredFastSeek = null
+        exactInFlight = false
+        commitTimeout?.let { main.removeCallbacks(it) }
+        commitTimeout = null
+        coordinator.abortForDensityGesture()
+        snapshot = null
+        densityGestureActive = false
+        densityWasPlaying = null
+        gestureLock.release(GestureLockOwner.TIMELINE)
+        host.setUserOperatingTimeline(false)
+        setOperatingFlag(false)
+        cancelIdleFill()
+        cancelPausedAdjacentFill(dispatchRestore = false)
+        filmstripWorker?.cancel()
+    }
+
+    /** 在后台等待无头会话释放；超时返回 false，调用方不得继续删除。 */
+    fun awaitMediaAccessQuiesced(timeoutMs: Long): Boolean =
+        filmstripWorker?.cancelAndWait(timeoutMs) ?: true
+
+    fun quiesceMediaAccessAndWait(): Boolean {
+        quiesceMediaAccess()
+        return awaitMediaAccessQuiesced(FilmstripThumbnailWorker.DEFAULT_CANCEL_WAIT_MS)
     }
 
     fun release() {

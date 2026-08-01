@@ -18,5 +18,5 @@ interface RecentDao {
     suspend fun getByUri(uri: String): RecentEntity?
 
     @Query("DELETE FROM recent WHERE uri = :uri")
-    suspend fun deleteByUri(uri: String)
+    suspend fun deleteByUri(uri: String): Int
 }

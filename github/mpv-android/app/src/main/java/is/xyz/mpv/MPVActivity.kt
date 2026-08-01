@@ -10,6 +10,8 @@ import `is`.xyz.mpv.player.AudioTrackPanel
 import `is`.xyz.mpv.player.ExternalSubtitleMatcher
 import `is`.xyz.mpv.player.PendingTrackPreferenceAdd
 import `is`.xyz.mpv.player.PlayerMenuPopup
+import `is`.xyz.mpv.player.CurrentMediaDeleteCoordinator
+import `is`.xyz.mpv.player.PlaybackOrigin
 import `is`.xyz.mpv.player.SeekController
 import `is`.xyz.mpv.player.SpeedPanelController
 import `is`.xyz.mpv.player.SpeedPresets
@@ -22,9 +24,19 @@ import `is`.xyz.mpv.player.TrackPreferenceStore
 import `is`.xyz.mpv.player.TrackIdentity
 import `is`.xyz.mpv.player.TrackRow
 import `is`.xyz.mpv.data.KeystoreCrypto
+import `is`.xyz.mpv.data.RecentPlaybackRecorder
+import `is`.xyz.mpv.data.dao.ManualRecentDao
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
+import `is`.xyz.mpv.data.entity.RecentEntity
+import `is`.xyz.mpv.browser.FileBrowserActivity
 import `is`.xyz.mpv.settings.PathRedactor
 import `is`.xyz.mpv.smb.SmbRepository
+import `is`.xyz.mpv.smb.SmbErrorCode
+import `is`.xyz.mpv.smb.SmbRoot
+import `is`.xyz.mpv.smb.toSmbRoot
+import `is`.xyz.mpv.trash.RecycleBinManager
+import `is`.xyz.mpv.trash.DeleteMode as TrashDeleteMode
+import `is`.xyz.mpv.player.PlaybackCheckpointController
 import `is`.xyz.mpv.timeline.GestureLockOwner
 import `is`.xyz.mpv.timeline.TimelineController
 import `is`.xyz.mpv.timeline.TimelineGestureLock
@@ -85,9 +97,16 @@ import java.lang.IllegalArgumentException
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
 
 typealias ActivityResultCallback = (Int, Intent?) -> Unit
 typealias StateRestoreCallback = () -> Unit
@@ -126,6 +145,52 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var currentFilepath: String? = null
     private val activePlaybackOwnerId = nextActivePlaybackOwnerId.incrementAndGet()
 
+    // V1.7-A：本地播放历史唯一事实源与检查点调度器。
+    private val recentPlaybackRecorder by lazy {
+        RecentPlaybackRecorder(ManualRecentDao(applicationContext))
+    }
+    private val checkpointController = PlaybackCheckpointController()
+    private val historyScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile
+    private var historyGeneration = 0L
+    @Volatile
+    private var pendingHistory: RecentEntity? = null
+    @Volatile
+    private var historyQueryFinished = false
+    @Volatile
+    private var historyFileLoaded = false
+    @Volatile
+    private var historyExitRequested = false
+    @Volatile
+    private var historyDeleteRequested = false
+    private var historyQueryJob: Job? = null
+    private var historyWriteJob: Job? = null
+    private var resumeNoticeGeneration = 0L
+    private var historyResumeSuppressed = false
+    private var historySwitchToken = 0L
+    private var recoveryWriteFenceGeneration = 0L
+    private var recoveryWriteFencePositionMs = 0L
+
+    // V1.7-A：当前媒体删除会话；所有真正的 I/O 均在停止并释放路径后执行。
+    private val deleteCoordinator = CurrentMediaDeleteCoordinator()
+    private val deleteHandler = Handler(Looper.getMainLooper())
+    @Volatile
+    private var deleteBusy = false
+    private var deleteSessionId = 0L
+    private var deleteTarget: CurrentDeleteTarget? = null
+    private var deleteRecoverySnapshot: CurrentMediaDeleteCoordinator.Snapshot? = null
+    private var deleteRecoverySessionId = 0L
+    private var deleteTimeoutRunnable: Runnable? = null
+    private var deleteRecoveryMessageRes = R.string.player_delete_failed
+    private var deleteHistoryRemoved = true
+
+    private data class CurrentDeleteTarget(
+        val origin: PlaybackOrigin,
+        val smbRoot: SmbRoot? = null,
+        val smbMode: TrashDeleteMode? = null,
+    )
+
+
     // V1.6 字幕/音轨偏好持久化
     private lateinit var trackPrefStore: TrackPreferenceStore
     private lateinit var trackPrefApplier: TrackPreferenceApplier
@@ -163,6 +228,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
             if (!fromUser)
                 return
+            if (deleteBusy) return
             if (userIsOperatingTimeline) return
             val dur = psc.durationSec.toDouble()
             val ui = seekController.onProgress(progress, dur)
@@ -171,6 +237,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
 
         override fun onStartTrackingTouch(seekBar: SeekBar) {
+            if (deleteBusy) return
             if (userIsOperatingTimeline || !timelineGestureLock.allowsSeekBar()) {
                 return
             }
@@ -184,10 +251,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
 
         override fun onStopTrackingTouch(seekBar: SeekBar) {
+            if (deleteBusy) return
             val t = if (userIsOperatingSeekbar) seekController.onStop() else null
             if (t != null && !userIsOperatingTimeline) {
                 // 与时间线 Scrub 共用 Gate，避免松手后与 MainGrab 并发打主实例
                 `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+                    if (deleteBusy) return@execute
                     try {
                         MPVLib.command(arrayOf("seek", "$t", "absolute+exact"))
                     } catch (_: Throwable) { /* SeekBar 降级 */ }
@@ -288,6 +357,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             speedChip.setOnClickListener { openSpeedPanel() }
             playlistBtn.setOnClickListener { openPlaylistMenu(pauseForDialog()) }
             overflowBtn.setOnClickListener { openPlayerOverflowMenu() }
+            deleteBtn.setOnClickListener { showDeleteConfirmDialog() }
             unlockBtn.setOnClickListener { unlockUI() }
 
             prevBtn.setOnLongClickListener { openPlaylistMenu(pauseForDialog()); true }
@@ -297,6 +367,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
 
         player.setOnTouchListener { _, e ->
+            if (deleteBusy) return@setOnTouchListener true
             if (lockedUI) return@setOnTouchListener false
             if (userIsOperatingTimeline || !timelineGestureLock.allowsVideoGestures()) {
                 return@setOnTouchListener false
@@ -412,7 +483,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         volumeControlStream = STREAM_TYPE
     }
 
-    private fun finishWithResult(code: Int, includeTimePos: Boolean = false) {
+    private fun finishWithResult(
+        code: Int,
+        includeTimePos: Boolean = false,
+        extras: (Intent) -> Unit = {},
+    ) {
         // Refer to http://mpv-android.github.io/mpv-android/intent.html
         // FIXME: should track end-file events to accurately report OK vs CANCELED
         if (isFinishing) // only count first call
@@ -423,6 +498,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             result.putExtra("position", psc.position.toInt())
             result.putExtra("duration", psc.duration.toInt())
         }
+        extras(result)
         setResult(code, result)
         finish()
     }
@@ -432,6 +508,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
         // Suppress any further callbacks
         activityIsForeground = false
+        deleteTimeoutRunnable?.let(deleteHandler::removeCallbacks)
+        deleteTimeoutRunnable = null
+        deleteCoordinator.destroy()
+        checkpointController.destroy()
+        historyQueryJob?.cancel()
+        if (!historyDeleteRequested && historyWriteJob != null) {
+            // 后台 EOF 后 SHUTDOWN 不一定再次触发 onPause；保留已排队的完成写入。
+            historyWriteJob?.invokeOnCompletion { historyScope.cancel() }
+        } else {
+            historyWriteJob?.cancel()
+            historyScope.cancel()
+        }
         trackPrefSession.destroy()
         eventUiHandler.removeCallbacksAndMessages(null)
         timelineController?.releaseAndWait()
@@ -474,6 +562,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun onNewIntent(intent: Intent?) {
         Log.v(TAG, "onNewIntent($intent)")
         super.onNewIntent(intent)
+        intent?.let(::setIntent)
+
+        if (deleteBusy) return
 
         // Happens when mpv is still running (not necessarily playing) and the user selects a new
         // file to be played from another app
@@ -481,17 +572,19 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (filepath == null) {
             return
         }
-        if (!activityIsForeground && didResumeBackgroundPlayback) {
-            if (this.newIntentReplace) {
-                MPVLib.command(arrayOf("loadfile", filepath, "replace"))
-                showToast(getString(R.string.notice_file_play))
+        flushHistoryForSwitch {
+            if (!activityIsForeground && didResumeBackgroundPlayback) {
+                if (this.newIntentReplace) {
+                    MPVLib.command(arrayOf("loadfile", filepath, "replace"))
+                    showToast(getString(R.string.notice_file_play))
+                } else {
+                    MPVLib.command(arrayOf("loadfile", filepath, "append"))
+                    showToast(getString(R.string.notice_file_appended))
+                }
+                moveTaskToBack(true)
             } else {
-                MPVLib.command(arrayOf("loadfile", filepath, "append"))
-                showToast(getString(R.string.notice_file_appended))
+                MPVLib.command(arrayOf("loadfile", filepath))
             }
-            moveTaskToBack(true)
-        } else {
-            MPVLib.command(arrayOf("loadfile", filepath))
         }
     }
 
@@ -563,7 +656,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         longPressHandler.removeCallbacks(longPressRunnable)
         if (isFinishing) {
             savePosition()
-            saveRecent()
+            historyExitRequested = true
+            flushHistoryCheckpoint()
             // tell mpv to shut down so that any other property changes or such are ignored,
             // preventing useless busywork
             MPVLib.command(arrayOf("stop"))
@@ -913,30 +1007,644 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         MPVLib.command(arrayOf("write-watch-later-config"))
     }
 
-    // 写入最近播放记录（V1-UI-1 Task 12）
-    // 仅记录 nassmb:// / content:// / file:// 等可重建 URI，filepath 字符串直接作为 URI
-    private fun saveRecent() {
-        val path = currentFilepath ?: return
-        // 跳过无法重建的纯路径
-        if (!path.startsWith("nassmb://") && !path.startsWith("content://") && !path.startsWith("file://"))
-            return
-        val pos = psc.position.coerceAtLeast(0L)
-        val dur = psc.duration.coerceAtLeast(0L)
-        val title = path.substringAfterLast('/').ifEmpty { path }
-        val entity = `is`.xyz.mpv.data.entity.RecentEntity(
-            uri = path,
-            title = title,
-            position = pos,
-            duration = dur,
-            lastPlayed = System.currentTimeMillis()
-        )
-        kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            try {
-                `is`.xyz.mpv.data.dao.ManualRecentDao(this@MPVActivity).insert(entity)
+    // V1.7-A：开始一个新的媒体历史代次；查询结果回调必须经过代次校验。
+    private fun beginHistorySession(uri: String) {
+        val restoringDelete = deleteRecoverySnapshot != null
+        historyQueryJob?.cancel()
+        historyExitRequested = false
+        historyDeleteRequested = restoringDelete
+        historyResumeSuppressed = restoringDelete
+        recoveryWriteFenceGeneration = 0L
+        recoveryWriteFencePositionMs = 0L
+        pendingHistory = null
+        historyQueryFinished = false
+        historyFileLoaded = false
+        val generation = checkpointController.startMedia(uri, SystemClock.elapsedRealtime())
+        historyGeneration = generation
+        historyQueryJob = historyScope.launch {
+            val item = try {
+                recentPlaybackRecorder.getByUri(uri)
             } catch (e: Exception) {
-                Log.w(TAG, "saveRecent failed: ${e.message}")
+                Log.w(TAG, "recent history query failed: ${e.message}")
+                null
+            }
+            eventUiHandler.post {
+                if (!isHistoryCurrent(generation, uri)) return@post
+                pendingHistory = item
+                historyQueryFinished = true
+                applyHistoryResumeIfReady()
             }
         }
+    }
+
+    private fun isHistoryCurrent(generation: Long, uri: String? = null): Boolean {
+        if (historyGeneration != generation || historyDeleteRequested) return false
+        if (!checkpointController.isCurrent(generation)) return false
+        return uri == null || checkpointController.currentUri(generation) == uri
+    }
+
+    private fun applyHistoryResumeIfReady() {
+        if (historyResumeSuppressed || !historyFileLoaded || !historyQueryFinished) return
+        val generation = historyGeneration
+        val uri = checkpointController.currentUri(generation) ?: return
+        if (!isHistoryCurrent(generation, uri)) return
+        val saved = pendingHistory
+        val duration = psc.duration.takeIf { it > 0L } ?: saved?.duration ?: 0L
+        val position = saved?.position ?: 0L
+        when (val action = checkpointController.onLoaded(generation, position, duration)) {
+            is PlaybackCheckpointController.Action.ResumeAt -> {
+                `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+                    if (isHistoryCurrent(generation, uri)) {
+                        MPVLib.command(
+                            arrayOf(
+                                "seek",
+                                (action.positionMs / 1000.0).toString(),
+                                "absolute+exact",
+                            ),
+                        )
+                    }
+                }
+                if (resumeNoticeGeneration != generation) {
+                    resumeNoticeGeneration = generation
+                    showToast(getString(R.string.playback_resume_notice))
+                }
+            }
+            null -> Unit
+            is PlaybackCheckpointController.Action.Write,
+            is PlaybackCheckpointController.Action.Completed -> Unit
+        }
+    }
+
+    private suspend fun writeHistoryAction(uri: String, action: PlaybackCheckpointController.Action) {
+        when (action) {
+            is PlaybackCheckpointController.Action.Write -> {
+                val success = recentPlaybackRecorder.checkpoint(uri, action.positionMs, action.durationMs)
+                logHistoryWrite("checkpoint", action.generation, action.positionMs, action.durationMs, success)
+            }
+            is PlaybackCheckpointController.Action.Completed -> {
+                val success = recentPlaybackRecorder.markCompleted(uri, action.durationMs)
+                logHistoryWrite("completed", action.generation, action.durationMs, action.durationMs, success)
+            }
+            is PlaybackCheckpointController.Action.ResumeAt -> Unit
+        }
+    }
+
+    private fun logHistoryWrite(
+        action: String,
+        generation: Long,
+        positionMs: Long,
+        durationMs: Long,
+        success: Boolean,
+    ) {
+        // 不记录 URI，避免 SMB 凭据或用户路径进入日志。
+        val message = "event=history_write status=${if (success) "ok" else "failed"} " +
+            "action=$action generation=$generation positionMs=$positionMs durationMs=$durationMs"
+        if (success) Log.d(TAG, message) else Log.w(TAG, message)
+    }
+
+    private fun enqueueHistoryAction(action: PlaybackCheckpointController.Action?) {
+        if (action == null) return
+        val generation = when (action) {
+            is PlaybackCheckpointController.Action.Write -> action.generation
+            is PlaybackCheckpointController.Action.ResumeAt -> action.generation
+            is PlaybackCheckpointController.Action.Completed -> action.generation
+        }
+        val uri = checkpointController.currentUri(generation) ?: return
+        val previous = historyWriteJob
+        historyWriteJob = historyScope.launch {
+            previous?.join()
+            // 自然连播的 START_FILE 可能早于上一条完成写入；只拦截当前代删除，不能丢弃旧媒体终态。
+            if (historyDeleteRequested && generation == historyGeneration) return@launch
+            try {
+                writeHistoryAction(uri, action)
+            } catch (e: Exception) {
+                Log.w(TAG, "recent history write failed: ${e.message}")
+            }
+        }
+    }
+
+    private fun flushHistoryCheckpoint() {
+        val generation = historyGeneration
+        enqueueHistoryAction(
+            checkpointController.onExit(
+                generation,
+                SystemClock.elapsedRealtime(),
+                psc.position,
+                psc.duration,
+            ),
+        )
+    }
+
+    private fun flushHistoryForSwitch(afterFlush: () -> Unit) {
+        val generation = historyGeneration
+        val uri = checkpointController.currentUri(generation)
+        val action = checkpointController.onExit(
+            generation,
+            SystemClock.elapsedRealtime(),
+            psc.position,
+            psc.duration,
+        )
+        if (action == null || uri == null) {
+            afterFlush()
+            return
+        }
+        val token = ++historySwitchToken
+        val previous = historyWriteJob
+        previous?.cancel()
+        historyWriteJob = historyScope.launch {
+            previous?.join()
+            if (token != historySwitchToken || historyGeneration != generation || historyDeleteRequested) {
+                return@launch
+            }
+            try {
+                writeHistoryAction(uri, action)
+            } catch (e: Exception) {
+                Log.w(TAG, "switch history write failed: ${e.message}")
+            }
+            eventUiHandler.post {
+                if (token == historySwitchToken && !deleteBusy) afterFlush()
+            }
+        }
+    }
+
+    private fun refreshDeleteCapability(uri: String) {
+        if (!::binding.isInitialized) return
+        deleteTarget = null
+        binding.deleteBtn.visibility = View.GONE
+        lifecycleScope.launch {
+            val target = resolveDeleteTarget(uri)
+            if (currentFilepath != uri || deleteBusy || isFinishing) return@launch
+            deleteTarget = target
+            if (target?.origin?.canDelete == true) {
+                binding.deleteBtn.visibility = View.VISIBLE
+                showControls()
+            } else {
+                binding.deleteBtn.visibility = View.GONE
+            }
+        }
+    }
+
+    private suspend fun resolveDeleteTarget(uri: String): CurrentDeleteTarget? = withContext(Dispatchers.IO) {
+        val parsed = when (val result = PlaybackOrigin.parse(uri)) {
+            is PlaybackOrigin.ParseResult.Valid -> result.origin
+            is PlaybackOrigin.ParseResult.Invalid -> return@withContext null
+        }
+        when (parsed.kind) {
+            PlaybackOrigin.Kind.SMB -> {
+                val rootId = parsed.rootId ?: return@withContext null
+                val entity = ManualSmbRootDao(applicationContext).getById(rootId)
+                    ?: return@withContext null
+                val root = entity.toSmbRoot()
+                val repo = SmbRepository(ManualSmbRootDao(applicationContext), KeystoreCrypto)
+                CurrentDeleteTarget(parsed, root, RecycleBinManager(repo).resolveDeleteMode(root))
+            }
+            PlaybackOrigin.Kind.FILE -> {
+                val path = parsed.mediaPath ?: return@withContext null
+                val file = File(path)
+                when (val checked = PlaybackOrigin.parse(
+                    uri,
+                    PlaybackOrigin.DeleteAccess(
+                        fileExists = file.exists(),
+                        fileWritable = file.canWrite(),
+                        fileIsDirectory = file.isDirectory,
+                    ),
+                )) {
+                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin)
+                    is PlaybackOrigin.ParseResult.Invalid -> null
+                }
+            }
+            PlaybackOrigin.Kind.CONTENT -> {
+                val parent = uri.substringBeforeLast('/').takeIf {
+                    it.startsWith("content://") && it != "content:"
+                }
+                val contentType = try { contentResolver.getType(Uri.parse(uri)) } catch (_: Exception) { null }
+                val knownFile = contentType != null && contentType != "vnd.android.document/directory"
+                val hasWritePermission = try {
+                    val contentUri = Uri.parse(uri)
+                    checkUriPermission(
+                        contentUri,
+                        Process.myPid(),
+                        Process.myUid(),
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                    ) == PackageManager.PERMISSION_GRANTED ||
+                        (intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0
+                } catch (_: Exception) {
+                    false
+                }
+                when (val checked = PlaybackOrigin.parse(
+                    uri,
+                    PlaybackOrigin.DeleteAccess(
+                        contentCanDelete = hasWritePermission && knownFile,
+                        contentParentUri = parent,
+                        contentIsDirectory = contentType == "vnd.android.document/directory",
+                    ),
+                )) {
+                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin)
+                    is PlaybackOrigin.ParseResult.Invalid -> null
+                }
+            }
+        }
+    }
+
+    private fun showDeleteConfirmDialog() {
+        if (deleteBusy) return
+        val uri = currentFilepath ?: return
+        val cachedTarget = deleteTarget?.takeIf {
+            it.origin.uri == uri && it.origin.canDelete
+        }
+        if (cachedTarget != null) {
+            presentDeleteConfirmDialog(cachedTarget)
+            return
+        }
+        lifecycleScope.launch {
+            val target = resolveDeleteTarget(uri)
+            if (currentFilepath != uri || deleteBusy) return@launch
+            if (target == null || !target.origin.canDelete) {
+                showToast(getString(R.string.player_delete_permission))
+                return@launch
+            }
+            deleteTarget = target
+            presentDeleteConfirmDialog(target)
+        }
+    }
+
+    private fun presentDeleteConfirmDialog(target: CurrentDeleteTarget) {
+        val modeText = if (target.smbMode == TrashDeleteMode.RECYCLABLE) {
+            getString(R.string.player_delete_recyclable)
+        } else {
+            getString(R.string.player_delete_permanent)
+        }
+        val pathText = if (target.origin.kind == PlaybackOrigin.Kind.SMB) {
+            "${target.smbRoot?.share}/${target.origin.mediaPath}"
+        } else {
+            target.origin.uri
+        }
+        AlertDialog.Builder(this@MPVActivity)
+            .setTitle(R.string.player_delete_confirm_title)
+            .setMessage(getString(R.string.player_delete_confirm, target.origin.displayName, pathText, modeText))
+            .setPositiveButton(R.string.player_delete) { _, _ -> beginCurrentDelete(target) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun beginCurrentDelete(target: CurrentDeleteTarget) {
+        if (deleteBusy) return
+        if (currentFilepath != target.origin.uri) {
+            showToast(getString(R.string.player_delete_media_changed))
+            return
+        }
+        val snapshot = CurrentMediaDeleteCoordinator.Snapshot(
+            uri = target.origin.uri,
+            positionMs = psc.position.coerceAtLeast(0L),
+            durationMs = psc.duration.coerceAtLeast(0L),
+            wasPlaying = !(player.paused ?: psc.pause),
+        )
+        val effect = deleteCoordinator.confirm(snapshot)
+        if (effect !is CurrentMediaDeleteCoordinator.Effect.Prepare) return
+        deleteTarget = target
+        deleteSessionId = effect.sessionId
+        deleteBusy = true
+        historyDeleteRequested = true
+        deleteHistoryRemoved = true
+        setDeleteBusy(true)
+        player.paused = true
+        lifecycleScope.launch {
+            if (!preparePlayerForDelete() || currentFilepath != snapshot.uri) {
+                abortDeletePreparation(effect.sessionId, snapshot)
+                return@launch
+            }
+            val preparedEffect = deleteCoordinator.onPreparationCompleted(effect.sessionId)
+                ?: return@launch
+            checkpointController.onDeleteStarted(historyGeneration)
+            if (preparedEffect is CurrentMediaDeleteCoordinator.Effect.Stop) scheduleDeleteTimeout()
+            applyDeleteEffect(preparedEffect)
+        }
+    }
+
+    private suspend fun preparePlayerForDelete(): Boolean {
+        val controller = timelineController
+        controller?.quiesceMediaAccess()
+        return try {
+            val released = withContext(Dispatchers.IO) {
+                controller?.awaitMediaAccessQuiesced(DELETE_PREPARE_TIMEOUT_MS) ?: true
+            }
+            if (!released) return false
+            withContext(Dispatchers.IO) {
+                val idleFuture = `is`.xyz.mpv.timeline.MpvCommandGate.submit {
+                    // idle=once 会在 stop 后关闭核心；删除失败恢复前必须让主实例保持存活。
+                    MPVLib.setPropertyString("idle", "yes")
+                }
+                try {
+                    idleFuture.get(DELETE_STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                } catch (e: Exception) {
+                    idleFuture.cancel(true)
+                    throw e
+                }
+            }
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "prepare current media delete failed: ${e.message}")
+            false
+        }
+    }
+
+    private fun abortDeletePreparation(
+        sessionId: Long,
+        snapshot: CurrentMediaDeleteCoordinator.Snapshot,
+    ) {
+        if (!deleteCoordinator.onPreparationFailed(sessionId)) return
+        deleteSessionId = 0L
+        historyDeleteRequested = false
+        deleteBusy = false
+        restorePlayerAfterDelete()
+        timelineController?.setPlaybackUri(currentFilepath)
+        if (currentFilepath == snapshot.uri) player.paused = !snapshot.wasPlaying
+        setDeleteBusy(false)
+        showToast(
+            getString(
+                if (currentFilepath == snapshot.uri) R.string.player_delete_failed
+                else R.string.player_delete_media_changed,
+            ),
+        )
+    }
+
+    private fun restorePlayerAfterDelete() {
+        try {
+            MPVLib.setPropertyString("idle", "once")
+        } catch (e: Exception) {
+            Log.w(TAG, "restore player idle mode failed: ${e.message}")
+        }
+    }
+
+    private fun setDeleteBusy(busy: Boolean) {
+        val enabled = !busy
+        binding.deleteBtn.isEnabled = enabled
+        binding.backBtn.isEnabled = enabled
+        binding.prevBtn.isEnabled = enabled
+        binding.nextBtn.isEnabled = enabled
+        binding.playBtn.isEnabled = enabled
+        binding.playlistBtn.isEnabled = enabled
+        binding.overflowBtn.isEnabled = enabled
+        binding.speedChip.isEnabled = enabled
+        binding.playbackSeekbar.isEnabled = enabled
+        binding.timelineMiniStrip.isEnabled = enabled
+        binding.timelineDetailStrip.isEnabled = enabled
+        binding.timelineDetailClose.isEnabled = enabled
+    }
+
+    private fun scheduleDeleteTimeout() {
+        deleteTimeoutRunnable?.let(deleteHandler::removeCallbacks)
+        val sessionId = deleteSessionId
+        val runnable = Runnable {
+            deleteRecoveryMessageRes = R.string.player_delete_stop_timeout
+            applyDeleteEffect(deleteCoordinator.onStopTimeout(sessionId))
+        }
+        deleteTimeoutRunnable = runnable
+        deleteHandler.postDelayed(runnable, DELETE_STOP_TIMEOUT_MS)
+    }
+
+    private fun scheduleDeleteRecoveryTimeout(sessionId: Long) {
+        deleteTimeoutRunnable?.let(deleteHandler::removeCallbacks)
+        val runnable = Runnable { failDeleteRecovery(sessionId) }
+        deleteTimeoutRunnable = runnable
+        deleteHandler.postDelayed(runnable, DELETE_RECOVERY_TIMEOUT_MS)
+    }
+
+    private fun cancelDeleteTimeout() {
+        deleteTimeoutRunnable?.let(deleteHandler::removeCallbacks)
+        deleteTimeoutRunnable = null
+    }
+
+    private fun applyDeleteEffect(effect: CurrentMediaDeleteCoordinator.Effect?) {
+        when (effect) {
+            null -> Unit
+            is CurrentMediaDeleteCoordinator.Effect.Prepare -> Unit
+            is CurrentMediaDeleteCoordinator.Effect.Stop -> {
+                `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+                    try {
+                        MPVLib.command(arrayOf("stop"))
+                    } catch (e: Exception) {
+                        Log.w(TAG, "delete stop command failed: ${e.message}")
+                        eventUiHandler.post {
+                            deleteRecoveryMessageRes = R.string.player_delete_stop_timeout
+                            applyDeleteEffect(deleteCoordinator.onStopTimeout(effect.sessionId))
+                        }
+                    }
+                }
+            }
+            is CurrentMediaDeleteCoordinator.Effect.Delete -> {
+                cancelDeleteTimeout()
+                lifecycleScope.launch {
+                    val result = withContext(NonCancellable + Dispatchers.IO) {
+                        val mediaDeleted = try {
+                            performCurrentDelete(effect.snapshot)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "delete current media failed: ${e.message}")
+                            false
+                        }
+                        val historyRemoved = if (mediaDeleted) {
+                            try {
+                                recentPlaybackRecorder.deleteByUri(effect.snapshot.uri)
+                            } catch (e: Exception) {
+                                Log.w(TAG, "delete recent history failed: ${e.message}")
+                                false
+                            }
+                        } else {
+                            true
+                        }
+                        mediaDeleted to historyRemoved
+                    }
+                    deleteHistoryRemoved = result.second
+                    if (!result.first) deleteRecoveryMessageRes = R.string.player_delete_failed
+                    applyDeleteEffect(deleteCoordinator.onDeleteFinished(effect.sessionId, result.first))
+                }
+            }
+            is CurrentMediaDeleteCoordinator.Effect.Recover -> startDeleteRecovery(effect)
+            is CurrentMediaDeleteCoordinator.Effect.Restore -> restoreDeleteSnapshot(effect)
+            is CurrentMediaDeleteCoordinator.Effect.Success -> completeDeleteSuccess(effect)
+        }
+    }
+
+    private suspend fun performCurrentDelete(snapshot: CurrentMediaDeleteCoordinator.Snapshot): Boolean =
+        withContext(Dispatchers.IO) {
+            val target = deleteTarget ?: return@withContext false
+            when (target.origin.kind) {
+                PlaybackOrigin.Kind.SMB -> {
+                    val root = target.smbRoot ?: return@withContext false
+                    val path = target.origin.mediaPath ?: return@withContext false
+                    val repo = SmbRepository(ManualSmbRootDao(applicationContext), KeystoreCrypto)
+                    val stat = repo.stat(root.id, path) ?: return@withContext false
+                    if (stat.isDirectory) return@withContext false
+                    when (target.smbMode) {
+                        TrashDeleteMode.RECYCLABLE -> {
+                            val trash = root.trashRelativePath ?: return@withContext false
+                            repo.moveToTrash(root.id, path, trash) == SmbErrorCode.OK
+                        }
+                        TrashDeleteMode.PERMANENT ->
+                            repo.delete(root.id, path, isDir = false) == SmbErrorCode.OK
+                        null -> false
+                    }
+                }
+                PlaybackOrigin.Kind.FILE -> {
+                    val path = target.origin.mediaPath ?: return@withContext false
+                    val file = File(path)
+                    file.isFile && file.canWrite() && file.delete()
+                }
+                PlaybackOrigin.Kind.CONTENT -> {
+                    contentResolver.delete(Uri.parse(snapshot.uri), null, null) > 0
+                }
+            }
+        }
+
+    private fun onDeleteEndFile() {
+        if (!deleteBusy) return
+        // stop 的 END_FILE 到达后再次读回 Native 保护路径，确认释放成功再进入删除。
+        val activePathReleased = try {
+            MPVLib.smbGetActivePlayPath().isNullOrEmpty()
+        } catch (e: Exception) {
+            Log.w(TAG, "failed to confirm active playback path release: ${e.message}")
+            false
+        }
+        applyDeleteEffect(deleteCoordinator.onEndFile(deleteSessionId, activePathReleased))
+    }
+
+    private fun startDeleteRecovery(effect: CurrentMediaDeleteCoordinator.Effect.Recover) {
+        cancelDeleteTimeout()
+        deleteRecoverySessionId = effect.sessionId
+        deleteRecoverySnapshot = effect.snapshot
+        historyDeleteRequested = true
+        scheduleDeleteRecoveryTimeout(effect.sessionId)
+        try {
+            MPVLib.command(arrayOf("loadfile", effect.snapshot.uri, "replace"))
+        } catch (e: Exception) {
+            Log.w(TAG, "delete recovery load failed: ${e.message}")
+            failDeleteRecovery(effect.sessionId)
+        }
+    }
+
+    private fun restoreDeleteSnapshot(effect: CurrentMediaDeleteCoordinator.Effect.Restore) {
+        cancelDeleteTimeout()
+        val snapshot = effect.snapshot
+        val generation = historyGeneration
+        `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+            val restored = try {
+                if (deleteRecoverySessionId != effect.sessionId || !checkpointController.isCurrent(generation)) {
+                    false
+                } else {
+                    MPVLib.command(arrayOf("seek", (snapshot.positionMs / 1000.0).toString(), "absolute+exact"))
+                    player.paused = !snapshot.wasPlaying
+                    true
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "restore deleted media snapshot failed: ${e.message}")
+                false
+            }
+            eventUiHandler.post {
+                if (deleteRecoverySessionId != effect.sessionId) return@post
+                if (!restored) {
+                    failDeleteRecovery(effect.sessionId)
+                    return@post
+                }
+                historyQueryJob?.cancel()
+                pendingHistory = null
+                historyQueryFinished = true
+                historyFileLoaded = true
+                recoveryWriteFenceGeneration = generation
+                recoveryWriteFencePositionMs = snapshot.positionMs
+                historyResumeSuppressed = true
+                deleteRecoverySnapshot = null
+                deleteRecoverySessionId = 0L
+                deleteBusy = false
+                restorePlayerAfterDelete()
+                timelineController?.setPlaybackUri(snapshot.uri)
+                deleteTarget?.let {
+                    binding.deleteBtn.visibility = if (it.origin.canDelete) View.VISIBLE else View.GONE
+                }
+                setDeleteBusy(false)
+                showToast(getString(deleteRecoveryMessageRes))
+                deleteRecoveryMessageRes = R.string.player_delete_failed
+            }
+        }
+    }
+
+    private fun failDeleteRecovery(sessionId: Long) {
+        if (deleteRecoverySessionId != sessionId) return
+        cancelDeleteTimeout()
+        deleteCoordinator.onRecoveryFailed(sessionId)
+        deleteRecoverySnapshot = null
+        deleteRecoverySessionId = 0L
+        historyDeleteRequested = false
+        historyResumeSuppressed = false
+        recoveryWriteFenceGeneration = 0L
+        recoveryWriteFencePositionMs = 0L
+        deleteBusy = false
+        restorePlayerAfterDelete()
+        setDeleteBusy(false)
+        showToast(getString(R.string.player_delete_recovery_failed))
+    }
+
+    private fun completeDeleteSuccess(effect: CurrentMediaDeleteCoordinator.Effect.Success) {
+        cancelDeleteTimeout()
+        historyDeleteRequested = true
+        val target = deleteTarget
+        if (!deleteHistoryRemoved) {
+            Log.e(TAG, "media deleted but recent history commit failed")
+            showToast(getString(R.string.player_delete_history_failed))
+        }
+        if (intent.getBooleanExtra(EXTRA_RETURN_TO_BROWSER, false)) {
+            finishWithResult(RESULT_OK) { result ->
+                result.putExtra(EXTRA_MEDIA_DELETED, true)
+                target?.origin?.rootId?.let { result.putExtra(EXTRA_RETURN_ROOT_ID, it) }
+                target?.origin?.parentPath?.let { result.putExtra(EXTRA_RETURN_PARENT_PATH, it) }
+            }
+        } else if (target?.origin?.kind == PlaybackOrigin.Kind.SMB && target.origin.rootId != null) {
+            startActivity(Intent(this@MPVActivity, FileBrowserActivity::class.java).apply {
+                putExtra(FileBrowserActivity.EXTRA_ROOT_ID, target.origin.rootId)
+                putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, target.origin.parentPath ?: "")
+            })
+            finish()
+        } else {
+            finishWithResult(RESULT_OK) { result -> result.putExtra(EXTRA_MEDIA_DELETED, true) }
+        }
+    }
+
+    private fun recordHistoryPosition() {
+        val generation = historyGeneration
+        if (psc.position < 0L) return
+        if (!releaseRecoveryWriteFenceIfReady(generation)) return
+        enqueueHistoryAction(
+            checkpointController.onPosition(
+                generation,
+                SystemClock.elapsedRealtime(),
+                psc.position,
+                psc.duration,
+            ),
+        )
+    }
+
+    private fun recordHistoryPause() {
+        val generation = historyGeneration
+        if (psc.position < 0L) return
+        if (!releaseRecoveryWriteFenceIfReady(generation)) return
+        enqueueHistoryAction(
+            checkpointController.onPaused(
+                generation,
+                SystemClock.elapsedRealtime(),
+                psc.position,
+                psc.duration,
+            ),
+        )
+    }
+
+    private fun releaseRecoveryWriteFenceIfReady(generation: Long): Boolean {
+        if (recoveryWriteFenceGeneration != generation) return true
+        val expected = recoveryWriteFencePositionMs
+        val current = psc.position
+        if (expected > 0L && current < expected - 1_000L) return false
+        historyDeleteRequested = false
+        recoveryWriteFenceGeneration = 0L
+        recoveryWriteFencePositionMs = 0L
+        return true
     }
 
     /**
@@ -1155,6 +1863,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun dispatchKeyEvent(ev: KeyEvent): Boolean {
+        if (deleteBusy) return true
         if (lockedUI) {
             showUnlockControls()
             return super.dispatchKeyEvent(ev)
@@ -1171,6 +1880,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun dispatchGenericMotionEvent(ev: MotionEvent?): Boolean {
+        if (deleteBusy) return true
         if (lockedUI)
             return super.dispatchGenericMotionEvent(ev)
 
@@ -1185,6 +1895,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (deleteBusy) return true
         if (lockedUI) {
             if (ev.action == MotionEvent.ACTION_UP || ev.action == MotionEvent.ACTION_DOWN)
                 showUnlockControls()
@@ -1325,6 +2036,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun onBackPressedImpl() {
+        if (deleteBusy) return
         if (lockedUI)
             return showUnlockControls()
 
@@ -1404,8 +2116,15 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
     }
 
-    private fun playlistPrev() = MPVLib.command(arrayOf("playlist-prev"))
-    private fun playlistNext() = MPVLib.command(arrayOf("playlist-next"))
+    private fun playlistPrev() {
+        if (deleteBusy) return
+        flushHistoryForSwitch { MPVLib.command(arrayOf("playlist-prev")) }
+    }
+
+    private fun playlistNext() {
+        if (deleteBusy) return
+        flushHistoryForSwitch { MPVLib.command(arrayOf("playlist-next")) }
+    }
 
     private fun showToast(msg: String, cancel: Boolean = false) {
         if (cancel)
@@ -2308,7 +3027,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         Log.v(TAG, "Audio UI: $useAudioUI")
         updateMetadataDisplay()
         updatePlaylistButtons()
-        if (useAudioUI) showControls() else hideControls()
+        if (useAudioUI || deleteTarget?.origin?.canDelete == true) showControls() else hideControls()
     }
 
     private fun updateMetadataDisplay() {
@@ -2464,23 +3183,34 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private val mediaSessionCallback = object : MediaSessionCompat.Callback() {
         override fun onPause() {
+            if (deleteBusy) return
             player.paused = true
         }
         override fun onPlay() {
+            if (deleteBusy) return
             player.paused = false
         }
         override fun onSeekTo(pos: Long) {
+            if (deleteBusy) return
             player.timePos = (pos / 1000.0)
         }
-        override fun onSkipToNext() = playlistNext()
-        override fun onSkipToPrevious() = playlistPrev()
+        override fun onSkipToNext() {
+            if (deleteBusy) return
+            playlistNext()
+        }
+        override fun onSkipToPrevious() {
+            if (deleteBusy) return
+            playlistPrev()
+        }
         override fun onSetRepeatMode(repeatMode: Int) {
+            if (deleteBusy) return
             MPVLib.setPropertyString("loop-playlist",
                 if (repeatMode == PlaybackStateCompat.REPEAT_MODE_ALL) "inf" else "no")
             MPVLib.setPropertyString("loop-file",
                 if (repeatMode == PlaybackStateCompat.REPEAT_MODE_ONE) "inf" else "no")
         }
         override fun onSetShuffleMode(shuffleMode: Int) {
+            if (deleteBusy) return
             player.changeShuffle(false, shuffleMode == PlaybackStateCompat.SHUFFLE_MODE_ALL)
         }
     }
@@ -2633,6 +3363,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (metaUpdated || property == "mute")
             handleAudioFocus()
 
+        if (property == "pause" && value) {
+            recordHistoryPause()
+        }
+
         if (!activityIsForeground) return
         eventUiHandler.post { eventPropertyUi(property, value) }
     }
@@ -2642,6 +3376,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (psc.update(property, value))
             updateMediaSession()
 
+        if (property == "time-pos") {
+            recordHistoryPosition()
+        }
+
         if (!activityIsForeground) return
         eventUiHandler.post { eventPropertyUi(property, value) }
     }
@@ -2650,6 +3388,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (trackPrefSession.isDestroyed()) return
         if (psc.update(property, value))
             updateMediaSession()
+
+        if (property == "time-pos/full") {
+            recordHistoryPosition()
+        }
 
         if (!activityIsForeground) return
         eventUiHandler.post { eventPropertyUi(property, value) }
@@ -2665,15 +3407,47 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         eventUiHandler.post { eventPropertyUi(property, value, metaUpdated) }
     }
 
+    override fun eventEndFile(reason: Int) {
+        if (trackPrefSession.isDestroyed()) return
+        val endedUri = currentFilepath
+        val generation = historyGeneration
+        val endReason = when {
+            historyDeleteRequested -> PlaybackCheckpointController.EndReason.DELETE
+            historyExitRequested -> PlaybackCheckpointController.EndReason.STOP
+            reason == MpvEvent.MPV_END_FILE_REASON_EOF -> PlaybackCheckpointController.EndReason.EOF
+            else -> PlaybackCheckpointController.EndReason.SWITCH
+        }
+        enqueueHistoryAction(
+            checkpointController.onEnded(
+                generation,
+                endReason,
+                psc.position,
+                psc.duration,
+                SystemClock.elapsedRealtime(),
+            ),
+        )
+        MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
+        onDeleteEndFile()
+        eventUiHandler.post {
+            if (currentFilepath == endedUri) {
+                currentFilepath = null
+                if (!deleteBusy) {
+                    deleteTarget = null
+                    binding.deleteBtn.visibility = View.GONE
+                }
+            }
+        }
+        psc.eof()
+        updateMediaSession()
+
+        if (!activityIsForeground) return
+        eventUiHandler.post { eventUi(MpvEvent.MPV_EVENT_END_FILE) }
+    }
+
     override fun event(eventId: Int) {
         if (trackPrefSession.isDestroyed()) return
-        if (eventId == MpvEvent.MPV_EVENT_END_FILE) {
-            MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
-            psc.eof()
-            updateMediaSession()
-        }
 
-        if (eventId == MpvEvent.MPV_EVENT_SHUTDOWN)
+        if (eventId == MpvEvent.MPV_EVENT_SHUTDOWN && !deleteCoordinator.shouldHoldShutdown)
             finishWithResult(if (playbackHasStarted) RESULT_OK else RESULT_CANCELED)
 
         if (eventId == MpvEvent.MPV_EVENT_START_FILE) {
@@ -2704,12 +3478,32 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             if (uri == null) {
                 Log.w(TAG, "mpv path is unavailable at START_FILE; skip track preference")
             } else {
+                beginHistorySession(uri)
                 MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, uri)
                 eventUiHandler.post {
                     if (!trackPrefSession.isCurrent(generation)) return@post
                     currentFilepath = uri
-                    timelineController?.setPlaybackUri(uri)
+                    if (!deleteBusy) {
+                        refreshDeleteCapability(uri)
+                        timelineController?.setPlaybackUri(uri)
+                    }
                     startTrackPreferenceSession(uri, generation)
+                }
+            }
+        }
+
+        if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED) {
+            val generation = historyGeneration
+            eventUiHandler.post {
+                if (historyGeneration != generation || !checkpointController.isCurrent(generation)) return@post
+                historyFileLoaded = true
+                if (deleteRecoverySnapshot != null) {
+                    val effect = deleteCoordinator.onRecoveryLoaded(deleteRecoverySessionId)
+                    if (effect is CurrentMediaDeleteCoordinator.Effect.Restore) {
+                        restoreDeleteSnapshot(effect)
+                    }
+                } else if (isHistoryCurrent(generation)) {
+                    applyHistoryResumeIfReady()
                 }
             }
         }
@@ -2780,6 +3574,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 val newDiff = (newPosExact - initialSeek).roundToInt()
                 // 视频区横滑与时间线共用 Gate，避免与 Scrub 并发
                 `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+                    if (deleteBusy) return@execute
                     try {
                         if (smoothSeekGesture) {
                             player.timePos = newPosExact.toDouble()
@@ -2910,6 +3705,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         private const val RCODE_LOAD_FILE = 1002
         // action of result intent
         private const val RESULT_INTENT = "is.xyz.mpv.MPVActivity.result"
+        const val EXTRA_MEDIA_DELETED = "extra_media_deleted"
+        const val EXTRA_RETURN_TO_BROWSER = "extra_return_to_browser"
+        const val EXTRA_RETURN_ROOT_ID = "extra_return_root_id"
+        const val EXTRA_RETURN_PARENT_PATH = "extra_return_parent_path"
+        private const val DELETE_STOP_TIMEOUT_MS = 5000L
+        private const val DELETE_PREPARE_TIMEOUT_MS =
+            `is`.xyz.mpv.timeline.FilmstripThumbnailWorker.DEFAULT_CANCEL_WAIT_MS
+        private const val DELETE_RECOVERY_TIMEOUT_MS = 8000L
         // stream type used with AudioManager
         private const val STREAM_TYPE = AudioManager.STREAM_MUSIC
         // precision used by seekbar (1/s)

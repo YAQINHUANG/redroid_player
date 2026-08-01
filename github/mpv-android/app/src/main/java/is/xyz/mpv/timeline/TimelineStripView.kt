@@ -471,6 +471,7 @@ class TimelineStripView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!isEnabled) return false
         if (allowPinch) {
             scaleDetector.onTouchEvent(event)
         }

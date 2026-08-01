@@ -41,7 +41,11 @@ class RecentAdapter(private val onClick: (RecentEntity) -> Unit) :
 
         fun bind(item: RecentEntity) {
             title.text = item.title
-            meta.text = formatMeta(item.position, item.duration)
+            meta.text = if (isCompleted(item.position, item.duration)) {
+                itemView.context.getString(R.string.home_recent_completed)
+            } else {
+                formatMeta(item.position, item.duration)
+            }
             itemView.setOnClickListener { onClick(item) }
         }
 
@@ -57,6 +61,13 @@ class RecentAdapter(private val onClick: (RecentEntity) -> Unit) :
             val m = totalSec / 60
             val s = totalSec % 60
             return "%02d:%02d".format(m, s)
+        }
+
+        private fun isCompleted(positionMs: Long, durationMs: Long): Boolean {
+            if (durationMs <= 0L) return false
+            return positionMs >= durationMs ||
+                positionMs.toDouble() / durationMs.toDouble() >= 0.95 ||
+                durationMs - positionMs <= 30_000L
         }
     }
 }

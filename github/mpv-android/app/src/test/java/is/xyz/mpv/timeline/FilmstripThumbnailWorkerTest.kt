@@ -195,6 +195,88 @@ class FilmstripThumbnailWorkerTest {
     }
 
     @Test
+    fun cancelAndWait_waitsForSourceReleaseWithoutDestroy() {
+        val decodeEntered = CountDownLatch(1)
+        val allowDecodeToFinish = CountDownLatch(1)
+        val sourceReleased = CountDownLatch(1)
+        val sourceDestroyed = AtomicBoolean(false)
+        val waitFinished = CountDownLatch(1)
+        val source = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+                decodeEntered.countDown()
+                allowDecodeToFinish.await(3, TimeUnit.SECONDS)
+                return null
+            }
+
+            override fun cancelPending() {
+                allowDecodeToFinish.countDown()
+            }
+
+            override fun releaseSession() {
+                sourceReleased.countDown()
+            }
+
+            override fun destroy() {
+                sourceDestroyed.set(true)
+            }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val worker = FilmstripThumbnailWorker(source, executor)
+        worker.enqueue(
+            "nassmb://smb/r1/a.mkv",
+            listOf(ThumbSlot(1, 1.5)),
+            { _, _ -> },
+            {},
+        )
+        assertTrue(decodeEntered.await(3, TimeUnit.SECONDS))
+
+        val reflectedMethod = worker.javaClass.methods.firstOrNull {
+            it.name == "cancelAndWait" && it.parameterCount == 0
+        }
+        assertTrue("缺少 cancelAndWait，删除前无法等待抽帧源退出", reflectedMethod != null)
+        val method = checkNotNull(reflectedMethod)
+        Thread {
+            method.invoke(worker)
+            waitFinished.countDown()
+        }.start()
+
+        assertTrue(sourceReleased.await(3, TimeUnit.SECONDS))
+        assertTrue(waitFinished.await(3, TimeUnit.SECONDS))
+        assertEquals(false, sourceDestroyed.get())
+        worker.release()
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun cancelAndWait_timeoutDoesNotBlockCallerForever() {
+        val decodeEntered = CountDownLatch(1)
+        val allowDecodeToFinish = CountDownLatch(1)
+        val source = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+                decodeEntered.countDown()
+                allowDecodeToFinish.await(3, TimeUnit.SECONDS)
+                return null
+            }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val worker = FilmstripThumbnailWorker(source, executor)
+        worker.enqueue("nassmb://smb/r1/a.mkv", listOf(ThumbSlot(1, 1.5)), { _, _ -> }, {})
+        assertTrue(decodeEntered.await(3, TimeUnit.SECONDS))
+
+        val method = worker.javaClass.methods.firstOrNull {
+            it.name == "cancelAndWait" &&
+                it.parameterTypes.contentEquals(arrayOf(Long::class.javaPrimitiveType))
+        }
+        assertTrue("缺少有界 cancelAndWait，删除确认可能无界等待", method != null)
+        val released = checkNotNull(method).invoke(worker, 100L) as Boolean
+
+        assertEquals(false, released)
+        allowDecodeToFinish.countDown()
+        worker.release()
+        executor.shutdownNow()
+    }
+
+    @Test
     fun defaultExecutor_serializesOldDestroyBeforeNewWorkerDecode() {
         val firstDecodeEntered = CountDownLatch(1)
         val allowFirstDecodeToFinish = CountDownLatch(1)

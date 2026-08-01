@@ -10,11 +10,16 @@ import org.json.JSONObject
 // 用于 Room compiler 不可用时的降级（AGP 9.x 内置 Kotlin 工具链兼容性问题）
 // Room compiler 恢复后可无缝切换回 Room 生成的实现
 class ManualRecentDao(context: Context) : RecentDao {
+    companion object {
+        const val MAX_ITEMS = 100
+        private const val PREFS_NAME = "recent_manual"
+        private const val KEY_ITEMS = "items_json"
+        private val storageLock = Any()
+    }
+
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    private val lock = Any()
-
-    override suspend fun insert(item: RecentEntity): Long = synchronized(lock) {
+    override suspend fun insert(item: RecentEntity): Long = synchronized(storageLock) {
         val list = readAll().toMutableList()
         // 同 URI 替换（模拟 OnConflictStrategy.REPLACE）
         val existingIdx = list.indexOfFirst { it.uri == item.uri }
@@ -26,21 +31,22 @@ class ManualRecentDao(context: Context) : RecentDao {
             list.add(item.copy(id = id))
             id
         }
-        writeAll(list)
-        newId
+        val trimmed = list.sortedByDescending { it.lastPlayed }.take(MAX_ITEMS)
+        if (writeAll(trimmed)) newId else -1L
     }
 
-    override suspend fun getRecent(limit: Int): List<RecentEntity> = synchronized(lock) {
-        readAll().sortedByDescending { it.lastPlayed }.take(limit)
+    override suspend fun getRecent(limit: Int): List<RecentEntity> = synchronized(storageLock) {
+        readAll().sortedByDescending { it.lastPlayed }.take(limit.coerceAtLeast(0))
     }
 
-    override suspend fun getByUri(uri: String): RecentEntity? = synchronized(lock) {
+    override suspend fun getByUri(uri: String): RecentEntity? = synchronized(storageLock) {
         readAll().find { it.uri == uri }
     }
 
-    override suspend fun deleteByUri(uri: String) = synchronized(lock) {
-        writeAll(readAll().filter { it.uri != uri })
-        Unit
+    override suspend fun deleteByUri(uri: String): Int = synchronized(storageLock) {
+        val list = readAll()
+        if (list.none { it.uri == uri }) return@synchronized 0
+        if (writeAll(list.filter { it.uri != uri })) 1 else -1
     }
 
     private fun readAll(): List<RecentEntity> {
@@ -63,7 +69,7 @@ class ManualRecentDao(context: Context) : RecentDao {
         }
     }
 
-    private fun writeAll(list: List<RecentEntity>) {
+    private fun writeAll(list: List<RecentEntity>): Boolean {
         val arr = JSONArray()
         list.forEach { r ->
             arr.put(JSONObject().apply {
@@ -75,11 +81,6 @@ class ManualRecentDao(context: Context) : RecentDao {
                 put("lastPlayed", r.lastPlayed)
             })
         }
-        prefs.edit().putString(KEY_ITEMS, arr.toString()).apply()
-    }
-
-    companion object {
-        private const val PREFS_NAME = "recent_manual"
-        private const val KEY_ITEMS = "items_json"
+        return prefs.edit().putString(KEY_ITEMS, arr.toString()).commit()
     }
 }

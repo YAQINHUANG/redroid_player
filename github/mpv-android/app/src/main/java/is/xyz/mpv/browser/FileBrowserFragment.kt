@@ -42,6 +42,7 @@ import `is`.xyz.mpv.fileoperation.FileOperationTask
 import `is`.xyz.mpv.fileoperation.FileOperationType
 import `is`.xyz.mpv.fileoperation.TaskState
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -100,6 +101,17 @@ class FileBrowserFragment : Fragment() {
     private var currentQuery: String = ""
     private var currentTypeFilter: EntryType? = null
     private var refreshAfterTransferList = false
+    private val deletionRefreshGate = BrowserDeletionRefreshGate()
+    private val playbackLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == AppCompatActivity.RESULT_OK &&
+            result.data?.getBooleanExtra(MPVActivity.EXTRA_MEDIA_DELETED, false) == true
+        ) {
+            deletionRefreshGate.requestRefresh()
+            consumeDeletionRefresh()
+        }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_file_browser, container, false)
@@ -287,8 +299,11 @@ class FileBrowserFragment : Fragment() {
             val intent = Intent(requireContext(), MPVActivity::class.java).apply {
                 action = Intent.ACTION_VIEW
                 data = android.net.Uri.parse(uri)
+                putExtra(MPVActivity.EXTRA_RETURN_TO_BROWSER, true)
+                putExtra(MPVActivity.EXTRA_RETURN_ROOT_ID, root.id)
+                putExtra(MPVActivity.EXTRA_RETURN_PARENT_PATH, currentSmbPath())
             }
-            startActivity(intent)
+            playbackLauncher.launch(intent)
         }
     }
 
@@ -494,6 +509,15 @@ class FileBrowserFragment : Fragment() {
         updateBadge()
         if (refreshAfterTransferList) {
             refreshAfterTransferList = false
+            deletionRefreshGate.consume()
+            loadCurrentDir()
+        } else if (deletionRefreshGate.consume()) {
+            loadCurrentDir()
+        }
+    }
+
+    private fun consumeDeletionRefresh() {
+        if (isResumed && deletionRefreshGate.consume()) {
             loadCurrentDir()
         }
     }

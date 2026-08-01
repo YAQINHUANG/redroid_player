@@ -141,6 +141,14 @@ object MPVLib {
         }
     }
 
+    @JvmStatic
+    fun eventEndFile(reason: Int) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventEndFile(reason)
+        }
+    }
+
     private val log_observers = mutableListOf<LogObserver>()
 
     @JvmStatic
@@ -172,6 +180,9 @@ object MPVLib {
         fun eventProperty(property: String, value: String)
         fun eventProperty(property: String, value: Double)
         fun event(eventId: Int)
+        fun eventEndFile(reason: Int) {
+            event(MpvEvent.MPV_EVENT_END_FILE)
+        }
     }
 
     interface LogObserver {
@@ -200,6 +211,7 @@ object MPVLib {
         const val MPV_EVENT_COMMAND_REPLY: Int = 5
         const val MPV_EVENT_START_FILE: Int = 6
         const val MPV_EVENT_END_FILE: Int = 7
+        const val MPV_END_FILE_REASON_EOF: Int = 0
         const val MPV_EVENT_FILE_LOADED: Int = 8
         @Deprecated("")
         const val MPV_EVENT_IDLE: Int = 11

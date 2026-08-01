@@ -1,64 +1,111 @@
 # 项目进度事实源
 
+<!-- 事实源保留哈希、表格和历史证据长行，按文档约定豁免 MD013。 -->
+<!-- markdownlint-disable MD013 -->
+
 **修订历史:**
 
-- V109 (2026-07-31): R0-TIMELINE-PERF-4X 业务交付已本地提交为 `02a91ac`，
-  未 push；本修订仅同步干净工作区和下一阶段 HEADLESS 性能闭环。
-- V108 (2026-07-31): 以 P5 所用最终包重新执行 WSL2 NDK r29、全量 Gradle
-  `--rerun-tasks` 与 APK 一致性复核：87 XML / 594 tests / 0 failure / 0 error /
-  0 skipped；Native、APK 内嵌 Native 均为
-  `E65627E426258FC8E89148B4436038C705F2AC58728F97BEE0E933C2A4ED6D20`；本地和
-  5556 `base.apk` 同为
-  `195036F0F755EB9BECF418CC09B00CE66A5BCAC2AA3214561DBCB426A5F2620A`，SMB 双根
-  配置哈希未变。当前根目录可见 42.0 GB X-Men 文件，仍低于已延期的 80–100 GB 门槛。
-- V107 (2026-07-31): 用户在 5556 的播放态详情时间线完成真实物理双指。日志有 8 组
-  `pinch_begin wasPlaying=true` → `pinch_end restorePlaying=true`（0.533–3.083 秒）；
-  每组 begin 后 1 ms 为 `pause=true`，end 同毫秒为 `pause=false`，精确窗口内 seek、
-  截图、解码/重配、headless 与 SMB I/O 均为 0，末组后 MediaSession 仍为播放态
-  88.266 秒。松手每次仅走一次 cache-only 完整刷新由回归覆盖。用户明确将 30 分钟、
-  80–100 GB 4K Remux 延期，未测试且不作为本轮通过证据；在该授权范围内可进入下一阶段。
-- V106 (2026-07-31): 当前最终 APK 在 5556 只读浏览两条既有 SMB 根：历史 X-Men
-  Remux 目录与 73.8 GB《头号玩家》目录均返回“无项目”，唯一可见《黑鹰坠落》4K
-  MKV 为 34.4 GB；因此当前没有可用于 30 分钟、80–100 GB 门禁的媒体。未改 SMB
-  配置、未触碰 5555；长 Remux 与真实物理双指仍为 Required。
-- V105 (2026-07-31): 最终通用 APK 在 5556 的真实 4K SMB 文件上复测：3×在
-  10.006 秒内由 5.000 秒推进到 35.000 秒，实测 2.998×；4×在 10.016 秒内由
-  5.000 秒推进到 45.000 秒，实测 3.993×。两窗口的 headless、主实例抽帧、SMB
-  I/O 和 FATAL 计数均为 0。详情 Scrub 可见目标为 `1:20`，拖动中暂停在 80.066 秒，
-  松手后恢复播放至 81.233 秒。暂停冷缓存位置 0.933 秒保持 5 秒零漂移，7 槽填充、
-  headless 创建、SMB 打开与 7 次抽帧约 1.27 秒完成；HUD 显示 `vaapi-copy`、30 FPS
-  和 `nassmb`。真实物理双指及 30 分钟 80–100 GB 4K Remux 仍为 Required。
-- V104 (2026-07-31): 为真实物理双指审计新增每次手势仅一对
-  `pinch_begin`/`pinch_end` 边界日志，结束标记位于恢复原播放态后、松手补图调度前。
-  全量为 87 XML / 594 tests / 0 failure / 0 error / 0 skipped；WSL2 NDK r29
-  重建的 Native 与新通用 APK 内嵌哈希均为
-  `E65627E426258FC8E89148B4436038C705F2AC58728F97BEE0E933C2A4ED6D20`。
-  5556 仅 `install -r` 后的 APK SHA-256 为
-  `195036F0F755EB9BECF418CC09B00CE66A5BCAC2AA3214561DBCB426A5F2620A`，与设备
-  `base.apk` 一致；SMB 双根配置仍为
-  `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。P5 真实
-  物理双指和 30 分钟 80–100 GB 4K Remux 长窗口仍为 Required，不得进入下一阶段。
-- V103 (2026-07-31): 修正 V102 的安装结论：被拒绝的是旧签名 APK；以当前 Windows
-  debug keystore 强制重打通用 APK 后，签名与 5556 已装包一致，`install -r` 成功。
-  最终 APK SHA-256 为
-  `2561AF488C03021E7FBEDC1BAC26F482F2C280CC45F85E3B8D6246E3B0B3E0AF`，SMB
-  双根配置文件 SHA-256 仍为
-  `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。5556 的
-  `timeline_4k_smb_100s.mp4`（SMB、HEVC、3840×2160）在 10 秒窗口实测 3×为
-  3.328×、4×为 3.822×，同窗口 headless 创建/抽帧、cache-fill、主实例抽帧和
-  FATAL 计数均为 0。详情 Scrub 目标 31 秒，最终位置 32.066 秒，误差 1.066 秒；
-  暂停冷缓存填入 7 槽约 1.28 秒，HUD 显示 `vaapi-copy`、30 FPS、缓存和 `nassmb`。
-  真实物理双指连续缩放及其零 seek/解码/SMB I/O 证据、30 分钟 80–100 GB 4K Remux
-  长窗口仍为 Required，不得进入下一阶段。
-- V101-V102 (2026-07-30): 修复 `copy_connect` 清理预算、Scrub→Pinch 无 seek 放弃、
-  旧 fast seek restart 隔离与已排队 UI 刷新取消；两版完成 87 XML 单测、NDK r29、
-  通用 APK 与配置保留审计。旧签名 APK 曾被 `install -r` 拒绝，未采取卸载或清数据。
-- V99-V100 (2026-07-30): 修复取消后 NAS 句柄释放、目录刷新、冲突分类与清理重连
-  截止时间；5556 的覆盖中断、主动取消、预检超时和 tmp/bak 回查均通过。两版均完成
-  87 XML 单测、NDK r29、通用 APK 及 `install -r`，SMB 双根保留；详细哈希见“证据与审计”。
-- V87-V98 (2026-07-29 至 2026-07-30): 历史 V1.5-ACCEPTANCE-2 关闭 M4 65 层
-  边界、M5/M7 中断清理、M9 7.2 GB 4K 传输与 M12 UI 证据，并完成取消令牌、
-  超时分类、最终回归、对抗审查和恢复路径安全修复；详细证据见“证据与审计”。
+- V120 (2026-08-01): 在 `192.168.192.159:5556` 仅使用 `install -r` 安装通用 APK，设备
+  `base.apk` SHA-256 与本地 APK 均为
+  `14e2226493ab6923ecee1304e0e04131c19e3a2493ad17e0d5fb9b5ba5b96029`；安装前后 SMB
+  双根配置哈希均为
+  `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。最终包冷启动
+  续播日志出现 `seek to 64.266000`，并有 `history_write status=ok` 检查点；播放器删除
+  按钮、永久删除确认框、取消后保留和实际删除均复验。对隔离的
+  `r2/transfer_test/v2close_90s(1)(1).mp4`（2 MB）确认删除后，播放器返回
+  `transfer_test`，列表中目标消失且父目录保留；原始 4K 媒体及 73.8G 媒体未删除。
+  全程未操作 5555，未卸载、清数据或写 SMB 配置。该轮为 ADB 驱动 UI 证据，不替代
+  物理触控；删除失败/停止超时恢复与跨媒体续播仍为 Required。多设备、云端同步和
+  HEADLESS 性能对照保持 Deferred。未执行 Git 写操作。
+- V119 (2026-08-01): 对 V1.7-A 当前未提交实现完成多轮独立对抗审查，修复删除目标
+  漂移、删除准备期间输入/排队 seek 穿透、主线程无界等待无头抽帧、自然 EOF 历史完成
+  写入被取消、媒体删除与历史清理分离、多 DAO 实例存储锁不共享，以及迟到 `END_FILE`
+  绕过删除准备门禁等阻断。新增失败回归后全量为 94 个 XML / 658 tests / 0 failure /
+  0 error / 0 skipped；WSL2 NDK r29
+  重建通过，源码 Native 与 APK 内嵌 Native SHA-256 均为
+  `a76a8fdd60f5844576af52aa67d0dd257ff998a39668941e1bc90619f56d182a`，通用 APK
+  SHA-256 为 `14e2226493ab6923ecee1304e0e04131c19e3a2493ad17e0d5fb9b5ba5b96029`。
+  当前新包尚未安装到 5556；旧包真机证据仅作历史依据，最终包 `install -r`、SMB 配置
+  保留、物理触控和删除失败/停止超时恢复仍为 Required。未操作 5555，未执行 Git 写操作。
+- V118 (2026-08-01): 在当前 E878 包、仅 5556 的
+  `/v15_acceptance_1/v17_delete/` 隔离副本上补做策略边界 UI 复验：将
+  `v17_threshold_20260801.mp4` 置于 `00:00` 后退出并重开，播放器显示约
+  `00:01/01:40`；再将其置于 `01:35/01:40`（剩余 5 秒）后重开，同样回到约
+  `00:01`，两项均符合从头播放策略。另对 `v17_cancel_20260731.mp4` 打开确认框，
+  取消后播放器仍停留在暂停状态且副本保留，随后确认删除并返回 `v17_delete`，目录仅
+  剩余既有 X-Men 目录。返回首页后最近播放只有原始视频“已看完”，
+  `recent_manual.xml` 无副本 URI；最终 SMB 双根配置哈希仍为
+  `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。以上仍是
+  ADB 驱动应用 UI 证据，不替代物理触控；显式 checkpoint 日志、删除失败/停止超时
+  恢复和跨媒体真实 UI 保持 Required，多设备、云端同步和 HEADLESS 性能对照保持
+  Deferred。未执行 Git 写操作。
+- V117 (2026-07-31): 使用当前 E878 包在 5556 对新建并重命名的
+  `/v15_acceptance_1/v17_delete/timeline_4k_smb_100s_resume.mp4` 完成第二次进程突然
+  终止复验：播放器显示 `00:37/01:40` 时直接 `kill -9`，播放器 PID 从 33313 变为
+  33629，冷回首页显示 `00:34/01:40`，误差约 3 秒且不超过 8 秒；无
+  `FATAL EXCEPTION` 或 `WindowLeaked`。随后通过播放器删除该副本，并清理同目录临时
+  副本，`v17_delete` 最终只剩既有 X-Men 目录，首页只剩原始视频“已看完”。SMB 双根
+  配置哈希仍为 `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`，
+  只连接 5556，未操作 5555。该轮仍是 ADB 驱动应用 UI 证据，不冒充物理触控；显式
+  checkpoint 日志、删除失败/停止超时恢复和策略边界真实 UI 仍为 Required，多设备、
+  云端同步和 HEADLESS 性能对照保持 Deferred。未执行 Git 写操作。
+- V116 (2026-07-31): 5556 浏览器来源删除复验暴露第二个异步竞态：`END_FILE` 回调会在
+  删除协程读取前清空 `deleteTarget`；先新增回归测试使 7 tests 中 1 项 RED，再以删除
+  会话期间保留目标的守卫修复并 GREEN（7/7）。全量为 94 个 XML / 640 tests / 0
+  failure / 0 error / 0 skipped；通用 APK 与 5556 `base.apk` SHA-256 均为
+  `e878b0a13b7ebfbe8002d197f8c85a1f17585a46e657f8c20e7399e8ad7047c2`。在该包上从
+  `172b/v15_acceptance_1/v17_delete/` 浏览器来源打开副本，确认框显示永久删除警告，
+  停止释放后收到 `END_FILE`、`shutdown`、SMB `stat` 与目录刷新；目标消失、X-Men
+  目录和父目录保留，首页只剩原始视频“已看完”。原始视频 SHA-256 仍为
+  `e9bcf7cff16c70b70265a49a2769f5c319554f89135e28aee23b47d06176de0a`；安装后 SMB
+  双根配置哈希仍为 `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。
+  该轮为 ADB 驱动的应用真实 UI 证据，不冒充物理触控；删除失败/停止超时恢复、策略
+  边界真实 UI 和显式 checkpoint 日志仍为 Required，多设备、云端同步和 HEADLESS
+  性能对照保持 Deferred。未执行 Git 写操作。
+- V115 (2026-07-31): 修复最终包从首页历史入口删除成功后，`END_FILE` 清理字段与异步
+  历史删除并发导致无法按 SMB URI 返回父目录的竞态；新增回归测试先 RED 失败，再以
+  删除目标快照修复并 GREEN。全量为 94 个 XML / 639 tests / 0 failure / 0 error / 0
+  skipped；通用 APK 与 5556 `base.apk` SHA-256 均为
+  `41fc170d8fd24fc38f588a6d070dbc2ff4c8e109fa12d2fb8dda2da0db7d4b77`。在 5556 从首页
+  历史入口删除 `/172b/v15_acceptance_1/v17_delete/` 专用副本后，确认框、停止释放、
+  删除、返回 `172b/v15_acceptance_1/v17_delete/` 和单次刷新均通过；目标视频消失、
+  既有 X-Men 目录保留，临时父目录副本已清理，首页仅剩原始视频“已看完”。原始视频
+  属性页重新计算 SHA-256 仍为
+  `e9bcf7cff16c70b70265a49a2769f5c319554f89135e28aee23b47d06176de0a`；安装前后 SMB
+  双根配置哈希均为 `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。
+  该轮为 ADB 驱动的应用真实 UI 证据，不冒充物理触控；删除失败/停止超时恢复、策略
+  边界真实 UI 和显式 checkpoint 日志仍为 Required，多设备、云端同步和 HEADLESS
+  性能对照保持 Deferred。未执行 Git 写操作。
+- V114 (2026-07-31): 使用最终通用 APK 在 5556 重复完成隔离副本删除闭环：通过应用 UI 在
+  `172b/v15_acceptance_1/v17_delete/` 创建副本，确认框展示文件名、路径和永久删除警告；
+  确认后观察 `END_FILE`→`shutdown`→`stat`→目录刷新，目标视频消失且既有目录未被删除，
+  返回首页后最近播放仅保留原始视频并显示“已看完”。原始视频 SHA-256 仍为
+  `e9bcf7cff16c70b70265a49a2769f5c319554f89135e28aee23b47d06176de0a`。该轮为 ADB 驱动的
+  应用真实 UI 证据，不冒充物理触控；删除失败/停止超时恢复、策略边界真实 UI 和显式
+  checkpoint 日志仍为 Required。最终 APK、Native、SMB 配置和 638 tests 事实保持 V113；
+  多设备、云端同步和 HEADLESS 性能对照保持 Deferred。未执行 Git 写操作。
+- V113 (2026-07-31): 完成最后一轮独立审查修复：SMB URI 路径保留合法 `+` 文件名字符，
+  删除在 `END_FILE` 后读回 Native 活动路径确认释放再进入删除；两项均完成 RED→GREEN。
+  最终全量 638 tests、WSL2 NDK r29 与通用 APK 构建通过，源码 Native、APK 内嵌 Native
+  和 5556 安装包哈希分别一致为
+  `E65627E426258FC8E89148B4436038C705F2AC58728F97BEE0E933C2A4ED6D20` 与
+  `D8D1727500D7F627906751F91F82AF1B8D9A095E547DE0FE1F0B9C14D42B8438`；SMB 双根
+  配置哈希保持不变。5556 复验后启动无新增崩溃/窗口泄漏；物理触控、删除失败/停止超时
+  恢复、策略边界真实 UI 仍为 Required，多设备、云端同步和 HEADLESS 性能对照保持
+  Deferred。未执行 Git 写操作。
+- V112 (2026-07-31): 完成 V1.7-A 最终软件与 5556 复验：全量 636 tests、WSL2
+  NDK r29、通用 APK 和 `install -r` 覆盖安装均通过；源码 Native、APK 内嵌 Native
+  和 5556 安装包哈希分别一致为 `E65627E426258FC8E89148B4436038C705F2AC58728F97BEE0E933C2A4ED6D20`
+  与 `4D7551E1719C8F7562610F0FD67B668EF91DD1C7A313E08D9BFC2D0AA531B92A`。5556
+  在隔离副本播放到约 00:33 后直接 `kill -9`，冷恢复首页显示保存位置约 00:44，
+  再次打开约 00:48，误差不超过 4 秒；随后删除副本，`v17_delete` 显示“无项目”，
+  首页仅保留原始媒体。SMB 配置哈希保持不变；物理触控和删除失败/停止超时恢复仍为
+  Required，多设备、云端同步和 HEADLESS 性能对照保持 Deferred。未执行 Git 写操作。
+- V111 (2026-07-31): 5556 在 `/v15_acceptance_1/v17_delete/` 创建并删除专用副本；首次
+  UI 复验暴露 stop 后 `shutdown` 提前结束播放器的问题，补加删除会话生命周期栅栏后，
+  删除、返回原目录、单次刷新、历史移除和原媒体哈希复核均通过。该证据为 ADB 驱动的
+  应用真实 UI 路径；项目既定人工/物理触控硬门禁仍单独标为 Required。多设备、云端同步
+  和 HEADLESS 性能对照保持 Deferred。未执行 Git 写操作。
 
 ## 产品目标
 
@@ -71,7 +118,7 @@
 | 根仓业务交付提交 | `02a91ac`；R0-TIMELINE-PERF-4X 已本地提交，未 push。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | V108 本次交付；594 项单测、NDK r29 重建、通用 APK 与 5556 `install -r` 通过。 |
+| 构建 | V120：94 个 XML / 658 tests 全通过；NDK r29 Native 与通用 APK 构建通过。Native SHA-256 为 `a76a8fdd60f5844576af52aa67d0dd257ff998a39668941e1bc90619f56d182a`，本地与 5556 `base.apk` SHA-256 均为 `14e2226493ab6923ecee1304e0e04131c19e3a2493ad17e0d5fb9b5ba5b96029`。 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | 5556；SMB 双根配置已保留，当前 APK 的覆盖中断回滚和 tmp/bak 复验已通过。 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
@@ -96,40 +143,88 @@
 | R0-THUMB-FILL | Partial | HEADLESS native 已编入且真实 4K SMB 抽帧可用；播放中预填已关闭以保护 4K 主播放，暂停后使用 384px 快速缩放和关键帧定位补图；退出竞态已修复。 | 补受控开关性能对照、播放负载与真实双指零 I/O。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | **Closed（用户确认轮换）** | 含密 `test_smb2*.c` 已删且从未入库；安全审查完成；用户确认密码已更换（含再次确认新 SMB 密码已更改）。libsmb2 `.gitignore` 已 commit=`de22679`（**未 push**）。 | 保持禁令：不得再提交含密测试文件；勿 push libsmb2 除非明确要求。 |
+| V1.7-A | **PASS-WARN（软件 High 已关闭；物理/失败恢复门禁 Required）** | 本地历史、100 条上限、5 秒检查点、代次隔离、续播策略、删除状态机和浏览器刷新接线已实现。V119 独立对抗审查修复删除目标漂移、删除期间输入/排队 seek 穿透、主线程无界等待、自然 EOF 完成写丢失、媒体/历史提交分离、多 DAO 实例锁和迟到 `END_FILE` 绕过准备门禁等问题；全量 658 tests、Native 与 APK 构建通过。V120 已在 5556 安装最终通用 APK，确认设备包哈希、SMB 双根保留、冷启动续播、删除确认/取消、隔离小文件实际删除和原目录返回。 | 补真实物理触控确认/取消、删除失败或停止超时恢复及跨媒体续播；不得用 ADB 点击或单测替代。 |
 
 ## 当前阶段与下一切片
 
-当前业务交付 HEAD=`02a91ac`；其后仅有本事实源同步提交，工作区干净，
-尚未 push。R0-7、V2、V1.5-ACCEPTANCE-2 与 R0-TIMELINE-PERF-4X
+当前业务交付 HEAD=`02a91ac`；V1.7-A 实现在当前未提交工作区，未执行 Git 写操作，
+尚未 push。V1.7-A 的软件 High 阻断已关闭，94 个 XML / 658 tests、Native 和 APK 构建
+均通过；最终 APK 已在 5556 完成 `install -r` 和 SMB 双根保留复核，ADB UI 已完成续播、
+确认/取消、隔离小文件删除和原目录返回。物理触控、删除失败/停止超时恢复及跨媒体续播
+仍不能以 ADB 或历史证据替代。R0-7、
+V2、V1.5-ACCEPTANCE-2 与 R0-TIMELINE-PERF-4X
 均已 Closed；30 分钟、80–100 GB 4K Remux 按用户指示延期，
 保持未验证的产品长期门禁。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
-**下一阶段 `HEADLESS 性能闭环`：R0-THUMB-FILL 仍为 Partial。真实物理双指
+**HEADLESS 性能闭环保持 Deferred：R0-THUMB-FILL 仍为 Partial。真实物理双指
 零 I/O 已由 `02a91ac` 关闭；本阶段只补受控开关性能对照、播放负载和暂停填槽
-资源预算，不重复已完成的 3×/4×、Scrub 与双指验收。M10/M11 仍为 PASS-WARN。**
+资源预算，不重复已完成的 3×/4×、Scrub 与双指验收。V1.7-A 物理与失败恢复门禁未闭环前，
+不进入下一阶段。多设备同步和云端同步同样保持最低优先级 Deferred。M10/M11 仍为
+PASS-WARN。**
 
 V1.6 已于 `333b353` Closed。V1.5-ACCEPTANCE-2 的历史 NAS/4K 矩阵与
 R0-TIMELINE-PERF-4X 的 5556 证据保持有效，不以新阶段烟测替代。
 
 下一动作：
 
-1. 进入 `HEADLESS 性能闭环`，补受控开关性能对照、播放负载和暂停填槽资源预算。
+1. 在 5556 补隔离副本的物理确认/取消、删除失败或停止超时恢复和跨媒体续播；保留已完成的最终包安装、SMB 双根保留、ADB 续播、删除及原目录返回证据。
 2. 保留本轮时间线回归、M10/M11 PASS-WARN 与长 Remux 延期边界；默认不 push。
 
 ### 下一切片候选
 
 | 候选 | 范围 | 用户感知 | 主工作流 |
 | --- | --- | --- | --- |
-| V1.7 播放历史增强 | 播放进度云端同步+多设备续播（PRD §V1.7） | 中（依赖 NAS 服务端配合） | feature-addition |
+| V1.7 播放历史增强 | 播放进度云端同步+多设备续播（PRD §V1.7） | Deferred（本地 V1.7-A 仍有物理/失败恢复门禁） | feature-addition |
 | HEADLESS 性能闭环 | 受控开关对照、播放负载、真实双指零 I/O | 中 | performance-optimization |
 | 技术债 B | V54 SMB browse session 错误码；`activityIsForeground` 收敛 | 低（代码质量） | refactoring |
 
-**当前推荐切片**：`R0-TIMELINE-PERF-4X` / HEADLESS 性能闭环。
+**当前推荐切片**：V1.7-A 删除真机门禁收口；HEADLESS 性能闭环、多设备和云端同步保持 Deferred。
 
 ## 证据与审计
 
+- **V120 最终包 5556 验收（2026-08-01）**：最终通用 APK 以 `install -r` 安装到
+  `192.168.192.159:5556`，设备 `base.apk` SHA-256 与本地 APK 均为
+  `14e2226493ab6923ecee1304e0e04131c19e3a2493ad17e0d5fb9b5ba5b96029`；安装前后 SMB
+  双根配置哈希均为
+  `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。冷启动续播日志
+  出现 `seek to 64.266000`，检查点日志为 `history_write status=ok`。播放器确认框显示
+  文件名、共享内路径和“永久删除且无法恢复”；取消操作保留媒体。对隔离的
+  `r2/transfer_test/v2close_90s(1)(1).mp4`（2 MB）确认删除后，返回 `transfer_test`
+  且目录列表不再显示目标。以上为 ADB 驱动 UI 证据，不替代物理触控；删除失败/停止
+  超时恢复和跨媒体续播仍为 Required。未操作 5555，未卸载、清数据或写 SMB 配置，未
+  执行 Git 写操作。
+- **V119 软件对抗审查与构建（2026-08-01）**：独立审查先后报告 5 项 High 和 3 项
+  Medium；以失败回归覆盖删除目标漂移、删除期间输入/排队 seek、主线程无界等待、自然
+  EOF 完成写丢失、媒体删除与历史清理分离、多 DAO 实例锁不共享，以及迟到 `END_FILE`
+  绕过准备门禁。末轮复审确认 0 Critical / 0 High。全量 `:app:testDefaultDebugUnitTest` 与
+  `:app:assembleDefaultDebug --rerun-tasks` 通过，结果为 94 个 XML / 658 tests / 0
+  failure / 0 error / 0 skipped。WSL2 NDK r29 重建成功；源码 Native 与 APK 内嵌
+  Native SHA-256 均为
+  `a76a8fdd60f5844576af52aa67d0dd257ff998a39668941e1bc90619f56d182a`，通用 APK
+  SHA-256 为 `14e2226493ab6923ecee1304e0e04131c19e3a2493ad17e0d5fb9b5ba5b96029`。
+  当前新包未安装到 5556，未连接或操作 5555，未执行卸载、清数据、SMB 配置写入或
+  Git 写操作；旧包真机证据不升级为当前包验收。
+- **V1.7-A 本地实现与 5556 证据（2026-07-31）**：当前工作区完成 Recent URI
+  唯一键、100 条上限、同步 `commit()`、5 秒检查点、暂停/切换/退出补写、代次看门狗、
+  10 秒/30 秒/95% 续播策略、删除停止释放状态机、回收站模式解析、历史清理与浏览器
+  单次刷新接线。定向 A/B/C 测试与全量 `:app:testDefaultDebugUnitTest` 均通过；5556
+  使用真实 4K SMB 视频，副本播放到约 00:33 后直接 `kill -9`，冷恢复首页历史显示约
+  00:44，再次打开播放器约 00:48，误差不超过 4 秒。删除测试在
+  `/v15_acceptance_1/v17_delete/timeline_4k_smb_100s.mp4` 完成：副本与原始媒体 SHA-256
+  均为 `e9bcf7cff16c70b70265a49a2769f5c319554f89135e28aee23b47d06176de0a`；确认框明确
+  显示永久删除；修复 shutdown 生命周期栅栏后，`END_FILE` 后删除成功，返回原目录且
+  列表显示“无项目”，父目录仍保留，首页删除对应历史后只剩原始媒体的“已看完”记录，
+  原始媒体仍存在且哈希不变。该段为 ADB 驱动的应用真实 UI 路径，不写作人工/物理触控
+  证据。未连接或操作 5555，未执行卸载、清数据、SMB 配置写入或真实媒体删除。
+  最终全量结果为 94 个测试 XML / 638 tests / 0 failure / 0 error / 0 skipped；
+  WSL2 NDK r29、源码 Native 与 APK 内嵌 Native 哈希均为
+  `E65627E426258FC8E89148B4436038C705F2AC58728F97BEE0E933C2A4ED6D20`，通用 APK
+  与 5556 `base.apk` 哈希均为
+  `D8D1727500D7F627906751F91F82AF1B8D9A095E547DE0FE1F0B9C14D42B8438`；安装前后
+  SMB 双根配置哈希均为
+  `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。
 - **V101 最终审查安装复验**：5556 仅使用 `install -r` 覆盖安装，APK/已安装包
   SHA-256 一致为
   `14df97da8dd11ae36f4cceeb898c1ee0464eb0cd7e2a675e8b926e4b5f0ec193`；应用启动后

@@ -7,6 +7,7 @@ import java.util.ArrayDeque
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -100,16 +101,50 @@ class FilmstripThumbnailWorker(
 
     fun releaseAndWait() {
         release()
+        await(releaseDone)
+    }
+
+    /** 取消当前批次并等待媒体会话释放；Worker 保留，可在删除失败恢复后复用。 */
+    fun cancelAndWait(): Boolean = cancelAndWait(DEFAULT_CANCEL_WAIT_MS)
+
+    fun cancelAndWait(timeoutMs: Long): Boolean {
+        require(timeoutMs > 0L)
+        if (released.get()) {
+            return await(releaseDone, timeoutMs)
+        }
+        cancel()
+        val done = CountDownLatch(1)
+        executor.execute {
+            try {
+                source.releaseSession()
+            } catch (_: Throwable) {
+            } finally {
+                done.countDown()
+            }
+        }
+        return await(done, timeoutMs)
+    }
+
+    private fun await(latch: CountDownLatch) {
         var interrupted = false
         while (true) {
             try {
-                releaseDone.await()
+                latch.await()
                 break
             } catch (_: InterruptedException) {
                 interrupted = true
             }
         }
         if (interrupted) Thread.currentThread().interrupt()
+    }
+
+    private fun await(latch: CountDownLatch, timeoutMs: Long): Boolean {
+        return try {
+            latch.await(timeoutMs, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            false
+        }
     }
 
     private fun drain(genAtStart: Int) {
@@ -164,6 +199,7 @@ class FilmstripThumbnailWorker(
 
     companion object {
         const val DECODE_DIMENSION = 384
+        const val DEFAULT_CANCEL_WAIT_MS = 16_000L
         private val SHARED_EXECUTOR = Executors.newSingleThreadExecutor { runnable ->
             Thread(runnable, "FilmstripThumb").apply { isDaemon = true }
         }
