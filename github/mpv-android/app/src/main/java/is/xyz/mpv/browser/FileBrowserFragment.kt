@@ -73,6 +73,7 @@ class FileBrowserFragment : Fragment() {
     private lateinit var adapter: BrowserAdapter
     private lateinit var emptyState: View
     private lateinit var btnNewFolder: View
+    private lateinit var btnRefresh: View
     private lateinit var btnViewSort: View
     private lateinit var pasteBar: View
     private lateinit var pasteLabel: TextView
@@ -101,6 +102,7 @@ class FileBrowserFragment : Fragment() {
     private var currentQuery: String = ""
     private var currentTypeFilter: EntryType? = null
     private var refreshAfterTransferList = false
+    private val transferStates = mutableMapOf<String, TaskState>()
     private val deletionRefreshGate = BrowserDeletionRefreshGate()
     private val playbackLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -124,6 +126,8 @@ class FileBrowserFragment : Fragment() {
         emptyState = view.findViewById(R.id.emptyState)
         btnNewFolder = view.findViewById(R.id.btnNewFolder)
         btnNewFolder.setOnClickListener { showNewFolderDialog() }
+        btnRefresh = view.findViewById(R.id.btnRefresh)
+        btnRefresh.setOnClickListener { loadCurrentDir() }
         btnViewSort = view.findViewById(R.id.btnViewSort)
         btnViewSort.setOnClickListener { showViewSortSettings() }
         selectionBar = view.findViewById(R.id.selectionBar)
@@ -208,7 +212,7 @@ class FileBrowserFragment : Fragment() {
                 pathSegments.add(root.displayName)
                 initialPath.split("/").filter { it.isNotEmpty() }.forEach { pathSegments.add(it) }
                 updateBreadcrumb()
-                btnNewFolder.visibility = View.VISIBLE
+                setFolderActionsVisible(true)
                 searchBar.visibility = View.VISIBLE
                 resetSearch()
                 loadCurrentDir()
@@ -224,7 +228,7 @@ class FileBrowserFragment : Fragment() {
         pathSegments.clear()
         pathSegments.add(getString(R.string.browser_root_name))
         updateBreadcrumb()
-        btnNewFolder.visibility = View.GONE
+        setFolderActionsVisible(false)
         searchBar.visibility = View.GONE
         resetSearch()
         currentEntries = emptyList()
@@ -354,14 +358,14 @@ class FileBrowserFragment : Fragment() {
         adapter.enterSelectionMode()
         adapter.toggleSelected(position)
         selectionBar.visibility = View.VISIBLE
-        btnNewFolder.visibility = View.GONE
+        setFolderActionsVisible(false)
     }
 
     // 退出选择模式
     private fun exitSelectionMode() {
         adapter.exitSelectionMode()
         selectionBar.visibility = View.GONE
-        if (currentRoot != null) btnNewFolder.visibility = View.VISIBLE
+        setFolderActionsVisible(currentRoot != null)
     }
 
     // ---------- 复制/移动 剪贴板 + 粘贴条（V1.5 子任务 E） ----------
@@ -386,7 +390,7 @@ class FileBrowserFragment : Fragment() {
     private fun enterPasteMode(clip: Clipboard) {
         clipboard = clip
         selectionBar.visibility = View.GONE
-        btnNewFolder.visibility = View.GONE
+        setFolderActionsVisible(false)
         pasteBar.visibility = View.VISIBLE
         refreshPasteBar()
     }
@@ -394,7 +398,7 @@ class FileBrowserFragment : Fragment() {
     private fun exitPasteMode() {
         clipboard = null
         pasteBar.visibility = View.GONE
-        if (currentRoot != null) btnNewFolder.visibility = View.VISIBLE
+        setFolderActionsVisible(currentRoot != null)
         refreshPasteBar()
     }
 
@@ -475,7 +479,24 @@ class FileBrowserFragment : Fragment() {
     // 文件操作服务监听：冲突弹窗 + 传输列表角标
     private val fileOpListener = object : FileOperationManager.ManagerListener {
         override fun onTaskUpdated(task: FileOperationTask) {
-            requireActivity().runOnUiThread { updateBadge() }
+            val hostActivity = activity ?: return
+            if (view == null) return
+            val snapshot = task.copy()
+            hostActivity.runOnUiThread {
+                if (!isAdded || view == null) return@runOnUiThread
+                val previousState = transferStates[snapshot.id]
+                transferStates[snapshot.id] = snapshot.state
+                updateBadge()
+                if (BrowserTransferRefreshPolicy.shouldRefresh(
+                        previousState = previousState,
+                        task = snapshot,
+                        currentRootId = currentRoot?.id,
+                        currentPath = currentSmbPath()
+                    )
+                ) {
+                    loadCurrentDir()
+                }
+            }
         }
 
         override fun onConflict(task: FileOperationTask, srcPath: String, dstPath: String) {
@@ -772,7 +793,7 @@ class FileBrowserFragment : Fragment() {
         pathSegments.clear()
         pathSegments.add(root.displayName)
         updateBreadcrumb()
-        btnNewFolder.visibility = View.VISIBLE
+        setFolderActionsVisible(true)
         searchBar.visibility = View.VISIBLE
         resetSearch()
         loadCurrentDir()
@@ -876,6 +897,12 @@ class FileBrowserFragment : Fragment() {
         btnFilterVideo.text = if (currentTypeFilter == EntryType.VIDEO)
             getString(R.string.browser_search_filter_all)
         else getString(R.string.browser_search_filter_video)
+    }
+
+    private fun setFolderActionsVisible(visible: Boolean) {
+        val visibility = if (visible) View.VISIBLE else View.GONE
+        btnNewFolder.visibility = visibility
+        btnRefresh.visibility = visibility
     }
 
     // 计算当前 SMB 路径（pathSegments[1..] 拼接，不含 root prefix）

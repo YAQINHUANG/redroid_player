@@ -221,6 +221,7 @@
     <string name="browser_err_native_smb">此构建未包含 SMB 模块。请重新安装完整原生构建的 APK（WSL）。</string>
     <string name="browser_err_unknown">错误</string>
     <string name="browser_new_folder">新建文件夹</string>
+    <string name="browser_refresh">刷新</string>
     <string name="browser_menu_properties">属性</string>
     <string name="browser_menu_rename">重命名</string>
     <string name="browser_menu_delete">删除</string>
