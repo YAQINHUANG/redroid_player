@@ -105,6 +105,7 @@ class FileBrowserFragment : Fragment() {
     private var refreshAfterTransferList = false
     private val transferStates = mutableMapOf<String, TaskState>()
     private var thumbnailLoader: BrowserVideoThumbnailLoader? = null
+    private var folderCountLoader: BrowserFolderCountLoader? = null
     private val deletionRefreshGate = BrowserDeletionRefreshGate()
     private val playbackLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -173,10 +174,12 @@ class FileBrowserFragment : Fragment() {
         }
 
         thumbnailLoader = createThumbnailLoader()
+        folderCountLoader = createFolderCountLoader()
         adapter = BrowserAdapter(
             onClick = { entry, pos -> onEntryClick(entry, pos) },
             onLongClick = { entry, pos -> onEntryLongClick(entry, pos) },
-            thumbnailLoader = thumbnailLoader
+            thumbnailLoader = thumbnailLoader,
+            folderCountLoader = folderCountLoader
         )
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = adapter
@@ -236,6 +239,7 @@ class FileBrowserFragment : Fragment() {
         searchBar.visibility = View.GONE
         resetSearch()
         currentEntries = emptyList()
+        folderCountLoader?.invalidateCache()
         viewLifecycleOwner.lifecycleScope.launch {
             val roots = withContext(Dispatchers.IO) { repo.listRoots() }
             if (roots.isEmpty()) {
@@ -259,6 +263,7 @@ class FileBrowserFragment : Fragment() {
     private fun loadCurrentDir() {
         val root = currentRoot ?: return
         val path = currentSmbPath()
+        folderCountLoader?.invalidateCache()
         viewLifecycleOwner.lifecycleScope.launch {
             val result = repo.listDir(root.id, path)
             when (result) {
@@ -932,6 +937,8 @@ class FileBrowserFragment : Fragment() {
     override fun onDestroyView() {
         thumbnailLoader?.close()
         thumbnailLoader = null
+        folderCountLoader?.close()
+        folderCountLoader = null
         if (::recycler.isInitialized) recycler.adapter = null
         super.onDestroyView()
     }
@@ -939,6 +946,16 @@ class FileBrowserFragment : Fragment() {
     private fun createThumbnailLoader(): BrowserVideoThumbnailLoader =
         BrowserVideoThumbnailLoader(
             MpvHeadlessFilmstripFrameSource(requireContext().applicationContext)
+        )
+
+    private fun createFolderCountLoader(): BrowserFolderCountLoader =
+        BrowserFolderCountLoader(
+            source = { rootId, path ->
+                when (val result = repo.listDir(rootId, path)) {
+                    is SmbRepository.ListResult.Success -> result.entries.size
+                    is SmbRepository.ListResult.Error -> null
+                }
+            }
         )
 
     companion object {
