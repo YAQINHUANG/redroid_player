@@ -5,6 +5,50 @@
 
 **修订历史:**
 
+- V129 (2026-08-02): 文件夹视频缩略图切片完成。SMB 文件夹列表接入可见项串行抽帧、
+  `root/path/size/mtime` 缓存键、4 MiB 字节上限 LRU、列表代际失效和行回收取消；目录项
+  与非视频仍使用原占位图，不接入首页快速访问、主播放器或时间线 Scrub。初版
+  `MediaMetadataRetriever` 在 5556 的真实 SMB 视频上连续返回空帧，已改为复用现有
+  headless 源；随后修复浏览器先创建 headless 时缺失 `init_methods_cache` 导致的 ART
+  native crash。最终 APK 仅以 `install -r` 安装到 5556，设备包与本地 APK SHA-256 均为
+  `82db83aa1bc458c91908b383cb7a412df103ea4bc983770139a36c6e57e731ce`；全量 99 个测试
+  结果文件 / 693 tests / 0 failure / 0 error / 0 skipped，JNI 与 APK 构建通过。5556
+  `transfer_test` 中 3 个 SMB 视频均实际返回 `160x90`，截图显示真实帧，进入播放页前
+  有 `thumbDestroy: ok`，主播放器随后正常使用 `vaapi-copy`；返回文件夹后 headless
+  可重新创建并填充。未操作 5555，未执行 Git 写操作。
+- V128 (2026-08-02): 开始文件夹视频缩略图切片。SMB 文件夹浏览列表新增按可见项异步
+  抽帧、`root/path/size/mtime` 身份缓存、列表代际失效和行回收取消；不接入首页快速访问、
+  主播放器或时间线 Scrub。新增 7 项目标单测，当前已通过；真实 5556 SMB 文件夹视觉证据、
+  最终通用 APK 安装复核和全量构建仍为 Required。未操作 5555，未执行 Git 写操作。
+- V127 (2026-08-02): 用户在最终 5556 APK 的真实 SMB 4K 媒体
+  `X-Men.First.Class.2011.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.5.1-FGT.mkv`
+  （45123402084 bytes）上完成 3 组真实物理双指连续缩放。日志记录
+  `pinch_begin wasPlaying=true` → `pinch_end restorePlaying=true`，每个手势窗口内
+  未出现 seek、截图、解码、HEADLESS 或 SMB I/O；松手后恢复 `pause=false`。当前
+  5556 设备包 SHA-256 仍为 `a055f70b358fb6473b756199177a937e9c1c8cce9cb3a4d100f8c0706b22f62c`，
+  SMB 双根配置哈希仍为 `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`，
+  前台为 `MPVActivity`，目标崩溃过滤无结果。R0-THUMB-FILL 核心真机门禁收口；
+  80–100 GB 长窗口及颜色/方向、资源专项证据保留为延期边界。未操作 5555，未执行
+  Git 写操作。
+- V126 (2026-08-01): R0-THUMB-FILL 最终通用 APK 仅以 `install -r` 安装到
+  `192.168.192.159:5556`，设备 `base.apk` SHA-256 与本地 APK 均为
+  `a055f70b358fb6473b756199177a937e9c1c8cce9cb3a4d100f8c0706b22f62c`，安装前后
+  SMB 双根配置哈希均为 `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。
+  真实 SMB 4K 样本 `timeline_4k_smb_100s(1).mp4`（253294414 bytes）确认
+  `3840x2160 p010` 与 `vaapi-copy`；暂停后 `TimelinePerf`/`thumbSeekAndGrab`
+  持续返回 `160x90`，Scrub UI 从 0:11 精确到 0:20，3×/4×播放窗口均完成
+  `pause=no` 到 `pause=yes`。全量 97 个测试结果文件 / 686 tests / 0 failure /
+  0 error / 0 skipped、WSL2 NDK r29、通用 APK、CodeGraph、`git diff --check` 均通过。
+  真实物理双指连续缩放、缩放期间零 I/O/seek/截图/解码、颜色/方向和资源专项证据仍为
+  Required；未操作 5555，未执行 Git 写操作。
+- V125 (2026-08-01): 当前 R0-THUMB-FILL 本地切片完成暂停即显、精确帧逐槽发布、
+  双指按媒体时间近邻显示、160×90 双尺寸输出合同和 JNI 直写 RGBA Bitmap。全量
+  97 个测试结果文件 / 686 tests / 0 failure / 0 error / 0 skipped；WSL2 NDK r29
+  `x86_64` 重建和通用 APK 构建通过，Native SHA-256 为
+  `f7968580e1ae750b0d08c807d146ded296cd33bc83817264bed49039a375e43`，APK SHA-256
+  为 `a055f70b358fb6473b756199177a937e9c1c8cce9cb3a4d100f8c0706b22f62c`。最终 APK
+  尚未安装到 5556；真实 4K SMB、物理双指连续缩放、颜色/方向和 SMB 配置保留仍为
+  Required。未操作 5555，未执行 Git 写操作。
 - V124 (2026-08-01): 用户完成 `192.168.192.159:5556` 实体触控复验，复制/移动完成后当前文件夹自动更新、手动刷新立即生效、搜索框约半行且原搜索功能正常，均反馈无问题。浏览器刷新与搜索布局切片真机门禁关闭；保留前轮删除失败/停止超时低频残余风险、多设备/云端同步 Deferred 和 80–100 GB 长窗口延期。未操作 5555；本轮按用户授权执行本地提交，不 push。
 - V123 (2026-08-01): 根据 5556 手动测试反馈修复浏览器复制/移动终态刷新、文件夹手动刷新按钮和搜索框过长问题。新增终态路径策略与 10 项回归，当前目录仅在受影响源/目标父目录首次进入终态时刷新；新增中文“刷新”按钮，搜索输入框与等权占位约各占搜索行剩余宽度一半。全量为 96 个测试类 / 674 tests / 0 failure / 0 error / 0 skipped；WSL2 NDK r29 重建通过，通用 APK SHA-256 与 5556 覆盖安装包均为 `8c595fcbc5f4d0bafc1fe766146999ed4c2a87999b907fc9fb11dd839bdbe868`，安装前后 SMB 双根配置哈希均为 `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。仅启动 5556 验证 HomeActivity；复制/移动真实操作、手动刷新和搜索的实体触控复测仍为 Required，未操作 5555，未执行 Git 写操作。
 - V122 (2026-08-01): 用户在 `192.168.192.159:5556` 实体设备完成隔离副本的删除取消、确认删除并返回当前文件夹、父目录保留及 A/B 跨媒体续播，均无问题。删除失败/停止超时场景反馈有轻微异常，但用户确认该场景低频且不阻断，记录为已接受的残余风险，不宣称故障恢复完全通过。V1.7-A 主要真机门禁收口并可进入下一阶段；多设备、云端同步和 HEADLESS 性能继续 Deferred。
@@ -98,10 +142,10 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓业务交付提交 | V1.7-A 实现及前轮审查修复已本地提交，未 push；本轮浏览器刷新/搜索修复随当前本地提交落库，未 push。 |
+| 根仓业务交付提交 | V1.7-A 实现及前轮审查修复已本地提交，未 push；R0-THUMB-FILL 当前性能切片未提交。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | V124：96 个测试类 / 674 tests 全通过；NDK r29 Native 与通用 APK 构建通过。最终本地与 5556 `base.apk` SHA-256 均为 `8c595fcbc5f4d0bafc1fe766146999ed4c2a87999b907fc9fb11dd839bdbe868`。 |
+| 构建 | V129：99 个测试结果文件 / 693 tests 全通过；WSL2 NDK r29 Native 与通用 APK 构建通过。Native SHA-256 为 `41aa8053fd5e02ee255cf5a5b767007f376ed75b4ce471f5519456daf07e36f9`，APK 与 5556 `base.apk` SHA-256 均为 `82db83aa1bc458c91908b383cb7a412df103ea4bc983770139a36c6e57e731ce`。 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | 5556；SMB 双根配置已保留，当前 APK 的覆盖中断回滚和 tmp/bak 复验已通过。 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
@@ -123,38 +167,42 @@
 | R0-3 | Closed | 生产代码已删除 `MainGrabThumbnailProvider`；`app/src/main` 无命中；classpath 回归测试通过。 | 保持回归：不得再引入 keyframes+grabThumbnail 时间线预览路径。 |
 | R0-4 | Closed | 设计/计划已与代码对齐：Scrub 为 `absolute+exact`；拖动预览为 `DisabledPreviewProvider` + 主 Surface；仅暂停后的无头缩略图缓存使用 `absolute+keyframes`，不改变 Scrub 精确定位。 | 后续改 seek/Provider 时须同步修订历史；不得把 keyframe 缓存路径用于主 Surface Scrub。 |
 | R0-5 | Closed（评估） | 浏览 A + 播放器壳 B + 设置/诊断 C 已齐；无新增 UI 屏债（V33 评估）。 | 保持 Token/主题回归；新屏另开切片。 |
-| R0-THUMB-FILL | Partial | HEADLESS native 已编入且真实 4K SMB 抽帧可用；播放中预填已关闭以保护 4K 主播放，暂停后使用 384px 快速缩放和关键帧定位补图；退出竞态已修复。 | 补受控开关性能对照、播放负载与真实双指零 I/O。 |
+| R0-THUMB-FILL | Closed（80–100 GB 长窗口延期） | 已完成暂停 cache-only 首帧、精确帧逐槽发布、双指按实际媒体时间近邻显示、160×90 输出合同和 JNI 直写 RGBA Bitmap；最终 APK 已仅以 `install -r` 安装到 5556，设备包哈希与本地一致，SMB 双根配置哈希未变。真实 4K SMB 暂停填槽、Scrub、3×/4×受控播放和播放中零 headless 抽帧均有证据；45 GB 4K SMB 上 3 组真实物理双指日志确认播放中暂停、零副作用、单次释放恢复。 | 维持回归；80–100 GB 长窗口按用户指示延期，颜色/方向和资源专项作为非阻断专项证据保留，不反向写作长窗口已通过。 |
 | R0-6 | Low | `local.properties` 的 `sdk.dir` 无效，构建依赖环境变量。 | 在不提交机器私有路径的前提下补可复现构建说明。 |
 | R0-7 | **Closed（用户确认轮换）** | 含密 `test_smb2*.c` 已删且从未入库；安全审查完成；用户确认密码已更换（含再次确认新 SMB 密码已更改）。libsmb2 `.gitignore` 已 commit=`de22679`（**未 push**）。 | 保持禁令：不得再提交含密测试文件；勿 push libsmb2 除非明确要求。 |
 | V1.7-A | **PASS-WARN（主要真机门禁通过；低频失败边界已接受）** | 本地历史、100 条上限、5 秒检查点、代次隔离、续播策略、删除状态机和浏览器刷新接线已实现。V119 修复删除目标漂移、删除期间输入/排队 seek 穿透、主线程无界等待、自然 EOF 完成写丢失、媒体/历史提交分离、多 DAO 实例锁和迟到 `END_FILE` 绕过准备门禁等问题；V121 追加关闭晚到冻结帧抓取、恢复后历史抑制、删除后旧检查点回写、A/B 恢复交叉和恢复期间 Shutdown 五项 P1；V123 修复复制/移动终态目录刷新、文件夹手动刷新入口和搜索框宽度，V124 用户实体触控复验无问题，独立复审无 P0/P1。全量 674 tests、Native 与 APK 构建通过，最终包已在 5556 覆盖安装并复核 SMB 双根保留。 | 外部删除/失败或停止超时场景存在用户已知的轻微低频异常，作为非阻断残余风险保留；后续如提升可靠性再单独修复，不宣称该边界完全 PASS。多设备、云端同步和 HEADLESS 性能保持 Deferred。 |
+| BROWSER-VIDEO-THUMB | **Closed（5556 已验证）** | 文件夹浏览列表已接入只读 SMB 异步抽帧、160×90 输出、字节限制 LRU、过期回调隔离和 headless 生命周期释放；7 项特性/安全回归通过。5556 `transfer_test` 3 个视频实际显示缩略图，目录占位和返回播放也复核通过。 | 维持目录过滤、滚动、回收和播放入口回归；80–100 GB 长窗口不属于本切片，按用户指示延期。 |
 
 ## 当前阶段与下一切片
 
-当前业务交付为 V1.7-A 本地提交，尚未 push；本轮浏览器刷新/搜索修复仍未提交。V1.7-A 的软件
-P1 阻断已由独立复审关闭，96 个测试类 / 674 tests、Native 和 APK 构建均通过；最终 APK 已在
-5556 完成 `install -r` 和 SMB 双根保留复核，HomeActivity 冷启动正常。历史续播、删除确认/取消、
-父目录返回及 A/B 跨媒体续播已由用户在 5556 实体设备确认；本轮复制/移动自动刷新、手动刷新和
-搜索布局已由用户在 5556 实体触控复验且反馈无问题；删除失败/停止超时场景有用户已接受的轻微低频异常，不写作完全通过。R0-7、
-V2、V1.5-ACCEPTANCE-2 与 R0-TIMELINE-PERF-4X
-均已 Closed；30 分钟、80–100 GB 4K Remux 按用户指示延期，
-保持未验证的产品长期门禁。
+当前业务交付为 V1.7-A 本地提交，尚未 push；R0-THUMB-FILL 性能切片已完成本地代码和
+核心 5556 真机门禁，仍未提交。
+文件夹视频缩略图切片已完成自动化 GREEN 和 5556 真实 SMB 文件夹视觉验收，已关闭本切片；
+首版 Retriever 空帧和 headless JNI 缓存崩溃均已由当前实现修复，不把旧失败日志写作当前
+回归。当前切片仅提交源码、测试和正式文档，仍未执行 Git 写操作。
+V1.7-A 的软件 P1 阻断和历史真机门禁保持既有事实；本轮最终 APK 已安装到 5556，
+并取得真实 4K SMB、暂停填槽、Scrub、3×/4×播放连续性和 SMB 配置保留的 ADB
+UI/日志证据，并完成播放中真实物理双指零副作用门禁。R0-7、V2、V1.5-ACCEPTANCE-2
+与 R0-TIMELINE-PERF-4X 的历史状态不被本轮新包替代；颜色/方向和资源专项证据、
+80–100 GB 4K Remux 长窗口保留延期边界。删除失败/停止超时低频异常、多设备同步和
+云端同步保持原有边界。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
-**HEADLESS 性能闭环保持 Deferred：R0-THUMB-FILL 仍为 Partial。真实物理双指
-零 I/O 已由 `02a91ac` 关闭；本阶段只补受控开关性能对照、播放负载和暂停填槽
-资源预算，不重复已完成的 3×/4×、Scrub 与双指验收。V1.7-A 主要真机门禁已闭环；
-低频失败恢复异常作为已接受残余风险，不阻断进入下一阶段。多设备同步和云端同步同样保持
-最低优先级 Deferred。M10/M11 仍为
-PASS-WARN。**
+**HEADLESS 性能闭环核心状态为 Closed（80–100 GB 长窗口延期）：R0-THUMB-FILL 的
+本地交互、输出尺寸、JNI 分配、逐槽发布、真实 4K SMB 暂停填槽、Scrub、3×/4×播放、
+播放中零 headless 抽帧和最终 APK 真实物理双指零副作用均已完成。颜色/方向和资源
+专项证据保留为非阻断专项边界；多设备同步和云端同步继续最低优先级 Deferred；
+M10/M11 仍为 PASS-WARN。**
 
 V1.6 已于 `333b353` Closed。V1.5-ACCEPTANCE-2 的历史 NAS/4K 矩阵与
 R0-TIMELINE-PERF-4X 的 5556 证据保持有效，不以新阶段烟测替代。
 
 下一动作：
 
-1. 进入下一阶段；保留删除失败/停止超时低频残余风险、M10/M11 PASS-WARN 与长 Remux 延期边界。
-2. 本轮已按文件 allowlist 执行本地提交，默认不 push。
+1. 保持 R0-THUMB-FILL 回归；颜色/方向和资源专项证据按需补采。
+2. 进入下一切片候选“技术债 B”；多设备同步和云端同步继续 Deferred。
+3. 80–100 GB 4K Remux 长窗口继续延期。
 
 ### 下一切片候选
 
@@ -164,10 +212,50 @@ R0-TIMELINE-PERF-4X 的 5556 证据保持有效，不以新阶段烟测替代。
 | HEADLESS 性能闭环 | 受控开关对照、播放负载、真实双指零 I/O | 中 | performance-optimization |
 | 技术债 B | V54 SMB browse session 错误码；`activityIsForeground` 收敛 | 低（代码质量） | refactoring |
 
-**当前推荐切片**：HEADLESS 性能闭环；多设备和云端同步保持 Deferred，删除失败低频残余风险另行排期。
+**当前推荐切片**：技术债 B；多设备和云端同步保持 Deferred，删除失败低频残余风险另行排期。
 
 ## 证据与审计
 
+- **V129 文件夹视频缩略图 5556 真机证据（2026-08-02）**：仅对
+  `192.168.192.159:5556` 执行最终通用 APK 的 `install -r`。进入 SMB 双根中的
+  `172b/transfer_test` 后，3 个真实视频均出现 `thumbSeekAndGrab: ok t=1.0 160x90`，
+  `BrowserVideoThumb` 日志耗时约 193/233/321 ms；设备截图显示 3 张真实视频帧，文件夹
+  仍显示文件夹占位图。点击视频前先记录 `thumbDestroy: ok`，主播放器随后打开同一
+  `nassmb://` 文件并记录 `3840x2160 p010`、`Using hardware decoding (vaapi-copy)`；
+  返回文件夹后 headless 重新创建，3 张缩略图再次填充。初版 Retriever 在同目录实际
+  返回空帧、初版 headless 因 `Bitmap` JNI 缓存未初始化触发 ART crash，均已修复并由
+  回归测试和当前设备日志复核。当前 APK SHA-256 为
+  `82db83aa1bc458c91908b383cb7a412df103ea4bc983770139a36c6e57e731ce`，Native SHA-256
+  为 `41aa8053fd5e02ee255cf5a5b767007f376ed75b4ce471f5519456daf07e36f9`；未操作 5555，
+  未执行 Git 写操作。80–100 GB 长窗口未测试，按用户指示延期。
+- **V125 R0-THUMB-FILL 本地实现与软件门禁（2026-08-01）**：完成暂停 cache-only
+  首帧、精确帧逐槽 upsert、按实际媒体时间的弱引用近邻显示、`160×90` 双尺寸合同、
+  HEADLESS `rgba` 直写 Android Bitmap 和 stride/边界纯 C++ 测试。全量 97 个测试结果文件 /
+  686 tests / 0 failure / 0 error / 0 skipped；WSL2 NDK r29 `x86_64` 重建、APK 构建、
+  CodeGraph 和 `git diff --check` 已通过，APK 内嵌 Native 与本地 Native SHA-256 均为
+  `f7968580e1ae750b0d08c807d146ded296cd33bc83817264bed49039a375e43`。最终包尚未安装到
+  5556，真实 4K SMB、物理双指、颜色/方向、资源和 SMB 配置保留证据保持 Required；未操作
+  5555，未执行 Git 写操作。
+- **V126 R0-THUMB-FILL 5556 最终包 ADB 证据（2026-08-01）**：仅对
+  `192.168.192.159:5556` 执行 `install -r`，本地 APK 与设备 `base.apk` SHA-256 均为
+  `a055f70b358fb6473b756199177a937e9c1c8cce9cb3a4d100f8c0706b22f62c`，安装前后 SMB
+  双根配置哈希均为 `44f86c20a3bf650a9e0b619290fa2efaf9cca3bf6cb139d047acc288f3eb4110`。
+  真实 SMB 样本 `timeline_4k_smb_100s(1).mp4` 为 253294414 bytes，日志确认
+  `3840x2160 p010`、`vaapi-copy`；暂停后 `TimelinePerf idleFill/cacheFill` 和
+  `thumbSeekAndGrab ok ... 160x90` 持续出现。Scrub HUD 从 `0:11 / 1:40` 到
+  `0:20 / 1:40`，播放器主界面显示 `00:00:20 / 00:01:40`；3×与 4×均有
+  `speed=3.000000`/`speed=4.000000`、受控 `pause=no`→`pause=yes` 和后续填槽日志。
+  当前前台仍为 `MPVActivity`，未见目标应用崩溃。真实物理双指连续缩放、缩放期间零
+  seek/截图/解码/SMB I/O、颜色/方向和资源专项证据仍为 Required；未操作 5555，未执行
+  Git 写操作。
+- **V127 R0-THUMB-FILL 5556 播放中真实双指证据（2026-08-02）**：用户在
+  `192.168.192.159:5556` 最终 APK 的 45123402084-byte 4K SMB 媒体上完成 3 组真实
+  物理双指连续缩放。日志分别记录 `wasPlaying=true`/`restorePlaying=true`，手势时间窗
+  内无 `seek`、`screenshot`、`Decoder format`、`HeadlessThumb` 或 `smb_stream: opened`；
+  释放后恢复 `pause=false`。当前设备包哈希与本地 APK 一致，SMB 双根配置哈希未变，
+  `MPVActivity` 仍为前台且目标崩溃过滤无结果。该证据关闭 R0-THUMB-FILL 核心真机
+  门禁；80–100 GB 长窗口、颜色/方向和资源专项保留延期边界。未操作 5555，未执行
+  Git 写操作。
 - **V124 浏览器刷新/搜索实体触控复验（2026-08-01）**：用户在 `192.168.192.159:5556`
   手动复验复制/移动完成后当前文件夹自动更新、文件夹手动刷新和搜索框布局/原有搜索功能，均反馈无问题。该结果关闭本切片真机门禁；未操作 5555，未修改 SMB 配置；本轮按用户授权执行本地提交，不 push。
 - **V123 浏览器刷新/搜索修复（2026-08-01）**：按 5556 手动测试反馈新增

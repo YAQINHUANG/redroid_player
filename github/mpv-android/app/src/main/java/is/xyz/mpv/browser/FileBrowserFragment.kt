@@ -41,6 +41,7 @@ import `is`.xyz.mpv.fileoperation.FileOperationService
 import `is`.xyz.mpv.fileoperation.FileOperationTask
 import `is`.xyz.mpv.fileoperation.FileOperationType
 import `is`.xyz.mpv.fileoperation.TaskState
+import `is`.xyz.mpv.timeline.MpvHeadlessFilmstripFrameSource
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import java.text.SimpleDateFormat
@@ -103,6 +104,7 @@ class FileBrowserFragment : Fragment() {
     private var currentTypeFilter: EntryType? = null
     private var refreshAfterTransferList = false
     private val transferStates = mutableMapOf<String, TaskState>()
+    private var thumbnailLoader: BrowserVideoThumbnailLoader? = null
     private val deletionRefreshGate = BrowserDeletionRefreshGate()
     private val playbackLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -170,9 +172,11 @@ class FileBrowserFragment : Fragment() {
             if (!handleBackPressed()) requireActivity().finish()
         }
 
+        thumbnailLoader = createThumbnailLoader()
         adapter = BrowserAdapter(
             onClick = { entry, pos -> onEntryClick(entry, pos) },
-            onLongClick = { entry, pos -> onEntryLongClick(entry, pos) }
+            onLongClick = { entry, pos -> onEntryLongClick(entry, pos) },
+            thumbnailLoader = thumbnailLoader
         )
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = adapter
@@ -528,6 +532,14 @@ class FileBrowserFragment : Fragment() {
         super.onResume()
         FileOperationService.getManager(requireContext()).addListener(fileOpListener)
         updateBadge()
+        if (::adapter.isInitialized && currentRoot != null) {
+            if (thumbnailLoader == null) {
+                thumbnailLoader = createThumbnailLoader()
+                adapter.setThumbnailLoader(thumbnailLoader)
+            }
+            // 从播放器返回时重新绑定可见行，恢复被 onPause 取消的缩略图请求。
+            adapter.notifyDataSetChanged()
+        }
         if (refreshAfterTransferList) {
             refreshAfterTransferList = false
             deletionRefreshGate.consume()
@@ -544,6 +556,9 @@ class FileBrowserFragment : Fragment() {
     }
 
     override fun onPause() {
+        // 进入播放器或后台时释放独占 headless 实例，避免与播放时间线争用全局资源。
+        thumbnailLoader?.closeAndWait(BROWSER_THUMBNAIL_CLOSE_WAIT_MS)
+        thumbnailLoader = null
         FileOperationService.getManager(requireContext()).removeListener(fileOpListener)
         super.onPause()
     }
@@ -847,7 +862,10 @@ class FileBrowserFragment : Fragment() {
         val visible = if (showHidden) currentEntries else currentEntries.filter { !it.name.startsWith(".") }
         val sorted = SortManager.sort(visible, field, dir, naturalSort = natural)
         val filtered = SearchFilter.filter(sorted, currentQuery, currentTypeFilter)
-        adapter.submit(filtered)
+        adapter.submit(
+            filtered,
+            currentRoot?.let { BrowserThumbnailContext(it.id, currentSmbPath()) }
+        )
         applyViewMode(rid)
         val msg = when {
             currentEntries.isEmpty() -> getString(R.string.browser_empty)
@@ -909,6 +927,22 @@ class FileBrowserFragment : Fragment() {
     private fun currentSmbPath(): String {
         return if (pathSegments.size <= 1) ""
                else pathSegments.subList(1, pathSegments.size).joinToString("/")
+    }
+
+    override fun onDestroyView() {
+        thumbnailLoader?.close()
+        thumbnailLoader = null
+        if (::recycler.isInitialized) recycler.adapter = null
+        super.onDestroyView()
+    }
+
+    private fun createThumbnailLoader(): BrowserVideoThumbnailLoader =
+        BrowserVideoThumbnailLoader(
+            MpvHeadlessFilmstripFrameSource(requireContext().applicationContext)
+        )
+
+    companion object {
+        private const val BROWSER_THUMBNAIL_CLOSE_WAIT_MS = 2_000L
     }
 
     private fun updateBreadcrumb() {

@@ -14,13 +14,10 @@
 #include <android/bitmap.h>
 #include <mpv/client.h>
 
-extern "C" {
-    #include <libswscale/swscale.h>
-}
-
 #include "jni_utils.h"
 #include "log.h"
 #include "smb_stream.h"
+#include "thumbnail_rgba_copy.h"
 
 extern "C" {
     jni_func(jint, thumbCreate, jobject appctx);
@@ -28,7 +25,7 @@ extern "C" {
     jni_func(void, thumbDestroy);
     jni_func(void, thumbCancel);
     jni_func(jint, thumbLoadFile, jstring juri);
-    jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension);
+    jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint maxWidth, jint maxHeight);
 }
 
 /* 独立于 g_mpv 的第二实例 handle */
@@ -91,6 +88,9 @@ jni_func(jint, thumbCreate, jobject appctx) {
         ALOGE("thumbCreate: already created");
         return -1;
     }
+
+    /* 浏览器可能先于主播放器创建 headless，必须先初始化 Bitmap JNI 缓存。 */
+    init_methods_cache(env);
     g_thumb_canceled.store(false);
 
     /* 获取 native library 目录，设置 LIBVA_DRIVERS_PATH 供 libva 查找 iHD_drv_video.so */
@@ -142,7 +142,10 @@ jni_func(jint, thumbCreate, jobject appctx) {
     mpv_set_option_string(g_thumb, "video-sync", "no");
     mpv_set_option_string(g_thumb, "sws-scaler", "bilinear");
     mpv_set_option_string(g_thumb, "sws-fast", "yes");
-    mpv_set_option_string(g_thumb, "vf", "scale=384:-2");
+    mpv_set_option_string(
+        g_thumb,
+        "vf",
+        "lavfi-scale=w=160:h=90:force_original_aspect_ratio=decrease:force_divisible_by=2");
 
     /* 加速：跳过非关键帧环路滤波 */
     mpv_set_option_string(g_thumb, "vd-lavc-fast", "yes");
@@ -232,8 +235,8 @@ jni_func(jint, thumbLoadFile, jstring juri) {
     return 0;
 }
 
-jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension) {
-    if (!g_thumb || dimension <= 0)
+jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint maxWidth, jint maxHeight) {
+    if (!g_thumb || maxWidth <= 0 || maxHeight <= 0)
         return NULL;
     g_thumb_canceled.store(false);
     if (drain_events(g_thumb) < 0)
@@ -263,11 +266,12 @@ jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension) {
     /* screenshot-raw 抓帧 */
     mpv_node result{};
     {
-        mpv_node c{}, c_args[2];
+        mpv_node c{}, c_args[3];
         mpv_node_list c_array{};
         c_args[0] = make_node_str("screenshot-raw");
         c_args[1] = make_node_str("video");
-        c_array.num = 2;
+        c_args[2] = make_node_str("rgba");
+        c_array.num = 3;
         c_array.values = c_args;
         c.format = MPV_FORMAT_NODE_ARRAY;
         c.u.list = &c_array;
@@ -299,7 +303,7 @@ jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension) {
             } else if (key == "format") {
                 if (val->format != MPV_FORMAT_STRING)
                     break;
-                format_ok = !strcmp(val->u.string, "bgr0");
+                format_ok = !strcmp(val->u.string, "rgba");
             } else if (key == "data") {
                 if (val->format != MPV_FORMAT_BYTE_ARRAY)
                     break;
@@ -314,55 +318,62 @@ jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint dimension) {
         return NULL;
     }
 
-    /* 保持宽高比缩放到 dimension 盒 */
-    int dst_w, dst_h;
-    if (w >= h) {
-        dst_w = dimension;
-        dst_h = (int)((long long)dimension * h / w);
-        if (dst_h < 1) dst_h = 1;
-    } else {
-        dst_h = dimension;
-        dst_w = (int)((long long)dimension * w / h);
-        if (dst_w < 1) dst_w = 1;
-    }
-
-    uint8_t *src_data = reinterpret_cast<uint8_t*>(data->data);
-
-    struct SwsContext *ctx = sws_getContext(
-        w, h, AV_PIX_FMT_BGR0,
-        dst_w, dst_h, AV_PIX_FMT_RGB32,
-        SWS_BICUBIC, NULL, NULL, NULL);
-    if (!ctx) {
+    if (w <= 0 || h <= 0 || w > maxWidth || h > maxHeight || stride <= 0) {
+        ALOGE("thumbSeekAndGrab: frame exceeds output box or has invalid stride");
         mpv_free_node_contents(&result);
         return NULL;
     }
-
-    jintArray arr = env->NewIntArray(dst_w * dst_h);
-    if (!arr) {
-        sws_freeContext(ctx);
-        mpv_free_node_contents(&result);
-        return NULL;
-    }
-    jint *scaled = env->GetIntArrayElements(arr, NULL);
-
-    uint8_t *src_p[4] = { src_data }, *dst_p[4] = { (uint8_t*)scaled };
-    int src_stride[4] = { stride },
-        dst_stride[4] = { (int)sizeof(jint) * dst_w };
-    sws_scale(ctx, src_p, src_stride, 0, h, dst_p, dst_stride);
-    sws_freeContext(ctx);
-
-    mpv_free_node_contents(&result);
-
-    env->ReleaseIntArrayElements(arr, scaled, 0);
 
     jobject bitmap_config =
         env->GetStaticObjectField(android_graphics_Bitmap_Config, android_graphics_Bitmap_Config_ARGB_8888);
+    if (env->ExceptionCheck() || !bitmap_config) {
+        mpv_free_node_contents(&result);
+        return NULL;
+    }
     jobject bitmap =
-        env->CallStaticObjectMethod(android_graphics_Bitmap, android_graphics_Bitmap_createBitmap,
-            arr, dst_w, dst_h, bitmap_config);
-    env->DeleteLocalRef(arr);
+        env->CallStaticObjectMethod(android_graphics_Bitmap, android_graphics_Bitmap_createBitmapSize,
+            w, h, bitmap_config);
     env->DeleteLocalRef(bitmap_config);
+    if (env->ExceptionCheck() || !bitmap) {
+        mpv_free_node_contents(&result);
+        return NULL;
+    }
 
-    ALOGV("thumbSeekAndGrab: ok t=%.1f %dx%d", (double)tSec, dst_w, dst_h);
+    AndroidBitmapInfo info{};
+    if (AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS ||
+        info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+        info.width != static_cast<uint32_t>(w) ||
+        info.height != static_cast<uint32_t>(h) ||
+        info.stride < static_cast<uint32_t>(w) * 4) {
+        env->DeleteLocalRef(bitmap);
+        mpv_free_node_contents(&result);
+        return NULL;
+    }
+
+    void *pixels = NULL;
+    if (AndroidBitmap_lockPixels(env, bitmap, &pixels) != ANDROID_BITMAP_RESULT_SUCCESS ||
+        !pixels) {
+        env->DeleteLocalRef(bitmap);
+        mpv_free_node_contents(&result);
+        return NULL;
+    }
+
+    bool copied = thumbnail::copy_rgba_rows(
+        reinterpret_cast<uint8_t*>(pixels),
+        static_cast<size_t>(info.stride) * static_cast<size_t>(info.height),
+        info.stride,
+        reinterpret_cast<const uint8_t*>(data->data),
+        data->size,
+        stride,
+        w,
+        h);
+    int unlock_ret = AndroidBitmap_unlockPixels(env, bitmap);
+    mpv_free_node_contents(&result);
+    if (!copied || unlock_ret != ANDROID_BITMAP_RESULT_SUCCESS || env->ExceptionCheck()) {
+        env->DeleteLocalRef(bitmap);
+        return NULL;
+    }
+
+    ALOGV("thumbSeekAndGrab: ok t=%.1f %dx%d", (double)tSec, w, h);
     return bitmap;
 }

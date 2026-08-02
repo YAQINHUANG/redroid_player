@@ -123,7 +123,7 @@ LOCAL_SRC_FILES := \
 	thumbnail.cpp \
 	thumbnail_headless.cpp \
 	smb_stream.cpp
-LOCAL_LDLIBS    := -llog -latomic
+LOCAL_LDLIBS    := -llog -latomic -ljnigraphics
 LOCAL_SHARED_LIBRARIES := swscale avcodec mpv
 # R0-8: x86_64 链入 5 个 VAAPI 链接依赖（iHD_drv_video.so 由 mpv-android.sh 手动复制，不进 DT_NEEDED）
 ifeq ($(TARGET_ARCH_ABI),x86_64)

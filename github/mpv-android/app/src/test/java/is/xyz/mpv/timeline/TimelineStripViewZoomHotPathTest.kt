@@ -1,5 +1,7 @@
 package `is`.xyz.mpv.timeline
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
@@ -7,6 +9,8 @@ import kotlin.math.abs
 import kotlin.math.ln
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,6 +23,18 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class TimelineStripViewZoomHotPathTest {
+
+    @Test
+    fun setSlotBitmaps_copiesCallerMapOwnership() {
+        val view = TimelineStripView(RuntimeEnvironment.getApplication())
+        val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        val source = mutableMapOf(1L to bitmap)
+
+        view.setSlotBitmaps(source)
+        source.clear()
+
+        assertEquals("View 不得持有调用方可变 Map", 1, view.slotBitmapCountForTest())
+    }
 
     @Test
     fun pinchHotPath_appliesSpanVelocityWithoutDensityChangedCallback() {
@@ -125,6 +141,100 @@ class TimelineStripViewZoomHotPathTest {
 
         assertNotEquals("中线小位移须生效，不得被 spanSlop 吃掉", d0, model.densityPxPerSec)
         assertTrue(model.densityPxPerSec > d0)
+    }
+
+    @Test
+    fun pinchHotPath_usesMediaTimeProvisionalFrameAfterDensityBucketChanges() {
+        val view = TimelineStripView(RuntimeEnvironment.getApplication()).apply {
+            allowPinch = true
+            miniMode = false
+        }
+        val w = View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY)
+        val h = View.MeasureSpec.makeMeasureSpec(120, View.MeasureSpec.EXACTLY)
+        view.measure(w, h)
+        view.layout(0, 0, 800, 120)
+        val model = TimelineCoordinateModel(120.0, 800f, 40f)
+        model.playheadT = 10.0
+        view.bindModel(model)
+
+        val planner = ThumbnailSlotPlanner(
+            RuntimeEnvironment.getApplication().resources.displayMetrics.density *
+                FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP
+        )
+        val sourceCenterSec = 8.0
+        val oldBucket = planner.bucketFor(model, sourceCenterSec)
+        val green = Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888)
+        green.eraseColor(Color.GREEN)
+        view.setSlotBitmaps(mapOf(oldBucket to green))
+
+        val downTime = 1000L
+        view.onTouchEvent(twoFingerEvent(downTime, downTime, MotionEvent.ACTION_DOWN, 360f, 60f))
+        view.onTouchEvent(
+            twoFingerEvent(
+                downTime,
+                downTime + 10L,
+                MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+                360f,
+                60f,
+                440f,
+                60f,
+            )
+        )
+        view.simulatePinchVelocityForTest(4000f, downTime + 20L)
+
+        assertTrue("缩放应改变密度", model.densityPxPerSec > 40f)
+        val newBucket = planner.bucketFor(model, sourceCenterSec)
+        assertNotEquals("测试必须经过不同密度槽位序号", oldBucket, newBucket)
+        val newSlotDurationSec = planner.slotDurationSec(model)
+        val newCenterSec = (newBucket + 0.5) * newSlotDurationSec
+        assertSame(
+            "密度桶变化后应按实际媒体时间显示临时图",
+            green,
+            view.bitmapForSlotForTest(newBucket, newCenterSec)
+        )
+    }
+
+    @Test
+    fun changingMediaUri_clearsProvisionalFrames() {
+        val host = DualStripHost()
+        host.layoutStrips(800, 120)
+        val controller = TimelineController(host = host, enabled = true)
+        controller.attachStripListeners()
+        val model = TimelineCoordinateModel(120.0, 800f, 40f).apply {
+            playheadT = 10.0
+        }
+        host.detail.bindModel(model)
+        val planner = ThumbnailSlotPlanner(
+            RuntimeEnvironment.getApplication().resources.displayMetrics.density *
+                FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP
+        )
+        val sourceCenterSec = 8.0
+        val oldBucket = planner.bucketFor(model, sourceCenterSec)
+        val green = Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888)
+        host.detail.setSlotBitmaps(mapOf(oldBucket to green))
+
+        val downTime = 1000L
+        host.detail.onTouchEvent(twoFingerEvent(downTime, downTime, MotionEvent.ACTION_DOWN, 360f, 60f))
+        host.detail.onTouchEvent(
+            twoFingerEvent(
+                downTime,
+                downTime + 10L,
+                MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+                360f,
+                60f,
+                440f,
+                60f,
+            )
+        )
+        host.detail.simulatePinchVelocityForTest(4000f, downTime + 20L)
+        val newBucket = planner.bucketFor(model, sourceCenterSec)
+        val newCenterSec = (newBucket + 0.5) * planner.slotDurationSec(model)
+        assertSame(green, host.detail.bitmapForSlotForTest(newBucket, newCenterSec))
+
+        controller.setPlaybackUri("file:///tmp/next.mkv")
+
+        assertNull("媒体切换后不得继续显示旧媒体临时图", host.detail.bitmapForSlotForTest(newBucket, newCenterSec))
+        controller.release()
     }
 
     @Test

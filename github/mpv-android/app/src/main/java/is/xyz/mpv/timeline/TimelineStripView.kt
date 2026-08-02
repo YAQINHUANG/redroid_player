@@ -13,6 +13,7 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import java.util.ArrayList
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -49,7 +50,9 @@ class TimelineStripView @JvmOverloads constructor(
     /** 迷你条：短点击开详视图；横滑进 Scrub */
     var miniMode: Boolean = true
 
-    private var bitmaps: Map<Long, Bitmap> = emptyMap()
+    private val bitmaps = HashMap<Long, Bitmap>()
+    private val provisionalFrames = TimelineProvisionalFrameIndex<Bitmap>()
+    private var provisionalFallbackEnabled = false
 
     private val dens = resources.displayMetrics.density
     private fun dp(v: Float) = v * dens
@@ -178,6 +181,7 @@ class TimelineStripView @JvmOverloads constructor(
         if (densityGestureActive) return
         densityGestureActive = true
         listener?.onDensityGestureStart()
+        captureProvisionalFrames()
     }
 
     private fun finishDensityGesture() {
@@ -206,7 +210,8 @@ class TimelineStripView @JvmOverloads constructor(
     }
 
     fun setSlotBitmaps(map: Map<Long, Bitmap>) {
-        bitmaps = map
+        bitmaps.clear()
+        bitmaps.putAll(map)
         invalidate()
     }
 
@@ -216,14 +221,38 @@ class TimelineStripView @JvmOverloads constructor(
             invalidate()
             return
         }
-        val next = HashMap<Long, Bitmap>(bitmaps.size + 1)
-        next.putAll(bitmaps)
-        next[bucket] = bmp
-        bitmaps = next
+        bitmaps[bucket] = bmp
         invalidate()
     }
 
     internal fun slotBitmapCountForTest(): Int = bitmaps.size
+
+    internal fun clearProvisionalFrames() {
+        provisionalFrames.clear()
+        provisionalFallbackEnabled = false
+    }
+
+    internal fun clearTimelineBitmaps() {
+        bitmaps.clear()
+        clearProvisionalFrames()
+        invalidate()
+    }
+
+    private fun captureProvisionalFrames() {
+        val m = model ?: return
+        val sourceSlotDurationSec = slotPlanner.slotDurationSec(m)
+        val frames = ArrayList<TimelineProvisionalFrame<Bitmap>>(bitmaps.size)
+        for ((bucket, bitmap) in bitmaps) {
+            if (!bitmap.isRecycled) {
+                frames += TimelineProvisionalFrame(
+                    centerSec = (bucket.toDouble() + 0.5) * sourceSlotDurationSec,
+                    value = bitmap
+                )
+            }
+        }
+        provisionalFrames.replace(frames, sourceSlotDurationSec)
+        provisionalFallbackEnabled = true
+    }
 
     fun bindModel(m: TimelineCoordinateModel?) {
         model = m
@@ -314,6 +343,7 @@ class TimelineStripView @JvmOverloads constructor(
             visibleOnly = FilmstripDrawPlan.visibleOnlyForDraw(densityGestureActive)
         )
         val slotW = FilmstripSlotGeometry.slotWidthPx(slotPlanner)
+        val targetSlotDurationSec = slotPlanner.slotDurationSec(m)
         val gap = dp(1f)
         val pad = dp(FilmstripSlotGeometry.FILM_VERTICAL_PAD_DP)
         for (slot in slots) {
@@ -330,7 +360,7 @@ class TimelineStripView @JvmOverloads constructor(
                 padPx = pad
             )
             slotRect.set(content.left, content.top, content.right, content.bottom)
-            val bmp = bitmaps[slot.timeBucketSec]
+            val bmp = bitmapForSlot(slot, targetSlotDurationSec)
             if (bmp != null && !bmp.isRecycled) {
                 // 先画槽底，再 fitCenter 贴图（letterbox/pillarbox），禁止 stretch 填满。
                 canvas.drawRect(slotRect, slotEmptyPaint)
@@ -349,6 +379,26 @@ class TimelineStripView @JvmOverloads constructor(
             }
             canvas.drawRect(content.right, content.top, right, content.bottom, slotGapPaint)
         }
+    }
+
+    private fun bitmapForSlot(slot: ThumbSlot, targetSlotDurationSec: Double): Bitmap? {
+        if (!densityGestureActive) {
+            bitmaps[slot.timeBucketSec]?.let { bitmap ->
+                if (!bitmap.isRecycled) return bitmap
+            }
+        }
+        if (!densityGestureActive && !provisionalFallbackEnabled) return null
+        return provisionalFrames.nearest(slot.tCenter, targetSlotDurationSec)?.let { bitmap ->
+            bitmap.takeUnless { it.isRecycled }
+        }
+    }
+
+    internal fun bitmapForSlotForTest(bucket: Long, centerSec: Double): Bitmap? {
+        val m = model ?: return null
+        return bitmapForSlot(
+            ThumbSlot(bucket, centerSec),
+            slotPlanner.slotDurationSec(m)
+        )
     }
 
     private fun drawPlayhead(canvas: Canvas, m: TimelineCoordinateModel, rulerH: Float, bottom: Float) {

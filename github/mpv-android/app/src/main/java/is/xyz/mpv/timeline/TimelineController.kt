@@ -78,6 +78,7 @@ class TimelineController(
     private var exactInFlight: Boolean = false
     private var previewSeekInFlight: Boolean = false
     private var densityWasPlaying: Boolean? = null
+    private var lastHostPaused: Boolean? = null
     private var commitTimeout: Runnable? = null
     private var previewIntervalWake: Runnable? = null
     private var refreshSlotsRequested: Boolean = false
@@ -468,14 +469,20 @@ class TimelineController(
     /** 宿主 pause 属性变化：恢复播放时取消填槽并 restore；暂停时可启动相邻填槽。 */
     fun onHostPauseChanged(paused: Boolean) {
         if (!paused) {
+            lastHostPaused = false
             cancelPausedAdjacentFill(dispatchRestore = true)
             return
         }
+        val enteredPause = lastHostPaused != true
+        lastHostPaused = true
         if (isFilmstripVisible()) {
             // pause 事件值为权威：避免 host.isPaused() 短暂滞后时仍按 speed≥2 跳过补图。
+            if (enteredPause) scheduleUiRefresh(refreshSlots = true)
             maybeScheduleIdleFill(treatAsPaused = true)
             // 与 openDetail 一致：下一拍再邻槽，避开 Idle inFlight 互斥。
-            main.post { maybeSchedulePausedAdjacentFill(treatAsPaused = true) }
+            if (enteredPause) {
+                main.post { maybeSchedulePausedAdjacentFill(treatAsPaused = true) }
+            }
         }
     }
 
@@ -763,7 +770,7 @@ class TimelineController(
         val paused = treatAsPaused || host.isPaused()
         // 正常播放不得进入 Idle grab；若晚到回调时已恢复播放，仅 upsert cache 命中绘制。
         if (paused) {
-            refreshSlotsFromCacheOnly()
+            publishSlotBitmap(captureBucket, bmp)
         } else {
             publishPlayingIdleBitmap(captureBucket, bmp)
         }
@@ -773,6 +780,10 @@ class TimelineController(
     }
 
     private fun publishPlayingIdleBitmap(bucket: Long, bmp: Bitmap) {
+        publishSlotBitmap(bucket, bmp)
+    }
+
+    private fun publishSlotBitmap(bucket: Long, bmp: Bitmap) {
         host.miniStrip()?.upsertSlotBitmap(bucket, bmp)
         host.detailStrip()?.upsertSlotBitmap(bucket, bmp)
     }
@@ -889,7 +900,7 @@ class TimelineController(
         val key = TimelineThumbnailKeys.forBucket(model, slot.timeBucketSec)
         val bmp = scaleToSlot(raw)
         memoryCache.put(key, bmp, bmp.byteCount)
-        refreshSlotsFromCacheOnly()
+        publishSlotBitmap(slot.timeBucketSec, bmp)
         Log.d(PERF_TAG, "cacheFill bucket=${slot.timeBucketSec} ok=true")
     }
 
@@ -1066,7 +1077,7 @@ class TimelineController(
         }
         val bmp = scaleToSlot(raw)
         memoryCache.put(key, bmp, bmp.byteCount)
-        refreshSlotsFromCacheOnly()
+        publishSlotBitmap(slot.timeBucketSec, bmp)
         if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
             Log.v(PERF_TAG, "pausedFill bucket=${slot.timeBucketSec} ok=true")
         }
@@ -1082,14 +1093,24 @@ class TimelineController(
     }
 
     fun setPlaybackUri(uri: String?) {
+        if (playbackUri != uri) {
+            clearTimelineBitmaps()
+        }
         playbackUri = uri
         mediaAccessSuspended = uri == null
+    }
+
+    private fun clearTimelineBitmaps() {
+        host.miniStrip()?.clearTimelineBitmaps()
+        host.detailStrip()?.clearTimelineBitmaps()
     }
 
     /** 删除当前媒体前立即封锁手势、排队 seek 与抽帧入口。 */
     fun quiesceMediaAccess() {
         playbackUri = null
         mediaAccessSuspended = true
+        lastHostPaused = null
+        clearTimelineBitmaps()
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
         previewSeekGeneration++
@@ -1130,6 +1151,7 @@ class TimelineController(
     private fun releaseInternal(waitForFilmstrip: Boolean) {
         if (released) return
         released = true
+        lastHostPaused = null
         uiCoalescer.cancel()
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
@@ -1157,6 +1179,7 @@ class TimelineController(
         setPausedAdjacentFillActive(false)
         host.hidePlayerFillFreeze()
         cancelScrub()
+        clearTimelineBitmaps()
         memoryCache.clear()
     }
 

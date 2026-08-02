@@ -83,7 +83,7 @@ class TimelineIdleThumbnailFillTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue("暂停详情空桶应至少 grab 一次", source.grabCount >= 1)
         assertTrue("应写入 memory cache", cache.size() >= 1)
-        assertTrue(controller.slotRefreshCountForTest >= 1)
+        assertEquals("Idle 当前帧写槽不得触发完整刷新", 0, controller.slotRefreshCountForTest)
     }
 
     @Test
@@ -130,7 +130,7 @@ class TimelineIdleThumbnailFillTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue("迷你条暂停空桶应至少 grab 一次", source.grabCount >= 1)
         assertTrue("应写入 memory cache", cache.size() >= 1)
-        assertTrue(controller.slotRefreshCountForTest >= 1)
+        assertEquals("Idle 当前帧写槽不得触发完整刷新", 0, controller.slotRefreshCountForTest)
     }
 
     @Test

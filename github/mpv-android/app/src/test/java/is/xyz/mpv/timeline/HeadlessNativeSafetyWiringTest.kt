@@ -1,6 +1,7 @@
 package `is`.xyz.mpv.timeline
 
 import java.io.File
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,6 +22,7 @@ class HeadlessNativeSafetyWiringTest {
         assertTrue(mpvLib.contains("external fun thumbInit(): Int"))
         assertTrue(frameSource.contains("if (MPVLib.thumbCreate(context) != 0)"))
         assertTrue(frameSource.contains("if (MPVLib.thumbInit() != 0)"))
+        assertTrue(source("src/main/jni/thumbnail_headless.cpp").contains("init_methods_cache(env)"))
     }
 
     @Test
@@ -36,8 +38,44 @@ class HeadlessNativeSafetyWiringTest {
         val nativeSource = source("src/main/jni/thumbnail_headless.cpp")
         assertTrue(nativeSource.contains("mpv_set_option_string(g_thumb, \"sws-scaler\", \"bilinear\")"))
         assertTrue(nativeSource.contains("mpv_set_option_string(g_thumb, \"sws-fast\", \"yes\")"))
-        assertTrue(nativeSource.contains("mpv_set_option_string(g_thumb, \"vf\", \"scale=384:-2\")"))
+        assertTrue(nativeSource.contains("lavfi-scale=w=160:h=90"))
+        assertTrue(nativeSource.contains("force_original_aspect_ratio=decrease"))
+        assertTrue(nativeSource.contains("force_divisible_by=2"))
+        assertTrue(nativeSource.contains("jint maxWidth, jint maxHeight"))
+        assertTrue(nativeSource.contains("c_args[2] = make_node_str(\"rgba\")"))
         assertTrue(nativeSource.contains("absolute+keyframes"))
+    }
+
+    @Test
+    fun `headless creates and fills final Android Bitmap without int array`() {
+        val nativeSource = source("src/main/jni/thumbnail_headless.cpp")
+        val jniUtils = source("src/main/jni/jni_utils.cpp")
+        val jniHeader = source("src/main/jni/jni_utils.h")
+        val makefile = source("src/main/jni/Android.mk")
+        assertTrue(nativeSource.contains("AndroidBitmap_getInfo"))
+        assertTrue(nativeSource.contains("AndroidBitmap_lockPixels"))
+        assertTrue(nativeSource.contains("AndroidBitmap_unlockPixels"))
+        assertTrue(nativeSource.contains("android_graphics_Bitmap_createBitmapSize"))
+        assertTrue(jniUtils.contains("createBitmapSize"))
+        assertTrue(jniHeader.contains("android_graphics_Bitmap_createBitmapSize"))
+        assertTrue(makefile.contains("-ljnigraphics"))
+        assertFalse(nativeSource.contains("NewIntArray"))
+        assertFalse(nativeSource.contains("GetIntArrayElements"))
+        assertFalse(nativeSource.contains("sws_getContext"))
+    }
+
+    @Test
+    fun `headless Kotlin contract keeps final output box`() {
+        val mpvLib = source("src/main/java/is/xyz/mpv/MPVLib.kt")
+        val frameSource = source(
+            "src/main/java/is/xyz/mpv/timeline/MpvHeadlessFilmstripFrameSource.kt"
+        )
+        assertTrue(
+            mpvLib.contains(
+                "external fun thumbSeekAndGrab(tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap?"
+            )
+        )
+        assertTrue(frameSource.contains("MPVLib.thumbSeekAndGrab(tSec, maxWidth, maxHeight)"))
     }
 
     @Test

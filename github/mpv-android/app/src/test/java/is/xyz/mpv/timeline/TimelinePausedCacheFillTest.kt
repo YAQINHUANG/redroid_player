@@ -32,7 +32,7 @@ class TimelinePausedCacheFillTest {
         val host = DetailHost(paused = true)
         val syncExec = Executors.newSingleThreadExecutor()
         val filmSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? = bmp
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? = bmp
         }
         val controller = TimelineController(
             host = host,
@@ -66,11 +66,116 @@ class TimelinePausedCacheFillTest {
     }
 
     @Test
+    fun pauseEvent_publishesCachedWindowBeforeStartingFill() {
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val cache = ThumbnailMemoryCache()
+        val host = DetailHost(paused = true)
+        val controller = TimelineController(
+            host = host,
+            memoryCache = cache,
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        shadowOf(Looper.getMainLooper()).idle()
+        cache.put(
+            TimelineThumbnailKeys.forBucket(
+                controller.model,
+                controller.model.let { ThumbnailSlotPlanner().bucketFor(it, it.playheadT) }
+            ),
+            bmp,
+            bmp.byteCount
+        )
+        val baseline = controller.slotRefreshCountForTest
+
+        controller.onHostPauseChanged(true)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("暂停事件应先发布一次当前缓存窗口", baseline + 1, controller.slotRefreshCountForTest)
+        controller.release()
+    }
+
+    @Test
+    fun repeatedPauseEvents_publishCachedWindowOnce() {
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val cache = ThumbnailMemoryCache()
+        val host = DetailHost(paused = true)
+        val controller = TimelineController(
+            host = host,
+            memoryCache = cache,
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bucket = ThumbnailSlotPlanner().bucketFor(controller.model, controller.model.playheadT)
+        cache.put(
+            TimelineThumbnailKeys.forBucket(controller.model, bucket),
+            bmp,
+            bmp.byteCount
+        )
+
+        controller.onHostPauseChanged(true)
+        shadowOf(Looper.getMainLooper()).idle()
+        val afterFirstPause = controller.slotRefreshCountForTest
+        controller.onHostPauseChanged(true)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("同一暂停状态的重复事件不得重复完整刷新", afterFirstPause, controller.slotRefreshCountForTest)
+        controller.release()
+    }
+
+    @Test
+    fun pausedCacheFill_publishesEachFrameWithoutFullRefresh() {
+        val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+        val cache = ThumbnailMemoryCache()
+        val syncExec = Executors.newSingleThreadExecutor()
+        val filmSource = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? = bmp
+        }
+        val controller = TimelineController(
+            host = DetailHost(paused = true),
+            memoryCache = cache,
+            enabled = true,
+            frameSource = CountingFrameSource(bmp),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            filmstripFrameSource = filmSource,
+            filmstripWorkerExecutor = syncExec
+        )
+        controller.setPlaybackUri("file:///tmp/test.mkv")
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.model.setDensityPxPerSec(40f)
+        controller.onPlaybackTime(12.0)
+        shadowOf(Looper.getMainLooper()).idle()
+        cache.clear()
+        val baseline = controller.slotRefreshCountForTest
+
+        controller.maybeSchedulePausedAdjacentFillForTest()
+        val deadline = System.currentTimeMillis() + 3000
+        while (System.currentTimeMillis() < deadline && cache.size() < 1) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        while (System.currentTimeMillis() < deadline && cache.size() < 3) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue("应完成至少三个精确槽", cache.size() >= 3)
+        assertEquals("逐槽填充不得重复完整刷新", baseline, controller.slotRefreshCountForTest)
+        controller.release()
+        syncExec.shutdownNow()
+    }
+
+    @Test
     fun densityGesture_cancelsCacheFill_zeroDecodeAfter() {
         val decodeCount = intArrayOf(0)
         val bmp = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
         val filmSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeCount[0]++
                 return bmp
             }
@@ -134,7 +239,7 @@ class TimelinePausedCacheFillTest {
         val cache = ThumbnailMemoryCache()
         val syncExec = Executors.newSingleThreadExecutor()
         val filmSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? = bmp
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? = bmp
         }
         val controller = TimelineController(
             host = DetailHost(paused = true),

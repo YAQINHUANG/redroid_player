@@ -177,7 +177,7 @@ class FilmstripThumbnailWorker(
                 return
             }
             val bmp = try {
-                source.decode(uri, slot.tCenter, DECODE_DIMENSION)
+                source.decode(uri, slot.tCenter, DECODE_WIDTH, DECODE_HEIGHT)
             } catch (_: Throwable) {
                 null
             }
@@ -198,7 +198,8 @@ class FilmstripThumbnailWorker(
     }
 
     companion object {
-        const val DECODE_DIMENSION = 384
+        const val DECODE_WIDTH = TimelineThumbnailKeys.OUT_W
+        const val DECODE_HEIGHT = TimelineThumbnailKeys.OUT_H
         const val DEFAULT_CANCEL_WAIT_MS = 16_000L
         private val SHARED_EXECUTOR = Executors.newSingleThreadExecutor { runnable ->
             Thread(runnable, "FilmstripThumb").apply { isDaemon = true }

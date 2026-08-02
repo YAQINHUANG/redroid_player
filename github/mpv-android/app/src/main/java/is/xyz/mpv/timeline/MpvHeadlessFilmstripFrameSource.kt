@@ -9,7 +9,7 @@ import `is`.xyz.mpv.MPVLib
  * 第二 mpv 无头实例抽帧源（vo=null + hwdec=vaapi-copy）。
  *
  * 独立于主播放器 g_mpv，用于 nassmb:// 时间线胶片填槽。
- * 所有调用已在 [FilmstripThumbnailWorker] 的单线程 Executor 中，无需额外同步。
+ * 所有调用都由所属功能的单线程加载器串行执行，无需额外同步。
  *
  * 生命周期：懒创建 → 批次间保留实例（连接复用）→ [destroy] 释放 native 资源。
  */
@@ -20,7 +20,7 @@ class MpvHeadlessFilmstripFrameSource(
     private var initialized = false
     private var currentUri: String? = null
 
-    override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+    override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
         if (uri.isEmpty()) return null
         ensureInitialized()
         if (!initialized) return null
@@ -36,7 +36,7 @@ class MpvHeadlessFilmstripFrameSource(
         }
 
         return try {
-            MPVLib.thumbSeekAndGrab(tSec, dimension)
+            MPVLib.thumbSeekAndGrab(tSec, maxWidth, maxHeight)
         } catch (t: Throwable) {
             Log.w(TAG, "thumbSeekAndGrab failed: ${t.javaClass.simpleName}")
             null

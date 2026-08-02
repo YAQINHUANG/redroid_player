@@ -84,7 +84,7 @@ class TimelinePlayingLookaheadFillTest {
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         var decodeCount = 0
         val filmSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeCount++
                 return bmp
             }
@@ -113,7 +113,7 @@ class TimelinePlayingLookaheadFillTest {
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         var decodeCount = 0
         val filmSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeCount++
                 return bmp
             }
@@ -142,7 +142,7 @@ class TimelinePlayingLookaheadFillTest {
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         var decodeCount = 0
         val filmSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeCount++
                 return bmp
             }
@@ -171,7 +171,7 @@ class TimelinePlayingLookaheadFillTest {
         val bmp = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
         var decodeCount = 0
         val filmSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeCount++
                 return bmp
             }

@@ -41,16 +41,18 @@ class RetrieverFilmstripFrameSource(
     private val sessionLock = Any()
     private var open: NassmbSession? = null
 
-    override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+    override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
         if (uri.isEmpty()) return null
+        require(maxWidth > 0 && maxHeight > 0)
         val us = (tSec.coerceAtLeast(0.0) * 1_000_000.0).toLong()
-        return when {
+        val bitmap = when {
             uri.startsWith("nassmb://") -> decodeNassmb(uri, us)
             uri.startsWith("content://") || uri.startsWith("file://") ->
                 decodeAndroidUri(Uri.parse(uri), us)
             uri.startsWith("/") -> decodeAndroidUri(Uri.fromFile(java.io.File(uri)), us)
             else -> decodeAndroidUri(Uri.parse(uri), us)
         }
+        return bitmap?.let { fitInside(it, maxWidth, maxHeight) }
     }
 
     /** Worker 批次结束或 cancel 时关闭 SMB/MMR，释放第二路连接。 */
@@ -93,6 +95,14 @@ class RetrieverFilmstripFrameSource(
             }
             null
         }
+    }
+
+    private fun fitInside(bitmap: Bitmap, maxWidth: Int, maxHeight: Int): Bitmap {
+        val size = FilmstripBitmapFit.fitInsideSize(bitmap.width, bitmap.height, maxWidth, maxHeight)
+        if (size.width == bitmap.width && size.height == bitmap.height) return bitmap
+        val scaled = Bitmap.createScaledBitmap(bitmap, size.width, size.height, true)
+        if (scaled !== bitmap && !bitmap.isRecycled) bitmap.recycle()
+        return scaled
     }
 
     private fun ensureNassmbSession(uri: String): NassmbSession? {

@@ -19,23 +19,31 @@ import java.util.Locale
 // 选择模式：单击切换选中，背景标记已选
 class BrowserAdapter(
     private val onClick: (SmbEntry, Int) -> Unit,
-    private val onLongClick: (SmbEntry, Int) -> Unit
+    private val onLongClick: (SmbEntry, Int) -> Unit,
+    private var thumbnailLoader: BrowserVideoThumbnailLoader? = null
 ) : RecyclerView.Adapter<BrowserAdapter.VH>() {
 
     private val items = mutableListOf<SmbEntry>()
     private val dateFmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
     private val selectedPositions = mutableSetOf<Int>()
     private var selectionMode = false
+    private var thumbnailContext: BrowserThumbnailContext? = null
 
     init {
         setHasStableIds(true)
     }
 
-    fun submit(list: List<SmbEntry>) {
+    fun submit(list: List<SmbEntry>, context: BrowserThumbnailContext? = null) {
+        thumbnailLoader?.beginList()
+        thumbnailContext = context
         items.clear()
         items.addAll(list)
         selectedPositions.clear()
         notifyDataSetChanged()
+    }
+
+    fun setThumbnailLoader(loader: BrowserVideoThumbnailLoader?) {
+        thumbnailLoader = loader
     }
 
     fun isSelectionMode(): Boolean = selectionMode
@@ -89,15 +97,29 @@ class BrowserAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val e = items[position]
+        holder.clearThumbnailRequest()
         holder.name.text = e.name
+        val loader = thumbnailLoader
+        val thumbRequest = thumbnailContext?.let { context ->
+            BrowserThumbnailRequest.from(context.rootId, context.directoryPath, e)
+        }
         if (e.isDirectory) {
-            holder.icon.setImageResource(R.drawable.ic_folder_white_48dp)
+            setPlaceholder(holder, R.drawable.ic_folder_white_48dp)
             holder.meta.text = ""
         } else {
-            holder.icon.setImageResource(R.drawable.ic_play_arrow_black_24dp)
+            setPlaceholder(holder, R.drawable.ic_play_arrow_black_24dp)
             val sizeStr = formatSize(e.size)
             val dateStr = if (e.mtime > 0) dateFmt.format(Date(e.mtime * 1000)) else ""
             holder.meta.text = if (dateStr.isNotEmpty()) "$sizeStr  $dateStr" else sizeStr
+            if (thumbRequest != null && loader != null) {
+                holder.thumbnailKey = thumbRequest.key
+                holder.thumbnailHandle = loader.request(thumbRequest) { bitmap ->
+                    if (holder.thumbnailKey == thumbRequest.key) {
+                        holder.icon.imageTintList = null
+                        holder.icon.setImageBitmap(bitmap)
+                    }
+                }
+            }
         }
         // 选择模式：已选高亮（ui_selection）
         holder.itemView.setBackgroundColor(
@@ -113,6 +135,16 @@ class BrowserAdapter(
         }
     }
 
+    override fun onViewRecycled(holder: VH) {
+        holder.clearThumbnailRequest()
+        super.onViewRecycled(holder)
+    }
+
+    private fun setPlaceholder(holder: VH, resourceId: Int) {
+        holder.icon.imageTintList = ContextCompat.getColorStateList(holder.itemView.context, R.color.ui_acc)
+        holder.icon.setImageResource(resourceId)
+    }
+
     private fun formatSize(bytes: Long): String {
         if (bytes <= 0) return "0 B"
         val units = arrayOf("B", "KB", "MB", "GB", "TB")
@@ -126,5 +158,13 @@ class BrowserAdapter(
         val icon: ImageView = v.findViewById(R.id.entryIcon)
         val name: TextView = v.findViewById(R.id.entryName)
         val meta: TextView = v.findViewById(R.id.entryMeta)
+        var thumbnailKey: BrowserThumbnailKey? = null
+        var thumbnailHandle: BrowserThumbnailHandle? = null
+
+        fun clearThumbnailRequest() {
+            thumbnailHandle?.cancel()
+            thumbnailHandle = null
+            thumbnailKey = null
+        }
     }
 }

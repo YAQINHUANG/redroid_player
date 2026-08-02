@@ -10,9 +10,10 @@ interface FilmstripFrameSource {
     /**
      * @param uri 当前播放 URI（file/content/nassmb）
      * @param tSec 目标时间（秒）
-     * @param dimension 最长边目标像素（实现可近似）
+     * @param maxWidth 输出宽度上限
+     * @param maxHeight 输出高度上限
      */
-    fun decode(uri: String, tSec: Double, dimension: Int): Bitmap?
+    fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap?
 
     /** 立即中断当前等待/解码；实现必须允许从 Worker 线程之外调用。 */
     fun cancelPending() {}

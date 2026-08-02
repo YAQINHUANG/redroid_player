@@ -33,7 +33,7 @@ object MPVLib {
     external fun thumbDestroy()
     external fun thumbCancel()
     external fun thumbLoadFile(uri: String): Int
-    external fun thumbSeekAndGrab(tSec: Double, dimension: Int): Bitmap?
+    external fun thumbSeekAndGrab(tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap?
 
     external fun getPropertyInt(property: String): Int?
     external fun setPropertyInt(property: String, value: Int)

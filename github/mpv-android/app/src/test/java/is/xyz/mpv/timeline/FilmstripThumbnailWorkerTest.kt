@@ -13,16 +13,51 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class FilmstripThumbnailWorkerTest {
 
     @Test
+    fun enqueue_passesFinalOutputBoxToSource() {
+        val receivedWidth = AtomicInteger(0)
+        val receivedHeight = AtomicInteger(0)
+        val source = object : FilmstripFrameSource {
+            override fun decode(
+                uri: String,
+                tSec: Double,
+                maxWidth: Int,
+                maxHeight: Int
+            ): Bitmap? {
+                receivedWidth.set(maxWidth)
+                receivedHeight.set(maxHeight)
+                return Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+            }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val worker = FilmstripThumbnailWorker(source, executor)
+        val done = CountDownLatch(1)
+
+        worker.enqueue(
+            "file:///tmp/a.mkv",
+            listOf(ThumbSlot(timeBucketSec = 10, tCenter = 10.5)),
+            { _, _ -> },
+            { done.countDown() }
+        )
+
+        assertTrue(awaitWithMainIdle(done))
+        assertEquals(TimelineThumbnailKeys.OUT_W, receivedWidth.get())
+        assertEquals(TimelineThumbnailKeys.OUT_H, receivedHeight.get())
+        worker.release()
+        executor.shutdownNow()
+    }
+
+    @Test
     fun enqueue_decodesSlots_andInvokesOnFrame() {
         val bmp = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
         val source = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? = bmp
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? = bmp
         }
         val executor = Executors.newSingleThreadExecutor()
         val worker = FilmstripThumbnailWorker(source, executor)
@@ -46,7 +81,7 @@ class FilmstripThumbnailWorkerTest {
         val block = CountDownLatch(1)
         val entered = CountDownLatch(1)
         val source = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 entered.countDown()
                 block.await(3, TimeUnit.SECONDS)
                 return Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
@@ -77,7 +112,7 @@ class FilmstripThumbnailWorkerTest {
         val allowDecodeToFinish = CountDownLatch(1)
         val cancelCalled = CountDownLatch(1)
         val source = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeEntered.countDown()
                 allowDecodeToFinish.await(3, TimeUnit.SECONDS)
                 return null
@@ -115,7 +150,7 @@ class FilmstripThumbnailWorkerTest {
         val releasedDuringDecode = AtomicBoolean(false)
         val destroyedDuringDecode = AtomicBoolean(false)
         val source = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decoding.set(true)
                 decodeEntered.countDown()
                 allowDecodeToFinish.await(3, TimeUnit.SECONDS)
@@ -162,7 +197,7 @@ class FilmstripThumbnailWorkerTest {
         val sourceDestroyed = CountDownLatch(1)
         val waitFinished = CountDownLatch(1)
         val source = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeEntered.countDown()
                 allowDecodeToFinish.await(3, TimeUnit.SECONDS)
                 return null
@@ -202,7 +237,7 @@ class FilmstripThumbnailWorkerTest {
         val sourceDestroyed = AtomicBoolean(false)
         val waitFinished = CountDownLatch(1)
         val source = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeEntered.countDown()
                 allowDecodeToFinish.await(3, TimeUnit.SECONDS)
                 return null
@@ -252,7 +287,7 @@ class FilmstripThumbnailWorkerTest {
         val decodeEntered = CountDownLatch(1)
         val allowDecodeToFinish = CountDownLatch(1)
         val source = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 decodeEntered.countDown()
                 allowDecodeToFinish.await(3, TimeUnit.SECONDS)
                 return null
@@ -283,7 +318,7 @@ class FilmstripThumbnailWorkerTest {
         val firstDestroyed = CountDownLatch(1)
         val secondDecodeEntered = CountDownLatch(1)
         val firstSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 firstDecodeEntered.countDown()
                 allowFirstDecodeToFinish.await(3, TimeUnit.SECONDS)
                 return null
@@ -294,7 +329,7 @@ class FilmstripThumbnailWorkerTest {
             }
         }
         val secondSource = object : FilmstripFrameSource {
-            override fun decode(uri: String, tSec: Double, dimension: Int): Bitmap? {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
                 secondDecodeEntered.countDown()
                 return null
             }

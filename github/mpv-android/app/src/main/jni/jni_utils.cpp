@@ -33,6 +33,8 @@ void init_methods_cache(JNIEnv *env)
     android_graphics_Bitmap = FIND_CLASS("android/graphics/Bitmap");
     // createBitmap(int[], int, int, android.graphics.Bitmap$Config)
     android_graphics_Bitmap_createBitmap = env->GetStaticMethodID(android_graphics_Bitmap, "createBitmap", "([IIILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;");
+    // createBitmap(int, int, android.graphics.Bitmap.Config)
+    android_graphics_Bitmap_createBitmapSize = env->GetStaticMethodID(android_graphics_Bitmap, "createBitmap", "(IILandroid/graphics/Bitmap$Config;)Landroid/graphics/Bitmap;");
     android_graphics_Bitmap_Config = FIND_CLASS("android/graphics/Bitmap$Config");
     // static final android.graphics.Bitmap$Config ARGB_8888
     android_graphics_Bitmap_Config_ARGB_8888 = env->GetStaticFieldID(android_graphics_Bitmap_Config, "ARGB_8888", "Landroid/graphics/Bitmap$Config;");
