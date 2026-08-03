@@ -30,6 +30,14 @@ class SmbNativeSafetyWiringTest {
         ).first { it.isFile }.readText()
     }
 
+    private val mappingSource: String by lazy {
+        sequenceOf(
+            File("src/main/jni/smb_error_mapping.cpp"),
+            File("app/src/main/jni/smb_error_mapping.cpp"),
+            File("../src/main/jni/smb_error_mapping.cpp")
+        ).first { it.isFile }.readText()
+    }
+
     @Test
     fun `URI解码必须携带目标容量并检查失败`() {
         assertTrue(source.contains("size_t dst_capacity"))
@@ -110,18 +118,19 @@ class SmbNativeSafetyWiringTest {
     }
 
     @Test
-    fun `Native重复根配置不得失效会话且失效必须在根锁外执行`() {
+    fun `Native重复根配置不得失效会话且更新失效必须原子执行`() {
         val addRootBody = source.substring(
             source.indexOf("int smb_add_root"),
             source.indexOf("void smb_remove_root")
         )
         assertTrue(addRootBody.contains("bool config_changed"))
         assertTrue(addRootBody.contains("same_root_config"))
+        val updateIndex = addRootBody.indexOf("g_roots[rootId] = cfg")
         val unlockIndex = addRootBody.indexOf("pthread_mutex_unlock(&g_roots_mutex)")
         val invalidateIndex = addRootBody.indexOf("invalidate_browse_session(rootId)")
-        assertTrue(unlockIndex >= 0)
-        assertTrue(invalidateIndex > unlockIndex)
-        assertTrue(addRootBody.contains("if (config_changed)"))
+        assertTrue(updateIndex >= 0)
+        assertTrue(invalidateIndex > updateIndex)
+        assertTrue(unlockIndex > invalidateIndex)
     }
 
     @Test
@@ -268,8 +277,249 @@ class SmbNativeSafetyWiringTest {
             source.indexOf("char *smb_stat"),
             source.indexOf("void smb_free_string")
         )
-        assertTrue(statBody.contains("int code = errno_to_smb_error(rc);"))
+        assertTrue(statBody.contains("smb_stat_with_status"))
+        assertTrue(statBody.contains("const int code = smb_browse_error(rc, nterror);"))
         assertFalse(statBody.contains("int code = 3;  // NOT_FOUND"))
+    }
+
+    @Test
+    fun `浏览会话错误必须使用稳定NT状态映射且网络失败要失效连接`() {
+        val browseSessionBody = source.substring(
+            source.indexOf("static SmbBrowseSession *get_or_create_browse_session"),
+            source.indexOf("/* ============ 目录枚举与属性 ============ */")
+        )
+        assertTrue(source.contains("#include \"smb_error_mapping.h\""))
+        assertTrue(source.contains("smb2_get_nterror"))
+        assertTrue(source.contains("smb_error_from_failure"))
+        assertTrue(source.contains("sess->connected = false"))
+        assertTrue(source.contains("destroy_browse_session_locked"))
+        assertFalse(browseSessionBody.contains("(rc == -EACCES || rc == -ECONNREFUSED) ? 1 : 7"))
+        assertFalse(browseSessionBody.contains("int code = 8;  // PROTOCOL"))
+
+        val asyncWaitBody = source.substring(
+            source.indexOf("struct SmbAsyncResult"),
+            source.indexOf("static int smb_browse_error"),
+        )
+        assertTrue(asyncWaitBody.contains("status == -ENOMEM || status == -EINVAL"))
+        assertTrue(
+            Regex("if \\(nterror\\) \\*nterror = result\\.nterror;")
+                .findAll(asyncWaitBody)
+                .count() >= 2
+        )
+    }
+
+    @Test
+    fun `JNI必须在同一次调用内携带list和stat错误码`() {
+        assertTrue(mainSource.contains("smb_list_dir(rootId, path, &error_code)"))
+        assertTrue(mainSource.contains("smb_stat(rootId, path, &error_code)"))
+        assertTrue(mainSource.contains("{\\\"errorCode\\\":%d}"))
+    }
+
+    @Test
+    fun `目录遍历不得把会话残留NT状态误判为readdir失败`() {
+        val listBody = source.substring(
+            source.indexOf("char *smb_list_dir"),
+            source.indexOf("char *smb_stat")
+        )
+        assertTrue(listBody.contains("smb2_closedir(sess->smb2, dir)"))
+        val readdirStart = listBody.indexOf("while ((ent = smb2_readdir")
+        val closeDir = listBody.indexOf("smb2_closedir(sess->smb2, dir)", readdirStart)
+        assertTrue(readdirStart >= 0)
+        assertTrue(closeDir > readdirStart)
+        assertFalse(
+            listBody.substring(readdirStart, closeDir)
+                .contains("smb2_get_nterror(sess->smb2)")
+        )
+        val openFailure = listBody.substringAfter("if (!dir)")
+            .substringBefore("/* 构建 JSON 数组 */")
+        assertTrue(listBody.contains("smb2_opendir_with_status"))
+        assertTrue(openFailure.contains("smb_browse_error(open_rc, open_nterror)"))
+        assertFalse(openFailure.contains("smb_browse_error(-1"))
+        assertTrue(openFailure.contains("reset_browse_session_after_failure(sess, code)"))
+    }
+
+    @Test
+    fun `opendir包装必须保留异步状态并由libsmb2管理PDU`() {
+        val wrapper = source.substring(
+            source.indexOf("static struct smb2dir *smb2_opendir_with_status"),
+            source.indexOf("struct SmbRawCompoundResult")
+        )
+        assertTrue(wrapper.contains("smb2_opendir_async"))
+        assertTrue(source.contains("smb2_service"))
+        assertTrue(wrapper.contains("smb_wait_for_async"))
+        assertTrue(source.contains("return result.status"))
+        assertFalse(wrapper.contains("smb2_opendir_async_pdu"))
+        assertFalse(wrapper.contains("smb2_free_pdu"))
+        assertFalse(wrapper.contains("smb2_opendir(sess->smb2"))
+    }
+
+    @Test
+    fun `同步等待裸负一必须按错误来源归一化且不得覆盖EPERM`() {
+        val helper = source.substring(
+            source.indexOf("static int smb_copy_error_from_sync_result"),
+            source.indexOf("static int check_file_in_use")
+        )
+        assertFalse(mappingSource.contains("if (rc == -1)"))
+        assertTrue(mappingSource.contains("case EPERM:"))
+        assertFalse(source.contains("Poll failed"))
+        assertFalse(source.contains("smb2_service failed"))
+        assertFalse(source.contains("Timeout expired"))
+        assertFalse(helper.contains("smb2_get_error"))
+        assertTrue(helper.contains("SMB_ERROR_NETWORK"))
+    }
+
+    @Test
+    fun `复合文件操作必须使用栈状态低层PDU避免销毁路径泄漏`() {
+        assertTrue(source.contains("smb_wait_for_raw_compound"))
+        assertTrue(source.contains("smb2_cmd_create_async("))
+        assertTrue(source.contains("smb2_cmd_query_info_async("))
+        assertTrue(source.contains("smb2_cmd_set_info_async("))
+        assertTrue(source.contains("smb2_cmd_close_async("))
+        assertTrue(source.contains("smb2_add_compound_pdu("))
+        assertTrue(source.contains("smb2_queue_pdu("))
+        assertFalse(source.contains("smb2_stat_async("))
+        assertFalse(source.contains("smb2_rename_async("))
+        assertFalse(source.contains("smb2_unlink_async("))
+        assertFalse(source.contains("smb2_rmdir_async("))
+        assertFalse(source.contains("smb2_mkdir_async("))
+        assertFalse(source.contains("strstr(message"))
+
+        val statusHelper = source.substring(
+            source.indexOf("static void record_raw_status"),
+            source.indexOf("static void smb_raw_step_cb"),
+        )
+        assertTrue(statusHelper.contains("smb2_set_error"))
+        assertTrue(statusHelper.contains("nterror_to_str"))
+    }
+
+    @Test
+    fun `Native破坏性操作必须双层拒绝空路径和共享根`() {
+        val helper = source.substring(
+            source.indexOf("static bool validate_mutation_path"),
+            source.indexOf("static std::string build_full_path"),
+        )
+        assertTrue(helper.contains("normalized.empty()"))
+
+        val mutationStart = source.indexOf("int smb_rename")
+        val mutationEnd = source.indexOf("char *smb_sha256", mutationStart)
+        val mutationBody = source.substring(mutationStart, mutationEnd)
+        listOf(
+            "smb_rename",
+            "smb_unlink",
+            "smb_rmdir",
+            "smb_mkdir",
+            "smb_move_to_trash",
+            "smb_restore_from_trash",
+            "smb_purge_from_trash",
+            "smb_verify_trash",
+        ).forEach { functionName ->
+            val start = mutationBody.indexOf("int $functionName")
+            assertTrue("缺少函数：$functionName", start >= 0)
+            val next = mutationBody.indexOf("\nint smb_", start + 1).let {
+                if (it < 0) mutationBody.length else it
+            }
+            assertTrue(
+                "$functionName 未调用破坏性路径校验",
+                mutationBody.substring(start, next).contains("validate_mutation_path"),
+            )
+        }
+        val copyBody = source.substring(source.indexOf("int smb_copy_file"))
+        assertTrue(copyBody.contains("validate_mutation_path(srcPath)"))
+        assertTrue(copyBody.contains("validate_mutation_path(dstPath)"))
+    }
+
+    @Test
+    fun `目录JSON必须动态构造并通过标准UTF8桥接到Java字符串`() {
+        val listBody = source.substring(
+            source.indexOf("char *smb_list_dir"),
+            source.indexOf("char *smb_stat"),
+        )
+        assertFalse(listBody.contains("char entry[512]"))
+        assertTrue(listBody.contains("smb_build_entry_json"))
+        assertTrue(mainSource.contains("new_string_from_utf8(env, json)"))
+        assertFalse(mainSource.contains("NewStringUTF(json)"))
+    }
+
+    @Test
+    fun `容忍回收站已存在后必须继续执行rename`() {
+        val moveBody = source.substring(
+            source.indexOf("int smb_move_to_trash"),
+            source.indexOf("int smb_restore_from_trash")
+        )
+        val collisionIndex = moveBody.indexOf("mkdir_error == SMB_ERROR_ALREADY_EXISTS")
+        val renameIndex = moveBody.indexOf("smb_rename_with_status", collisionIndex)
+        assertTrue(collisionIndex >= 0)
+        assertTrue(renameIndex > collisionIndex)
+    }
+
+    @Test
+    fun `根配置更新必须在发布前原子失效旧会话`() {
+        val addRootBody = source.substring(
+            source.indexOf("int smb_add_root"),
+            source.indexOf("void smb_remove_root")
+        )
+        val updateIndex = addRootBody.indexOf("g_roots[rootId] = cfg")
+        val invalidateIndex = addRootBody.indexOf("invalidate_browse_session(rootId)")
+        val unlockIndex = addRootBody.indexOf("pthread_mutex_unlock(&g_roots_mutex)")
+        assertTrue(updateIndex >= 0)
+        assertTrue(invalidateIndex > updateIndex)
+        assertTrue(unlockIndex > invalidateIndex)
+    }
+
+    @Test
+    fun `list和stat路径配置必须与锁定的浏览会话来自同一快照`() {
+        val listBody = source.substring(
+            source.indexOf("char *smb_list_dir"),
+            source.indexOf("char *smb_stat")
+        )
+        val statBody = source.substring(
+            source.indexOf("char *smb_stat"),
+            source.indexOf("void smb_free_string")
+        )
+        for (body in listOf(listBody, statBody)) {
+            val sessionIndex = body.indexOf("get_or_create_browse_session(rootId, session_error, cfg)")
+            val pathIndex = body.indexOf("build_full_path(cfg")
+            assertTrue(sessionIndex >= 0)
+            assertTrue(pathIndex > sessionIndex)
+            assertFalse(body.contains("auto root_it = g_roots.find(rootId)"))
+        }
+    }
+
+    @Test
+    fun `浏览成功必须忽略libsmb2残留NT状态`() {
+        assertTrue(source.contains("result->nterror = status == 0"))
+    }
+
+    @Test
+    fun `回收站不存在后mkdir必须复用同一会话状态链`() {
+        val verifyBody = source.substring(
+            source.indexOf("int smb_verify_trash"),
+            source.indexOf("/* ============ V1.5 文件复制 ============ */")
+        )
+        val openIndex = verifyBody.indexOf("smb2_opendir_with_status")
+        val mkdirIndex = verifyBody.indexOf("smb_mkdir_with_status", openIndex)
+        val verifyIndex = verifyBody.indexOf("smb2_opendir_with_status", mkdirIndex)
+        assertTrue(openIndex >= 0)
+        assertTrue(mkdirIndex > openIndex)
+        assertTrue(verifyIndex > mkdirIndex)
+        assertFalse(
+            verifyBody.substring(openIndex, mkdirIndex)
+                .contains("get_or_create_browse_session")
+        )
+    }
+
+    @Test
+    fun `回收站操作必须遵循根subpath`() {
+        val moveBody = source.substring(
+            source.indexOf("int smb_move_to_trash"),
+            source.indexOf("int smb_restore_from_trash")
+        )
+        val verifyBody = source.substring(
+            source.indexOf("int smb_verify_trash"),
+            source.indexOf("/* ============ V1.5 文件复制 ============ */")
+        )
+        assertTrue(moveBody.contains("build_full_path(cfg, trashRelPath)"))
+        assertTrue(verifyBody.contains("build_full_path(cfg, trashRelPath)"))
     }
 
     @Test

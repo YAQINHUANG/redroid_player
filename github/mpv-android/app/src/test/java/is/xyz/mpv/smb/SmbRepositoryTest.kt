@@ -93,6 +93,66 @@ class SmbRepositoryTest {
     }
 
     @Test
+    fun `目录查询保留Native稳定错误码`() = runBlocking {
+        val expectedCodes = listOf(
+            SmbErrorCode.AUTH_FAILED,
+            SmbErrorCode.PERMISSION_DENIED,
+            SmbErrorCode.TIMEOUT,
+            SmbErrorCode.NETWORK,
+            SmbErrorCode.NOT_FOUND,
+            SmbErrorCode.PROTOCOL,
+            SmbErrorCode.UNKNOWN,
+        )
+
+        for (expectedCode in expectedCodes) {
+            val (repo, _, _) = makeMockSetup(
+                fakeNative = FakeNative(
+                    listDirResult = null,
+                    lastError = "$expectedCode:stable error",
+                )
+            )
+
+            val result = repo.listDir(1L, "/Movies")
+
+            assertTrue(result is SmbRepository.ListResult.Error)
+            assertEquals(
+                expectedCode,
+                (result as SmbRepository.ListResult.Error).code,
+            )
+        }
+    }
+
+    @Test
+    fun `Native同一次调用返回的目录错误对象优先于全局last-error`() = runBlocking {
+        val (repo, _, _) = makeMockSetup(
+            fakeNative = FakeNative(
+                listDirResult = "{\"errorCode\":${SmbErrorCode.TIMEOUT}}",
+                lastError = "${SmbErrorCode.NETWORK}:stale",
+            )
+        )
+
+        val result = repo.listDir(1L, "/Movies")
+
+        assertTrue(result is SmbRepository.ListResult.Error)
+        assertEquals(SmbErrorCode.TIMEOUT, (result as SmbRepository.ListResult.Error).code)
+    }
+
+    @Test
+    fun `Native同一次调用返回的属性错误对象优先于全局last-error`() = runBlocking {
+        val (repo, _, _) = makeMockSetup(
+            fakeNative = FakeNative(
+                statResult = "{\"errorCode\":${SmbErrorCode.PERMISSION_DENIED}}",
+                lastError = "${SmbErrorCode.NETWORK}:stale",
+            )
+        )
+
+        val result = repo.statWithResult(1L, "/Movies/a.mkv")
+
+        assertNull(result.entry)
+        assertEquals(SmbErrorCode.PERMISSION_DENIED, result.code)
+    }
+
+    @Test
     fun `重命名和新建拒绝目录穿越`() = runBlocking {
         val (repo, _, _) = makeMockSetup()
 
@@ -138,5 +198,36 @@ class SmbRepositoryTest {
         val (repo, _, _) = makeMockSetup(fakeNative = fakeNative)
         val err = repo.moveToTrash(1L, "/Movies/playing.mkv", ".trash")
         assertEquals(SmbErrorCode.FILE_IN_USE, err)
+    }
+
+    @Test
+    fun `所有破坏性操作在仓库层拒绝空路径和共享根`() = runBlocking {
+        val fakeNative = FakeNative()
+        val (repo, _, _) = makeMockSetup(fakeNative = fakeNative)
+
+        for (rootPath in listOf("", "/", "//")) {
+            assertEquals(SmbErrorCode.PROTOCOL, repo.delete(1L, rootPath, isDir = false))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.delete(1L, rootPath, isDir = true))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.rename(1L, rootPath, "/target"))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.rename(1L, "/source", rootPath))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.mkdir(1L, rootPath))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.moveToTrash(1L, rootPath, ".trash"))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.moveToTrash(1L, "/source", rootPath))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.restoreFromTrash(1L, rootPath, "/target"))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.restoreFromTrash(1L, ".trash/source", rootPath))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.purgeFromTrash(1L, rootPath))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.verifyTrash(1L, rootPath))
+            assertEquals(
+                SmbErrorCode.PROTOCOL,
+                repo.copyFile(1L, rootPath, 1L, "/target", overwrite = true).code,
+            )
+            assertEquals(
+                SmbErrorCode.PROTOCOL,
+                repo.copyFile(1L, "/source", 1L, rootPath, overwrite = true).code,
+            )
+        }
+
+        assertTrue(fakeNative.addRootCalls.isEmpty())
+        assertTrue(fakeNative.copyFileCalls.isEmpty())
     }
 }

@@ -3,6 +3,7 @@ package `is`.xyz.mpv.timeline
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
 
 /**
  * 串行化 MPVLib.command / grabThumbnail，避免 Scrub 与 SeekBar/手势并发。
@@ -16,6 +17,18 @@ object MpvCommandGate {
 
     fun execute(block: () -> Unit) {
         executor.execute(block)
+    }
+
+    /** 等待此前已入队的命令结束，供播放器销毁前建立串行屏障。 */
+    fun awaitIdle(timeoutMillis: Long): Boolean {
+        val barrier = submit { Unit }
+        return try {
+            barrier.get(timeoutMillis, TimeUnit.MILLISECONDS)
+            true
+        } catch (_: Exception) {
+            barrier.cancel(false)
+            false
+        }
     }
 
     fun shutdownForTests() {

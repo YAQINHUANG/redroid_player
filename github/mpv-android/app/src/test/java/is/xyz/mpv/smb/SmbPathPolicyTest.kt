@@ -45,4 +45,12 @@ class SmbPathPolicyTest {
     fun `空根子路径表示共享根`() {
         assertEquals("", SmbPathPolicy.normalizeSubpath(" / "))
     }
+
+    @Test
+    fun `破坏性操作路径必须拒绝空路径和共享根`() {
+        assertTrue(SmbPathPolicy.isSafeMutationPath("/电影/第一集.mkv"))
+        listOf("", "/", "//", "///", "/./", "/../逃逸").forEach {
+            assertFalse("应拒绝破坏性路径：$it", SmbPathPolicy.isSafeMutationPath(it))
+        }
+    }
 }

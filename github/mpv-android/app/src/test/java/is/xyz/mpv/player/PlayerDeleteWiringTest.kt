@@ -102,7 +102,7 @@ class PlayerDeleteWiringTest {
         assertTrue(prepareBlock.contains("setPropertyString(\"idle\", \"yes\")"))
         assertTrue(prepareBlock.contains("quiesceMediaAccess()"))
         assertTrue(prepareBlock.contains("awaitMediaAccessQuiesced"))
-        assertTrue(stopBlock.contains("MpvCommandGate.execute"))
+        assertTrue(stopBlock.contains("executeMpvCommand"))
         assertTrue(stopBlock.contains("arrayOf(\"stop\")"))
     }
 
@@ -150,7 +150,7 @@ class PlayerDeleteWiringTest {
     fun `删除恢复FILE_LOADED必须匹配当前媒体`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
         val fileLoadedBlock = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
-            .substringBefore("if (!activityIsForeground)")
+            .substringBefore("postActivityUi { eventUi(eventId) }")
 
         val snapshotCapture = fileLoadedBlock.indexOf("val recoverySnapshot = deleteRecoverySnapshot")
         val uriCheck = fileLoadedBlock.indexOf(
@@ -170,7 +170,7 @@ class PlayerDeleteWiringTest {
         val historyBlock = source.substringAfter("private fun beginHistorySession")
             .substringBefore("private fun isHistoryCurrent")
         val fileLoadedBlock = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
-            .substringBefore("if (!activityIsForeground)")
+            .substringBefore("postActivityUi { eventUi(eventId) }")
         val mismatchBlock = fileLoadedBlock
             .substringAfter("checkpointController.currentUri(generation) != recoverySnapshot.uri")
             .substringBefore("val effect = deleteCoordinator.onRecoveryLoaded")

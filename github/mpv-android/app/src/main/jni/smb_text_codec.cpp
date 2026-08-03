@@ -1,0 +1,96 @@
+#include "smb_text_codec.h"
+
+#include <iomanip>
+#include <sstream>
+
+static std::string json_escape_utf8(const char *text) {
+    std::string escaped;
+    if (!text) return escaped;
+    for (const unsigned char *p = reinterpret_cast<const unsigned char *>(text); *p; ++p) {
+        switch (*p) {
+            case '"': escaped += "\\\""; break;
+            case '\\': escaped += "\\\\"; break;
+            case '\b': escaped += "\\b"; break;
+            case '\f': escaped += "\\f"; break;
+            case '\n': escaped += "\\n"; break;
+            case '\r': escaped += "\\r"; break;
+            case '\t': escaped += "\\t"; break;
+            default:
+                if (*p < 0x20) {
+                    std::ostringstream code;
+                    code << "\\u00" << std::hex << std::setw(2) << std::setfill('0')
+                         << static_cast<unsigned int>(*p);
+                    escaped += code.str();
+                } else {
+                    escaped.push_back(static_cast<char>(*p));
+                }
+                break;
+        }
+    }
+    return escaped;
+}
+
+std::string smb_build_entry_json(
+        const char *name,
+        bool is_directory,
+        long long size,
+        long long mtime) {
+    std::string json = "{\"name\":\"";
+    json += json_escape_utf8(name);
+    json += "\",\"isDirectory\":";
+    json += is_directory ? "1" : "0";
+    json += ",\"size\":";
+    json += std::to_string(size);
+    json += ",\"mtime\":";
+    json += std::to_string(mtime);
+    json += "}";
+    return json;
+}
+
+bool smb_utf8_to_utf16(const char *utf8, std::vector<uint16_t> &out) {
+    out.clear();
+    if (!utf8) return false;
+
+    const unsigned char *p = reinterpret_cast<const unsigned char *>(utf8);
+    while (*p) {
+        uint32_t codepoint = 0;
+        size_t length = 0;
+        if (*p <= 0x7f) {
+            codepoint = *p;
+            length = 1;
+        } else if (*p >= 0xc2 && *p <= 0xdf) {
+            codepoint = *p & 0x1f;
+            length = 2;
+        } else if (*p >= 0xe0 && *p <= 0xef) {
+            codepoint = *p & 0x0f;
+            length = 3;
+        } else if (*p >= 0xf0 && *p <= 0xf4) {
+            codepoint = *p & 0x07;
+            length = 4;
+        } else {
+            return false;
+        }
+
+        for (size_t i = 1; i < length; ++i) {
+            if ((p[i] & 0xc0) != 0x80) return false;
+            codepoint = (codepoint << 6) | (p[i] & 0x3f);
+        }
+        if ((length == 2 && codepoint < 0x80) ||
+            (length == 3 && codepoint < 0x800) ||
+            (length == 4 && codepoint < 0x10000) ||
+            codepoint > 0x10ffff ||
+            (codepoint >= 0xd800 && codepoint <= 0xdfff)) {
+            return false;
+        }
+
+        if (codepoint <= 0xffff) {
+            out.push_back(static_cast<uint16_t>(codepoint));
+        } else {
+            codepoint -= 0x10000;
+            out.push_back(static_cast<uint16_t>(0xd800 | (codepoint >> 10)));
+            out.push_back(static_cast<uint16_t>(0xdc00 | (codepoint & 0x3ff)));
+        }
+        p += length;
+    }
+    return true;
+}

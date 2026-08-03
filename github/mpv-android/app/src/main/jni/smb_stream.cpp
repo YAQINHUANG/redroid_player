@@ -1,4 +1,6 @@
 #include "smb_stream.h"
+#include "smb_error_mapping.h"
+#include "smb_text_codec.h"
 #include "log.h"
 
 #include <cstdio>
@@ -21,6 +23,7 @@
 #include <unistd.h>
 #include <smb2/smb2.h>
 #include <smb2/libsmb2.h>
+#include <smb2/libsmb2-raw.h>
 
 #define SMB_MAX_READ_SIZE (1024 * 1024)
 #define SMB_ERR_BUF_SIZE 512
@@ -76,6 +79,573 @@ struct SmbBrowseSession {
     pthread_mutex_t mutex;  // 序列化该 session 的所有 libsmb2 调用
 };
 
+/* 调用方必须已持有 session mutex；清理后 session 可安全重连。 */
+static void destroy_browse_session_locked(
+        SmbBrowseSession *sess,
+        bool disconnect = true) {
+    if (!sess) return;
+    if (sess->smb2) {
+        if (disconnect && sess->connected) {
+            smb2_disconnect_share(sess->smb2);
+        }
+        smb2_destroy_context(sess->smb2);
+    }
+    sess->smb2 = nullptr;
+    sess->connected = false;
+    sess->last_access = 0;
+}
+
+struct SmbAsyncResult {
+    bool finished;
+    int status;
+    void *command_data;
+    uint32_t nterror;
+};
+
+static void smb_async_status_cb(
+        struct smb2_context *smb2,
+        int status,
+        void *command_data,
+        void *private_data) {
+    SmbAsyncResult *result = static_cast<SmbAsyncResult *>(private_data);
+    result->status = status;
+    result->command_data = command_data;
+    const bool local_construction_error = status == -ENOMEM || status == -EINVAL;
+    result->nterror = status == 0 || !smb2 || local_construction_error
+        ? 0
+        : static_cast<uint32_t>(smb2_get_nterror(smb2));
+    result->finished = true;
+}
+
+static long long smb_monotonic_millis(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
+}
+
+/* 所有浏览操作统一使用栈上回调状态；错误码来自回调/轮询状态，不解析英文错误文本。 */
+template <typename Start>
+static int smb_wait_for_async(
+        SmbBrowseSession *sess,
+        Start start,
+        void **command_data,
+        uint32_t *nterror) {
+    if (!sess || !sess->smb2) return -ECONNRESET;
+    SmbAsyncResult result = {false, -EIO, nullptr, 0};
+    const int start_rc = start(smb_async_status_cb, &result);
+    if (start_rc != 0) {
+        /* libsmb2 的部分高层构造失败返回裸 -1，不把它误作 EPERM。 */
+        return start_rc == -1 ? -ENOMEM : start_rc;
+    }
+
+    const long long deadline = smb_monotonic_millis() +
+        SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
+    while (!result.finished) {
+        const long long remaining_ms = deadline - smb_monotonic_millis();
+        if (remaining_ms <= 0) {
+            destroy_browse_session_locked(sess, false);
+            return -ETIMEDOUT;
+        }
+
+        struct pollfd pfd = {};
+        pfd.fd = smb2_get_fd(sess->smb2);
+        if (pfd.fd < 0) {
+            destroy_browse_session_locked(sess, false);
+            return -ECONNRESET;
+        }
+        pfd.events = smb2_which_events(sess->smb2);
+        const int poll_timeout = remaining_ms < 1000
+            ? static_cast<int>(remaining_ms)
+            : 1000;
+        const int poll_rc = poll(&pfd, 1, poll_timeout);
+        if (poll_rc < 0) {
+            if (errno == EINTR) continue;
+            destroy_browse_session_locked(sess, false);
+            return -ECONNRESET;
+        }
+        const int service_rc = smb2_service(
+            sess->smb2,
+            poll_rc > 0 ? pfd.revents : 0
+        );
+        if (service_rc < 0) {
+            const int callback_status = result.finished ? result.status : -ECONNRESET;
+            if (nterror) *nterror = result.nterror;
+            destroy_browse_session_locked(sess, false);
+            return callback_status == 0 ? -ECONNRESET : callback_status;
+        }
+    }
+
+    if (command_data) *command_data = result.command_data;
+    if (nterror) *nterror = result.nterror;
+    return result.status;
+}
+
+static int smb_browse_error(int rc, uint32_t nterror = 0) {
+    return smb_error_from_failure(rc, nterror);
+}
+
+static int smb_connect_error(int rc, uint32_t nterror) {
+    return smb_error_from_failure(rc, nterror);
+}
+
+/* opendir 的同步 API 丢弃实际 rc；异步回调保留状态并让 libsmb2 管理 PDU。 */
+static struct smb2dir *smb2_opendir_with_status(
+        SmbBrowseSession *sess,
+        const char *path,
+        int &status,
+        uint32_t &nterror) {
+    void *command_data = nullptr;
+    nterror = 0;
+    status = smb_wait_for_async(
+        sess,
+        [sess, path](smb2_command_cb cb, void *cb_data) {
+            return smb2_opendir_async(sess->smb2, path, cb, cb_data);
+        },
+        &command_data,
+        &nterror
+    );
+    return status == 0
+        ? static_cast<struct smb2dir *>(command_data)
+        : nullptr;
+}
+
+struct SmbRawCompoundResult {
+    bool finished;
+    int rc;
+    uint32_t nterror;
+    struct smb2_stat_64 *stat;
+};
+
+static void record_raw_status(
+        struct smb2_context *smb2,
+        SmbRawCompoundResult *result,
+        int status,
+        bool final_step) {
+    if (status != SMB2_STATUS_SUCCESS && result->nterror == 0) {
+        result->rc = -EIO;
+        result->nterror = static_cast<uint32_t>(status);
+        if (smb2) {
+            smb2_set_error(
+                smb2,
+                "SMB request failed (0x%08x): %s",
+                result->nterror,
+                nterror_to_str(result->nterror)
+            );
+        }
+    }
+    /* 普通链首/链中错误仍等待 CLOSE，避免尾回调在栈状态离开后到达。 */
+    if (final_step || status == static_cast<int>(SMB2_STATUS_IO_TIMEOUT)) {
+        result->finished = true;
+    }
+}
+
+static void smb_raw_step_cb(
+        struct smb2_context *smb2,
+        int status,
+        void *,
+        void *private_data) {
+    record_raw_status(
+        smb2,
+        static_cast<SmbRawCompoundResult *>(private_data),
+        status,
+        false
+    );
+}
+
+static void smb_raw_final_cb(
+        struct smb2_context *smb2,
+        int status,
+        void *,
+        void *private_data) {
+    record_raw_status(
+        smb2,
+        static_cast<SmbRawCompoundResult *>(private_data),
+        status,
+        true
+    );
+}
+
+static void smb_raw_stat_cb(
+        struct smb2_context *smb2,
+        int status,
+        void *command_data,
+        void *private_data) {
+    SmbRawCompoundResult *result =
+        static_cast<SmbRawCompoundResult *>(private_data);
+    if (status != SMB2_STATUS_SUCCESS) {
+        record_raw_status(smb2, result, status, false);
+        return;
+    }
+
+    struct smb2_query_info_reply *reply =
+        static_cast<struct smb2_query_info_reply *>(command_data);
+    if (!reply || !reply->output_buffer || !result->stat) {
+        result->rc = -EIO;
+        smb2_set_error(smb2, "SMB stat returned empty output");
+        return;
+    }
+
+    struct smb2_file_all_info *info =
+        static_cast<struct smb2_file_all_info *>(reply->output_buffer);
+    if (result->nterror == 0) {
+        struct smb2_stat_64 *stat = result->stat;
+        memset(stat, 0, sizeof(*stat));
+        stat->smb2_type = SMB2_TYPE_FILE;
+        if (info->basic.file_attributes & SMB2_FILE_ATTRIBUTE_DIRECTORY) {
+            stat->smb2_type = SMB2_TYPE_DIRECTORY;
+        }
+        if (info->basic.file_attributes & SMB2_FILE_ATTRIBUTE_REPARSE_POINT) {
+            stat->smb2_type = SMB2_TYPE_LINK;
+        }
+        stat->smb2_nlink = info->standard.number_of_links;
+        stat->smb2_ino = info->index_number;
+        stat->smb2_size = info->standard.end_of_file;
+        stat->smb2_atime = info->basic.last_access_time.tv_sec;
+        stat->smb2_atime_nsec = info->basic.last_access_time.tv_usec * 1000;
+        stat->smb2_mtime = info->basic.last_write_time.tv_sec;
+        stat->smb2_mtime_nsec = info->basic.last_write_time.tv_usec * 1000;
+        stat->smb2_ctime = info->basic.change_time.tv_sec;
+        stat->smb2_ctime_nsec = info->basic.change_time.tv_usec * 1000;
+        stat->smb2_btime = info->basic.creation_time.tv_sec;
+        stat->smb2_btime_nsec = info->basic.creation_time.tv_usec * 1000;
+    }
+    smb2_free_data(smb2, reply->output_buffer);
+}
+
+/*
+ * 复合 PDU 的回调状态全部位于调用栈；超时销毁上下文时不依赖
+ * libsmb2 高层包装在链尾释放的堆状态，避免链首中止造成泄漏。
+ */
+template <typename Start>
+static int smb_wait_for_raw_compound(
+        SmbBrowseSession *sess,
+        Start start,
+        struct smb2_stat_64 *stat,
+        uint32_t &nterror) {
+    if (!sess || !sess->smb2) return -ECONNRESET;
+    nterror = 0;
+    SmbRawCompoundResult result = {false, 0, 0, stat};
+    const int start_rc = start(&result);
+    if (start_rc != 0) return start_rc;
+
+    const long long deadline = smb_monotonic_millis() +
+        SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
+    while (!result.finished) {
+        const long long remaining_ms = deadline - smb_monotonic_millis();
+        if (remaining_ms <= 0) {
+            destroy_browse_session_locked(sess, false);
+            return -ETIMEDOUT;
+        }
+
+        struct pollfd pfd = {};
+        pfd.fd = smb2_get_fd(sess->smb2);
+        if (pfd.fd < 0) {
+            destroy_browse_session_locked(sess, false);
+            return -ECONNRESET;
+        }
+        pfd.events = smb2_which_events(sess->smb2);
+        const int poll_timeout = remaining_ms < 1000
+            ? static_cast<int>(remaining_ms)
+            : 1000;
+        const int poll_rc = poll(&pfd, 1, poll_timeout);
+        if (poll_rc < 0) {
+            if (errno == EINTR) continue;
+            destroy_browse_session_locked(sess, false);
+            return -ECONNRESET;
+        }
+        const int service_rc = smb2_service(
+            sess->smb2,
+            poll_rc > 0 ? pfd.revents : 0
+        );
+        if (service_rc < 0) {
+            destroy_browse_session_locked(sess, false);
+            return -ECONNRESET;
+        }
+    }
+
+    nterror = result.nterror;
+    return result.rc;
+}
+
+static int queue_raw_stat(
+        struct smb2_context *smb2,
+        const char *path,
+        SmbRawCompoundResult *result) {
+    struct smb2_create_request create_request = {};
+    create_request.requested_oplock_level = SMB2_OPLOCK_LEVEL_NONE;
+    create_request.impersonation_level = SMB2_IMPERSONATION_IMPERSONATION;
+    create_request.desired_access = SMB2_FILE_READ_ATTRIBUTES | SMB2_FILE_READ_EA;
+    create_request.share_access = SMB2_FILE_SHARE_READ | SMB2_FILE_SHARE_WRITE;
+    create_request.create_disposition = SMB2_FILE_OPEN;
+    create_request.name = path;
+
+    struct smb2_pdu *pdu = smb2_cmd_create_async(
+        smb2,
+        &create_request,
+        smb_raw_step_cb,
+        result
+    );
+    if (!pdu) return -ENOMEM;
+
+    struct smb2_query_info_request query_request = {};
+    query_request.info_type = SMB2_0_INFO_FILE;
+    query_request.file_info_class = SMB2_FILE_ALL_INFORMATION;
+    query_request.output_buffer_length = 0xffff;
+    memcpy(query_request.file_id, compound_file_id, SMB2_FD_SIZE);
+    struct smb2_pdu *next_pdu = smb2_cmd_query_info_async(
+        smb2,
+        &query_request,
+        smb_raw_stat_cb,
+        result
+    );
+    if (!next_pdu) {
+        smb2_free_pdu(smb2, pdu);
+        return -ENOMEM;
+    }
+    smb2_add_compound_pdu(smb2, pdu, next_pdu);
+
+    struct smb2_close_request close_request = {};
+    close_request.flags = SMB2_CLOSE_FLAG_POSTQUERY_ATTRIB;
+    memcpy(close_request.file_id, compound_file_id, SMB2_FD_SIZE);
+    next_pdu = smb2_cmd_close_async(
+        smb2,
+        &close_request,
+        smb_raw_final_cb,
+        result
+    );
+    if (!next_pdu) {
+        smb2_free_pdu(smb2, pdu);
+        return -ENOMEM;
+    }
+    smb2_add_compound_pdu(smb2, pdu, next_pdu);
+    smb2_queue_pdu(smb2, pdu);
+    return 0;
+}
+
+static int smb_stat_with_status(
+        SmbBrowseSession *sess,
+        const char *path,
+        struct smb2_stat_64 *st,
+        uint32_t &nterror) {
+    return smb_wait_for_raw_compound(
+        sess,
+        [sess, path](SmbRawCompoundResult *result) {
+            return queue_raw_stat(sess->smb2, path, result);
+        },
+        st,
+        nterror
+    );
+}
+
+static int queue_raw_rename(
+        struct smb2_context *smb2,
+        const char *old_path,
+        const char *new_path,
+        SmbRawCompoundResult *result) {
+    struct smb2_create_request create_request = {};
+    create_request.requested_oplock_level = SMB2_OPLOCK_LEVEL_NONE;
+    create_request.impersonation_level = SMB2_IMPERSONATION_IMPERSONATION;
+    create_request.desired_access =
+        SMB2_GENERIC_READ | SMB2_FILE_READ_ATTRIBUTES | SMB2_DELETE;
+    create_request.share_access = SMB2_FILE_SHARE_READ |
+        SMB2_FILE_SHARE_WRITE | SMB2_FILE_SHARE_DELETE;
+    create_request.create_disposition = SMB2_FILE_OPEN;
+    create_request.name = old_path;
+
+    struct smb2_pdu *pdu = smb2_cmd_create_async(
+        smb2,
+        &create_request,
+        smb_raw_step_cb,
+        result
+    );
+    if (!pdu) return -ENOMEM;
+
+    std::string normalized_new_path(new_path);
+    for (char &ch : normalized_new_path) {
+        if (ch == '/') ch = '\\';
+    }
+    struct smb2_file_rename_info rename_info = {};
+    rename_info.replace_if_exist = 0;
+    rename_info.file_name = reinterpret_cast<const uint8_t *>(
+        normalized_new_path.c_str()
+    );
+    struct smb2_set_info_request set_request = {};
+    set_request.info_type = SMB2_0_INFO_FILE;
+    set_request.file_info_class = SMB2_FILE_RENAME_INFORMATION;
+    memcpy(set_request.file_id, compound_file_id, SMB2_FD_SIZE);
+    set_request.input_data = &rename_info;
+    struct smb2_pdu *next_pdu = smb2_cmd_set_info_async(
+        smb2,
+        &set_request,
+        smb_raw_step_cb,
+        result
+    );
+    if (!next_pdu) {
+        smb2_free_pdu(smb2, pdu);
+        return -ENOMEM;
+    }
+    smb2_add_compound_pdu(smb2, pdu, next_pdu);
+
+    struct smb2_close_request close_request = {};
+    close_request.flags = SMB2_CLOSE_FLAG_POSTQUERY_ATTRIB;
+    memcpy(close_request.file_id, compound_file_id, SMB2_FD_SIZE);
+    next_pdu = smb2_cmd_close_async(
+        smb2,
+        &close_request,
+        smb_raw_final_cb,
+        result
+    );
+    if (!next_pdu) {
+        smb2_free_pdu(smb2, pdu);
+        return -ENOMEM;
+    }
+    smb2_add_compound_pdu(smb2, pdu, next_pdu);
+    smb2_queue_pdu(smb2, pdu);
+    return 0;
+}
+
+static int smb_rename_with_status(
+        SmbBrowseSession *sess,
+        const char *old_path,
+        const char *new_path,
+        uint32_t &nterror) {
+    return smb_wait_for_raw_compound(
+        sess,
+        [sess, old_path, new_path](SmbRawCompoundResult *result) {
+            return queue_raw_rename(
+                sess->smb2,
+                old_path,
+                new_path,
+                result
+            );
+        },
+        nullptr,
+        nterror
+    );
+}
+
+static int queue_raw_create_close(
+        struct smb2_context *smb2,
+        const char *path,
+        uint32_t desired_access,
+        uint32_t file_attributes,
+        uint32_t share_access,
+        uint32_t create_disposition,
+        uint32_t create_options,
+        SmbRawCompoundResult *result) {
+    struct smb2_create_request create_request = {};
+    create_request.requested_oplock_level = SMB2_OPLOCK_LEVEL_NONE;
+    create_request.impersonation_level = SMB2_IMPERSONATION_IMPERSONATION;
+    create_request.desired_access = desired_access;
+    create_request.file_attributes = file_attributes;
+    create_request.share_access = share_access;
+    create_request.create_disposition = create_disposition;
+    create_request.create_options = create_options;
+    create_request.name = path;
+    struct smb2_pdu *pdu = smb2_cmd_create_async(
+        smb2,
+        &create_request,
+        smb_raw_step_cb,
+        result
+    );
+    if (!pdu) return -ENOMEM;
+
+    struct smb2_close_request close_request = {};
+    close_request.flags = SMB2_CLOSE_FLAG_POSTQUERY_ATTRIB;
+    memcpy(close_request.file_id, compound_file_id, SMB2_FD_SIZE);
+    struct smb2_pdu *next_pdu = smb2_cmd_close_async(
+        smb2,
+        &close_request,
+        smb_raw_final_cb,
+        result
+    );
+    if (!next_pdu) {
+        smb2_free_pdu(smb2, pdu);
+        return -ENOMEM;
+    }
+    smb2_add_compound_pdu(smb2, pdu, next_pdu);
+    smb2_queue_pdu(smb2, pdu);
+    return 0;
+}
+
+static int smb_remove_with_status(
+        SmbBrowseSession *sess,
+        const char *path,
+        bool directory,
+        uint32_t &nterror) {
+    return smb_wait_for_raw_compound(
+        sess,
+        [sess, path, directory](SmbRawCompoundResult *result) {
+            return queue_raw_create_close(
+                sess->smb2,
+                path,
+                SMB2_DELETE,
+                directory
+                    ? SMB2_FILE_ATTRIBUTE_DIRECTORY
+                    : SMB2_FILE_ATTRIBUTE_NORMAL,
+                SMB2_FILE_SHARE_READ |
+                    SMB2_FILE_SHARE_WRITE |
+                    SMB2_FILE_SHARE_DELETE,
+                SMB2_FILE_OPEN,
+                SMB2_FILE_DELETE_ON_CLOSE,
+                result
+            );
+        },
+        nullptr,
+        nterror
+    );
+}
+
+static int smb_unlink_with_status(
+        SmbBrowseSession *sess,
+        const char *path,
+        uint32_t &nterror) {
+    return smb_remove_with_status(sess, path, false, nterror);
+}
+
+static int smb_rmdir_with_status(
+        SmbBrowseSession *sess,
+        const char *path,
+        uint32_t &nterror) {
+    return smb_remove_with_status(sess, path, true, nterror);
+}
+
+static int smb_mkdir_with_status(
+        SmbBrowseSession *sess,
+        const char *path,
+        uint32_t &nterror) {
+    return smb_wait_for_raw_compound(
+        sess,
+        [sess, path](SmbRawCompoundResult *result) {
+            return queue_raw_create_close(
+                sess->smb2,
+                path,
+                SMB2_FILE_READ_ATTRIBUTES,
+                SMB2_FILE_ATTRIBUTE_DIRECTORY,
+                SMB2_FILE_SHARE_READ | SMB2_FILE_SHARE_WRITE,
+                SMB2_FILE_CREATE,
+                SMB2_FILE_DIRECTORY_FILE,
+                result
+            );
+        },
+        nullptr,
+        nterror
+    );
+}
+
+static void reset_browse_session_after_failure(SmbBrowseSession *sess, int code) {
+    if (!sess) return;
+    if (code == SMB_ERROR_NETWORK || code == SMB_ERROR_TIMEOUT) {
+        if (sess->smb2) destroy_browse_session_locked(sess, false);
+    } else if (sess->smb2) {
+        sess->last_access = time(NULL);
+    }
+}
+
+static void write_operation_error(int *error_code, int code) {
+    if (error_code) *error_code = code;
+}
+
 static std::unordered_map<long, SmbRootConfig> g_roots;
 static pthread_mutex_t g_roots_mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -118,9 +688,6 @@ static void set_smb_error_code(int code, const char *fmt, ...) {
     snprintf(g_smb_last_error, SMB_ERR_BUF_SIZE, "%d:%s", code, msg);
     pthread_mutex_unlock(&g_smb_error_mutex);
 }
-
-/* 浏览和文件操作共用 libsmb2 返回值到稳定错误码的映射。 */
-static int errno_to_smb_error(int rc);
 
 static bool url_decode(char *dst, size_t dst_capacity, const char *src) {
     if (!dst || dst_capacity == 0 || !src) {
@@ -248,6 +815,20 @@ static bool validate_operation_path(const char *path) {
     if (is_safe_smb_relative_path(path))
         return true;
     set_smb_error_code(8, "unsafe SMB operation path");
+    return false;
+}
+
+static bool validate_mutation_path(const char *path) {
+    if (!validate_operation_path(path)) return false;
+    std::string normalized = path ? path : "";
+    while (!normalized.empty() && normalized.front() == '/') {
+        normalized.erase(normalized.begin());
+    }
+    while (!normalized.empty() && normalized.back() == '/') {
+        normalized.pop_back();
+    }
+    if (!normalized.empty()) return true;
+    set_smb_error_code(SMB_ERROR_PROTOCOL, "SMB mutation path must not target root");
     return false;
 }
 
@@ -697,15 +1278,8 @@ static void invalidate_browse_session(long rootId) {
     if (it != g_browse_sessions.end()) {
         SmbBrowseSession *sess = it->second;
         pthread_mutex_lock(&sess->mutex);
-        if (sess->smb2) {
-            if (sess->connected) {
-                smb2_disconnect_share(sess->smb2);
-            }
-            smb2_destroy_context(sess->smb2);
-            sess->smb2 = nullptr;
-        }
-        sess->connected = false;
-        sess->last_access = 0;
+        /* 配置切换期间不得再发同步 disconnect，直接关闭旧上下文。 */
+        destroy_browse_session_locked(sess, false);
         pthread_mutex_unlock(&sess->mutex);
     }
     pthread_mutex_unlock(&g_sessions_mutex);
@@ -746,11 +1320,10 @@ int smb_add_root(long rootId, const char *host, int port,
     if (existing == g_roots.end() || !same_root_config(existing->second, cfg)) {
         g_roots[rootId] = cfg;
         config_changed = true;
-    }
-    pthread_mutex_unlock(&g_roots_mutex);
-    if (config_changed) {
+        /* roots -> sessions -> session，与会话获取保持同一锁顺序。 */
         invalidate_browse_session(rootId);
     }
+    pthread_mutex_unlock(&g_roots_mutex);
 
     ALOGI(
         "smb_stream: root configured: rootId=%ld host=%s port=%d share=%s subpath=%s changed=%d",
@@ -770,14 +1343,7 @@ void smb_remove_root(long rootId) {
     if (it != g_browse_sessions.end()) {
         SmbBrowseSession *sess = it->second;
         pthread_mutex_lock(&sess->mutex);
-        if (sess->smb2) {
-            if (sess->connected) {
-                smb2_disconnect_share(sess->smb2);
-            }
-            smb2_destroy_context(sess->smb2);
-            sess->smb2 = nullptr;
-        }
-        sess->connected = false;
+        destroy_browse_session_locked(sess);
         pthread_mutex_unlock(&sess->mutex);
         pthread_mutex_destroy(&sess->mutex);
         delete sess;
@@ -797,12 +1363,9 @@ void smb_clear_roots(void) {
     pthread_mutex_lock(&g_sessions_mutex);
     for (auto &pair : g_browse_sessions) {
         SmbBrowseSession *sess = pair.second;
-        if (sess->smb2) {
-            if (sess->connected) {
-                smb2_disconnect_share(sess->smb2);
-            }
-            smb2_destroy_context(sess->smb2);
-        }
+        pthread_mutex_lock(&sess->mutex);
+        destroy_browse_session_locked(sess);
+        pthread_mutex_unlock(&sess->mutex);
         pthread_mutex_destroy(&sess->mutex);
         delete sess;
     }
@@ -814,18 +1377,23 @@ void smb_clear_roots(void) {
 
 /* 获取或创建浏览会话（rootId 级连接缓存）
  * 调用方持有返回 session 的 mutex 后进行 libsmb2 操作
- * 返回: session 指针或 NULL（失败，错误码见 smb_get_last_error）
+ * 返回: session 指针或 NULL（失败，error_code 返回稳定错误码）
  */
-static SmbBrowseSession *get_or_create_browse_session(long rootId) {
+static SmbBrowseSession *get_or_create_browse_session(
+        long rootId,
+        int &error_code,
+        SmbRootConfig &cfg) {
+    error_code = SMB_ERROR_UNKNOWN;
     /* 查找 root 配置 */
     pthread_mutex_lock(&g_roots_mutex);
     auto root_it = g_roots.find(rootId);
     if (root_it == g_roots.end()) {
         pthread_mutex_unlock(&g_roots_mutex);
-        set_smb_error_code(3, "rootId %ld not found", rootId);
+        error_code = SMB_ERROR_NOT_FOUND;
+        set_smb_error_code(error_code, "rootId %ld not found", rootId);
         return NULL;
     }
-    SmbRootConfig cfg = root_it->second;
+    cfg = root_it->second;
     /* 查找或创建浏览会话 */
     pthread_mutex_lock(&g_sessions_mutex);
     auto it = g_browse_sessions.find(rootId);
@@ -849,17 +1417,15 @@ static SmbBrowseSession *get_or_create_browse_session(long rootId) {
     time_t now = time(NULL);
     if (sess->connected && (now - sess->last_access) > SMB_SESSION_IDLE_TIMEOUT) {
         ALOGI("smb_stream: browse session idle timeout, reconnecting rootId=%ld", rootId);
-        smb2_disconnect_share(sess->smb2);
-        smb2_destroy_context(sess->smb2);
-        sess->smb2 = nullptr;
-        sess->connected = false;
+        destroy_browse_session_locked(sess);
     }
 
     if (!sess->connected) {
         sess->smb2 = smb2_init_context();
         if (!sess->smb2) {
+            error_code = SMB_ERROR_UNKNOWN;
             pthread_mutex_unlock(&sess->mutex);
-            set_smb_error_code(99, "smb2_init_context failed");
+            set_smb_error_code(error_code, "smb2_init_context failed");
             return NULL;
         }
         smb2_set_timeout(sess->smb2, SMB_OPERATION_TIMEOUT_SECONDS);
@@ -872,16 +1438,31 @@ static SmbBrowseSession *get_or_create_browse_session(long rootId) {
         }
 
         std::string srv = make_server_str(cfg.host.c_str(), cfg.port);
-        int rc = smb2_connect_share(sess->smb2, srv.c_str(), cfg.share.c_str(),
-                                     cfg.user.empty() ? NULL : cfg.user.c_str());
+        uint32_t nterror = 0;
+        void *command_data = nullptr;
+        int rc = smb_wait_for_async(
+            sess,
+            [sess, &srv, &cfg](smb2_command_cb cb, void *cb_data) {
+                return smb2_connect_share_async(
+                    sess->smb2,
+                    srv.c_str(),
+                    cfg.share.c_str(),
+                    cfg.user.empty() ? NULL : cfg.user.c_str(),
+                    cb,
+                    cb_data
+                );
+            },
+            &command_data,
+            &nterror
+        );
         if (rc != 0) {
-            const char *err = smb2_get_error(sess->smb2);
+            const int code = smb_connect_error(rc, nterror);
+            const char *err = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
             /* P0 教训：destroy 前立即抓取错误 */
-            int code = (rc == -EACCES || rc == -ECONNREFUSED) ? 1 : 7;  // AUTH_FAILED 或 NETWORK
+            error_code = code;
             set_smb_error_code(code, "connect failed: %s", err ? err : "unknown");
             ALOGE("smb_stream: browse connect failed rootId=%ld rc=%d err='%s'", rootId, rc, err ? err : "unknown");
-            smb2_destroy_context(sess->smb2);
-            sess->smb2 = nullptr;
+            destroy_browse_session_locked(sess, false);
             pthread_mutex_unlock(&sess->mutex);
             return NULL;
         }
@@ -914,36 +1495,39 @@ static std::string build_full_path(const SmbRootConfig &cfg, const char *path) {
     return sub + "/" + p;
 }
 
-char *smb_list_dir(long rootId, const char *path) {
-    if (!validate_operation_path(path))
-        return NULL;
-    /* 查找 root 配置 */
-    pthread_mutex_lock(&g_roots_mutex);
-    auto root_it = g_roots.find(rootId);
-    if (root_it == g_roots.end()) {
-        pthread_mutex_unlock(&g_roots_mutex);
-        set_smb_error_code(3, "rootId %ld not found", rootId);
+char *smb_list_dir(long rootId, const char *path, int *error_code) {
+    write_operation_error(error_code, SMB_ERROR_UNKNOWN);
+    if (!validate_operation_path(path)) {
+        write_operation_error(error_code, SMB_ERROR_PROTOCOL);
         return NULL;
     }
-    SmbRootConfig cfg = root_it->second;
-    pthread_mutex_unlock(&g_roots_mutex);
-
-    std::string dir_path = build_full_path(cfg, path);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
+    SmbRootConfig cfg;
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
     if (!sess) {
+        write_operation_error(error_code, session_error);
         return NULL;  // 错误码已设置
     }
 
+    std::string dir_path = build_full_path(cfg, path);
     ALOGI("smb_stream: list_dir rootId=%ld path='%s' full='%s'", rootId, path ? path : "", dir_path.c_str());
 
-    struct smb2dir *dir = smb2_opendir(sess->smb2, dir_path.c_str());
+    int open_rc = -EIO;
+    uint32_t open_nterror = 0;
+    struct smb2dir *dir = smb2_opendir_with_status(
+        sess,
+        dir_path.c_str(),
+        open_rc,
+        open_nterror
+    );
     if (!dir) {
-        const char *err = smb2_get_error(sess->smb2);
-        int code = 8;  // PROTOCOL
+        const int code = smb_browse_error(open_rc, open_nterror);
+        const char *err = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
+        write_operation_error(error_code, code);
         set_smb_error_code(code, "opendir '%s' failed: %s", dir_path.c_str(), err ? err : "unknown");
         ALOGE("smb_stream: opendir failed rootId=%ld path='%s': %s", rootId, dir_path.c_str(), err ? err : "unknown");
-        sess->last_access = time(NULL);
+        reset_browse_session_after_failure(sess, code);
         pthread_mutex_unlock(&sess->mutex);
         return NULL;
     }
@@ -962,11 +1546,7 @@ char *smb_list_dir(long rootId, const char *path) {
         int is_dir = (ent->st.smb2_type == SMB2_TYPE_DIRECTORY) ? 1 : 0;
         long long size = (long long)ent->st.smb2_size;
         long long mtime = (long long)ent->st.smb2_mtime;
-        char entry[512];
-        snprintf(entry, sizeof(entry),
-                 "{\"name\":\"%s\",\"isDirectory\":%d,\"size\":%lld,\"mtime\":%lld}",
-                 json_escape(ent->name).c_str(), is_dir, size, mtime);
-        json += entry;
+        json += smb_build_entry_json(ent->name, is_dir != 0, size, mtime);
     }
     json += "]";
 
@@ -979,43 +1559,42 @@ char *smb_list_dir(long rootId, const char *path) {
     /* 返回 JSON 字符串副本（调用方负责 smb_free_string 释放） */
     char *result = strdup(json.c_str());
     if (!result) {
-        set_smb_error_code(99, "strdup failed (out of memory)");
+        write_operation_error(error_code, SMB_ERROR_UNKNOWN);
+        set_smb_error_code(SMB_ERROR_UNKNOWN, "strdup failed (out of memory)");
         return NULL;
     }
+    write_operation_error(error_code, SMB_ERROR_OK);
     return result;
 }
 
-char *smb_stat(long rootId, const char *path) {
-    if (!validate_operation_path(path))
-        return NULL;
-    /* 查找 root 配置 */
-    pthread_mutex_lock(&g_roots_mutex);
-    auto root_it = g_roots.find(rootId);
-    if (root_it == g_roots.end()) {
-        pthread_mutex_unlock(&g_roots_mutex);
-        set_smb_error_code(3, "rootId %ld not found", rootId);
+char *smb_stat(long rootId, const char *path, int *error_code) {
+    write_operation_error(error_code, SMB_ERROR_UNKNOWN);
+    if (!validate_operation_path(path)) {
+        write_operation_error(error_code, SMB_ERROR_PROTOCOL);
         return NULL;
     }
-    SmbRootConfig cfg = root_it->second;
-    pthread_mutex_unlock(&g_roots_mutex);
+    SmbRootConfig cfg;
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) {
+        write_operation_error(error_code, session_error);
+        return NULL;
+    }
 
     std::string stat_path = build_full_path(cfg, path);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) {
-        return NULL;
-    }
-
     ALOGI("smb_stream: stat rootId=%ld path='%s' full='%s'", rootId, path ? path : "", stat_path.c_str());
 
     struct smb2_stat_64 st;
-    int rc = smb2_stat(sess->smb2, stat_path.c_str(), &st);
+    uint32_t nterror = 0;
+    int rc = smb_stat_with_status(sess, stat_path.c_str(), &st, nterror);
     if (rc != 0) {
-        const char *err = smb2_get_error(sess->smb2);
-        int code = errno_to_smb_error(rc);
+        const int code = smb_browse_error(rc, nterror);
+        const char *err = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
+        write_operation_error(error_code, code);
         set_smb_error_code(code, "stat '%s' failed: %s", stat_path.c_str(), err ? err : "unknown");
         ALOGE("smb_stream: stat failed rootId=%ld path='%s': %s", rootId, stat_path.c_str(), err ? err : "unknown");
-        sess->last_access = time(NULL);
+        reset_browse_session_after_failure(sess, code);
         pthread_mutex_unlock(&sess->mutex);
         return NULL;
     }
@@ -1028,19 +1607,18 @@ char *smb_stat(long rootId, const char *path) {
     const char *name = path ? strrchr(path, '/') : NULL;
     name = name ? name + 1 : (path ? path : "");
 
-    char json[512];
-    snprintf(json, sizeof(json),
-             "{\"name\":\"%s\",\"isDirectory\":%d,\"size\":%lld,\"mtime\":%lld}",
-             json_escape(name).c_str(), is_dir, size, mtime);
+    const std::string json = smb_build_entry_json(name, is_dir != 0, size, mtime);
 
     sess->last_access = time(NULL);
     pthread_mutex_unlock(&sess->mutex);
 
-    char *result = strdup(json);
+    char *result = strdup(json.c_str());
     if (!result) {
-        set_smb_error_code(99, "strdup failed (out of memory)");
+        write_operation_error(error_code, SMB_ERROR_UNKNOWN);
+        set_smb_error_code(SMB_ERROR_UNKNOWN, "strdup failed (out of memory)");
         return NULL;
     }
+    write_operation_error(error_code, SMB_ERROR_OK);
     return result;
 }
 
@@ -1070,20 +1648,13 @@ void smb_set_active_play_path(long long ownerId, const char *uri) {
 
 /* ============ V1 文件操作 ============ */
 
-/* errno → SmbErrorCode 映射 */
-static int errno_to_smb_error(int rc) {
-    if (rc == 0) return 0;  // OK
-    switch (-rc) {
-        case EACCES:  return 2;  // PERMISSION_DENIED
-        case ENOENT:  return 3;  // NOT_FOUND
-        case EEXIST:  return 4;  // ALREADY_EXISTS
-        case ENOTEMPTY: return 5; // NOT_EMPTY
-        case ETIMEDOUT: return 6; // TIMEOUT
-        case ECONNREFUSED:
-        case ECONNRESET:
-        case ENETUNREACH: return 7; // NETWORK
-        default: return 99; // UNKNOWN
-    }
+/* 独立复制会话仍使用同步 API，必须保留 wait_for_reply 的来源判定。 */
+static int smb_copy_error_from_sync_result(struct smb2_context *smb2, int rc) {
+    const uint32_t nterror = smb2
+        ? static_cast<uint32_t>(smb2_get_nterror(smb2))
+        : 0;
+    if (rc == -1 && nterror == 0) return SMB_ERROR_NETWORK;
+    return smb_error_from_failure(rc, nterror);
 }
 
 /* B7 防护：检查文件是否正在播放（Native 层 defense-in-depth）
@@ -1118,130 +1689,122 @@ static bool get_root_config(long rootId, SmbRootConfig &outCfg) {
 }
 
 int smb_rename(long rootId, const char *oldPath, const char *newPath) {
-    if (!validate_operation_path(oldPath) || !validate_operation_path(newPath))
+    if (!validate_mutation_path(oldPath) || !validate_mutation_path(newPath))
         return 8;
     SmbRootConfig cfg;
-    if (!get_root_config(rootId, cfg)) {
-        set_smb_error_code(3, "rootId %ld not found", rootId);
-        return 3;
-    }
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) return session_error;
 
     std::string old_smb = build_full_path(cfg, oldPath);
     std::string new_smb = build_full_path(cfg, newPath);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) return 7;
-
-    int rc = smb2_rename(sess->smb2, old_smb.c_str(), new_smb.c_str());
-    int err = errno_to_smb_error(rc);
+    uint32_t nterror = 0;
+    int rc = smb_rename_with_status(sess, old_smb.c_str(), new_smb.c_str(), nterror);
+    int err = smb_browse_error(rc, nterror);
     if (err != 0) {
-        const char *emsg = smb2_get_error(sess->smb2);
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
         set_smb_error_code(err, "rename '%s'->'%s' failed: %s", old_smb.c_str(), new_smb.c_str(), emsg ? emsg : "unknown");
         ALOGE("smb_stream: rename failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
     }
-    sess->last_access = time(NULL);
+    reset_browse_session_after_failure(sess, err);
     pthread_mutex_unlock(&sess->mutex);
     return err;
 }
 
 int smb_unlink(long rootId, const char *path) {
-    if (!validate_operation_path(path))
+    if (!validate_mutation_path(path))
         return 8;
     SmbRootConfig cfg;
-    if (!get_root_config(rootId, cfg)) {
-        set_smb_error_code(3, "rootId %ld not found", rootId);
-        return 3;
-    }
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) return session_error;
 
     /* B7 防护：文件正在播放时禁止删除 */
     int b7 = check_file_in_use(rootId, path);
     if (b7 != 0) {
         set_smb_error_code(b7, "file is currently being played");
+        sess->last_access = time(NULL);
+        pthread_mutex_unlock(&sess->mutex);
         return b7;
     }
 
     std::string smb_path = build_full_path(cfg, path);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) return 7;
-
-    int rc = smb2_unlink(sess->smb2, smb_path.c_str());
-    int err = errno_to_smb_error(rc);
+    uint32_t nterror = 0;
+    int rc = smb_unlink_with_status(sess, smb_path.c_str(), nterror);
+    int err = smb_browse_error(rc, nterror);
     if (err != 0) {
-        const char *emsg = smb2_get_error(sess->smb2);
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
         set_smb_error_code(err, "unlink '%s' failed: %s", smb_path.c_str(), emsg ? emsg : "unknown");
         ALOGE("smb_stream: unlink failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
     }
-    sess->last_access = time(NULL);
+    reset_browse_session_after_failure(sess, err);
     pthread_mutex_unlock(&sess->mutex);
     return err;
 }
 
 int smb_rmdir(long rootId, const char *path) {
-    if (!validate_operation_path(path))
+    if (!validate_mutation_path(path))
         return 8;
     SmbRootConfig cfg;
-    if (!get_root_config(rootId, cfg)) {
-        set_smb_error_code(3, "rootId %ld not found", rootId);
-        return 3;
-    }
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) return session_error;
 
     std::string smb_path = build_full_path(cfg, path);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) return 7;
-
-    int rc = smb2_rmdir(sess->smb2, smb_path.c_str());
-    int err = errno_to_smb_error(rc);
+    uint32_t nterror = 0;
+    int rc = smb_rmdir_with_status(sess, smb_path.c_str(), nterror);
+    int err = smb_browse_error(rc, nterror);
     if (err != 0) {
-        const char *emsg = smb2_get_error(sess->smb2);
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
         set_smb_error_code(err, "rmdir '%s' failed: %s", smb_path.c_str(), emsg ? emsg : "unknown");
         ALOGE("smb_stream: rmdir failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
     }
-    sess->last_access = time(NULL);
+    reset_browse_session_after_failure(sess, err);
     pthread_mutex_unlock(&sess->mutex);
     return err;
 }
 
 int smb_mkdir(long rootId, const char *path) {
-    if (!validate_operation_path(path))
+    if (!validate_mutation_path(path))
         return 8;
     SmbRootConfig cfg;
-    if (!get_root_config(rootId, cfg)) {
-        set_smb_error_code(3, "rootId %ld not found", rootId);
-        return 3;
-    }
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) return session_error;
 
     std::string smb_path = build_full_path(cfg, path);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) return 7;
-
-    int rc = smb2_mkdir(sess->smb2, smb_path.c_str());
-    int err = errno_to_smb_error(rc);
+    uint32_t nterror = 0;
+    int rc = smb_mkdir_with_status(sess, smb_path.c_str(), nterror);
+    int err = smb_browse_error(rc, nterror);
     if (err != 0) {
-        const char *emsg = smb2_get_error(sess->smb2);
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
         set_smb_error_code(err, "mkdir '%s' failed: %s", smb_path.c_str(), emsg ? emsg : "unknown");
         ALOGE("smb_stream: mkdir failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
     }
-    sess->last_access = time(NULL);
+    reset_browse_session_after_failure(sess, err);
     pthread_mutex_unlock(&sess->mutex);
     return err;
 }
 
 int smb_move_to_trash(long rootId, const char *path, const char *trashRelPath) {
-    if (!validate_operation_path(path) || !validate_operation_path(trashRelPath))
+    if (!validate_mutation_path(path) || !validate_mutation_path(trashRelPath))
         return 8;
     SmbRootConfig cfg;
-    if (!get_root_config(rootId, cfg)) {
-        set_smb_error_code(3, "rootId %ld not found", rootId);
-        return 3;
-    }
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) return session_error;
 
     /* B7 防护：文件正在播放时禁止移动到回收站 */
     int b7 = check_file_in_use(rootId, path);
     if (b7 != 0) {
         set_smb_error_code(b7, "file is currently being played");
+        sess->last_access = time(NULL);
+        pthread_mutex_unlock(&sess->mutex);
         return b7;
     }
 
@@ -1250,99 +1813,103 @@ int smb_move_to_trash(long rootId, const char *path, const char *trashRelPath) {
     const char *basename = strrchr(path, '/');
     basename = basename ? basename + 1 : path;
 
-    std::string trash_rel = trashRelPath ? trashRelPath : ".trash";
-    while (!trash_rel.empty() && trash_rel[0] == '/') trash_rel = trash_rel.substr(1);
-    std::string trash_dir = trash_rel;
-    std::string new_smb = trash_rel + "/" + basename;
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) return 7;
+    std::string trash_dir = build_full_path(cfg, trashRelPath);
+    std::string new_smb = trash_dir.empty()
+        ? std::string(basename)
+        : trash_dir + "/" + basename;
 
     /* 确保回收站目录存在（尝试 mkdir，已存在则忽略错误） */
-    smb2_mkdir(sess->smb2, trash_dir.c_str());
+    uint32_t mkdir_nterror = 0;
+    const int mkdir_rc = smb_mkdir_with_status(sess, trash_dir.c_str(), mkdir_nterror);
+    const int mkdir_error = smb_browse_error(mkdir_rc, mkdir_nterror);
+    const bool trash_exists = mkdir_error == SMB_ERROR_ALREADY_EXISTS;
+    if (mkdir_rc != 0 && !trash_exists) {
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
+        set_smb_error_code(mkdir_error, "mkdir trash '%s' failed: %s", trash_dir.c_str(), emsg ? emsg : "unknown");
+        reset_browse_session_after_failure(sess, mkdir_error);
+        pthread_mutex_unlock(&sess->mutex);
+        return mkdir_error;
+    }
 
-    int rc = smb2_rename(sess->smb2, old_smb.c_str(), new_smb.c_str());
-    int err = errno_to_smb_error(rc);
+    uint32_t nterror = 0;
+    int rc = smb_rename_with_status(sess, old_smb.c_str(), new_smb.c_str(), nterror);
+    int err = smb_browse_error(rc, nterror);
     if (err != 0) {
-        const char *emsg = smb2_get_error(sess->smb2);
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
         set_smb_error_code(err, "move_to_trash '%s'->'%s' failed: %s", old_smb.c_str(), new_smb.c_str(), emsg ? emsg : "unknown");
         ALOGE("smb_stream: move_to_trash failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
     }
-    sess->last_access = time(NULL);
+    reset_browse_session_after_failure(sess, err);
     pthread_mutex_unlock(&sess->mutex);
     return err;
 }
 
 int smb_restore_from_trash(long rootId, const char *trashPath, const char *origPath) {
-    if (!validate_operation_path(trashPath) || !validate_operation_path(origPath))
+    if (!validate_mutation_path(trashPath) || !validate_mutation_path(origPath))
         return 8;
     SmbRootConfig cfg;
-    if (!get_root_config(rootId, cfg)) {
-        set_smb_error_code(3, "rootId %ld not found", rootId);
-        return 3;
-    }
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) return session_error;
 
     std::string old_smb = build_full_path(cfg, trashPath);
     std::string new_smb = build_full_path(cfg, origPath);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) return 7;
-
-    int rc = smb2_rename(sess->smb2, old_smb.c_str(), new_smb.c_str());
-    int err = errno_to_smb_error(rc);
+    uint32_t nterror = 0;
+    int rc = smb_rename_with_status(sess, old_smb.c_str(), new_smb.c_str(), nterror);
+    int err = smb_browse_error(rc, nterror);
     if (err != 0) {
-        const char *emsg = smb2_get_error(sess->smb2);
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
         set_smb_error_code(err, "restore '%s'->'%s' failed: %s", old_smb.c_str(), new_smb.c_str(), emsg ? emsg : "unknown");
         ALOGE("smb_stream: restore failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
     }
-    sess->last_access = time(NULL);
+    reset_browse_session_after_failure(sess, err);
     pthread_mutex_unlock(&sess->mutex);
     return err;
 }
 
 int smb_purge_from_trash(long rootId, const char *trashPath) {
-    if (!validate_operation_path(trashPath))
+    if (!validate_mutation_path(trashPath))
         return 8;
     SmbRootConfig cfg;
-    if (!get_root_config(rootId, cfg)) {
-        set_smb_error_code(3, "rootId %ld not found", rootId);
-        return 3;
-    }
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) return session_error;
 
     std::string smb_path = build_full_path(cfg, trashPath);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) return 7;
-
-    int rc = smb2_unlink(sess->smb2, smb_path.c_str());
-    int err = errno_to_smb_error(rc);
+    uint32_t nterror = 0;
+    int rc = smb_unlink_with_status(sess, smb_path.c_str(), nterror);
+    int err = smb_browse_error(rc, nterror);
     if (err != 0) {
-        const char *emsg = smb2_get_error(sess->smb2);
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
         set_smb_error_code(err, "purge '%s' failed: %s", smb_path.c_str(), emsg ? emsg : "unknown");
         ALOGE("smb_stream: purge failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
     }
-    sess->last_access = time(NULL);
+    reset_browse_session_after_failure(sess, err);
     pthread_mutex_unlock(&sess->mutex);
     return err;
 }
 
 int smb_verify_trash(long rootId, const char *trashRelPath) {
-    if (!validate_operation_path(trashRelPath))
+    if (!validate_mutation_path(trashRelPath))
         return 8;
     SmbRootConfig cfg;
-    if (!get_root_config(rootId, cfg)) {
-        set_smb_error_code(3, "rootId %ld not found", rootId);
-        return 3;
-    }
+    int session_error = SMB_ERROR_UNKNOWN;
+    SmbBrowseSession *sess =
+        get_or_create_browse_session(rootId, session_error, cfg);
+    if (!sess) return session_error;
 
-    std::string trash_dir = trashRelPath ? trashRelPath : ".trash";
-    while (!trash_dir.empty() && trash_dir[0] == '/') trash_dir = trash_dir.substr(1);
-
-    SmbBrowseSession *sess = get_or_create_browse_session(rootId);
-    if (!sess) return 7;
-
+    std::string trash_dir = build_full_path(cfg, trashRelPath);
     /* 步骤1: 尝试 opendir 回收路径，检查是否已存在 */
-    struct smb2dir *dir = smb2_opendir(sess->smb2, trash_dir.c_str());
+    int open_rc = -EIO;
+    uint32_t open_nterror = 0;
+    struct smb2dir *dir = smb2_opendir_with_status(
+        sess,
+        trash_dir.c_str(),
+        open_rc,
+        open_nterror
+    );
     if (dir) {
         /* 回收路径已存在且可读 */
         smb2_closedir(sess->smb2, dir);
@@ -1352,34 +1919,50 @@ int smb_verify_trash(long rootId, const char *trashRelPath) {
         return 0;  // OK
     }
 
-    /* 步骤2: opendir 失败，尝试 mkdir 创建回收路径 */
-    int rc = smb2_mkdir(sess->smb2, trash_dir.c_str());
-    if (rc == 0) {
-        /* 创建成功，再次 opendir 验证可读 */
-        dir = smb2_opendir(sess->smb2, trash_dir.c_str());
-        if (dir) {
-            smb2_closedir(sess->smb2, dir);
-            sess->last_access = time(NULL);
-            pthread_mutex_unlock(&sess->mutex);
-            ALOGI("smb_stream: verify_trash OK (path created) rootId=%ld", rootId);
-            return 0;  // OK
-        }
-        /* mkdir 成功但 opendir 失败 → 权限问题 */
-        set_smb_error_code(2, "trash path created but not readable");
-        sess->last_access = time(NULL);
+    const int open_error = smb_browse_error(open_rc, open_nterror);
+    if (open_error != SMB_ERROR_NOT_FOUND) {
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
+        set_smb_error_code(open_error, "verify_trash opendir '%s' failed: %s", trash_dir.c_str(), emsg ? emsg : "unknown");
+        reset_browse_session_after_failure(sess, open_error);
         pthread_mutex_unlock(&sess->mutex);
-        return 2;  // PERMISSION_DENIED
+        return open_error;
     }
 
-    /* mkdir 失败 → 权限不足或路径冲突 */
-    const char *emsg = smb2_get_error(sess->smb2);
-    int err = errno_to_smb_error(rc);
-    if (err == 4) err = 9;  /* EEXIST → TRASH_VERIFY_FAILED（路径存在但 opendir 失败） */
-    set_smb_error_code(err, "verify_trash mkdir '%s' failed: %s", trash_dir.c_str(), emsg ? emsg : "unknown");
-    ALOGE("smb_stream: verify_trash failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
-    sess->last_access = time(NULL);
+    /* 步骤2: 创建回收路径；已存在也继续执行可读性复验。 */
+    uint32_t mkdir_nterror = 0;
+    const int mkdir_rc = smb_mkdir_with_status(sess, trash_dir.c_str(), mkdir_nterror);
+    const int mkdir_error = smb_browse_error(mkdir_rc, mkdir_nterror);
+    const bool trash_exists = mkdir_error == SMB_ERROR_ALREADY_EXISTS;
+    if (mkdir_rc != 0 && !trash_exists) {
+        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
+        set_smb_error_code(mkdir_error, "verify_trash mkdir '%s' failed: %s", trash_dir.c_str(), emsg ? emsg : "unknown");
+        reset_browse_session_after_failure(sess, mkdir_error);
+        pthread_mutex_unlock(&sess->mutex);
+        return mkdir_error;
+    }
+
+    int verify_rc = -EIO;
+    uint32_t verify_nterror = 0;
+    dir = smb2_opendir_with_status(
+        sess,
+        trash_dir.c_str(),
+        verify_rc,
+        verify_nterror
+    );
+    if (dir) {
+        smb2_closedir(sess->smb2, dir);
+        sess->last_access = time(NULL);
+        pthread_mutex_unlock(&sess->mutex);
+        ALOGI("smb_stream: verify_trash OK rootId=%ld", rootId);
+        return SMB_ERROR_OK;
+    }
+
+    const int verify_error = smb_browse_error(verify_rc, verify_nterror);
+    const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
+    set_smb_error_code(verify_error, "trash path is not readable: %s", emsg ? emsg : "unknown");
+    reset_browse_session_after_failure(sess, verify_error);
     pthread_mutex_unlock(&sess->mutex);
-    return err;
+    return verify_error;
 }
 
 /* ============ V1.5 文件复制 ============ */
@@ -1820,7 +2403,7 @@ static bool cleanup_copy_temp(
             copy_connect(dst_cfg, dst_root_id, false, remaining_ms);
         if (!cleanup_ctx) {
             cleanup_rc = -ENETUNREACH;
-            cleanup_err = errno_to_smb_error(cleanup_rc);
+            cleanup_err = smb_copy_error_from_sync_result(nullptr, cleanup_rc);
             cleanup_message = "reconnect failed";
             if ((original_err == SMB_ERR_CANCELED || original_err == 7) &&
                 attempt + 1 < SMB_COPY_CLEANUP_RETRY_COUNT) {
@@ -1836,7 +2419,7 @@ static bool cleanup_copy_temp(
         }
 
         cleanup_rc = smb2_unlink(cleanup_ctx, tmp_path.c_str());
-        cleanup_err = errno_to_smb_error(cleanup_rc);
+        cleanup_err = smb_copy_error_from_sync_result(cleanup_ctx, cleanup_rc);
         if (cleanup_rc != 0 && cleanup_err != 3) {
             const char *emsg = smb2_get_error(cleanup_ctx);
             cleanup_message = emsg ? emsg : "unknown";
@@ -1921,7 +2504,7 @@ static bool cleanup_copy_backup(
         return false;
     }
     int cleanup_rc = smb2_unlink(cleanup_ctx, bak_path.c_str());
-    int cleanup_err = errno_to_smb_error(cleanup_rc);
+    int cleanup_err = smb_copy_error_from_sync_result(cleanup_ctx, cleanup_rc);
     std::string cleanup_message;
     if (cleanup_rc != 0 && cleanup_err != 3) {
         const char *emsg = smb2_get_error(cleanup_ctx);
@@ -2068,7 +2651,7 @@ static int smb_copy_file_impl(
 ) {
     committed = false;
     residual_paths.clear();
-    if (!validate_operation_path(srcPath) || !validate_operation_path(dstPath))
+    if (!validate_mutation_path(srcPath) || !validate_mutation_path(dstPath))
         return 8;
 
     SmbRootConfig srcCfg, dstCfg;
@@ -2208,7 +2791,7 @@ static int smb_copy_file_impl(
         int rc = smb2_stat(src_ctx, src_smb.c_str(), &st);
         if (rc != 0) {
             const char *emsg = smb2_get_error(src_ctx);
-            err = errno_to_smb_error(rc);
+            err = smb_copy_error_from_sync_result(src_ctx, rc);
             if (err == 99) err = 3;  /* stat 失败大概率不存在 */
             set_smb_error_code(err, "copy stat src '%s' failed: %s", src_smb.c_str(), emsg ? emsg : "unknown");
             break;
@@ -2232,9 +2815,9 @@ static int smb_copy_file_impl(
 
         /* 预清理残留临时文件；无法确认删除时禁止覆盖未知残留。 */
         rc = smb2_unlink(dst_ctx, tmp_smb.c_str());
-        if (rc != 0 && errno_to_smb_error(rc) != 3) {
+        if (rc != 0 && smb_copy_error_from_sync_result(dst_ctx, rc) != 3) {
             const char *emsg = smb2_get_error(dst_ctx);
-            err = errno_to_smb_error(rc);
+            err = smb_copy_error_from_sync_result(dst_ctx, rc);
             set_smb_error_code(
                 err,
                 "copy cleanup stale tmp '%s' failed: %s",
@@ -2354,7 +2937,7 @@ static int smb_copy_file_impl(
             if (rc == 0) {
                 backup_created = true;
             } else {
-                int mapped = errno_to_smb_error(rc);
+                int mapped = smb_copy_error_from_sync_result(dst_ctx, rc);
                 if (mapped != 3) {
                     const char *emsg = smb2_get_error(dst_ctx);
                     err = mapped;
@@ -2373,7 +2956,7 @@ static int smb_copy_file_impl(
         if (rc != 0) {
             const char *rename_error = smb2_get_error(dst_ctx);
             std::string rename_error_copy = rename_error ? rename_error : "unknown";
-            int mapped = errno_to_smb_error(rc);
+            int mapped = smb_copy_error_from_sync_result(dst_ctx, rc);
             bool rollback_failed = false;
             if (backup_created) {
                 int rollback_rc = smb2_rename(dst_ctx, bak_smb.c_str(), dst_smb.c_str());

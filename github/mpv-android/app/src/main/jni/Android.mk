@@ -122,6 +122,8 @@ LOCAL_SRC_FILES := \
 	event.cpp \
 	thumbnail.cpp \
 	thumbnail_headless.cpp \
+	smb_error_mapping.cpp \
+	smb_text_codec.cpp \
 	smb_stream.cpp
 LOCAL_LDLIBS    := -llog -latomic -ljnigraphics
 LOCAL_SHARED_LIBRARIES := swscale avcodec mpv

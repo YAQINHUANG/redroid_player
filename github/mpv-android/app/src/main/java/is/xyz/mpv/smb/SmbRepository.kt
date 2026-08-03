@@ -39,6 +39,9 @@ class SmbRepository(
                 val code = parseErrorCode(native.smbGetLastError())
                 return@withContext ListResult.Error(code)
             }
+            parseJsonErrorCode(json)?.let { code ->
+                return@withContext ListResult.Error(code)
+            }
             val entries = parseEntryArray(json)
             ListResult.Success(entries)
         }
@@ -74,6 +77,9 @@ class SmbRepository(
             if (json == null) {
                 return@withContext FileStatResult(null, parseErrorCode(native.smbGetLastError()))
             }
+            parseJsonErrorCode(json)?.let { code ->
+                return@withContext FileStatResult(null, code)
+            }
             FileStatResult(parseEntry(JSONObject(json)), SmbErrorCode.OK)
         }
     }
@@ -94,7 +100,7 @@ class SmbRepository(
     }
 
     override suspend fun delete(rootId: Long, path: String, isDir: Boolean): Int {
-        if (!SmbPathPolicy.isSafePath(path)) return SmbErrorCode.PROTOCOL
+        if (!SmbPathPolicy.isSafeMutationPath(path)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -111,7 +117,9 @@ class SmbRepository(
 
     // 重命名
     override suspend fun rename(rootId: Long, oldPath: String, newPath: String): Int {
-        if (!SmbPathPolicy.isSafePath(oldPath) || !SmbPathPolicy.isSafePath(newPath)) {
+        if (!SmbPathPolicy.isSafeMutationPath(oldPath) ||
+            !SmbPathPolicy.isSafeMutationPath(newPath)
+        ) {
             return SmbErrorCode.PROTOCOL
         }
         return withContext(Dispatchers.IO) {
@@ -126,7 +134,7 @@ class SmbRepository(
 
     // 新建文件夹
     override suspend fun mkdir(rootId: Long, path: String): Int {
-        if (!SmbPathPolicy.isSafePath(path)) return SmbErrorCode.PROTOCOL
+        if (!SmbPathPolicy.isSafeMutationPath(path)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -139,7 +147,9 @@ class SmbRepository(
 
     // 移动到回收站（B7: 文件正在播放时返回 FILE_IN_USE）
     suspend fun moveToTrash(rootId: Long, path: String, trashRelPath: String): Int {
-        if (!SmbPathPolicy.isSafePath(path) || !SmbPathPolicy.isSafePath(trashRelPath)) {
+        if (!SmbPathPolicy.isSafeMutationPath(path) ||
+            !SmbPathPolicy.isSafeMutationPath(trashRelPath)
+        ) {
             return SmbErrorCode.PROTOCOL
         }
         return withContext(Dispatchers.IO) {
@@ -158,7 +168,9 @@ class SmbRepository(
 
     // 从回收站恢复（B7: 原路径文件正在播放时返回 FILE_IN_USE）
     suspend fun restoreFromTrash(rootId: Long, trashPath: String, origPath: String): Int {
-        if (!SmbPathPolicy.isSafePath(trashPath) || !SmbPathPolicy.isSafePath(origPath)) {
+        if (!SmbPathPolicy.isSafeMutationPath(trashPath) ||
+            !SmbPathPolicy.isSafeMutationPath(origPath)
+        ) {
             return SmbErrorCode.PROTOCOL
         }
         return withContext(Dispatchers.IO) {
@@ -177,7 +189,7 @@ class SmbRepository(
 
     // 从回收站彻底删除
     suspend fun purgeFromTrash(rootId: Long, trashPath: String): Int {
-        if (!SmbPathPolicy.isSafePath(trashPath)) return SmbErrorCode.PROTOCOL
+        if (!SmbPathPolicy.isSafeMutationPath(trashPath)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -190,7 +202,7 @@ class SmbRepository(
 
     // 验证回收站能力（同共享回收路径 + 权限 + 原子重命名）
     suspend fun verifyTrash(rootId: Long, trashRelPath: String): Int {
-        if (!SmbPathPolicy.isSafePath(trashRelPath)) return SmbErrorCode.PROTOCOL
+        if (!SmbPathPolicy.isSafeMutationPath(trashRelPath)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
             when (val inject = ensureNativeRoot(root)) {
@@ -222,7 +234,9 @@ class SmbRepository(
         overwrite: Boolean,
         copyToken: Long
     ): FileCopyResult {
-        if (!SmbPathPolicy.isSafePath(srcPath) || !SmbPathPolicy.isSafePath(dstPath)) {
+        if (!SmbPathPolicy.isSafeMutationPath(srcPath) ||
+            !SmbPathPolicy.isSafeMutationPath(dstPath)
+        ) {
             return FileCopyResult(SmbErrorCode.PROTOCOL)
         }
         return withContext(Dispatchers.IO) {
@@ -341,7 +355,36 @@ class SmbRepository(
     private fun parseErrorCode(msg: String?): Int {
         if (msg == null) return SmbErrorCode.UNKNOWN
         val code = msg.substringBefore(':', "").trim().toIntOrNull()
-        return code ?: SmbErrorCode.UNKNOWN
+        return normalizeErrorCode(code)
+    }
+
+    // Native list/stat 在同一次 JNI 调用内返回的错误对象，避免二次读取全局 last-error 串码。
+    private fun parseJsonErrorCode(json: String): Int? {
+        if (!json.trimStart().startsWith("{")) return null
+        val key = "\"errorCode\":"
+        val start = json.indexOf(key)
+        if (start < 0) return null
+        val digits = json.substring(start + key.length)
+            .takeWhile { it == '-' || it.isDigit() }
+        return normalizeErrorCode(digits.toIntOrNull())
+    }
+
+    private fun normalizeErrorCode(code: Int?): Int = when (code) {
+        SmbErrorCode.OK,
+        SmbErrorCode.AUTH_FAILED,
+        SmbErrorCode.PERMISSION_DENIED,
+        SmbErrorCode.NOT_FOUND,
+        SmbErrorCode.ALREADY_EXISTS,
+        SmbErrorCode.NOT_EMPTY,
+        SmbErrorCode.TIMEOUT,
+        SmbErrorCode.NETWORK,
+        SmbErrorCode.PROTOCOL,
+        SmbErrorCode.TRASH_VERIFY_FAILED,
+        SmbErrorCode.FILE_IN_USE,
+        SmbErrorCode.NATIVE_UNAVAILABLE,
+        SmbErrorCode.CANCELED,
+        SmbErrorCode.UNKNOWN -> code
+        else -> SmbErrorCode.UNKNOWN
     }
 
     sealed class ListResult {

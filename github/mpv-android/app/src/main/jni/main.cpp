@@ -4,6 +4,7 @@
 #include <time.h>
 #include <locale.h>
 #include <atomic>
+#include <vector>
 
 #include <mpv/client.h>
 
@@ -17,8 +18,26 @@ extern "C" {
 #include "jni_utils.h"
 #include "event.h"
 #include "smb_stream.h"
+#include "smb_error_mapping.h"
+#include "smb_text_codec.h"
 
 #define ARRAYLEN(a) (sizeof(a)/sizeof(a[0]))
+
+static jstring new_string_from_utf8(JNIEnv *env, const char *text) {
+    if (!env || !text) return nullptr;
+    std::vector<uint16_t> utf16;
+    if (!smb_utf8_to_utf16(text, utf16)) return nullptr;
+    return env->NewString(
+        reinterpret_cast<const jchar *>(utf16.data()),
+        static_cast<jsize>(utf16.size())
+    );
+}
+
+static jstring smb_error_result(JNIEnv *env, int error_code) {
+    char json[48];
+    snprintf(json, sizeof(json), "{\"errorCode\":%d}", error_code);
+    return new_string_from_utf8(env, json);
+}
 
 extern "C" {
     jni_func(void, create, jobject appctx);
@@ -191,7 +210,7 @@ jni_func(jstring, smbGetLastError) {
     if (!err || !err[0]) {
         return NULL;
     }
-    return env->NewStringUTF(err);
+    return new_string_from_utf8(env, err);
 }
 
 /* ============ V1 多根管理 + 目录枚举 + B7 防护 ============ */
@@ -225,14 +244,15 @@ jni_func(jstring, smbListDir, jlong jrootId, jstring jpath) {
     long rootId = (long)jrootId;
     const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
 
-    char *json = smb_list_dir(rootId, path);
+    int error_code = SMB_ERROR_UNKNOWN;
+    char *json = smb_list_dir(rootId, path, &error_code);
 
     if (path) env->ReleaseStringUTFChars(jpath, path);
 
     if (!json) {
-        return NULL;
+        return smb_error_result(env, error_code);
     }
-    jstring result = env->NewStringUTF(json);
+    jstring result = new_string_from_utf8(env, json);
     smb_free_string(json);
     return result;
 }
@@ -241,14 +261,15 @@ jni_func(jstring, smbStat, jlong jrootId, jstring jpath) {
     long rootId = (long)jrootId;
     const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
 
-    char *json = smb_stat(rootId, path);
+    int error_code = SMB_ERROR_UNKNOWN;
+    char *json = smb_stat(rootId, path, &error_code);
 
     if (path) env->ReleaseStringUTFChars(jpath, path);
 
     if (!json) {
-        return NULL;
+        return smb_error_result(env, error_code);
     }
-    jstring result = env->NewStringUTF(json);
+    jstring result = new_string_from_utf8(env, json);
     smb_free_string(json);
     return result;
 }
@@ -259,7 +280,7 @@ jni_func(jstring, smbSha256, jlong jrootId, jstring jpath) {
     char *hash = smb_sha256(rootId, path);
     if (path) env->ReleaseStringUTFChars(jpath, path);
     if (!hash) return NULL;
-    jstring result = env->NewStringUTF(hash);
+    jstring result = new_string_from_utf8(env, hash);
     smb_free_string(hash);
     return result;
 }
@@ -269,7 +290,7 @@ jni_func(jstring, smbGetActivePlayPath) {
     if (!path || !path[0]) {
         return NULL;
     }
-    return env->NewStringUTF(path);
+    return new_string_from_utf8(env, path);
 }
 
 jni_func(void, smbSetActivePlayPath, jlong jownerId, jstring juri) {
@@ -366,7 +387,7 @@ jni_func(jstring, smbCopyFileResult, jlong jsrcRootId, jstring jsrcPath, jlong j
     if (srcPath) env->ReleaseStringUTFChars(jsrcPath, srcPath);
     if (dstPath) env->ReleaseStringUTFChars(jdstPath, dstPath);
     if (!result) return NULL;
-    jstring ret = env->NewStringUTF(result);
+    jstring ret = new_string_from_utf8(env, result);
     smb_free_string(result);
     return ret;
 }

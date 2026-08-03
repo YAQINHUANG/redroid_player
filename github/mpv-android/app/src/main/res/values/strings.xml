@@ -217,7 +217,9 @@
     <string name="browser_err_not_found">未找到</string>
     <string name="browser_err_auth">身份验证失败</string>
     <string name="browser_err_permission">权限被拒绝</string>
+    <string name="browser_err_timeout">请求超时</string>
     <string name="browser_err_network">网络错误</string>
+    <string name="browser_err_protocol">SMB 协议错误</string>
     <string name="browser_err_native_smb">此构建未包含 SMB 模块。请重新安装完整原生构建的 APK（WSL）。</string>
     <string name="browser_err_unknown">错误</string>
     <string name="browser_new_folder">新建文件夹</string>

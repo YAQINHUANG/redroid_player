@@ -1,5 +1,8 @@
 # 项目覆盖层：Redroid NAS 视频播放器
 
+<!-- 覆盖层保留命令、路径与阶段表长行，按文档约定豁免 MD013。 -->
+<!-- markdownlint-disable MD013 -->
+
 **修订历史:**
 
 - V1 (2026-07-18): 新增项目级规则与进度事实源入口；明确 5555 为只读参考机、5556 为新机，并将时间线性能与 UI 漂移列为重新开发前置门禁。
@@ -25,6 +28,10 @@
 - V9 (2026-07-30): 同步关闭后对抗复审修复、562 项全量单测、WSL Native
   重建和 5556 冷启动/UI 烟测；取消/断网残留矩阵因 SMB 凭证缺失保持
   Required。该门禁关闭后，下一切片固定为 R0-TIMELINE-PERF-4X。
+- V10 (2026-08-03): 同步 V131 提交 `d6d2e3f` 与技术债 B 的 755 项全量回归、
+  WSL Native、5556 既有 SMB 配置保留、list/stat/4K 播放和生命周期证据；明确
+  V1.5 取消/断网/超时/覆盖及 tmp/bak 矩阵已有历史验收，不因 SMB 已配置而重复清理
+  或重测。技术债 B 代码门禁关闭，下一阶段进入外环 5 发布候选总测。
 
 > 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
 
@@ -56,7 +63,7 @@
 | 对抗性审核记录 | `docs/design/27-对抗性审核记录.md` |
 | VA-API 硬解 POC | `docs/design/28-VA-API硬解POC方案与构建记录.md` |
 | 当前进度事实源 | `docs/PROJECT-PROGRESS.md` |
-| 当前对抗性审计 | `docs/superpowers/reviews/2026-07-28-project-adversarial-review.md` |
+| 当前对抗性审计 | `docs/superpowers/reviews/2026-08-03-technical-debt-b-adversarial-review.md` |
 
 ## 3. 基线命令
 
@@ -78,6 +85,7 @@
 - 真实 SMB 长片测试是底座冻结的前置条件
 - 禁止擅自 push；git 操作仅在用户明确要求时执行
 - 双指缩放期间禁止 seek、截图、解码、SMB 请求和双时间线/HUD 重绑；真实双指验收只能在 `192.168.192.159:5556` 完成。
+- 5556 已有 SMB 配置必须原位保留；禁止 uninstall、`pm clear` 或为测试重建根配置。取消、断网、超时、覆盖及 tmp/bak 残留矩阵只在相关实现再次变化或出现新失败时重跑。
 - 当前阶段与阻断项只以 `docs/PROJECT-PROGRESS.md` 为准。
 
 ## 5. 阶段顺序与切片
@@ -101,8 +109,11 @@
 | V2 固定中线时间线 | 时间模型 + 缩略图 + 预览实例 | 时间线可交互 + 降级回退 | feature-addition |
 | V1.5-ACCEPTANCE-2 文件操作验收 | 跨根复制/移动、递归、冲突、取消、断线、串行、播放限流与 UI | ✅ M3-M9/M12 真机矩阵与最终总回归通过；M10/M11 保留 PASS-WARN | verification-before-completion |
 | V1.6 轨道偏好 | 字幕、音轨、外挂匹配 | ✅ `333b353` Closed | — |
-| HEADLESS 性能闭环 | 独立抽帧与手势零 I/O | 性能对照、负载、真实双指通过 | performance-optimization |
-| V1.7 播放历史 | 云端同步与多设备续播 | V1.5 与 HEADLESS 阻断关闭 | feature-addition |
+| HEADLESS 性能闭环 | 独立抽帧与手势零 I/O | ✅ 核心 Closed；80–100 GB 长窗口按用户要求 Deferred | performance-optimization |
+| V1.7-A 本地播放历史 | 本地历史、断电续播与播放器删除 | ✅ 主要门禁通过；删除失败/停止超时保留已接受 PASS-WARN | code-review-bugfix |
+| V1.7-B 云端增强 | 云端同步与多设备续播 | Deferred（最低优先级） | feature-addition |
+| TECH-DEBT-B | SMB 稳定错误码、raw 复合请求所有权与 Activity UI/命令生命周期门 | ✅ 代码门禁 Closed；故障注入与物理长按为 PASS-WARN | refactoring |
+| RELEASE-DEVICE-QA-1 | 最终包、核心旅程、配置保留与差异化总回归 | 当前下一阶段；通过后标记发布候选 | full-product 验证段 |
 
 ## 6. 外环 5 总测清单
 
@@ -110,7 +121,7 @@
 | --- | --- |
 | T1 功能 | SMB 多根浏览 → 播放 → 时间线 → 预览 全旅程 |
 | T2 内容/门禁 | 4K 硬解三项证据 + 许可证审计 + 构建可复现 |
-| T3 性能 | 30min 长播 + 100GB seek + 内存峰值 + scrcpy 帧率 |
+| T3 性能 | 复用已通过的长播/Seek/双指证据，只补当前变更影响的性能差异；80–100 GB 窗口继续 Deferred |
 | T4 平台专项 | Redroid 容器稳定性 + /dev/dri 透传 + 音频输出 |
 
 ## 7. 并行禁区

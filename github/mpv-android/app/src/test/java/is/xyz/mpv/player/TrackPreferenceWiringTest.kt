@@ -28,7 +28,7 @@ class TrackPreferenceWiringTest {
     fun `START_FILE从mpv路径绑定当前会话`() {
         val block = source
             .substringAfter("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
-            .substringBefore("if (!activityIsForeground) return")
+            .substringBefore("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
 
         assertTrue(block.contains("MPVLib.getPropertyString(\"path\")"))
         assertTrue(block.contains("currentFilepath = uri"))
@@ -54,7 +54,7 @@ class TrackPreferenceWiringTest {
         assertTrue(block.indexOf("if (property == \"track-list\")") >= 0)
         assertTrue(
             block.indexOf("if (property == \"track-list\")") <
-                block.indexOf("if (!activityIsForeground) return")
+                block.indexOf("postActivityUi { eventPropertyUi(property, null, metaUpdated) }")
         )
         assertTrue(block.contains("applyTrackPreferences()"))
     }

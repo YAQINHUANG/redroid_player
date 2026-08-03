@@ -11,6 +11,7 @@ import `is`.xyz.mpv.player.ExternalSubtitleMatcher
 import `is`.xyz.mpv.player.PendingTrackPreferenceAdd
 import `is`.xyz.mpv.player.PlayerMenuPopup
 import `is`.xyz.mpv.player.CurrentMediaDeleteCoordinator
+import `is`.xyz.mpv.player.ActivityUiGate
 import `is`.xyz.mpv.player.PlaybackOrigin
 import `is`.xyz.mpv.player.SeekController
 import `is`.xyz.mpv.player.SpeedPanelController
@@ -107,6 +108,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.Future
 
 typealias ActivityResultCallback = (Int, Intent?) -> Unit
 typealias StateRestoreCallback = () -> Unit
@@ -119,13 +121,40 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // for use with stopServiceRunnable
     private val stopServiceHandler = Handler(Looper.getMainLooper())
 
+    // 所有前台 UI 异步任务都在执行时再次校验 token，后台或销毁后自动丢弃。
+    private val activityUiGate = ActivityUiGate()
+
+    private fun postActivityUi(action: () -> Unit) {
+        val token = activityUiGate.captureUiToken() ?: return
+        eventUiHandler.post {
+            if (activityUiGate.isCurrent(token)) action()
+        }
+    }
+
+    private fun executeMpvCommand(action: () -> Unit) {
+        val token = activityUiGate.captureCommandToken() ?: return
+        `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+            if (activityUiGate.isCommandCurrent(token)) action()
+        }
+    }
+
+    private fun <T> submitMpvCommand(action: () -> T): Future<T>? {
+        val token = activityUiGate.captureCommandToken() ?: return null
+        return `is`.xyz.mpv.timeline.MpvCommandGate.submit {
+            if (!activityUiGate.isCommandCurrent(token)) {
+                throw CancellationException("activity destroyed")
+            }
+            action()
+        }
+    }
+
     /**
      * DO NOT USE THIS
      */
     private var activityIsStopped = false
 
-    private var activityIsForeground = true
     private var didResumeBackgroundPlayback = false
+    private var pausedForMultiWindow = false
     private var userIsOperatingSeekbar = false
     private var userIsOperatingTimeline = false
     private val timelineGestureLock = TimelineGestureLock()
@@ -183,6 +212,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var deleteRecoverySessionId = 0L
     private var deleteTimeoutRunnable: Runnable? = null
     private var deleteRecoveryMessageRes = R.string.player_delete_failed
+    private var pendingDeleteSuccess: CurrentMediaDeleteCoordinator.Effect.Success? = null
     private var deleteHistoryRemoved = true
 
     private data class CurrentDeleteTarget(
@@ -206,11 +236,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // V2-INTERACT-1 切片 A：长按倍速
     // 长按进入倍速前的原速，松手恢复
     private var savedPlaybackSpeed: Double = 1.0
+    private var longPressSpeedActive = false
     // 长按倍速目标速度（从 prefs 读取，默认 2.0）
     private var longPressSpeedTarget: Double = 2.0
     // 长按检查调度器：500ms 后回调 gestures.checkLongPress()
     private val longPressHandler = Handler(Looper.getMainLooper())
-    private val longPressRunnable = Runnable { gestures.checkLongPress() }
+    private val longPressRunnable = Runnable {
+        if (activityUiGate.allowsGestures()) gestures.checkLongPress()
+    }
 
     private lateinit var binding: PlayerBinding
     private lateinit var gestures: TouchGestures
@@ -256,8 +289,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             val t = if (userIsOperatingSeekbar) seekController.onStop() else null
             if (t != null && !userIsOperatingTimeline) {
                 // 与时间线 Scrub 共用 Gate，避免松手后与 MainGrab 并发打主实例
-                `is`.xyz.mpv.timeline.MpvCommandGate.execute {
-                    if (deleteBusy) return@execute
+                executeMpvCommand {
+                    if (deleteBusy) return@executeMpvCommand
                     try {
                         MPVLib.command(arrayOf("seek", "$t", "absolute+exact"))
                     } catch (_: Throwable) { /* SeekBar 降级 */ }
@@ -282,19 +315,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // Fade out controls
     private val fadeRunnable = object : Runnable {
         var hasStarted = false
-        private val listener = object : AnimatorListenerAdapter() {
-            override fun onAnimationStart(animation: Animator) { hasStarted = true }
-
-            override fun onAnimationCancel(animation: Animator) { hasStarted = false }
-
-            override fun onAnimationEnd(animation: Animator) {
-                if (hasStarted)
-                    hideControls()
-                hasStarted = false
-            }
-        }
 
         override fun run() {
+            val animationToken = activityUiGate.captureUiToken() ?: return
+            val listener = object : AnimatorListenerAdapter() {
+                override fun onAnimationStart(animation: Animator) { hasStarted = true }
+
+                override fun onAnimationCancel(animation: Animator) { hasStarted = false }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    if (activityUiGate.isCurrent(animationToken) && hasStarted)
+                        hideControls()
+                    hasStarted = false
+                }
+            }
             binding.topBar.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION)
             binding.bottomControls.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION).setListener(listener)
         }
@@ -302,13 +336,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     // Fade out unlock button
     private val fadeRunnable2 = object : Runnable {
-        private val listener = object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator) {
-                binding.unlockBtn.visibility = View.GONE
-            }
-        }
-
         override fun run() {
+            val animationToken = activityUiGate.captureUiToken() ?: return
+            val listener = object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (activityUiGate.isCurrent(animationToken))
+                        binding.unlockBtn.visibility = View.GONE
+                }
+            }
             binding.unlockBtn.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION).setListener(listener)
         }
     }
@@ -317,6 +352,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private val fadeRunnable3 = object : Runnable {
         // okay this doesn't actually fade...
         override fun run() {
+            if (!activityUiGate.allowsUi()) return
             binding.gestureTextView.visibility = View.GONE
         }
     }
@@ -508,7 +544,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         Log.v(TAG, "Exiting.")
 
         // Suppress any further callbacks
-        activityIsForeground = false
+        finishLongPressSpeed()
+        activityUiGate.onDestroy()
+        historySwitchToken++
         deleteTimeoutRunnable?.let(deleteHandler::removeCallbacks)
         deleteTimeoutRunnable = null
         deleteCoordinator.destroy()
@@ -523,6 +561,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
         trackPrefSession.destroy()
         eventUiHandler.removeCallbacksAndMessages(null)
+        fadeHandler.removeCallbacksAndMessages(null)
         timelineController?.releaseAndWait()
         timelineController = null
         // H2-1 修复：双保险，onDestroy 也清理长按倍速调度
@@ -555,6 +594,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // take the background service with us
         stopServiceRunnable.run()
 
+        if (!`is`.xyz.mpv.timeline.MpvCommandGate.awaitIdle(DELETE_STOP_TIMEOUT_MS)) {
+            Log.w(TAG, "mpv command queue did not drain before player destroy")
+        }
         player.removeObserver(this)
         player.destroy()
         super.onDestroy()
@@ -574,7 +616,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             return
         }
         flushHistoryForSwitch {
-            if (!activityIsForeground && didResumeBackgroundPlayback) {
+            if (activityUiGate.isBackground() && didResumeBackgroundPlayback) {
                 if (this.newIntentReplace) {
                     MPVLib.command(arrayOf("loadfile", filepath, "replace"))
                     showToast(getString(R.string.notice_file_play))
@@ -620,6 +662,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (isInMultiWindowMode || isInPictureInPictureMode) {
                 Log.v(TAG, "Going into multi-window mode")
+                finishLongPressSpeed()
+                pausedForMultiWindow = true
+                activityUiGate.onPause()
+                fadeHandler.removeCallbacksAndMessages(null)
+                longPressHandler.removeCallbacks(longPressRunnable)
                 super.onPause()
                 return
             }
@@ -644,6 +691,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun onPauseImpl() {
         val shouldBackground = shouldBackground()
+        finishLongPressSpeed()
         if (shouldBackground)
             BackgroundPlaybackService.grabThumbnail()
         else
@@ -651,8 +699,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // media session uses the same thumbnail
         updateMediaSession()
 
-        activityIsForeground = false
-        eventUiHandler.removeCallbacksAndMessages(null)
+        activityUiGate.onPause()
+        fadeHandler.removeCallbacksAndMessages(null)
         // H2-1 修复：清理长按倍速调度，避免退后台后 500ms 内仍触发 onPropertyChange(LongPressSpeed)
         longPressHandler.removeCallbacks(longPressRunnable)
         if (isFinishing) {
@@ -973,11 +1021,23 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun onResume() {
-        // If we weren't actually in the background (e.g. multi window mode), don't reinitialize stuff
-        if (activityIsForeground) {
+        if (pausedForMultiWindow) {
+            pausedForMultiWindow = false
+            activityUiGate.onResume()
+            pendingDeleteSuccess?.let { effect ->
+                pendingDeleteSuccess = null
+                completeDeleteSuccess(effect)
+            }
             super.onResume()
             return
         }
+        // If we weren't actually in the background (e.g. multi window mode), don't reinitialize stuff
+        if (!activityUiGate.isBackground()) {
+            super.onResume()
+            return
+        }
+
+        activityUiGate.onResume()
 
         if (lockedUI) { // precaution
             Log.w(TAG, "resumed with locked UI, unlocking")
@@ -988,12 +1048,28 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         hideControls()
         readSettings()
 
-        activityIsForeground = true
         // stop background service with a delay
         stopServiceHandler.removeCallbacks(stopServiceRunnable)
         stopServiceHandler.postDelayed(stopServiceRunnable, 1000L)
 
+        pendingDeleteSuccess?.let { effect ->
+            pendingDeleteSuccess = null
+            completeDeleteSuccess(effect)
+            super.onResume()
+            return
+        }
+
         refreshUi()
+        setDeleteBusy(deleteBusy)
+        if (deleteBusy) {
+            binding.deleteBtn.visibility = View.GONE
+        } else if (currentFilepath == null) {
+            deleteTarget = null
+            binding.deleteBtn.visibility = View.GONE
+        } else {
+            timelineController?.setPlaybackUri(currentFilepath)
+            currentFilepath?.let(::refreshDeleteCapability)
+        }
 
         super.onResume()
     }
@@ -1043,6 +1119,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun isHistoryCurrent(generation: Long, uri: String? = null): Boolean {
+        if (activityUiGate.isDestroyed()) return false
         if (historyGeneration != generation || historyDeleteRequested) return false
         if (!checkpointController.isCurrent(generation)) return false
         return uri == null || checkpointController.currentUri(generation) == uri
@@ -1058,7 +1135,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         val position = saved?.position ?: 0L
         when (val action = checkpointController.onLoaded(generation, position, duration)) {
             is PlaybackCheckpointController.Action.ResumeAt -> {
-                `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+                executeMpvCommand {
                     if (isHistoryCurrent(generation, uri)) {
                         MPVLib.command(
                             arrayOf(
@@ -1167,24 +1244,34 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 Log.w(TAG, "switch history write failed: ${e.message}")
             }
             eventUiHandler.post {
-                if (token == historySwitchToken && !deleteBusy) afterFlush()
+                if (!activityUiGate.isDestroyed() &&
+                    token == historySwitchToken &&
+                    historyGeneration == generation &&
+                    checkpointController.currentUri(generation) == uri &&
+                    !deleteBusy
+                ) {
+                    afterFlush()
+                }
             }
         }
     }
 
     private fun refreshDeleteCapability(uri: String) {
-        if (!::binding.isInitialized) return
+        if (!::binding.isInitialized || !activityUiGate.allowsUi() || deleteBusy) return
         deleteTarget = null
         binding.deleteBtn.visibility = View.GONE
         lifecycleScope.launch {
             val target = resolveDeleteTarget(uri)
             if (currentFilepath != uri || deleteBusy || isFinishing) return@launch
             deleteTarget = target
-            if (target?.origin?.canDelete == true) {
-                binding.deleteBtn.visibility = View.VISIBLE
-                showControls()
-            } else {
-                binding.deleteBtn.visibility = View.GONE
+            postActivityUi {
+                if (currentFilepath != uri || deleteBusy || isFinishing) return@postActivityUi
+                if (target?.origin?.canDelete == true) {
+                    binding.deleteBtn.visibility = View.VISIBLE
+                    showControls()
+                } else {
+                    binding.deleteBtn.visibility = View.GONE
+                }
             }
         }
     }
@@ -1252,7 +1339,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun showDeleteConfirmDialog() {
-        if (deleteBusy) return
+        if (!activityUiGate.allowsUi() || deleteBusy) return
         val uri = currentFilepath ?: return
         val cachedTarget = deleteTarget?.takeIf {
             it.origin.uri == uri && it.origin.canDelete
@@ -1263,17 +1350,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
         lifecycleScope.launch {
             val target = resolveDeleteTarget(uri)
-            if (currentFilepath != uri || deleteBusy) return@launch
-            if (target == null || !target.origin.canDelete) {
-                showToast(getString(R.string.player_delete_permission))
-                return@launch
+            postActivityUi {
+                if (currentFilepath != uri || deleteBusy) return@postActivityUi
+                if (target == null || !target.origin.canDelete) {
+                    showToast(getString(R.string.player_delete_permission))
+                    return@postActivityUi
+                }
+                deleteTarget = target
+                presentDeleteConfirmDialog(target)
             }
-            deleteTarget = target
-            presentDeleteConfirmDialog(target)
         }
     }
 
     private fun presentDeleteConfirmDialog(target: CurrentDeleteTarget) {
+        if (!activityUiGate.allowsUi()) return
         val modeText = if (target.smbMode == TrashDeleteMode.RECYCLABLE) {
             getString(R.string.player_delete_recyclable)
         } else {
@@ -1335,10 +1425,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
             if (!released) return false
             withContext(Dispatchers.IO) {
-                val idleFuture = `is`.xyz.mpv.timeline.MpvCommandGate.submit {
+                val idleFuture = submitMpvCommand {
                     // idle=once 会在 stop 后关闭核心；删除失败恢复前必须让主实例保持存活。
                     MPVLib.setPropertyString("idle", "yes")
-                }
+                } ?: return@withContext false
                 try {
                     idleFuture.get(DELETE_STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                 } catch (e: Exception) {
@@ -1357,20 +1447,23 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         sessionId: Long,
         snapshot: CurrentMediaDeleteCoordinator.Snapshot,
     ) {
+        if (activityUiGate.isDestroyed()) return
         if (!deleteCoordinator.onPreparationFailed(sessionId)) return
         deleteSessionId = 0L
         historyDeleteRequested = false
         deleteBusy = false
         restorePlayerAfterDelete()
-        timelineController?.setPlaybackUri(currentFilepath)
         if (currentFilepath == snapshot.uri) player.paused = !snapshot.wasPlaying
-        setDeleteBusy(false)
-        showToast(
-            getString(
-                if (currentFilepath == snapshot.uri) R.string.player_delete_failed
-                else R.string.player_delete_media_changed,
-            ),
-        )
+        postActivityUi {
+            timelineController?.setPlaybackUri(currentFilepath)
+            setDeleteBusy(false)
+            showToast(
+                getString(
+                    if (currentFilepath == snapshot.uri) R.string.player_delete_failed
+                    else R.string.player_delete_media_changed,
+                ),
+            )
+        }
     }
 
     private fun restorePlayerAfterDelete() {
@@ -1382,6 +1475,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun setDeleteBusy(busy: Boolean) {
+        if (!activityUiGate.allowsUi()) return
         val enabled = !busy
         binding.deleteBtn.isEnabled = enabled
         binding.backBtn.isEnabled = enabled
@@ -1421,16 +1515,19 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun applyDeleteEffect(effect: CurrentMediaDeleteCoordinator.Effect?) {
+        if (activityUiGate.isDestroyed()) return
         when (effect) {
             null -> Unit
             is CurrentMediaDeleteCoordinator.Effect.Prepare -> Unit
             is CurrentMediaDeleteCoordinator.Effect.Stop -> {
-                `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+                executeMpvCommand {
                     try {
                         MPVLib.command(arrayOf("stop"))
                     } catch (e: Exception) {
                         Log.w(TAG, "delete stop command failed: ${e.message}")
+                        if (activityUiGate.isDestroyed()) return@executeMpvCommand
                         eventUiHandler.post {
+                            if (activityUiGate.isDestroyed()) return@post
                             deleteRecoveryMessageRes = R.string.player_delete_stop_timeout
                             applyDeleteEffect(deleteCoordinator.onStopTimeout(effect.sessionId))
                         }
@@ -1521,11 +1618,15 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         deleteRecoverySnapshot = effect.snapshot
         historyDeleteRequested = true
         scheduleDeleteRecoveryTimeout(effect.sessionId)
-        try {
-            MPVLib.command(arrayOf("loadfile", effect.snapshot.uri, "replace"))
-        } catch (e: Exception) {
-            Log.w(TAG, "delete recovery load failed: ${e.message}")
-            failDeleteRecovery(effect.sessionId)
+        executeMpvCommand {
+            try {
+                MPVLib.command(arrayOf("loadfile", effect.snapshot.uri, "replace"))
+            } catch (e: Exception) {
+                Log.w(TAG, "delete recovery load failed: ${e.message}")
+                eventUiHandler.post {
+                    if (!activityUiGate.isDestroyed()) failDeleteRecovery(effect.sessionId)
+                }
+            }
         }
     }
 
@@ -1533,9 +1634,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         cancelDeleteTimeout()
         val snapshot = effect.snapshot
         val generation = historyGeneration
-        `is`.xyz.mpv.timeline.MpvCommandGate.execute {
+        executeMpvCommand {
             val restored = try {
-                if (deleteRecoverySessionId != effect.sessionId ||
+                if (activityUiGate.isDestroyed() ||
+                    deleteRecoverySessionId != effect.sessionId ||
                     historyGeneration != generation ||
                     !checkpointController.isCurrent(generation) ||
                     checkpointController.currentUri(generation) != snapshot.uri
@@ -1550,7 +1652,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 Log.w(TAG, "restore deleted media snapshot failed: ${e.message}")
                 false
             }
+            if (activityUiGate.isDestroyed()) return@executeMpvCommand
             eventUiHandler.post {
+                if (activityUiGate.isDestroyed()) return@post
                 if (deleteRecoverySessionId != effect.sessionId) return@post
                 if (historyGeneration != generation ||
                     !checkpointController.isCurrent(generation) ||
@@ -1576,18 +1680,21 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 historyDeleteRequested = false
                 deleteBusy = false
                 restorePlayerAfterDelete()
-                timelineController?.setPlaybackUri(snapshot.uri)
-                deleteTarget?.let {
-                    binding.deleteBtn.visibility = if (it.origin.canDelete) View.VISIBLE else View.GONE
+                postActivityUi {
+                    timelineController?.setPlaybackUri(snapshot.uri)
+                    deleteTarget?.let {
+                        binding.deleteBtn.visibility = if (it.origin.canDelete) View.VISIBLE else View.GONE
+                    }
+                    setDeleteBusy(false)
+                    showToast(getString(deleteRecoveryMessageRes))
                 }
-                setDeleteBusy(false)
-                showToast(getString(deleteRecoveryMessageRes))
                 deleteRecoveryMessageRes = R.string.player_delete_failed
             }
         }
     }
 
     private fun failDeleteRecovery(sessionId: Long) {
+        if (activityUiGate.isDestroyed()) return
         if (deleteRecoverySessionId != sessionId) return
         cancelDeleteTimeout()
         deleteCoordinator.onRecoveryFailed(sessionId)
@@ -1602,13 +1709,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         setDeleteBusy(false)
         currentFilepath?.let { uri ->
             refreshDeleteCapability(uri)
-            timelineController?.setPlaybackUri(uri)
+            postActivityUi { timelineController?.setPlaybackUri(uri) }
         }
         if (isHistoryCurrent(historyGeneration)) applyHistoryResumeIfReady()
         showToast(getString(R.string.player_delete_recovery_failed))
     }
 
     private fun completeDeleteSuccess(effect: CurrentMediaDeleteCoordinator.Effect.Success) {
+        if (activityUiGate.isDestroyed()) return
+        if (!activityUiGate.allowsUi()) {
+            pendingDeleteSuccess = effect
+            return
+        }
         cancelDeleteTimeout()
         historyDeleteRequested = true
         val target = deleteTarget
@@ -2152,6 +2264,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun showToast(msg: String, cancel: Boolean = false) {
+        if (!activityUiGate.allowsUi()) return
         if (cancel)
             toast?.cancel()
         toast = Toast.makeText(this, msg, Toast.LENGTH_SHORT).apply {
@@ -3261,7 +3374,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // mpv events
 
     private fun eventPropertyUi(property: String, dummy: Any?, metaUpdated: Boolean) {
-        if (!activityIsForeground) return
         when (property) {
             "current-tracks/audio/selected", "current-tracks/video/image" -> updateAudioUI()
             "hwdec-current" -> updateDecoderButton()
@@ -3271,7 +3383,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun eventPropertyUi(property: String, value: Boolean) {
-        if (!activityIsForeground) return
         when (property) {
             "pause" -> updatePlaybackStatus(value)
             "mute" -> { // indirectly from updateAudioPresence()
@@ -3281,7 +3392,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun eventPropertyUi(property: String, value: Long) {
-        if (!activityIsForeground) return
         when (property) {
             "time-pos" -> updatePlaybackPos(
                 psc.positionSec,
@@ -3295,7 +3405,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun eventPropertyUi(property: String, value: Double) {
-        if (!activityIsForeground) return
         when (property) {
             "time-pos/full" -> updatePlaybackPos(
                 psc.positionSec,
@@ -3313,7 +3422,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun eventPropertyUi(property: String, value: String, metaUpdated: Boolean) {
-        if (!activityIsForeground) return
         when (property) {
             "speed" -> updateSpeedButton()
         }
@@ -3322,7 +3430,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun eventUi(eventId: Int) {
-        if (!activityIsForeground) return
         if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
             timelineController?.onMpvPlaybackRestart()
             // V1.6 通知偏好 applier（当前空实现，保留以维持状态机完整性）
@@ -3367,8 +3474,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             return
         }
 
-        if (!activityIsForeground) return
-        eventUiHandler.post { eventPropertyUi(property, null, metaUpdated) }
+        postActivityUi { eventPropertyUi(property, null, metaUpdated) }
     }
 
     override fun eventProperty(property: String, value: Boolean) {
@@ -3392,8 +3498,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             recordHistoryPause()
         }
 
-        if (!activityIsForeground) return
-        eventUiHandler.post { eventPropertyUi(property, value) }
+        postActivityUi { eventPropertyUi(property, value) }
     }
 
     override fun eventProperty(property: String, value: Long) {
@@ -3405,8 +3510,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             recordHistoryPosition()
         }
 
-        if (!activityIsForeground) return
-        eventUiHandler.post { eventPropertyUi(property, value) }
+        postActivityUi { eventPropertyUi(property, value) }
     }
 
     override fun eventProperty(property: String, value: Double) {
@@ -3418,8 +3522,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             recordHistoryPosition()
         }
 
-        if (!activityIsForeground) return
-        eventUiHandler.post { eventPropertyUi(property, value) }
+        postActivityUi { eventPropertyUi(property, value) }
     }
 
     override fun eventProperty(property: String, value: String) {
@@ -3428,8 +3531,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (metaUpdated)
             updateMediaSession()
 
-        if (!activityIsForeground) return
-        eventUiHandler.post { eventPropertyUi(property, value, metaUpdated) }
+        postActivityUi { eventPropertyUi(property, value, metaUpdated) }
     }
 
     override fun eventEndFile(reason: Int) {
@@ -3453,20 +3555,19 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         )
         MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
         onDeleteEndFile()
-        eventUiHandler.post {
-            if (currentFilepath == endedUri) {
-                currentFilepath = null
-                if (!deleteBusy) {
-                    deleteTarget = null
-                    binding.deleteBtn.visibility = View.GONE
-                }
+        if (currentFilepath == endedUri) {
+            currentFilepath = null
+            if (!deleteBusy) deleteTarget = null
+        }
+        postActivityUi {
+            if (currentFilepath == null && !deleteBusy) {
+                binding.deleteBtn.visibility = View.GONE
             }
         }
         psc.eof()
         updateMediaSession()
 
-        if (!activityIsForeground) return
-        eventUiHandler.post { eventUi(MpvEvent.MPV_EVENT_END_FILE) }
+        postActivityUi { eventUi(MpvEvent.MPV_EVENT_END_FILE) }
     }
 
     override fun event(eventId: Int) {
@@ -3510,7 +3611,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     currentFilepath = uri
                     if (!deleteBusy) {
                         refreshDeleteCapability(uri)
-                        timelineController?.setPlaybackUri(uri)
+                        postActivityUi { timelineController?.setPlaybackUri(uri) }
                     }
                     startTrackPreferenceSession(uri, generation)
                 }
@@ -3539,8 +3640,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
         }
 
-        if (!activityIsForeground) return
-        eventUiHandler.post { eventUi(eventId) }
+        postActivityUi { eventUi(eventId) }
     }
 
     // Gesture handler
@@ -3559,10 +3659,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         fadeHandler.postDelayed(fadeRunnable3, 500L)
     }
 
+    private fun finishLongPressSpeed() {
+        if (longPressSpeedActive) {
+            player.playbackSpeed = savedPlaybackSpeed
+        }
+        timelineGestureLock.release(GestureLockOwner.VIDEO)
+        longPressSpeedActive = false
+        if (activityUiGate.allowsUi() && ::binding.isInitialized) {
+            binding.gestureTextView.visibility = View.GONE
+        }
+    }
+
     override fun onPropertyChange(p: PropertyChange, diff: Float) {
-        // H2-1 修复：Activity 退后台/销毁后，longPressHandler 仍可能投递 longPressRunnable
-        // 触发 onPropertyChange(LongPressSpeed) 操作已销毁的 player，需入口守卫
-        if (!activityIsForeground) return
+        // Activity 退后台/销毁后，手势回调不得再触碰 player 或 binding。
+        if (!activityUiGate.allowsGestures()) return
         if (userIsOperatingTimeline || !timelineGestureLock.allowsVideoGestures()) {
             if (p == PropertyChange.Seek || p == PropertyChange.Finalize) return
         }
@@ -3604,8 +3714,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 val newPos = newPosExact.roundToInt()
                 val newDiff = (newPosExact - initialSeek).roundToInt()
                 // 视频区横滑与时间线共用 Gate，避免与 Scrub 并发
-                `is`.xyz.mpv.timeline.MpvCommandGate.execute {
-                    if (deleteBusy) return@execute
+                executeMpvCommand {
+                    if (deleteBusy) return@executeMpvCommand
                     try {
                         if (smoothSeekGesture) {
                             player.timePos = newPosExact.toDouble()
@@ -3666,16 +3776,16 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
              * 倍速期间不调度 seek/截图/解码/SMB（与时间线手势锁配合，避免热路径干扰） */
             PropertyChange.LongPressSpeed -> {
                 if (diff > 0.5f) {
-                    savedPlaybackSpeed = player.playbackSpeed ?: 1.0
+                    if (!longPressSpeedActive) {
+                        savedPlaybackSpeed = player.playbackSpeed ?: 1.0
+                        longPressSpeedActive = true
+                    }
                     player.playbackSpeed = longPressSpeedTarget
                     gestureTextView.text = getString(R.string.long_press_speed_label) + " " +
                         String.format("%.1f×", longPressSpeedTarget)
                     gestureTextView.visibility = View.VISIBLE
                 } else {
-                    player.playbackSpeed = savedPlaybackSpeed
-                    gestureTextView.visibility = View.GONE
-                    // H1：退出倍速必须释放 VIDEO 锁，避免锁泄漏
-                    timelineGestureLock.release(GestureLockOwner.VIDEO)
+                    finishLongPressSpeed()
                 }
             }
         }
@@ -3693,24 +3803,26 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // 从 currentFilepath 解析 rootId（C1 修复：不再从 intent extra 取）
     // rootId 解析失败（nassmb:// 但 URI 异常）→ Toast 拒绝并返回（M4 修复）
     // path+rootId 去重：已存在则 Toast 提示，否则新增
-    // H2-2 修复：对齐 saveRecent 模式加 try-catch，避免数据库异常被 GlobalScope 静默吞掉
+    // 收藏任务绑定 Activity 生命周期，结果 UI 仍需执行时复核前台代次。
     private fun addCurrentFavorite() {
         val path = currentFilepath ?: run {
-            Toast.makeText(this, R.string.player_favorite_root_missing, Toast.LENGTH_SHORT).show()
+            showToast(getString(R.string.player_favorite_root_missing))
             return
         }
-        kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        lifecycleScope.launch {
             try {
-                val dao = `is`.xyz.mpv.data.dao.ManualQuickAccessDao(this@MPVActivity)
-                val result = `is`.xyz.mpv.player.FavoriteController.addFavorite(dao, path)
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                    val msgRes = when (result) {
-                        `is`.xyz.mpv.player.AddFavoriteResult.Added -> R.string.player_favorite_added
-                        `is`.xyz.mpv.player.AddFavoriteResult.Updated -> R.string.player_favorite_exists
-                        `is`.xyz.mpv.player.AddFavoriteResult.RejectedRootMissing -> R.string.player_favorite_root_missing
-                    }
-                    Toast.makeText(this@MPVActivity, msgRes, Toast.LENGTH_SHORT).show()
+                val result = withContext(Dispatchers.IO) {
+                    val dao = `is`.xyz.mpv.data.dao.ManualQuickAccessDao(applicationContext)
+                    `is`.xyz.mpv.player.FavoriteController.addFavorite(dao, path)
                 }
+                val msgRes = when (result) {
+                    `is`.xyz.mpv.player.AddFavoriteResult.Added -> R.string.player_favorite_added
+                    `is`.xyz.mpv.player.AddFavoriteResult.Updated -> R.string.player_favorite_exists
+                    `is`.xyz.mpv.player.AddFavoriteResult.RejectedRootMissing -> R.string.player_favorite_root_missing
+                }
+                postActivityUi { showToast(getString(msgRes)) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.w(TAG, "addCurrentFavorite failed: ${e.message}")
             }

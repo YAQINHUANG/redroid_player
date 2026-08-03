@@ -24,11 +24,12 @@ int smb_add_root(long rootId, const char *host, int port,
 void smb_remove_root(long rootId);
 void smb_clear_roots(void);
 
-/* 目录枚举/属性：返回 JSON 字符串（调用方负责 smb_free_string 释放），NULL 表示失败（错误码见 smb_get_last_error） */
+/* 目录枚举/属性：返回 JSON 字符串（调用方负责 smb_free_string 释放）。
+ * 失败时通过 error_code 输出稳定码；错误文本仍可由 smb_get_last_error 查询。 */
 /* list_dir JSON 格式: [{"name":"...","isDirectory":0|1,"size":N,"mtime":N}, ...] */
 /* stat JSON 格式: {"name":"...","isDirectory":0|1,"size":N,"mtime":N} */
-char *smb_list_dir(long rootId, const char *path);
-char *smb_stat(long rootId, const char *path);
+char *smb_list_dir(long rootId, const char *path, int *error_code);
+char *smb_stat(long rootId, const char *path, int *error_code);
 /* 只读计算单个文件的 SHA-256；成功返回 64 位小写十六进制，调用方以 smb_free_string 释放。 */
 char *smb_sha256(long rootId, const char *path);
 void smb_free_string(char *str);

@@ -16,6 +16,10 @@ object SmbPathPolicy {
         return path.split('/').none { it == "." || it == ".." }
     }
 
+    /** 写入、重命名和删除目标不得指向配置根。 */
+    fun isSafeMutationPath(path: String): Boolean =
+        isSafePath(path) && path.trim('/').isNotEmpty()
+
     /** 将 UI 输入规范化为 Native 使用的共享内相对路径。 */
     fun normalizeSubpath(raw: String): String? {
         val normalized = raw.trim().trim('/')
