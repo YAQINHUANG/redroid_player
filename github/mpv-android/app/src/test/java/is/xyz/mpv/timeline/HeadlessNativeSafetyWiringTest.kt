@@ -26,6 +26,15 @@ class HeadlessNativeSafetyWiringTest {
     }
 
     @Test
+    fun `跨线程取消必须看见无头实例初始化状态`() {
+        val frameSource = source(
+            "src/main/java/is/xyz/mpv/timeline/MpvHeadlessFilmstripFrameSource.kt"
+        )
+
+        assertTrue(frameSource.contains("@Volatile\n    private var initialized = false"))
+    }
+
+    @Test
     fun `无头加载和seek事件必须绑定异步请求编号`() {
         val nativeSource = source("src/main/jni/thumbnail_headless.cpp")
         assertTrue(nativeSource.contains("MPV_EVENT_COMMAND_REPLY"))

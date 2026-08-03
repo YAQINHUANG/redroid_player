@@ -17,6 +17,7 @@ class MpvHeadlessFilmstripFrameSource(
     private val context: Context
 ) : FilmstripFrameSource {
 
+    @Volatile
     private var initialized = false
     private var currentUri: String? = null
 

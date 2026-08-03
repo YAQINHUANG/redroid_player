@@ -209,13 +209,23 @@ class BrowserVideoThumbnailLoader(
             )
 
             if (bitmap == null) continue
-            cache.put(pending.request.key, bitmap)
+            if (!putCacheIfCurrent(pending.request.key, bitmap, pending.generation)) continue
             callbackExecutor.execute {
                 if (!pending.handle.isCanceled && isCurrent(pending.generation)) {
                     pending.onResult(bitmap)
                 }
             }
         }
+    }
+
+    private fun putCacheIfCurrent(
+        key: BrowserThumbnailKey,
+        bitmap: Bitmap,
+        expectedGeneration: Long
+    ): Boolean = synchronized(lock) {
+        if (closed || generation != expectedGeneration) return@synchronized false
+        cache.put(key, bitmap)
+        true
     }
 
     private fun isCurrent(expected: Long): Boolean = synchronized(lock) {

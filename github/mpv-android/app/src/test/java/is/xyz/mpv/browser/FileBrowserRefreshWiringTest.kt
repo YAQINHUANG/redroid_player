@@ -35,6 +35,14 @@ class FileBrowserRefreshWiringTest {
     }
 
     @Test
+    fun `目录异步结果必须经过加载代次校验`() {
+        assertTrue(fragmentSource.contains("BrowserDirectoryLoadGate"))
+        assertTrue(fragmentSource.contains("directoryLoadGate.nextRequest()"))
+        assertTrue(fragmentSource.contains("directoryLoadGate.isCurrent(request)"))
+        assertTrue(fragmentSource.contains("directoryLoadGate.invalidate()"))
+    }
+
+    @Test
     fun `文件夹显示手动刷新按钮并直接重新加载当前目录`() {
         assertTrue(fragmentSource.contains("btnRefresh"))
         assertTrue(fragmentSource.contains("btnRefresh.setOnClickListener { loadCurrentDir() }"))
@@ -52,5 +60,16 @@ class FileBrowserRefreshWiringTest {
         assertTrue(layoutSource.contains("android:layout_weight=\"1\""))
         assertTrue(layoutSource.contains("@string/browser_search_scope"))
         assertTrue(layoutSource.contains("@+id/btnFilterVideo"))
+    }
+
+    @Test
+    fun `浏览错误码必须显示稳定的认证权限超时网络协议消息`() {
+        assertTrue(fragmentSource.contains("SmbErrorCode.AUTH_FAILED -> getString(R.string.browser_err_auth)"))
+        assertTrue(fragmentSource.contains("SmbErrorCode.PERMISSION_DENIED -> getString(R.string.browser_err_permission)"))
+        assertTrue(fragmentSource.contains("SmbErrorCode.TIMEOUT -> getString(R.string.browser_err_timeout)"))
+        assertTrue(fragmentSource.contains("SmbErrorCode.NETWORK -> getString(R.string.browser_err_network)"))
+        assertTrue(fragmentSource.contains("SmbErrorCode.PROTOCOL -> getString(R.string.browser_err_protocol)"))
+        assertTrue(stringsSource.contains("<string name=\"browser_err_timeout\">"))
+        assertTrue(stringsSource.contains("<string name=\"browser_err_protocol\">"))
     }
 }

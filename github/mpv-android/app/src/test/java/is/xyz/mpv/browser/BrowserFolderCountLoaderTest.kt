@@ -105,6 +105,34 @@ class BrowserFolderCountLoaderTest {
     }
 
     @Test
+    fun `刷新期间完成的旧查询不得重新写入已清空缓存`() {
+        val worker = ManualExecutor()
+        var queryCount = 0
+        var invalidateFirstQuery = true
+        lateinit var loader: BrowserFolderCountLoader
+        loader = BrowserFolderCountLoader(
+            source = { _, _ ->
+                queryCount++
+                if (invalidateFirstQuery) {
+                    invalidateFirstQuery = false
+                    loader.invalidateCache()
+                }
+                3
+            },
+            workerExecutor = worker,
+            callbackExecutor = Executor { it.run() }
+        )
+        val request = request("refresh-race", 1L)
+
+        loader.request(request) {}
+        worker.runNext()
+        loader.request(request) {}
+        worker.runNextIfPresent()
+
+        assertEquals(2, queryCount)
+    }
+
+    @Test
     fun `关闭后排队请求不查询也不回调`() {
         val worker = ManualExecutor()
         var queryCount = 0
@@ -168,6 +196,10 @@ class BrowserFolderCountLoaderTest {
 
         fun runNext() {
             tasks.removeFirst().run()
+        }
+
+        fun runNextIfPresent() {
+            tasks.pollFirst()?.run()
         }
     }
 }

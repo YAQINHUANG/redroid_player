@@ -55,6 +55,27 @@ class BrowserVideoThumbnailLoaderTest {
     }
 
     @Test
+    fun `切换目录期间完成的旧抽帧不得重新写入缓存`() {
+        val source = FakeSource()
+        val worker = ManualExecutor()
+        lateinit var loader: BrowserVideoThumbnailLoader
+        source.onDecode = { loader.beginList() }
+        loader = BrowserVideoThumbnailLoader(
+            source = source,
+            workerExecutor = worker,
+            callbackExecutor = Executor { it.run() }
+        )
+        val request = request("refresh-race.mp4")
+
+        loader.request(request) {}
+        worker.runNext()
+        loader.request(request) {}
+        worker.runNextIfPresent()
+
+        assertEquals(2, source.decodeCount)
+    }
+
+    @Test
     fun `行回收取消请求后不执行抽帧回调`() {
         val source = FakeSource()
         val worker = ManualExecutor()
@@ -105,6 +126,10 @@ class BrowserVideoThumbnailLoaderTest {
         fun runNext() {
             tasks.removeFirst().run()
         }
+
+        fun runNextIfPresent() {
+            tasks.pollFirst()?.run()
+        }
     }
 
     private class FakeSource : FilmstripFrameSource {
@@ -112,11 +137,14 @@ class BrowserVideoThumbnailLoaderTest {
         var decodeCount = 0
         var releaseCount = 0
         var destroyed = false
+        var onDecode: (() -> Unit)? = null
         private val bitmap: Bitmap = mock()
 
         override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap {
             uris.add(uri)
             decodeCount++
+            onDecode?.invoke()
+            onDecode = null
             return bitmap
         }
 

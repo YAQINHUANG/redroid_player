@@ -107,6 +107,7 @@ class FileBrowserFragment : Fragment() {
     private var thumbnailLoader: BrowserVideoThumbnailLoader? = null
     private var folderCountLoader: BrowserFolderCountLoader? = null
     private val deletionRefreshGate = BrowserDeletionRefreshGate()
+    private val directoryLoadGate = BrowserDirectoryLoadGate()
     private val playbackLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -210,8 +211,10 @@ class FileBrowserFragment : Fragment() {
 
     // 从快速访问跳转：直接定位到指定 SMB 根的子路径
     private fun loadWithInitialPath(rootId: Long, initialPath: String) {
+        val request = directoryLoadGate.nextRequest()
         viewLifecycleOwner.lifecycleScope.launch {
             val roots = withContext(Dispatchers.IO) { repo.listRoots() }
+            if (!directoryLoadGate.isCurrent(request)) return@launch
             val root = roots.find { it.id == rootId }
             if (root != null) {
                 currentRoot = root
@@ -232,6 +235,7 @@ class FileBrowserFragment : Fragment() {
 
     // 加载 SMB 根列表
     private fun loadRootList() {
+        val request = directoryLoadGate.nextRequest()
         pathSegments.clear()
         pathSegments.add(getString(R.string.browser_root_name))
         updateBreadcrumb()
@@ -242,6 +246,7 @@ class FileBrowserFragment : Fragment() {
         folderCountLoader?.invalidateCache()
         viewLifecycleOwner.lifecycleScope.launch {
             val roots = withContext(Dispatchers.IO) { repo.listRoots() }
+            if (!directoryLoadGate.isCurrent(request)) return@launch
             if (roots.isEmpty()) {
                 adapter.submit(emptyList())
                 showEmpty(getString(R.string.browser_no_roots))
@@ -263,9 +268,11 @@ class FileBrowserFragment : Fragment() {
     private fun loadCurrentDir() {
         val root = currentRoot ?: return
         val path = currentSmbPath()
+        val request = directoryLoadGate.nextRequest()
         folderCountLoader?.invalidateCache()
         viewLifecycleOwner.lifecycleScope.launch {
             val result = repo.listDir(root.id, path)
+            if (!directoryLoadGate.isCurrent(request)) return@launch
             when (result) {
                 is SmbRepository.ListResult.Success -> {
                     currentEntries = result.entries
@@ -290,8 +297,10 @@ class FileBrowserFragment : Fragment() {
         }
         if (currentRoot == null) {
             // 根列表模式：单击根 → 进入浏览
+            val request = directoryLoadGate.nextRequest()
             viewLifecycleOwner.lifecycleScope.launch {
                 val roots = withContext(Dispatchers.IO) { repo.listRoots() }
+                if (!directoryLoadGate.isCurrent(request)) return@launch
                 val root = roots.find { it.displayName == entry.name }
                 if (root != null) {
                     enterBrowseMode(root)
@@ -935,6 +944,7 @@ class FileBrowserFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        directoryLoadGate.invalidate()
         thumbnailLoader?.close()
         thumbnailLoader = null
         folderCountLoader?.close()
@@ -984,7 +994,9 @@ class FileBrowserFragment : Fragment() {
         SmbErrorCode.NOT_FOUND -> getString(R.string.browser_err_not_found)
         SmbErrorCode.AUTH_FAILED -> getString(R.string.browser_err_auth)
         SmbErrorCode.PERMISSION_DENIED -> getString(R.string.browser_err_permission)
+        SmbErrorCode.TIMEOUT -> getString(R.string.browser_err_timeout)
         SmbErrorCode.NETWORK -> getString(R.string.browser_err_network)
+        SmbErrorCode.PROTOCOL -> getString(R.string.browser_err_protocol)
         SmbErrorCode.NATIVE_UNAVAILABLE -> getString(R.string.browser_err_native_smb)
         else -> "${getString(R.string.browser_err_unknown)} ($code)"
     }

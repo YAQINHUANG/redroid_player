@@ -128,7 +128,9 @@ class BrowserFolderCountLoader(
             } catch (_: Throwable) {
                 null
             }
-            if (count != null) putCache(pending.request.key, count)
+            if (count != null) {
+                putCacheIfCurrent(pending.request.key, count, pending.generation)
+            }
             callbackExecutor.execute {
                 if (!pending.handle.isCanceled && isCurrent(pending.generation)) {
                     pending.onResult(count)
@@ -137,9 +139,9 @@ class BrowserFolderCountLoader(
         }
     }
 
-    private fun putCache(key: BrowserFolderCountKey, count: Int) {
+    private fun putCacheIfCurrent(key: BrowserFolderCountKey, count: Int, expectedGeneration: Long) {
         synchronized(lock) {
-            if (closed) return
+            if (closed || generation != expectedGeneration) return
             cache[key] = count.coerceAtLeast(0)
             while (cache.size > maxCacheEntries) {
                 cache.remove(cache.entries.iterator().next().key)
