@@ -106,6 +106,22 @@ class PlayerDeleteWiringTest {
     }
 
     @Test
+    fun `END_FILE清除Native保护后必须唤醒等待释放的删除会话`() {
+        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+        val endFileBlock = source.substringAfter("override fun eventEndFile(reason: Int)")
+            .substringBefore("override fun event(eventId: Int)")
+        val clearActivePath = endFileBlock.indexOf(
+            "MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)"
+        )
+        val notifyRelease = endFileBlock.indexOf(
+            "deleteCoordinator.onActivePathReleased(deleteSessionId)"
+        )
+
+        assertTrue(clearActivePath >= 0)
+        assertTrue(notifyRelease > clearActivePath)
+    }
+
+    @Test
     fun `删除停止前必须保持播放器存活并等待时间线媒体访问退出`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
         val prepareBlock = source.substringAfter("private suspend fun preparePlayerForDelete()")

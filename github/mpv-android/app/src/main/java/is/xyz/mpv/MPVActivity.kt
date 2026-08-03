@@ -128,6 +128,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun invalidateMpvMediaGeneration() {
         playbackCommandGeneration.incrementAndGet()
+        `is`.xyz.mpv.timeline.MpvCommandGate.invalidateMediaGeneration()
     }
 
     private fun postActivityUi(action: () -> Unit) {
@@ -140,9 +141,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun executeMpvCommand(action: () -> Unit) {
         val token = activityUiGate.captureCommandToken() ?: return
         val mediaGeneration = playbackCommandGeneration.get()
+        val gateMediaGeneration = `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
         `is`.xyz.mpv.timeline.MpvCommandGate.execute {
             if (activityUiGate.isCommandCurrent(token) &&
-                mediaGeneration == playbackCommandGeneration.get()
+                mediaGeneration == playbackCommandGeneration.get() &&
+                gateMediaGeneration == `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
             ) {
                 action()
             }
@@ -152,9 +155,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun <T> submitMpvCommand(action: () -> T): Future<T>? {
         val token = activityUiGate.captureCommandToken() ?: return null
         val mediaGeneration = playbackCommandGeneration.get()
+        val gateMediaGeneration = `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
         return `is`.xyz.mpv.timeline.MpvCommandGate.submit {
             if (!activityUiGate.isCommandCurrent(token) ||
-                mediaGeneration != playbackCommandGeneration.get()
+                mediaGeneration != playbackCommandGeneration.get() ||
+                gateMediaGeneration != `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
             ) {
                 throw CancellationException("activity destroyed")
             }
@@ -555,10 +560,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     /** 销毁屏障超时时，等串行命令真正退出后再释放 native player，避免并发 UAF。 */
-    private fun destroyPlayerAfterMpvCommandsDrain() {
+    private fun destroyPlayerAfterMpvCommandsDrain(timelineToRelease: TimelineController? = null) {
         val playerToDestroy = player
         val mainHandler = Handler(Looper.getMainLooper())
         Thread({
+            timelineToRelease?.releaseAndWait()
             if (!`is`.xyz.mpv.timeline.MpvCommandGate.awaitIdle(Long.MAX_VALUE)) {
                 Log.e(TAG, "mpv command queue failed to drain; player remains alive")
                 return@Thread
@@ -595,8 +601,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         trackPrefSession.destroy()
         eventUiHandler.removeCallbacksAndMessages(null)
         fadeHandler.removeCallbacksAndMessages(null)
-        timelineController?.releaseAndWait()
+        val timelineToRelease = timelineController
         timelineController = null
+        timelineToRelease?.release()
         // H2-1 修复：双保险，onDestroy 也清理长按倍速调度
         longPressHandler.removeCallbacks(longPressRunnable)
         // V1.6 取消未完成的外挂字幕扫描
@@ -627,6 +634,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // take the background service with us
         stopServiceRunnable.run()
 
+        if (timelineToRelease != null) {
+            player.removeObserver(this)
+            destroyPlayerAfterMpvCommandsDrain(timelineToRelease)
+            super.onDestroy()
+            return
+        }
         if (!`is`.xyz.mpv.timeline.MpvCommandGate.awaitIdle(DELETE_STOP_TIMEOUT_MS)) {
             Log.e(TAG, "mpv command queue did not drain; deferring player destroy")
             player.removeObserver(this)
@@ -2586,6 +2599,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
 
             override fun onItemPicked(item: MPVView.PlaylistItem) {
+                invalidateMpvMediaGeneration()
                 MPVLib.setPropertyInt("playlist-pos", item.index)
                 dialog.dismiss()
             }
@@ -3612,6 +3626,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         )
         onDeleteEndFile()
         MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
+        if (deleteBusy) {
+            applyDeleteEffect(deleteCoordinator.onActivePathReleased(deleteSessionId))
+        }
         if (currentFilepath == endedUri) {
             currentFilepath = null
             if (!deleteBusy) deleteTarget = null
@@ -3867,6 +3884,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             showToast(getString(R.string.player_favorite_root_missing))
             return
         }
+        val favoritePath = path
         lifecycleScope.launch {
             try {
                 val result = withContext(Dispatchers.IO) {
@@ -3878,7 +3896,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     `is`.xyz.mpv.player.AddFavoriteResult.Updated -> R.string.player_favorite_exists
                     `is`.xyz.mpv.player.AddFavoriteResult.RejectedRootMissing -> R.string.player_favorite_root_missing
                 }
-                postActivityUi { showToast(getString(msgRes)) }
+                postActivityUi {
+                    if (currentFilepath == favoritePath) showToast(getString(msgRes))
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -579,10 +579,9 @@ class SmbNativeSafetyWiringTest {
             source.length
         )
         assertTrue(
-            copyBody.contains(
-                "err = g_copy_canceled.load() ? SMB_ERR_CANCELED : 7;"
-            )
+            copyBody.contains("err = g_copy_canceled.load()")
         )
+        assertTrue(copyBody.contains("? SMB_ERR_CANCELED"))
     }
 
     @Test
@@ -739,5 +738,61 @@ class SmbNativeSafetyWiringTest {
         assertTrue(hashBody.contains("after.smb2_mtime_nsec != before.smb2_mtime_nsec"))
         assertTrue(hashBody.contains("after.smb2_ctime != before.smb2_ctime"))
         assertTrue(hashBody.contains("after.smb2_ctime_nsec != before.smb2_ctime_nsec"))
+    }
+
+    @Test
+    fun `复制和SHA256失败必须保留统一rc errno NT状态映射`() {
+        val copyBody = source.substring(
+            source.indexOf("static int smb_copy_file_impl"),
+            source.indexOf("char *smb_copy_file_result"),
+        )
+        val sourceOpen = copyBody.substring(
+            copyBody.indexOf("src_fh = smb2_open"),
+            copyBody.indexOf("dst_fh = smb2_open"),
+        )
+        val transfer = copyBody.substring(
+            copyBody.indexOf("int n = smb2_pread"),
+            copyBody.indexOf("stop_copy_watchdog"),
+        )
+        val destinationOpen = copyBody.substring(
+            copyBody.indexOf("dst_fh = smb2_open"),
+            copyBody.indexOf("buf = (uint8_t*)malloc"),
+        )
+        val hashBody = source.substring(
+            source.indexOf("char *smb_sha256(long rootId, const char *path)"),
+            source.indexOf("static int smb_copy_file_impl"),
+        )
+
+        assertTrue(sourceOpen.contains("smb_copy_error_from_sync_result(src_ctx, -1)"))
+        assertTrue(transfer.contains("smb_copy_error_from_sync_result(src_ctx"))
+        assertTrue(transfer.contains("smb_copy_error_from_sync_result(dst_ctx"))
+        assertTrue(destinationOpen.contains("smb_copy_error_from_sync_result(dst_ctx, -1)"))
+        assertTrue(hashBody.contains("smb_copy_error_from_sync_result(smb2, rc)"))
+        assertTrue(hashBody.contains("smb_copy_error_from_sync_result(smb2, -1)"))
+        assertFalse(sourceOpen.contains("err = 7;"))
+        assertFalse(transfer.contains("err = g_copy_canceled.load() ? SMB_ERR_CANCELED : 7;"))
+        assertFalse(hashBody.contains("set_smb_error_code(7, \"sha256 stat"))
+        assertFalse(hashBody.contains("set_smb_error_code(7, \"sha256 open"))
+        assertFalse(hashBody.contains("set_smb_error_code(7, \"sha256 read"))
+        assertFalse(hashBody.contains("set_smb_error_code(7, \"sha256 close"))
+    }
+
+    @Test
+    fun `复制忽略预期缺失后必须清除旧NT状态`() {
+        val copyBody = source.substring(
+            source.indexOf("static int smb_copy_file_impl"),
+            source.indexOf("char *smb_copy_file_result"),
+        )
+        val staleTempCleanup = copyBody.substring(
+            copyBody.indexOf("rc = smb2_unlink(dst_ctx, tmp_smb.c_str())"),
+            copyBody.indexOf("dst_fh = smb2_open(dst_ctx", copyBody.indexOf("rc = smb2_unlink(dst_ctx, tmp_smb.c_str())")),
+        )
+        val missingTargetRecovery = copyBody.substring(
+            copyBody.indexOf("if (overwrite)"),
+            copyBody.indexOf("rc = smb2_rename(dst_ctx, tmp_smb.c_str(), dst_smb.c_str())"),
+        )
+
+        assertTrue(staleTempCleanup.contains("smb2_set_error(dst_ctx, \"\")"))
+        assertTrue(missingTargetRecovery.contains("smb2_set_error(dst_ctx, \"\")"))
     }
 }

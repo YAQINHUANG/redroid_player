@@ -1179,14 +1179,16 @@ class TimelineController(
     }
 
     fun release() {
-        releaseInternal(waitForFilmstrip = false)
+        releaseInternal()
     }
 
     fun releaseAndWait() {
-        releaseInternal(waitForFilmstrip = true)
+        releaseInternal()
+        filmstripWorker?.releaseAndWait()
+        filmstripWorker = null
     }
 
-    private fun releaseInternal(waitForFilmstrip: Boolean) {
+    private fun releaseInternal() {
         if (released) return
         released = true
         mediaAccessGeneration.incrementAndGet()
@@ -1217,15 +1219,10 @@ class TimelineController(
         cancelCacheFill()
         val worker = filmstripWorker
         if (worker != null) {
-            if (waitForFilmstrip) {
-                worker.releaseAndWait()
-            } else {
-                worker.release()
-            }
+            worker.release()
         } else {
             filmstripFrameSource?.destroy()
         }
-        filmstripWorker = null
         pausedFillSession.abandon()
         setPausedAdjacentFillActive(false)
         host.hidePlayerFillFreeze()

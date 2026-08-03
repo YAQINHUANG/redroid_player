@@ -2,10 +2,23 @@
 
 **修订历史:**
 
+- V2 (2026-08-03): 当前轮新增删除唤醒、媒体命令代次、异步动作代次、SharedPreferences 并发、
+  非阻塞销毁和 SMB 旧 NT 状态清理；最新自动证据与 5556 离线边界转移至
+  `2026-08-03-release-device-qa-1-hotfix-adversarial-review.md`。
 - V1 (2026-08-03): 完成当前版本代码、自动构建和 5556 受限设备证据的独立审查。
 
 <!-- 审查矩阵保留完整发现、命令和设备证据，长行按项目文档约定豁免 MD013。 -->
 <!-- markdownlint-disable MD013 -->
+
+## V2 当前修订状态
+
+本文件 V1 的设备证据保留为历史记录，不代表本轮最新 APK 已安装。当前轮代码门禁已关闭；最新
+自动测试为 110 个 XML / 779 tests / 0 failure / 0 error / 0 skipped，Native 与 APK 内嵌
+`libplayer.so` SHA-256 均为 `8488D6B81F2647BB6FF21B3F258946708A383751241197C27D43BA6FC714EDA3`，
+通用 APK SHA-256 为 `2C18C326F0531FC5D1806C3486EDC08ED6BE19EC19DA2E53F5CFEA13C350617F`。
+5556 在本轮安装前转为 `offline`，故发布门禁为 `BLOCKED`；详细当前审查见热修复记录。
+
+## V1 历史审查内容
 
 ## 审查结论
 

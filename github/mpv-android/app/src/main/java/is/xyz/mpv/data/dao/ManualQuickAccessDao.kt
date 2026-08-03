@@ -12,9 +12,8 @@ import org.json.JSONObject
 class ManualQuickAccessDao(context: Context) : QuickAccessDao {
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    private val lock = Any()
 
-    override suspend fun insert(item: QuickAccessEntity): Long = synchronized(lock) {
+    override suspend fun insert(item: QuickAccessEntity): Long = synchronized(storageLock) {
         val list = readAll()
         val newId = if (item.id != 0L) item.id else (list.maxOfOrNull { it.id } ?: 0) + 1
         val withId = item.copy(id = newId)
@@ -22,19 +21,19 @@ class ManualQuickAccessDao(context: Context) : QuickAccessDao {
         newId
     }
 
-    override suspend fun update(item: QuickAccessEntity) = synchronized(lock) {
+    override suspend fun update(item: QuickAccessEntity) = synchronized(storageLock) {
         val list = readAll().map { if (it.id == item.id) item else it }
         writeAll(list)
         Unit
     }
 
-    override suspend fun delete(item: QuickAccessEntity) = synchronized(lock) {
+    override suspend fun delete(item: QuickAccessEntity) = synchronized(storageLock) {
         val list = readAll().filter { it.id != item.id }
         writeAll(list)
         Unit
     }
 
-    override suspend fun getAll(): List<QuickAccessEntity> = synchronized(lock) {
+    override suspend fun getAll(): List<QuickAccessEntity> = synchronized(storageLock) {
         readAll().sortedBy { it.sortOrder }
     }
 
@@ -73,7 +72,9 @@ class ManualQuickAccessDao(context: Context) : QuickAccessDao {
         prefs.edit().putString(KEY_ITEMS, arr.toString()).apply()
     }
 
-    companion object {
+    private companion object {
+        // SharedPreferences 的读改写必须跨 DAO 实例串行化。
+        val storageLock = Any()
         private const val PREFS_NAME = "quick_access_manual"
         private const val KEY_ITEMS = "items_json"
     }

@@ -255,4 +255,26 @@ class ActivityUiWiringTest {
         assertTrue(favoriteBody.contains("postActivityUi"))
         assertTrue(favoriteBody.contains("showToast(getString(msgRes))"))
     }
+
+    @Test
+    fun `异步收藏完成不得把旧媒体结果显示到新媒体`() {
+        val favoriteStart = source.indexOf("private fun addCurrentFavorite")
+        val favoriteEnd = source.indexOf("companion object", favoriteStart)
+        val favoriteBody = source.substring(favoriteStart, favoriteEnd)
+
+        assertTrue(favoriteBody.contains("val favoritePath = path"))
+        assertTrue(favoriteBody.contains("currentFilepath == favoritePath"))
+    }
+
+    @Test
+    fun `播放列表选择必须先失效旧媒体命令代次`() {
+        val pickedStart = source.indexOf("override fun onItemPicked(item: MPVView.PlaylistItem)")
+        val pickedEnd = source.indexOf("override fun onResumePicked", pickedStart)
+        val pickedBody = source.substring(pickedStart, pickedEnd)
+
+        val invalidateIndex = pickedBody.indexOf("invalidateMpvMediaGeneration()")
+        val playlistIndex = pickedBody.indexOf("MPVLib.setPropertyInt(\"playlist-pos\", item.index)")
+        assertTrue(invalidateIndex >= 0)
+        assertTrue(playlistIndex > invalidateIndex)
+    }
 }

@@ -23,6 +23,7 @@ import `is`.xyz.mpv.data.KeystoreCrypto
 import `is`.xyz.mpv.data.dao.ManualQuickAccessDao
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.data.entity.QuickAccessEntity
+import `is`.xyz.mpv.player.FavoriteController
 import `is`.xyz.mpv.smb.SmbEntry
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRepository
@@ -108,6 +109,7 @@ class FileBrowserFragment : Fragment() {
     private var folderCountLoader: BrowserFolderCountLoader? = null
     private val deletionRefreshGate = BrowserDeletionRefreshGate()
     private val directoryLoadGate = BrowserDirectoryLoadGate()
+    private val directoryActionGate = BrowserDirectoryLoadGate()
     private val playbackLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -211,6 +213,7 @@ class FileBrowserFragment : Fragment() {
 
     // 从快速访问跳转：直接定位到指定 SMB 根的子路径
     private fun loadWithInitialPath(rootId: Long, initialPath: String) {
+        directoryActionGate.invalidate()
         val request = directoryLoadGate.nextRequest()
         viewLifecycleOwner.lifecycleScope.launch {
             val roots = withContext(Dispatchers.IO) { repo.listRoots() }
@@ -235,6 +238,7 @@ class FileBrowserFragment : Fragment() {
 
     // 加载 SMB 根列表
     private fun loadRootList() {
+        directoryActionGate.invalidate()
         val request = directoryLoadGate.nextRequest()
         pathSegments.clear()
         pathSegments.add(getString(R.string.browser_root_name))
@@ -268,6 +272,7 @@ class FileBrowserFragment : Fragment() {
     private fun loadCurrentDir() {
         val root = currentRoot ?: return
         val path = currentSmbPath()
+        directoryActionGate.invalidate()
         val request = directoryLoadGate.nextRequest()
         folderCountLoader?.invalidateCache()
         viewLifecycleOwner.lifecycleScope.launch {
@@ -354,6 +359,7 @@ class FileBrowserFragment : Fragment() {
 
     // 添加书签到快速访问
     private fun addBookmark(root: SmbRoot, entry: SmbEntry) {
+        val request = directoryActionGate.nextRequest()
         val fullPath = if (currentSmbPath().isEmpty()) entry.name
                        else "${currentSmbPath()}/${entry.name}"
         val type = if (entry.isDirectory) "smb_dir" else "smb_video"
@@ -366,7 +372,8 @@ class FileBrowserFragment : Fragment() {
         )
         viewLifecycleOwner.lifecycleScope.launch {
             val dao = ManualQuickAccessDao(requireContext())
-            withContext(Dispatchers.IO) { dao.insert(item) }
+            withContext(Dispatchers.IO) { FavoriteController.addBookmark(dao, item) }
+            if (!directoryActionGate.isCurrent(request)) return@launch
             toast(R.string.browser_bookmark_added)
         }
     }
@@ -634,10 +641,12 @@ class FileBrowserFragment : Fragment() {
 
     // 属性对话框：显示大小/修改时间/完整路径/类型
     private fun showPropertiesDialog(root: SmbRoot, entry: SmbEntry) {
+        val request = directoryActionGate.nextRequest()
         val fullPath = if (currentSmbPath().isEmpty()) entry.name
                        else "${currentSmbPath()}/${entry.name}"
         viewLifecycleOwner.lifecycleScope.launch {
             val stat = withContext(Dispatchers.IO) { repo.stat(root.id, fullPath) }
+            if (!directoryActionGate.isCurrent(request)) return@launch
             val sizeStr = if (stat != null) formatSize(stat.size) else getString(R.string.browser_err_unknown)
             val modStr = if (stat != null && stat.mtime > 0)
                 SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(stat.mtime * 1000))
@@ -945,6 +954,7 @@ class FileBrowserFragment : Fragment() {
 
     override fun onDestroyView() {
         directoryLoadGate.invalidate()
+        directoryActionGate.invalidate()
         thumbnailLoader?.close()
         thumbnailLoader = null
         folderCountLoader?.close()

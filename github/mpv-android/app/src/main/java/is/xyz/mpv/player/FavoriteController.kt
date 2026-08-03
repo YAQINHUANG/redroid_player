@@ -3,6 +3,8 @@ package `is`.xyz.mpv.player
 import `is`.xyz.mpv.data.dao.QuickAccessDao
 import `is`.xyz.mpv.data.entity.QuickAccessEntity
 import `is`.xyz.mpv.smb.SmbUriBuilder
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 // 收藏添加结果
 sealed class AddFavoriteResult {
@@ -18,6 +20,9 @@ data class ParsedFavorite(val rootId: Long?, val displayName: String, val type: 
 
 // 收藏控制器：纯逻辑层，从路径解析 rootId 并按 path+rootId 去重
 object FavoriteController {
+
+    // SharedPreferences 降级 DAO 没有跨实例事务；进程内串行化去重与写入，避免并发收藏重复。
+    private val addMutex = Mutex()
 
     // 解析 path → ParsedFavorite；nassmb:// 但 rootId 解析失败时返回 null
     internal fun parsePath(path: String): ParsedFavorite? {
@@ -37,19 +42,32 @@ object FavoriteController {
 
     suspend fun addFavorite(dao: QuickAccessDao, path: String): AddFavoriteResult {
         val parsed = parsePath(path) ?: return AddFavoriteResult.RejectedRootMissing
-        val exist = dao.getAll().firstOrNull { it.path == parsed.pathInShare && it.rootId == parsed.rootId }
-        return if (exist != null) {
-            dao.update(exist.copy(displayName = parsed.displayName))
-            AddFavoriteResult.Updated
-        } else {
-            dao.insert(QuickAccessEntity(
-                rootId = parsed.rootId,
-                path = parsed.pathInShare,
-                displayName = parsed.displayName,
-                type = parsed.type,
-                sortOrder = 0
-            ))
-            AddFavoriteResult.Added
+        return addMutex.withLock {
+            val exist = dao.getAll().firstOrNull {
+                it.path == parsed.pathInShare && it.rootId == parsed.rootId
+            }
+            if (exist != null) {
+                dao.update(exist.copy(displayName = parsed.displayName))
+                AddFavoriteResult.Updated
+            } else {
+                dao.insert(QuickAccessEntity(
+                    rootId = parsed.rootId,
+                    path = parsed.pathInShare,
+                    displayName = parsed.displayName,
+                    type = parsed.type,
+                    sortOrder = 0
+                ))
+                AddFavoriteResult.Added
+            }
         }
     }
+
+    // 浏览器长按与播放器收藏共享同一把锁，避免不同协程/DAO实例重复写入。
+    suspend fun addBookmark(dao: QuickAccessDao, item: QuickAccessEntity): Boolean =
+        addMutex.withLock {
+            val exists = dao.getAll().any { it.path == item.path && it.rootId == item.rootId }
+            if (exists) return@withLock false
+            dao.insert(item)
+            true
+        }
 }

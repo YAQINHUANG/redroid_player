@@ -2572,7 +2572,8 @@ char *smb_sha256(long rootId, const char *path) {
         int rc = smb2_stat(smb2, full_path.c_str(), &before);
         if (rc != 0) {
             const char *err = smb2_get_error(smb2);
-            set_smb_error_code(7, "sha256 stat '%s' failed: %s",
+            const int code = smb_copy_error_from_sync_result(smb2, rc);
+            set_smb_error_code(code, "sha256 stat '%s' failed: %s",
                                full_path.c_str(), err ? err : "unknown");
             break;
         }
@@ -2588,7 +2589,8 @@ char *smb_sha256(long rootId, const char *path) {
         fh = smb2_open(smb2, full_path.c_str(), O_RDONLY);
         if (!fh) {
             const char *err = smb2_get_error(smb2);
-            set_smb_error_code(7, "sha256 open '%s' failed: %s",
+            const int code = smb_copy_error_from_sync_result(smb2, -1);
+            set_smb_error_code(code, "sha256 open '%s' failed: %s",
                                full_path.c_str(), err ? err : "unknown");
             break;
         }
@@ -2608,7 +2610,8 @@ char *smb_sha256(long rootId, const char *path) {
             const int n = smb2_read(smb2, fh, buffer, request);
             if (n <= 0) {
                 const char *err = smb2_get_error(smb2);
-                set_smb_error_code(7, "sha256 read '%s' failed: %s",
+                const int code = smb_copy_error_from_sync_result(smb2, n < 0 ? n : -EIO);
+                set_smb_error_code(code, "sha256 read '%s' failed: %s",
                                    full_path.c_str(), err ? err : "unexpected EOF");
                 break;
             }
@@ -2624,15 +2627,22 @@ char *smb_sha256(long rootId, const char *path) {
         fh = NULL;
         if (close_rc != 0) {
             const char *err = smb2_get_error(smb2);
-            set_smb_error_code(7, "sha256 close '%s' failed: %s",
+            const int code = smb_copy_error_from_sync_result(smb2, close_rc);
+            set_smb_error_code(code, "sha256 close '%s' failed: %s",
                                full_path.c_str(), err ? err : "unknown");
             break;
         }
 
         struct smb2_stat_64 after;
         rc = smb2_stat(smb2, full_path.c_str(), &after);
-        if (rc != 0 ||
-            after.smb2_size != before.smb2_size ||
+        if (rc != 0) {
+            const char *err = smb2_get_error(smb2);
+            const int code = smb_copy_error_from_sync_result(smb2, rc);
+            set_smb_error_code(code, "sha256 stat after read '%s' failed: %s",
+                               full_path.c_str(), err ? err : "unknown");
+            break;
+        }
+        if (after.smb2_size != before.smb2_size ||
             after.smb2_ino != before.smb2_ino ||
             after.smb2_mtime != before.smb2_mtime ||
             after.smb2_mtime_nsec != before.smb2_mtime_nsec ||
@@ -2813,7 +2823,6 @@ static int smb_copy_file_impl(
         if (rc != 0) {
             const char *emsg = smb2_get_error(src_ctx);
             err = smb_copy_error_from_sync_result(src_ctx, rc);
-            if (err == 99) err = 3;  /* stat 失败大概率不存在 */
             set_smb_error_code(err, "copy stat src '%s' failed: %s", src_smb.c_str(), emsg ? emsg : "unknown");
             break;
         }
@@ -2829,7 +2838,7 @@ static int smb_copy_file_impl(
         src_fh = smb2_open(src_ctx, src_smb.c_str(), O_RDONLY);
         if (!src_fh) {
             const char *emsg = smb2_get_error(src_ctx);
-            err = 7;
+            err = smb_copy_error_from_sync_result(src_ctx, -1);
             set_smb_error_code(err, "copy open src '%s' failed: %s", src_smb.c_str(), emsg ? emsg : "unknown");
             break;
         }
@@ -2847,10 +2856,12 @@ static int smb_copy_file_impl(
             );
             break;
         }
+        // 预期的临时文件不存在也会更新 libsmb2 的 NT 状态，继续操作前必须清除。
+        smb2_set_error(dst_ctx, "");
         dst_fh = smb2_open(dst_ctx, tmp_smb.c_str(), O_WRONLY | O_CREAT | O_TRUNC);
         if (!dst_fh) {
             const char *emsg = smb2_get_error(dst_ctx);
-            err = 2;
+            err = smb_copy_error_from_sync_result(dst_ctx, -1);
             set_smb_error_code(err, "copy create tmp '%s' failed: %s", tmp_smb.c_str(), emsg ? emsg : "unknown");
             break;
         }
@@ -2876,7 +2887,9 @@ static int smb_copy_file_impl(
             int n = smb2_pread(src_ctx, src_fh, buf, to_read, (uint64_t)offset);
             if (n <= 0) {
                 const char *emsg = smb2_get_error(src_ctx);
-                err = g_copy_canceled.load() ? SMB_ERR_CANCELED : 7;
+                err = g_copy_canceled.load()
+                    ? SMB_ERR_CANCELED
+                    : smb_copy_error_from_sync_result(src_ctx, n < 0 ? n : -EIO);
                 set_smb_error_code(err, "copy pread at %lld failed: %s", offset, emsg ? emsg : "unknown");
                 break;
             }
@@ -2888,7 +2901,9 @@ static int smb_copy_file_impl(
                                     (uint64_t)(offset + written));
                 if (w <= 0) {
                     const char *emsg = smb2_get_error(dst_ctx);
-                    err = g_copy_canceled.load() ? SMB_ERR_CANCELED : 7;
+                    err = g_copy_canceled.load()
+                        ? SMB_ERR_CANCELED
+                        : smb_copy_error_from_sync_result(dst_ctx, w < 0 ? w : -EIO);
                     set_smb_error_code(err, "copy pwrite at %lld failed: %s", offset + (long long)written, emsg ? emsg : "unknown");
                     break;
                 }
@@ -2944,7 +2959,7 @@ static int smb_copy_file_impl(
         dst_fh = NULL;
         if (rc != 0) {
             const char *emsg = smb2_get_error(dst_ctx);
-            err = 7;
+            err = smb_copy_error_from_sync_result(dst_ctx, rc);
             set_smb_error_code(
                 err,
                 "copy close tmp '%s' failed: %s",
@@ -2973,6 +2988,8 @@ static int smb_copy_file_impl(
                 /* 目标在冲突检查后被其他客户端删除，按无目标场景继续落位。 */
             }
         }
+        // 目标并发删除是允许继续的分支，不能把旧 NT 状态带到最终落位操作。
+        smb2_set_error(dst_ctx, "");
         rc = smb2_rename(dst_ctx, tmp_smb.c_str(), dst_smb.c_str());
         if (rc != 0) {
             const char *rename_error = smb2_get_error(dst_ctx);

@@ -93,12 +93,23 @@ class HeadlessNativeSafetyWiringTest {
         val controller = source(
             "src/main/java/is/xyz/mpv/timeline/TimelineController.kt"
         )
-        val releaseIndex = activity.indexOf("timelineController?.releaseAndWait()")
-        val playerDestroyIndex = activity.indexOf("player.destroy()")
+        val releaseIndex = activity.indexOf("timelineToRelease?.release()")
+        val playerDestroyIndex = activity.lastIndexOf("player.destroy()")
 
         assertTrue(releaseIndex >= 0)
         assertTrue(playerDestroyIndex > releaseIndex)
-        assertTrue(controller.contains("worker.releaseAndWait()"))
+        assertTrue(activity.contains("timelineToRelease?.releaseAndWait()"))
+        assertTrue(controller.contains("filmstripWorker?.releaseAndWait()"))
+    }
+
+    @Test
+    fun `Activity销毁不得在主线程无界等待无头释放`() {
+        val activity = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+
+        assertFalse(activity.contains("timelineController?.releaseAndWait()"))
+        assertTrue(activity.contains("val timelineToRelease = timelineController"))
+        assertTrue(activity.contains("timelineToRelease?.release()"))
+        assertTrue(activity.contains("destroyPlayerAfterMpvCommandsDrain(timelineToRelease)"))
     }
 
     @Test

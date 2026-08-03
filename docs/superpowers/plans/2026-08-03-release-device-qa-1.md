@@ -2,6 +2,7 @@
 
 **修订历史:**
 
+- V2 (2026-08-03): 补充本轮 RED→GREEN 修复、最新自动构建与设备不可达边界；将最终门禁结论明确为代码通过但设备验收阻塞。
 - V1 (2026-08-03): 建立本阶段发布前独立终审、设备验收和证据边界。
 
 <!-- 验收矩阵保留完整命令和证据分类，长行按项目文档约定豁免 MD013。 -->
@@ -56,3 +57,10 @@
 
 只有 P0/P1、发布影响 P2 和自动门禁全部关闭，且 Required 人工/外部证据已取得并记录为 PASS，
 才允许进入下一阶段。若代码门禁通过但人工证据缺失，结论为 `PASS-WARN`，阶段保持未关闭。
+
+## V2 本轮执行记录
+
+- 当前源码新增删除 active path 释放唤醒、跨 Activity/通知的 MPV 媒体代次、异步收藏和浏览器动作代次、SharedPreferences 跨 DAO 串行化、非阻塞时间线销毁，以及 SMB 复制/SHA 失败的 rc/errno/NT 动态映射；每项均先由失败回归确认，再转 GREEN。
+- 最终自动证据为 110 个 XML / 779 tests / 0 failure / 0 error / 0 skipped；三项纯 C++ 测试在 WSL Ubuntu 以 `-std=c++11 -Wall -Wextra -Werror` 通过；WSL2 NDK r29 `x86_64` 重建和 APK 内外 `libplayer.so` SHA 一致。
+- 5556 在本轮读取阶段先返回 `device`，随后包服务 `Broken pipe` 并转为 `offline`；重连、重启本机 ADB 服务和端口只读探测均未恢复。故本轮最新通用 APK 未执行 `install -r`，安装前后 `firstInstallTime`、172/172b、真实 SMB、VAAPI、人工触控和外部删除均不能写成 PASS。
+- 结论只允许写为代码门禁关闭、设备发布门禁 `BLOCKED`；恢复 5556 后必须重新执行安装前后记录和 Required 真机矩阵，再重新审查和判定。

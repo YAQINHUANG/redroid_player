@@ -4,14 +4,21 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * 串行化 MPVLib.command / grabThumbnail，避免 Scrub 与 SeekBar/手势并发。
  */
 object MpvCommandGate {
+    private val mediaGeneration = AtomicLong(0L)
     private val executor: ExecutorService = Executors.newSingleThreadExecutor { r ->
         Thread(r, "mpv-command-gate").apply { isDaemon = true }
     }
+
+    /** 失效所有已排队的旧媒体命令，供 Activity 与通知接收器共享。 */
+    fun invalidateMediaGeneration(): Long = mediaGeneration.incrementAndGet()
+
+    fun currentMediaGeneration(): Long = mediaGeneration.get()
 
     fun <T> submit(block: () -> T): Future<T> = executor.submit(block)
 

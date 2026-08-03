@@ -82,6 +82,21 @@ class FavoriteControllerTest {
         assertEquals(0, dao.updated.size)
     }
 
+    @Test
+    fun bookmark_duplicatePath_isIgnored() = runBlocking {
+        val dao = FakeQuickAccessDao()
+        val item = QuickAccessEntity(
+            rootId = 3L,
+            path = "Movies/folder",
+            displayName = "folder",
+            type = "smb_dir",
+        )
+
+        assertTrue(FavoriteController.addBookmark(dao, item))
+        assertFalse(FavoriteController.addBookmark(dao, item))
+        assertEquals(1, dao.getAll().size)
+    }
+
     // 内存版 QuickAccessDao，记录 insert/update 调用以便断言
     private class FakeQuickAccessDao : QuickAccessDao {
         val inserted = mutableListOf<QuickAccessEntity>()

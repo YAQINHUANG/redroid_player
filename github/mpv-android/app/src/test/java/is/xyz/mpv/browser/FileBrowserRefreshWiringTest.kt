@@ -1,6 +1,7 @@
 package `is`.xyz.mpv.browser
 
 import java.io.File
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,6 +25,13 @@ class FileBrowserRefreshWiringTest {
         sequenceOf(
             File("src/main/res/values/strings.xml"),
             File("app/src/main/res/values/strings.xml")
+        ).first { it.isFile }.readText()
+    }
+
+    private val quickAccessDaoSource: String by lazy {
+        sequenceOf(
+            File("src/main/java/is/xyz/mpv/data/dao/ManualQuickAccessDao.kt"),
+            File("app/src/main/java/is/xyz/mpv/data/dao/ManualQuickAccessDao.kt"),
         ).first { it.isFile }.readText()
     }
 
@@ -71,5 +79,42 @@ class FileBrowserRefreshWiringTest {
         assertTrue(fragmentSource.contains("SmbErrorCode.PROTOCOL -> getString(R.string.browser_err_protocol)"))
         assertTrue(stringsSource.contains("<string name=\"browser_err_timeout\">"))
         assertTrue(stringsSource.contains("<string name=\"browser_err_protocol\">"))
+    }
+
+    @Test
+    fun `长按书签必须通过进程内去重控制器写入`() {
+        val bookmarkStart = fragmentSource.indexOf("private fun addBookmark")
+        val bookmarkEnd = fragmentSource.indexOf("// 进入选择模式", bookmarkStart)
+        val bookmarkBody = fragmentSource.substring(bookmarkStart, bookmarkEnd)
+
+        assertTrue(bookmarkBody.contains("FavoriteController.addBookmark"))
+        assertFalse(bookmarkBody.contains("dao.insert(item)"))
+    }
+
+    @Test
+    fun `降级快速访问DAO必须由所有实例共享存储锁`() {
+        assertTrue(quickAccessDaoSource.contains("private companion object"))
+        assertTrue(quickAccessDaoSource.contains("storageLock"))
+        assertFalse(quickAccessDaoSource.contains("private val lock = Any()"))
+    }
+
+    @Test
+    fun `属性和书签异步结果必须绑定目录操作代次`() {
+        assertTrue(fragmentSource.contains("private val directoryActionGate = BrowserDirectoryLoadGate()"))
+        val loadStart = fragmentSource.indexOf("private fun loadCurrentDir()")
+        val loadEnd = fragmentSource.indexOf("private fun onEntryClick", loadStart)
+        assertTrue(fragmentSource.substring(loadStart, loadEnd).contains("directoryActionGate.invalidate()"))
+
+        val bookmarkStart = fragmentSource.indexOf("private fun addBookmark")
+        val bookmarkEnd = fragmentSource.indexOf("// 进入选择模式", bookmarkStart)
+        val bookmarkBody = fragmentSource.substring(bookmarkStart, bookmarkEnd)
+        assertTrue(bookmarkBody.contains("val request = directoryActionGate.nextRequest()"))
+        assertTrue(bookmarkBody.contains("if (!directoryActionGate.isCurrent(request)) return@launch"))
+
+        val propertiesStart = fragmentSource.indexOf("private fun showPropertiesDialog")
+        val propertiesEnd = fragmentSource.indexOf("// 重命名对话框", propertiesStart)
+        val propertiesBody = fragmentSource.substring(propertiesStart, propertiesEnd)
+        assertTrue(propertiesBody.contains("val request = directoryActionGate.nextRequest()"))
+        assertTrue(propertiesBody.contains("if (!directoryActionGate.isCurrent(request)) return@launch"))
     }
 }

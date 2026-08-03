@@ -7,15 +7,23 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.app.PendingIntentCompat
+import `is`.xyz.mpv.timeline.MpvCommandGate
 
 class NotificationButtonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         Log.v(TAG, "NotificationButtonReceiver: ${intent!!.action}")
         // remember to update AndroidManifest.xml too when adding here
         when (intent.action) {
-            "$PREFIX.PLAY_PAUSE" -> MPVLib.command(arrayOf("cycle", "pause"))
-            "$PREFIX.ACTION_PREV" -> MPVLib.command(arrayOf("playlist-prev"))
-            "$PREFIX.ACTION_NEXT" -> MPVLib.command(arrayOf("playlist-next"))
+            "$PREFIX.PLAY_PAUSE" ->
+                MpvCommandGate.execute { MPVLib.command(arrayOf("cycle", "pause")) }
+            "$PREFIX.ACTION_PREV" -> {
+                MpvCommandGate.invalidateMediaGeneration()
+                MpvCommandGate.execute { MPVLib.command(arrayOf("playlist-prev")) }
+            }
+            "$PREFIX.ACTION_NEXT" -> {
+                MpvCommandGate.invalidateMediaGeneration()
+                MpvCommandGate.execute { MPVLib.command(arrayOf("playlist-next")) }
+            }
         }
     }
 
