@@ -301,6 +301,7 @@ class SmbNativeSafetyWiringTest {
             source.indexOf("static int smb_browse_error"),
         )
         assertTrue(asyncWaitBody.contains("status == -ENOMEM || status == -EINVAL"))
+        assertTrue(asyncWaitBody.contains("status_as_nt == SMB2_STATUS_IO_TIMEOUT"))
         assertTrue(
             Regex("if \\(nterror\\) \\*nterror = result\\.nterror;")
                 .findAll(asyncWaitBody)
@@ -309,10 +310,50 @@ class SmbNativeSafetyWiringTest {
     }
 
     @Test
+    fun `播放读取必须有有限超时并由取消关闭socket`() {
+        val openBody = source.substring(
+            source.indexOf("static int smb_open_real"),
+            source.indexOf("static int smb_open_cb")
+        )
+        val cancelBody = source.substring(
+            source.indexOf("static void smb_cancel_cb"),
+            source.indexOf("static int local_open")
+        )
+        assertTrue(openBody.contains("smb2_set_timeout(smb2, SMB_OPERATION_TIMEOUT_SECONDS)"))
+        assertTrue(source.contains("std::atomic<int> smb_fd"))
+        assertTrue(cancelBody.contains("smb_fd.load()"))
+        assertTrue(cancelBody.contains("shutdown(fd, SHUT_RDWR)"))
+    }
+
+    @Test
+    fun `拷贝建连失败必须复用统一错误映射`() {
+        val copyConnectBody = source.substring(
+            source.indexOf("static struct smb2_context *copy_connect"),
+            source.indexOf("static bool cleanup_copy_temp")
+        )
+        assertTrue(copyConnectBody.contains("smb_error_from_failure"))
+        assertFalse(copyConnectBody.contains("rc == -EACCES || rc == -ECONNREFUSED"))
+        assertFalse(copyConnectBody.contains("state.status == -EACCES || state.status == -ECONNREFUSED"))
+    }
+
+    @Test
     fun `JNI必须在同一次调用内携带list和stat错误码`() {
         assertTrue(mainSource.contains("smb_list_dir(rootId, path, &error_code)"))
         assertTrue(mainSource.contains("smb_stat(rootId, path, &error_code)"))
         assertTrue(mainSource.contains("{\\\"errorCode\\\":%d}"))
+    }
+
+    @Test
+    fun `JNI输入必须把Java UTF16转换为标准UTF8`() {
+        assertTrue(mainSource.contains("static bool jstring_to_utf8"))
+        assertTrue(mainSource.contains("GetStringChars"))
+        assertTrue(mainSource.contains("smb_utf16_to_utf8"))
+        val listStart = mainSource.indexOf("jni_func(jstring, smbListDir")
+        val listEnd = mainSource.indexOf("jni_func(jstring, smbStat", listStart)
+        assertFalse(mainSource.substring(listStart, listEnd).contains("GetStringUTFChars"))
+        val commandStart = mainSource.indexOf("jni_func(void, command, jobjectArray jarray) {")
+        val commandEnd = mainSource.indexOf("jni_func(void, smbSetConfig, jstring jhost", commandStart)
+        assertTrue(mainSource.substring(commandStart, commandEnd).contains("jstring_to_utf8"))
     }
 
     @Test

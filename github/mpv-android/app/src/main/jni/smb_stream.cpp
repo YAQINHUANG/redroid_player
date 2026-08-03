@@ -111,9 +111,13 @@ static void smb_async_status_cb(
     result->status = status;
     result->command_data = command_data;
     const bool local_construction_error = status == -ENOMEM || status == -EINVAL;
+    const uint32_t status_as_nt = static_cast<uint32_t>(status);
+    const bool timeout_status = status_as_nt == SMB2_STATUS_IO_TIMEOUT;
     result->nterror = status == 0 || !smb2 || local_construction_error
         ? 0
-        : static_cast<uint32_t>(smb2_get_nterror(smb2));
+        : timeout_status
+            ? SMB2_STATUS_IO_TIMEOUT
+            : static_cast<uint32_t>(smb2_get_nterror(smb2));
     result->finished = true;
 }
 
@@ -665,6 +669,7 @@ struct SmbCookie {
     int64_t file_size;
     int64_t offset;
     std::atomic<bool> cancelled;
+    std::atomic<int> smb_fd;
     pthread_mutex_t mutex;
 };
 
@@ -974,6 +979,7 @@ static int64_t smb_size_cb(void *cookie) {
 static void smb_close_cb(void *cookie) {
     SmbCookie *c = (SmbCookie*)cookie;
     pthread_mutex_lock(&c->mutex);
+    c->smb_fd.store(-1);
     if (c->is_local) {
         if (c->local_fp) {
             fclose(c->local_fp);
@@ -998,6 +1004,8 @@ static void smb_close_cb(void *cookie) {
 static void smb_cancel_cb(void *cookie) {
     SmbCookie *c = (SmbCookie*)cookie;
     c->cancelled.store(true);
+    const int fd = c->smb_fd.load();
+    if (fd >= 0) shutdown(fd, SHUT_RDWR);
 }
 
 static int local_open(SmbCookie *c, const char *path) {
@@ -1109,6 +1117,7 @@ static int smb_open_real(SmbCookie *c, const char *uri_path) {
         ALOGE("smb_stream: smb2_init_context failed");
         return MPV_ERROR_LOADING_FAILED;
     }
+    smb2_set_timeout(smb2, SMB_OPERATION_TIMEOUT_SECONDS);
 
     /* P0: 不强制签名，让 libsmb2 与服务器自动协商 */
 
@@ -1126,6 +1135,7 @@ static int smb_open_real(SmbCookie *c, const char *uri_path) {
     c->is_local = false;
     c->smb2 = smb2;
     c->smb2_fh = fh;
+    c->smb_fd.store(smb2_get_fd(smb2));
     c->file_size = file_size;
     c->offset = 0;
 
@@ -1160,6 +1170,7 @@ static int smb_open_cb(void *user_data, char *uri, mpv_stream_cb_info *info) {
     c->file_size = 0;
     c->offset = 0;
     c->cancelled.store(false);
+    c->smb_fd.store(-1);
     pthread_mutex_init(&c->mutex, nullptr);
     int ret;
 
@@ -2315,6 +2326,14 @@ static struct smb2_context *copy_connect(
 
     std::string srv = make_server_str(cfg.host.c_str(), cfg.port);
     CopyConnectState state{false, 0};
+    const auto map_connect_error = [smb2](int failure_rc) -> int {
+        uint32_t nterror = static_cast<uint32_t>(smb2_get_nterror(smb2));
+        if (static_cast<uint32_t>(failure_rc) == SMB2_STATUS_IO_TIMEOUT) {
+            nterror = SMB2_STATUS_IO_TIMEOUT;
+        }
+        if (failure_rc == -1 && nterror == 0) return SMB_ERROR_NETWORK;
+        return smb_error_from_failure(failure_rc, nterror);
+    };
     int rc = smb2_connect_share_async(
         smb2,
         srv.c_str(),
@@ -2326,7 +2345,7 @@ static struct smb2_context *copy_connect(
     if (rc != 0) {
         /* P0 教训：destroy 前立即抓取错误信息 */
         const char *err = smb2_get_error(smb2);
-        int code = (rc == -EACCES || rc == -ECONNREFUSED) ? 1 : 7;
+        const int code = map_connect_error(rc);
         set_smb_error_code(code, "copy connect failed: %s", err ? err : "unknown");
         ALOGE("smb_stream: copy connect failed rootId=%ld rc=%d err='%s'", rootId, rc, err ? err : "unknown");
         smb2_destroy_context(smb2);
@@ -2342,7 +2361,7 @@ static struct smb2_context *copy_connect(
         }
         const long long remaining = deadline - monotonic_millis();
         if (remaining <= 0) {
-            set_smb_error_code(7, "copy connect timed out after seconds=%d",
+            set_smb_error_code(SMB_ERROR_TIMEOUT, "copy connect timed out after seconds=%d",
                                timeout_seconds);
             ALOGE("smb_stream: copy connect timed out rootId=%ld seconds=%d",
                   rootId, timeout_seconds);
@@ -2356,14 +2375,16 @@ static struct smb2_context *copy_connect(
         const int poll_rc = poll(&pfd, 1, wait_ms);
         if (poll_rc < 0) {
             if (errno == EINTR) continue;
-            set_smb_error_code(7, "copy connect poll failed: %s", strerror(errno));
+            const int code = map_connect_error(-errno);
+            set_smb_error_code(code, "copy connect poll failed: %s", strerror(errno));
             smb2_destroy_context(smb2);
             return NULL;
         }
         const int service_rc = smb2_service(smb2, poll_rc == 0 ? 0 : pfd.revents);
         if (service_rc < 0 && !state.completed) {
             const char *err = smb2_get_error(smb2);
-            set_smb_error_code(7, "copy connect service failed: %s",
+            const int code = map_connect_error(service_rc);
+            set_smb_error_code(code, "copy connect service failed: %s",
                                err ? err : "unknown");
             smb2_destroy_context(smb2);
             return NULL;
@@ -2371,7 +2392,7 @@ static struct smb2_context *copy_connect(
     }
     if (state.status != 0) {
         const char *err = smb2_get_error(smb2);
-        int code = (state.status == -EACCES || state.status == -ECONNREFUSED) ? 1 : 7;
+        const int code = map_connect_error(state.status);
         set_smb_error_code(code, "copy connect failed: %s", err ? err : "unknown");
         ALOGE("smb_stream: copy connect failed rootId=%ld rc=%d err='%s'",
               rootId, state.status, err ? err : "unknown");

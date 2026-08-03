@@ -72,6 +72,20 @@ class ActivityUiWiringTest {
     }
 
     @Test
+    fun `多窗口和画中画恢复必须刷新最新UI与时间线状态`() {
+        val resumeStart = source.indexOf("override fun onResume()")
+        val branchStart = source.indexOf("if (pausedForMultiWindow)", resumeStart)
+        val branchEnd = source.indexOf("// If we weren't actually in the background", branchStart)
+        val branch = source.substring(branchStart, branchEnd)
+
+        assertTrue(branch.contains("activityUiGate.onResume()"))
+        assertTrue(branch.contains("refreshUi()"))
+        assertTrue(branch.contains("timelineController?.setPlaybackUri(currentFilepath)"))
+        assertTrue(branch.contains("refreshDeleteCapability"))
+        assertTrue(branch.indexOf("activityUiGate.onResume()") < branch.indexOf("refreshUi()"))
+    }
+
+    @Test
     fun `暂停不得清空承载历史删除和偏好状态任务的事件队列`() {
         val pauseStart = source.indexOf("private fun onPauseImpl()")
         val pauseEnd = source.indexOf("private fun readSettings()", pauseStart)
@@ -153,6 +167,35 @@ class ActivityUiWiringTest {
         val playerDestroyIndex = destroyBody.indexOf("player.destroy()")
         assertTrue(drainIndex >= 0)
         assertTrue(playerDestroyIndex > drainIndex)
+    }
+
+    @Test
+    fun `销毁屏障超时不得与运行中命令并发销毁播放器`() {
+        val destroyStart = source.indexOf("override fun onDestroy()")
+        val destroyEnd = source.indexOf("override fun onNewIntent", destroyStart)
+        val destroyBody = source.substring(destroyStart, destroyEnd)
+
+        assertTrue(destroyBody.contains("destroyPlayerAfterMpvCommandsDrain()"))
+        val deferredStart = source.indexOf("private fun destroyPlayerAfterMpvCommandsDrain")
+        val deferredEnd = source.indexOf("override fun onDestroy()", deferredStart)
+        val deferredBody = source.substring(deferredStart, deferredEnd)
+        assertTrue(deferredBody.contains("awaitIdle(Long.MAX_VALUE)"))
+        assertTrue(deferredBody.contains("playerToDestroy.destroy()"))
+    }
+
+    @Test
+    fun `排队播放器命令必须绑定当前媒体代次`() {
+        val commandStart = source.indexOf("private fun executeMpvCommand")
+        val commandEnd = source.indexOf("private fun <T> submitMpvCommand", commandStart)
+        val commandBody = source.substring(commandStart, commandEnd)
+
+        assertTrue(source.contains("playbackCommandGeneration"))
+        assertTrue(commandBody.contains("mediaGeneration"))
+        assertTrue(source.contains("mediaGeneration != playbackCommandGeneration.get()"))
+
+        val startFile = source.indexOf("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
+        val startFileEnd = source.indexOf("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)", startFile)
+        assertTrue(source.substring(startFile, startFileEnd).contains("invalidateMpvMediaGeneration()"))
     }
 
     @Test

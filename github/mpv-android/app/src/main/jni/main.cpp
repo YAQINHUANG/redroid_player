@@ -4,6 +4,7 @@
 #include <time.h>
 #include <locale.h>
 #include <atomic>
+#include <string>
 #include <vector>
 
 #include <mpv/client.h>
@@ -31,6 +32,23 @@ static jstring new_string_from_utf8(JNIEnv *env, const char *text) {
         reinterpret_cast<const jchar *>(utf16.data()),
         static_cast<jsize>(utf16.size())
     );
+}
+
+/* GetStringUTFChars 返回 modified UTF-8；SMB/MPV 输入必须是标准 UTF-8。 */
+static bool jstring_to_utf8(JNIEnv *env, jstring value, std::string &out) {
+    out.clear();
+    if (!value) return true;
+
+    const jsize length = env->GetStringLength(value);
+    const jchar *chars = env->GetStringChars(value, NULL);
+    if (!chars) return false;
+    const bool valid = smb_utf16_to_utf8(
+        reinterpret_cast<const uint16_t *>(chars),
+        static_cast<size_t>(length),
+        out
+    );
+    env->ReleaseStringChars(value, chars);
+    return valid;
 }
 
 static jstring smb_error_result(JNIEnv *env, int error_code) {
@@ -164,43 +182,59 @@ jni_func(void, command, jobjectArray jarray) {
     if (len >= ARRAYLEN(arguments))
         die("too many command arguments");
 
-    for (int i = 0; i < len; ++i)
-        arguments[i] = env->GetStringUTFChars((jstring)env->GetObjectArrayElement(jarray, i), NULL);
+    std::vector<std::string> argument_storage(static_cast<size_t>(len));
+
+    for (int i = 0; i < len; ++i) {
+        jstring value = (jstring)env->GetObjectArrayElement(jarray, i);
+        if (!value || !jstring_to_utf8(env, value, argument_storage[i])) {
+            if (value) env->DeleteLocalRef(value);
+            return;
+        }
+        arguments[i] = argument_storage[i].c_str();
+        env->DeleteLocalRef(value);
+    }
 
     mpv_command(g_mpv, arguments);
-
-    for (int i = 0; i < len; ++i)
-        env->ReleaseStringUTFChars((jstring)env->GetObjectArrayElement(jarray, i), arguments[i]);
 }
 
 jni_func(void, smbSetConfig, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare) {
-    const char *host = jhost ? env->GetStringUTFChars(jhost, NULL) : NULL;
+    std::string host_utf8;
+    std::string user_utf8;
+    std::string pass_utf8;
+    std::string share_utf8;
+    if (!jstring_to_utf8(env, jhost, host_utf8) ||
+        !jstring_to_utf8(env, juser, user_utf8) ||
+        !jstring_to_utf8(env, jpass, pass_utf8) ||
+        !jstring_to_utf8(env, jshare, share_utf8)) {
+        return;
+    }
+    const char *host = jhost ? host_utf8.c_str() : NULL;
     int port = jport;
-    const char *user = juser ? env->GetStringUTFChars(juser, NULL) : NULL;
-    const char *pass = jpass ? env->GetStringUTFChars(jpass, NULL) : NULL;
-    const char *share = jshare ? env->GetStringUTFChars(jshare, NULL) : NULL;
+    const char *user = juser ? user_utf8.c_str() : NULL;
+    const char *pass = jpass ? pass_utf8.c_str() : NULL;
+    const char *share = jshare ? share_utf8.c_str() : NULL;
 
     smb_set_config(host, port, user, pass, share);
-
-    if (host) env->ReleaseStringUTFChars(jhost, host);
-    if (user) env->ReleaseStringUTFChars(juser, user);
-    if (pass) env->ReleaseStringUTFChars(jpass, pass);
-    if (share) env->ReleaseStringUTFChars(jshare, share);
 }
 
 jni_func(jboolean, smbTestConnection, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare) {
-    const char *host = jhost ? env->GetStringUTFChars(jhost, NULL) : NULL;
+    std::string host_utf8;
+    std::string user_utf8;
+    std::string pass_utf8;
+    std::string share_utf8;
+    if (!jstring_to_utf8(env, jhost, host_utf8) ||
+        !jstring_to_utf8(env, juser, user_utf8) ||
+        !jstring_to_utf8(env, jpass, pass_utf8) ||
+        !jstring_to_utf8(env, jshare, share_utf8)) {
+        return JNI_FALSE;
+    }
+    const char *host = jhost ? host_utf8.c_str() : NULL;
     int port = jport;
-    const char *user = juser ? env->GetStringUTFChars(juser, NULL) : NULL;
-    const char *pass = jpass ? env->GetStringUTFChars(jpass, NULL) : NULL;
-    const char *share = jshare ? env->GetStringUTFChars(jshare, NULL) : NULL;
+    const char *user = juser ? user_utf8.c_str() : NULL;
+    const char *pass = jpass ? pass_utf8.c_str() : NULL;
+    const char *share = jshare ? share_utf8.c_str() : NULL;
 
     int ret = smb_test_connection(host, port, user, pass, share);
-
-    if (host) env->ReleaseStringUTFChars(jhost, host);
-    if (user) env->ReleaseStringUTFChars(juser, user);
-    if (pass) env->ReleaseStringUTFChars(jpass, pass);
-    if (share) env->ReleaseStringUTFChars(jshare, share);
 
     return ret ? JNI_TRUE : JNI_FALSE;
 }
@@ -217,20 +251,26 @@ jni_func(jstring, smbGetLastError) {
 
 jni_func(jint, smbAddRoot, jlong jrootId, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare, jstring jsubpath) {
     long rootId = (long)jrootId;
-    const char *host = jhost ? env->GetStringUTFChars(jhost, NULL) : NULL;
+    std::string host_utf8;
+    std::string user_utf8;
+    std::string pass_utf8;
+    std::string share_utf8;
+    std::string subpath_utf8;
+    if (!jstring_to_utf8(env, jhost, host_utf8) ||
+        !jstring_to_utf8(env, juser, user_utf8) ||
+        !jstring_to_utf8(env, jpass, pass_utf8) ||
+        !jstring_to_utf8(env, jshare, share_utf8) ||
+        !jstring_to_utf8(env, jsubpath, subpath_utf8)) {
+        return SMB_ERROR_PROTOCOL;
+    }
+    const char *host = jhost ? host_utf8.c_str() : NULL;
     int port = jport;
-    const char *user = juser ? env->GetStringUTFChars(juser, NULL) : NULL;
-    const char *pass = jpass ? env->GetStringUTFChars(jpass, NULL) : NULL;
-    const char *share = jshare ? env->GetStringUTFChars(jshare, NULL) : NULL;
-    const char *subpath = jsubpath ? env->GetStringUTFChars(jsubpath, NULL) : NULL;
+    const char *user = juser ? user_utf8.c_str() : NULL;
+    const char *pass = jpass ? pass_utf8.c_str() : NULL;
+    const char *share = jshare ? share_utf8.c_str() : NULL;
+    const char *subpath = jsubpath ? subpath_utf8.c_str() : NULL;
 
     int ret = smb_add_root(rootId, host, port, user, pass, share, subpath);
-
-    if (host) env->ReleaseStringUTFChars(jhost, host);
-    if (user) env->ReleaseStringUTFChars(juser, user);
-    if (pass) env->ReleaseStringUTFChars(jpass, pass);
-    if (share) env->ReleaseStringUTFChars(jshare, share);
-    if (subpath) env->ReleaseStringUTFChars(jsubpath, subpath);
 
     return ret;
 }
@@ -242,12 +282,14 @@ jni_func(void, smbRemoveRoot, jlong jrootId) {
 
 jni_func(jstring, smbListDir, jlong jrootId, jstring jpath) {
     long rootId = (long)jrootId;
-    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    std::string path_utf8;
+    if (!jstring_to_utf8(env, jpath, path_utf8)) {
+        return smb_error_result(env, SMB_ERROR_PROTOCOL);
+    }
+    const char *path = jpath ? path_utf8.c_str() : NULL;
 
     int error_code = SMB_ERROR_UNKNOWN;
     char *json = smb_list_dir(rootId, path, &error_code);
-
-    if (path) env->ReleaseStringUTFChars(jpath, path);
 
     if (!json) {
         return smb_error_result(env, error_code);
@@ -259,12 +301,14 @@ jni_func(jstring, smbListDir, jlong jrootId, jstring jpath) {
 
 jni_func(jstring, smbStat, jlong jrootId, jstring jpath) {
     long rootId = (long)jrootId;
-    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    std::string path_utf8;
+    if (!jstring_to_utf8(env, jpath, path_utf8)) {
+        return smb_error_result(env, SMB_ERROR_PROTOCOL);
+    }
+    const char *path = jpath ? path_utf8.c_str() : NULL;
 
     int error_code = SMB_ERROR_UNKNOWN;
     char *json = smb_stat(rootId, path, &error_code);
-
-    if (path) env->ReleaseStringUTFChars(jpath, path);
 
     if (!json) {
         return smb_error_result(env, error_code);
@@ -276,9 +320,10 @@ jni_func(jstring, smbStat, jlong jrootId, jstring jpath) {
 
 jni_func(jstring, smbSha256, jlong jrootId, jstring jpath) {
     long rootId = (long)jrootId;
-    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    std::string path_utf8;
+    if (!jstring_to_utf8(env, jpath, path_utf8)) return NULL;
+    const char *path = jpath ? path_utf8.c_str() : NULL;
     char *hash = smb_sha256(rootId, path);
-    if (path) env->ReleaseStringUTFChars(jpath, path);
     if (!hash) return NULL;
     jstring result = new_string_from_utf8(env, hash);
     smb_free_string(hash);
@@ -294,88 +339,112 @@ jni_func(jstring, smbGetActivePlayPath) {
 }
 
 jni_func(void, smbSetActivePlayPath, jlong jownerId, jstring juri) {
-    const char *uri = juri ? env->GetStringUTFChars(juri, NULL) : NULL;
+    std::string uri_utf8;
+    if (!jstring_to_utf8(env, juri, uri_utf8)) return;
+    const char *uri = juri ? uri_utf8.c_str() : NULL;
     smb_set_active_play_path((long long)jownerId, uri);
-    if (uri) env->ReleaseStringUTFChars(juri, uri);
 }
 
 /* ============ V1 文件操作 JNI 桥接 ============ */
 
 jni_func(jint, smbRename, jlong jrootId, jstring joldPath, jstring jnewPath) {
     long rootId = (long)jrootId;
-    const char *oldPath = joldPath ? env->GetStringUTFChars(joldPath, NULL) : NULL;
-    const char *newPath = jnewPath ? env->GetStringUTFChars(jnewPath, NULL) : NULL;
+    std::string old_path_utf8;
+    std::string new_path_utf8;
+    if (!jstring_to_utf8(env, joldPath, old_path_utf8) ||
+        !jstring_to_utf8(env, jnewPath, new_path_utf8)) {
+        return SMB_ERROR_PROTOCOL;
+    }
+    const char *oldPath = joldPath ? old_path_utf8.c_str() : NULL;
+    const char *newPath = jnewPath ? new_path_utf8.c_str() : NULL;
     int ret = smb_rename(rootId, oldPath, newPath);
-    if (oldPath) env->ReleaseStringUTFChars(joldPath, oldPath);
-    if (newPath) env->ReleaseStringUTFChars(jnewPath, newPath);
     return ret;
 }
 
 jni_func(jint, smbUnlink, jlong jrootId, jstring jpath) {
     long rootId = (long)jrootId;
-    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    std::string path_utf8;
+    if (!jstring_to_utf8(env, jpath, path_utf8)) return SMB_ERROR_PROTOCOL;
+    const char *path = jpath ? path_utf8.c_str() : NULL;
     int ret = smb_unlink(rootId, path);
-    if (path) env->ReleaseStringUTFChars(jpath, path);
     return ret;
 }
 
 jni_func(jint, smbRmdir, jlong jrootId, jstring jpath) {
     long rootId = (long)jrootId;
-    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    std::string path_utf8;
+    if (!jstring_to_utf8(env, jpath, path_utf8)) return SMB_ERROR_PROTOCOL;
+    const char *path = jpath ? path_utf8.c_str() : NULL;
     int ret = smb_rmdir(rootId, path);
-    if (path) env->ReleaseStringUTFChars(jpath, path);
     return ret;
 }
 
 jni_func(jint, smbMkdir, jlong jrootId, jstring jpath) {
     long rootId = (long)jrootId;
-    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
+    std::string path_utf8;
+    if (!jstring_to_utf8(env, jpath, path_utf8)) return SMB_ERROR_PROTOCOL;
+    const char *path = jpath ? path_utf8.c_str() : NULL;
     int ret = smb_mkdir(rootId, path);
-    if (path) env->ReleaseStringUTFChars(jpath, path);
     return ret;
 }
 
 jni_func(jint, smbMoveToTrash, jlong jrootId, jstring jpath, jstring jtrashRelPath) {
     long rootId = (long)jrootId;
-    const char *path = jpath ? env->GetStringUTFChars(jpath, NULL) : NULL;
-    const char *trashRelPath = jtrashRelPath ? env->GetStringUTFChars(jtrashRelPath, NULL) : NULL;
+    std::string path_utf8;
+    std::string trash_path_utf8;
+    if (!jstring_to_utf8(env, jpath, path_utf8) ||
+        !jstring_to_utf8(env, jtrashRelPath, trash_path_utf8)) {
+        return SMB_ERROR_PROTOCOL;
+    }
+    const char *path = jpath ? path_utf8.c_str() : NULL;
+    const char *trashRelPath = jtrashRelPath ? trash_path_utf8.c_str() : NULL;
     int ret = smb_move_to_trash(rootId, path, trashRelPath);
-    if (path) env->ReleaseStringUTFChars(jpath, path);
-    if (trashRelPath) env->ReleaseStringUTFChars(jtrashRelPath, trashRelPath);
     return ret;
 }
 
 jni_func(jint, smbRestoreFromTrash, jlong jrootId, jstring jtrashPath, jstring jorigPath) {
     long rootId = (long)jrootId;
-    const char *trashPath = jtrashPath ? env->GetStringUTFChars(jtrashPath, NULL) : NULL;
-    const char *origPath = jorigPath ? env->GetStringUTFChars(jorigPath, NULL) : NULL;
+    std::string trash_path_utf8;
+    std::string orig_path_utf8;
+    if (!jstring_to_utf8(env, jtrashPath, trash_path_utf8) ||
+        !jstring_to_utf8(env, jorigPath, orig_path_utf8)) {
+        return SMB_ERROR_PROTOCOL;
+    }
+    const char *trashPath = jtrashPath ? trash_path_utf8.c_str() : NULL;
+    const char *origPath = jorigPath ? orig_path_utf8.c_str() : NULL;
     int ret = smb_restore_from_trash(rootId, trashPath, origPath);
-    if (trashPath) env->ReleaseStringUTFChars(jtrashPath, trashPath);
-    if (origPath) env->ReleaseStringUTFChars(jorigPath, origPath);
     return ret;
 }
 
 jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath) {
     long rootId = (long)jrootId;
-    const char *trashPath = jtrashPath ? env->GetStringUTFChars(jtrashPath, NULL) : NULL;
+    std::string trash_path_utf8;
+    if (!jstring_to_utf8(env, jtrashPath, trash_path_utf8)) return SMB_ERROR_PROTOCOL;
+    const char *trashPath = jtrashPath ? trash_path_utf8.c_str() : NULL;
     int ret = smb_purge_from_trash(rootId, trashPath);
-    if (trashPath) env->ReleaseStringUTFChars(jtrashPath, trashPath);
     return ret;
 }
 
 jni_func(jint, smbVerifyTrash, jlong jrootId, jstring jtrashRelPath) {
     long rootId = (long)jrootId;
-    const char *trashRelPath = jtrashRelPath ? env->GetStringUTFChars(jtrashRelPath, NULL) : NULL;
+    std::string trash_path_utf8;
+    if (!jstring_to_utf8(env, jtrashRelPath, trash_path_utf8)) return SMB_ERROR_PROTOCOL;
+    const char *trashRelPath = jtrashRelPath ? trash_path_utf8.c_str() : NULL;
     int ret = smb_verify_trash(rootId, trashRelPath);
-    if (trashRelPath) env->ReleaseStringUTFChars(jtrashRelPath, trashRelPath);
     return ret;
 }
 
 /* ============ V1.5 文件复制 JNI 桥接 ============ */
 
 jni_func(jstring, smbCopyFileResult, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath, jint joverwrite, jlong jcopyToken) {
-    const char *srcPath = jsrcPath ? env->GetStringUTFChars(jsrcPath, NULL) : NULL;
-    const char *dstPath = jdstPath ? env->GetStringUTFChars(jdstPath, NULL) : NULL;
+    std::string src_path_utf8;
+    std::string dst_path_utf8;
+    if (!jstring_to_utf8(env, jsrcPath, src_path_utf8) ||
+        !jstring_to_utf8(env, jdstPath, dst_path_utf8)) {
+        return NULL;
+    }
+    const char *srcPath = jsrcPath ? src_path_utf8.c_str() : NULL;
+    const char *dstPath = jdstPath ? dst_path_utf8.c_str() : NULL;
     char *result = smb_copy_file_result(
         (long)jsrcRootId,
         srcPath,
@@ -384,8 +453,6 @@ jni_func(jstring, smbCopyFileResult, jlong jsrcRootId, jstring jsrcPath, jlong j
         (int)joverwrite,
         (unsigned long long)jcopyToken
     );
-    if (srcPath) env->ReleaseStringUTFChars(jsrcPath, srcPath);
-    if (dstPath) env->ReleaseStringUTFChars(jdstPath, dstPath);
     if (!result) return NULL;
     jstring ret = new_string_from_utf8(env, result);
     smb_free_string(result);

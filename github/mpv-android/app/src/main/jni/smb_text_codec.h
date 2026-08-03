@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -13,3 +14,9 @@ std::string smb_build_entry_json(
 
 /* 将标准 UTF-8 解码为 JNI NewString 所需的 UTF-16 码元。 */
 bool smb_utf8_to_utf16(const char *utf8, std::vector<uint16_t> &out);
+
+/* 将 JNI UTF-16 码元编码为标准 UTF-8，供 JNI 输入桥接使用。 */
+bool smb_utf16_to_utf8(
+        const uint16_t *utf16,
+        size_t length,
+        std::string &out);

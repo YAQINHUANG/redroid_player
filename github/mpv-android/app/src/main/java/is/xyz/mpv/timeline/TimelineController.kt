@@ -10,6 +10,7 @@ import android.widget.Toast
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.player.SeekController
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
 
 class TimelineController(
@@ -31,6 +32,7 @@ class TimelineController(
     // 正常控制器沿用既有暂停填槽契约；仅显式清空 URI 或删除静默阶段暂停媒体访问。
     @Volatile
     private var mediaAccessSuspended = false
+    private val mediaAccessGeneration = AtomicLong(0L)
     private var filmstripWorker: FilmstripThumbnailWorker? = null
     private var cacheFillActive: Boolean = false
     interface Host {
@@ -439,11 +441,15 @@ class TimelineController(
         }
         val cmd = buildSeekCommand(action)
         val generation = ++previewSeekGeneration
+        val mediaGeneration = mediaAccessGeneration.get()
         previewSeekInFlight = true
         previewSeekStartedAtMs = SystemClock.uptimeMillis()
         armPreviewSeekTimeout(generation)
         MpvCommandGate.execute {
-            if (mediaAccessSuspended || generation != previewSeekGeneration || densityGestureActive) {
+            if (mediaAccessSuspended || generation != previewSeekGeneration ||
+                mediaGeneration != mediaAccessGeneration.get() ||
+                densityGestureActive
+            ) {
                 main.post { completePreviewSeek("stale", generation) }
                 return@execute
             }
@@ -562,13 +568,17 @@ class TimelineController(
     }
 
     private fun dispatchExactSeek(action: TimelineSeekAction.Exact) {
+        if (released || mediaAccessSuspended) return
+        val mediaGeneration = mediaAccessGeneration.get()
         clearPreviewIntervalWake()
         exactInFlight = true
         val target = action.timeSec
         model.playheadT = target
         val cmd = buildSeekCommand(action)
         MpvCommandGate.execute {
-            if (mediaAccessSuspended) return@execute
+            if (released || mediaAccessSuspended ||
+                mediaGeneration != mediaAccessGeneration.get()
+            ) return@execute
             try {
                 MPVLib.command(cmd)
             } catch (_: Throwable) {
@@ -979,8 +989,11 @@ class TimelineController(
     }
 
     private fun dispatchPausedFillSeekCommand(tSec: Double) {
+        val mediaGeneration = mediaAccessGeneration.get()
         MpvCommandGate.execute {
-            if (mediaAccessSuspended) return@execute
+            if (released || mediaAccessSuspended ||
+                mediaGeneration != mediaAccessGeneration.get()
+            ) return@execute
             try {
                 MPVLib.command(arrayOf("seek", "$tSec", "absolute+exact"))
             } catch (_: Throwable) {
@@ -1094,7 +1107,31 @@ class TimelineController(
 
     fun setPlaybackUri(uri: String?) {
         if (playbackUri != uri) {
+            mediaAccessGeneration.incrementAndGet()
             clearTimelineBitmaps()
+            clearPreviewIntervalWake()
+            clearPreviewSeekTimeout()
+            clearPreviewRestartQuarantine()
+            clearPausedFillSeekTimeout()
+            cancelIdleFill()
+            cancelCacheFill()
+            previewSeekGeneration++
+            previewSeekInFlight = false
+            previewSeekCommandGeneration = -1L
+            deferredFastSeek = null
+            exactInFlight = false
+            commitTimeout?.let { main.removeCallbacks(it) }
+            commitTimeout = null
+            pausedFillSeekInFlight = false
+            pausedFillCurrentSlot = null
+            pausedFillSession.abandon()
+            coordinator.abortForDensityGesture()
+            snapshot = null
+            densityGestureActive = false
+            densityWasPlaying = null
+            gestureLock.release(GestureLockOwner.TIMELINE)
+            host.setUserOperatingTimeline(false)
+            setOperatingFlag(false)
         }
         playbackUri = uri
         mediaAccessSuspended = uri == null
@@ -1107,6 +1144,7 @@ class TimelineController(
 
     /** 删除当前媒体前立即封锁手势、排队 seek 与抽帧入口。 */
     fun quiesceMediaAccess() {
+        mediaAccessGeneration.incrementAndGet()
         playbackUri = null
         mediaAccessSuspended = true
         lastHostPaused = null
@@ -1151,6 +1189,19 @@ class TimelineController(
     private fun releaseInternal(waitForFilmstrip: Boolean) {
         if (released) return
         released = true
+        mediaAccessGeneration.incrementAndGet()
+        playbackUri = null
+        mediaAccessSuspended = true
+        exactInFlight = false
+        commitTimeout?.let { main.removeCallbacks(it) }
+        commitTimeout = null
+        snapshot = null
+        densityGestureActive = false
+        densityWasPlaying = null
+        coordinator.abortForDensityGesture()
+        gestureLock.release(GestureLockOwner.TIMELINE)
+        host.setUserOperatingTimeline(false)
+        setOperatingFlag(false)
         lastHostPaused = null
         uiCoalescer.cancel()
         clearPreviewIntervalWake()

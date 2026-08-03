@@ -94,3 +94,43 @@ bool smb_utf8_to_utf16(const char *utf8, std::vector<uint16_t> &out) {
     }
     return true;
 }
+
+bool smb_utf16_to_utf8(
+        const uint16_t *utf16,
+        size_t length,
+        std::string &out) {
+    out.clear();
+    if (!utf16 && length != 0) return false;
+
+    for (size_t i = 0; i < length; ++i) {
+        uint32_t codepoint = utf16[i];
+        if (codepoint >= 0xd800 && codepoint <= 0xdbff) {
+            if (i + 1 >= length) return false;
+            const uint32_t trail = utf16[++i];
+            if (trail < 0xdc00 || trail > 0xdfff) return false;
+            codepoint = 0x10000 +
+                ((codepoint - 0xd800) << 10) + (trail - 0xdc00);
+        } else if (codepoint >= 0xdc00 && codepoint <= 0xdfff) {
+            return false;
+        }
+
+        if (codepoint <= 0x7f) {
+            out.push_back(static_cast<char>(codepoint));
+        } else if (codepoint <= 0x7ff) {
+            out.push_back(static_cast<char>(0xc0 | (codepoint >> 6)));
+            out.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
+        } else if (codepoint <= 0xffff) {
+            out.push_back(static_cast<char>(0xe0 | (codepoint >> 12)));
+            out.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3f)));
+            out.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
+        } else if (codepoint <= 0x10ffff) {
+            out.push_back(static_cast<char>(0xf0 | (codepoint >> 18)));
+            out.push_back(static_cast<char>(0x80 | ((codepoint >> 12) & 0x3f)));
+            out.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3f)));
+            out.push_back(static_cast<char>(0x80 | (codepoint & 0x3f)));
+        } else {
+            return false;
+        }
+    }
+    return true;
+}

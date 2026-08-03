@@ -92,6 +92,20 @@ class PlayerDeleteWiringTest {
     }
 
     @Test
+    fun `END_FILE必须先读回活动路径再清除Native保护`() {
+        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+        val endFileBlock = source.substringAfter("override fun eventEndFile(reason: Int)")
+            .substringBefore("override fun event(eventId: Int)")
+        val deleteCheck = endFileBlock.indexOf("onDeleteEndFile()")
+        val clearActivePath = endFileBlock.indexOf(
+            "MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)"
+        )
+
+        assertTrue(deleteCheck >= 0)
+        assertTrue(clearActivePath > deleteCheck)
+    }
+
+    @Test
     fun `删除停止前必须保持播放器存活并等待时间线媒体访问退出`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
         val prepareBlock = source.substringAfter("private suspend fun preparePlayerForDelete()")
@@ -257,7 +271,7 @@ class PlayerDeleteWiringTest {
             .substringBefore("override fun onDraw")
             .contains("if (!isEnabled) return false"))
         assertTrue(timeline.contains("mediaAccessSuspended || generation != previewSeekGeneration"))
-        assertTrue(timeline.contains("if (mediaAccessSuspended) return@execute"))
+        assertTrue(timeline.contains("released || mediaAccessSuspended"))
     }
 
     @Test

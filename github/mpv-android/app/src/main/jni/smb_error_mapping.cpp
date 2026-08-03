@@ -58,6 +58,12 @@ static int map_nt_error(uint32_t nterror) {
         case SMB2_STATUS_DIRECTORY_NOT_EMPTY:
             return SMB_ERROR_NOT_EMPTY;
 
+        case SMB2_STATUS_SHARING_VIOLATION:
+        case SMB2_STATUS_FILE_LOCK_CONFLICT:
+        case SMB2_STATUS_LOCK_NOT_GRANTED:
+        case SMB2_STATUS_OPLOCK_NOT_GRANTED:
+            return SMB_ERROR_FILE_IN_USE;
+
         case SMB2_STATUS_IO_TIMEOUT:
         case SMB2_STATUS_LINK_TIMEOUT:
             return SMB_ERROR_TIMEOUT;
@@ -123,6 +129,9 @@ int smb_error_from_failure(int rc, uint32_t nterror) {
         case ENOMEM:
         case EBUSY:
             return SMB_ERROR_UNKNOWN;
+        case ETXTBSY:
+        case EDEADLK:
+            return SMB_ERROR_FILE_IN_USE;
         case ECANCELED:
             return SMB_ERROR_CANCELED;
         default:

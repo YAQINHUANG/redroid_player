@@ -42,7 +42,11 @@ class SmbRepository(
             parseJsonErrorCode(json)?.let { code ->
                 return@withContext ListResult.Error(code)
             }
-            val entries = parseEntryArray(json)
+            val entries = try {
+                parseEntryArray(json)
+            } catch (_: Exception) {
+                return@withContext ListResult.Error(SmbErrorCode.PROTOCOL)
+            }
             ListResult.Success(entries)
         }
     }
@@ -80,7 +84,12 @@ class SmbRepository(
             parseJsonErrorCode(json)?.let { code ->
                 return@withContext FileStatResult(null, code)
             }
-            FileStatResult(parseEntry(JSONObject(json)), SmbErrorCode.OK)
+            val entry = try {
+                parseEntry(JSONObject(json))
+            } catch (_: Exception) {
+                return@withContext FileStatResult(null, SmbErrorCode.PROTOCOL)
+            }
+            FileStatResult(entry, SmbErrorCode.OK)
         }
     }
 
@@ -361,12 +370,16 @@ class SmbRepository(
     // Native list/stat 在同一次 JNI 调用内返回的错误对象，避免二次读取全局 last-error 串码。
     private fun parseJsonErrorCode(json: String): Int? {
         if (!json.trimStart().startsWith("{")) return null
-        val key = "\"errorCode\":"
-        val start = json.indexOf(key)
-        if (start < 0) return null
-        val digits = json.substring(start + key.length)
-            .takeWhile { it == '-' || it.isDigit() }
-        return normalizeErrorCode(digits.toIntOrNull())
+        val parsed = try {
+            val obj = JSONObject(json)
+            if (!obj.has("errorCode")) null
+            else normalizeErrorCode(obj.optInt("errorCode", Int.MIN_VALUE))
+        } catch (_: Exception) {
+            null
+        }
+        if (parsed != null) return parsed
+        val match = Regex("""(?:^|[,{]\s*)"errorCode"\s*:\s*(-?\d+)""").find(json)
+        return match?.groupValues?.getOrNull(1)?.toIntOrNull()?.let(::normalizeErrorCode)
     }
 
     private fun normalizeErrorCode(code: Int?): Int = when (code) {

@@ -138,6 +138,33 @@ class SmbRepositoryTest {
     }
 
     @Test
+    fun `动态JSON空白格式的错误对象仍按错误码处理`() = runBlocking {
+        val (repo, _, _) = makeMockSetup(
+            fakeNative = FakeNative(
+                listDirResult = "{ \"message\": \"timed out\", \"errorCode\" : ${SmbErrorCode.TIMEOUT} }",
+                lastError = "${SmbErrorCode.NETWORK}:stale",
+            )
+        )
+
+        val result = repo.listDir(1L, "/Movies")
+
+        assertTrue(result is SmbRepository.ListResult.Error)
+        assertEquals(SmbErrorCode.TIMEOUT, (result as SmbRepository.ListResult.Error).code)
+    }
+
+    @Test
+    fun `正常属性JSON中的文本errorCode不得被误判`() = runBlocking {
+        val (repo, _, _) = makeMockSetup()
+        val parser = SmbRepository::class.java
+            .getDeclaredMethod("parseJsonErrorCode", String::class.java)
+            .apply { isAccessible = true }
+
+        val parsed = parser.invoke(repo, """{"name":"literal errorCode:6"}""")
+
+        assertNull(parsed)
+    }
+
+    @Test
     fun `Native同一次调用返回的属性错误对象优先于全局last-error`() = runBlocking {
         val (repo, _, _) = makeMockSetup(
             fakeNative = FakeNative(

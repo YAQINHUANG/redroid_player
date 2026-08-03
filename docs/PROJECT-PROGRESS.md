@@ -5,6 +5,17 @@
 
 **修订历史:**
 
+- V133 (2026-08-03): 完成 RELEASE-DEVICE-QA-1 当前版本独立终审和最终包 5556 增量验收。针对 Activity
+  销毁/媒体切换迟到命令、PiP/多窗口恢复、时间线旧媒体任务、删除 active path 顺序、SMB raw
+  timeout/锁状态、播放取消 socket、补充平面 Unicode 和动态 JSON 误判先写 RED 回归，再完成最小
+  GREEN 修复。最终 Gradle 为 108 个 XML / 767 tests / 0 failure / 0 error / 0 skipped；3 个纯 C++
+  测试以 `-Wall -Wextra -Werror` 通过；WSL2 NDK r29 `x86_64` 重建通过。Native 与 APK 内嵌
+  `libplayer.so` SHA-256 均为 `6AFF2EAEFA98DEEAA2825238A877BF199C1E22CFD6A142DF42E5054976DC985B`，
+  通用 APK SHA-256 为 `7C169B821E723369AE88AAE4B38FA65C39345A4343DA6C0D99547A28EF6061B6`。
+  5556 仅使用 `install -r`，`firstInstallTime=2026-07-30 08:37:54` 前后不变，安全字段仍为
+  `172/172b`；当前包真实 SMB 列表、进入/返回/快速切换、4K SMB、VAAPI 和前后台同进程恢复通过，
+  PID 对应 fatal/ANR 过滤为 0。属性 stat、PiP/多窗口、异步收藏、人工长按和安全删除没有执行，
+  因此阶段结论为 `PASS-WARN`，不允许进入下一阶段；未操作 5555，未清数据、未重建配置，未 push。
 - V132 (2026-08-03): 技术债 B 收口。独立审查提出的 5 项 High 与 4 项 Medium 已全部修复：播放器销毁后排队命令、删除期间恢复 UI、迟到历史续写、PiP/多窗口长按清理、异步收藏越过生命周期、SMB 英文错误文本分类、根路径写操作、libsmb2 复合请求所有权、固定 512 字节 JSON 与补充平面 Unicode 均有回归。定向 7 个测试结果文件 / 113 tests，新增收藏回归按 RED 失败后 14/14 GREEN；最终全量 107 个测试结果文件 / 755 tests、2 个纯 C++ 测试、WSL2 NDK r29 与通用 APK 构建通过。APK 仅以 `install -r` 覆盖安装到 5556；安装前后 UI 均显示既有 `172/172b` 双根，`172` 列表、只读属性查询、4K SMB 播放、VAAPI 和前后台同进程恢复通过。未清数据、未重建 SMB 配置、未操作 5555，也未重复既有取消/断网/超时/覆盖及 tmp/bak 残留矩阵。代码门禁关闭；网络故障注入与长按物理触控保留 `PASS-WARN` 边界。
 - V131 (2026-08-03): 对 `2d0f980` 基线完成代码、文档与 5556 真机对抗审查；以 RED→GREEN 修复目录计数和视频缩略图旧任务污染缓存、headless 初始化状态跨线程不可见、旧目录加载晚到覆盖新页面四项并发问题。全量 105 个测试结果文件 / 715 tests、WSL2 NDK r29、通用 APK 构建通过；最终 APK 仅以 `install -r` 安装到 5556，设备包哈希与本地一致。真实 SMB 双根仍为 `172/172b`，配置文件大小和修改时间安装前后未变；6 次连续刷新后立即下钻及返回均停留在正确目录，元信息正确且无目标崩溃。本修订与 V131 源码、测试和审查报告形成同一份本地提交，未 push；技术债 B 不在本提交内。
 - V130 (2026-08-02): 文件浏览器条目新增类似文件管理器的两列元信息：文件夹显示直接子项数量和更新时间，文件显示大小和更新时间；目录计数采用可取消、代际隔离、最多 128 项缓存的单线程只读 SMB 加载器，不阻塞首屏、不触碰播放器/时间线/缩略图链路。新增 5 个测试类 / 16 项回归用例；全量 104 个测试结果文件 / 709 tests、WSL2 NDK r29、通用 APK 构建通过。最终通用 APK 仅以 `install -r` 安装到 5556，设备包哈希与本地一致；真实 `172` SMB 目录中的文件夹数量、日期、文件大小和日期，以及刷新后 UI 树均已复核。当前新功能仍未执行新的 Git 写操作。
@@ -60,12 +71,12 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓业务交付提交 | V131 已提交为 `d6d2e3f`；V132 技术债 B 源码、测试与文档随本轮本地提交形成下一基线，未 push。 |
+| 根仓业务交付提交 | 本轮 RELEASE-DEVICE-QA-1 源码、测试和文档随中文本地 commit 形成；当前不 push。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | V132：107 个测试结果文件 / 755 tests / 0 failure / 0 error / 0 skipped；2 个纯 C++ 测试与 WSL2 NDK r29 x86_64 强制重建通过。Native SHA-256 为 `1cd5944263695a6fd6b085bbf3a603657f5ac8d7fe9662d0cfab9481f3ec6220`，通用 APK 与 5556 `base.apk` SHA-256 均为 `ea601084d23e606c275f001ea7da6bbd00fe225d609e7fb52f33f870245c85fd`。 |
+| 构建 | V133：108 个测试结果文件 / 767 tests / 0 failure / 0 error / 0 skipped；3 个纯 C++ 测试与 WSL2 NDK r29 x86_64 强制重建通过。Native 与 APK 内嵌 `libplayer.so` SHA-256 均为 `6AFF2EAEFA98DEEAA2825238A877BF199C1E22CFD6A142DF42E5054976DC985B`，通用 APK SHA-256 为 `7C169B821E723369AE88AAE4B38FA65C39345A4343DA6C0D99547A28EF6061B6`。 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | 5556；V132 仅 `install -r`，安装前后 SMB 双根 `172/172b` 均保留；真实 `172` 列表、只读属性、4K SMB 播放、VAAPI 与前后台同进程恢复通过，未执行 uninstall、`pm clear` 或配置重建。 |
+| 新机 | `192.168.192.159:5556`；V133 仅 `install -r`，`firstInstallTime=2026-07-30 08:37:54` 前后不变，安全字段确认 SMB 双根 `172/172b` 保留；真实 `172` 列表、进入/返回/快速切换、4K SMB 播放、VAAPI 与前后台同进程恢复通过。属性 stat、PiP/多窗口、异步收藏和删除未执行，未使用 uninstall、`pm clear` 或配置重建。 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -91,21 +102,20 @@
 | V1.7-A | **PASS-WARN（主要真机门禁通过；低频失败边界已接受）** | 本地历史、100 条上限、5 秒检查点、代次隔离、续播策略、删除状态机和浏览器刷新接线已实现。V119 修复删除目标漂移、删除期间输入/排队 seek 穿透、主线程无界等待、自然 EOF 完成写丢失、媒体/历史提交分离、多 DAO 实例锁和迟到 `END_FILE` 绕过准备门禁等问题；V121 追加关闭晚到冻结帧抓取、恢复后历史抑制、删除后旧检查点回写、A/B 恢复交叉和恢复期间 Shutdown 五项 P1；V123 修复复制/移动终态目录刷新、文件夹手动刷新入口和搜索框宽度，V124 用户实体触控复验无问题，独立复审无 P0/P1。全量 674 tests、Native 与 APK 构建通过，最终包已在 5556 覆盖安装并复核 SMB 双根保留。 | 外部删除/失败或停止超时场景存在用户已知的轻微低频异常，作为非阻断残余风险保留；后续如提升可靠性再单独修复，不宣称该边界完全 PASS。多设备、云端同步和 HEADLESS 性能保持 Deferred。 |
 | BROWSER-VIDEO-THUMB | **Closed（V131 已提交）** | 文件夹浏览列表已接入只读 SMB 异步抽帧、160×90 输出、字节限制 LRU、过期回调隔离和 headless 生命周期释放；V131 补充阻止旧代次抽帧污染缓存，并保证跨线程取消可见初始化状态。5556 `transfer_test` 真实缩略图历史证据保持有效。 | 维持目录过滤、滚动、回收和播放入口回归；80–100 GB 长窗口不属于本切片，按用户指示延期。 |
 | BROWSER-ENTRY-METADATA | **Closed（V131 已提交）** | 文件夹显示直接子项数量和更新时间，文件显示大小和更新时间；V131 补充阻止旧代次计数污染缓存，并以目录加载代次闸门拒绝刷新、下钻或返回期间晚到的旧列表。5556 连续刷新与切换回归显示正确目录及 `0/1/2/4/6 项` 等实际元信息。 | 维持目录刷新、搜索/仅视频过滤、滚动回收和 SMB 失败占位回归；不递归统计，不把该功能扩展为目录总大小或播放器性能门禁。 |
-| TECH-DEBT-B | **PASS-WARN（代码门禁 Closed）** | SMB browse 错误码改为 rc/errno/NT 状态稳定映射，list/stat 错误码在单次 JNI 调用内返回；复合 stat/rename/mkdir/unlink/rmdir 改为调用栈持有的 raw PDU 状态，根写操作双层拒绝；`ActivityUiGate`、命令销毁 token、历史代次复核、删除 UI 延迟、异步收藏生命周期和长按锁清理已接入。初始 5 High / 4 Medium 均关闭。 | 保持 755 项全量回归和 5556 列表/stat/播放/生命周期烟测；真实网络故障注入、raw 写操作真机专项及长按物理触控未在本轮执行，保留非阻断 `PASS-WARN`，不得用旧日志冒充新证据。 |
+| TECH-DEBT-B | **代码门禁 Closed；发布阶段 PASS-WARN** | SMB browse 错误码改为 rc/errno/NT 状态稳定映射，list/stat 错误码在单次 JNI 调用内返回；复合 stat/rename/mkdir/unlink/rmdir 改为调用栈持有的 raw PDU 状态，根写操作双层拒绝；`ActivityUiGate`、命令销毁 token、媒体代次复核、删除 UI 延迟、异步收藏生命周期和长按锁清理已接入。V133 对 Activity/时间线/删除顺序/SMB timeout、锁、取消、Unicode 和动态 JSON 追加失败回归并关闭代码问题。 | 自动门禁、Native、最终 APK 和 5556 list/enter/back/快速切换/播放/VAAPI/前后台通过；属性 stat、PiP/多窗口、异步收藏、人工长按和安全删除未执行，阶段不关闭，不得用 ADB 或旧日志冒充人工证据。 |
 
 ## 当前阶段与下一切片
 
-V131 已提交为 `d6d2e3f`。V132 技术债 B 已关闭初始审查的 5 项 High 与 4 项 Medium：
-SMB 错误分类、复合请求资源所有权、根路径写保护、动态 JSON/Unicode，以及 Activity UI、
-命令队列、历史和长按生命周期竞态均有当前回归。全量 Gradle、Native、APK 和 5556
-真实 SMB 列表/stat/播放/前后台恢复均通过，没有剩余 Critical、High 或 Required 代码
-阻断；网络故障注入、raw 写操作真机专项和长按物理触控保持非阻断 `PASS-WARN`。
-V1.7-A 的软件 P1 阻断和历史真机门禁保持既有事实；本轮最终 APK 已安装到 5556，
-并取得真实 4K SMB、暂停填槽、Scrub、3×/4×播放连续性和 SMB 配置保留的 ADB
-UI/日志证据，并完成播放中真实物理双指零副作用门禁。R0-7、V2、V1.5-ACCEPTANCE-2
-与 R0-TIMELINE-PERF-4X 的历史状态不被本轮新包替代；颜色/方向和资源专项证据、
-80–100 GB 4K Remux 长窗口保留延期边界。删除失败/停止超时低频异常、多设备同步和
-云端同步保持原有边界。
+当前阶段为外环 5 `RELEASE-DEVICE-QA-1`。V133 对 Activity 销毁/媒体切换、时间线旧代次、删除
+active path 顺序、SMB timeout/锁/取消、Unicode 和动态 JSON 完成 RED→GREEN 修复。代码审查、
+全量 Gradle、C++、WSL NDK、最终 APK 和 5556 真实 SMB 列表/进入/返回/快速切换/4K 播放/VAAPI/
+前后台恢复均有本轮证据，没有新的 P0/P1 代码阻断。
+
+本阶段仍为 `PASS-WARN`，不写作已关闭或允许进入下一阶段：属性 stat、PiP/多窗口、异步收藏、
+人工长按和安全可丢弃文件删除未取得人工/外部证据；5555 本轮连接拒绝且未操作。V1.7-A、R0-7、
+V2、V1.5-ACCEPTANCE-2 与 R0-TIMELINE-PERF-4X 的历史状态保持原事实，不被本轮 ADB 证据替换；
+取消/断网/超时/覆盖回滚/tmp/bak 残留矩阵因当前差异未影响而不重复。多设备同步、云端同步和
+80–100 GB 4K Remux 长窗口保持 Deferred。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
@@ -120,9 +130,9 @@ R0-TIMELINE-PERF-4X 的 5556 证据保持有效，不以新阶段烟测替代。
 
 下一动作：
 
-1. 进入外环 5 `RELEASE-DEVICE-QA-1` 发布候选总测；复用仍有效的历史矩阵，只重跑当前代码变更影响的增量路径和最终包回归。
+1. 在不改变 SMB 配置的前提下补齐属性 stat、PiP/多窗口、异步收藏和人工长按证据；没有用户指定可丢弃文件时不执行删除。
 2. 保持现有 SMB 配置；不得 uninstall、`pm clear` 或重建根配置，不重复既有取消/断网/超时/覆盖及 tmp/bak 残留矩阵，除非相关源码再次变化或出现新失败。
-3. 多设备同步、云端同步和 80–100 GB 4K Remux 长窗口继续 Deferred。
+3. 人工/外部 Required 证据全部 PASS 后，重新执行独立审查、文档同步和发布门禁判断；多设备同步、云端同步和 80–100 GB 4K Remux 长窗口继续 Deferred。
 
 ### 下一切片候选
 
@@ -132,10 +142,25 @@ R0-TIMELINE-PERF-4X 的 5556 证据保持有效，不以新阶段烟测替代。
 | V1.7 播放历史增强 | 播放进度云端同步+多设备续播（PRD §V1.7） | Deferred（按用户要求最低优先级） | feature-addition |
 | 80–100 GB 长窗口专项 | 超大 4K Remux 长播与 Seek | Deferred（按用户要求延期） | performance-optimization |
 
-**当前推荐阶段**：外环 5 `RELEASE-DEVICE-QA-1`；多设备、云端同步和长窗口保持 Deferred，删除失败低频残余风险不在未授权情况下扩展。
+**当前推荐阶段**：继续收尾外环 5 `RELEASE-DEVICE-QA-1`，暂不进入下一阶段；多设备、云端同步和长窗口保持 Deferred，删除失败低频残余风险不在未授权情况下扩展。
 
 ## 证据与审计
 
+- **V133 RELEASE-DEVICE-QA-1 独立终审与最终包 5556 证据（2026-08-03）**：当前源码的 Activity 销毁/媒体切换、
+  时间线旧任务、删除 active path 顺序、SMB rc/errno/NT 映射、播放取消 socket、Unicode 和动态 JSON
+  均先以失败回归确认，再最小修复转绿。最终 Gradle 强制命令明确成功，108 个 XML / 767 tests / 0 failure /
+  0 error / 0 skipped；`smb_text_codec_test`、`smb_error_mapping_test`、`thumbnail_rgba_copy_test` 共
+  3 个纯 C++ 测试均以 `-Wall -Wextra -Werror` 通过；WSL2 Ubuntu NDK r29 `x86_64` `ndk-build -B`
+  成功。Native 与 APK 内嵌 `libplayer.so` SHA-256 均为
+  `6AFF2EAEFA98DEEAA2825238A877BF199C1E22CFD6A142DF42E5054976DC985B`，通用 APK SHA-256 为
+  `7C169B821E723369AE88AAE4B38FA65C39345A4343DA6C0D99547A28EF6061B6`。5556 仅使用 `install -r`，
+  安装前后 `firstInstallTime=2026-07-30 08:37:54`；只读配置安全字段仍为 `172/172b`、同一 host/share/subpath，
+  未输出凭证。当前包真实 SMB `172` 列表、进入目录、返回上级和快速切换均正确；实际打开
+  `timeline_4k_smb_100s.mp4`（253294414 bytes）并记录 `Initialized VAAPI: version 1.22` 与
+  `Using hardware decoding (vaapi-copy)`。Home→恢复回 `MPVActivity` 保持同一 PID，目标 fatal/ANR 过滤为 0；
+  历史续播已有本轮 ADB 重启 checkpoint 证据，最终仅追加 SMB JSON 解析修复，未重复不受影响的历史矩阵。
+  属性 stat、PiP/多窗口、异步收藏、人工长按和安全可丢弃文件删除为 `NOT_RUN`，不能升级为 PASS；5555
+  本轮连接拒绝且未操作。审查详情见 `docs/superpowers/reviews/2026-08-03-release-device-qa-1-adversarial-review.md`。
 - **V132 技术债 B 对抗审查与 5556 增量真机证据（2026-08-03）**：定向 7 个测试结果文件 / 113 tests 通过；终审新增异步收藏生命周期回归，先 RED 为 14 tests / 1 failure，再 GREEN 为 14/14。最终全量 107 个测试结果文件 / 755 tests / 0 failure / 0 error / 0 skipped；2 个纯 C++ 测试、WSL2 NDK r29 强制重建和通用 APK 构建通过。Native 与 APK 内嵌 `libplayer.so` SHA-256 均为 `1cd5944263695a6fd6b085bbf3a603657f5ac8d7fe9662d0cfab9481f3ec6220`；本地 APK 与 5556 `base.apk` SHA-256 均为 `ea601084d23e606c275f001ea7da6bbd00fe225d609e7fb52f33f870245c85fd`。5556 仅执行 `install -r`，`firstInstallTime` 仍为 2026-07-30 08:37:54；安装前后 UI 均显示 `172/172b` 两个既有根。`172` 根列出 8 项，属性入口成功读取 `timeline_4k_smb_100s.mp4` 的 241.6 MB/修改时间/路径；最终包实际打开同一 4K SMB 文件 253294414 bytes，日志确认 `Initialized VAAPI` 与 `Using hardware decoding (vaapi-copy)`。Home→恢复保持同一进程，应用 PID 过滤 0 个崩溃命中。设备拒绝 `run-as` 私有配置读取，故只以应用 UI 和未变的首次安装时间证明配置保留，不声称取得配置文件哈希。未操作 5555，未清数据、未重建 SMB 配置，也未重复既有取消/断网/超时/覆盖及 tmp/bak 残留矩阵。审查详情见 `docs/superpowers/reviews/2026-08-03-technical-debt-b-adversarial-review.md`。
 - **V131 当前项目对抗审查与 5556 真机证据（2026-08-03）**：四项并发问题均先由失败回归确认，再以代次校验或跨线程可见性最小修复转绿。全量为 105 个测试结果文件 / 715 tests / 0 failure / 0 error / 0 skipped；纯 C++ RGBA 回归、WSL2 NDK r29 强制重建、通用 APK 均通过。APK 仅以 `install -r` 安装到 `192.168.192.159:5556`，本地与设备 SHA-256 均为 `861fb40e4f61a1a4073c6c90207834da9df935bb2e3ead2bf3949970b95bfd29`；未操作只读参考机 5555，未卸载或清数据。安装前后 SMB 配置文件均为 949 bytes、修改时间均为 2026-07-30 09:09；由于设备 `run-as` 报 `packagelist_parse failed: Permission denied`，本轮未取得配置文件内容哈希，不把元数据比对升级为哈希证明。应用 UI 显示 `172/172b` 双根；在真实 `172` 目录连续 6 次刷新后立即进入 `M4_src`，再连续 6 次刷新后立即返回，最终页面、目录计数、日期和文件大小均正确，目标崩溃过滤无结果。审查详情见 `docs/superpowers/reviews/2026-08-03-current-project-adversarial-review.md`。
 - **V129 文件夹视频缩略图 5556 真机证据（2026-08-02）**：仅对
