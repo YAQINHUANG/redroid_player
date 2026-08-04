@@ -81,6 +81,22 @@ class SmbRepositoryTest {
     }
 
     @Test
+    fun `总大小计算空目录返回零`() = runBlocking {
+        val (repo, _, _) = makeMockSetup(fakeNative = FakeNative(listDirResult = "[]"))
+
+        assertEquals(0L, repo.calculateTotalSize(1L, "/Movies", isDir = true))
+    }
+
+    @Test
+    fun `总大小计算拒绝不安全路径且不访问Native`() = runBlocking {
+        val fakeNative = FakeNative()
+        val (repo, _, _) = makeMockSetup(fakeNative = fakeNative)
+
+        assertNull(repo.calculateTotalSize(1L, "/Movies/../escape", isDir = true))
+        assertTrue(fakeNative.addRootCalls.isEmpty())
+    }
+
+    @Test
     fun `属性查询超时保留Native错误码`() = runBlocking {
         val (repo, _, _) = makeMockSetup(
             fakeNative = FakeNative(lastError = "${SmbErrorCode.TIMEOUT}:timed out")

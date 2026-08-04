@@ -241,6 +241,9 @@
     <string name="browser_invalid_name">名称不能为 . 或 ..，不能包含 / 或 \\，且不能超过 255 字节</string>
     <string name="browser_delete_title">删除</string>
     <string name="browser_delete_confirm">删除「%1$s」？</string>
+    <string name="browser_delete_total_size">总文件大小：%1$s</string>
+    <string name="browser_delete_size_calculating">正在计算…</string>
+    <string name="browser_delete_size_unknown">未知</string>
     <string name="browser_delete_permanent_warning">此操作将永久删除该项目。</string>
     <string name="browser_delete_recyclable_warning">项目将移至回收站。</string>
     <string name="browser_delete_recycled">已移至回收站</string>

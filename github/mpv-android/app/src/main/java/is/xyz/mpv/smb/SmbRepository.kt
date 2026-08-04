@@ -93,6 +93,19 @@ class SmbRepository(
         }
     }
 
+    /** 计算待删除文件或文件夹包含的文件总大小；无法完整读取时返回 null。 */
+    suspend fun calculateTotalSize(rootId: Long, path: String, isDir: Boolean): Long? {
+        return SmbTotalSizeCalculator(
+            listDir = { childPath ->
+                when (val result = listDir(rootId, childPath)) {
+                    is ListResult.Success -> result.entries
+                    is ListResult.Error -> null
+                }
+            },
+            stat = { childPath -> stat(rootId, childPath) }
+        ).calculate(path, isDir)
+    }
+
     // 删除文件或目录（B7: 文件正在播放时返回 FILE_IN_USE）
     // 计算单个 SMB 文件的 SHA-256；仅使用已配置根的只读 Native 通道。
     suspend fun sha256(rootId: Long, path: String): String? {

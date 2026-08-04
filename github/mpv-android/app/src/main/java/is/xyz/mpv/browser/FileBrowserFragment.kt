@@ -33,6 +33,7 @@ import `is`.xyz.mpv.smb.SmbUriBuilder
 import `is`.xyz.mpv.trash.DeleteMode
 import `is`.xyz.mpv.trash.RecycleBinManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import `is`.xyz.mpv.fileoperation.ConflictDialogFragment
@@ -592,24 +593,71 @@ class FileBrowserFragment : Fragment() {
             return
         }
         val root = currentRoot ?: return
-        AlertDialog.Builder(requireContext())
+        val directoryPath = currentSmbPath()
+        val request = directoryActionGate.nextRequest()
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.browser_batch_delete_title)
-            .setMessage(getString(R.string.browser_batch_delete_confirm, selected.size))
+            .setMessage(
+                buildBatchDeleteMessage(
+                    selected.size,
+                    deleteSizeText(totalSize = null, calculating = true)
+                )
+            )
             .setPositiveButton(R.string.browser_menu_delete) { _, _ ->
-                doBatchDelete(root, selected)
+                doBatchDelete(root, directoryPath, selected)
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create()
+        var sizeJob: Job? = null
+        dialog.setOnDismissListener { sizeJob?.cancel() }
+        dialog.show()
+        val deleteButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        deleteButton.isEnabled = false
+        sizeJob = viewLifecycleOwner.lifecycleScope.launch {
+            val totalSize = withContext(Dispatchers.IO) {
+                calculateSelectedTotalSize(root, directoryPath, selected)
+            }
+            if (!dialog.isShowing || !directoryActionGate.isCurrent(request)) return@launch
+            dialog.setMessage(buildBatchDeleteMessage(
+                selected.size,
+                deleteSizeText(totalSize, calculating = false)
+            ))
+            deleteButton.isEnabled = true
+        }
+    }
+
+    private suspend fun calculateSelectedTotalSize(
+        root: SmbRoot,
+        directoryPath: String,
+        selected: List<Pair<SmbEntry, Int>>
+    ): Long? {
+        var total = 0L
+        for ((entry, _) in selected) {
+            val fullPath = if (directoryPath.isEmpty()) entry.name
+                           else "$directoryPath/${entry.name}"
+            val itemSize = repo.calculateTotalSize(root.id, fullPath, entry.isDirectory)
+                ?: return null
+            total = try {
+                Math.addExact(total, itemSize)
+            } catch (_: ArithmeticException) {
+                return null
+            }
+        }
+        return total
     }
 
     // 逐项删除：成功移除，失败（含 FILE_IN_USE）保留并收集
-    private fun doBatchDelete(root: SmbRoot, selected: List<Pair<SmbEntry, Int>>) {
+    private fun doBatchDelete(
+        root: SmbRoot,
+        directoryPath: String,
+        selected: List<Pair<SmbEntry, Int>>
+    ) {
         viewLifecycleOwner.lifecycleScope.launch {
             var okCount = 0
             val failed = mutableListOf<Pair<SmbEntry, Int>>()
             for ((entry, _) in selected) {
-                val fullPath = if (currentSmbPath().isEmpty()) entry.name
-                               else "${currentSmbPath()}/${entry.name}"
+                val fullPath = if (directoryPath.isEmpty()) entry.name
+                               else "$directoryPath/${entry.name}"
                 val code = withContext(Dispatchers.IO) {
                     repo.delete(root.id, fullPath, entry.isDirectory)
                 }
@@ -772,18 +820,22 @@ class FileBrowserFragment : Fragment() {
     // 删除确认对话框：完整路径 + 二次确认 + B7 FILE_IN_USE 检查
     // 根据 resolveDeleteMode 决定回收（moveToTrash）或永久删除（delete）
     private fun showDeleteConfirmDialog(root: SmbRoot, entry: SmbEntry) {
+        val request = directoryActionGate.nextRequest()
         val fullPath = if (currentSmbPath().isEmpty()) entry.name
                        else "${currentSmbPath()}/${entry.name}"
         val mgr = RecycleBinManager(repo)
         val mode = mgr.resolveDeleteMode(root)
         val warning = if (mode == DeleteMode.RECYCLABLE) R.string.browser_delete_recyclable_warning
                       else R.string.browser_delete_permanent_warning
-        val msg = "${getString(R.string.browser_delete_confirm, entry.name)}\n" +
-                  "${root.share}/$fullPath\n" +
-                  getString(warning)
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.browser_delete_title)
-            .setMessage(msg)
+            .setMessage(buildDeleteMessage(
+                root,
+                entry,
+                fullPath,
+                warning,
+                deleteSizeText(totalSize = null, calculating = true)
+            ))
             .setPositiveButton(R.string.browser_menu_delete) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
                     val code = withContext(Dispatchers.IO) {
@@ -806,7 +858,54 @@ class FileBrowserFragment : Fragment() {
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create()
+        var sizeJob: Job? = null
+        dialog.setOnDismissListener { sizeJob?.cancel() }
+        dialog.show()
+        val deleteButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        deleteButton.isEnabled = false
+        sizeJob = viewLifecycleOwner.lifecycleScope.launch {
+            val totalSize = withContext(Dispatchers.IO) {
+                repo.calculateTotalSize(root.id, fullPath, entry.isDirectory)
+            }
+            if (!dialog.isShowing || !directoryActionGate.isCurrent(request)) return@launch
+            dialog.setMessage(buildDeleteMessage(
+                root,
+                entry,
+                fullPath,
+                warning,
+                deleteSizeText(totalSize, calculating = false)
+            ))
+            deleteButton.isEnabled = true
+        }
+    }
+
+    private fun buildDeleteMessage(
+        root: SmbRoot,
+        entry: SmbEntry,
+        fullPath: String,
+        warning: Int,
+        sizeText: String
+    ): String = buildString {
+        append(getString(R.string.browser_delete_confirm, entry.name))
+        append('\n')
+        append("${root.share}/$fullPath")
+        append('\n')
+        append(getString(R.string.browser_delete_total_size, sizeText))
+        append('\n')
+        append(getString(warning))
+    }
+
+    private fun buildBatchDeleteMessage(count: Int, sizeText: String): String = buildString {
+        append(getString(R.string.browser_batch_delete_confirm, count))
+        append('\n')
+        append(getString(R.string.browser_delete_total_size, sizeText))
+    }
+
+    private fun deleteSizeText(totalSize: Long?, calculating: Boolean): String = when {
+        calculating -> getString(R.string.browser_delete_size_calculating)
+        totalSize != null -> formatSize(totalSize)
+        else -> getString(R.string.browser_delete_size_unknown)
     }
 
     private fun formatSize(bytes: Long): String {
