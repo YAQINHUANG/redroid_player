@@ -30,10 +30,10 @@ class NotificationButtonReceiverWiringTest {
         val playPauseBody = source.substring(playPauseStart, previousStart)
         val previousBody = source.substring(previousStart, previousEnd)
         val nextBody = source.substring(nextStart, nextEnd)
-        assertTrue(playPauseBody.contains("MpvCommandGate.execute"))
-        assertTrue(previousBody.contains("MpvCommandGate.invalidateMediaGeneration()"))
-        assertTrue(previousBody.contains("MpvCommandGate.execute"))
-        assertTrue(nextBody.contains("MpvCommandGate.invalidateMediaGeneration()"))
-        assertTrue(nextBody.contains("MpvCommandGate.execute"))
+        assertTrue(playPauseBody.contains("MpvCommandGate.executeForCurrentMedia"))
+        assertTrue(previousBody.contains("val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()"))
+        assertTrue(previousBody.contains("MpvCommandGate.executeForMediaGeneration(mediaGeneration)"))
+        assertTrue(nextBody.contains("val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()"))
+        assertTrue(nextBody.contains("MpvCommandGate.executeForMediaGeneration(mediaGeneration)"))
     }
 }

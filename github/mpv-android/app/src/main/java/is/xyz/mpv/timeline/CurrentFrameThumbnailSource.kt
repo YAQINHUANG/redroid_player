@@ -30,7 +30,7 @@ fun interface IdleGrabDispatcher {
 
 object MpvIdleGrabDispatcher : IdleGrabDispatcher {
     override fun dispatch(block: () -> Unit) {
-        MpvCommandGate.execute(block)
+        MpvCommandGate.executeForCurrentMedia(block)
     }
 }
 

@@ -33,6 +33,8 @@ class TimelineController(
     @Volatile
     private var mediaAccessSuspended = false
     private val mediaAccessGeneration = AtomicLong(0L)
+    @Volatile
+    private var commandMediaGeneration = MpvCommandGate.currentMediaGeneration()
     private var filmstripWorker: FilmstripThumbnailWorker? = null
     private var cacheFillActive: Boolean = false
     interface Host {
@@ -442,16 +444,17 @@ class TimelineController(
         val cmd = buildSeekCommand(action)
         val generation = ++previewSeekGeneration
         val mediaGeneration = mediaAccessGeneration.get()
+        val commandGeneration = commandMediaGeneration
         previewSeekInFlight = true
         previewSeekStartedAtMs = SystemClock.uptimeMillis()
         armPreviewSeekTimeout(generation)
-        MpvCommandGate.execute {
+        MpvCommandGate.executeForMediaGeneration(commandGeneration) {
             if (mediaAccessSuspended || generation != previewSeekGeneration ||
                 mediaGeneration != mediaAccessGeneration.get() ||
                 densityGestureActive
             ) {
                 main.post { completePreviewSeek("stale", generation) }
-                return@execute
+                return@executeForMediaGeneration
             }
             previewSeekCommandGeneration = generation
             try {
@@ -570,20 +573,21 @@ class TimelineController(
     private fun dispatchExactSeek(action: TimelineSeekAction.Exact) {
         if (released || mediaAccessSuspended) return
         val mediaGeneration = mediaAccessGeneration.get()
+        val commandGeneration = commandMediaGeneration
         clearPreviewIntervalWake()
         exactInFlight = true
         val target = action.timeSec
         model.playheadT = target
         val cmd = buildSeekCommand(action)
-        MpvCommandGate.execute {
+        MpvCommandGate.executeForMediaGeneration(commandGeneration) {
             if (released || mediaAccessSuspended ||
                 mediaGeneration != mediaAccessGeneration.get()
-            ) return@execute
+            ) return@executeForMediaGeneration
             try {
                 MPVLib.command(cmd)
             } catch (_: Throwable) {
                 main.post { failExactSeek() }
-                return@execute
+                return@executeForMediaGeneration
             }
             main.post {
                 if (!exactInFlight) return@post
@@ -748,8 +752,10 @@ class TimelineController(
         lastObservedFillBucket = bucket
         val captureBucket = decision.bucket
         val gen = ++idleFillGeneration
+        val commandGeneration = commandMediaGeneration
         idleGrabDispatcher.dispatch {
-            val blocked = gen != idleFillGeneration || densityGestureActive ||
+            val blocked = commandGeneration != MpvCommandGate.currentMediaGeneration() ||
+                gen != idleFillGeneration || densityGestureActive ||
                 operatingTimeline || coordinator.scrubbingActive || mediaAccessSuspended
             val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
             main.post {
@@ -953,8 +959,11 @@ class TimelineController(
         Log.d(PERF_TAG, "pausedFill(seek+freeze) enqueue n=${slots.size}")
         // 先抓当前帧盖住 Surface，再开始邻槽 seek，避免播放区闪跳。
         val first = start.first!!
+        val commandGeneration = commandMediaGeneration
         idleGrabDispatcher.dispatch {
-            val raw = if (mediaAccessSuspended) null else try {
+            val raw = if (commandGeneration != MpvCommandGate.currentMediaGeneration() ||
+                mediaAccessSuspended
+            ) null else try {
                 frameSource.grabCurrentFrame(FILL_FREEZE_DIMENSION)
             } catch (_: Throwable) {
                 null
@@ -990,10 +999,11 @@ class TimelineController(
 
     private fun dispatchPausedFillSeekCommand(tSec: Double) {
         val mediaGeneration = mediaAccessGeneration.get()
-        MpvCommandGate.execute {
+        val commandGeneration = commandMediaGeneration
+        MpvCommandGate.executeForMediaGeneration(commandGeneration) {
             if (released || mediaAccessSuspended ||
                 mediaGeneration != mediaAccessGeneration.get()
-            ) return@execute
+            ) return@executeForMediaGeneration
             try {
                 MPVLib.command(arrayOf("seek", "$tSec", "absolute+exact"))
             } catch (_: Throwable) {
@@ -1059,9 +1069,11 @@ class TimelineController(
         }
         val gen = pausedFillSession.generation
         val key = TimelineThumbnailKeys.forBucket(model, slot.timeBucketSec)
+        val commandGeneration = commandMediaGeneration
         idleGrabDispatcher.dispatch {
             // 不检查 operatingTimeline：暂停填槽使用 pausedAdjacentFillActive，允许 grab。
-            val blocked = gen != pausedFillSession.generation || densityGestureActive ||
+            val blocked = commandGeneration != MpvCommandGate.currentMediaGeneration() ||
+                gen != pausedFillSession.generation || densityGestureActive ||
                 coordinator.scrubbingActive || mediaAccessSuspended || !host.isPaused()
             val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
             main.post {
@@ -1106,6 +1118,7 @@ class TimelineController(
     }
 
     fun setPlaybackUri(uri: String?) {
+        commandMediaGeneration = MpvCommandGate.currentMediaGeneration()
         if (playbackUri != uri) {
             mediaAccessGeneration.incrementAndGet()
             clearTimelineBitmaps()

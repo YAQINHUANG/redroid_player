@@ -15,14 +15,20 @@ class NotificationButtonReceiver : BroadcastReceiver() {
         // remember to update AndroidManifest.xml too when adding here
         when (intent.action) {
             "$PREFIX.PLAY_PAUSE" ->
-                MpvCommandGate.execute { MPVLib.command(arrayOf("cycle", "pause")) }
+                MpvCommandGate.executeForCurrentMedia {
+                    MPVLib.command(arrayOf("cycle", "pause"))
+                }
             "$PREFIX.ACTION_PREV" -> {
-                MpvCommandGate.invalidateMediaGeneration()
-                MpvCommandGate.execute { MPVLib.command(arrayOf("playlist-prev")) }
+                val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()
+                MpvCommandGate.executeForMediaGeneration(mediaGeneration) {
+                    MPVLib.command(arrayOf("playlist-prev"))
+                }
             }
             "$PREFIX.ACTION_NEXT" -> {
-                MpvCommandGate.invalidateMediaGeneration()
-                MpvCommandGate.execute { MPVLib.command(arrayOf("playlist-next")) }
+                val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()
+                MpvCommandGate.executeForMediaGeneration(mediaGeneration) {
+                    MPVLib.command(arrayOf("playlist-next"))
+                }
             }
         }
     }

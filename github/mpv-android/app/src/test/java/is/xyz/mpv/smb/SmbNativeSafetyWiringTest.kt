@@ -321,8 +321,10 @@ class SmbNativeSafetyWiringTest {
         )
         assertTrue(openBody.contains("smb2_set_timeout(smb2, SMB_OPERATION_TIMEOUT_SECONDS)"))
         assertTrue(source.contains("std::atomic<int> smb_fd"))
-        assertTrue(cancelBody.contains("smb_fd.load()"))
+        assertTrue(cancelBody.contains("smb_fd.exchange(-1)"))
+        assertFalse(cancelBody.contains("smb_fd.load()"))
         assertTrue(cancelBody.contains("shutdown(fd, SHUT_RDWR)"))
+        assertTrue(source.contains("c->smb_fd.exchange(-1);"))
     }
 
     @Test
@@ -332,8 +334,22 @@ class SmbNativeSafetyWiringTest {
             source.indexOf("static bool cleanup_copy_temp")
         )
         assertTrue(copyConnectBody.contains("smb_error_from_failure"))
+        assertTrue(copyConnectBody.contains("int *error_code"))
+        assertTrue(copyConnectBody.contains("write_copy_connect_error"))
         assertFalse(copyConnectBody.contains("rc == -EACCES || rc == -ECONNREFUSED"))
         assertFalse(copyConnectBody.contains("state.status == -EACCES || state.status == -ECONNREFUSED"))
+
+        val copyBody = source.substring(
+            source.indexOf("static int smb_copy_file_impl"),
+            source.indexOf("char *smb_copy_file_result"),
+        )
+        assertTrue(copyBody.contains("int source_connect_error = SMB_ERROR_UNKNOWN;"))
+        assertTrue(copyBody.contains("&source_connect_error"))
+        assertTrue(copyBody.contains("int destination_connect_error = SMB_ERROR_UNKNOWN;"))
+        assertTrue(copyBody.contains("&destination_connect_error"))
+        assertTrue(copyBody.contains(": source_connect_error;"))
+        assertTrue(copyBody.contains(": destination_connect_error;"))
+        assertFalse(copyBody.contains("? SMB_ERR_CANCELED : 7;"))
     }
 
     @Test
@@ -654,8 +670,12 @@ class SmbNativeSafetyWiringTest {
             copyBody.indexOf("dst_ctx = copy_connect"),
             copyBody.indexOf("g_copy_src_fd.store(smb2_get_fd")
         )
-        assertTrue(sourceConnectBlock.contains("g_copy_phase.load() != COPY_PHASE_TRANSFER ? SMB_ERR_CANCELED : 7"))
-        assertTrue(destinationConnectBlock.contains("g_copy_phase.load() != COPY_PHASE_TRANSFER ? SMB_ERR_CANCELED : 7"))
+        assertTrue(sourceConnectBlock.contains("g_copy_phase.load() != COPY_PHASE_TRANSFER"))
+        assertTrue(sourceConnectBlock.contains("? SMB_ERR_CANCELED"))
+        assertTrue(sourceConnectBlock.contains(": source_connect_error"))
+        assertTrue(destinationConnectBlock.contains("g_copy_phase.load() != COPY_PHASE_TRANSFER"))
+        assertTrue(destinationConnectBlock.contains("? SMB_ERR_CANCELED"))
+        assertTrue(destinationConnectBlock.contains(": destination_connect_error"))
     }
 
     @Test

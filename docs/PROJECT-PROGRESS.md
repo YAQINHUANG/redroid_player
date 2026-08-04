@@ -5,6 +5,7 @@
 
 **修订历史:**
 
+- V138 (2026-08-04): 按用户限定仅完成代码类终审，不执行真机、ADB 或 SMB 配置操作。对 `d2500c7..43633db` 增量及当前源码复核后，以 RED→GREEN 修复媒体命令执行时代次、控制器同 URI 代次刷新、SMB 复制建连错误码、播放取消 socket 所有权和 JNI 内嵌 NUL 五项阻断。最终强制 Gradle 为 111 个 XML / 782 tests / 0 failure / 0 error / 0 skipped，Debug APK SHA-256 为 `C09F313456FE1429556825ADE83772043F59BA96EA475BCDA4384A5995585233`；3 个纯 C++ 测试和隔离 WSL2 NDK r29 `x86_64` 构建通过。代码门禁通过，允许进入下一阶段；设备结论沿用历史状态，不把本轮写作新真机 PASS，未 push。
 - V137 (2026-08-04): 用户在 5556 人工复验反馈属性 stat、浏览器异步书签、播放页异步收藏和真实长按均正常；PiP/多窗口当前没有可用入口或不纳入本阶段需求，用户明确不作为发布阻断，也不将其写作 PASS。无用户指定可丢弃文件，删除继续为 `NOT_RUN_EXTERNAL`；RELEASE-DEVICE-QA-1 保持 `PASS-WARN`，允许进入下一阶段。未操作 5555，未清数据、未重建 SMB 配置、未 push。
 - V136 (2026-08-04): 终审发现强制 WSL2 NDK r29 重建产物与旧 APK 内嵌 `libplayer.so` SHA 不一致，未将其误判为通过；随后仅替换 `.gitignore` 忽略目录中的 Native 构建产物并重跑强制 Gradle。最终 WSL Native 与 APK 内嵌 SHA-256 均为 `FDFBB567A88871D0C22967D6EE8A5AFCA1183777C221A7ADE12A7BCE26690013`，通用 APK SHA-256 为 `09D41367062501C3033342E4BACD2DD014F98C6793DA4D4510F6640FD91EDB3D`，Gradle 为 110 个 XML / 779 tests / 0 failure / 0 error / 0 skipped、退出码 0。该 APK 仅以 `adb install -r` 安装到 5556，安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变；新进程 PID `7661` 实际打开 4K SMB 并命中 VAAPI/`vaapi-copy`，HOME→同进程恢复及再次打开时 `seek ... 35.700000` 的历史续播通过，当前 PID fatal/ANR 过滤为 0。属性 stat、异步收藏、真实长按、人工 PiP/多窗口和外部删除仍未执行，阶段维持 `PASS-WARN`，不允许进入下一阶段；未操作 5555，未清数据、未重建 SMB 配置、未 push。
 - V135 (2026-08-04): 5556 恢复上线后完成本轮安装与核心设备复验。安装前后 `versionCode=8046`、`versionName=2026-04-25-release`，`firstInstallTime=2026-07-30 08:37:54` 未变；仅使用通用 APK 和 `adb install -r`，安装退出码为 0。安装前后应用 UI 均显示既有 `172/172b` 根。真实 `172` SMB 的 list、进入 `M4_src`、返回、快速切换、4K 文件打开和 VAAPI 均取得新鲜 ADB 证据；日志命中 `opened SMB file size=253294414`、`Initialized VAAPI: version 1.22` 和 `Using hardware decoding (vaapi-copy)`。HOME→同一 `MPVActivity` 恢复保持应用 PID `5329`；退出后再次打开同一文件命中 `seek ... 76.866667` 的历史续播，当前应用 PID 过滤 fatal/ANR 均为 0。ADB 强制任务窗口曾进入 Android `pinned`，但未产生播放器 `onPiPModeChanged(true)`，不能升级为人工 PiP/多窗口通过；属性 stat、异步收藏、真实长按/人工 PiP/多窗口仍为 `NOT_RUN_MANUAL`，无安全可丢弃媒体时删除为 `NOT_RUN_EXTERNAL`。代码、自动测试、Native 和 APK SHA 门禁无新阻断，阶段从设备离线 `BLOCKED` 收敛为 `PASS-WARN`，仍不允许以 ADB 伪手势进入下一阶段；未操作 5555，未清数据、未重建 SMB 配置、未 push。
@@ -21,8 +22,7 @@
   PID 对应 fatal/ANR 过滤为 0。属性 stat、PiP/多窗口、异步收藏、人工长按和安全删除没有执行，
   因此阶段结论为 `PASS-WARN`，不允许进入下一阶段；未操作 5555，未清数据、未重建配置，未 push。
 - V132 (2026-08-03): 技术债 B 收口。独立审查提出的 5 项 High 与 4 项 Medium 已全部修复：播放器销毁后排队命令、删除期间恢复 UI、迟到历史续写、PiP/多窗口长按清理、异步收藏越过生命周期、SMB 英文错误文本分类、根路径写操作、libsmb2 复合请求所有权、固定 512 字节 JSON 与补充平面 Unicode 均有回归。定向 7 个测试结果文件 / 113 tests，新增收藏回归按 RED 失败后 14/14 GREEN；最终全量 107 个测试结果文件 / 755 tests、2 个纯 C++ 测试、WSL2 NDK r29 与通用 APK 构建通过。APK 仅以 `install -r` 覆盖安装到 5556；安装前后 UI 均显示既有 `172/172b` 双根，`172` 列表、只读属性查询、4K SMB 播放、VAAPI 和前后台同进程恢复通过。未清数据、未重建 SMB 配置、未操作 5555，也未重复既有取消/断网/超时/覆盖及 tmp/bak 残留矩阵。代码门禁关闭；网络故障注入与长按物理触控保留 `PASS-WARN` 边界。
-- V131 (2026-08-03): 对 `2d0f980` 基线完成代码、文档与 5556 真机对抗审查；以 RED→GREEN 修复目录计数和视频缩略图旧任务污染缓存、headless 初始化状态跨线程不可见、旧目录加载晚到覆盖新页面四项并发问题。全量 105 个测试结果文件 / 715 tests、WSL2 NDK r29、通用 APK 构建通过；最终 APK 仅以 `install -r` 安装到 5556，设备包哈希与本地一致。真实 SMB 双根仍为 `172/172b`，配置文件大小和修改时间安装前后未变；6 次连续刷新后立即下钻及返回均停留在正确目录，元信息正确且无目标崩溃。本修订与 V131 源码、测试和审查报告形成同一份本地提交，未 push；技术债 B 不在本提交内。
-- V130 (2026-08-02): 文件浏览器条目新增类似文件管理器的两列元信息：文件夹显示直接子项数量和更新时间，文件显示大小和更新时间；目录计数采用可取消、代际隔离、最多 128 项缓存的单线程只读 SMB 加载器，不阻塞首屏、不触碰播放器/时间线/缩略图链路。新增 5 个测试类 / 16 项回归用例；全量 104 个测试结果文件 / 709 tests、WSL2 NDK r29、通用 APK 构建通过。最终通用 APK 仅以 `install -r` 安装到 5556，设备包哈希与本地一致；真实 `172` SMB 目录中的文件夹数量、日期、文件大小和日期，以及刷新后 UI 树均已复核。当前新功能仍未执行新的 Git 写操作。
+- V130-V131 (2026-08-02—2026-08-03): 文件浏览器条目元信息和视频缩略图切片完成；随后以 RED→GREEN 修复目录计数、视频缩略图旧任务污染缓存、headless 初始化状态跨线程不可见和旧目录加载晚到覆盖新页面。全量 105 个测试结果文件 / 715 tests、WSL2 NDK r29 和通用 APK 构建通过；最终 APK 仅以 `install -r` 安装到 5556，设备包哈希与本地一致，真实 SMB 双根及配置保持不变。
 - V127-V129 (2026-08-02): 文件夹视频缩略图切片和真实 5556 双指门禁完成。SMB 文件夹列表接入可见项串行抽帧、
   `root/path/size/mtime` 缓存键、4 MiB 字节上限 LRU、列表代际失效和行回收取消；目录项
   与非视频仍使用原占位图，不接入首页快速访问、主播放器或时间线 Scrub。初版
@@ -82,12 +82,13 @@
 
 ## 当前阶段与下一切片
 
-当前阶段为外环 5 `RELEASE-DEVICE-QA-1`。V134 对删除 active path 唤醒、跨入口 MPV 媒体代次、
-异步收藏/目录动作代次、降级 DAO 并发、非阻塞时间线销毁、SMB 动态错误映射和旧 NT 状态完成
-RED→GREEN 修复。最终代码审查、全量 Gradle、C++、WSL NDK 和 APK SHA 均有本轮证据，没有新的
-P0/P1 或发布影响 P2 代码阻断。
+当前阶段为外环 5 `RELEASE-DEVICE-QA-1`。V138 的代码终审以 RED→GREEN 关闭媒体命令执行时代次、
+控制器同 URI 代次刷新、SMB 复制建连错误码、播放取消 socket 所有权和 JNI 内嵌 NUL 五项阻断。
+修改后的强制全量 Gradle、C++、隔离 WSL NDK 和 APK 构建均通过，当前无 P0/P1 或发布影响 P2
+代码阻断。
 
-本阶段当前为 `PASS-WARN`，允许进入下一阶段：5556 已恢复，安装前后
+本轮按用户范围不执行真机、ADB 或 SMB 配置操作，代码门禁结论为 `PASS`，项目阶段保持
+`PASS-WARN` 并允许进入下一阶段。设备侧仍沿用 V137 历史事实：5556 已恢复，安装前后
 `firstInstallTime=2026-07-30 08:37:54` 不变，`172/172b` 保留，真实 SMB list/enter/back/快速切换、
 4K/VAAPI、HOME→同进程恢复和历史续播均取得新鲜 ADB 证据，当前应用 PID fatal/ANR 过滤为 0。
 用户人工反馈属性 stat、异步收藏和真实长按正常；PiP/多窗口当前没有可用入口或不纳入本阶段需求，
@@ -125,6 +126,7 @@ R0-TIMELINE-PERF-4X 的 5556 证据保持有效，不以新阶段烟测替代。
 
 ## 证据与审计
 
+- **V138 发布代码终审阻断修复（2026-08-04）**：复核 `d2500c7..43633db` 增量及当前源码后，先以失败回归确认五项阻断：旧媒体排队命令可越过媒体切换、同 URI 主线程刷新前的时间线窗口、SMB 复制建连错误码被硬编码 NETWORK 覆盖、播放 cancel/close 存在 fd 复用窗口、JNI UTF-16 内嵌 NUL 可被 C API 截断。最小修复后，定向 Kotlin 回归和 3 个纯 C++ `-std=c++11 -Wall -Wextra -Werror` 测试通过；隔离 WSL2 Ubuntu NDK r29 `x86_64` 构建通过，临时 `libplayer.so` SHA-256 为 `FCAF53536860A811D192720A2E58BF5867F55F8B5248649EACB8035D5C7395E9`，未复制回仓库。最终强制 Gradle 退出 0，111 个 XML / 782 tests / 0 failure / 0 error / 0 skipped，通用 Debug APK SHA-256 为 `C09F313456FE1429556825ADE83772043F59BA96EA475BCDA4384A5995585233`。按用户范围未执行真机、ADB 或 SMB 配置操作，设备结论不升级；代码门禁通过。详见 `docs/superpowers/reviews/2026-08-04-release-code-audit-hotfix-adversarial-review.md`。
 - **V137 用户人工范围决策与阶段放行（2026-08-04）**：用户在 `192.168.192.159:5556` 人工复验反馈属性 stat、浏览器异步书签、播放页异步收藏和真实长按均正常；本轮没有 PiP/多窗口可用入口，且用户明确多窗口不需要、PiP/多窗口不作为本阶段阻断，统一记录为 `NOT_RUN`/Deferred，不宣称 PASS。无用户指定可丢弃文件，删除保持 `NOT_RUN_EXTERNAL`。在此范围决策下，RELEASE-DEVICE-QA-1 保持 `PASS-WARN` 并允许进入下一阶段；未操作 5555，未清数据、未重建 SMB 配置、未 push。
 - **V136 最终工件一致性与 5556 复验（2026-08-04）**：强制 WSL2 NDK r29 `x86_64` 重建初次发现产物 SHA `FDFBB567A88871D0C22967D6EE8A5AFCA1183777C221A7ADE12A7BCE26690013` 与旧 APK 内嵌 SHA `8488D6B81F2647BB6FF21B3F258946708A383751241197C27D43BA6FC714EDA3` 不一致；未将其判为通过。随后仅替换 `.gitignore` 忽略目录中的 Native 产物、重跑强制 Gradle，最终 Native 与 APK 内嵌 SHA 一致为 `FDFBB567A88871D0C22967D6EE8A5AFCA1183777C221A7ADE12A7BCE26690013`，通用 APK SHA 为 `09D41367062501C3033342E4BACD2DD014F98C6793DA4D4510F6640FD91EDB3D`；Gradle 110 个 XML / 779 tests / 0 failure / 0 error / 0 skipped，3 个纯 C++ `-Wall -Wextra -Werror` 测试和 WSL NDK 重建通过。最终 APK 仅以 `install -r` 安装到 5556，安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变；PID `7661` 实际 4K SMB 打开、VAAPI、`vaapi-copy`、前后台同进程恢复和历史 `seek ... 35.700000` 续播通过，PID fatal/ANR 过滤为 0。属性 stat、异步收藏、真实长按、人工 PiP/多窗口和外部删除仍未执行；阶段为 `PASS-WARN`，不允许进入下一阶段。
 - **V135 5556 恢复后的设备跟进审查（2026-08-04）**：仅对 `192.168.192.159:5556` 确认为 `device`，以通用 APK 执行 `adb install -r`，安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变；安装前后 UI 均显示 `172/172b`。真实 `172` list、进入 `M4_src`、返回、快速切换和 4K 文件打开均通过 ADB 设备路径；当前真实 SMB 日志记录 `253294414` bytes、`Initialized VAAPI: version 1.22` 与 `Using hardware decoding (vaapi-copy)`。HOME→同一 `MPVActivity` 保持 PID `5329`；退出后再次打开同一媒体命中历史检查点 `76.866667` 的 seek，当前应用 PID fatal/ANR 过滤为 0。ADB 强制 pinned 任务可进入并退出，但未命中 `onPiPModeChanged(true)`；属性 stat、异步收藏、人工长按、人工 PiP/多窗口仍未执行，删除为 `NOT_RUN_EXTERNAL`。代码、自动测试、Native 和 APK SHA 沿用 V134 新鲜证据且本轮未发现回归；阶段为 `PASS-WARN`，不允许以 ADB 证据替代人工 Required 验收。详见 `docs/superpowers/reviews/2026-08-03-release-device-qa-1-hotfix-adversarial-review.md`。

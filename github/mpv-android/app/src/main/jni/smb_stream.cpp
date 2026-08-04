@@ -979,7 +979,7 @@ static int64_t smb_size_cb(void *cookie) {
 static void smb_close_cb(void *cookie) {
     SmbCookie *c = (SmbCookie*)cookie;
     pthread_mutex_lock(&c->mutex);
-    c->smb_fd.store(-1);
+    (void)c->smb_fd.exchange(-1);
     if (c->is_local) {
         if (c->local_fp) {
             fclose(c->local_fp);
@@ -1004,7 +1004,7 @@ static void smb_close_cb(void *cookie) {
 static void smb_cancel_cb(void *cookie) {
     SmbCookie *c = (SmbCookie*)cookie;
     c->cancelled.store(true);
-    const int fd = c->smb_fd.load();
+    const int fd = c->smb_fd.exchange(-1);
     if (fd >= 0) shutdown(fd, SHUT_RDWR);
 }
 
@@ -2299,15 +2299,22 @@ static void copy_connect_callback(
     state->completed = true;
 }
 
+static void write_copy_connect_error(int *error_code, int code) {
+    if (error_code) *error_code = code;
+}
+
 /* 独立复制建连必须自行驱动异步事件循环，避免内核建连重试绕过 PDU 超时。 */
 static struct smb2_context *copy_connect(
     const SmbRootConfig &cfg,
     long rootId,
     bool cancelable = false,
-    long long timeout_ms = SMB_COPY_IO_STALL_TIMEOUT_MS
+    long long timeout_ms = SMB_COPY_IO_STALL_TIMEOUT_MS,
+    int *error_code = nullptr
 ) {
+    write_copy_connect_error(error_code, SMB_ERROR_UNKNOWN);
     struct smb2_context *smb2 = smb2_init_context();
     if (!smb2) {
+        write_copy_connect_error(error_code, SMB_ERROR_UNKNOWN);
         set_smb_error_code(99, "smb2_init_context failed");
         return NULL;
     }
@@ -2346,6 +2353,7 @@ static struct smb2_context *copy_connect(
         /* P0 教训：destroy 前立即抓取错误信息 */
         const char *err = smb2_get_error(smb2);
         const int code = map_connect_error(rc);
+        write_copy_connect_error(error_code, code);
         set_smb_error_code(code, "copy connect failed: %s", err ? err : "unknown");
         ALOGE("smb_stream: copy connect failed rootId=%ld rc=%d err='%s'", rootId, rc, err ? err : "unknown");
         smb2_destroy_context(smb2);
@@ -2355,12 +2363,14 @@ static struct smb2_context *copy_connect(
     const long long deadline = monotonic_millis() + effective_timeout_ms;
     while (!state.completed) {
         if (cancelable && g_copy_phase.load() != COPY_PHASE_TRANSFER) {
+            write_copy_connect_error(error_code, SMB_ERR_CANCELED);
             set_smb_error_code(SMB_ERR_CANCELED, "copy canceled during connection");
             smb2_destroy_context(smb2);
             return NULL;
         }
         const long long remaining = deadline - monotonic_millis();
         if (remaining <= 0) {
+            write_copy_connect_error(error_code, SMB_ERROR_TIMEOUT);
             set_smb_error_code(SMB_ERROR_TIMEOUT, "copy connect timed out after seconds=%d",
                                timeout_seconds);
             ALOGE("smb_stream: copy connect timed out rootId=%ld seconds=%d",
@@ -2376,6 +2386,7 @@ static struct smb2_context *copy_connect(
         if (poll_rc < 0) {
             if (errno == EINTR) continue;
             const int code = map_connect_error(-errno);
+            write_copy_connect_error(error_code, code);
             set_smb_error_code(code, "copy connect poll failed: %s", strerror(errno));
             smb2_destroy_context(smb2);
             return NULL;
@@ -2384,6 +2395,7 @@ static struct smb2_context *copy_connect(
         if (service_rc < 0 && !state.completed) {
             const char *err = smb2_get_error(smb2);
             const int code = map_connect_error(service_rc);
+            write_copy_connect_error(error_code, code);
             set_smb_error_code(code, "copy connect service failed: %s",
                                err ? err : "unknown");
             smb2_destroy_context(smb2);
@@ -2393,12 +2405,14 @@ static struct smb2_context *copy_connect(
     if (state.status != 0) {
         const char *err = smb2_get_error(smb2);
         const int code = map_connect_error(state.status);
+        write_copy_connect_error(error_code, code);
         set_smb_error_code(code, "copy connect failed: %s", err ? err : "unknown");
         ALOGE("smb_stream: copy connect failed rootId=%ld rc=%d err='%s'",
               rootId, state.status, err ? err : "unknown");
         smb2_destroy_context(smb2);
         return NULL;
     }
+    write_copy_connect_error(error_code, SMB_ERROR_OK);
     return smb2;
 }
 
@@ -2731,9 +2745,18 @@ static int smb_copy_file_impl(
     );
 
     /* 独立连接：同根复用一条，跨根各建一条 */
-    struct smb2_context *src_ctx = copy_connect(srcCfg, srcRootId, true);
+    int source_connect_error = SMB_ERROR_UNKNOWN;
+    struct smb2_context *src_ctx = copy_connect(
+        srcCfg,
+        srcRootId,
+        true,
+        SMB_COPY_IO_STALL_TIMEOUT_MS,
+        &source_connect_error
+    );
     if (!src_ctx) {
-        const int connection_err = g_copy_phase.load() != COPY_PHASE_TRANSFER ? SMB_ERR_CANCELED : 7;
+        const int connection_err = g_copy_phase.load() != COPY_PHASE_TRANSFER
+            ? SMB_ERR_CANCELED
+            : source_connect_error;
         if (connection_err == SMB_ERR_CANCELED) {
             set_smb_error_code(connection_err, "copy canceled during source connection");
         }
@@ -2754,9 +2777,18 @@ static int smb_copy_file_impl(
     struct smb2_context *dst_ctx = src_ctx;
     bool same_root = (srcRootId == dstRootId);
     if (!same_root) {
-        dst_ctx = copy_connect(dstCfg, dstRootId, true);
+        int destination_connect_error = SMB_ERROR_UNKNOWN;
+        dst_ctx = copy_connect(
+            dstCfg,
+            dstRootId,
+            true,
+            SMB_COPY_IO_STALL_TIMEOUT_MS,
+            &destination_connect_error
+        );
         if (!dst_ctx) {
-            const int connection_err = g_copy_phase.load() != COPY_PHASE_TRANSFER ? SMB_ERR_CANCELED : 7;
+            const int connection_err = g_copy_phase.load() != COPY_PHASE_TRANSFER
+                ? SMB_ERR_CANCELED
+                : destination_connect_error;
             smb2_disconnect_share(src_ctx);
             smb2_destroy_context(src_ctx);
             if (connection_err == SMB_ERR_CANCELED) {

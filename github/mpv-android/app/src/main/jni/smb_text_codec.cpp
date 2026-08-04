@@ -104,6 +104,7 @@ bool smb_utf16_to_utf8(
 
     for (size_t i = 0; i < length; ++i) {
         uint32_t codepoint = utf16[i];
+        if (codepoint == 0) return false;
         if (codepoint >= 0xd800 && codepoint <= 0xdbff) {
             if (i + 1 >= length) return false;
             const uint32_t trail = utf16[++i];

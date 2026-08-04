@@ -13,6 +13,13 @@ class TimelineReleaseSafetyWiringTest {
         ).first { it.isFile }.readText()
     }
 
+    private val dispatcherSource: String by lazy {
+        listOf(
+            File("src/main/java/is/xyz/mpv/timeline/CurrentFrameThumbnailSource.kt"),
+            File("app/src/main/java/is/xyz/mpv/timeline/CurrentFrameThumbnailSource.kt")
+        ).first { it.isFile }.readText()
+    }
+
     @Test
     fun release_suspendsMediaAccessBeforeCancelingScrub() {
         val releaseStart = source.indexOf("private fun releaseInternal")
@@ -51,5 +58,22 @@ class TimelineReleaseSafetyWiringTest {
         assertTrue(setUriBody.contains("mediaAccessGeneration.incrementAndGet()"))
         assertTrue(setUriBody.contains("cancelCacheFill()"))
         assertTrue(source.contains("mediaGeneration != mediaAccessGeneration.get()"))
+    }
+
+    @Test
+    fun queuedTimelineCommands_mustAlsoHonorGlobalMediaGeneration() {
+        val setUriStart = source.indexOf("fun setPlaybackUri")
+        val setUriEnd = source.indexOf("private fun clearTimelineBitmaps", setUriStart)
+        val setUriBody = source.substring(setUriStart, setUriEnd)
+
+        assertTrue(source.contains("private var commandMediaGeneration"))
+        assertTrue(
+            setUriBody.indexOf("commandMediaGeneration = MpvCommandGate.currentMediaGeneration()") in
+                0 until setUriBody.indexOf("if (playbackUri != uri)")
+        )
+        assertTrue(source.contains("MpvCommandGate.executeForMediaGeneration(commandGeneration)"))
+        assertTrue(source.contains("commandGeneration != MpvCommandGate.currentMediaGeneration()"))
+        assertTrue(dispatcherSource.contains("MpvCommandGate.executeForCurrentMedia(block)"))
+        assertTrue(!source.contains("MpvCommandGate.execute {"))
     }
 }

@@ -26,6 +26,18 @@ object MpvCommandGate {
         executor.execute(block)
     }
 
+    /** 仅当任务执行时仍属于指定媒体代次才运行。 */
+    fun executeForMediaGeneration(expectedGeneration: Long, block: () -> Unit) {
+        executor.execute {
+            if (expectedGeneration == mediaGeneration.get()) block()
+        }
+    }
+
+    /** 捕获当前媒体代次，丢弃媒体切换前尚未执行的排队任务。 */
+    fun executeForCurrentMedia(block: () -> Unit) {
+        executeForMediaGeneration(mediaGeneration.get(), block)
+    }
+
     /** 等待此前已入队的命令结束，供播放器销毁前建立串行屏障。 */
     fun awaitIdle(timeoutMillis: Long): Boolean {
         val barrier = submit { Unit }

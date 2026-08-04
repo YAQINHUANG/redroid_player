@@ -34,6 +34,15 @@ static void test_utf16_to_utf8_preserves_supplementary_plane() {
     assert(utf8 == u8"电影🎬.mkv");
 }
 
+static void test_utf16_to_utf8_rejects_embedded_nul() {
+    const std::vector<uint16_t> utf16 = {
+        0x0073, 0x0061, 0x0066, 0x0065, 0x0000, 0x0078
+    };
+    std::string utf8;
+
+    assert(!smb_utf16_to_utf8(utf16.data(), utf16.size(), utf8));
+}
+
 static void test_invalid_utf8_is_rejected() {
     const char invalid[] = {'a', static_cast<char>(0xF0), static_cast<char>(0x28), '\0'};
     std::vector<uint16_t> utf16;
@@ -44,6 +53,7 @@ int main() {
     test_dynamic_json_preserves_long_escaped_name();
     test_utf8_to_utf16_preserves_supplementary_plane();
     test_utf16_to_utf8_preserves_supplementary_plane();
+    test_utf16_to_utf8_rejects_embedded_nul();
     test_invalid_utf8_is_rejected();
     return 0;
 }
