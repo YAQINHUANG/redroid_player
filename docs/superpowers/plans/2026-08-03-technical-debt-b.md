@@ -5,6 +5,7 @@
 
 **修订历史:**
 
+- V6 (2026-08-04): 用户在 5556 人工反馈属性 stat、浏览器异步书签、播放页异步收藏和真实长按均正常；PiP/多窗口没有可用入口或不纳入本阶段需求，用户明确不作为阻断，保持 `NOT_RUN`/Deferred，不宣称 PASS。无安全可丢弃文件时删除保持 `NOT_RUN_EXTERNAL`；RELEASE-DEVICE-QA-1 允许进入下一阶段。
 - V5 (2026-08-04): 发现并关闭发布工件一致性门禁：强制 WSL2 NDK r29 重建后的 Native SHA 与旧 APK 不一致，随后替换忽略目录产物、重跑 Gradle 并以新 APK `install -r` 到 5556。最终 Native/APK 内嵌 SHA 一致，Gradle 110 XML/779 tests 全绿；新 PID 4K/VAAPI、前后台和历史续播通过，人工 stat/收藏/长按/PiP/多窗口及外部删除边界不变。
 - V4 (2026-08-04): 5556 恢复后以 `install -r` 完成安装前后 firstInstallTime、172/172b 保留、真实 SMB list/enter/back/快速切换、4K/VAAPI、前后台同进程恢复和历史续播的 ADB 验收；ADB pinned 任务未产生 `onPiPModeChanged(true)`。属性 stat、异步收藏、人工长按和人工 PiP/多窗口保留为未执行人工证据，删除无安全测试文件保持 `NOT_RUN_EXTERNAL`，阶段维持 `PASS-WARN`。
 - V3 (2026-08-03): 同步最终实现与交付边界：V131 已提交为 `d6d2e3f`；SMB stat/rename/mkdir/unlink/rmdir 使用调用栈状态的 raw compound PDU，关闭高层复合包装在超时/链首失败时的所有权风险；真机只做配置保留、list/stat/播放和生命周期增量验证，不重复既有文件操作故障矩阵；本轮已获本地 commit 授权但不 push。
@@ -96,9 +97,9 @@ Kotlin 侧继续消费 `"CODE:消息"`，增加对 list/stat 的端到端错误�
 - 同步 `docs/PROJECT-PROGRESS.md` 和正式对抗审查报告；文档标题后维护修订历史，最多保留 10 条。
 - 源码改动后再次 `codegraph.cmd sync`；执行 Markdown lint、`git diff --check` 和凭据/私有地址扫描。
 - 使用 WSL2 Ubuntu + NDK r29 强制重建 Native；临时 `libplayer.so` 只放忽略目录用于 APK/5556，不提交二进制、APK、build 或设备导出物。
-- 5556 只用既有 `172/172b` 配置验证安装前后根目录保留、真实 list/stat、4K SMB 播放、VAAPI 和前后台同进程恢复；不清数据、不重建配置、不执行写操作，也不重复既有取消/断网/超时/覆盖及 tmp/bak 残留矩阵。网络故障注入与长按物理触控保留 `PASS-WARN`，ADB/UI 证据不冒充物理触控。
+- 5556 只用既有 `172/172b` 配置验证安装前后根目录保留、真实 list/stat、4K SMB 播放、VAAPI 和前后台同进程恢复；不清数据、不重建配置、不执行写操作，也不重复既有取消/断网/超时/覆盖及 tmp/bak 残留矩阵。用户已人工反馈属性 stat、异步收藏和真实长按正常；PiP/多窗口按用户决策不纳入本阶段门禁，保持 `NOT_RUN`/Deferred，ADB/UI 证据不冒充人工触控。
 - 用户已授权本轮本地 stage 与 commit；提交前按 allowlist 审核，禁止 push。
 
 ## 交付判定
 
-只有在代码、测试、构建、独立审查和真机门禁均有新鲜证据时才可判定 PASS；缺少真实设备、Native 重建或物理触控证据时判定 PASS-WARN 或 BLOCKED，并列出未完成边界。
+只有在代码、测试、构建、独立审查和本阶段 Required 真机门禁均有证据时才可判定交付；用户明确移出本阶段的 PiP/多窗口保持 `NOT_RUN`/Deferred，不反向写作 PASS，也不阻塞下一阶段。无安全可丢弃文件时删除保持 `NOT_RUN_EXTERNAL`，并列出未完成边界。
