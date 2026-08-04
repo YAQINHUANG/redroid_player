@@ -1,12 +1,13 @@
 # V52 切片四维对抗审查报告（2026-07-21）
 
 **修订历史:**
+
 - V1 (2026-07-21): 初始版本。外环 1+2+3 对 V52 切片 `V2-INTERACT-1`（HEAD=`3dd4741`）做代码/文档/UI/PRD 四维对抗审查汇总，对应 PROJECT-PROGRESS V53。
 
 ## 审查范围
 
 | 维度 | 范围 | 主审 |
-|---|---|---|
+| --- | --- | --- |
 | 代码 | V52 五项交互实现质量 + V52 修复验证 + V50 遗留 Low 清理 + 时间线硬门禁保持 + SMB 凭证安全 + 文件清单合规 | search subagent |
 | 文档 | PROJECT-PROGRESS.md V52 与实际 HEAD / 引用文件 / 切片状态 / AGENTS.md V3 / 设备角色一致性 | search subagent |
 | UI | `docs/design/ui-prototype-v3.html` 与 V52 新增 Layout 对齐 + V50 英文硬编码清理 + 新增文案合规 + 主题保持 + 重复定义 | search subagent |
@@ -36,7 +37,7 @@
 ### V52 五项交互实现验证
 
 | 交互 | 实现类/位置 | 验证结果 |
-|---|---|---|
+| --- | --- | --- |
 | 长按倍速 | `TouchGestures.kt:24,43,66,205-220,271-281` + `MPVActivity.kt:119-122,2489-2502,2509-2512` | 通过。默认 2.0×，500ms 触发，松手恢复 `savedPlaybackSpeed`，第二指落下 `exitLongPressSpeed()` + `return false` 释放 VIDEO 锁 |
 | 双击快进/后退 | `TouchGestures.kt:122-154,222-244` + `MPVActivity.kt:2470-2478` | 通过。左 -10s / 右 +10s（`diff*10f`） |
 | 画面横滑 | `TouchGestures.kt:170-184` + `MPVActivity.kt:2389-2391,2429-2438` | 通过（描述与 L-3 不符但功能有效） |
@@ -46,7 +47,7 @@
 ### V50 遗留 Low 清理验证
 
 | 项 | 状态 |
-|---|---|
+| --- | --- |
 | `player.xml:109` 1.0× → `@string/speed_chip_default` | 已清理 |
 | `activity_smb_config.xml:80` 445 → `@string/smb_port_default` | 已清理 |
 | `dialog_advanced_menu.xml` 序号 → `@string/advanced_menu_label_1/2/3` | 已清理 |
@@ -84,7 +85,7 @@ V52 修订条目原文「**切片 V2-INTERACT-1 开发侧完成（未 commit）*
 ### V52 引用文件存在性
 
 | 文件 | 存在 | 版本一致 |
-|---|---|---|
+| --- | --- | --- |
 | `docs/superpowers/plans/2026-07-21-v2-interact-1.md` | 是 | 是（V3） |
 | `docs/superpowers/reviews/2026-07-21-v2-interact-1-adversarial-review.md` | 是 | 是（V1） |
 | `build_output/v2_interact_1_qa/` | 是 | 是（含 21 项证据：PNG + UI XML dump + summary） |
@@ -104,7 +105,7 @@ V52 修订条目原文「**切片 V2-INTERACT-1 开发侧完成（未 commit）*
 ### V52 新增 UI 对齐原型
 
 | 原型屏 | V52 实现 | 对齐评估 |
-|---|---|---|
+| --- | --- | --- |
 | ⑬-㉑ 播放手势（长按倍速/双击/横滑） | `player.xml:202` 仅 `gestureTextView` 调试浮层，无独立 layout | 对齐（手势走代码层） |
 | ㉖ 媒体/源信息（HDR+缓存） | `panel_media_info.xml` 三段：`mediaInfoSectionBasic` / `mediaInfoSectionHdr` / `mediaInfoSectionPlayback` | 对齐（三段映射原型「视频(基础+HDR色彩)/缓存解码」） |
 | HomeFragment 收藏入口 | `fragment_home.xml:13` 仅 `home_browse_local`，无 `local_video`/`favorite` 静态节点 | 部分对齐（layout 层未见，代码动态注入） |
@@ -138,7 +139,7 @@ V3.5 浅暖蓝保持，无回退。`colors.xml:34-35` `ui_acc=#185FA5`、`ui_acc
 ### PRD V2 衍生交互 5 项 vs V52 实现
 
 | 交互 | PRD 要求 | V52 实现 | 符合度 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 长按倍速 | PRD 仅"长按倍速"，无倍率数值 | 默认 2.0×，500ms 触发，松手恢复，第二指落下 exit | 符合（2× 为合理默认） |
 | 双击快进/后退 | PRD 无秒数；原型 V3 第 842-843 行"双击前进/后退时长 10s" | 左 -10s / 右 +10s（`diff*10f`） | 符合（与原型默认一致） |
 | 画面横滑 | PRD 无冲突处理；文档 07 第 32 行"进入一个手势后锁定区域，直到抬指" | `timelineGestureLock` + `MpvCommandGate` 串行化 | 符合（锁区机制满足文档 07） |
@@ -167,7 +168,7 @@ V3.5 浅暖蓝保持，无回退。`colors.xml:34-35` `ui_acc=#185FA5`、`ui_acc
 ## 五、综合结论
 
 | 维度 | 结论 |
-|---|---|
+| --- | --- |
 | 代码 | 0 新增 Critical / 0 新增 High；6 Low（注释/描述错位，不阻断） |
 | 文档 | HEAD 字段漂移已在 V53 修复；引用文件/切片状态/AGENTS V3/设备角色全部一致 |
 | UI | V50 三处英文硬编码 100% 清理；主题 V3.5 蓝保持；`values-zh-rCN` 缺 17 key；`player.xml` 重复定义仍存在 |

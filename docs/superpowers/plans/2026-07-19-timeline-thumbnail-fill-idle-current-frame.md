@@ -42,7 +42,7 @@
 ## 2. 契约（钉死）
 
 | 项 | 契约 |
-|---|---|
+| --- | --- |
 | 触发 | 详情面板可见；`!densityGestureActive && !scrubbing && !exactInFlight && !operatingTimeline` |
 | 抓取 | 仅当前已解码帧；**禁止** `seek` 命令进入填槽路径 |
 | 写入 | `TimelineThumbnailKeys.forTime(model, planner, playheadT)` → memory；byteSize=`bitmap.byteCount` |
@@ -55,7 +55,7 @@
 ## 3. 文件
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/IdleCurrentFrameFillScheduler.kt` | 纯逻辑：可否调度、目标 bucket、是否因节流跳过 |
 | Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/CurrentFrameThumbnailSource.kt` | 接口 + 生产实现（Gate + `MPVLib.grabThumbnail`） |
 | Modify: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt` | 接线调度、缩放/Scrub 取消、缩放位图、写 cache、刷槽 |
@@ -70,11 +70,14 @@
 ### Task 1: IdleCurrentFrameFillScheduler（RED→GREEN）
 
 **Files:**
+
 - Create: `IdleCurrentFrameFillScheduler.kt`
 - Test: `IdleCurrentFrameFillSchedulerTest.kt`
 
 **Interfaces:**
+
 - Produces:
+
 ```kotlin
 data class IdleFillDecision(
     val shouldGrab: Boolean,
@@ -307,13 +310,16 @@ class IdleCurrentFrameFillScheduler(
 ### Task 2: CurrentFrameThumbnailSource + Controller 接线（RED→GREEN）
 
 **Files:**
+
 - Create: `CurrentFrameThumbnailSource.kt`
 - Modify: `TimelineController.kt`
 - Test: `TimelineIdleThumbnailFillTest.kt`
 
 **Interfaces:**
+
 - Consumes: `IdleCurrentFrameFillScheduler`、`ThumbnailSlotPlanner.bucketFor`、`TimelineThumbnailKeys`、`ThumbnailMemoryCache`
 - Produces:
+
 ```kotlin
 fun interface CurrentFrameThumbnailSource {
     /** 抓取当前已解码帧；禁止 seek。返回 null 表示不可用。 */
@@ -322,6 +328,7 @@ fun interface CurrentFrameThumbnailSource {
 ```
 
 生产实现（可放同文件底部）：
+
 ```kotlin
 object MpvCurrentFrameThumbnailSource : CurrentFrameThumbnailSource {
     private const val DIM = 384
@@ -343,10 +350,12 @@ object MpvCurrentFrameThumbnailSource : CurrentFrameThumbnailSource {
 ```
 
 Controller 改动要点：
+
 1. 构造参数增加 `frameSource: CurrentFrameThumbnailSource = MpvCurrentFrameThumbnailSource`（单测注入 Fake）
 2. 持有 `IdleCurrentFrameFillScheduler`
 3. `maybeScheduleIdleFill()`：在 `onPlaybackTime`（仅详情可见时可节流调用）、`openDetail`、`endDensityGesture` 后（松手完整刷新之后）、`confirmExactSeek`/`failExactSeek` 后、以及 Host 从播放→暂停时可调用
 4. 实现：
+
 ```kotlin
 private fun maybeScheduleIdleFill() {
     if (densityGestureActive) {
@@ -386,9 +395,14 @@ private fun maybeScheduleIdleFill() {
     }
 }
 ```
+
+<!-- markdownlint-disable MD029 -->
+
 5. `beginDensityGesture` / `beginScrub`：`fillScheduler.cancel()`；勿发起新 fill
 6. **禁止**在 `onDensityChanged` / `schedulePlayheadPaint` 热路径逐帧调用 decide（播放路径：仅当 bucket 相对 `lastObservedFillBucket` 变化时调用 `maybeScheduleIdleFill`，避免每帧 SHA/decide）
 7. `scaleToSlot`：`Bitmap.createScaledBitmap(src, OUT_W, OUT_H, true)`；若尺寸已匹配可直接用
+
+<!-- markdownlint-enable MD029 -->
 
 - [ ] **Step 1: Write failing Controller tests**
 

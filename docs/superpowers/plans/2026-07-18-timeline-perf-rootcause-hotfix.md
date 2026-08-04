@@ -1,6 +1,7 @@
 # R0-TIMELINE-PERF 根因热修计划
 
 **修订历史:**
+
 - V1 (2026-07-18): 基于 CodeGraph 调用链与静态热路径审计，列出可证伪假设、验收指标与最小修改方案；未完成真机双指验收前不得关闭阻断项。
 - V2 (2026-07-18): 用户确认拖动预览卡顿暂缓；后续优先 H4 播放路径轻量重绘与 H5 缩放绘制，不在本轮继续深挖 scrub seek。
 - V3 (2026-07-18): H6 缩放改累积 deltaSpan + 线性灵敏度 6；H7 播放跳过整秒 time-pos，并按显示帧墙钟外推游标。真机双指仍待验收。
@@ -44,7 +45,7 @@ Playback
 ## 可证伪假设
 
 | ID | 假设 | 证伪方式 | 优先 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | H1 | 正常播放/拖动每显示帧执行 `refreshSlotsFromCacheOnly`（含 SHA-256 指纹）导致主线程卡顿 | 计数器回归：`onPlaybackTime`/`moveScrub` 后 `slotRefreshCount` 必须为 0 | P0 |
 | H2 | 预览 seek 仅等 `PLAYBACK_RESTART`；4K SMB exact seek 迟到时 `fastInFlight` 长时间卡住，表现为数秒才跳一帧 | 增加超时完成路径的单测；真机 log 看 seek 完成间隔 | P0 |
 | H3 | 缩放仍卡是因为缩放参数，而非绘制/槽位分配 | 先修 H1/H2 后再测；若仍卡再对 `onDraw.plan` 做帧缓存 | P1 |

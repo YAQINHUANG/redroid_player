@@ -1,6 +1,7 @@
 # 胶片槽随片源宽高比切换 Implementation Plan
 
 **修订历史:**
+
 - V2 (2026-07-20): **契约变更（用户明确）**：胶片槽改为固定 **1:1**，不再跟片源动态宽高比。删除 `onVideoAspect` / runtime 改条高；`FilmstripSlotGeometry.contentAspect` 恒为 `1.0`；dimen 迷你 68dp / 详情 82dp。下文 V1 目标仅作历史。
 - V1 (2026-07-20): 初版：槽随 `video-params` aspect 动态切换。
 
@@ -30,7 +31,7 @@
 ## 契约（钉死）
 
 | # | 契约 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | C1 | `aspect = w/h` | 优先 `video-params/aspect`；`rotate % 180 == 90` 时取倒数（已有 `getVideoAspect`） |
 | C2 | 回退 | null / ≤0 / NaN → `16/9` |
 | C3 | clamp | `[9/21, 21/9]` |
@@ -42,7 +43,7 @@
 ## 文件映射
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | `FilmstripSlotGeometry.kt` | `contentAspect`、normalize/clamp、`slotHeightPx`、条高 API |
 | `TimelineController.kt` | `onVideoAspect`；应用迷你/详情条 `layoutParams.height` |
 | `MPVActivity.kt` | aspect/rotate（及 file-loaded）→ `timelineController?.onVideoAspect(...)` |
@@ -56,6 +57,7 @@
 ## Task 1: 几何 API + 单测（RED→GREEN）
 
 **Files:**
+
 - Modify: `FilmstripSlotGeometry.kt`
 - Modify: `FilmstripSlotGeometryTest.kt`
 
@@ -79,6 +81,7 @@
 ## Task 2: Controller + Activity 接线
 
 **Files:**
+
 - Modify: `TimelineController.kt`
 - Modify: `MPVActivity.kt`
 - Modify/Add: 相关单测（Host fake 可断言 `setContentAspect` 后条高 API，或 Controller 暴露 `contentAspectForTest`）

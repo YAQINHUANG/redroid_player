@@ -1,12 +1,13 @@
 # 实现对抗审核：4× 暂停后时间线补图 hotfix
 
 **修订历史:**
+
 - V1 (2026-07-19): 对照用户验收缺陷（4× 播放再暂停无补图）与实现 diff / 单测 / 5556 证据。
 
-**结论：通过（可进入文档同步；commit 待用户）**
+## 结论：通过（可进入文档同步；commit 待用户）
 
 | # | 纬度 | 结果 | 说明 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 需求 | Pass | 暂停后仍调度 Idle / PausedAdjacent；播放中 ≥2× 继续跳过 Idle |
 | 2 | 根因 | Pass | pause 事件路径用 `treatAsPaused` 作权威；`shouldSkipPlayingIdleFill` 明确为 `playing && speed≥2`；Idle 失败仍尝试邻槽；Host `isPaused` live 空回退 `psc.pause` |
 | 3 | 模块 | Pass | 改动限于 `TimelineController` / `MPVActivity` Host / `TimelinePlaybackPerfTest`；未碰 Scrub/MainGrab/缩放 seek |

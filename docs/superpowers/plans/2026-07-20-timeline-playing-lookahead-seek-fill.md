@@ -32,7 +32,7 @@
 切片 ID：`R0-THUMB-FILL-PLAY-A`（PlayingLookaheadSeekFill）。
 
 | 项 | SEEK-B（已落地） | PLAY-A（本切片） |
-|---|---|---|
+| --- | --- | --- |
 | 触发 | 用户 paused | **playing ∧ speed&lt;2** |
 | 暂停 | 已暂停 | Controller **自有** `setPaused(true)` |
 | 槽数 | 可见空槽 ≤48 | **最多 1** 邻空槽 |
@@ -46,7 +46,7 @@
 ## 2. 契约（钉死）
 
 | 项 | 契约 |
-|---|---|
+| --- | --- |
 | 门禁 | `filmstripVisible && !paused && speed&lt;2 && !density && !scrub && !exact && !operating && !pausedFillActive && !idleInFlight && now≥cooldown` |
 | 选槽 | `plan(visibleOnly=true)`；`PausedAdjacentFillPlanner(maxSlots=1)`；跳过 cache hit 与当前已填桶 |
 | 自有暂停 | 置 `playLookaheadOwnedPause=true` **后** 再 `host.setPaused(true)`；`onHostPauseChanged(true)` 若 owned 则 **直接 return**（不 Idle/SEEK-B） |
@@ -61,7 +61,7 @@
 ## 3. 文件
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | Modify: `TimelineController.kt` | owned pause / resume / cooldown / `maybeSchedulePlayingLookaheadFill`；restore 完成恢复播放；日志 |
 | Modify: `TimelinePausedAdjacentFillTest.kt`（或新建 `TimelinePlayingLookaheadFillTest.kt`） | 播放调度 1 槽+resume；≥2× 零 seek；owned pause 不级联 SEEK-B；缩放零 seek |
 | Modify: `docs/PROJECT-PROGRESS.md` | V39 记录本切片 |

@@ -1,6 +1,7 @@
 # Task C 手感补丁：双指缩放灵敏度 + 中线死区 对抗审查
 
 **修订历史:**
+
 - V1 (2026-07-20): 独立对抗审查 Agent（`cursor-grok-4.5-high-fast`，与实施/自检 V6 的开发 Agent 分离）审查「不灵敏 + 中线死区」修复；主工作流 `code-review-bugfix` + `code-review-and-quality` / `verification-before-completion`。本轮只新增本审查文档，未改业务源码、未 commit、未 push。
 - V2 (2026-07-20): **附录**——用户 **2026-07-20 确认 5556 双指缩放可用**（手感验收关）；仍缺 `C_zoom/logcat`；不得标时间线完整交付 Closed。
 
@@ -11,7 +12,7 @@
 **有条件通过（代码可留工作区；手感 Closed 仍阻塞）。**
 
 | 分级 | 数量 |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | Required | **0** |
 | Suggestion | **4** |
@@ -27,7 +28,7 @@
 ## 审查范围与方法
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 范围 | 仅「灵敏度 + 中线死区」补丁（自检 **V6**）；不重审整切片 C 开 D 裁定 |
 | 对照 | 计划 Task C 速度模型；AGENTS 缩放硬门禁；自检 V6；前序 C 对抗审查 V1 |
 | 源码 | `TimelineCoordinateModel`、`TimelinePinchSpanMath`、`TimelineStripView`（热路径）、相关单测 |
@@ -42,7 +43,7 @@
 ## 必查覆盖表
 
 | # | 覆盖项 | 结果 | 事实摘要 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 是否仍速度线性 | **Pass** | `zoomBySpanVelocity`：`logDensityDelta = v × elapsedMs/1000 × GAIN`；`zoom_spanVelocity_linear_slowVsFast` 钉 800/200 → 4×；对称性单测保留 |
 | 2 | spanSlop 绕过与死区 | **Pass** | POINTER_DOWN 建基线；MOVE→`recordPinchSpanVelocity`；`pinchNearCenterline_smallSpanDelta_*`（Δspan=8px）改密度；`spanVelocity_fromSmallDeltaBelowSpanSlop_isNonZero` |
 | 3 | 误触 / 与 scrub 冲突 | **Pass（附 S1）** | 第二指起手 `startDensityGesture` 基线已有；V6 增量是小位移也写速度。`abortScrubForPinch` 仍不调 `onScrubCancel`——**旧债**，非本补丁引入；未见单指 scrub 被误判为 pinch |
@@ -56,7 +57,7 @@
 ## 源码抽查
 
 | 断言 | 核对 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | 增益对齐旧灵敏度 | `SPAN_VELOCITY_LOG_GAIN = ZOOM_SENSITIVITY / 1000f`（非裸写 0.006） | **成立** |
 | 慢速可感知 | 200px/s×100ms → Δlog = 0.12 ≥ 0.1 | **成立**（单测锁） |
 | 热路径唯一入口 | `applyPendingZoomFrame` → `zoomBySpanVelocity`；`onScale` 注释明确不写速度 | **成立** |
@@ -80,7 +81,7 @@
 ### Suggestion（不阻塞本补丁留存）
 
 | ID | 建议 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | **S1** | scrub→pinch 时调用 `onScrubCancel`/`cancelScrub` | `abortScrubForPinch` 只清 StripView 本地 `scrubbing`，Controller `scrubbingActive` 可残留；`endDensityGesture` 因 `isSeeking` 可能不 restore。计划 §3.2 / 前序 S5 已点名互斥策略债。**基线已有**，V6 未恶化起手路径，但不应用本补丁「假装互斥已闭环」。建议另开小 RED：scrub 中第二指 → `isScrubbingForTest==false` 且松手可恢复播放。 |
 | **S2** | 可选极小 epsilon（≠ spanSlop） | 零 slop 下触点抖动可使 `velocity != 0f` 微改密度。若真机出现「双指静置微抖缩放」，可加 1–2px 自管阈值，**不得**回到 Detector spanSlop（16–32px）。 |
 | **S3** | 补「`onScale` 零写」回归 | 现有 HotPath 测自管路径；若担心回归把速度写回 `onScale`，可加静态/源码断言或双指事件后断言 Detector 路径不二次改密度。 |
@@ -91,7 +92,7 @@
 ## 门禁裁定
 
 | 动作 | 是否允许 |
-|---|---|
+| --- | --- |
 | 本灵敏度/死区修复保留在工作区 | **是** |
 | 标手感 Closed / R0-2 手感 Closed / Task C Closed | **是（用户 2026-07-20 确认双指可用）**；Task C logcat / 整体交付仍 **否** |
 | 以单测绿宣称中线死区/灵敏度已交付 | **否**（单测钉契约；手感须真人双指） |

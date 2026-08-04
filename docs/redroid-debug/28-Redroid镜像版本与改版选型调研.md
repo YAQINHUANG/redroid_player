@@ -1,6 +1,7 @@
 # Redroid 镜像版本与改版选型调研（深度）
 
 **修订历史:**
+
 - V1 (2026-07-14): 综合 regulad/redroid-script、官方 redroid、其他改版分支的调研，结合本项目已实测的 `13.0.0-latest` 与 `14.0.0_64only_patched_mindthegapps` 经验，给出分层选型结论。
 
 > 目的：回答「regulad/redroid-script 和其他 redroid 改版里，哪些版本/分支适合我们」。
@@ -12,7 +13,7 @@
 ## 1. 结论速览（TL;DR）
 
 | 维度 | 我们的现状 | 选型建议 |
-|------|-----------|----------|
+| ------ | ----------- | ---------- |
 | **核心产品：mpv-android 本地/SMB 4K 播放** | 硬解未闭环（默认构建无 VA-API） | **镜像版本不是杠杆**。保持 `host` GPU 模式（需 `/dev/dri` 供 VA-API），用 mpv-android 的 `vaapi` 构建即可。任何 amd64 官方 redroid 都行。 |
 | **ARM App（抖音/X/Grok）** | `13.0.0-latest` + libndk + GApps 已跑通 | 继续用官方 amd64 镜像 + 启动参数开启 libndk；GMS 用 regulad 注入或手动刷。无需为「能跑 ARM」换版本。 |
 | **绿线（SurfaceView 视频 App）** | 抖音火山版/极速版在 Mesa host 下绿线 | 与镜像「patched」无关，根因是 Mesa YUV layer 采样 bug。解法：抖音正式版（TextureView）/ 切 `guest` 模式 / LSPosed。详见 §6。 |
@@ -25,7 +26,7 @@
 ## 2. redroid 生态全景
 
 | 仓库 | 性质 | x86_64 可用 | 注入能力（GMS / libndk / Widevine / Magisk） | 对我们的价值 |
-|------|------|------------|-----------------------------------------------|--------------|
+| ------ | ------ | ------------ | ----------------------------------------------- | -------------- |
 | **remote-android/redroid**（官方） | 基础镜像源 | ✅ 8.1→16，含 `_64only` | 基础镜像**已内置 libndk_translation**；无 GMS、无 Widevine | 我们当前底座（`13.0.0-latest`）。所有改版都基于它。 |
 | **remote-android/redroid-patches** | 框架补丁集 | 随官方镜像生效 | 含 SoftwareRenderer YUV→RGBA 绕过、恢复 Google **软件** OMX 解码器、忽略 SELinux 等 | 官方镜像已编译进去；**不提供 Intel 硬件 MediaCodec**，只恢复软解。 |
 | **regulad/redroid-script** | 镜像构建/注入工具 + 预编译仓库 | ✅（amd64 仅 14；15 仅 arm64） | 现仅注入 **GMS（MindTheGapps）+ 跨架构编译**；**已移除** libndk/houdini、Widevine、Magisk | GMS 注入最省事；但已不能「一键加 ARM 转译/Widevine」。 |
@@ -42,12 +43,14 @@
 本项目把 redroid 用于两类**完全不同**的场景，选型标准不能混为一谈：
 
 ### 维度 A：核心产品 = mpv-android 播放 4K
+
 - 诉求：稳定、尽量硬解（VA-API）、支持 SMB 流。
 - 与 redroid 版本的关系：**几乎无关**。红roid 容器内已自带 `libva + iHD` 驱动（`vainfo` 可见 HEVC/VP9/AV1 的 VLD 入口，见文档 00/20 证据 A）。
 - 真正杠杆：`mpv-android` 构建时启用 `vaapi`（当前默认构建的 `enabled features` 无 `vaapi`，见文档 14）；以及运行时 `androidboot.redroid_gpu_mode=host` 以透传 `/dev/dri`。
 - **结论**：保持任意 amd64 官方镜像即可，别为「硬解」去追某个改版。
 
 ### 维度 B：运行 ARM App = 抖音 / X / Grok 等
+
 - 诉求：能装能跑（ARM→x86 转译）、有 GMS（谷歌服务/Play 校验）、必要时 DRM。
 - 与 redroid 版本的关系：**有关**，但只体现在 GMS/转译/Widevine 的注入便利性上。
 - **结论**：官方镜像 + 启动参数开 libndk 已能跑 ARM；GMS 用 regulad 注入或手动；Widevine 走 rote66/手动。
@@ -59,7 +62,7 @@
 来源：remote-android/redroid-doc README（2026-05 仍维护）。以下均支持 `amd64` 与 `_64only` 变体：
 
 | Android | Tag 示例 | ARM 转译友好度 | 备注 |
-|---------|----------|---------------|------|
+| --------- | ---------- | --------------- | ------ |
 | 16 | `16.0.0_64only-latest` | Houdini 未列（保守） | 最新，生态 apk 适配可能滞后 |
 | 15 | `15.0.0_64only-latest` | Houdini 支持（13/14 同列） | regulad 仅提供其 arm64 patched |
 | **14** | `14.0.0_64only-latest` | Houdini 支持 | regulad 提供 amd64 `patched_mindthegapps` |
@@ -76,6 +79,7 @@
 ## 5. regulad/redroid-script 详解
 
 ### 5.1 它现在能做什么
+
 - 把 **MindTheGapps（GMS）** 注入到官方 redroid 基础镜像，**无需完整 AOSP 重编**（Docker 构建）。
 - 支持 **amd64↔arm64 交叉编译**（在 x86 宿主造 arm64 镜像，反之亦然）。
 - 提供预编译仓库 `cr.regulad.xyz/redroid/redroid`，amd64 现仅有：
@@ -83,7 +87,9 @@
   - `15.0.0_64only_patched_mindthegapps-latest`（**仅 arm64**）
 
 ### 5.2 它「曾经有、现在移除」的能力（重要）
+
 README「Removed features」明确：
+
 - ❌ **Magisk**（安全考量）
 - ❌ **Widevine**（法律风险）
 - ❌ **libndk / houdini 转译**（重心转向 arm64）
@@ -92,6 +98,7 @@ README「Removed features」明确：
 > 但好消息：官方 redroid 基础镜像**已内置 libndk_translation**，只要在容器启动参数里开启（见 §7），regulad 的 14 镜像照样能跑 arm64 App。
 
 ### 5.3 它对我们「patched」二字的真实含义
+
 - `patched` = GMS 框架补丁（让 MindTheGapps 在 redroid 上落地，如签名/权限/DCLA 相关）+ 官方基础镜像本就带 redroid-patches 视频补丁。
 - **它不等于**「修了 Mesa YUV 绿线」。绿线是 SurfaceFlinger 直接合成 YUV layer 时 Mesa 的采样 bug（见 §6），regulad 镜像未对此做额外处理。
 
@@ -125,23 +132,28 @@ README「Removed features」明确：
 ## 8. 推荐方案（分层落地）
 
 ### 8.1 核心播放实例（mpv-android 4K）
+
 - 镜像：**保持 `redroid/redroid:13.0.0-latest`**（或升 `14.0.0_64only-latest` 求长寿，需重建 `/data`），**无需 GMS/转译/Widevine**。
 - 启动：必须 `androidboot.redroid_gpu_mode=host` + `/dev/dri` 透传。
 - 硬解：用启用 `vaapi` 的 mpv-android 构建（文档 28 POC），`hwdec=vaapi`，`--vaapi-device=/dev/dri/renderD128`。
 - 绿线风险：mpv 走自身 GL 输出 RGBA，**不受 Mesa YUV layer bug 影响**，host 模式安全。
 
 ### 8.2 ARM App 实例（抖音/X/Grok）
+
 - 镜像：**官方 `redroid/redroid:13.0.0-latest`**（已实测）；想内置 GMS 则 `cr.regulad.xyz/redroid/redroid:14.0.0_64only_patched_mindthegapps-latest`（接受升 14 + 重装）。
 - 启动参数（开启 libndk 转译，官方镜像已内置）：
-  ```
+
+  ```text
   ro.product.cpu.abilist=x86_64,arm64-v8a \
   ro.enable.native.bridge.exec=1 \
   ro.dalvik.vm.native.bridge=libndk_translation.so
   ```
+
 - App 安装：抖音用**正式版**（`com.ss.android.ugc.aweme`，TextureView，无绿线）；X/Grok 用 `install_apk_as_play.py` 装 **arm64** 分包并伪装 Play 来源（文档 26 §3）。
 - 火山版/极速版必要场景：切 `guest` 模式，或 LSPosed 强制 TextureView。
 
 ### 8.3 需要 Widevine（DRM 流媒体）时
+
 - regulad 当前镜像**不含** Widevine。候选：
   - `rote66/redroid-script-openwrt`（`-w` 注入 Widevine L3，x86_64，最高 15），在 Ubuntu 宿主上需少量适配；
   - 或手动注入 Widevine blob（法律合规需自行评估）。
@@ -151,7 +163,7 @@ README「Removed features」明确：
 ## 9. 决策矩阵
 
 | 需求 | 首选镜像/做法 | 是否需跨版本 | 备注 |
-|------|--------------|--------------|------|
+| ------ | -------------- | -------------- | ------ |
 | mpv 4K 硬解 | 任意 amd64 官方 + `vaapi` 构建 + host 模式 | 否 | 与改版无关 |
 | 跑 ARM App（无 GMS） | 官方 amd64 + libndk 启动参数 | 否 | 当前 13 已验证 |
 | 跑 ARM App（要 GMS） | regulad `14...patched_mindthegapps` 或手动刷 GApps | 升 14 需重建 /data | GMS 注入 |
@@ -162,15 +174,17 @@ README「Removed features」明确：
 ---
 
 ## 10. 待验证 / 下一步
+
 - [ ] mpv-android `vaapi` 构建在 redroid host 模式下跑通 4K HEVC，并用 `intel_gpu_top` 取证（文档 28 POC，当前最高优先级）。
 - [ ] 确认当前生产 redroid 实际运行的镜像 tag 与 GPU 模式（`adb shell getprop ro.build.version.release` / `ro.hardware.egl`），写入部署记录。
 - [ ] 若决定升 14 用 regulad 内置 GMS，先备份 `/data` 并规划重装。
 - [ ] Widevine 是否真为产品必需？先做需求确认再决定是否引入 rote66/手动注入（含法务评估）。
 
 ## 11. 参考
-- regulad/redroid-script：https://github.com/regulad/redroid-script
-- remote-android/redroid-doc：https://github.com/remote-android/redroid-doc
-- remote-android/redroid-patches：https://github.com/remote-android/redroid-patches
-- rote66/redroid-script-openwrt：https://github.com/rote66/redroid-script-openwrt
-- zhouziyang/libndk_translation：https://github.com/zhouziyang/libndk_translation
+
+- regulad/redroid-script：<https://github.com/regulad/redroid-script>
+- remote-android/redroid-doc：<https://github.com/remote-android/redroid-doc>
+- remote-android/redroid-patches：<https://github.com/remote-android/redroid-patches>
+- rote66/redroid-script-openwrt：<https://github.com/rote66/redroid-script-openwrt>
+- zhouziyang/libndk_translation：<https://github.com/zhouziyang/libndk_translation>
 - 本项目文档：00-索引与结论、13/14/20（硬解）、26/27（绿线/GApps 实测）

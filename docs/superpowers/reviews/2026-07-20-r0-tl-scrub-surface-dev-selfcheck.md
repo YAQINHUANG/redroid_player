@@ -1,13 +1,14 @@
 # Task B `R0-TL-SCRUB-SURFACE` 开发自检要点（供对抗审查）
 
 **修订历史:**
+
 - V2 (2026-07-20): **用户确认 5556 拖动时间线可用**（Step 3 目视关）；`B_scrub/logcat` 可选；不得标 B 全切片 Closed（内环⑥/ logcat 可选）。
 - V1 (2026-07-20): 开发 Agent（`cursor-grok-4.5-high-fast`）落地后自检清单；未 commit、未 push；真机 Step 3 拖动 15s 未做。
 
 ## 范围对照
 
 | 计划边界 | 落地事实 |
-|---|---|
+| --- | --- |
 | 开始拖动暂停主播放器 | `beginScrub`：`wasPlaying → setPaused(true)`；单测锁定 |
 | 主 Surface + 受控 exact 预览 | `DisabledPreviewProvider`；`absolute+exact`；`PREVIEW_INTERVAL_MS=500`；`PREVIEW_SEEK_TIMEOUT_MS=1500` |
 | Scrub 期零 grab 预览 | `scrubMove_doesNotCallGrabThumbnail`；相位 `Scrubbing` 禁 `GrabThumbnail` |
@@ -20,7 +21,7 @@
 ## RED 策略诚实性（R3）
 
 | 类型 | 用例 | 基线 | 处置 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | LOCK | `scrubMove_doesNotCallGrabThumbnail` | 已绿 | 保持 |
 | LOCK | `scrubFastSeeks_respectPreviewInterval` | 协调器已绿 | 钉死常量=Controller 500ms |
 | LOCK | `scrubEnd_whilePlaying_restoresPlaybackWithoutFillGrab` | confirm 路径已可绿 | 保持 + §3.0 fill 门禁 |
@@ -41,7 +42,7 @@
 ## 5556
 
 | 项 | 状态 |
-|---|---|
+| --- | --- |
 | install -r 仅 5556 | **Success**（versionCode=8046） |
 | HomeActivity 启动 | 是 |
 | 1× 4K SMB 拖动 15s | **用户确认可用**（2026-07-20 目视；`B_scrub/logcat` 可选） |

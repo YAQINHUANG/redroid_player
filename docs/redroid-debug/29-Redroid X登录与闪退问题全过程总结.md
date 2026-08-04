@@ -1,6 +1,7 @@
 # Redroid X（Twitter）登录与闪退问题全过程总结
 
 **修订历史:**
+
 - V1 (2026-07-14): 初始版本，记录本会话完整问题链、方案、待办。
 - V2 (2026-07-14 晚): 续诊补充 §10，纠正"网络限制"与"仅缺 x86_64 库"两处判断；补 `.disable_magisk` 根因与根治步骤。
 - V3 (2026-07-14 深夜): 续诊补充 §11，完整记录三重叠加根因定位、resetprop vs system.prop bootloop 机制差异、三种 Zygisk 方案逐一测试全败实录，及最终务实方案推荐。
@@ -16,7 +17,7 @@
 
 ## 二、整体步骤流程
 
-```
+```text
 [0] 基线确认
     └─ redroid 容器在线：192.168.192.159:5555
     └─ 镜像：erstt/redroid:13.0.0_ndk_litegapps_ChromeOS
@@ -151,6 +152,7 @@
     ├─ AndroidRuntime FATAL EXCEPTION 消失
     ├─ JNA UnsatisfiedLinkError 不再出现
     └─ 仅剩：用户实测登录是否仍报 "Please use official X apps"
+```
 
 ## 三、遇到的问题
 
@@ -191,15 +193,19 @@
 
 ### 4.3 已完成 — X JNA native 库注入
 
-- 下载 JNA 5.13.0：https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar
+- 下载 JNA 5.13.0：<https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar>
 - 提取 `com/sun/jna/linux-x86-64/libjnidispatch.so`（134KB，x86-64 ELF）
 - 推送并复制到 X 的 nativeLibraryDir：
+
   ```bash
+
   adb push libjnidispatch.so /data/local/tmp/
   adb shell su -c "cp /data/local/tmp/libjnidispatch.so \
     /data/app/~~QC24qdJK2eXxyVCQ7ZKdCA==/com.twitter.android-o1JrujPyX1WlkNsAhgFFTg==/lib/x86_64/"
   adb shell su -c "chmod 755 ...; chown system:system ..."
+
   ```
+
 - 重启 X 后稳定运行，无 AndroidRuntime FATAL，无 UnsatisfiedLinkError
 
 ## 五、剩余未解决的问题
@@ -251,7 +257,7 @@
 ## 六、关键文件清单
 
 | 路径 | 用途 |
-|------|------|
+| ------ | ------ |
 | `docs/redroid-debug/29-Redroid X登录与闪退问题全过程总结.md` | 本文档 |
 | `device_spoof/module.prop` | Magisk 模块描述 |
 | `device_spoof/system.prop` | 静态属性配置 |
@@ -282,7 +288,8 @@
 
 ## 八、验证检查点
 
-```
+```text
+
 [ ] 重启后设备 ro.product.model = Pixel 7（开机持久，前稿 [x] 实为 live 伪装非持久）
 [ ] 重启后设备 ro.build.fingerprint = google/panther/panther:13/TQ3A.230901.001/...（开机持久）
 [ ] 重启后设备 ro.debuggable = 0
@@ -296,6 +303,7 @@
 [ ] X 登录页能正常打开（UI 渲染未崩）
 [ ] X 登录成功（Play Integrity 通过，deviceIntegrity=MEETS）
 [ ] X 实际进入 timeline
+
 ```
 
 ## 十、本轮根治进展与状态（2026-07-14 晚）
@@ -361,7 +369,7 @@ X 登录报 **"Please use official X apps to proceed"** = Play Integrity 的 `DE
 ### 10.4 对前稿的纠正
 
 | 前稿说法 | 实际情况 |
-|---|---|
+| --- | --- |
 | PIF 新版"因国内网络 GitHub 直连失败" | Clash 代理 7897 拦截 GitHub；**直连 github.com 正常（200）**，已用 osm0sis fork 直连下到 v17 |
 | 根因仅"缺 x86_64 zygisk 库" | 叠加 **`.disable_magisk` 让 Magisk 整体禁用**（模块不加载+Zygisk 不激活），两者必须同时解 |
 | "Zygisk 注入检查：GMS maps 无注入" | 那是 `.disable_magisk` 导致 Zygisk 没激活的表象，非 PIF 库本身问题 |
@@ -406,7 +414,7 @@ Magisk 需要它是一个**目录**来挂载模块 zygisk libs。文件阻止了
 ### 11.2 网络困境全解
 
 | 问题 | 前稿判断 | 实际 |
-|------|----------|------|
+| ------ | ---------- | ------ |
 | GitHub 无法下载 PIF | "国内网络" | Clash 代理 `7897` 拦截 GitHub（pif_try.zip 实为 CloudWAF "访问被拦截"页）；**直连 github.com 返回 200** |
 | chiteroman PIF 仓库 404 | 镜像问题 | 原仓库已被删除/归档，shmzhang 也 404；改用 **osm0sis/PlayIntegrityFork** |
 | API 获取 release 信息 | 需 ghproxy | 直接用 HTML `expanded_assets` 页面抓取 zip 链接 |
@@ -427,7 +435,7 @@ Magisk 需要它是一个**目录**来挂载模块 zygisk libs。文件阻止了
 #### 11.4.1 Magisk 内置 Zygisk
 
 | 项目 | 状态 |
-|------|------|
+| ------ | ------ |
 | `magisk.db` 中 `zygisk=1` | ✅ |
 | `/sbin/.magisk/zygisk/libzygisk.so.64` 存在 | ✅ 310KB x86_64 ELF |
 | `/data/adb/zygisk` 标记 | 试过文件→目录→删除，均无效 |
@@ -438,7 +446,7 @@ Magisk 需要它是一个**目录**来挂载模块 zygisk libs。文件阻止了
 #### 11.4.2 ReZygisk（独立 Zygisk 实现，PerformanC/ReZygisk v1.0.0）
 
 | 步骤 | 结果 |
-|------|------|
+| ------ | ------ |
 | 下载 `ReZygisk-v1.0.0-release.zip` | ✅ 506KB，含 `lib/x86_64/libzygisk.so`(82KB) |
 | Magisk 安装 | ❌ 要求 Magisk v26402+（v25210 太旧） |
 | 手动安装（绕过版本检查） | ✅ 复制到 `/data/adb/modules/rezygisk/` |
@@ -453,7 +461,7 @@ Magisk 需要它是一个**目录**来挂载模块 zygisk libs。文件阻止了
 #### 11.4.3 Riru（app_process 替换方案）
 
 | 步骤 | 结果 |
-|------|------|
+| ------ | ------ |
 | 下载 Riru core v26.1.7 | ✅ 170KB，含 `lib/x86_64/libriru.so`(58KB) |
 | 下载 Displax safetynet-fix v2.4.0-MOD_1.3 Riru 版 | ✅ 26KB，含 `lib/x86_64/libsafetynetfix.so`(10KB) |
 | Magisk 安装 Riru core | ✅ |
@@ -467,7 +475,7 @@ Magisk 需要它是一个**目录**来挂载模块 zygisk libs。文件阻止了
 ### 11.5 key-value 总结
 
 | 发现 | 重要性 |
-|------|--------|
+| ------ | -------- |
 | `resetprop ro.debuggable=0` 在 post-fs-data 阶段导致 bootloop | 🔴 致命 |
 | `system.prop` 设 `ro.debuggable=0` **安全** | 🟢 可用 |
 | Magisk 内置 Zygisk 在 redroid 上**根本不可能工作** | 🔴 |
@@ -480,7 +488,8 @@ Magisk 需要它是一个**目录**来挂载模块 zygisk libs。文件阻止了
 
 ### 11.6 当前设备最终状态
 
-```
+```text
+
 模块状态：
   device_spoof      → 禁用（safe 版已写，bootloop 风险）
   playintegrityfix  → 禁用（v17, safe 版 post-fs-data, custom.pif.prop Pixel7, x86_64.so 在）
@@ -494,6 +503,7 @@ Magisk 需要它是一个**目录**来挂载模块 zygisk libs。文件阻止了
   ro.secure = 1
   ro.build.type = user
   ro.build.fingerprint = google/redroid_x86_64/...:userdebug/test-keys（未改变）
+
 ```
 
 ### 11.7 未完成与最终方案推荐
@@ -510,6 +520,6 @@ Magisk 需要它是一个**目录**来挂载模块 zygisk libs。文件阻止了
 - [27-Redroid抖音绿线问题深度调研与解决方案.md](27-Redroid抖音绿线问题深度调研与解决方案.md)
 - [26-Redroid应用闪退与视频绿屏问题.md](26-Redroid应用闪退与视频绿屏问题.md)
 - [25-Redroid谷歌设备注册与GApps集成.md](25-Redroid谷歌设备注册与GApps集成.md)
-- chiteroman/PlayIntegrityFix: https://github.com/chiteroman/PlayIntegrityFix
-- JNA 5.13.0: https://github.com/java-native-access/jna
+- chiteroman/PlayIntegrityFix: <https://github.com/chiteroman/PlayIntegrityFix>
+- JNA 5.13.0: <https://github.com/java-native-access/jna>
 - Pixel 7 (panther) Android 13 TQ3A.230901.001 真实指纹模板

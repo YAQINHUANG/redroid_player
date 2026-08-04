@@ -130,7 +130,7 @@
 
 **现象**：42GB 4K HEVC Remux 媒体播放时，mpv 无法启用硬件解码，退化为纯软解。logcat 关键证据（`09:37:53.088-09:37:53.092`）：
 
-```
+```text
 [vd:v] Codec profile: Main 10 (0x2)
 [vd:v] Requesting pixfmt 'mediacodec' from decoder.
 [ffmpeg/video:error] hevc_mediacodec: MediaCodec 0x0 failed to start
@@ -183,6 +183,7 @@
 3. 观察：旧 SmbCookie 关闭 → 新 SmbCookie 创建 → 播放恢复
 
 **UI 触发路径说明**：
+
 - **可行路径**：退出播放器（finish MPVActivity）→ SMB 浏览器重新点击文件 → `Intent.ACTION_VIEW` 启动新 MPVActivity → `onCreate` → `playFile` → `smb_open_cb` 重新执行
 - **不可行路径**（V2 修订剔除）：播放器菜单「打开 URL」→ 粘贴 SMB URI。`MPVActivity.kt:1388` 实际使用 `loadfile <uri> append`（非 `replace`），`append` 模式把 URI 加到 playlist 末尾，**不会替换**当前播放，**不会触发**旧 SmbCookie 关闭，不符合场景 A 验收目标
 - mpv-android 无 `am broadcast` 触发 loadfile 的 BroadcastReceiver，只能走 UI 路径
@@ -303,26 +304,29 @@
 - 恢复后可继续播放（自动重连或用户手动重试）
 - SMB 错误码映射验收（按 `smb_stream.cpp` 代码事实，分两条路径）：
 
-**路径 1：浏览会话（browse session）路径**
-  - 触发：SMB 浏览器操作（list_dir / stat / rename / unlink / mkdir / rmdir / move_to_trash / restore_from_trash / purge_from_trash / verify_trash / add_root）
-  - 错误码前缀格式 `CODE:msg`（由 `set_smb_error_code` 写入 `g_smb_last_error`）：
-    - 1=AUTH_FAILED（连接/认证失败）
-    - 2=PERMISSION_DENIED（EACCES）
-    - 3=NOT_FOUND（文件未找到）
-    - 7=NETWORK（网络错误）
-    - 99=UNKNOWN（兜底）
-  - 验收：logcat 中可见 `set_smb_error_code` 调用，Kotlin 侧可解析 CODE 前缀
+### 路径 1：浏览会话（browse session）路径
 
-**路径 2：播放 stream 路径（smb_open_cb → smb_open_real → smb_connect_and_open → smb_read_cb → smb_seek_cb → smb_close_cb）**
-  - smb_connect_and_open 失败：调 `set_smb_error`（无错误码前缀），返回 `MPV_ERROR_LOADING_FAILED`（覆盖连接/认证/文件未找到三类）
-  - smb_read_cb 失败（`smb2_pread` 错误）：仅 `ALOGE` + 返回 -1，**不调** `set_smb_error_code`，**不映射** project_memory 中的 1/3/7/99 错误码前缀
-  - smb_seek_cb（SMB 分支）：仅设置 `c->offset`，无 IO，无错误码
-  - 验收：logcat 中播放 stream 路径错误**不出现** `CODE:` 前缀（与浏览会话路径区分）；mpv 层报 `MPV_ERROR_LOADING_FAILED`（open 失败）或读错误（read 失败，mpv 自行处理）
+- 触发：SMB 浏览器操作（list_dir / stat / rename / unlink / mkdir / rmdir / move_to_trash / restore_from_trash / purge_from_trash / verify_trash / add_root）
+- 错误码前缀格式 `CODE:msg`（由 `set_smb_error_code` 写入 `g_smb_last_error`）：
+  - 1=AUTH_FAILED（连接/认证失败）
+  - 2=PERMISSION_DENIED（EACCES）
+  - 3=NOT_FOUND（文件未找到）
+  - 7=NETWORK（网络错误）
+  - 99=UNKNOWN（兜底）
+- 验收：logcat 中可见 `set_smb_error_code` 调用，Kotlin 侧可解析 CODE 前缀
+
+### 路径 2：播放 stream 路径（smb_open_cb → smb_open_real → smb_connect_and_open → smb_read_cb → smb_seek_cb → smb_close_cb）
+
+- smb_connect_and_open 失败：调 `set_smb_error`（无错误码前缀），返回 `MPV_ERROR_LOADING_FAILED`（覆盖连接/认证/文件未找到三类）
+- smb_read_cb 失败（`smb2_pread` 错误）：仅 `ALOGE` + 返回 -1，**不调** `set_smb_error_code`，**不映射** project_memory 中的 1/3/7/99 错误码前缀
+- smb_seek_cb（SMB 分支）：仅设置 `c->offset`，无 IO，无错误码
+- 验收：logcat 中播放 stream 路径错误**不出现** `CODE:` 前缀（与浏览会话路径区分）；mpv 层报 `MPV_ERROR_LOADING_FAILED`（open 失败）或读错误（read 失败，mpv 自行处理）
 
 **密码不入日志**：
-  - Kotlin 侧 `PathRedactor`（正则匹配 `://user:pass@` 与 `?password=`）覆盖 UI 日志
-  - native 侧 `smb_set_config` 仅记录 `pass_len`，不记录 pass 内容
-  - 新增日志点必须经 PathRedactor（Kotlin 侧）或仅记录长度（native 侧）
+
+- Kotlin 侧 `PathRedactor`（正则匹配 `://user:pass@` 与 `?password=`）覆盖 UI 日志
+- native 侧 `smb_set_config` 仅记录 `pass_len`，不记录 pass 内容
+- 新增日志点必须经 PathRedactor（Kotlin 侧）或仅记录长度（native 侧）
 
 ## 5. 顺手清理项（V53 审查遗留）
 

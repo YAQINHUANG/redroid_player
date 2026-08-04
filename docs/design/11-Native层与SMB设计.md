@@ -1,6 +1,7 @@
 # 11 · Native 层与 SMB 设计
 
 **修订历史:**
+
 - V1 (2026-07-13): 定义 libsmb2 连接池、句柄、Stream 回调和错误语义。
 - V2 (2026-07-13): 补"多 NAS 根 + 通用目录浏览"设计：多连接根、目录枚举区分目录/视频文件、长按删除/信息走统一 Native SMB 层；A5 已关闭（Redroid 在飞牛 NAS 已跑通播放）。
 - V3 (2026-07-13): 长按/选择操作扩展为"完整 SMB 文件夹管理"：info / rename / delete / move / copy（含复制控制：选源选目标、确认、可取消、冲突处理）/ createFolder；移动复制大文件走后台、带进度、与播放并发隔离、播放优先限流。
@@ -16,7 +17,7 @@
 ## P0 验证里程碑（2026-07-15）
 
 | 里程碑 | 状态 | 证据 |
-|--------|------|------|
+| -------- | ------ | ------ |
 | libsmb2 Android x86_64 静态库交叉编译 | ✅ 通过 | build_assets/build_libsmb2_android.sh 构建脚本验证 |
 | mpv stream_cb 注册（nassmb 协议） | ✅ 通过 | nassmb://local/ 本地文件可正常打开播放 |
 | stream_cb read/seek/size/close/cancel 回调 | ✅ 通过 | 本地文件播放 + Seek 验证 |

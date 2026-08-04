@@ -31,7 +31,7 @@
 ### 1.1 纳入（屏⑬–㉑）
 
 | 屏 | 功能 | V1-UI-2 实现 |
-|---|---|---|
+| --- | --- | --- |
 | ⑬ | 播放主框架 | 顶栏 `‹`+标题+`pos/dur`+`⋮`；底栏 5 列；可拖动进度条；3s 自动隐藏 |
 | ⑭ | 调速 + 拖动态 | 点速度弹出 8 档；拖进度条出时间气泡，松手 exact Seek |
 | ⑮ | 播放器菜单 | 音轨/字幕/比例旋转/**解码占位**/列表/**时间线占位**/**诊断占位** |
@@ -101,7 +101,7 @@ is.xyz.mpv
 ### 2.3 进度条 Seek 语义
 
 | 阶段 | 行为 |
-|---|---|
+| --- | --- |
 | `onStartTrackingTouch` | `userIsOperatingSeekbar=true`；显示气泡；暂停自动隐藏 |
 | `onProgressChanged(fromUser)` | **不**立即 `timePos=`；只更新气泡目标时间与 fill |
 | `onStopTrackingTouch` | `MPVLib.command(seek, t, absolute+exact)` 或 `player.timePos=t`；隐藏气泡；`showControls()` |
@@ -111,7 +111,7 @@ is.xyz.mpv
 ### 2.4 菜单占位契约
 
 | 菜单项 | 允许 | 禁止 |
-|---|---|---|
+| --- | --- | --- |
 | Audio tracks | 打开本切片音轨面板 | — |
 | Subtitles | 打开本切片字幕面板 | — |
 | Aspect / Rotate | 打开本切片比例旋转面板 | — |
@@ -125,7 +125,7 @@ is.xyz.mpv
 ### 2.4.1 旧 top menu 能力迁移
 
 | 旧能力 | V1-UI-2 处置 |
-|---|---|
+| --- | --- |
 | 外挂音轨/字幕 | 迁入音轨/字幕面板「Add external…」 |
 | 播放列表 | 保留（底栏 + 菜单） |
 | 章节 / 后台播放 / 方向 / Advanced | 写入排除：本切片不迁入 V3.5 主菜单；保留既有代码路径（可从 Advanced 隐藏入口访问，不作验收） |
@@ -134,7 +134,7 @@ is.xyz.mpv
 ### 2.5 mpv 属性映射
 
 | UI | mpv |
-|---|---|
+| --- | --- |
 | 速度 | `speed` double |
 | 音轨 | `aid` |
 | 字幕主/副 | `sid` / `secondary-sid` |
@@ -154,7 +154,7 @@ Seek 松手 commit 必须用 `MPVLib.command("seek", t, "absolute+exact")`，不
 ### 2.6 与既有控件迁移
 
 | 旧 ID | 处置 |
-|---|---|
+| --- | --- |
 | `playbackPositionTxt` / `playbackDurationTxt` | 合并为顶栏 `topTimeTxt`：`00:42:18 / 02:46:10` |
 | `cycleAudioBtn` / `cycleSubsBtn` / `cycleDecoderBtn` | 从底栏移除；改由菜单进入面板 |
 | `cycleSpeedBtn` | 变为底栏中列左的速度芯片 `speedChip` |
@@ -167,7 +167,7 @@ Seek 松手 commit 必须用 `MPVLib.command("seek", t, "absolute+exact")`，不
 ## 3. 基线（内环①记录）
 
 | 项 | 状态 |
-|---|---|
+| --- | --- |
 | HEAD | `b0d8dc5`（V1-UI-1 第九轮审核） |
 | 分支 | `main`；无 modified tracked 文件 |
 | 脏树 | 全部 `??` untracked（含 `github/`、构建产物、调试脚本）——**不清理、不 commit 无关项** |
@@ -182,6 +182,7 @@ Seek 松手 commit 必须用 `MPVLib.command("seek", t, "absolute+exact")`，不
 ### Task 0: 测试环境就绪
 
 **Files:**
+
 - Modify (如需要): `github/mpv-android/local.properties`（仅本地，勿 commit）
 - Verify: `github/mpv-android/app/build.gradle` 已有 `testImplementation` + `includeAndroidResources`（V1-UI-1 Task 0）
 
@@ -214,10 +215,12 @@ Expected: BUILD SUCCESSFUL；既有测试通过（基线约 45 个 `@Test`）。
 ### Task 1: SpeedPresets（纯逻辑）
 
 **Files:**
+
 - Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/player/SpeedPresets.kt`
 - Test: `github/mpv-android/app/src/test/java/is/xyz/mpv/player/SpeedPresetsTest.kt`
 
 **Interfaces:**
+
 - Produces: `SpeedPresets.ALL: DoubleArray`；`nearestIndex(speed)`；`formatLabel(speed)` → `"1.0×"`；`nextAfter(speed)` 循环
 
 - [ ] **Step 1: 写失败测试**
@@ -318,10 +321,12 @@ git add docs/superpowers/plans/2026-07-16-v1-ui-2-player-ui.md
 ### Task 2: SeekController（拖动气泡 + 延迟 Seek）
 
 **Files:**
+
 - Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/player/SeekController.kt`
 - Test: `github/mpv-android/app/src/test/java/is/xyz/mpv/player/SeekControllerTest.kt`
 
 **Interfaces:**
+
 - Produces: `data class SeekUiState(dragging: Boolean, targetSeconds: Double, bubbleText: String)`
 - `onStart()` / `onProgress(progress: Int, durationSec: Double, precision: Int)` / `onStop(): Double?`（返回应 commit 的秒数）
 - `formatTime(seconds: Double): String` → `HH:MM:SS`（≥1h）或 `MM:SS`
@@ -423,10 +428,12 @@ class SeekController(private val precision: Int = 2) {
 ### Task 3: GestureZone（三分区）
 
 **Files:**
+
 - Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/player/GestureZone.kt`
 - Test: `github/mpv-android/app/src/test/java/is/xyz/mpv/player/GestureZoneTest.kt`
 
 **Interfaces:**
+
 - `enum class Zone { LEFT, CENTER, RIGHT }`
 - `fun resolve(x: Float, width: Float): Zone`
 
@@ -476,11 +483,13 @@ object GestureZone {
 ### Task 4: AspectOptions / SubtitleOptions
 
 **Files:**
+
 - Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/player/AspectOptions.kt`
 - Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/player/SubtitleOptions.kt`
 - Test: `.../AspectOptionsTest.kt`、`.../SubtitleOptionsTest.kt`
 
 **Interfaces:**
+
 - `AspectOptions.Mode` + `toMpvProps(): Pair<videoAspectOverride, panscan>`
 - `AspectOptions.Rotation` degrees；`mirrorVfToken = "hflip"`
 - `SubtitleOptions.Size { SMALL(0.8), MEDIUM(1.0), LARGE(1.5) }`；`msToSeconds` / `secondsToMs`
@@ -493,6 +502,7 @@ object GestureZone {
 ```
 
 Expected: FAIL（类不存在）
+
 - [ ] **Step 3: 最小实现**（含 `AspectOptions.toggleMirror`）→ **Step 4: GREEN**
 
 ---
@@ -500,6 +510,7 @@ Expected: FAIL（类不存在）
 ### Task 5: 重写 `player.xml`（屏⑬ 骨架）
 
 **Files:**
+
 - Modify: `github/mpv-android/app/src/main/res/layout/player.xml`
 - Create: `github/mpv-android/app/src/main/res/layout/view_timeline_placeholder.xml`
 - Modify: `github/mpv-android/app/src/main/res/values/strings.xml`（英文 UI 文案）
@@ -542,6 +553,7 @@ RelativeLayout
 ### Task 6: MPVActivity 主框架接线（屏⑬）
 
 **Files:**
+
 - Modify: `github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt`
 - Modify: `MPVView.kt`（`cycleSpeed` 改用 `SpeedPresets`）
 
@@ -579,6 +591,7 @@ strings: `<string name="ui_time_pair">%1$s / %2$s</string>`
 ### Task 7: 调速面板（屏⑭）
 
 **Files:**
+
 - Create: `res/layout/panel_speed.xml`
 - Create: `player/SpeedPanelController.kt`（inflate + 高亮当前档）
 - Modify: `MPVActivity.kt`
@@ -593,6 +606,7 @@ strings: `<string name="ui_time_pair">%1$s / %2$s</string>`
 ### Task 8: 播放器菜单（屏⑮）
 
 **Files:**
+
 - Create: `res/layout/panel_player_menu.xml`
 - Create: `player/PlayerMenuPopup.kt`
 - Modify: `MPVActivity.kt`（替换/旁路 `openTopMenu` 的 V3.5 入口）
@@ -618,6 +632,7 @@ Diagnostics
 ### Task 9: 音轨面板（屏⑯）
 
 **Files:**
+
 - Create: `panel_audio_tracks.xml` + `AudioTrackPanel.kt`
 - Reuse: `MPVView.tracks["audio"]`、`player.aid`
 
@@ -631,6 +646,7 @@ Diagnostics
 ### Task 10: 字幕面板（屏⑰）
 
 **Files:**
+
 - Create: `panel_subtitles.xml` + `SubtitlePanel.kt`
 - Reuse: sid / secondarySid / `sub-delay` / `sub-scale`
 
@@ -645,6 +661,7 @@ Diagnostics
 ### Task 11: 比例/旋转面板（屏⑱）
 
 **Files:**
+
 - Create: `panel_aspect_rotate.xml` + `AspectRotatePanel.kt`
 
 - [ ] **Step 1: 六个 Mode 按钮 → `AspectOptions.Mode.toMpvProps()` 应用**；AUTO/ORIGINAL 选中态本地维护
@@ -656,6 +673,7 @@ Diagnostics
 ### Task 12: 进度条气泡 + 延迟 Seek（屏⑭ 拖动态）
 
 **Files:**
+
 - Modify: `MPVActivity.kt` seekBarChangeListener
 - Use: `SeekController`
 
@@ -697,6 +715,7 @@ private val seekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
 ### Task 13: 手势三分区 + 单击显隐（屏㉑）
 
 **Files:**
+
 - Modify: `TouchGestures.kt`
 - Modify: `MPVActivity.kt` `onPropertyChange`
 - Optionally use `GestureZone.resolve`
@@ -712,6 +731,7 @@ private val seekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
 ### Task 14: 时间线框架预建（屏⑲–⑳ 降级）
 
 **Files:**
+
 - `TimelinePlaceholderView.kt` + layout include
 
 - [ ] **Step 1: 占位 UI** 中央竖线 + 虚缩略图条（可用重复小 View 或纯色块）+ label
@@ -743,7 +763,7 @@ D:\Dev\Android\sdk\platform-tools\adb.exe shell am start -n is.xyz.mpv/.MPVActiv
 **验收清单：**
 
 | # | 项 | 期望 |
-|---|---|---|
+| --- | --- | --- |
 | 1 | 顶栏 | ‹ 标题 时间同行 ⋮ |
 | 2 | 底栏 | 5 列：上一集\|速度\|▶\|列表\|下一集 |
 | 3 | 3s 隐藏 | 无操作约 3s 后顶底栏消失；单击恢复 |
@@ -779,7 +799,7 @@ REM 期望：无真实密码命中
 5. Task 15 → 内环⑥审核 → ⑦文档 → ⑧commit
 
 | 可并行 | 禁并行 |
-|---|---|
+| --- | --- |
 | Task 1–4 纯逻辑单测 | Task 5–6 同时改 `player.xml` + `MPVActivity` |
 | Task 7–11 仅新建 panel/layout（不含 Activity） | 多 agent 同时改 `MPVActivity.kt` / `TouchGestures.kt` |
 | — | Task 12 ∥ Task 13；`docs/design/23-*.md` 仅⑧串行更新 |
@@ -791,7 +811,7 @@ REM 期望：无真实密码命中
 ### Spec coverage
 
 | 需求 | Task |
-|---|---|
+| --- | --- |
 | 屏⑬ 主框架 | 5, 6 |
 | 屏⑭ 调速+气泡 | 1, 7, 12 |
 | 屏⑮ 菜单 | 8 |

@@ -1,6 +1,7 @@
 # Task B `R0-TL-SCRUB-SURFACE` 对抗审查
 
 **修订历史:**
+
 - V1 (2026-07-20): 独立对抗审查 Agent（`cursor-grok-4.5-high-fast`，与实施切片 B 的开发 Agent 分离）审查未提交工作区改动（含已通过的 A 叠层）；主工作流 `code-review-bugfix` + `performance-optimization` / `verification-before-completion` 覆盖。本轮只新增本审查文档，未改业务源码、未 commit、未 push；未启动切片 C。
 
 ---
@@ -10,7 +11,7 @@
 **通过（可进入切片 C；附非阻塞 Suggestion）。**
 
 | 分级 | 数量 |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | Required | **0** |
 | Suggestion | **5** |
@@ -24,7 +25,7 @@
 ## 审查范围与方法
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 切片 | Task B `R0-TL-SCRUB-SURFACE`（计划 `2026-07-20-timeline-complete-performance-recovery` **V4**） |
 | 基线 HEAD | `2be5cc9`；工作区叠 A（PLAY-ZERO）+ B（SCRUB-SURFACE），均未 commit |
 | 进度 | `PROJECT-PROGRESS` **V42**：诚实写明缺 4K SMB 拖动 15s、B 未过⑥、不得标 Closed |
@@ -41,7 +42,7 @@
 ## 九项覆盖表
 
 | # | 覆盖项 | 结果 | 事实摘要 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 主 Surface 预览契约 | **Pass** | 生产 `MPVActivity` 接线 `DisabledPreviewProvider`；`TimelineController` 的 `preview` 参数 `@Suppress("UNUSED_PARAMETER")` 未再驱动截图预览；Fast/Exact 均 `absolute+exact`；`MainGrabThumbnailProvider` 仍由 classpath 回归禁止；无第二播放器 / 全屏 Bitmap 遮罩 / `screenshot-raw` 预览路径复活 |
 | 2 | 预览 seek 节流 ≤500ms | **Pass** | `PREVIEW_INTERVAL_MS=500`、`PREVIEW_SEEK_TIMEOUT_MS=1500`；Controller 构造 `TimelineSeekCoordinator(previewIntervalMs = PREVIEW_INTERVAL_MS)`；LOCK 用例钉死常量+协调器间隔；未改协调器算法、未见 ~8s keyframe 跳帧路径 |
 | 3 | 起手 pause / 松手 exact / wasPlaying | **Pass** | `beginScrub`：`wasPlaying → setPaused(true)`；`endScrub`→Exact；`confirmExactSeek` / **`failExactSeek`** 均 `shouldResume = snap?.wasPlaying && densityWasPlaying==null` 后 `setPaused(false)` |
@@ -57,7 +58,7 @@
 ## 源码抽查（相对 `2be5cc9` + A 叠层）
 
 | 计划/自检断言 | 核对 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | Scrub 零 grab 预览 | `scrubMove_doesNotCallGrabThumbnail`；相位 `Scrubbing` 禁 `GrabThumbnail`；Idle scheduler `scrubbing/operating` 拒绝 | **成立** |
 | Surface + absolute+exact + 500ms | `buildSeekCommand` Fast/Exact 均为 `absolute+exact`；`DisabledPreviewProvider`；常量 500/1500 | **成立** |
 | 起手 abandon fill | `beginScrub`：`cancelPausedAdjacentFill(dispatchRestore=false)`；`scrub_abandonsPausedFillWithoutExtraRestoreSeek`（PausedAdjacent 测试）仍在 | **成立** |
@@ -82,7 +83,7 @@
 ### Suggestion（不阻塞开 C）
 
 | ID | 建议 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | **S1** | Step 3 真机旁证尽快补采，但**不要**挡 C | 计划写明「未完成不得标验收通过」。建议：开 C 并行/紧随采集 `build_output/timeline_recovery_qa/B_scrub/`（1× 4K SMB、拖动 15s、无黑屏、log 无 `screenshot-raw`、seek 间隔无 ~8s 空洞、原播放松手无 fill）。**不得**用单测绿替代。工作区未见该证据目录——与自检「仅安装基线」一致，但安装 README 亦未落盘时勿在口头叙述中暗示已有旁证包。 |
 | **S2** | `scrubFastSeeks_respectPreviewInterval` 仅钉常量+独立协调器 | 符合计划「常量+协调器」LOCK 口径；未经 `moveScrub`→`dispatchFastSeek` 计数。若后续出现「常量被旁路」回归，再加 Controller 级 Fast 派发计数（非本切片阻塞）。 |
 | **S3** | `failExactSeek` 不调用 `onTimelineSeekCommitted` | 与 confirm 不对称；超时失败后 HUD/宿主提交钩子可能不刷新。可接受为失败容错；真机若见松手后时间码滞后，再补一次 cache-only UI 同步（勿在失败路径强行假装 seek 成功）。 |
@@ -94,7 +95,7 @@
 ## 文档与宣称诚实性
 
 | 检查 | 结果 |
-|---|---|
+| --- | --- |
 | V42 是否谎称真机/⑥通过 | **否** |
 | 计划 V4 Step 1a/1b/2 勾选 vs Step 3 未勾 | **一致** |
 | 自检是否承认缺口 | **是**（缺拖动 15s、禁止 Closed） |
@@ -106,7 +107,7 @@
 ## 门禁裁定
 
 | 动作 | 是否允许 |
-|---|---|
+| --- | --- |
 | 开启切片 **C**（共享 `TimelineController` 串行） | **是** |
 | 将 Task B 标「验收通过 / Closed」 | **否**（缺 Step 3） |
 | 以单测绿宣称 4K SMB 拖动 15s 流畅/无黑屏 | **否** |

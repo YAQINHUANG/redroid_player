@@ -4,7 +4,7 @@
 **复制到新项目**：整目录拷贝 `docs/agent-workflow/`，再按 [`PROJECT-OVERLAY.template.md`](./PROJECT-OVERLAY.template.md) 填一份项目覆盖层。
 
 | 层 | 含义 |
-|---|---|
+| --- | --- |
 | **外环** §1–§5 | 跨阶段：审计 → 文档同步 → 阶段循环 → 下一阶段 → 验收总测 |
 | **内环** §6 ①→⑧ | 每一个开发切片内部不可跳步 |
 | **覆盖层** | 项目真源路径、测试命令、红线、切片 ID（见仓库根下的 `PROJECT-AGENT-OVERLAY.md`） |
@@ -72,7 +72,7 @@
 ### 内环⑥终审纬度（可按项目增删）
 
 | 纬度 | 检查点 |
-|---|---|
+| --- | --- |
 | 需求 | 切片验收 vs 真源/规格 |
 | 模块 | 本切片改动的包/层 |
 | 交叉 | 调用链、契约、相邻测试 |
@@ -104,7 +104,7 @@
 ## 6. 内环 ①→⑧（每个切片强制）
 
 | 步 | 名称 | 门禁 |
-|---|---|---|
+| --- | --- | --- |
 | ① | 清理工作区 | 脏树已分类；基线测试结果已记 |
 | ② | writing-plans | 计划文档落盘 |
 | ③ | 多 Agent 审计划 | 用户/审核通过才开发 |
@@ -121,7 +121,7 @@
 ## 7. 角色分工
 
 | 角色 | 外环 | 内环 |
-|---|---|---|
+| --- | --- | --- |
 | 主编排 | 1–5 决策与汇报 | 编排 ①–⑧、合并、门禁 |
 | 审计 Subagent | 1、5 | ③⑥ 只读 |
 | TDD Subagent | — | ④ RED-GREEN |
@@ -142,7 +142,7 @@
 ### 8.2 主工作流路由
 
 | 场景 | 参考文件 |
-|---|---|
+| --- | --- |
 | 审计、修 Bug、终审找缺陷 | `references/code-review-bugfix.md` |
 | 向已有产品加边界清晰功能 | `references/feature-addition.md` |
 | UI/组件/响应式/无障碍为主 | `references/ui-refactor.md` |
@@ -153,7 +153,7 @@
 ### 8.3 Superpowers 映射
 
 | 步骤 | Superpowers |
-|---|---|
+| --- | --- |
 | 外环 1 | `requesting-code-review`，`dispatching-parallel-agents` |
 | 外环 2 | `verification-before-completion`（核对清单） |
 | 内环① | 基线测试；隔离用 `using-git-worktrees` |
@@ -168,7 +168,7 @@
 ### 8.4 Agent Skills 覆盖层
 
 | 信号 | Skill |
-|---|---|
+| --- | --- |
 | 结构化审核（外环1、内环⑥） | `code-review-and-quality` |
 | 安全 | `security-and-hardening` |
 | 性能 | `performance-optimization` |
@@ -186,7 +186,7 @@
 ### 8.5 逐步速查
 
 | 步 | 开场 |
-|---|---|
+| --- | --- |
 | 1 | codex → code-review-bugfix；SP 审查+并行；AS code-review-and-quality |
 | 2 | AS documentation-and-adrs；SP verification-before-completion |
 | 内环② | codex → feature-addition 或 ui-refactor；SP writing-plans |
@@ -197,7 +197,7 @@
 ### 8.6 冲突保留
 
 | 冲突 | 保留 |
-|---|---|
+| --- | --- |
 | 两套 TDD / 规划 | 仅 Superpowers |
 | 两套主审查 | SP `requesting-code-review` 编排 + AS `code-review-and-quality` 清单 |
 | codex vs 外环 | 外环/内环步骤不删；codex 只选 references 与技能组合 |
@@ -207,7 +207,7 @@
 ## 9. 进度判断
 
 | 信号 | 动作 |
-|---|---|
+| --- | --- |
 | 文档漂移、进度撒谎 | 外环 2 |
 | 测试红 / Bug / 功能未完成 | 外环 3 |
 | 本阶段退出条件满足 | 外环 4 |

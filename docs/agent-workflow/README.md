@@ -9,7 +9,7 @@
 ## 文件
 
 | 文件 | 用途 |
-|---|---|
+| --- | --- |
 | [PHASE-WORKFLOW.md](./PHASE-WORKFLOW.md) | 通用流程宪法 |
 | [AGENT-PROMPT-CONTINUOUS.md](./AGENT-PROMPT-CONTINUOUS.md) | 「做到做完」提示词模板（含占位符） |
 | [AGENT-PROMPT-PHASE.md](./AGENT-PROMPT-PHASE.md) | 单切片内环提示词模板 |

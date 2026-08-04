@@ -27,7 +27,7 @@
 `docs/PROJECT-PROGRESS.md`：R0-THUMB-FILL Partial；标尺帧缓存为后续债；用户反馈暂停刷帧播放区跳动且慢。
 
 | 项 | SEEK-B（现状） | 本切片 |
-|---|---|---|
+| --- | --- | --- |
 | 主 Surface | 串行 seek 邻槽 | **零 seek** |
 | 取帧 | 主实例 `grabThumbnail` | Worker + FrameSource |
 | 游标 | `frozenPlayheadT` | cache-fill 不改 time-pos，更干净 |
@@ -40,7 +40,7 @@
 ## 2. 契约（钉死）
 
 | 项 | 契约 |
-|---|---|
+| --- | --- |
 | 门禁 | `canFillThumbnails && filmstripVisible`；与 Idle/SEEK-B 同权威 |
 | Idle | 暂停当前帧 grab 保留；成功后再 enqueue Worker |
 | 选槽 | 复用 `PausedAdjacentFillPlanner.pickEmptyAdjacent`；`visibleOnly`；cap 48 |
@@ -55,7 +55,7 @@
 ## 3. 文件
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | Create: `FilmstripFrameSource.kt` | 接口 `decode(uri, tSec, dimension): Bitmap?` |
 | Create: `RetrieverFilmstripFrameSource.kt` | 本地 URI |
 | Create: `NativeFilmstripFrameSource.kt` | JNI 包装；nassmb / 统一入口 |

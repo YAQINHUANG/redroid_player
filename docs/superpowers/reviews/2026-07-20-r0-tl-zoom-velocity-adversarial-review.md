@@ -1,6 +1,7 @@
 # Task C `R0-TL-ZOOM-VELOCITY` 对抗审查
 
 **修订历史:**
+
 - V1 (2026-07-20): 独立对抗审查 Agent（`cursor-grok-4.5-high-fast`，与实施切片 C 的开发 Agent 分离）审查未提交工作区改动（含已通过的 A/B 叠层）；主工作流 `code-review-bugfix` + `performance-optimization` / `verification-before-completion` 覆盖。本轮只新增本审查文档，未改业务源码、未 commit、未 push；未启动切片 D。
 
 ---
@@ -10,7 +11,7 @@
 **通过（可进入切片 D；附非阻塞 Suggestion）。**
 
 | 分级 | 数量 |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | Required | **0** |
 | Suggestion | **5** |
@@ -24,7 +25,7 @@
 ## 审查范围与方法
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 切片 | Task C `R0-TL-ZOOM-VELOCITY`（C1+C2a+C2b+C3；计划 `2026-07-20-timeline-complete-performance-recovery` **V5**） |
 | 基线 HEAD | `2be5cc9`；工作区叠 A（PLAY-ZERO）+ B（SCRUB-SURFACE）+ C（ZOOM-VELOCITY），均未 commit |
 | 进度 | `PROJECT-PROGRESS` **V43**：诚实写明缺 4K SMB 真实双指、C 未过⑥、不得标 Closed / R0-2 手感 Closed |
@@ -41,7 +42,7 @@
 ## 覆盖表（本轮必查项）
 
 | # | 覆盖项 | 结果 | 事实摘要 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 速度线性 vs deltaSpan | **Pass** | `zoomBySpanVelocity`：`Δlog(d) ∝ velocity × Δt`；`onScale`→`spanVelocity`→帧协调→`zoomBySpanVelocity`；生产无 `zoomByDeltaSpan` 调用；后者 `@Deprecated` + 单测 `deltaSpan_bypass_*` 旁路 |
 | 2 | 起手零 restore seek | **Pass** | `beginDensityGesture`：`cancelPausedAdjacentFill(dispatchRestore=false)`；基线 HEAD 为 `true` → `pinchBegin_abandonsPausedFillWithoutRestoreSeek` 可证伪 |
 | 3 | 手势期零 I/O / 重绑 | **Pass** | Pinch 单测钉 seek/grab/HUD/`uiRebindCount`/slotRefresh 手势期不增；热路径仅 `invalidate()`，不经 Controller 重绑隐藏条带 |
@@ -57,7 +58,7 @@
 ## 源码抽查（相对 `2be5cc9` + A/B 叠层）
 
 | 计划/自检断言 | 核对 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | 速度 API 热路径 | `TimelineStripView.onScale` 算 `spanVelocityPxPerSec` → `zoomFrames.record` → `applyPendingZoomFrame` → `zoomBySpanVelocity` | **成立** |
 | deltaSpan 退役 | 全 `app/src/main` 无生产调用；仅 Model 保留 `@Deprecated` + 单测旁路 | **成立** |
 | 帧内最新速度 | `TimelineZoomFrameCoordinator` 同帧只保留 latest；`elapsed` clamp 1…33ms | **成立** |
@@ -83,7 +84,7 @@
 ### Suggestion（不阻塞开 D）
 
 | ID | 建议 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | **S1** | Step 4 真机旁证尽快补采，但**不要**挡 D | 计划写明「未完成不得标验收通过」。建议：开 D 并行/紧随采集 `build_output/timeline_recovery_qa/C_zoom/logcat.txt`（1× 4K SMB、真实双指捏合/张开各 ≥5、缩放期零 seek/grab、松手恢复播放）。**不得**用单测绿或 ADB 单指替代。当前目录仅有 `README.md` + `install_baseline.txt`——与自检一致。 |
 | **S2** | 热路径单测经 `simulatePinchVelocityForTest` 旁路 | 证明帧协调+速度 API+无 rebind；但未驱动真实 `ScaleGestureDetector.onScale`。若担心回归把 `zoomByDeltaSpan` 塞回 `onScale`，可加源码/静态断言或反射抽查生产路径字符串（非本切片阻塞）。 |
 | **S3** | Listener 松手路径未钉死 `slotRefreshCount` +1 | 测试注明 Robolectric/`postOnAnimation` 不可靠；接线在 `attachStripListeners` 可读确认。真机 Step 4 / E 应用 log 核对「恰好 1 次 refreshSlots」。 |
@@ -95,7 +96,7 @@
 ## 文档与宣称诚实性
 
 | 检查 | 结果 |
-|---|---|
+| --- | --- |
 | V43 是否谎称真机/⑥通过 | **否** |
 | 计划 V5 Step 1–3 勾选 vs Step 4 未勾 | **一致** |
 | 自检 V5 是否承认缺口 | **是**（缺双指 logcat、禁止 Closed） |
@@ -108,7 +109,7 @@
 ## 门禁裁定
 
 | 动作 | 是否允许 |
-|---|---|
+| --- | --- |
 | 开启切片 **D**（共享 `TimelineController` 串行） | **是** |
 | 将 Task C 标「验收通过 / Closed」 | **否**（缺 Step 4） |
 | 将 R0-2 手感维度标 Closed | **否**（缺真实双指） |

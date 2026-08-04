@@ -1,12 +1,13 @@
 # Task A `R0-TL-PLAY-ZERO` 开发自检要点（供对抗审查）
 
 **修订历史:**
+
 - V1 (2026-07-20): 开发 Agent（`cursor-grok-4.5-high-fast`）落地后自检清单；未 commit、未 push；真机 Step 6 未做。
 
 ## 范围对照
 
 | 计划边界 | 落地事实 |
-|---|---|
+| --- | --- |
 | 删除/短路 PLAY-A | `maybeSchedulePlayingLookaheadFill` 永久 no-op；owned pause/cooldown/resume/planner 已删 |
 | Idle playing 禁 grab | `IdleCurrentFrameFillScheduler.decide`：`!paused → shouldGrab=false`；Controller playing 早退 |
 | 相位骨架 | 新增 `TimelineInteractionPhase` + `allows(op)`；Controller `resolveInteractionPhase` |

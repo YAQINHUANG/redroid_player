@@ -38,7 +38,7 @@
 ## 2. 可证伪假设
 
 | ID | 假设 | 证伪/验收 | 优先 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | H-4X-A | 非缩放播放时 `drawFilmstrip` 仍 `plan(visibleOnly=false)`，每显示帧规划约 3 屏槽再 cull，4× 下主线程更易掉帧 | 改为始终 visibleOnly；单测钉死 draw 契约；真机 4× 对比 | P0 |
 | H-4X-B | 播放中 Idle grab 成功仍走 `refreshSlotsFromCacheOnly`（plan+全表 setSlotBitmaps），形成周期性尖峰；4× bucket 变化更快 | 播放中改单槽 upsert；计数器：playing idle 成功后 `slotRefreshCount` 不增 | P0 |
 | H-4X-C | 倍速 ≥2 时仍调度播放中 Idle，与游标帧抢主线程 | `playbackSpeed() >= 2` 时 `onPlaybackTime` 不进 Idle 调度；暂停不受影响 | P0 |
@@ -56,7 +56,7 @@
 ## 3. 文件
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | Modify: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt` | `drawFilmstrip` 始终 `visibleOnly=true`；新增 `upsertSlotBitmap` |
 | Modify: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt` | 播放中 Idle 成功走 upsert；speed≥2 跳过播放中 Idle 调度 |
 | Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripDrawPlan.kt` | 纯函数：绘制是否 visibleOnly（便于单测钉死契约） |
@@ -73,6 +73,7 @@
 ### Task 1: FilmstripDrawPlan（RED→GREEN）
 
 **Files:**
+
 - Create: `FilmstripDrawPlan.kt` / `FilmstripDrawPlanTest.kt`
 - Modify: `TimelineStripView.drawFilmstrip`
 
@@ -83,6 +84,7 @@
 ### Task 2: 播放中 Idle 不走完整 refreshSlots（RED→GREEN）
 
 **Files:**
+
 - Modify: `TimelineStripView` + `TimelineController.applyIdleGrabResult`
 - Test: `TimelinePlaybackPerfTest.kt`
 

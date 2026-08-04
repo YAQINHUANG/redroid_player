@@ -3,6 +3,7 @@
 **工作流声明：** 使用 `codex-engineering-workflows`，主工作流：`feature-addition`。专项叠加：`writing-plans`（本文）、后续 `test-driven-development` / `subagent-driven-development`。
 
 **修订历史:**
+
 - V1-skeleton (2026-07-16): 内环①脏树分类 + ②计划骨架落盘。③三路只读审计划**未执行**，待另起一步合并为 V2。
 - V2 (2026-07-16): 内环③三路只读审计划合并（范围/架构/安全）；见 §「③ 审计划合并（V2）」。**视为批准，可进入④。**
 
@@ -29,7 +30,7 @@
 ## 1. 基线（内环① · 脏树分类）
 
 | 类别 | 状态 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | HEAD | `918a5be` | 已提交基线 |
 | Tracked 修改 | **无** | `git diff --name-only` 为空 |
 | Staged | **无** | `git diff --cached --name-only` 为空 |
@@ -47,7 +48,7 @@
 ### 2.1 纳入
 
 | 屏 | 最小交付 |
-|---|---|
+| --- | --- |
 | ㉒ 播放列表 | 增强 `PlaylistDialog`：分区 Playlist + Resume（`ManualRecentDao`）；★ 收藏可空；**不含**拖拽排序（原型有、V1 明确不做） |
 | ㉓ 诊断 HUD | `DiagnosticsHudController`：preferred / `hwdec-current` / drop / cache / speed / SMB host:port；preferred≠actual 时 Note=Fallback |
 | ㉔ 设置 | 复用既有 `PreferenceActivity` 子页（General/Gesture/Video 等已在 mpv-android）；根页**仅增** SMB Roots / Open 入口；解码走㉗ 面板或 General 内 `decode_mode` pref |
@@ -106,7 +107,7 @@ is.xyz.mpv
 ## 5. 共享文件串行约束
 
 | 文件/区域 | 约束 |
-|---|---|
+| --- | --- |
 | **`MPVActivity.kt`** | 多 Task 接线点（HUD 刷新、菜单回调、Open 入口）；**禁止多 agent 并行修改** |
 | **`BaseMPVView.kt`** | SMB 根加载（Dao→`smbAddRoot`）；与 `CredentialMigration` 同波次串行 |
 | **`preferences_root.xml` / `pref_general.xml`** | 根页 SMB/Open 入口与 `decode_mode` ListPreference 同一切片串行 |
@@ -121,7 +122,7 @@ is.xyz.mpv
 ## 6. TDD 策略
 
 | 层 | 策略 |
-|---|---|
+| --- | --- |
 | **prefs / 解析 / 脱敏** | 优先单元测试：`DecodeModeTest`、`PathRedactorTest`、`DiagnosticSnapshotTest`、`SmbRootOrder` 等；RED→GREEN→REFACTOR |
 | **UI / Activity** | 最小集成：菜单不再 Toast；HUD toggle；Open 拒凭证 — 以手工 + 构建验证为主，不强求 Espresso 全覆盖 |
 | **安全** | 单测断言 redact 后无 `secret`/password 子串；构建后 `logcat \| findstr password` 清单 |
@@ -209,7 +210,7 @@ adb logcat -d | findstr /i "password passwd secret"
 ### 10.1 范围审
 
 | # | 发现 | 处置 |
-|---|---|---|
+| --- | --- | --- |
 | R-S1 | Overlay 退出门禁（设置可保存+诊断+SMB 根+Intent）与 §3 四条件一致 | **采纳**（无改） |
 | R-S2 | 纳入 ㉒㉓㉔㉖㉗㉘㉛ 与原型/16 计划一致；㉕㉚→V1.5、㉙→V1-UI-1、Timeline→V2 排除正确 | **采纳** |
 | R-S3 | 计划写㉗「四档」与原型五档+「优先顺序」行不一致 | **采纳修订** → §2.1：V1 四档，VA-API 不单独成行；优先顺序只读（Auto hwdec 链） |
@@ -221,7 +222,7 @@ adb logcat -d | findstr /i "password passwd secret"
 ### 10.2 架构审
 
 | # | 发现 | 处置 |
-|---|---|---|
+| --- | --- | --- |
 | R-A1 | UI 只经 `MPVLib`/`MPVView`；`DecodeMode.resolve`→`initOptions` 路径正确 | **采纳** |
 | R-A2 | Intent extra `decode_mode`（Byte）与 prefs `decode_mode`（string）**同名异义** | **采纳修订** → §4 Intent 分轨硬约束 |
 | R-A3 | 播放中改解码须 prefs + 即时 `hwdec`，非仅重启生效 | **采纳修订** → §4 |
@@ -232,7 +233,7 @@ adb logcat -d | findstr /i "password passwd secret"
 ### 10.3 安全审
 
 | # | 发现 | 处置 |
-|---|---|---|
+| --- | --- | --- |
 | R-SEC1 | 红线「密码不进 HUD/日志/URI/导出」与 §7 一致 | **采纳** |
 | R-SEC2 | `PathRedactor` 已覆盖 authority 凭证与 query；单测已有 | **采纳** |
 | R-SEC3 | `BaseMPVView` 仍可读 legacy `smb_pass` 回退 | **采纳修订** → §5/§7：Dao 优先 + 启动 `CredentialMigration` |

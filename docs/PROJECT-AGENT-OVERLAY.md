@@ -5,8 +5,7 @@
 
 **修订历史:**
 
-- V1 (2026-07-18): 新增项目级规则与进度事实源入口；明确 5555 为只读参考机、5556 为新机，并将时间线性能与 UI 漂移列为重新开发前置门禁。
-- V2 (2026-07-28): 同步 V1.5/V1.6/HEADLESS 当前状态、最新审查入口和
+- V1-V2 (2026-07-18—2026-07-28): 新增项目级规则与进度事实源入口，明确 5555 为只读参考机、5556 为新机；同步 V1.5/V1.6/HEADLESS 当前状态、最新审查入口和
   阶段退出门禁，删除已过期的 P0 冲突口径。
 - V3 (2026-07-28): 同步 PROJECT-AUDIT-2 最终 499 项测试、5556 连续
   20 轮退出稳定性与下一切片 `V1.5-ACCEPTANCE-1`；明确 HEADLESS 仅剩
@@ -32,6 +31,9 @@
   WSL Native、5556 既有 SMB 配置保留、list/stat/4K 播放和生命周期证据；明确
   V1.5 取消/断网/超时/覆盖及 tmp/bak 矩阵已有历史验收，不因 SMB 已配置而重复清理
   或重测。技术债 B 代码门禁关闭，下一阶段进入外环 5 发布候选总测。
+- V11 (2026-08-04): 同步 RELEASE-DEVICE-QA-1 `PASS-WARN`、代码终审 782 项回归和
+  `e539d06`；下一阶段推荐 `RELEASE-PACKAGE-COMPLIANCE-1`，先关闭 NOTICE、第三方
+  许可证、发布版本、签名边界与可重复构建记录，再扩展播放列表编辑。
 
 > 通用流程在 `docs/agent-workflow/`。本文件只写本项目差异。
 
@@ -63,7 +65,7 @@
 | 对抗性审核记录 | `docs/design/27-对抗性审核记录.md` |
 | VA-API 硬解 POC | `docs/design/28-VA-API硬解POC方案与构建记录.md` |
 | 当前进度事实源 | `docs/PROJECT-PROGRESS.md` |
-| 当前对抗性审计 | `docs/superpowers/reviews/2026-08-03-technical-debt-b-adversarial-review.md` |
+| 当前对抗性审计 | `docs/superpowers/reviews/2026-08-04-release-code-audit-hotfix-adversarial-review.md` |
 
 ## 3. 基线命令
 
@@ -113,7 +115,9 @@
 | V1.7-A 本地播放历史 | 本地历史、断电续播与播放器删除 | ✅ 主要门禁通过；删除失败/停止超时保留已接受 PASS-WARN | code-review-bugfix |
 | V1.7-B 云端增强 | 云端同步与多设备续播 | Deferred（最低优先级） | feature-addition |
 | TECH-DEBT-B | SMB 稳定错误码、raw 复合请求所有权与 Activity UI/命令生命周期门 | ✅ 代码门禁 Closed；故障注入与物理长按为 PASS-WARN | refactoring |
-| RELEASE-DEVICE-QA-1 | 最终包、核心旅程、配置保留与差异化总回归 | 当前下一阶段；通过后标记发布候选 | full-product 验证段 |
+| RELEASE-DEVICE-QA-1 | 最终包、核心旅程、配置保留与差异化总回归 | ✅ `PASS-WARN`；代码门禁通过，PiP/多窗口与外部删除保持既定 `NOT_RUN` 边界 | full-product 验证段 |
+| RELEASE-PACKAGE-COMPLIANCE-1 | 第三方许可证/NOTICE、源码提供、版本/ABI/签名边界和可重复构建记录 | 推荐下一阶段；完成前不得把 Debug APK 宣称为正式分发包 | feature-addition |
+| V2-PLAYLIST-EDIT-1 | 现有播放列表增加删除和拖动重排 | 发布合规后候选；不得破坏媒体代次、历史提交或后台播放 | feature-addition |
 
 ## 6. 外环 5 总测清单
 

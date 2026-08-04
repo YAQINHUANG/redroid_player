@@ -1,6 +1,7 @@
 # SEEK-A 游标冻结 hotfix 对抗性审核
 
 **修订历史:**
+
 - V1 (2026-07-19): 用户验收缺陷（出 4 张图 + 填槽时播放头跳动）修复后的内环⑥审核；主工作流 `code-review-bugfix`。
 
 ## 审核结论
@@ -17,7 +18,7 @@
 ## 检查项
 
 | # | 项 | 结果 | 事实 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | RED→GREEN | Pass | `pausedFill_ignoresTimePos_keepsFrozenPlayheadUntilRestore` 先红后绿 |
 | 2 | 邻槽有界 | Pass | `pausedFill_seekTargetsAtMostThreePlusRestore_whenPlayheadCached`；Planner 测 |
 | 3 | 未复活 MainGrab | Pass | classpath 回归仍绿 |
@@ -37,7 +38,7 @@
 ## 分级残留
 
 | 级别 | 问题 | 处置 |
-|---|---|---|
+| --- | --- | --- |
 | 中 | 暂停 seek 时主画面仍闪邻帧 | 契约接受；非本 hotfix 范围 |
 | 低 | 5556 唤出控件（keyevent 165）偶发失败 | 首轮完整旅程已取证；记自动化脆弱点 |
 

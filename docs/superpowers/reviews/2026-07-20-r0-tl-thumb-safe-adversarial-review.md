@@ -1,6 +1,7 @@
 # Task D `R0-TL-THUMB-SAFE` 对抗审查
 
 **修订历史:**
+
 - V1 (2026-07-20): 独立对抗审查 Agent（`cursor-grok-4.5-high-fast`，与实施切片 D 的开发 Agent 分离）审查未提交工作区改动（含已通过的 A/B/C 叠层）；主工作流 `code-review-bugfix` + `performance-optimization` / `verification-before-completion` 覆盖。本轮只新增本审查文档，未改业务源码、未 commit、未 push；未启动切片 E。
 
 ---
@@ -10,7 +11,7 @@
 **通过（可进入切片 E；附非阻塞 Suggestion）。**
 
 | 分级 | 数量 |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | Required | **0** |
 | Suggestion | **5** |
@@ -24,7 +25,7 @@
 ## 审查范围与方法
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 切片 | Task D `R0-TL-THUMB-SAFE`（计划 `2026-07-20-timeline-complete-performance-recovery` **V6**） |
 | 基线 HEAD | `2be5cc9`；工作区叠 A+B+C+D，均未 commit |
 | 进度 | `PROJECT-PROGRESS` **V44**：诚实写明未过⑥、未装真机、不得标 D Closed |
@@ -41,7 +42,7 @@
 ## 覆盖表（本轮必查项）
 
 | # | 覆盖项 | 结果 | 事实摘要 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 补图门禁是否可被绕过 | **Pass** | Idle/SEEK-B 入口均先 `canFillThumbnails`；`treatAsPaused=true` 仍被 density/scrub/exact/operating 拒绝；`onHostPauseChanged` 的 pause 权威不绕过手势门禁；SEEK-B 会话内仍有 `!isPaused`/scrub/density 守护 |
 | 2 | §3.0 时序（② restore → 禁播放 fill） | **Pass（附 S1）** | pinch：先 `setPaused(!wasPlaying)` 再 `if (canFill)`；scrub Exact confirm/fail：先 restore `wasPlaying` 再 refresh 调度 + `if (canFill)`；硬条件 1–4 满足。pinch 路径 fill 调度早于 Listener `scheduleUiRefresh`（微序，见 S1） |
 | 3 | 播放 / scrub / pinch 零 fill | **Pass** | `TimelineThumbSafeFillGateTest.fill_blocked_whilePlayingScrubbingOrPinching` + Pinch/Scrub/PlayingPath 零副作用测试；复跑绿 |
@@ -59,7 +60,7 @@
 ## 源码抽查（相对工作区 A/B/C + D）
 
 | 计划/自检断言 | 核对 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | 独占 `canFillThumbnails()` | L597–603：density/scrub/exact/operating + `(treatAsPaused \|\| isPaused)`；ForTest 暴露 | **成立** |
 | Idle 入口统一门禁 | `maybeScheduleIdleFill` L623–626：`!canFill → cancelIdleFill`；D 注释明确 treatAsPaused 不得绕过手势 | **成立** |
 | SEEK-B 入口统一门禁 | `maybeSchedulePausedAdjacentFill` L756：首行 `!canFill \|\| !filmstripVisible` 早退；删除旧散落 density/scrub/paused 重复门 | **成立** |
@@ -85,7 +86,7 @@
 ### Suggestion（不阻塞开 E）
 
 | ID | 建议 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | **S1** | pinch 松手微序：fill 调度早于 refresh×1 | 权威 §3.0 / Task D Step 2 写「restore → refresh×1 → if (canFill) schedule」。实现为 `endDensityGesture` 内先条件 fill，Listener 再 `scheduleUiRefresh`。硬条件（先 restore、恢复播放禁 fill）已满足；refresh≠fill。可选：把 fill 挪到 refresh 调度之后或 coalescer 回调末尾，使注释与代码一致。不阻塞 E。 |
 | **S2** | `fill_blocked_afterGesture` 仅覆盖 pinch | scrub「原播放松手零 fill」已由 `scrubEnd_whilePlaying_restoresPlaybackWithoutFillGrab` 锁定。建议在 `TimelineThumbSafeFillGateTest` 增对称 scrub 用例，避免审查/回归时漏读跨文件。 |
 | **S3** | 晚到 Idle grab 在已恢复播放时仍可能 `publishPlayingIdleBitmap` | 与 A 审查 S5 同源：dispatch 时未再检 `isPaused`/`canFill`。不新增 pause/seek；仅为暂停期已派发 grab 的 cache upsert。E 前可收紧为 `!canFill`/`!paused` 丢弃回调（非 D 阻塞）。 |
@@ -97,7 +98,7 @@
 ## 文档与宣称诚实性
 
 | 检查 | 结果 |
-|---|---|
+| --- | --- |
 | V44 是否谎称真机/⑥通过 | **否** |
 | 计划 V6 Step 1–3 勾选 vs 未标 D Closed | **一致** |
 | 自检 V1 是否承认缺口 | **是**（未 assemble、未装 5556、禁止 Closed） |
@@ -109,7 +110,7 @@
 ## 门禁裁定
 
 | 动作 | 是否允许 |
-|---|---|
+| --- | --- |
 | 开启切片 **E**（共享 `TimelineController` 串行；真机完整验收） | **是** |
 | 将 Task D 标「验收通过 / Closed」 | **否**（缺真机旁证；⑥本轮刚过审查文档，Closed 仍须 E/用户确认链） |
 | 以单测绿宣称 4K SMB 暂停补图/松手时序 Closed | **否** |

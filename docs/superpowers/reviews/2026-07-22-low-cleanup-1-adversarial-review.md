@@ -1,6 +1,7 @@
 # LOW-CLEANUP-1 内环⑥对抗审查报告
 
 **修订历史:**
+
 - V1 (2026-07-22): 开发侧自检草稿。
 - V2 (2026-07-22): 独立 search subagent 复核通过（PASS-WARN；0C/0 未修复 H）；并入 L-2～L-4。
 
@@ -14,7 +15,7 @@
 ## 1. 交付对照
 
 | 子任务 | 结果 |
-|---|---|
+| --- | --- |
 | A R0-8 内环⑥报告 | PASS — `2026-07-22-r0-8-vaapi-harddec-adversarial-review.md` |
 | B zh-rCN 缺失 key | PASS — 脚本补齐 28 key（含空 summary；相对文档「17」已说明） |
 | C DecodeModePanel Token | PASS — `player_decode_selected`→`ui_acc`；无 `0xFF3949AB` |
@@ -27,7 +28,7 @@
 ## 2. 五纬度
 
 | 纬度 | 结论 |
-|---|---|
+| --- | --- |
 | 需求 | A–F 与计划 V3 决策一致；D 显式否决 5 项合并 |
 | 模块 | Token / HUD / Timeline 签名清理边界清晰 |
 | 交叉 | `effectiveHwdec` 未改；prefs `vaapi` 仍可 resolve；未触 libsmb2 |
@@ -39,7 +40,7 @@
 ## 3. 问题
 
 | ID | 级别 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | M-1 | Medium（已知） | R0-8 GPU 负载/稳定帧仍未采（V56；Task A 门禁不升本切片） |
 | M-2 | Medium | 真机拖动/双指 PASS-WEAK（非 15s 目视；无真实双指）；F 无热路径改动，不升 High |
 | L-1 | Low | 收藏重启持久化 / 媒体信息三段 UI 矩阵未穷尽（资源已补） |

@@ -36,7 +36,7 @@
 ### 3.2 模块维度
 
 | 编号 | 级别 | 问题 | 修复 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | M-1 | Medium | 场景 D 完全复用场景 A 证据，未独立执行。`recovery_behavior.txt` 自述"客户端模拟下 A/D 行为等价"，但 PRD §验收原则要求 6 场景独立验收 | 已记录 QA summary 已知偏差说明；A/D 客户端模拟等价性已说明，不阻断 |
 | M-2 | Medium | 场景 E "seek 回原暂停位置" UNVERIFIABLE。logcat 显示 `playback restart complete @ 0.000000`（从 0 开始，未 seek 回原暂停位置），原计划 §4.2 场景 E 第 4 步"seek 回原暂停位置"未实现 | 已记录 QA summary 已知偏差说明第 6 项；不计入 PASS-WEAK 支撑项 |
 | M-3 | Medium | 场景 F "seek 回 50% 位置" PARTIAL（实际 3.9%）。ADB `input swipe` 每次仅触发 relative seek 10s，无法精准到 50% 中部 | 已记录 QA summary 已知偏差说明第 7 项；不计入 PASS-WEAK 支撑项 |
@@ -45,14 +45,14 @@
 ### 3.3 交叉维度
 
 | 编号 | 级别 | 问题 | 修复 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | - | - | V2-INTERACT-1 切片场景 5/6.3 曾验收 `hevc_mediacodec` 硬解 + bt.709 色彩 + 162.1Mbps PASS，与本切片 4K HEVC Main 10 长媒硬解 FAIL 冲突 | 已在 QA summary「对 V2-INTERACT-1 切片硬解验收结论的影响」段说明：可能仅针对短媒体/不同 profile 有效，建议 R0-8 切片重跑 V2-INTERACT-1 硬解验收场景 |
 | - | - | 100GB 媒体偏差（42GB vs PRD 80GB 下限差 38GB / 47.5%）导致 30min 稳定性不可升级为 PASS | 已在计划 V4 §3.1 + QA summary 明确标 PASS-WEAK，不可升级 |
 
 ### 3.4 回归维度
 
 | 编号 | 级别 | 问题 | 修复 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | - | - | 5555 参考机未被改动（无 install/force-stop/pm clear） | 无需修复 |
 | - | - | 5556 测试机仅按计划安装/测试/采证 | 无需修复 |
 | - | - | fnOS NAS 仅 SMB 只读访问，未写入/删除文件 | 无需修复 |
@@ -63,7 +63,7 @@
 ### 3.5 文档维度
 
 | 编号 | 级别 | 问题 | 修复 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | M-5 | Medium | APK 未按计划 §3.3 重装。计划要求重装当前 HEAD `af0ff1f` 通用 Debug APK，实际 5556 已装 versionCode=8046（=3dd4741，V53 零业务 diff 不影响测试基线），未重装 | 已记录 QA summary 已知偏差说明第 1 项；流程合规偏差，不影响测试结论 |
 | M-6 | Medium | 30min 测试时长描述不一致。summary.txt 写「09:49:50 → 10:29:30+（≥39min）」，QA summary 写「09:49:50 - 10:26:06（~36 分钟）」，monitor_log.txt 显示实际监控 30 分 5 秒 | 已记录 QA summary 已知偏差说明第 2 项；统一表述为「30min+（满足 ≥30min 目标）」 |
 | M-7 | Medium | logcat 全程录制 vs 分段捕获。计划 §4.1 要求「全程录制 logcat_30min.txt」，实际采用分段捕获（每 5min 一段 + 18min/20min/30min 手动补充），`logcat_30min.txt` 是 0 字节（PowerShell 管道问题） | 已记录 QA summary 已知偏差说明第 3 项；全程 logcat 实际为分段拼接，无单一全程文件 |
@@ -87,14 +87,14 @@
 - **回归维度**：5555 未改动 / 5556 按计划 / fnOS 只读 / libsmb2 仓未触碰 / 密码日志安全 / 时间线硬门禁保持。通过。
 - **文档维度**：8 项 Medium 偏差全部记录；HARDDEC_FAILURE_FINDING.md 与计划 §4.1.1 重复保留为归档引用；QA summary「内环⑥对抗审查已知偏差说明」段透明披露流程合规偏差。通过。
 
-**第二轮结论：0 Critical / 0 High / 8 Medium（已记录偏差说明） / 2 Low（不阻断） → PASS-WARN**
+### 第二轮结论：0 Critical / 0 High / 8 Medium（已记录偏差说明） / 2 Low（不阻断） → PASS-WARN
 
 - WARN 原因：8 项 Medium 流程合规偏差虽已记录，但反映测试执行过程与计划文档的脱节，建议后续切片加强计划执行一致性。
 - 不阻断 V2-PERF-ACCEPT 切片交付判定（V2 不可标 Closed 的判定基于硬解 FAIL Critical Blocker，与流程合规偏差无关）。
 
 ## 6 V2 完整交付判定
 
-**V2 不可标 Closed**
+### V2 不可标 Closed
 
 阻断理由（按优先级）：
 
@@ -105,7 +105,7 @@
 
 ## 7 下一切片建议
 
-**R0-8「启用 VAAPI 硬解（x86_64 Redroid）」**
+### R0-8「启用 VAAPI 硬解（x86_64 Redroid）」
 
 - Layer 1（构建）：`mpv.sh` 改 `-Dvaapi=enabled -Dvaapi-drm=enabled` + 调用 `patch_vaapi_drm.py` + `patch_main_cpp.py`；WSL 安装 `libva-dev` + `libva-drm-dev`；打包 `iHD_drv_video.so` 到 jniLibs
 - Layer 2（Kotlin）：`DecodeMode` 新增 `VAAPI` / `VAAPI_COPY` 项；`AUTO` 按 ABI 分流（x86_64 → `vaapi,vaapi-copy`；arm64 → `mediacodec,mediacodec-copy`）；新增 `R.string.decode_mode_vaapi` 等 zh-rCN 字符串

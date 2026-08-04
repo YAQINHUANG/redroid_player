@@ -3,6 +3,7 @@
 **审查对象:** `docs/superpowers/plans/2026-07-23-doc-scrub-1.md`  
 **日期:** 2026-07-22  
 **修订历史:**
+
 - V1 (2026-07-22): 汇总 2 search subagent；计划已升 V2。结论 PASS-WITH-FIXES→V2 后可执行。
 
 ---
@@ -12,7 +13,7 @@
 **PASS-WITH-FIXES**（计划 V2 已吸收 Must-Fix；实现按 V2）。
 
 | Agent | 维度 | 结论 |
-|---|---|---|
+| --- | --- | --- |
 | [需求模块](d9f11345-af7e-41c4-ac02-723219e2cf96) | 需求/模块/交叉 | PASS-WITH-FIXES（M-1 色值断言） |
 | [回归文档](649b08b8-5c76-4045-a626-481636fd59ba) | 回归/文档/UI Token | PASS-WITH-FIXES（F1–F5） |
 

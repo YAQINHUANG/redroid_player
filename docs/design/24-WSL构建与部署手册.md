@@ -1,6 +1,7 @@
 # 24 · WSL2/Ubuntu 构建与部署手册（mpv-android x86_64）
 
 **修订历史:**
+
 - V1 (2026-07-13): 初版。固化构建机结论 + 9 个坑 + 正确流程 + Redroid 部署。
 - V2 (2026-07-13): 归档规则校正：修订历史移至标题后；当前实测设备口径为 Redroid x86_64 / Android 13。
 - V3 (2026-07-16): 补坑 10–13（默认 docker-desktop 无 bash；jniLibs 被 rsync 成真实目录打进旧 libplayer；gradlew CRLF；签名/重装丢 Keystore）；强调 SMB 浏览必须用含完整 JNI 的 WSL APK；交叉引用文档 23「Agent 踩坑备忘」与 libsmb2 根路径须空串。
@@ -65,18 +66,23 @@
 - **现象 B（更隐蔽）**：APK ~38MB、有 `libplayer.so`，但 **缺** `Java_is_xyz_mpv_MPVLib_smbAddRoot`；点 SMB 文件夹崩溃或 Error(11)。`libs/x86_64/libplayer.so` 约 377KB 有符号，APK 内同名文件约 **340KB** 无符号。
 - **原因**：`app/build.gradle` 只看 `src/main/jniLibs/${abi}`；`ndk-build` 写到 `src/main/libs/${abi}`。若 `jniLibs` 是真实目录副本，会长期打进陈旧 `.so`。
 - **修法**：
+
   ```bash
   cd ~/build/mpv-android/app/src/main
   rm -rf jniLibs          # 必须先删真实目录
   ln -sfn libs jniLibs    # 再建符号链接
   ```
+
 - **验证 JNI（必做，SMB 相关）**：
+
   ```bash
   # 从 APK 抽出后
   strings libplayer.so | grep smbAddRoot   # 必须有输出
   ls -l libplayer.so                       # 完整库约 375KB+；340KB≈残缺
   ```
+
 - **验证原生库列表**（Python）：
+
   ```python
   import zipfile
   with zipfile.ZipFile("app-default-x86_64-debug.apk") as z:
@@ -91,12 +97,14 @@
 
 - **Redroid 设备 IP：`192.168.192.159`**（默认 adb 端口 5555）。
 - 在 **Windows** 执行（WSL 内没有 adb）：
+
   ```bat
   D:\Dev\Android\sdk\platform-tools\adb.exe connect 192.168.192.159:5555
   D:\Dev\Android\sdk\platform-tools\adb.exe uninstall is.xyz.mpv
   D:\Dev\Android\sdk\platform-tools\adb.exe install E:\Qin\ai\redroid_player\build_output\app-default-x86_64-wsl-debug.apk
   D:\Dev\Android\sdk\platform-tools\adb.exe shell am start -n is.xyz.mpv/.browser.FileBrowserActivity
   ```
+
   - 签名冲突时必须先 uninstall；重装后请用户重配 SMB 根密码。
   - 当前推荐产物名：`build_output/app-default-x86_64-wsl-debug.apk`（WSL 全量）；勿用 Windows 纯 Gradle 产物做 SMB 浏览验收。
 
@@ -143,7 +151,7 @@ cp app/build/outputs/apk/default/debug/app-default-x86_64-debug.apk \
 以下结果来自按本手册构建的产物，在 **Redroid 192.168.192.159:5555** 上实机部署、启动与播放。
 
 | 验证项 | 结果 | 证据/命令 |
-|--------|------|-----------|
+| -------- | ------ | ----------- |
 | adb 连接 | ✅ | `adb.exe connect 192.168.192.159:5555` → `connected`；`devices` 显示 `redroid_x86_64` |
 | APK 安装 | ✅ | `adb.exe install -r .../mpv-android-x86_64-debug.apk` → `Success` |
 | 主界面启动 | ✅ | `is.xyz.mpv/.MainActivity` 正常渲染；screencap 显示主菜单（打开目录树/URL/文件选择器/设置） |
@@ -154,6 +162,7 @@ cp app/build/outputs/apk/default/debug/app-default-x86_64-debug.apk \
 | 4K 硬解可行性 | ⚠️ | 硬件路径（`/dev/dri`）已通，但**必须改造 FFmpeg/mpv 构建启用 VA-API**，并确保 Redroid 容器内有 `libva` + Intel iHD 驱动；否则只能软解，无法撑 4K 高码率 |
 
 **关键结论**：
+
 1. 本手册构建的 mpv-android **能安装、启动、播放本地 720p H.264**，基础链路完整。
 2. **默认构建不满足项目 4K 硬解目标**：MediaCodec 在 x86_64 Redroid 上不可用，VA-API 未编译进 libmpv。
 3. 若选 mpv-android 作为底座，下一步是 **VA-API 改造 POC**（修改 `buildscripts/deps/mpv` 与 FFmpeg 的 meson/build 配置，启用 `vaapi`）；同时检查 Redroid 容器内是否有 `libva` 与 Intel iHD 驱动（`iHD_drv_video`）。

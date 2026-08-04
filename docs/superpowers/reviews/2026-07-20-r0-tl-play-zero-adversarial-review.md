@@ -1,6 +1,7 @@
 # Task A `R0-TL-PLAY-ZERO` 对抗审查
 
 **修订历史:**
+
 - V1 (2026-07-20): 独立对抗审查 Agent（`cursor-grok-4.5-high-fast`，与实施切片 A 的开发 Agent 分离）审查未提交工作区改动；主工作流 `code-review-bugfix` + `performance-optimization` / `verification-before-completion` 覆盖。本轮只新增本审查文档，未改业务源码、未 commit、未 push；未启动切片 B。
 
 ---
@@ -10,7 +11,7 @@
 **通过（可进入切片 B；附非阻塞 Suggestion）。**
 
 | 分级 | 数量 |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | Required | **0** |
 | Suggestion | **5** |
@@ -24,7 +25,7 @@
 ## 审查范围与方法
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 切片 | Task A `R0-TL-PLAY-ZERO`（计划 `2026-07-20-timeline-complete-performance-recovery` V3） |
 | 基线 HEAD | `2be5cc9`（含入库 PLAY-A）；工作区未 commit 拆除 PLAY-A |
 | 进度 | `PROJECT-PROGRESS` **V41**：诚实写明未做 5556、未过⑥、未宣称完整交付 |
@@ -41,7 +42,7 @@
 ## 九项覆盖表
 
 | # | 覆盖项 | 结果 | 事实摘要 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | PLAY-A 是否真正拆除 | **Pass** | `maybeSchedulePlayingLookaheadFill` 永久空体；删除 `playLookaheadOwnedPause` / resume / cooldown / `playLookaheadPlanner` / `MAX_PLAY_LOOKAHEAD_*`；生产路径已无 `main.post { maybeSchedulePlayingLookaheadFill() }`；无 BuildConfig 灰度 |
 | 2 | playing Idle 是否仍可能 grab | **Pass** | `IdleCurrentFrameFillScheduler.decide`：`!paused → shouldGrab=false`；`maybeScheduleIdleFill`：`!paused` 早退并推进 `lastObservedFillBucket`；晚到回调若已恢复播放仅 `publishPlayingIdleBitmap`（upsert），不主动 pause/seek |
 | 3 | §5.1 计数口径 | **Pass** | `TimelinePlayingPathZeroSideEffectTest` 在 IdlePlaying 下计 `setPaused`/`seek`/`grab`；排除表在夹具中成立（无用户按键/手势路径）；与计划「可选 Host 注入」一致——生产计数器未做不构成失败 |
@@ -57,7 +58,7 @@
 ## 源码抽查（相对 `2be5cc9`）
 
 | 计划/自检断言 | 核对 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | PLAY-A 永久 no-op + owned 标志删除 | `TimelineController` diff：owned/cooldown/planner/常量删除；方法体仅注释 no-op | **成立** |
 | 生产无复活调用 | grep：`maybeSchedulePlayingLookaheadFill` 仅定义 + `ForTest`；测试调用 | **成立** |
 | Idle `!paused` 禁 grab | scheduler L37–40；Controller L588–591 双门 | **成立** |
@@ -80,7 +81,7 @@
 ### Suggestion（不阻塞开 B）
 
 | ID | 建议 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | **S1** | Step 6 真机旁证尽快补采，但**不要**挡 B | 计划写明「未完成不得标验收通过」。建议：开 B 并行/紧随采集 `A_play_zero/`（1× 4K SMB、前台 `MPVActivity`、30s、`idleFill=0`、无 owned pause/邻槽 `pausedFill`）；在 E 总验收前必须闭环。**不得**用单测绿替代。 |
 | **S2** | 对抗审查同意后删除 PLAY-A 空 stub / `ForTest` 或标 `@Deprecated` | 计划 §6.4「死代码在对抗审查同意后同切片或紧随清理」。当前空体可接受；长期留 stub 易被误复活。可在 A commit 前清理，或并入紧随小清理（勿混进 B 行为改动）。 |
 | **S3** | `TimelineInteractionPhase.allows` / `PostGestureSafeIdleFill` 未接入生产 | Task A 仅要求骨架——合格。B/C/D 应逐步用相位门禁替换散落布尔，并让 `resolveInteractionPhase` 能返回 `PostGestureSafeIdleFill`（现永不返回）。 |
@@ -92,7 +93,7 @@
 ## 文档与宣称诚实性
 
 | 检查 | 结果 |
-|---|---|
+| --- | --- |
 | V41 是否谎称真机/⑥通过 | **否** |
 | 计划 V3 Step 0–5 勾选 vs Step 6 未勾 | **一致** |
 | 自检是否承认缺口 | **是** |
@@ -104,7 +105,7 @@
 ## 门禁裁定
 
 | 动作 | 是否允许 |
-|---|---|
+| --- | --- |
 | 开启切片 **B**（共享 `TimelineController` 串行） | **是** |
 | 将 Task A 标「验收通过 / Closed」 | **否**（缺 Step 6） |
 | 以单测绿宣称 1× 播放流畅 | **否** |

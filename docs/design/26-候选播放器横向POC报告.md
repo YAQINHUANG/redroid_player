@@ -1,6 +1,7 @@
 # 26 · 候选播放器横向 POC 报告
 
 **修订历史:**
+
 - V1 (2026-07-14): 记录 mpv-android、Nova Video Player 与 VLC Android 在 Redroid x86_64 的本地 720P、4K HEVC 实测，更新底座选型状态。
 - V2 (2026-07-14): 第二轮对抗性审核修正——LibVLC 优先理由从"官方支持硬解"改为"内建 SMB + AAR 可嵌入性"；判断列加"仅 5s 样片 liveness"前缀；补交叉引用说明 POC 用官方 APK 而非本项目自定义构建。
 - V3 (2026-07-14): 新增 mpv VA-API 构建 APK 的本地 4K 硬解实测——`[vd:info] Using hardware decoding (vaapi-copy)` 确认，VA-API 1.22/iHD 驱动正常，dmabuf-interop-gl 编译通过。证据 1（解码器名）和证据 2（稳定帧）已采集。
@@ -17,7 +18,7 @@
 ## 2. 环境与方法
 
 | 项目 | 值 |
-|---|---|
+| --- | --- |
 | 容器 | Redroid 13，`redroid13_x86_64` |
 | 连接方式 | ADB `192.168.192.159:5555` |
 | mpv-android 官方 APK | `2026-04-25-release`，包名 `is.xyz.mpv` |
@@ -32,7 +33,7 @@ Nova 和 VLC 均从项目官方发布页下载并校验 SHA-256。自定义 mpv 
 ## 3. 测试媒体
 
 | 样片 | 参数 | 用途 |
-|---|---|---|
+| --- | --- | --- |
 | `sample_720p_h264.mp4` | H.264 High，1280×720，30 fps，约 427 kbps，5 秒 | 验证本地文件启动路径 |
 | `generated_4k_hevc_main10_20mbps_5s.mp4` | HEVC Main 10，3840×2160，30 fps，约 20.26 Mbps，5 秒 | 验证 4K HEVC 解码路径 |
 | `The Bourne Supremacy... -WuKe.mkv` | MediaStore ID `1000001093`，约 63.74 GB，时长约 108 分钟；文件名标注 2160p HEVC HDR10，mpv 日志解析为 3840×2160、23.976 fps、P010、BT.2020 PQ | 验证真实长片首帧和解码路径 |
@@ -42,7 +43,7 @@ Nova 和 VLC 均从项目官方发布页下载并校验 SHA-256。自定义 mpv 
 ## 4. 结果
 
 | 候选 | 720P H.264 | 4K HEVC Main 10 | 解码证据 | 当前判断 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | mpv-android 官方 APK | 启动并播放 | 播放至 EOF | `hevc_mediacodec` 与 `mediacodec-copy` 启动失败，随后日志明确为 `Using software decoding` | 仅 5s 样片 liveness，非流畅度/硬解判定：播放控制和自定义输入路线可保留；当前不能作为硬解已验证的结论 |
 | mpv-android 自定义 VA-API APK | 未单独重复 720P 横评 | 4K 本地播放并出帧 | `Using hardware decoding (vaapi-copy)`；证据 1/2 已落盘，证据 3 `intel_gpu_top` 待采集 | 已证明存在 VA-API copy 候选路径；在证据 3 完成前不能宣称硬解三证据闭环 |
 | mpv-android 自定义 VA-API APK + 真实电影 | 未测 | 真实 59GB 4K HDR Remux 首帧成功，运行约 15 秒 | 解析 `3840x2160 23.976 fps`、P010/BT.2020/PQ；日志确认 `Using hardware decoding (vaapi-copy)` | 真实长片 liveness 通过；全片稳定性、Seek 和宿主 GPU 证据待测 |

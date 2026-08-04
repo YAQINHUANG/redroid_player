@@ -1,6 +1,7 @@
 # 跨切片四维对抗审查报告（2026-07-22 V57/V58/V59）
 
 **修订历史:**
+
 - V1 (2026-07-22): 初始版本。外环 1+2+3 V57/V58/V59 三切片四维对抗审查汇总（代码 / 文档 / UI / PRD），对应 PROJECT-PROGRESS V60。主项目管理 agent（GLM-5.2）独审；4 个 search subagent 并行执行四维审查。
 
 ---
@@ -8,7 +9,7 @@
 ## 审查范围
 
 | 维度 | 范围 | 主审 |
-|---|---|---|
+| --- | --- | --- |
 | 代码 | 时间线硬门禁保持、R0-7 安全复审范围完整性、LOW-CLEANUP-1 改动正确性、HUD 字段化、ABI 分流 | search subagent |
 | 文档 | PROJECT-PROGRESS.md HEAD/基线/版本号/证据章节与代码一致性 | search subagent |
 | UI | `docs/design/ui-prototype-v3.html` 与 Android Layout/Fragment 屏级对齐；V3.5 浅暖蓝 Token 一致性 | search subagent |
@@ -23,7 +24,7 @@
 **通过（0 新增 Critical / 0 新增 High；1 Medium 已处置 + 4 Low 不阻断）。**
 
 | 分级 | 数量 |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | High | **0** |
 | Medium | **1**（既有审查文档残留明文凭证，已 scrub） |
@@ -37,7 +38,7 @@
 ## 审查范围与方法
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 基线 HEAD（审查前） | `85d5eab`（V59 R0-7 Closed；父 `241c5c3`） |
 | 实际 HEAD | `83406ee`（V59 文档 commit；父 `d7d3212`；祖父 `85d5eab`） |
 | 工作区 | 干净（仅未跟踪 `.codegraph/`，禁止提交） |
@@ -54,7 +55,7 @@
 ## 1. 交付面覆盖表
 
 | # | 维度 | 结果 | 事实摘要 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 时间线硬门禁保持 | **Pass** | V57 LOW-CLEANUP-1 仅清理注释与死代码，未触及 H1–H4 硬门禁；`TouchGestures.kt:296` H3→H1 注释统一；`TimelineController.preview` 未用形参删除；`zoomByDeltaSpan` 死代码删除 |
 | 2 | R0-7 安全复审完整性 | **Pass（已 scrub）** | V58 删除 `test_smb2.c`/`test_smb2_b.c`；libsmb2 `.gitignore` 追加忽略；V59 用户确认密码已更换；本审查发现 `2026-07-20-cross-slice-adversarial-review.md:22` 残留明文凭证，已 scrub 替换为 `<redacted>` |
 | 3 | LOW-CLEANUP-1 改动正确性 | **Pass** | A–F 六项任务全部落地：R0-8 内环⑥补做报告、values-zh-rCN 28 key 补齐、DecodeModePanel Token 化、DecodeMode 6 项保留、HUD 字段化、TouchGestures 注释纠正 |
@@ -68,7 +69,7 @@
 ## 2. 文档与进度一致性
 
 | 检查 | 结果 | 动作 |
-|---|---|---|
+| --- | --- | --- |
 | PROGRESS「当前基线」表 HEAD 字段 `85d5eab` 落后实际 `83406ee` 2 个 commit | **漂移**（V52/V54/V55/V59 漂移类型再现，记为流程债） | 本轮 V60 同步：`85d5eab` → `83406ee`（父 `d7d3212`；祖父 `85d5eab`） |
 | PROGRESS「当前阶段与下一切片」首行 HEAD 字段同上 | **漂移** | 同步 |
 | 安全审查版本号引用 V2 vs 文件实际 V2.1 | **漂移** | 本轮 V60 修正：「证据与审计」章节 V59 R0-7 引用 `V2 → V2.1` |
@@ -81,7 +82,7 @@
 ## 3. UI Token / 几何对齐
 
 | 项 | 事实 | 分级 |
-|---|---|---|
+| --- | --- | --- |
 | 主题 V3.5 浅暖蓝 | `ui_acc=#185FA5`、`ui_acc2=#85B7EB`，三套隔离主题保持 | Pass |
 | `DecodeModePanel` Token 化 | V57 已改 `R.color.player_decode_selected/unselected/ui_bar_on_dark`，去除 `0xFF3949AB` | Pass |
 | `view_diagnostics_hud.xml` 字段化 | 5 TextView 独立 ID，对齐原型屏 ㉓ 诊断 HUD 分块 5 字段 | Pass |
@@ -94,7 +95,7 @@
 ## 4. PRD 跑偏判定
 
 | 项 | 结果 | 事实 |
-|---|---|---|
+| --- | --- | --- |
 | PRD §性能目标 100GB 30min | **未跑偏** | V54 实测 42GB（偏差 47.5%，因媒体库无 100GB 片源）；V2-PERF-ACCEPT-2 候选补强 |
 | PRD §验收原则 SMB 断线恢复 | **未跑偏** | V54 6 场景全部客户端侧模拟 PASS-WEAK；服务端侧模拟待 NAS 配合 |
 | V2-INTERACT-1 5 项衍生交互 | **未跑偏** | V52 全部落地；V53 验证通过 |
@@ -115,7 +116,7 @@
 ### Low / Cosmetic
 
 | ID | 事实 | 建议 |
-|---|---|---|
+| --- | --- | --- |
 | L-1 | `view_timeline_detail.xml` 孤儿残留（无 inflate 引用，168dp 硬编码） | 下一切片删除 |
 | L-2 | `AspectRotatePanel.kt:51,75` / `SpeedPanelController.kt:33` / `SubtitlePanel.kt:64` 仍存 `0xFF3949AB` Indigo 硬编码 | 下一切片 Token 化为 `@color/ui_acc` |
 | L-3 | 空文件 `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 在 git 中 0 字节 | 下一切片重填或 `git rm` |
@@ -124,7 +125,7 @@
 ### 非本轮（保持）
 
 | ID | 级别 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | R0-8 M-1 | Medium | GPU 负载 + 稳定帧指标未采集（仅完成解码器名 + 丢帧 + 缓存 1/3） |
 | V54 SMB 错误码 | Medium | browse session 路径未覆盖 |
 | 100GB 媒体偏差 | Medium | 媒体库无 100GB 片源，实测 42GB |
@@ -149,7 +150,7 @@ R0-7 整项 Closed（V59）✓；R0-8 内环⑥补做完成（V57 Task A）✓�
 ## 7. 验证
 
 | 命令/项 | 结果 |
-|---|---|
+| --- | --- |
 | `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` | **BUILD SUCCESSFUL**（全量 UP-TO-DATE） |
 | 业务源码改动 | **无**（本轮纯文档/审查报告） |
 | 5556 装机 | **跳过**（纯文档/审查；无代码修复路径需复测） |
@@ -181,7 +182,7 @@ R0-7 整项 Closed（V59）✓；R0-8 内环⑥补做完成（V57 Task A）✓�
 ## 9. 门禁裁定
 
 | 门禁 | 裁定 |
-|---|---|
+| --- | --- |
 | 内环⑥（本基线） | **通过**（无未修 Critical/High；M-1 已 scrub） |
 | V2 完整交付 Closed | **否** |
 | Task E 全契约 Closed | **否** |

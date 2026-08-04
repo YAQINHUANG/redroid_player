@@ -1,6 +1,7 @@
 # 实现对抗审核：胶片槽随片源宽高比
 
 **修订历史:**
+
 - V1 (2026-07-20): 内环⑥审核（计划已通过）。
 
 ## 范围
@@ -10,7 +11,7 @@
 ## 需求符合
 
 | 验收项 | 结论 |
-|---|---|
+| --- | --- |
 | aspect=w/h，未知回退 16:9 | 通过：`normalizeAspect`；单测覆盖 null/0/NaN |
 | clamp 9:21…21:9 | 通过：常量 + 单测 |
 | 槽高/条高同源 | 通过：`slotHeightPx`/`miniStripHeightDp`/`detailStripHeightDp` + runtime layoutParams |
@@ -23,7 +24,7 @@
 ## 问题分级
 
 | 级别 | 项 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | 中（已修） | onCreate 读 `getVideoAspect` | 曾致 libmpv abort；已改为仅 duration/aspect 回调 |
 | 低 | 竖屏真机未测 | 设备仅 `v2close_90s.mp4`；单测覆盖 9:16 |
 | 低 | OUT_W×OUT_H 仍 160×90 | 已知限制；绘制 fitCenter |

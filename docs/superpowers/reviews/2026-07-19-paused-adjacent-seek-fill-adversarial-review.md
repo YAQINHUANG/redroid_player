@@ -1,6 +1,7 @@
 # R0-THUMB-FILL-SEEK-A 实现对抗性审核
 
 **修订历史:**
+
 - V1 (2026-07-19): 对 PausedAdjacentSeekFill 落地 diff 做内环⑥对抗审核；主工作流 `code-review-bugfix` + 热路径 `performance-optimization`。
 
 ## 审核结论
@@ -10,7 +11,7 @@
 ## 检查项
 
 | # | 项 | 结果 | 事实 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 未复活 MainGrab | Pass | 无 `MainGrabThumbnailProvider`；classpath 回归测仍绿 |
 | 2 | 仅暂停调度 | Pass | `maybeSchedulePausedAdjacentFill` 要求 `host.isPaused()`；播放中 RED 测 seek=0 |
 | 3 | 缩放期零 seek | Pass | `densityGestureActive` 门禁 + `beginDensityGesture` cancel+restore；RED 测 |
@@ -26,7 +27,7 @@
 ## 分级问题
 
 | 级别 | 问题 | 处置 |
-|---|---|---|
+| --- | --- | --- |
 | 中 | 暂停 seek 时 Surface 会闪邻帧再 restore | 契约接受；真机目视待人工 |
 | 中 | N=3 可见窗外侧仍可能灰 | 已知；全窗/播放中填满为后续债 |
 | 低 | 同步测试里 Idle grabCount 与相邻 grab 混计 | 测已断言 cache/seek；可接受 |
@@ -35,7 +36,7 @@
 ## 计划钉死项落实
 
 | 钉死项 | 结果 |
-|---|---|
+| --- | --- |
 | A plan().toList() | Pass |
 | B Scrub 前 cancel（现为 abandon+锚点） | Pass（优于二次 restore） |
 | C pause→false 取消 | Pass：`MPVActivity.updatePlaybackStatus` → `onHostPauseChanged` |

@@ -1,6 +1,7 @@
 # 计划对抗审核：播放中邻槽 Lookahead Seek（R0-THUMB-FILL-PLAY-A）
 
 **修订历史:**
+
 - V1 (2026-07-20): 对照 `docs/superpowers/plans/2026-07-20-timeline-playing-lookahead-seek-fill.md`、SEEK-B 契约与时间线红线审核。
 
 ## 结论
@@ -16,7 +17,7 @@
 ## 对抗点
 
 | # | 风险 | 判定 | 处置 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | `setPaused(true)` 触发 `onHostPauseChanged` → SEEK-B 填满可见窗，长暂停 | **真实高危** | 必须 `playLookaheadOwnedPause` 置位后再 pause；owned 时 pause 回调直接 return |
 | 2 | `completePausedFillSeek` / grab 要求 `host.isPaused()`，播放中不 pause 会 abandon | **已知** | 会话全程保持 paused；restore 完成后再 `setPaused(false)` |
 | 3 | 主 Surface 闪邻帧 / 音频短暂停顿 | **可接受 MVP** | maxSlots=1 + 冷却；全窗播放中填满仍非目标 |

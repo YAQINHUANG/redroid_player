@@ -27,7 +27,7 @@
 `docs/PROJECT-PROGRESS.md` V27 下一切片含「可见空槽后台 seek 填满（高风险）」。按红线降级为更小切片：
 
 | 项 | 本切片 | 非目标（后续债） |
-|---|---|---|
+| --- | --- | --- |
 | 触发 | 详情可见 **且 paused** | 播放中后台 seek |
 | 范围 | 播放头相邻最多 **N=3** 可见空槽 | 整窗/含 pad 全填 |
 | 并发 | 全局串行 1 | 多槽并行 |
@@ -40,7 +40,7 @@
 ## 2. 契约（钉死）
 
 | 项 | 契约 |
-|---|---|
+| --- | --- |
 | 门禁 | `detailVisible && paused && !densityGestureActive && !scrubbing && !exactInFlight && !operatingTimeline && !pausedFillActive` |
 | 选槽 | `planner.plan(model, visibleOnly=true)` 内，以播放头 bucket 为中心左右交替取空桶，最多 3；已 cache hit 跳过。Idle 先填播放头时，本会话通常只取 ≤3 邻槽；用户可见合计最多 Idle(1)+邻槽(3)=4 张，**非** SEEK off-by-one |
 | Seek | `["seek", "${tCenter}", "absolute+exact"]`，经 Gate；**不**改 UI `model.playheadT`；`onPlaybackTime` 在会话 `frozenPlayheadT` 期间忽略临时 time-pos（游标钉在 restoreT） |
@@ -60,7 +60,7 @@
 ## 3. 文件
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/PausedAdjacentFillPlanner.kt` | 纯函数：从可见槽选出最多 N 个相邻空桶 |
 | Create: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/PausedAdjacentFillSession.kt` | 纯状态机：可否启动、推进、cancel、是否需 restore |
 | Create: `github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/PausedAdjacentFillPlannerTest.kt` | Planner 单测 |
@@ -78,11 +78,14 @@
 ### Task 1: PausedAdjacentFillPlanner（RED→GREEN）
 
 **Files:**
+
 - Create: `PausedAdjacentFillPlanner.kt`
 - Test: `PausedAdjacentFillPlannerTest.kt`
 
 **Interfaces:**
+
 - Produces:
+
 ```kotlin
 package `is`.xyz.mpv.timeline
 
@@ -200,11 +203,14 @@ class PausedAdjacentFillPlanner(private val maxSlots: Int = 3) {
 ### Task 2: PausedAdjacentFillSession（RED→GREEN）
 
 **Files:**
+
 - Create: `PausedAdjacentFillSession.kt`
 - Test: `PausedAdjacentFillSessionTest.kt`
 
 **Interfaces:**
+
 - Produces:
+
 ```kotlin
 package `is`.xyz.mpv.timeline
 
@@ -303,21 +309,26 @@ fun cancel_midSeek_requestsRestore() {
 ### Task 3: TimelineController 接线 + RED Controller 测
 
 **Files:**
+
 - Modify: `TimelineController.kt`
 - Create: `TimelinePausedAdjacentFillTest.kt`
 
 **Interfaces:**
+
 - Consumes: Planner + Session；复用 `idleGrabDispatcher` / `frameSource` / `scaleToSlot` / `refreshSlotsFromCacheOnly`
 - 新增注入（便于单测，默认生产实现）：
+
 ```kotlin
 fun interface PausedFillSeekDispatcher {
     /** 在 Gate 线程发 seek；完成后由 Controller.onMpvPlaybackRestart / 超时调用 complete。 */
     fun dispatchSeek(tSec: Double)
 }
 ```
+
 默认：`MpvCommandGate.execute { MPVLib.command(arrayOf("seek", "$tSec", "absolute+exact")) }`
 
 **Controller 关键字段/行为（钉死）：**
+
 ```kotlin
 private val adjacentPlanner = PausedAdjacentFillPlanner(maxSlots = 3)
 private val pausedFillSession = PausedAdjacentFillSession()
@@ -368,6 +379,7 @@ fun onMpvPlaybackRestart() {
 Grab 路径：`completePausedFillSeek` → `onSeekFinished` → Gate/`idleGrabDispatcher` 内 `frameSource.grabCurrentFrame` → main `applyPausedFillGrab` → `onGrabFinished` → nextSeek 或 restore。
 
 **Cancel 点（必须调用 `cancelPausedAdjacentFill(reason)`）：**
+
 - `beginDensityGesture`
 - `beginScrub`（已有 `cancelIdleFill` 旁）
 - `closeDetail`
@@ -414,6 +426,7 @@ fun mainGrabProvider_stillAbsentFromClasspath() {
 - [ ] **Step 5:** 跳过 commit
 
 **触发时机：**
+
 1. `openDetail` 且 paused：Idle 调度后 `main.post { maybeSchedulePausedAdjacentFill() }`（让 Idle 先抢播放头桶）
 2. Idle `applyIdleGrabResult` success 后调用 `maybeSchedulePausedAdjacentFill()`
 3. `endDensityGesture` 松手且 paused：现有 `maybeScheduleIdleFill` 之后再 adjacent
@@ -454,7 +467,7 @@ adb -s 192.168.192.159:5556 install -r app\build\outputs\apk\default\debug\app-d
 ## 5. 风险与回滚
 
 | 风险 | 缓解 |
-|---|---|
+| --- | --- |
 | 暂停 seek 造成画面闪到邻帧 | 仅 paused；恢复 restoreT；UI 游标不动 |
 | 与 Scrub restart 竞态 | 独立 inFlight；restart 优先 paused fill；beginScrub cancel fill |
 | Gate 死锁 | 无嵌套 get；dispatcher 只 execute |

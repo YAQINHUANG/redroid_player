@@ -1,6 +1,7 @@
 # 时间线完整功能与性能修复 Implementation Plan
 
 **修订历史:**
+
 - V1 (2026-07-20): 外环 1 审计定稿。基线 `2be5cc9`；主工作流 `code-review-bugfix`；叠加 `performance-optimization` / `systematic-debugging` / `writing-plans` / TDD。本轮仅计划，禁止改业务源码。
 - V2 (2026-07-20): 回应 `docs/superpowers/reviews/2026-07-20-timeline-complete-performance-plan-adversarial-review.md` V1。关闭 Critical C1（松手补图单一权威时序）与 Required R1–R6（缩放起手 abandon、编码前外环 2 门禁、Task B 锁定/RED 区分、R0-2 契约重开、零副作用计数口径、A/D `canFillThumbnails` 边界）；吸收 Suggestion S1–S4（相位骨架、4K SMB 媒体约束、PLAY-A 默认删除、基线对比口径）。**复审前仍禁止编码。**
 - V3 (2026-07-20): Task A 开发进度：Step 0–5 工作区已落地（未 commit）；全量单测+Debug APK 绿；Step 6 真机证据与内环⑥对抗审查未完成——不得标 A 验收通过。
@@ -39,7 +40,7 @@
 ### 1.1 范围（做）
 
 | 域 | 内容 |
-|---|---|
+| --- | --- |
 | 正常播放 | 游标墙钟外推 + 稀疏刻度 + 已有内存缓存缩略图绘制；零 pause/seek/grab |
 | 拖动预览 | 开始暂停；主 Surface + 受控 exact 预览 seek（目标 ≤500ms）；松手一次 exact + 恢复 |
 | 双指缩放 | 开始暂停；速度线性密度；热路径仅详情 invalidate；松手一次刷新 |
@@ -58,7 +59,7 @@
 ### 1.3 模块边界
 
 | 模块 | 职责 | 本计划允许改动 |
-|---|---|---|
+| --- | --- | --- |
 | `TimelineController` | 状态机、调度、seek/grab 门禁 | 主改（串行 A→E） |
 | `TimelineStripView` | 绘制、手势、缩放帧协调 | 缩放输入与零重绑 |
 | `TimelineCoordinateModel` | 密度/坐标 | 速度线性 API |
@@ -75,7 +76,7 @@
 ### 2.1 已确认根因假设（可证伪）
 
 | ID | 假设 | 证据 | 状态 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **H-PLAY-A** | 1× 播放 lookahead 主动 `pause → seek → grab → restore → resume`，打断连续播放 | 源码 `TimelineController.maybeSchedulePlayingLookaheadFill`（`setPaused(true)` → `beginPausedFillSeek`）；计划/审核 `2026-07-20-timeline-playing-lookahead-seek-fill*`；审核记载 `play_fill_qa` A 段 `playFill≥1` | **成立**（与新验收契约直接冲突） |
 | **H-IDLE-PLAY** | 正常播放 Idle 路径仍调用 `grabThumbnail`（无 seek，但仍抢 Gate/解码帧） | `IdleCurrentFrameFillScheduler.decide` 在 `!paused` 时仍可 `shouldGrab`；`MpvCurrentFrameThumbnailSource.grabCurrentFrame` → `MPVLib.grabThumbnail`；`TimelinePlaybackPerfTest` 仍断言播放中 Idle upsert | **成立** |
 | **H-ZOOM-DELTA** | 缩放是 `deltaSpan` 位移累加 × 灵敏度 6，不是以指尖速度为输入的线性模型 | `TimelineStripView.onScale` 记录 `currentSpan-previousSpan`；`zoomByDeltaSpan`；树内无 `velocity`/`spanVelocity` API | **成立** |
@@ -85,7 +86,7 @@
 ### 2.2 状态 × 副作用矩阵（当前基线事实 → 目标）
 
 | 状态 | setPaused | seek | grabThumbnail | 重绑双条带/HUD | 缩略图 plan | 绘制 |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | 正常 1× 播放（基线） | **会**（PLAY-A owned） | **会**（邻槽） | **会**（Idle + fill） | 播放路径应仅 invalidate（已修 H1/H4） | Idle/lookahead 会 plan | 游标+刻度+缓存/upsert |
 | 正常 1× 播放（**目标**） | **禁止** Controller 主动 | **禁止** | **禁止** | 仅 invalidate | **禁止** | 游标+刻度+只读 cache |
 | 用户暂停 | 用户触发 | SEEK-B 可见窗 | Idle + SEEK-B | 开闭详情等完整刷新 | 允许 | 允许 |
@@ -96,7 +97,7 @@
 ### 2.3 真机采集状态
 
 | 项 | 结果 |
-|---|---|
+| --- | --- |
 | 设备 | `5556` 已 connect；包 `versionCode=8046`；进程曾存活 |
 | 缓冲证据 | `build_output/timeline_complete_audit_2026-07-20/logcat_baseline_dump.txt`：`idleFill` + 连续 `pausedFill` + `lavf`/`stream level seek` |
 | 交互复现 | **未完成**：采集窗口时前台为 `FileBrowserActivity`，非 `MPVActivity`；18s 清缓冲后 `TimelinePerf=0` |
@@ -150,7 +151,7 @@
 ### 3.1 契约优先级与 R0-2 重开（关闭 R4）
 
 | 优先级 | 契约 |
-|---|---|
+| --- | --- |
 | P0 | AGENTS 时间线硬门禁 + 本计划 §4 完整功能验收 |
 | P1 | 本计划状态机 §3.0 / §3.2 |
 | P2 | 旧 PLAY-A / Idle-playing grab 计划与退出条件 → **废止**（由 Task A 删除路径） |
@@ -181,7 +182,7 @@ IdlePlaying ──scrub──► Scrubbing ──end/cancel──► CommittingE
 ```
 
 | Phase | 允许 |
-|---|---|
+| --- | --- |
 | `IdlePlaying` | 游标外推、稀疏刻度、**只读** memory cache 绘制；**禁止** setPaused/seek/grab/全量 refreshSlots/隐藏条带重绑 |
 | `Scrubbing` | setPaused(若原播放)、时间线平移、Fast exact≤500ms、主 Surface；禁止 grab 预览、禁止第二播放器；起手 `cancelPausedAdjacentFill(dispatchRestore=false)` |
 | `PinchZooming` | setPaused、详情条 invalidate + 速度线性密度；**零 seek/grab/解码/SMB/双条带重绑**（含起手：abandon 填槽、`dispatchRestore=false`，禁止 restore seek） |
@@ -250,7 +251,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 **「Controller 主动 / playingPath」零副作用计数（唯一口径）：**
 
 | 计数器 | 计入 | **排除** |
-|---|---|---|
+| --- | --- | --- |
 | `playingPathSetPausedCount` | `IdlePlaying` 下由 lookahead / Idle / fill 触发的 `setPaused(true)` | 用户按键暂停；Scrub/Pinch 起止合法 pause；Exact commit 后的 restore；SEEK-B 过程中的 pause |
 | `playingPathSeekCount` | 同上路径触发的 seek（含 PLAY-A 邻槽、playing Idle 相关） | Scrub Fast/Exact；用户 seek；Pinch 期间应恒为 0（含起手/松手，cache refresh 除外） |
 | `playingPathGrabCount` | `IdlePlaying` 下 Idle/lookahead/`grabThumbnail` | 用户暂停后的 Idle/SEEK-B grab |
@@ -262,7 +263,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ### 5.2 基线指标（修复前，`2be5cc9`）
 
 | 指标 | 基线期望（审计） | 来源 |
-|---|---|---|
+| --- | --- | --- |
 | 1× 播放 `playFill` | ≥1 / 会话（当前设计如此；dump 可能缺字符串） | reviews + 源码 |
 | 1× 播放 owned pause / `idleFill` + grab | 换桶会发生 | 源码 + Idle scheduler |
 | 1× 播放 mpv seek | PLAY-A 邻槽 seek 存在 | 源码 |
@@ -275,7 +276,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ### 5.3 目标指标（修复后）
 
 | 指标 | 目标 |
-|---|---|
+| --- | --- |
 | 1× 播放 30s：`playingPath*` pause/seek/grab | **0**（口径 §5.1） |
 | 1× 播放：`playFill` 日志 / owned pause 链 | **0**（路径删除） |
 | 1× 播放：`idleFill` | **0**（playing 禁 grab） |
@@ -304,7 +305,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ### 6.1 旧契约废止清单
 
 | 旧契约 | 本计划处置 |
-|---|---|
+| --- | --- |
 | PLAY-A「1× 播放邻槽 lookahead」 | 废止；Task A 删除路径 |
 | Idle「playing 换桶 grab」 | 废止；`!paused → shouldGrab=false` |
 | R0-2 退出「保持 deltaSpan 线性」 | 手感维度重开；生产改速度 API |
@@ -351,6 +352,7 @@ R0-THUMB-FILL：PLAY-A 部分被本计划废止；迷你条能力保留，整体
 **边界（关闭 R6）：** 本切片**只**做：(1) 删除/短路 PLAY-A；(2) Idle `!paused → shouldGrab=false`；(3) 翻转相关测试；(4) 引入 `TimelineInteractionPhase` 骨架 + §5.1 计数器挂钩。**不得**引入完整 `canFillThumbnails()`（归 Task D）；不得另造平行补图门禁函数。
 
 **Files:**
+
 - Modify: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt`
 - Modify: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/IdleCurrentFrameFillScheduler.kt`
 - Modify/Replace: `.../TimelinePlayingLookaheadFillTest.kt`
@@ -359,6 +361,7 @@ R0-THUMB-FILL：PLAY-A 部分被本计划废止；迷你条能力保留，整体
 - Optional: `TimelineInteractionPhase.kt`（或同文件 enum）
 
 **Interfaces:**
+
 - Consumes: 现有 Host / memoryCache / filmstripVisible
 - Produces: `IdlePlaying` 下 `maybeSchedulePlayingLookaheadFill` 永不产生副作用；`decide(... paused=false)` → `shouldGrab=false`；相位骨架可区分 IdlePlaying
 
@@ -436,17 +439,19 @@ Expected: 相关测试 PASS。
 **RED 策略（关闭 R3）：** 禁止虚构「基线已绿却标 Expected RED」。本切片分两类测试：
 
 | 类型 | 用例意图 | 基线期望 | 处置 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **锁定回归** | Scrub 期零 `grabThumbnail`；`PREVIEW_INTERVAL_MS=500` 间隔约束 | 多半已绿 | 保持绿；失败才修；**禁止为「过 RED」削弱断言** |
 | **预期失败（若可证伪）** | 须点名基线失败行为：例如 fill 与 scrub 互斥缺口、超时未释放、松手后违反 §3.0 等 | 源码/单测证明会红 | 才写 Expected RED |
 | **无单测可红时** | — | — | B 定义为「互斥加固（若审计仍有缺口）+ **5556 证伪门禁**」；不以虚构 RED 驱动空改 |
 
 **Files:**
+
 - Modify: `TimelineController.kt`（begin/move/endScrub；禁止 fill 抢占；松手服从 §3.0）
 - Modify: `TimelineSeekCoordinator.kt`（仅当锁定回归或预期失败用例暴露缺口）
 - Test: `TimelineControllerScrubTest.kt` / 新增间隔断言（标注锁定 vs RED）
 
 **Interfaces:**
+
 - Consumes: `PREVIEW_INTERVAL_MS=500`、`PREVIEW_SEEK_TIMEOUT_MS=1500`、`DisabledPreviewProvider`
 - Produces: Scrub 期零 grab；Fast seek 间隔受 500ms 约束；松手后 fill 服从 §3.0
 
@@ -483,6 +488,7 @@ fun scrubFastSeeks_respectPreviewInterval() {
 **含 R4：** 生产热路径退役 `zoomByDeltaSpan`；速度 API 为唯一手势入口；deltaSpan 可留作单测对比。
 
 **Files:**
+
 - Modify: `TimelineController.kt` — `beginDensityGesture` abandon；`endDensityGesture` 服从 §3.0（先 restore，再条件 fill——条件调度可先短路到 D 的 `canFillThumbnails`，但**不得**在仍播放时调用 fill）
 - Modify: `TimelineCoordinateModel.kt` — 新增 `zoomBySpanVelocity(spanVelocityPxPerSec: Float)`（或等价）
 - Modify: `TimelineZoomFrameCoordinator.kt` — 帧内聚合速度样本
@@ -490,6 +496,7 @@ fun scrubFastSeeks_respectPreviewInterval() {
 - Test: `TimelineCoordinateModelTest.kt`、`TimelineZoomFrameCoordinatorTest.kt`、缩放零 seek 回归（含起手）
 
 **Interfaces:**
+
 - Consumes: `ScaleGestureDetector.currentSpan/previousSpan` + event time
 - Produces: `Δdensity ∝ spanVelocity`；慢速精细、快速更大；pinch 期零 seek
 
@@ -537,10 +544,12 @@ fun pinchBeginToEnd_seekAndGrabRemainZero() {
 **权威条件：** `canFillThumbnails()` ≡ §3.0 硬条件（恢复后仍暂停等）。
 
 **Files:**
+
 - Modify: `TimelineController.kt`（`maybeScheduleIdleFill` / `maybeSchedulePausedAdjacentFill` 入口统一走 `canFillThumbnails()`；`endDensityGesture`/`Exact confirm` 后调度服从 §3.0）
 - Test: `TimelineIdleThumbnailFillTest.kt`、`TimelinePausedAdjacentFillTest.kt`、新增 post-gesture 条件测试
 
 **Interfaces:**
+
 - Consumes: `host.isPaused()`、`!scrubbing`、`!densityGestureActive`、相位 ∈ {IdlePaused, PostGestureSafeIdleFill}
 - Produces: 仅用户暂停或松手恢复后仍暂停时可 grab/SEEK-B
 
@@ -573,6 +582,7 @@ fun fill_allowed_afterScrubCommit_whenStillPaused() { ... } // 恢复后仍暂�
 ### Task E — `R0-TL-DEVICE-GATE`：5556 完整验收与文档
 
 **Files:**
+
 - Create: `docs/superpowers/reviews/YYYY-MM-DD-timeline-complete-performance-recovery-adversarial-review.md`
 - Modify: `docs/PROJECT-PROGRESS.md`（外环 2/⑦）
 - Evidence: `build_output/timeline_recovery_qa/E_full/`（不入库）
@@ -595,7 +605,7 @@ fun fill_allowed_afterScrubCommit_whenStillPaused() { ... } // 恢复后仍暂�
 ## 8. 回滚方案
 
 | 层级 | 动作 |
-|---|---|
+| --- | --- |
 | 单切片 | `git revert <commit>`；重装上一 APK 至 5556 |
 | 半成品工作区 | 丢弃未提交 diff；回到 `2be5cc9` 或最后绿提交 |
 | 行为 | 默认安全路径（零播放打断）；无灰度 flag 可回退时用 revert |
@@ -606,7 +616,7 @@ fun fill_allowed_afterScrubCommit_whenStillPaused() { ... } // 恢复后仍暂�
 ## 9. 对抗审查闭环（V2 ↔ 审查 V1）
 
 | 审查 ID | 问题摘要 | 计划修订位置 | 关闭状态 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **C1** | 松手补图时序/条件自相矛盾 | §3.0 权威时序；同步 §2.2、§3.2、§4.4、§5.3、Task D | **已关闭（待复审确认）** |
 | **R1** | 缩放起手可发 restore seek | §2.1 H-ZOOM-BEGIN-SEEK；§3.2 PinchZooming；Task C Step 2–3 | **已关闭（待复审确认）** |
 | **R2** | 编码前须外环 2 同步进度 | §2.4；§7.0 门禁 + 文案草案 | **已关闭（待复审确认）** |

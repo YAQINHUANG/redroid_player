@@ -1,12 +1,13 @@
 # 计划对抗审核：R0-TIMELINE-PERF-4X
 
 **修订历史:**
+
 - V1 (2026-07-19): 对照 `docs/superpowers/plans/2026-07-19-timeline-4x-playback-perf.md` 与 `TimelineController`/`TimelineStripView`/`IdleCurrentFrameFillScheduler` 现状。
 
-**结论：通过（可进入 TDD 实施）**
+## 结论：通过（可进入 TDD 实施）
 
 | # | 纬度 | 结果 | 说明 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 选型 | Pass | 事实源 V29 下一项为 4× 性能债；commit/R0-7/全窗 seek/Scrub 已正确排除 |
 | 2 | 根因可证伪 | Pass | H-4X-A/B/C 均有代码锚点：`visibleOnly = densityGestureActive`、`applyIdleGrabResult→refreshSlotsFromCacheOnly`、播放中 750ms Idle |
 | 3 | 红线 | Pass | 不碰 MainGrab/Scrub 预览/缩放 seek；不降游标帧率 |

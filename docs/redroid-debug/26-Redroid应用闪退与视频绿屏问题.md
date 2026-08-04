@@ -1,6 +1,7 @@
 # Redroid 应用闪退与视频绿屏问题
 
 **修订历史:**
+
 - V1 (2026-07-14): 补充既有调试文档的修订历史记录，内容保持不变。
 - V2 (2026-07-14): 更新§2.1根因分析（详见[27号文档](27-Redroid抖音绿线问题深度调研与解决方案.md)）：Mesa YUV bug仅影响SurfaceView路径，TextureView路径正常；新增抖音正式版测试结论（正式版无绿线）。
 
@@ -36,7 +37,7 @@ adb shell getprop ro.hardware.vulkan
 - 已安装 X，但点击后约几秒闪退。
 - `logcat` 出现：
 
-```
+```text
 java.lang.UnsatisfiedLinkError: dlopen failed: library "libyoga.so" not found
     at com.facebook.yoga.YogaNative.<clinit>(...)
 ```
@@ -77,6 +78,7 @@ adb logcat -d | grep -iE "libyoga|UnsatisfiedLink|FATAL EXCEPTION"
 ### 1.4 通用规则
 
 若其他 App 也报 `UnsatisfiedLinkError` 或 `dlopen failed: library "..." not found`，优先：
+
 1. 重新用 arm64_v8a 分包安装；
 2. 安装来源伪装为 `com.android.vending`（若 App 有 PairIP / LicenseCheck 保护）；
 3. 确认 `/data` 已持久化，否则每次重装后账号数据丢失。
@@ -112,7 +114,7 @@ cr.regulad.xyz/redroid/redroid
 
 **可用的 amd64（x86_64）预编译标签（写稿时）**：
 
-```
+```text
 14.0.0_64only_patched_mindthegapps-latest
 15.0.0_64only_patched_mindthegapps-latest   # arm64 only
 ```
@@ -136,6 +138,8 @@ docker ps --filter "ancestor=redroid/redroid" --format "table {{.ID}}\t{{.Image}
 REDCID=$(docker ps --filter "ancestor=redroid/redroid" -q)
 docker inspect $REDCID | jq -r '.[0].Config.Labels, .[0].HostConfig.Binds, .[0].HostConfig.PortBindings, .[0].Config.Cmd'
 ```
+
+<!-- markdownlint-disable MD029 -->
 
 2. **停止并备份容器**（可选，但推荐）：
 
@@ -189,7 +193,9 @@ adb shell pm clear com.google.android.gsf
 adb reboot
 ```
 
-- 如果 GSF ID 变了，再用 `get_gsf_id.py` 取新 ID，到 https://www.google.com/android/uncertified/ 重新提交。
+- 如果 GSF ID 变了，再用 `get_gsf_id.py` 取新 ID，到 <https://www.google.com/android/uncertified/> 重新提交。
+
+<!-- markdownlint-enable MD029 -->
 
 ### 2.4 如果坚持使用 Android 13
 
@@ -214,7 +220,7 @@ python3 -m rds \
 ### 2.5 临时/不可行的方案
 
 | 方案 | 结论 |
-|------|------|
+| ------ | ------ |
 | 修改 `media_codecs.xml` | 无效。green line 是 YUV→surface 渲染问题，不是解码器缺失。 |
 | `setprop debug.stagefright.ccodec 0` | 对 抖音 无效。抖音用自家 `ByteVC1` 解码器，不经过系统 MediaCodec。 |
 | 应用内关硬件解码（抖音） | 抖音无入口，root 原因在系统层，App 内改不了。 |
@@ -253,6 +259,7 @@ docker run -d --name redroid13 --privileged \
 
 > ⚠️ **已验证：对运行中的库做「二进制盲打补丁」不可行，已放弃（设备未改动）。**
 > 实测依据（仅分析本地备份 `libstagefright.so.orig`，**未触碰设备**）：
+>
 > 1. 该库 **stripped + PIC**，`resetFormatIfChanged` 函数名被剥，且 `"color-format"`
 >    字符串走常量池间接寻址，**无法可靠锚定补丁点**；
 > 2. `HAL_PIXEL_FORMAT_YCbCr_420_888` 数值为 **`0x21`**，它与 `HAL_PIXEL_FORMAT_BLOB`
@@ -266,6 +273,7 @@ docker run -d --name redroid13 --privileged \
 > 结论：「外科手术式」二进制 patch 风险收益比极差，**不应尝试**。
 
 **唯一可行的 B 路径 = 从源头构建匹配的 patched `.so`**（不是盲打）：
+
 1. 在 redroid 宿主机用 `regulad/redroid-script` 构建带视频补丁的 Android 13 镜像
    （Docker 构建，非完整 AOSP 编译；当前 regulad 未提供预编译 13，需自建），
    从构建产物里提取 `libstagefright.so`；
@@ -291,7 +299,7 @@ adb reboot
 #### 路线对比
 
 | 路线 | 换镜像 | 丢 /data | 丢 GApps | 难度 | 可逆 |
-|------|--------|----------|----------|------|------|
+| ------ | -------- | ---------- | ---------- | ------ | ------ |
 | A GPU 模式切换 | 否（仅重启容器） | 否 | 否 | 低 | 是 |
 | B 推 patched 库 | 否 | 否 | 否 | 中（需匹配 .so） | 是（有备份） |
 | C 升 14 patched | 是 | 是 | 否（14 镜像内置） | 高 | 否 |
@@ -314,6 +322,7 @@ python docs/redroid-debug/install_apk_as_play.py <package_name> [redroid_ip:port
 ```
 
 它会自动：
+
 1. 从 APKPure 下载 XAPK；
 2. 解压所有 split APK；
 3. 如果同时存在多个 ABI 分包，**优先选择 `arm64_v8a`**；
@@ -335,7 +344,7 @@ adb shell find /data/app -path "*com.example.app*" -name "*.so" | head
 ## 4. 已验证案例
 
 | App | 问题 | 根因 | 解法 |
-|-----|------|------|------|
+| ----- | ------ | ------ | ------ |
 | Grok (`ai.x.grok`) | Play 商店不兼容 / 旁加载后秒退 | PairIP LicenseCheck 校验 `installerPackageName`；Grok 只有 arm64 构建 | 用 `install_apk_as_play.py` 安装 arm64 XAPK，伪装 `com.android.vending` |
 | X (`com.twitter.android`) | 打开闪退，`libyoga.so not found` | X 的 x86_64 分包无 native 库，缺 arm64 分包 | 同上，强制安装 arm64 版本 |
 | 抖音火山版 (`com.ss.android.ugc.live`) / VLC | 视频绿线、彩条 | redroid 标准镜像 Mesa YUV 渲染 bug | 换 `regulad/redroid-script` 的 `patched` 镜像（含 SoftwareRenderer 补丁） |

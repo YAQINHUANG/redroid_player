@@ -32,7 +32,7 @@
 切片 ID：`R0-THUMB-FILL-MINI`（MiniStripThumbnailFill）。
 
 | 项 | 详情（已落地） | 迷你（本切片） |
-|---|---|---|
+| --- | --- | --- |
 | Idle | `detailVisible` | `filmstripVisible` |
 | SEEK-B | `detailVisible && paused` | 同左改 `filmstripVisible` |
 | 关详情 | cancel 后不重调度 | cancel 后对迷你重调度 Idle + SEEK-B |
@@ -43,7 +43,7 @@
 ## 2. 契约（钉死）
 
 | 项 | 契约 |
-|---|---|
+| --- | --- |
 | `filmstripVisible` | `isDetailVisible() \|\| miniStrip 为 null（单测退化）\|\| mini.visibility==VISIBLE` |
 | Idle | 胶片可见；非缩放/非 Scrub/非 exact/非 operating；播放换桶刷帧；≥2× 播放跳过 |
 | SEEK-B | 胶片可见 + paused；其余与详情相同 |
@@ -56,7 +56,7 @@
 ## 3. 文件
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | Modify: `IdleCurrentFrameFillScheduler.kt` | `detailVisible` → `filmstripVisible` |
 | Modify: `IdleCurrentFrameFillSchedulerTest.kt` | 参数更名；新增隐藏拒绝 / 迷你等价放行 |
 | Modify: `TimelineController.kt` | `isFilmstripVisible()`；门禁替换；`closeDetail`/`onHostPauseChanged` 重调度 |
@@ -98,7 +98,7 @@
 ## 5. 验收
 
 | # | 验收项 |
-|---|---|
+| --- | --- |
 | A | 单测：迷你暂停 Idle / SEEK-B 调度；缩放/播放中零 SEEK-B；≥2× 仍跳过播放 Idle |
 | B | 5556：迷你条可见缩略图；暂停可补空槽；HUD/游标不跳（pausedFill 冻结） |
 | C | 详情路径与 1:1 / PERF-4X / MainGrab 红线无回退 |

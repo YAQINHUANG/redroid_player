@@ -1,6 +1,7 @@
 # 14 · 技术验证 APK 方案（Phase 0）
 
 **修订历史:**
+
 - V1 (2026-07-13): 定义最小 P0 APK、测试步骤、指标和通过标准。
 - V2 (2026-07-13): 重心转向"成熟播放器做底座 + 注入 NAS SMB + 时间线"。据用户决策：Phase 0 改为 **mpvKt vs mpv-android 双底座对比 POC**；A7 预览两方案（Surface/Bitmap）实测；A8 缩略图分层策略实测（参考文档 22）；根据用户确认收敛部分前置盲点。
 - V3 (2026-07-13): 补 **构建环境结论**——本机以 **WSL2/Ubuntu** 充当 x86_64 构建机（mpv-android 已实机跑通构建，产物含全部 x86_64 .so）；部署回 Windows 用 `adb.exe`；Redroid 设备 IP `192.168.192.159`。完整坑位与流程见 **文档 24**。
@@ -25,7 +26,7 @@
 mpvKt 已归档，不再构建或比较。仅对 mpv-android 跑以下准入项：
 
 | 准入维度 | 通过证据 |
-|----------|----------|
+| ---------- | ---------- |
 | x86_64 基础播放 | 已有构建、部署、720p 本地播放记录；补目标 4K 文件播放 |
 | VA-API Native 输出 | 构建特性含 VA-API；VA-API 解码帧稳定进入 Android/EGL 输出；宿主机 Video 引擎有对应负载 |
 | SMB 自定义流 | libsmb2 + `mpv_stream_cb_add_ro` 可顺序播放、长跳并取消旧读请求 |
@@ -84,10 +85,12 @@ mpvKt 已归档，不再构建或比较。仅对 mpv-android 跑以下准入项�
   2. **部署 / 联调 Redroid 必须在 Windows 侧用 `adb.exe`**（`D:\Dev\Android\sdk\platform-tools\adb.exe`）——WSL 内没有 adb。
   3. GitHub 在 WSL 内 git clone 受 403 限流，依赖需 Windows 侧克隆后拷入 WSL（见文档 24 坑4）。
 - **Redroid 设备 IP：`192.168.192.159`**（默认 adb 端口 5555）。部署命令（Windows 侧）：
+
   ```bat
   D:\Dev\Android\sdk\platform-tools\adb.exe connect 192.168.192.159:5555
   D:\Dev\Android\sdk\platform-tools\adb.exe install E:\Qin\ai\redroid_player\build_output\mpv-android-x86_64-debug.apk
   ```
+
 - **完整流程、9 个坑、jniLibs→libs 打包陷阱与一键命令**：见 **文档 24**。任何 agent 照文档 24 即可复现构建与部署，无需重新踩坑。
 
 ## 9. LibVLC 分支验证方案（V6 新增）
@@ -99,7 +102,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 ### 9.1 LibVLC AAR 嵌入验证
 
 | 准入维度 | 通过证据 |
-|----------|----------|
+| ---------- | ---------- |
 | AAR 集成 | `org.videolan.android:libvlc-all:X.Y.Z` 成功导入 Android Studio 项目，编译通过 |
 | Surface 绑定 | `LibVLC` + `MediaPlayer` 绑定到 `SurfaceView`/`TextureView`，首帧渲染成功 |
 | 播放控制 | 播放/暂停/seek/停止 均可回调，无 ANR |
@@ -108,7 +111,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 ### 9.2 LibVLC 内建 SMB 验证
 
 | 准入维度 | 通过证据 |
-|----------|----------|
+| ---------- | ---------- |
 | SMB 协议 | LibVLC `mediaLocator` 形式 `smb://user:pass@host/share/path` 可播放 |
 | 多根浏览 | 可枚举多个 SMB share 根目录（非仅单文件路径） |
 | 高码率带宽 | 100Mbps+ 4K 文件经 SMB 连续播放 60s 无缓冲中断 |
@@ -117,7 +120,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 ### 9.3 LibVLC 时间线可行性评估
 
 | 评估维度 | 通过标准 |
-|----------|----------|
+| ---------- | ---------- |
 | 精准 seek | `MediaPlayer.setTime(ms)` 后实际帧与目标偏差 ≤ 1 帧 |
 | 缩略图生成 | LibVLC 是否支持 `Thumbnailer` 或低分辨率输出取帧 |
 | 双实例 | 两个 `MediaPlayer` 实例同时运行无崩溃（V2 功能，不阻塞 V1） |
@@ -137,7 +140,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 两分支验证完成后，按以下维度对比冻结底座：
 
 | 维度 | 权重 | mpv-android | LibVLC |
-|------|------|-------------|--------|
+| ------ | ------ | ------------- | -------- |
 | 4K 硬解可用性 | 高 | VA-API POC 结果 | MediaCodec/VA-API 结果 |
 | SMB 集成成本 | 高 | 需自建 libsmb2 + stream_cb | 内建，需验证多根与高码率 |
 | 时间线控制精度 | 中 | libmpv 帧级 seek | LibVLC setTime 精度 |
@@ -156,7 +159,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 ### 11.1 测试文件规格
 
 | 参数 | 值 |
-|------|-----|
+| ------ | ----- |
 | 分辨率 | 3840×2160 |
 | 编码 | HEVC Main 10 / H.264 High |
 | 码率 | 50–100 Mbps |
@@ -184,7 +187,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 已于 2026-07-13 完成 mpv-android x86_64 的**构建 → 部署 → 启动 → 本地视频播放**验证，Redroid 设备 `192.168.192.159:5555`。
 
 | 验证项 | 结果 | 关键证据 |
-|--------|------|----------|
+| -------- | ------ | ---------- |
 | APK 安装 | ✅ 成功 | `adb install` 返回 `Success`；包名 `is.xyz.mpv` 已安装 |
 | App 启动 | ✅ 成功 | 主界面（打开目录树 / 打开 URL / 旧文件选择器 / 设置）正常渲染 |
 | 本地 720p H.264 播放 | ✅ 成功 | 测试片 `test_assets/sample_720p_h264.mp4` 播放至 EOF；画面为彩条测试图；logcat `playback restart complete` |
@@ -194,6 +197,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 | 720p 软解 | ✅ 成功 | 回退 `software decoding` 后 720p 30fps 正常播放 |
 
 **关键结论**：
+
 1. **mpv-android 默认 x86_64 构建已跑通基础播放，但尚未证明 4K 硬解能力**。MediaCodec 本次启动失败，同时出现 `surface`/`native_window` 为空；这只能说明当前调用时序或配置未成功，不能单凭该日志断言设备没有可用 MediaCodec 硬解器。
 2. **硬解目标必须启用 VA-API**：`/dev/dri` 已透传，但 libmpv 构建时未启用 `vaapi`。若继续使用 mpv-android，需要修改 `buildscripts/deps/mpv` / FFmpeg 的 meson/build 配置以启用 VA-API，并确保 Redroid 容器内有 `libva` + Intel iHD 驱动（`i965_drv_video` / `iHD_drv_video`）可用。
 3. **mpvKt 不再验证**：其上游已归档，不能作为 4K 硬解或生产 Fork 的回退。需要把 VA-API 构建、输出互操作与性能证据集中在 mpv-android。
@@ -205,7 +209,7 @@ LibVLC 优先验证的是"内建 SMB + AAR 可嵌入"，而非"官方声称硬�
 在 Redroid 13 x86_64 上，分别以 MediaStore `content://` URI 启动 mpv-android、Nova Video Player 6.4.40 与 VLC Android 3.7.0，测试 720P H.264 和 4K HEVC Main 10（3840×2160、30 fps、约 20 Mbps）短样片。
 
 | 候选 | 4K 结果 | 可判定证据 | 后续动作 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | mpv-android | 到达 EOF | MediaCodec 两条路径失败，日志明确为软件解码 | 验证 VAAPI/宿主 GPU 与自定义 SMB 输入 |
 | Nova Video Player | 未完成播放 | 硬件组件不可用，软件 HEVC 组件初始化失败 | 仅保留交互参考 |
 | VLC Android / LibVLC | 到达 EOF | `libvlc input: EOF reached`；硬解状态未知 | 已证伪放弃 |

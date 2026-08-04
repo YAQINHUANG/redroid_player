@@ -1,6 +1,7 @@
 # 实现对抗审查：R0-TL-PLAYING-STRIP-UX（分支 A）
 
 **修订历史:**
+
 - V1 (2026-07-20): 分支 A 文档关闭轮次；零业务源码 diff；实现侧对抗审查记 N/A。
 
 ---
@@ -10,7 +11,7 @@
 **N/A — 仅文档关闭（分支 A）。**
 
 | 分级 | 数量 |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | Required | **0**（无业务改动可审） |
 | Suggestion | **0** |
@@ -18,7 +19,7 @@
 ## 范围说明
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 分支 | A（用户确认播放中迷你条+详情条空槽观感可接受） |
 | 业务 diff | **无** `TimelineStripView` / `TimelineController` / 单测变更 |
 | PLAY-ZERO | 未触碰；既有 `TimelinePlayingPathZeroSideEffectTest` 等保持 |

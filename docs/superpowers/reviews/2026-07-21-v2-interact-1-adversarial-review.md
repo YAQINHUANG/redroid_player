@@ -17,7 +17,7 @@
 ### 2.1 需求维度
 
 | 编号 | 级别 | 问题 | 修复 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | C1 | Critical | `FavoriteController.addFavorite` 把完整 URI（`nassmb://smb/r3/Movies/test.mkv`）存入 `QuickAccessEntity.path`，但 `HomeFragment.onQuickAccessClick` 用 `SmbUriBuilder.build(rootId, item.path)` 重建 URI 会产生双重前缀 `nassmb://smb/r3/nassmb://smb/r3/Movies/test.mkv`，导致点击收藏项无法播放 | 改用 `SmbUriBuilder.parse(path).second`（pathInShare）存入，与 `FileBrowserFragment.addBookmark` 一致 |
 | C1-1 | Critical | PRD 原文「收藏列表在播放器菜单**或快速访问中**可访问」，需确认入口存在 | `HomeFragment` 已有快速访问列表（`quickAccessList` RecyclerView），PRD 满足 |
 | H1 | High | `HomeFragment.onQuickAccessClick` 仅有 `smb_video` 和 `smb_dir` 分支，缺少 `local_video` 分支；本地视频收藏点击无响应 | 加 `local_video` 分支，直接用 `item.path` 启动 `MPVActivity` |
@@ -25,7 +25,7 @@
 ### 2.2 模块维度
 
 | 编号 | 级别 | 问题 | 修复 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | H2-1 | High | `longPressHandler` 未在 `onPauseImpl` / `onDestroy` 清理，退后台后 500ms 内仍可能触发 `longPressRunnable` → `onPropertyChange(LongPressSpeed)` 操作已销毁的 player | `onPauseImpl` + `onDestroy` 加 `longPressHandler.removeCallbacks(longPressRunnable)`；`onPropertyChange` 入口加 `if (!activityIsForeground) return` 守卫 |
 | H2-2 | High | `addCurrentFavorite` 在 `GlobalScope.launch` 内无 try-catch，数据库异常被静默吞掉（与 `saveRecent` 模式不一致） | 加 try-catch，对齐 `saveRecent` 模式 |
 | H2 | High | 倍速状态泄漏：退后台后 `LongPressSpeed` 分支仍可能执行 `MPVLib.setSpeed` | 见 H2-1 第 3 条，onPropertyChange 入口守卫 |
@@ -40,14 +40,14 @@
 ### 2.4 回归维度
 
 | 编号 | 级别 | 问题 | 修复 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | - | - | 时间线硬门禁保持：`DisabledPreviewProvider` 未改；`grabThumbnail`/`screenshot-raw` 未引入；双指缩放代码未触碰 | 无需修复 |
 | - | - | GestureZone 锁定规则保持：VIDEO/TIMELINE/SEEKBAR 互斥锁未改 | 无需修复 |
 
 ### 2.5 文档维度
 
 | 编号 | 级别 | 问题 | 修复 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | DH1 | High | `PROJECT-PROGRESS.md` 未同步 V52 | 待内环⑦修复（本报告同步落盘后即修） |
 | DH2 | High | 缺少 V52 对抗审查报告 | 本报告 |
 | M1 | Medium | `build.gradle` 修改未列入计划文件清单 | plan V4 同步补入（实际 plan 保留 V3 不再修订，本报告说明） |
@@ -72,7 +72,7 @@
 - **回归维度**：时间线硬门禁保持；GestureZone 锁定规则保持；5556 真机 6 项场景全部 PASS。通过。
 - **文档维度**：`PROJECT-PROGRESS.md` V52 同步；本报告落盘；`build.gradle` 修改说明见 §5。通过。
 
-**第二轮结论：0 Critical / 0 High / 1 Low（不阻断）**
+### 第二轮结论：0 Critical / 0 High / 1 Low（不阻断）
 
 - L-1（Low）：`onPropertyChange` 入口守卫 `if (!activityIsForeground) return` 拦截范围超出 `LongPressSpeed` 分支，覆盖所有 `PropertyChange` 类型；属于修复偏保守，未来若有后台属性变更需求需细化。不阻断交付。
 
@@ -108,7 +108,7 @@
 5556 真机 6 项场景验证（详见 `build_output/v2_interact_1_qa/v2_interact_1_qa_summary.txt`）：
 
 | 场景 | 结论 |
-|---|---|
+| --- | --- |
 | 长按倍速 | PASS |
 | 双击快进/后退 | PASS |
 | 画面横滑 | PASS |

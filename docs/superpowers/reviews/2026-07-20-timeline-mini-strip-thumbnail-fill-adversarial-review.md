@@ -1,6 +1,7 @@
 # 实现对抗审核：迷你条缩略图补图（R0-THUMB-FILL-MINI）
 
 **修订历史:**
+
 - V1 (2026-07-20): 对照计划与 diff / 单测 / 5556 证据审核。
 
 ## 结论
@@ -10,7 +11,7 @@
 ## 对照计划
 
 | 契约项 | 结果 |
-|---|---|
+| --- | --- |
 | `detailVisible`→`filmstripVisible` | ✓ Scheduler + 全测试参数 |
 | `isFilmstripVisible()` | ✓ 详情 \|\| mini 非 GONE（无 View 退化 true） |
 | `closeDetail` 重调度 | ✓ Idle + post SEEK-B |
@@ -21,7 +22,7 @@
 ## 对抗点
 
 | # | 风险 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | 1 | 底栏 `bottomControls=GONE` 时子 View 仍 `VISIBLE`，门禁仍放行 | **有意接受**：隐藏底栏仍可后台填 cache，再显控件即有图；勿改用 `isShown()` |
 | 2 | 真机 B 段 `pausedFill=0`，仅见连续 `idleFill` | **观察**：B 段 playBtn 切换不稳，片源仍在推进；单测 `pausedMini_*` / `onHostPauseChanged_mini_*` 绿；A 段无详情 Idle 已强证据 |
 | 3 | `closeDetail` cancel 后立刻 schedule 与 Restoring 竞态 | **可接受**：与 `openDetail` 同 `main.post` 模式；既有 cancel/restore 测试仍绿 |

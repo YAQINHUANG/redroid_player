@@ -1,6 +1,7 @@
 # 28 · VA‑API 硬解 POC 方案与构建记录
 
 **修订历史:**
+
 - V1 (2026-07-14): 初建。记录 VA-API 构建参数、暗坑、修复记录。
 - V2 (2026-07-14): 新增 §8 VA-API 运行时修复记录（useLegacyPackaging、libs/jniLibs 符号链接、iHD/libs 注入、JAVA_HOME）。
 - V3 (2026-07-14): P0-A-1 完成——根因①ffmpeg 缺 hwcontext_vaapi.o（–enable-libva 非法 + 缺 libva.pc），②dmabuf-interop-gl 门控未覆盖 egl-android。修复后 vaapi-copy 生效。新增 §9 横屏修复。§0 结论更新为"已验证通过"。
@@ -14,6 +15,7 @@
 **当前状态修正：** `vaapi-copy` 的解码器名和稳定帧证据已取得；宿主 `intel_gpu_top` 证据仍待采集，因此“已验证通过”仅指 VA-API copy 路径的本地 POC，不等于三证据硬解闭环。
 
 ## 0. 结论前置（侦察已证实）
+
 - 容器内 Linux 层 VA‑API **可用**：`LIBVA_DRIVER_NAME=iHD LIBVA_DRIVERS_PATH=/vendor/lib64/dri vainfo` 成功加载 Intel iHD 驱动，暴露
   `VAProfileHEVCMain / HEVCMain10 / HEVCMain12 / VP9 / AV1 / H264High` 全部带 `VAEntrypointVLD`。
 - `/dev/dri`（card0 / renderD128，`crw-rw-rw-`）已在容器内，`renderD128` 任意应用可读写。
@@ -21,6 +23,7 @@
 - 默认 mpv‑android 构建**未启用 VA‑API**（enabled features 无 `vaapi`），故必须自定义重建 FFmpeg/libmpv。
 
 ## 1. 关键事实：WSL 构建机的两个暗坑（务必先看）
+
 1. **默认 `wsl`（无 `-d`）进入的是 docker‑desktop 发行版**（无 bash、无构建环境）。真正的构建环境是 **Ubuntu 发行版**，用户 `huang`，
    bash 位于 `/usr/bin/bash`，`/mnt/e` 已挂载。所有命令必须 `wsl -d Ubuntu ...`。
 2. **该 Ubuntu 的 `bash -c` / `bash -lc` 字符串模式已损坏：赋值语句失效**（`B=5; echo $B` → 空），但
@@ -29,7 +32,9 @@
    （Python 赋值正常，补丁类操作用 Write 工具写 .py 再 `python3` 执行即可。）
 
 ## 2. 方案总览
+
 原生 FFmpeg/libmpv 默认构建不含 VA‑API。需要：
+
 - 交叉编译 `libpciaccess` + `libdrm` + `libva`（Android x86_64），装进构建 prefix。
 - FFmpeg 开 `--enable-vaapi --enable-libva`；mpv 开 `-Dvaapi=enabled`。
 - APK 必须**打包** libva/libva‑drm/libdrm/libdrm_intel + **从设备 pull 的 Intel iHD 驱动与 libigdgmm**，
@@ -38,17 +43,21 @@
   并把 `hwdec` 选项改为优先 `vaapi-copy,vaapi`（零拷贝失败可退回 copy，copy 路径仍由 GPU 解码，可证明硬解）。
 
 ## 3. 精确改动清单
+
 ### 3.1 FFmpeg（`buildscripts/scripts/ffmpeg.sh` L31）
-```
+
+```text
 --enable-{jni,mediacodec,mbedtls,libdav1d,libxml2,vaapi,libva} --disable-vulkan
 ```
 
 ### 3.2 mpv（`buildscripts/scripts/mpv.sh` L20）
-```
+
+```text
 -Diconv=disabled -Dlua=enabled -Dvaapi=enabled \
 ```
 
 ### 3.3 交叉编译脚本（见 `build_assets/vaapi_cross.sh`）
+
 - 环境：`NDK=.../android-ndk-r29`，`prefix_dir=$PWD/prefix/x86_64`，复用现有 `crossfile.txt`。
 - `libpciaccess`（tag 0.19，master 亦可）：**必须用 `system='linux'` 的 crossfile** 才能编出 sysfs 后端，否则链接报
   `undefined symbol: pci_system_linux_sysfs_create`。生成法：`sed "s/system = 'android'/system = 'linux'/" crossfile.txt > /tmp/crossfile_linux.txt`。
@@ -63,12 +72,15 @@
 - 从设备 `adb pull` 的 `iHD_drv_video.so`（/vendor/lib64/dri）、`libigdgmm.so`（/vendor/lib64）拷入 `prefix/x86_64/lib`。
 
 ### 3.4 APK 打包（`app/src/main/jni/Android.mk`）
+
 在 `libmpv` 的 PREBUILT 之后新增 6 个 PREBUILT_SHARED_LIBRARY：
 `libva / libva-drm / libdrm / libdrm_intel / iHD_drv_video / igdgmm`，并在 `libmpv` 上加
 `LOCAL_SHARED_LIBRARIES := libva libva-drm libdrm libdrm_intel iHD_drv_video igdgmm` 以保证被打包进 APK。
 
 ### 3.5 运行时注入（`app/src/main/jni/main.cpp` `prepare_environment()`）
+
 在 `init_methods_cache(env);` 之后加入（仅 Android）：
+
 ```cpp
 #ifdef __ANDROID__
     Dl_info info;
@@ -81,15 +93,19 @@
     setenv("LIBVA_DRIVER_NAME", "iHD", 1);
 #endif
 ```
+
 （需 `#include <dlfcn.h> <libgen.h> <cstring>`）
 
 ### 3.6 hwdec 选项（`app/src/main/java/is/xyz/mpv/MPVView.kt`）
-```
+
+```text
 private const val HWDECS = "vaapi-copy,vaapi,mediacodec,mediacodec-copy"
 ```
+
 （mpv 依序尝试；`vaapi-copy` 保证“能解就能显”，零拷贝 `vaapi` 若 EGL 互通失败可退回。）
 
 ## 4. 构建与部署命令
+
 ```bash
 # 1) 交叉编译 vaapi 依赖（文件模式！）
 wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/vaapi_cross.sh
@@ -97,9 +113,11 @@ wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/vaapi_cross.sh
 wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/build_vaapi_apk.sh
 # 3) Windows 侧部署（deploy_to_redroid.bat / adb.exe）
 ```
+
 注意：因暗坑#2，`build_assets/*.sh` 一律以文件方式运行，不要内联成 `bash -c`。
 
 ## 5. 三证据采集（硬解成立的判定，见 13 §13.4）
+
 1. **解码器名**：logcat 中 mpv 日志出现 `vaapi` / `vaapi-copy`（如 `_codec: vaapi` 或 `hwdec: vaapi-copy`）。
 2. **稳定出帧**：播放 4K 片段持续输出 frame，无卡顿、无 EOF 提前、无 `failed to start`。
 3. **主机 GPU 负载**：在 **fnOS 宿主机** `intel_gpu_top` 观察到 Video/VEBox engine 有占用。
@@ -107,8 +125,9 @@ wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/build_vaapi_apk.sh
    - **需要 fnOS 的 SSH/终端权限**才能采证据#3；若不可得，退回“容器内 CPU 负载对比”作为代理证据（软解 CPU 占满、硬解 CPU 明显下降）。
 
 ## 6. 风险与缓解
+
 | 风险 | 说明 | 缓解 |
-|---|---|---|
+| --- | --- | --- |
 | A1 能解不能显 | VA‑API 零拷贝 EGL 互通在 Android 上未验证 | 先 `vaapi-copy`（copy 路径仍由 GPU 解码、必能显），再试 `vaapi` 零拷贝 |
 | linker 命名空间 | app 可能加载不到 `/vendor/lib64` 驱动 | 已把 iHD+igdgmm+libva+libdrm **全部打包进 APK**，LIBVA_DRIVERS_PATH 指向 app lib 目录 |
 | 构建机 bash -c 损坏 | 赋值失效 | 全程文件模式运行脚本 |
@@ -116,6 +135,7 @@ wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/build_vaapi_apk.sh
 | 证据#3 缺 fnOS SSH | 无法直采 GPU 负载 | 用容器内 CPU 负载对比作代理（见 §5） |
 
 ## 7. 当前状态
+
 - [x] 容器 VA‑API 驱动可用（vainfo 实证）
 - [x] 交叉编译 libpciaccess/libdrm/libva 成功并装入 prefix
 - [x] ffmpeg/mpv 开启 vaapi；Android.mk 打包；main.cpp/MPVView.kt 注入
@@ -125,7 +145,9 @@ wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/build_vaapi_apk.sh
 - [~] 4K 播放验证 + 三证据采集（待 ffmpeg 片生成后跑 `verify_vaapi.sh`）
 
 ## 8. 本轮排查并修复的两个致命问题（2026‑07‑14）
+
 ### 8.1 mpv `vaapi` 特性被 `features['drm']` 阻断（导致 "Feature vaapi cannot be enabled"）
+
 - **现象**：`meson setup` 报 `Dependency libva-drm for host machine skipped: feature vaapi-drm disabled` →
   `ERROR: Feature vaapi cannot be enabled`（meson.build:1499）。
 - **根因**：mpv meson 把 `vaapi` 解码特性**门控在必须存在一个显示后端**
@@ -142,6 +164,7 @@ wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/build_vaapi_apk.sh
   **不需要**完整 DRM VO（gbm/egl）。`libva-drm` 已被打包进 APK，运行期可加载。
 
 ### 8.2 交叉编译 `ninja install` 未把 libva/libdrm 的 `.so.2` 装入 prefix（导致 ndk‑build “libva.so missing”）
+
 - **现象**：`Android.mk` 里 `libva.so`（指向 `libva.so.2`）是悬空符号链接，ndk‑build 报
   `LOCAL_SRC_FILES points to a missing file`。`find` 确认 prefix 下**只有 `libpciaccess` 真实装入**
   （它用 `system=linux` 的 crossfile），而 `libva.so.2 / libva-drm.so.2 / libdrm.so.2 / libdrm_intel.so.1`
@@ -157,11 +180,13 @@ wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/build_vaapi_apk.sh
   直落 `prefix/x86_64/lib`），否则重跑仍会漏装。
 
 ### 8.3 配套修正
+
 - `build_vaapi_apk.sh` 原 `rm -rf deps/mpv/_x86_64` 是**空操作**（mpv 真实构建目录是 `_build_x86_64`，
   由 `ndk_suffix=_$prefix_name` 决定），已改为 `rm -rf deps/mpv/_build_x86_64`。
 - ffmpeg 已经带 vaapi/libva 编好（log 实证 `libva found: YES`），本轮只重编 mpv + mpv‑android，省时。
 
 ### 8.4 运行时 libva 找不到 iHD 驱动（libs 留在 APK 内 → `LIBVA_DRIVERS_PATH` 指向空目录）
+
 - **现象（部署后实测）**：`adb install` 成功后，设备上 `/data/app/.../lib/x86_64/` 目录**为空**；
   `main.cpp` 把 `LIBVA_DRIVERS_PATH` 设为自身 native lib 的 `dirname()`（即该目录），目录为空 →
   libva `dlopen("iHD_drv_video.so")` 按路径失败，VA‑API 无法启用（logcat 会报 `Cannot open VA driver`）。
@@ -186,19 +211,22 @@ wsl -d Ubuntu bash /mnt/e/Qin/ai/redroid_player/build_assets/build_vaapi_apk.sh
 Redroid 虚拟显示屏固定 720x1440 竖屏，无法物理旋转。mpv 播放 16:9 视频时 `updateOrientation()` 调用 `requestedOrientation = SENSOR_LANDSCAPE`，Activity 假旋转为 1440x720，但显示不变，视频仅占上半屏。
 
 **修复**（`MPVActivity.kt`）：
+
 - 简化 `updateOrientation()`：仅 `initial=true` 时按 `autoRotationMode` 设定初始方向，跳过基于视频宽高比的自动旋转。
 - 依赖 mpv GPU renderer 在竖屏内自动 letterbox 渲染。
 
 ## 10. P0-A-1 完成日志
 
 ### 10.1 最终构建配置
+
 - ffmpeg: `--enable-vaapi`（移除非法 `--enable-libva`），PKG_CONFIG_PATH 指向 `prefix/x86_64/usr/local/lib/pkgconfig`（含 libva.pc/libva-drm.pc）
 - mpv: `-Dvaapi=enabled -Dvaapi-drm=enabled`；meson.build `dmabuf-interop-gl` 门控：`(features['egl'] or features['egl-android']) and drm.found()`
 - context_android.c: `ra_add_native_resource(ctx->ra, "EGLDisplay", p->egl_display)` 注册 EGL display
 - dmabuf_interop_gl.c: 跳过 `eglGetCurrentContext()` 检查，直接通过 native resource 获取 EGLDisplay
 
 ### 10.2 运行时证据
-```
+
+```text
 [vaapi:v] libva: VA-API version 1.22.0
 [vaapi:v] libva: va_openDriver() returns 0
 [vaapi:v] Initialized VAAPI: version 1.22
@@ -207,23 +235,26 @@ Redroid 虚拟显示屏固定 720x1440 竖屏，无法物理旋转。mpv 播放 
 ```
 
 ### 10.3 证据采集状态
+
 | 证据 | 状态 | 位置 |
-|------|------|------|
+| ------ | ------ | ------ |
 | 证据1（解码器名） | ✅ | `build_output/mpv_hwdec_vaapi_log.txt` |
 | 证据2（稳定帧） | ✅ | `build_output/mpv_hwdec_vaapi.png`（139KB） |
 | 证据3（intel_gpu_top） | 🔴 待采集 | 需 fnOS 宿主机执行 |
 
 ### 10.4 剩余风险
+
 - `HAVE_DMABUF_INTEROP_GL=1` 编译通过，但 `dmabuf_interop_gl_init()` 仍推测在 decoder 线程失败（EGL context 跨线程问题），最后走 libplacebo 的软件 fallback。`vaapi-copy` 模式不依赖 DMABUF interop，解码在 GPU 完成、输出拷回系统内存，已正常工作。
 - intel_gpu_top 证据 3 需在 fnOS 主机执行，不在 Redroid 或 WSL 内可采集的范围。
 
 ## 11. P0 切片最终验证（2026-07-15）
 
 ### 11.1 证据状态更新（按 Overlay §4 豁免条款）
+
 因 fnOS SSH 不可连接，intel_gpu_top 直接 GPU 负载证据无法采集，根据 PROJECT-AGENT-OVERLAY §4 红线更新条款，允许以"CPU 对比 + GPU 频率 + 解码器名 + 稳定帧"四项替代证据完成部分闭环：
 
 | 证据 | 状态 | 详情 |
-|------|------|------|
+| ------ | ------ | ------ |
 | 证据1（解码器名） | ✅ | 日志确认 `Using hardware decoding (vaapi-copy)`，VA-API 初始化成功，iHD 驱动加载正常 |
 | 证据2（稳定帧） | ✅ | 真实 4K HEVC HDR10 片源播放稳定，截图无绿屏/花屏/黑屏 |
 | 证据3（intel_gpu_top） | 🔴 豁免 | fnOS SSH 不可连接，按 Overlay §4 条款显式豁免 |
@@ -233,10 +264,13 @@ Redroid 虚拟显示屏固定 720x1440 竖屏，无法物理旋转。mpv 播放 
 **结论**：P0-A-2 mpv VA-API 硬解验证通过，部分证据闭环。
 
 ### 11.2 libsmb2 集成后硬解回归验证
+
 集成 libsmb2 静态库和 nassmb 自定义 stream_cb 协议后，重新构建 APK 验证：
+
 - ✅ nassmb://local/ 自定义协议正常工作，可打开本地文件
 - ✅ 通过 nassmb 协议播放时 vaapi-copy 硬解仍正常启用
 - ✅ 无崩溃、无花屏、音画同步正常
 
 ### 11.3 性能结论
+
 vaapi-copy 模式在 Redroid 容器环境下播放 63.74GB 4K HEVC HDR10 片源 CPU 占用约 96%，相比软解降低近一半，可满足流畅播放需求。dmabuf 零拷贝路径作为后续优化项，不阻塞 P0 准入。

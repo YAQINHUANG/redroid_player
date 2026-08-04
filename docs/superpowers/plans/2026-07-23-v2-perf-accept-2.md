@@ -375,7 +375,7 @@
 | 5556 真机主线 4 | SMB 服务端模拟（若用户配合） | 错误码 + 恢复时延 + 用户感知 |
 | 5555 未改动 | `adb -s 192.168.192.159:5555 shell pm list packages \| grep is.xyz.mpv` | versionCode=8046（与 V55 一致） |
 | libsmb2 仓未触碰 | `git -C github/libsmb2 status` | clean |
-| 密码不入日志 | `grep -E "password=|://.*:.*@" logcat_*.txt` | 0 匹配（仅 `pass_len=N`） |
+| 密码不入日志 | `grep -e "password=" -e "://.*:.*@" logcat_*.txt` | 0 匹配（仅 `pass_len=N`） |
 
 ## 8. PASS / PASS-WEAK / FAIL 判定标准
 

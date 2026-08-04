@@ -1,6 +1,7 @@
 # R0-TIMELINE-RENDER-A：胶片槽位几何对齐 Implementation Plan
 
 **修订历史:**
+
 - V3 (2026-07-19): 用户验收：槽/条须按 **9:16（宽:高）**；播放区迷你条仍显「拉伸」。根因：迷你条 44dp 胶片带把槽高拉满成扁长方形。契约：**槽高=槽宽×16/9**；`slotContentRect` 迷你/详情同源；`player.xml` 条高与 `dimens`/`FilmstripSlotGeometry` 同步（约 105dp / 119dp）；绘制仍 fitCenter。
 - V2 (2026-07-19): 用户验收 IdleCurrentFrameFill 后反馈槽位过大+拉伸变形。契约修订：**默认槽宽 72dp→48dp**（Strip/Controller/`ThumbnailSlotPlanner.DEFAULT_SLOT_WIDTH_PX` 同步）；绘制与缓存缩放改为 **fitCenter / fitInside**（保持 bitmap 宽高比，letterbox/pillarbox），禁止 `FIT_XY`/stretch 填满槽位。
 - V1 (2026-07-19): 初版——槽宽与 planner 对齐为 72dp；深色玻璃色板。
@@ -44,7 +45,7 @@
 ## 2. 文件
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | `timeline/FilmstripSlotGeometry.kt` | 纯函数 left/right；`DEFAULT_SLOT_WIDTH_DP=48` |
 | `timeline/FilmstripBitmapFit.kt` | fitInside / fitCenter 纯几何（V2） |
 | `timeline/ThumbnailSlotPlanner.kt` | 暴露 `slotWidthPx`；默认常量 48 |

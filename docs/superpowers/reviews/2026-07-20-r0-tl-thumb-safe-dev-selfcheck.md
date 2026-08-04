@@ -1,12 +1,13 @@
 # Task D `R0-TL-THUMB-SAFE` 开发自检要点（供对抗审查）
 
 **修订历史:**
+
 - V1 (2026-07-20): 开发 Agent（`cursor-grok-4.5-high-fast`）落地后自检清单；未 commit、未 push；未装 5556；**未过内环⑥**——不得标 Closed。
 
 ## 范围对照
 
 | 计划边界 | 落地事实 |
-|---|---|
+| --- | --- |
 | 独占 `canFillThumbnails()` | `TimelineController.canFillThumbnails(treatAsPaused)`：非 density/scrub/exact/operating 且（暂停或 pause 事件权威） |
 | Idle / SEEK-B 入口统一门禁 | `maybeScheduleIdleFill` / `maybeSchedulePausedAdjacentFill` 入口走 `canFillThumbnails` |
 | 松手 §3.0 | `endDensityGesture` / `confirmExactSeek` / `failExactSeek`：restore → refresh×1 → `if (canFill) schedule`（含 Idle+SEEK-B） |
@@ -21,7 +22,7 @@
 ## RED→GREEN
 
 | 用例 | 文件 | 结果 |
-|---|---|---|
+| --- | --- | --- |
 | `fill_blocked_whilePlayingScrubbingOrPinching` | `TimelineThumbSafeFillGateTest` | GREEN |
 | `fill_blocked_afterGesture_whenRestoredToPlaying` | 同上 | GREEN |
 | `fill_allowed_whenUserPaused_detailOrMiniVisible` | 同上 | GREEN |
@@ -48,7 +49,7 @@
 ## 5556
 
 | 项 | 状态 |
-|---|---|
+| --- | --- |
 | install -r 仅 5556 | **本轮未做** |
 | 1× 4K SMB 暂停补图目视 | **未做**（归 Task E / 既有 SEEK-B 证据可参考） |
 | 宣称 D Closed | **禁止** |

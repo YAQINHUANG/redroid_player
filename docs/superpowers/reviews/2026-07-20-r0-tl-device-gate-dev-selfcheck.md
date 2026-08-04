@@ -1,6 +1,7 @@
 # Task E `R0-TL-DEVICE-GATE` 开发自检要点（供主项目管理复审）
 
 **修订历史:**
+
 - V1 (2026-07-20): 开发 Agent E（`composer-2.5-fast`）执行 Task E Step 1–2 尝试 + 文档同步；未 commit、未 push；**不得**标整体交付 Closed。
 
 ---
@@ -8,7 +9,7 @@
 ## 范围对照
 
 | 计划 Step | 落地事实 |
-|---|---|
+| --- | --- |
 | Step 1 全量 test + assemble | `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` **BUILD SUCCESSFUL** |
 | Step 2 仅 5556 安装 + 4K SMB 契约 | install Success；已用 `timeline_4k_smb_100s.mp4` 打开 `MPVActivity`；**B/C 完整门禁未采** |
 | Step 3 内环⑥ E 对抗审查 | **未做**（归主项目管理 / 独立审查 Agent） |
@@ -17,7 +18,7 @@
 ## 前置切片状态（用户给定 + 文档核对）
 
 | 切片 | 代码对抗审查 | 真机 Closed |
-|---|---|---|
+| --- | --- | --- |
 | A PLAY-ZERO | **通过** | **否** |
 | B SCRUB-SURFACE | **通过** | **否** |
 | C ZOOM-VELOCITY | **通过** | **否** |
@@ -38,7 +39,7 @@ install -r: Success
 根目录：`build_output/timeline_recovery_qa/`
 
 | 子目录 | 已采 | 未采 / 阻塞 |
-|---|---|---|
+| --- | --- | --- |
 | `E_full/` | install_baseline.txt、session_summary.md、README | 总审 logcat 包 |
 | `A_play_zero/` | MPVActivity 1× 播放 32s；过滤 logcat 0 行 fill 字符串 | 目视 30s、playingPath 计数、log 可见性 |
 | `B_scrub/` | 沿用 C3/B 安装基线 README | **拖动 15s** 人工剧本 |
@@ -54,7 +55,7 @@ install -r: Success
 ## D 审查 Suggestion 吸收
 
 | ID | 处置 |
-|---|---|
+| --- | --- |
 | S1 pinch 微序 | **未改**（Task E 范围外；非阻塞） |
 | S2 scrub 对称单测 | **未改**（可选；不影响 E 文档） |
 | S3 晚到 Idle grab | **未改**（E 前可收紧；本轮未动源码） |
@@ -64,7 +65,7 @@ install -r: Success
 ## 是否可交主项目管理复审
 
 | 问题 | 答案 |
-|---|---|
+| --- | --- |
 | E 开发侧 Step 1 + 文档同步 | **是**（可交审 diff + 本自检 + 证据目录） |
 | E 内环⑥对抗审查 | **否**（未写 E 对抗审查文档；真机债未关） |
 | 整体切片 E Closed | **否** |

@@ -1,12 +1,13 @@
 # 计划对抗审查：时间线完整功能与性能修复
 
 **修订历史:**
+
 - V1 (2026-07-20): 独立对抗审查 Agent（`cursor-grok-4.5-high-fast`）对 `docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md` V1 做完整计划审查；基线 `2be5cc9`；主工作流 `code-review-bugfix` + `performance-optimization` / `verification-before-completion` 覆盖。本轮只审计划，未改业务源码、未 commit、未 push。
 - V2 (2026-07-20): 独立对抗**复审** Agent（`cursor-grok-4.5-high-fast`，与计划修订开发 Agent 分离）核对计划 V2 对初审 C1/R1–R6 的关闭是否在正文成立；抽查源码/codegraph 与 `PROJECT-PROGRESS` V40。本轮只更新本审查文档，未改业务源码、未 commit、未 push。
 
 ---
 
-# 复审 V2（计划修订后）
+## 复审 V2（计划修订后）
 
 ## 复审结论
 
@@ -23,7 +24,7 @@
 ## 复审范围与方法
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 被审计划 | `docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md` **V2**（文首修订历史已确认） |
 | 初审 | 本文 V1：有条件通过（Critical 1 + Required 6）；禁止编码 |
 | 基线 | `git rev-parse HEAD` = `2be5cc9` |
@@ -36,7 +37,7 @@
 ## 原 C1 / R1–R6 关闭状态表
 
 | ID | 初审问题摘要 | 复审判定 | 正文关闭证据（非仅映射表） | 说明 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **C1** | 松手补图时序/混合条件自相矛盾 | **已关闭** | §3.0 唯一权威时序（先 restore → cache-only refresh×1 → 仅仍暂停才 Fill）；明确禁止「先 SafeIdleFill 再 restore」；§2.2 / §3.2 相位图 / §4.4 / §5.3 / Task C·D 均回指 §3.0；`refreshSlots ≠ SEEK-B` | 与现码 `endDensityGesture` 缺陷方向一致；实施路径可执行 |
 | **R1** | 缩放起手 `dispatchRestore=true` 可发 restore seek | **已关闭** | §2.1 H-ZOOM-BEGIN-SEEK；§3.2 `PinchZooming` 起手 abandon + `dispatchRestore=false`；Task C Step 2–3 RED（begin→end `zoomSeekCount==0`） | 基线 L348 仍为 `true`，计划把修复钉在 Task C，口径正确 |
 | **R2** | 编码前须外环 2 同步进度 | **已关闭** | 计划 §2.4 + **§7.0** 门禁与文案草案；工作区 `PROJECT-PROGRESS` **V40** 已写入 HEAD=`2be5cc9`、PLAY-A 将被取代、R0-2 手感重开、待复审/禁止编码 | V40 为最小同步，未写成「已完成/已开工」；进入 Task A 前勾选 §7.0 即可 |
@@ -48,7 +49,7 @@
 ## 验收契约 / 状态机 / TDD / 回滚 / 零副作用 / 安全迁移（复审抽查）
 
 | 检查项 | 结果 |
-|---|---|
+| --- | --- |
 | 完整契约 4.1–4.4 | **完整**；4.3/4.4 已与 §3.0 对齐 |
 | 状态机 | **完整**；§3.0 权威 + §3.2 相位表；`OwnedPlayLookahead` 删除 |
 | RED→GREEN | **完整**；A/C/D 有明确 RED；B 禁止虚构 RED |
@@ -61,7 +62,7 @@
 ## 源码抽查：V2 对现状描述仍准确
 
 | 计划断言（V2） | 核对 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | H-PLAY-A / H-IDLE-PLAY / H-ZOOM-DELTA | 与 V1 抽查一致；仍成立 | **准确** |
 | H-ZOOM-BEGIN-SEEK：`beginDensityGesture` `dispatchRestore=true` | `TimelineController` L348 | **准确** |
 | Scrub 起手 `dispatchRestore=false` | `beginScrub` L326 | **准确** |
@@ -77,7 +78,7 @@
 ### Suggestion（不阻塞编码）
 
 | ID | 建议 |
-|---|---|
+| --- | --- |
 | S5 | §3.2 写 Scrubbing↔PinchZooming「互斥」，但 Task B/C 未点名策略（拒绝第二手势 / `cancelScrub` / 仅 `suspendPreview`）。验收已要求 Pinch 期零 seek，建议在 Task C 补一句默认策略 + 可选 RED，避免叠加手势歧义。 |
 | S6 | Exact/`cancel` 的 `restorePlayback` 与 §3.0 步骤②在异步 confirm 上的先后，可在 Task B/D 用一句话钉死「fill 调度不得早于 Exact confirm + snapshot restore」。 |
 | S7 | §7.0 勾选可直接对照已存在的进度 **V40** 事实，避免复审通过后再重复改一版进度文案。 |
@@ -87,7 +88,7 @@
 ## 进度文档 V40 核对
 
 | 检查 | 结果 |
-|---|---|
+| --- | --- |
 | HEAD=`2be5cc9` | **是** |
 | V38/V39 已入库表述 | **是** |
 | PLAY-A 将被本计划取代 | **是** |
@@ -100,7 +101,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 ## 门禁裁定（复审后）
 
 | 动作 | 是否允许 |
-|---|---|
+| --- | --- |
 | 进入内环④编码（Task A→E） | **是** |
 | 跳过 §7.0 勾选 | **否**（对照 V40 勾选即可） |
 | 跳过 RED→GREEN / 5556 真机 | **否** |
@@ -115,7 +116,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 
 ---
 
-# 初审 V1（历史保留）
+## 初审 V1（历史保留）
 
 > 以下为 2026-07-20 初审原文结论与分级问题，供对照。复审结论见上文「复审 V2」。
 
@@ -132,7 +133,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 ## 审查范围与方法（V1）
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 被审计划 | `docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md` V1 |
 | 基线 | `git rev-parse HEAD` = `2be5cc9`（迷你条补图 + 播放中单槽 lookahead） |
 | 技能 | `code-review-and-quality`、`performance-optimization`、`verification-before-completion`、`codex-engineering-workflows`（`code-review-bugfix`） |
@@ -143,7 +144,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 ## 十维覆盖表（V1）
 
 | # | 纬度 | 结果 | 事实摘要 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 需求遗漏 | **Fail→Required** | 完整契约 4.1–4.4 覆盖面够；但松手补图条件与状态图矛盾，缩放起手 cancel-restore seek 未纳入门禁；R0-2「保持 deltaSpan」未显式废止 |
 | 2 | 性能反证 | **Pass（附 Required）** | 明确禁止「单测绿=流畅」；目标指标可证伪；计数器定义须排除手势/用户 pause，否则 A 片真机门禁可被误测 |
 | 3 | 主播放器状态机 | **Fail→Critical** | 提出 `TimelineInteractionPhase` 方向正确；§3 图与 §2.2 / §4.4 / Task D 对 SafeIdleFill 时序与条件不一致 |
@@ -158,7 +159,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 ## 源码抽查：计划对 `2be5cc9` 现状描述（V1）
 
 | 计划断言 | 核对 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | H-PLAY-A：`maybeSchedulePlayingLookaheadFill` → `setPaused(true)` → seek/grab/restore | `TimelineController.kt:747+` 确有 owned pause + `beginPausedFillSeek` | **准确** |
 | H-IDLE-PLAY：`decide(!paused)` 仍可 `shouldGrab` | `IdleCurrentFrameFillScheduler.kt:45–60` 播放换桶可 grab | **准确** |
 | H-ZOOM-DELTA：`zoomByDeltaSpan`，无 velocity API | `TimelineCoordinateModel` / `TimelineStripView.onScale` 仅 `currentSpan-previousSpan`；无 `TimelineInteractionPhase` | **准确** |
@@ -178,7 +179,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 ### Required（修订复审前禁止编码）
 
 | ID | 问题 | 影响 | 计划修订要求 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | R1 | 缩放起手可发 restore seek | `beginDensityGesture` 调用 `cancelPausedAdjacentFill(dispatchRestore=true)`，与 Scrub 的 `dispatchRestore=false` 不一致；若 PLAY-A/SEEK-B 进行中捏合，起手 seek，违反 AGENTS「缩放期间零 seek」 | Task C（或 A 前置清理）写明：进入 `PinchZooming` 时 **abandon** 填槽、不 dispatch restore seek；并加 RED：缩放 begin→end 期间 `seekCommandCount==0`（含起手/松手，cache refresh 除外） |
 | R2 | 编码前必须外环 2 同步进度 | `PROJECT-PROGRESS.md` 仍写 HEAD `f14b607`、V38/V39「未 commit」、下一动作「一并 commit lookahead」；与基线 `2be5cc9` 及本契约废止 PLAY-A 冲突，后续 Agent 会走错切片 | 在 Task A 编码前增加门禁步骤：外环 2 更新进度——HEAD=`2be5cc9`；V38/V39 已入库；**PLAY-A 契约被本计划取代**；下一切片=本计划 A→E；不得把未做真机验收写成 Closed |
 | R3 | Task B 可能虚构 RED | `PREVIEW_INTERVAL_MS=500` 与「Scrub 零 grab」在基线多半已成立；按计划写「Expected RED」会迫使开发削弱测试或空改代码 | B 必须区分：**锁定回归**（基线已绿则保持绿）vs **预期失败用例**（须点名基线失败行为，例如 fill 与 scrub 互斥缺口、超时未释放等）。若无单测可红，B 定义为「互斥加固（若有）+ 5556 证伪门禁」，禁止为过 RED 而改契约 |
@@ -189,7 +190,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 ### Suggestion（V1）
 
 | ID | 建议 |
-|---|---|
+| --- | --- |
 | S1 | 将 `enum TimelineInteractionPhase` + `assertAllowed` 明确落入 Task A（骨架）或独立小步，避免 A–D 继续堆布尔标志 |
 | S2 | Task A/B/C 的 5556 步骤均写明「1× 4K SMB 真实媒体」，与 E 对齐，避免用本地短片代替 |
 | S3 | 可选 PLAY-A `BuildConfig` 灰度与「最终删除死代码」二选一写清默认路径；避免半删半留 |
@@ -198,7 +199,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 ## 专项核对（V1）
 
 | 检查项 | 结果 |
-|---|---|
+| --- | --- |
 | 是否明确禁止正常播放路径 pause/seek/grab | **是**（Global Constraints + §4.1）；实施时需按 R5 收紧计数口径 |
 | `2be5cc9` 安全迁移（禁 reset/rebase/删历史） | **是**（§6 / §8）；回滚用 `revert` |
 | 真机采集缺口是否诚实；有无把替代证据写成验收通过 | **诚实**；明确交互未采、不得假装本轮已验收；替代证据标为源码+旧 reviews |
@@ -216,7 +217,7 @@ V40 中「计划关闭 C1/R1–R6」属开发侧自检表述；**以本复审结
 ## 门禁裁定（V1）
 
 | 动作 | 是否允许 |
-|---|---|
+| --- | --- |
 | 修订计划（消化 C1 + R1–R6） | **是** |
 | 修订后独立复审 | **是（必须）** |
 | 进入内环④编码 | **否**（待复审通过） |

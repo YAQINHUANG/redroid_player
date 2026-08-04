@@ -1,6 +1,7 @@
 # Redroid 抖音系列视频绿线问题深度调研与解决方案
 
 **修订历史:**
+
 - V1 (2026-07-14): 初始版本，基于三版本对比测试（火山版/极速版/正式版），更新根因分析和解决方案。
 
 ---
@@ -16,7 +17,7 @@
 ## 2. 测试环境
 
 | 项目 | 值 |
-|------|-----|
+| ------ | ----- |
 | redroid 镜像 | `redroid/redroid:13.0.0-latest`（官方标准版，无patched） |
 | Android 版本 | 13 |
 | CPU 架构 | x86_64 + libndk_translation（arm64 转译） |
@@ -33,7 +34,7 @@
 ### 3.1 测试对象
 
 | 应用 | 包名 | 版本 | APK 大小 |
-|------|------|------|---------|
+| ------ | ------ | ------ | --------- |
 | 抖音火山版 | `com.ss.android.ugc.live` | （已预装） | - |
 | 抖音极速版 | `com.ss.android.ugc.aweme.lite` | v36.7.4 | ~80MB |
 | 抖音正式版 | `com.ss.android.ugc.aweme` | v38.7.0 | 343.8MB |
@@ -43,7 +44,7 @@
 ### 3.2 测试结果
 
 | 视频场景 | 火山版 | 极速版 | 正式版 |
-|---------|--------|--------|--------|
+| --------- | -------- | -------- | -------- |
 | 全屏竖屏短视频（默认推荐流） | ❌ 黄绿色扫描线 | ❌ 黄绿色扫描线 | ✅ 颜色正常 |
 | 室内暖光人像 | - | - | ✅ 肤色/衣物/灯光自然 |
 | 雨天夜景户外 | - | - | ✅ 暗部/灯光/雨景正常 |
@@ -74,7 +75,7 @@ adb shell dumpsys media.codec | grep -iE "decoder|avc|hevc|c2.android|OMX.google
 ### 4.1 排除的假设
 
 | 假设 | 排除依据 |
-|------|---------|
+| ------ | --------- |
 | 硬件解码器问题 | 系统无硬件解码器，三个版本全部走软解，但表现不同 |
 | Mesa 普遍 YUV 渲染故障 | 正式版在完全相同 Mesa 环境下正常播放 |
 | `media_codecs.xml` 配置问题 | 三个版本使用同一套系统解码器配置 |
@@ -85,9 +86,9 @@ adb shell dumpsys media.codec | grep -iE "decoder|avc|hevc|c2.android|OMX.google
 
 核心差异在于**视频画面输出到屏幕所用的 Android View 类型**：
 
-**路径 A：SurfaceView（火山版/极速版/VLC 全屏）**
+### 路径 A：SurfaceView（火山版/极速版/VLC 全屏）
 
-```
+```text
 解码器输出YUV帧 → Surface(独立BufferQueue) → SurfaceFlinger直接合成YUV layer → Mesa GPU采样YUV纹理 → ❌触发Mesa YUV bug → 绿线
 ```
 
@@ -96,9 +97,9 @@ adb shell dumpsys media.codec | grep -iE "decoder|avc|hevc|c2.android|OMX.google
 - SurfaceFlinger/GPU 需要将 YUV layer 通过扩展（如 `GL_EXT_YUV_target`）直接采样渲染
 - **Mesa 在该路径下的 YUV 纹理采样实现存在 bug**，导致颜色映射错误（绿线/彩条）
 
-**路径 B：TextureView（抖音正式版）**
+### 路径 B：TextureView（抖音正式版）
 
-```
+```text
 解码器输出YUV帧 → SurfaceTexture → App自己的GL上下文做YUV→RGB转换 → 提交RGB纹理到View树 → SurfaceFlinger合成RGB layer → ✅正常
 ```
 
@@ -108,12 +109,13 @@ adb shell dumpsys media.codec | grep -iE "decoder|avc|hevc|c2.android|OMX.google
 - 最终提交给 SurfaceFlinger 合成的是**标准 RGB 纹理**（RGBA/YUV420 转 RGB 后），**完全绕开了 Mesa 的 YUV 采样路径**
 
 **VLC 窗口 vs 全屏差异**：
+
 - 窗口模式下 VLC 可能使用 TextureView 或自行渲染小尺寸 YUV buffer，恰好避开了触发条件
 - 全屏模式 VLC 可能切换到 SurfaceView 独立 layer 路径（或放大后触发了 Mesa 采样 bug 的特定路径），导致绿屏
 
 ### 4.3 根因总结
 
-```
+```text
 绿线 ≠ 解码问题 ≠ Mesa 完全不能用
 绿线 = Mesa 在 host GPU 模式下处理「YUV 格式 SurfaceTexture/BufferQueue 作为独立 layer 被 SurfaceFlinger 直接合成」时的 YUV 采样 bug
      × 火山版/极速版使用 SurfaceView 输出视频，触发该 bug
@@ -140,6 +142,7 @@ adb shell am start -n com.ss.android.ugc.aweme/.splash.SplashActivity
 ```
 
 **优缺点**：
+
 - ✅ 无需改容器、无需改系统、不丢数据
 - ✅ 验证完全正常，颜色准确
 - ❌ 无法使用火山版/极速版特有功能
@@ -174,6 +177,7 @@ docker run -d --name redroid13 --privileged \
 ```
 
 **验证**：
+
 ```bat
 adb shell getprop ro.hardware.egl
 :: 应显示 swiftshader 或 redroid 内置值，不再是 mesa
@@ -182,6 +186,7 @@ adb shell am start -n com.ss.android.ugc.live/.splash.SplashActivity
 ```
 
 **优缺点**：
+
 - ✅ 不丢 /data、不丢 GApps、不需要换镜像
 - ✅ 所有使用 SurfaceView 的视频 App 都能受益（VLC 全屏、火山版、极速版等）
 - ⚠️ GPU 渲染性能可能低于 Mesa host 模式（软件渲染）
@@ -194,6 +199,7 @@ adb shell am start -n com.ss.android.ugc.live/.splash.SplashActivity
 **原理**：通过 Xposed 模块 hook `SurfaceView` 的创建逻辑，将其替换为 `TextureView`，强制 App 走 App 内 YUV→RGB 转换路径。
 
 **操作思路**：
+
 1. 在 redroid 中安装 LSPosed（需 Magisk）
 2. 使用现有模块（如 `ForceTextureView`）或编写简单 Xposed 模块：
    - Hook `WindowManagerGlobal.addView()` 或 `SurfaceView` 构造函数
@@ -201,6 +207,7 @@ adb shell am start -n com.ss.android.ugc.live/.splash.SplashActivity
 3. 重启目标 App 验证
 
 **优缺点**：
+
 - ✅ 不影响其他 App、不改系统
 - ⚠️ 需要 root/Magisk + LSPosed 环境
 - ⚠️ SurfaceView 和 TextureView 行为不完全一致（如 z-ordering、动画、性能），可能引入其他兼容性问题
@@ -215,6 +222,7 @@ adb shell am start -n com.ss.android.ugc.live/.splash.SplashActivity
 详见 [26-Redroid应用闪退与视频绿屏问题.md](file:///E:/Qin/ai/redroid_player/docs/redroid-debug/26-Redroid应用闪退与视频绿屏问题.md) §2.2-2.4。
 
 **优缺点**：
+
 - ✅ 根治所有 Mesa YUV 问题
 - ❌ Android 13 无预编译 patched 镜像，需自行构建或升级到 Android 14
 - ❌ 升 14 跨大版本可能导致 /data 不兼容
@@ -230,7 +238,7 @@ VLC → 设置 → 视频 → 硬件加速 → **禁用**。此时 VLC 用自己
 
 ## 6. 方案选择决策树
 
-```
+```text
 需要用火山版/极速版？
 ├─ 否 → 方案1（装正式版），搞定
 └─ 是 → 能接受重启容器（性能略降）？
@@ -293,13 +301,14 @@ adb shell am start -n com.ss.android.ugc.aweme/.splash.SplashActivity
 **评估（2026-07-14）**：用户提议把以下 prop 加进 `docker run` 启动命令来解决绿线。逐个判定：
 
 | Prop | 作用 | 对绿线 |
-|------|------|--------|
+| ------ | ------ | -------- |
 | `debug.sf.disable_hwc=1` | 禁 HWC，强制 GPU 合成 | ⚠️ 单独无效——等价 `debug.sf.hwc=0` 已实测绿线仍在（§4.1），问题在 Mesa YUV 采样路径而非叠加层 |
 | `debug.renderengine.backend=skiagl` | RenderEngine 后端改 SkiaGL | 🟨 仅有的理论希望：SkiaGL 自有 YUV→RGB，可能绕开默认 GLES 后端的 Mesa bug；但需配合 `disable_hwc=1` 让视频 layer 走 RenderEngine，且本环境未实测 |
 | `debug.sf.latch_unsignaled=1` | 调度/延迟（未 signal buffer 也 latch） | ❌ 无关颜色 |
 | `ro.media.encoder.force=h264` | 强制**编码器** H.264（录屏用） | ❌ 无关，绿线是解码后渲染的 YUV→RGB 问题 |
 
 **结论**：
+
 - 该 4-prop 集合**不能可靠修绿线**；其中 `latch_unsignaled` 与 `encoder.force=h264` 与绿线无关。
 - 唯一有戏的组合是 `debug.sf.disable_hwc=1` + `debug.renderengine.backend=skiagl`（强制走 SkiaGL 合成），属**未实测假设**，且有性能回退（无 HWC 叠加 + Skia 路径）。
 - 根因（SurfaceView→Mesa 采样 YUV layer）决定了：凡仍让 Mesa 采样 YUV 的路径都踩同一坑。可靠 config 修法仍是：**抖音正式版（TextureView）/ `androidboot.redroid_gpu_mode=guest` / LSPosed hook SurfaceView→TextureView**（见 §5）。

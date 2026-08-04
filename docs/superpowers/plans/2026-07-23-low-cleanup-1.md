@@ -1,6 +1,7 @@
 # LOW-CLEANUP-1 Implementation Plan
 
 **修订历史:**
+
 - V1 (2026-07-22): 初稿；内环②落盘。
 - V2 (2026-07-22): 内环③ Agent-2 Must-Fix：锁定 Task E「读取」文案与显式 refresh 映射；B→D strings 串行；补 28 vs 17 口径、arrays 双边同步、Timeline 串行顺序与 preview 调用点核对。
 - V3 (2026-07-22): 内环③ Agent-1 Must-Fix：收紧 Task A 修码范围（V56 Medium 不升级；改 native/`effectiveHwdec`/ABI/prefs 链的新 C/H 须另开切片）；补 preview 调用点文件清单；显式否决合并 DecodeMode 为 5 项。
@@ -36,7 +37,7 @@
 ### D：DecodeMode 枚举 — **否决合并为 5 项；保留 6 项**
 
 | 选项 | 结论 |
-|---|---|
+| --- | --- |
 | 合并为原型 5 项 | **否决**（显式否决 V56「对齐原型 5 项」建议中的合并路径） |
 | 理由 | R0-8 计划 §11.3 硬性要求枚举 6 项（含独立 `VAAPI`/`VAAPI_COPY`）；`shouldShowFallback` 对二者语义不同（`VAAPI` 接受 `vaapi*`，`VAAPI_COPY` 严格 `vaapi-copy`）；合并会破坏 R0-8 ABI/`effectiveHwdec()` 回退链与既有 prefs `vaapi` |
 | 文档动作 | 计划本节 + 对抗审查 + `PROJECT-PROGRESS` V57 写明「原型屏㉗ 列 5 项为简化示意；实现保留 6 项以支持 VAAPI 直连 vs copy 调试；**否决合并**」 |
@@ -45,7 +46,7 @@
 ### E：诊断 HUD — **字段化（5 个独立 TextView）**
 
 | 选项 | 结论 |
-|---|---|
+| --- | --- |
 | 保留单 monospace | 否（与屏㉓ 分块不符） |
 | 字段化 | **是**：XML 拆为 5 行 + 可选备注行；`refresh()` **按 View id 显式赋值**（禁止仅靠文案 `associate`） |
 | 文案锁定 | 将 `R.string.diag_speed` 值由「速度」改为「读取」（对齐原型屏㉓ / 真机验收用语）；同步 `values/` + `values-zh-rCN/`；更新 `DiagnosticSnapshotTest` 期望 |
@@ -57,7 +58,7 @@
 ## 文件地图
 
 | 子任务 | 创建/修改 | 测试 |
-|---|---|---|
+| --- | --- | --- |
 | A | Create: `docs/superpowers/reviews/2026-07-22-r0-8-vaapi-harddec-adversarial-review.md` | 对照 `git show c3eff32` + `build_output/r0_8_qa/`（若缺失则标证据缺口 + 复跑三证据） |
 | B | Modify: `values-zh-rCN/strings.xml`（补齐缺失 key，实测 **28**；含空 summary） | 脚本 diff 0 缺失 |
 | C | Modify: `DecodeModePanel.kt` + `colors.xml`（`player_decode_selected`/`player_decode_unselected`） | Token 门禁测试；真机选中态为 `ui_acc` 蓝 |
@@ -70,17 +71,20 @@
 ### Task A: R0-8 内环⑥对抗审查补做
 
 **Files:**
+
 - Create: `docs/superpowers/reviews/2026-07-22-r0-8-vaapi-harddec-adversarial-review.md`
 - Read-only: `git show c3eff32`、`docs/superpowers/plans/2026-07-22-r0-8-vaapi-harddec.md` §10.4/§11
 - 证据真源：`build_output/r0_8_qa/`（three_evidence / hud_fallback / stability_30min）；**勿与** `build_assets/r0_8_qa/`（仅采集脚本）混用
 
 **修码范围门禁（Must-Fix / 行为不变）：**
+
 - 本切片目标是 Low 清理 + 行为等价；Task A 以**生成审查报告**为主
 - V56 已记 Medium（GPU 负载 / 稳定帧未采）**不得**升级为本切片代码 Must-Fix；记入报告即可
 - 若审查新发现需改 **native / `effectiveHwdec` / ABI / prefs 回退链** 的 Critical/High：记入报告并 **另开切片**，禁止在 LOW-CLEANUP-1 默改
 - 仅当新 C/H 属于本切片已列范围（Token / strings / HUD 字段视图 / 注释 / 死代码签名）时，才允许本切片顺手修
 
 **Interfaces:**
+
 - Consumes: R0-8 commit diff + 既有真机证据
 - Produces: 对抗审查报告（5 纬度）；报告结论 PASS / PASS-WARN；0 未修复且属本切片范围的 C/H
 
@@ -94,18 +98,20 @@
 ### Task B: zh-rCN 缺失 key 补齐
 
 **Files:**
+
 - Modify: `github/mpv-android/app/src/main/res/values-zh-rCN/strings.xml`
 - Reference: `values/strings.xml`（默认已是简体中文，翻译值复制一致）
 - **串行：** 本任务写完 zh-rCN 后再做 Task D（D 不得与 B 并行改同一文件）
 
-**口径：28 vs 文档「17」/口头「21」**
+### 口径：28 vs 文档「17」/口头「21」
+
 - V53/V56 写「缺 17 key」= V52 业务新增核心（三段标题 3 + HDR 字段 + 收藏 4 + 长按倍速等）
 - 本切片基线脚本按「默认 values 全部非 `translatable=false` 且 zh-rCN 缺失」实测 **28**：含上述 17 + 7 个空 `pref_header_*_summary` + `timeline_hud_placeholder` + `menu_switch_orientation` + 其余边角
 - 验收以脚本 `missing=0` 为准，不卡「必须恰好 17/21」
 
 **缺失清单（基线实测 28；含空 summary）：**
 
-```
+```text
 timeline_hud_placeholder
 media_info_section_basic / media_info_section_hdr / media_info_section_playback
 media_info_hdr_encoding / media_info_hdr_type / media_info_color_primaries
@@ -128,10 +134,12 @@ menu_switch_orientation
 ### Task C: DecodeModePanel Token 化
 
 **Files:**
+
 - Modify: `github/mpv-android/app/src/main/res/values/colors.xml`
 - Modify: `github/mpv-android/app/src/main/java/is/xyz/mpv/player/DecodeModePanel.kt`
 
 **Interfaces:**
+
 - 新增颜色（建议）：
   - `player_decode_selected` → `@color/ui_acc`（#185FA5）
   - `player_decode_unselected` → `#33FFFFFF`（或引用既有 chrome 半透明白）
@@ -152,6 +160,7 @@ setBackgroundColor(if (mode == current) selected else unselected)
 ### Task D: DecodeMode 原型偏差文档化（代码最小）
 
 **Files:**
+
 - Modify: `values/strings.xml` + `values-zh-rCN/strings.xml`：`decode_mode_vaapi_copy` → `VA-API (copy)`
 - Modify: `values/arrays.xml` + `values-zh-rCN/arrays.xml`：对应 `<item>VAAPI-copy</item>` → `VA-API (copy)`（双边同步）
 - Modify: 本计划决策节已锁定；V57 / 对抗审查复述
@@ -167,6 +176,7 @@ setBackgroundColor(if (mode == current) selected else unselected)
 ### Task E: 诊断 HUD 字段化
 
 **Files:**
+
 - Modify: `values/strings.xml` + `values-zh-rCN/strings.xml`：`diag_speed`「速度」→「读取」
 - Modify: `view_diagnostics_hud.xml`、`DiagnosticsHudController.kt`
 - Test: `DiagnosticSnapshotTest`（期望「读取」）；新增 `DiagnosticsHudFieldBindingTest`
@@ -206,6 +216,7 @@ noteView?.apply {
 ### Task F: V53 遗留注释 + 时间线死代码
 
 **Files:**
+
 - Modify: `TouchGestures.kt:296` `H3` → `H1`
 - Modify: `MPVActivity.kt:2488` 倍速注释改为描述性（去掉「硬门禁 M2」过强措辞）
 - Modify: `TimelineCoordinateModel.kt` 删除 `zoomByDeltaSpan`（及仅为其服务的 `MIN_ZOOM_FACTOR`）
@@ -217,6 +228,7 @@ noteView?.apply {
 **串行顺序（钉死）:** `TimelineCoordinateModel` → `TimelineController` 签名 → 测试/`MPVActivity`
 
 **`preview` 调用点清单（约 50 处；删形参后须清零）：**
+
 - 生产：`MPVActivity.kt`（`TimelineController(host, preview, …)` + 局部 `DisabledPreviewProvider`）
 - 测试：`TimelineControllerScrubTest.kt`、`TimelinePlayingPathZeroSideEffectTest.kt`、`TimelineThumbSafeFillGateTest.kt`、`TimelinePausedAdjacentFillTest.kt`、`TimelinePinchZoomZeroSideEffectTest.kt`、`TimelinePlayingLookaheadFillTest.kt`、`TimelineIdleThumbnailFillTest.kt`、`TimelineStripViewZoomHotPathTest.kt`、`TimelinePlaybackPerfTest.kt`
 - **保留**：`ZOOM_SENSITIVITY`、`SPAN_VELOCITY_LOG_GAIN`（velocity 热路径仍用）；仅删 `zoomByDeltaSpan` + `MIN_ZOOM_FACTOR`（若无他用）
@@ -234,7 +246,7 @@ noteView?.apply {
 **真机证据目录（不入库）:** `build_output/low_cleanup_1_qa/`
 
 | # | 场景 | 通过标准 |
-|---|---|---|
+| --- | --- | --- |
 | 1 | 拖动预览 15s | 帧跟随；松手恢复播放 |
 | 2 | 双指缩放 | 缩放中暂停；松手恢复 |
 | 3 | 解码模式 AUTO→VAAPI_COPY→SOFTWARE→AUTO | HUD 解码器对应 |
@@ -256,7 +268,7 @@ noteView?.apply {
 ## 内环⑥审查纬度（本切片）
 
 | 纬度 | 检查点 |
-|---|---|
+| --- | --- |
 | 需求 | A–F 验收勾选；D/E 决策与交付一致 |
 | 模块 | DecodeModePanel Token；HUD 字段；Timeline 签名 |
 | 交叉 | `effectiveHwdec` 未破；PathRedactor 覆盖；prefs `vaapi` 仍可 resolve |

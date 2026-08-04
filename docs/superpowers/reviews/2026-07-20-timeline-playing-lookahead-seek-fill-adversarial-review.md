@@ -1,6 +1,7 @@
 # 实现对抗审核：播放中邻槽 Lookahead Seek（R0-THUMB-FILL-PLAY-A）
 
 **修订历史:**
+
 - V1 (2026-07-20): 对照计划、diff、单测与 5556 `play_fill_qa` 证据审核。
 
 ## 结论
@@ -10,7 +11,7 @@
 ## 对照计划
 
 | 契约项 | 结果 |
-|---|---|
+| --- | --- |
 | maxSlots=1 独立 planner | ✓ `playLookaheadPlanner` |
 | owned pause 阻断 SEEK-B | ✓ `onHostPauseChanged` early return；单测 `ownedPause_doesNotCascadeFullSeekB` |
 | restore 后 resume + 冷却 2500ms | ✓ |
@@ -22,7 +23,7 @@
 ## 对抗点
 
 | # | 风险 | 判定 |
-|---|---|---|
+| --- | --- | --- |
 | 1 | 主 Surface 闪邻帧 | **已知接受**（MVP）；冷却降低频率 |
 | 2 | 默认 MPV Gate 异步导致单测卡住 paused | **已修**：PERF 1× 测注入 seekDispatcher；生产靠 PLAYBACK_RESTART+超时 |
 | 3 | 用户暂停段 pausedFill=0（C） | **观察**：短播后空槽可能已被 playFill 填满；仍有 idleFill；SEEK-B 单测未回归 |

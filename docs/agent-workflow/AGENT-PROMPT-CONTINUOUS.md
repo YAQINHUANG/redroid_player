@@ -64,6 +64,6 @@ shipping-and-launch、ci-cd-and-automation、code-simplification（仅行为稳�
 读覆盖层 → 外环步骤 1（主工作流 = code-review-bugfix），不要直接写功能代码。
 ```
 
-### 本仓库已填好的用法
+## 本仓库已填好的用法
 
 见 [`../PROJECT-AGENT-OVERLAY.md`](../PROJECT-AGENT-OVERLAY.md)；可把 `{{PROJECT_NAME}}` 换成其中项目名，`{{OVERLAY_PATH}}` 换成该文件路径后整段发送。

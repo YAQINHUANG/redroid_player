@@ -1,6 +1,7 @@
 # 时间线完整功能与性能修复 — 主项目管理复审
 
 **修订历史:**
+
 - V1 (2026-07-20): 主项目管理 / 独立复审 Agent（`composer-2.5-fast`，与各切片开发 Agent 分离）审查工作区未提交交付物；对照计划 V7、`PROJECT-PROGRESS` V45、A–D 对抗审查与 E 自检；复跑全量单测。本轮只新增本复审文档，**未 commit、未 push**。
 - V3 (2026-07-20): **附录**——用户 **2026-07-20 确认 5556 拖动时间线可用**（「拖动没问题」）；R1 B 手感关、R2 已关；B/C logcat 可选；A/D 弱旁证；仍不得标整体交付 Closed。
 - V2 (2026-07-20): **附录**——用户 **2026-07-20 确认 5556 双指缩放可用**并 **明确授权 commit（不 push）**；R2 手感关、R1 B 仍 Open；更新 commit 裁定。
@@ -9,10 +10,10 @@
 
 ## 复审结论（三选一）
 
-**允许 commit（B+C 用户关；A/D 弱旁证；整体/E 全契约仍 Open）**
+### 允许 commit（B+C 用户关；A/D 弱旁证；整体/E 全契约仍 Open）
 
 | 分级 | 数量（V1 基线） |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | Required | **6** → **V3：R1/R2/R5 已关；R3/R6 部分** |
 | Suggestion | **5** |
@@ -24,7 +25,7 @@
 ## 复审范围与方法
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | 基线 HEAD | `2be5cc9`（迷你条 + PLAY-A lookahead 已入库） |
 | 工作区 | Task A+B+C+D+E（部分）未 commit；约 **13 修改 + 10 未跟踪**（含 5 个新 Kotlin 源/测 + 计划/审查文档） |
 | 计划 | `docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md` **V7** |
@@ -43,7 +44,7 @@
 ### 1.1 总表
 
 | 切片 | 计划要点 | 工作区核对 | 对抗审查 | 回归风险 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **A PLAY-ZERO** | 删除 PLAY-A；Idle `!paused→shouldGrab=false`；相位骨架；§5.1 单测 | `maybeSchedulePlayingLookaheadFill` 永久 no-op；owned 标志/planner 已删；scheduler L37–40 禁 grab；`TimelineInteractionPhase.kt` 新增 | 通过 | **低**（单测锁定；真机未闭环） |
 | **B SCRUB-SURFACE** | Surface+500ms；Scrub 零 grab；failExactSeek 恢复 wasPlaying；§3.0 条件 fill | `beginScrub` abandon `dispatchRestore=false`；confirm/fail 仅 `canFill` 时 fill；fail 对称 resume | 通过 | **低–中**（拖动流畅/黑屏仅真机可证） |
 | **C ZOOM-VELOCITY** | 速度 API；起手 abandon；Pinch 零 seek/grab；§3.0 松手 | `beginDensityGesture`→`dispatchRestore=false`；`zoomBySpanVelocity` 热路径；`zoomByDeltaSpan` 仅 `@Deprecated`+单测 | 通过 | **低–中**（R0-2 手感仍缺双指） |
@@ -52,7 +53,7 @@
 ### 1.2 与计划偏差（非 Critical）
 
 | 项 | 说明 | 严重度 |
-|---|---|---|
+| --- | --- | --- |
 | 生产 `TimelineInteractionPhase.allows` 未强制门禁 | 计划 Task A 允许「骨架」；权威为 `canFillThumbnails()` + 单测——**可接受** | Suggestion |
 | PLAY-A 空 stub + `ForTest` 仍保留 | 计划 §6.4 / A 审查 S2：对抗审查同意后可删 | Suggestion |
 | pinch 松手 fill 略早于 Listener `scheduleUiRefresh` | D 审查 S1；§3.0 硬条件已满足 | Suggestion |
@@ -79,7 +80,7 @@
 ### 2.1 契约 4.1–4.4 矩阵（复审核对）
 
 | 契约 | 计划/E 要求 | 证据状态 | 能否标 Closed |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 4.1 正常播放零副作用 | 1× 4K SMB 30s；playingPath*=0 | **部分**：MPVActivity 播放 32s；过滤 logcat 无 fill 字符串；`A_play_zero/logcat_play_32s.txt` **为空** | **否** |
 | 4.2 拖动 Surface | 人工拖动 15s；无黑屏；seek 间隔 | **用户确认通过**（2026-07-20）；logcat 仍缺 | **手感是**；Task B logcat **否** |
 | 4.3 双指缩放 | 真实双指各 ≥5；缩放期零 seek | **用户确认通过**（2026-07-20）；logcat 仍缺 | **手感是**；Task C logcat **否** |
@@ -88,7 +89,7 @@
 ### 2.2 文档是否超前宣称
 
 | 检查 | 结果 |
-|---|---|
+| --- | --- |
 | `PROJECT-PROGRESS` V45 是否写整体/ A–E Closed | **否**（明确 B/C 未采、E 未过⑥） |
 | 计划 V7 Step 6/Step 2–3 勾选 vs 真机 | **一致**（未勾完整门禁） |
 | E 自检是否诚实 | **是** |
@@ -115,7 +116,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ### 结论（V2）：**允许附条件 commit**
 
 | 问题 | 答案 |
-|---|---|
+| --- | --- |
 | 源码质量是否达 A–D 对抗审查标准 | **是** |
 | 全量单测（复审独立复跑） | **是** — BUILD SUCCESSFUL |
 | 真机硬门禁 B | **是** — 用户 2026-07-20 目视确认拖动可用 |
@@ -126,12 +127,12 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 
 **允许 commit 的前置条件（Required，全部满足后方可提交）：**
 
-| ID | Required 项 |
-|---|---|
+| ID | Required 项 | 结果 |
+| --- | --- | --- |
 | **R1** | 5556 + **1× 4K SMB** 完成 **B：拖动 15s** | **用户确认通过**（2026-07-20 目视）；`B_scrub/logcat` 可选 |
 | **R2** | 5556 完成 **C：真实双指** 捏合/张开各 ≥5 | **用户确认通过**（2026-07-20）；`C_zoom/logcat` 可选 |
-| **R3** | 复核 **A/D** logcat（建议开 `TimelinePerf` DEBUG）或接受书面「弱旁证 + 单测」并在 PROGRESS 保持 **未 Closed** |
-| **R4** | `git add` 全部相关源码、测试、计划与审查文档；**排除** `.codegraph/`、`build_output/`、`build/`、APK |
+| **R3** | 复核 **A/D** logcat（建议开 `TimelinePerf` DEBUG）或接受书面「弱旁证 + 单测」并在 PROGRESS 保持 **未 Closed** | |
+| **R4** | `git add` 全部相关源码、测试、计划与审查文档；**排除** `.codegraph/`、`build_output/`、`build/`、APK | |
 | **R5** | 用户**明确确认** commit | **是**（2026-07-20） |
 | **R6** | commit 后 PROGRESS 修订：**不得**写「时间线完整交付 Closed」，直至 A/D 弱旁证经审查或补采 | **遵守** |
 
@@ -140,7 +141,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ## 4. 回滚与基线 `2be5cc9` 安全迁移
 
 | 场景 | 动作 |
-|---|---|
+| --- | --- |
 | 未 commit 工作区 | `git checkout -- .` + 清理未跟踪（**勿**删用户 `build_output` 若需保留证据）；回到 `2be5cc9` |
 | 已按切片分 commit | 正序 `git revert <commit>`；5556 重装 revert 前通用 Debug APK |
 | 禁止 | `reset --hard` 抹公共历史、force push、删 `2be5cc9` |
@@ -154,7 +155,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ## 5. 提交范围边界
 
 | 应提交 | 禁止提交 |
-|---|---|
+| --- | --- |
 | `github/mpv-android/app/src/**` 本切片 Kotlin 与测试 | `github/mpv-android/app/build/**` |
 | `docs/PROJECT-PROGRESS.md` | `build_output/**`（含 `timeline_recovery_qa/`） |
 | `docs/superpowers/plans/2026-07-20-timeline-complete-performance-recovery.md` | `*.apk` |
@@ -181,7 +182,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ## 7. Suggestion（不阻塞 Required）
 
 | ID | 建议 |
-|---|---|
+| --- | --- |
 | **S1** | commit 前删除或 `@Deprecated` PLAY-A 空 stub（A 审查 S2） |
 | **S2** | `TimelineThumbSafeFillGateTest` 增 scrub 对称「原播放松手零 fill」用例（D 审查 S2） |
 | **S3** | pinch 松手将 fill 调度挪到 cache-only refresh 之后，与 §3.0 注释完全一致（D 审查 S1） |
@@ -193,7 +194,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ## 8. 门禁裁定（给协调者）
 
 | 动作 | 是否允许 |
-|---|---|
+| --- | --- |
 | 宣称 A–D **开发路径**与对抗审查一致 | **是** |
 | 宣称 A–E / 时间线完整交付 **Closed** | **否** |
 | 现在 **commit** | **是**（B+C 用户关；A/D 弱旁证明示；不 push） |
@@ -206,7 +207,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ## 9. V3 附录（用户确认 B 拖动）
 
 | 项 | 事实（2026-07-20） |
-|---|---|
+| --- | --- |
 | B 拖动 15s | 用户当场确认 **5556 拖动时间线没问题**（目视验收） |
 | C 双指手感 | 用户当场确认 **5556 双指缩放可用**（V2 已记） |
 | logcat | `B_scrub/`、`C_zoom/logcat.txt` **仍可选补采**——不得假装已有 |
@@ -218,7 +219,7 @@ adb -s 192.168.192.159:5556 logcat -d -v time TimelinePerf:D mpv:V *:S |
 ## 10. V2 附录（用户确认 C 双指 + commit 授权）
 
 | 项 | 事实（2026-07-20） |
-|---|---|
+| --- | --- |
 | C 双指手感 | 用户当场确认 **5556 双指缩放现在可以**（含灵敏/死区补丁后） |
 | B 拖动 15s | **仍无**正式 logcat/会话记录——保持 Required |
 | commit | 用户 **明确要求** 文档同步后 commit；**不要 push** |

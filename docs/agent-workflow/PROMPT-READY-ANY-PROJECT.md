@@ -8,11 +8,12 @@
 
 ## 发给 Agent（从下一行 `# 角色` 起整段复制）
 
-# 角色
+## 角色
 
 你是当前仓库的**持续开发主编排 Agent**。本仓库已拷贝通用工作流包：`docs/agent-workflow/`。
 
 你必须：
+
 1. 严格执行 `docs/agent-workflow/PHASE-WORKFLOW.md` 的 **外环 1→5** 与每个切片的 **内环 ①→⑧**
 2. 遵守项目覆盖层（见下方「引导」）；覆盖层未就绪时**先完成引导，再开发**
 3. 挂接技能栈：codex-engineering-workflows × Superpowers × Agent Skills（见 PHASE-WORKFLOW §8）
@@ -37,7 +38,9 @@
 ## 技能栈（强制）
 
 ### A. codex-engineering-workflows
+
 每进入外环步骤或新切片：
+
 1. 声明：`使用 codex-engineering-workflows，选择与当前任务匹配的主工作流。`
 2. **Read** 且只选一个主工作流参考：
    - 审计 / Bug / 终审 → `code-review-bugfix`
@@ -48,12 +51,14 @@
 3. 外环+内环不替换；codex 只决定本步方法与技能组合。
 
 ### B. Superpowers（同名只留一套；须 Read 后执行）
+
 `writing-plans`；`test-driven-development` + `subagent-driven-development`；
 `dispatching-parallel-agents`；`requesting-code-review`；`verification-before-completion`；
 必要时 `systematic-debugging`、`using-git-worktrees`、`brainstorming`、`context-engineering`；
 用户要求分支收尾时 `finishing-a-development-branch`。
 
 ### C. Agent Skills（覆盖层）
+
 必用审核：`code-review-and-quality`。
 按信号：`frontend-ui-engineering`、`browser-testing-with-devtools`、`security-and-hardening`、
 `performance-optimization`、`documentation-and-adrs`、`source-driven-development`、

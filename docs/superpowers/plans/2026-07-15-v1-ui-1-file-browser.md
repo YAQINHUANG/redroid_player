@@ -26,7 +26,7 @@
 ### 1.1 纳入范围（原型屏①–⑫）
 
 | 屏 | 功能 | V1-UI-1 实现 |
-|---|---|---|
+| --- | --- | --- |
 | ① | 文件首页 | 固定快速访问 + 浏览入口(本地/NAS) + 最近播放 |
 | ② | 侧栏抽屉 | 主页/本地/回收站/NAS 多根/快速访问/设置 |
 | ③ | 文件夹浏览器(普通) | 可点击面包屑 + ‹返回 + 文件夹/视频混合列表 + 排序 |
@@ -77,13 +77,14 @@
 **URI 示例：**
 
 | 场景 | URI | 解析 |
-|---|---|---|
+| --- | --- | --- |
 | V1 主路径（rootId=1） | `nassmb://smb/r1/Movies/test.mkv` | rootId=1, path=Movies/test.mkv |
 | V1 多根（rootId=12） | `nassmb://smb/r12/TV/ep01.mkv` | rootId=12, path=TV/ep01.mkv |
 | P0 降级（手动输入） | `nassmb://smb/Movies/test.mkv` | rootId=null（降级默认根）, path=Movies/test.mkv |
 | 含数字文件夹名 | `nassmb://smb/r1/2026/backup.mkv` | rootId=1, path=2026/backup.mkv（不冲突） |
 
 **备选方案（已否决）**：
+
 - `<rootId>/<path>`（V1）：与含数字文件夹名冲突，P0 回归。
 - 保持 `nassmb://smb/<path>` + active root：并发隐患（浏览根 A 时播放根 B）。
 - `?root=<id>` query：mpv URI 对 query 处理不确定，stream_cb 解析风险。
@@ -280,6 +281,7 @@ class CredentialMigration(
 **会话内保存策略（V2 新增）：** `Result.SessionOnly` 时，凭证仅在内存 `SmbSessionStore`（单例 object，进程生命周期）中保存，不持久化；下次启动需重新输入。UI 提示"Keystore 不可用，凭证仅本次会话有效"。
 
 **迁移流程:**
+
 1. 启动时检查 P0 SharedPreferences 是否含 `smb_host`。
 2. 调用 `CredentialMigration(p0Prefs, KeystoreCrypto).migrate()`。
 3. `Result.Migrated` → 写入 Room，清除 P0 SP。
@@ -354,6 +356,7 @@ object SmbErrorCode {
 **URI open 回调改造：** 解析 `nassmb://smb/r<rootId>/<path>`，从映射表取 SmbConfig 建连。libsmb2 同步 API（`smb2_connect_share`/`smb2_open`/`smb2_pread`），与 P0 一致。目录枚举用 `smb2_opendir` + `smb2_readdir`。
 
 **V2 关键修订：**
+
 - **删除 `smb2_share_enum` 降级方案**：该 API 枚举共享列表非目录文件，语义不符；`smb2_opendir` 失败直接返回 `SmbErrorCode.PROTOCOL` 或具体错误码，不降级。
 - **rootId 级连接缓存（H2）**：`std::unordered_map<long, SmbSession*>` 缓存每个 rootId 的 `smb2_context*` + 已连接状态，避免每次调用重新建连；浏览/播放同一根时复用 session；调用 `smb_remove_root` 时销毁 session；session 空闲超时（如 5 分钟）自动关闭释放资源。
 - **opendir 实测 spike（前置）**：Task 2 Step 0 增加飞牛 NAS `smb2_opendir` 实测，确认目标 NAS 是否支持目录枚举；若不支持，整个 SMB 浏览功能降级为"仅播放入口可用"并报错。
@@ -366,17 +369,20 @@ object SmbErrorCode {
 ### 3.1 新建文件
 
 **Native (app/src/main/jni/):**
+
 - 修改 `smb_stream.h` — 新增多根/目录/文件操作接口
 - 修改 `smb_stream.cpp` — 实现多根映射表、目录枚举、文件操作、URI rootId 解析
 - 修改 `main.cpp` — 新增 JNI 桥接函数
 
 **Kotlin — smb 包:**
+
 - `app/src/main/java/is/xyz/mpv/smb/SmbRoot.kt`
 - `app/src/main/java/is/xyz/mpv/smb/SmbEntry.kt`
 - `app/src/main/java/is/xyz/mpv/smb/SmbErrorCode.kt`
 - `app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt`
 
 **Kotlin — data 包:**
+
 - `app/src/main/java/is/xyz/mpv/data/AppDatabase.kt`
 - `app/src/main/java/is/xyz/mpv/data/entity/SmbRootEntity.kt`
 - `app/src/main/java/is/xyz/mpv/data/entity/QuickAccessEntity.kt`
@@ -393,6 +399,7 @@ object SmbErrorCode {
 - `app/src/main/java/is/xyz/mpv/data/Preferences.kt`
 
 **Kotlin — browser 包:**
+
 - `app/src/main/java/is/xyz/mpv/browser/FileBrowserActivity.kt`
 - `app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt`
 - `app/src/main/java/is/xyz/mpv/browser/BrowserAdapter.kt`
@@ -406,14 +413,17 @@ object SmbErrorCode {
 - `app/src/main/java/is/xyz/mpv/browser/dialog/DeleteConfirmDialog.kt`
 
 **Kotlin — trash 包:**
+
 - `app/src/main/java/is/xyz/mpv/trash/RecycleBinActivity.kt`
 - `app/src/main/java/is/xyz/mpv/trash/RecycleBinManager.kt`
 
 **Kotlin — home 包:**
+
 - `app/src/main/java/is/xyz/mpv/home/HomeFragment.kt`
 - `app/src/main/java/is/xyz/mpv/home/DrawerAdapter.kt`
 
 **Res layout:**
+
 - `res/layout/activity_file_browser.xml`
 - `res/layout/fragment_file_browser.xml`
 - `res/layout/item_browser_entry.xml`
@@ -430,6 +440,7 @@ object SmbErrorCode {
 - `res/layout/dialog_add_smb.xml`
 
 **测试:**
+
 - `app/src/test/java/is/xyz/mpv/browser/SortManagerTest.kt`
 - `app/src/test/java/is/xyz/mpv/browser/SearchFilterTest.kt`
 - `app/src/test/java/is/xyz/mpv/trash/RecycleBinManagerTest.kt`
@@ -455,7 +466,7 @@ object SmbErrorCode {
 **决策**：V1-UI-1 文件操作入口固定为三处，覆盖原型屏⑤/⑦/④：
 
 | 操作 | 入口位置 | 触发方式 | 实现 Task |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 属性 | 长按菜单（文件夹/视频均显示） | 长按条目 → 弹出菜单 → 选"属性" | Task 7 |
 | 重命名 | 长按菜单（文件夹/视频均显示） | 长按条目 → 弹出菜单 → 选"重命名" | Task 7 |
 | 单选删除 | 长按菜单（文件夹/视频均显示） | 长按条目 → 弹出菜单 → 选"删除" | Task 7 |
@@ -465,15 +476,18 @@ object SmbErrorCode {
 | 添加书签 | 长按菜单（文件夹/视频均显示） | 长按条目 → 弹出菜单 → 选"添加书签" | Task 10 |
 
 **长按菜单结构（屏⑤）：**
+
 - 文件夹：[属性] [重命名] [删除] [添加书签] [设置]
 - 视频：[属性] [重命名] [删除] [添加书签] [打开为(播放)] [设置]
 - 注：V1 不实现"分享""打开为"中的非播放项；"设置"跳转排序/视图设置（Task 13）
 
 **选择模式底部工具栏（屏④ V1 简化）：**
+
 - [全选] [反选] [删除]
 - **不显示**复制/移动/重命名（V1.5 排除）
 
 **删除流程统一（Task 7 单选 + Task 8 批量）：**
+
 1. 调 `RecycleBinManager.resolveDeleteMode(root)` 判断回收/永久
 2. 显示确认对话框（完整路径 + 二次确认 + 回收/永久提示）
 3. 删除前调 `SmbRepository.delete` → Native 检查 `FILE_IN_USE`（B7 防护）
@@ -484,6 +498,7 @@ object SmbErrorCode {
 **问题**：审核 H3 指出 V1 计划对盲点 B7（正在播放文件被删时句柄失效）无测试覆盖，回滚方案空。
 
 **决策**：
+
 1. Native 层 `smb_unlink`/`smb_move_to_trash` 删除前调用 `smb_get_active_play_path()` 比对，命中时返回 `SmbErrorCode.FILE_IN_USE`。
 2. `smb_get_active_play_path()` 由 `smb_stream.cpp` 维护：open 回调成功打开文件后记录当前播放 URI，close 回调清除。
 3. UI 层收到 `FILE_IN_USE` 时提示"文件正在播放，无法删除"，不进入删除流程。
@@ -505,6 +520,7 @@ object SmbErrorCode {
 ### Task 0: 测试基础设施搭建（V2 新增）
 
 **Files:**
+
 - Modify: `app/build.gradle` — 添加 testImplementation 依赖 + testOptions
 - Create: `app/src/test/java/is/xyz/mpv/SmokeTest.kt` — 验证测试可运行的最小用例
 
@@ -559,6 +575,7 @@ class SmokeTest {
 ### Task 1: 存储层 + 凭据迁移
 
 **Files:**
+
 - Create: `app/src/main/java/is/xyz/mpv/data/{AppDatabase,KeystoreCrypto,Encryptor,CredentialMigration,SmbSessionStore,Preferences}.kt`
 - Create: `app/src/main/java/is/xyz/mpv/data/entity/*.kt`, `dao/*.kt`
 - Modify: `app/build.gradle` — 添加 room-runtime/ktx/compiler、datastore-preferences
@@ -666,6 +683,7 @@ object SmbSessionStore {
 ### Task 2: Native 多根 + 目录枚举 + 属性
 
 **Files:**
+
 - Modify: `app/src/main/jni/smb_stream.h`, `smb_stream.cpp`, `main.cpp`
 - Create: `app/src/main/java/is/xyz/mpv/smb/{SmbRoot,SmbEntry,SmbErrorCode,SmbRepository,SmbUriBuilder}.kt`
 - Modify: `MPVLib.kt`
@@ -678,6 +696,7 @@ object SmbSessionStore {
 > **目的**：V1 删除了 `smb2_share_enum` 降级方案，需先实测飞牛 NAS `smb2_opendir` 是否支持目录枚举。若不支持，整个 SMB 浏览功能降级为"仅播放入口可用"。
 
 实测方式（在 WSL2 构建环境或临时 C 程序）：
+
 1. 编写最小 C 程序 `tools/smb_opendir_spike.c`，连接飞牛 NAS（192.168.192.159 飞牛 NAS IP），调 `smb2_connect_share` → `smb2_opendir("/")` → `smb2_readdir` 遍历 → 打印目录项。
 2. 编译运行：`gcc tools/smb_opendir_spike.c -lsmb2 -o spike && ./spike`
 3. 验证：opendir 成功 + readdir 返回 ≥1 项 → spike 通过；opendir 失败 → 记录错误码，触发"仅播放入口"降级决策。
@@ -789,6 +808,7 @@ class SmbRepository(private val db: AppDatabase, private val encryptor: Encrypto
 - [ ] **Step 4: Native 实现 smb_add_root + 映射表 + 连接缓存 + smb_list_dir + smb_stat + URI open 改造**
 
 smb_stream.cpp 核心（V2 修订）：
+
 - `std::unordered_map<long, SmbConfig>` 替代全局单配置；mutex 保护。
 - **rootId 级连接缓存（H2）**：`std::unordered_map<long, SmbSession*>`，`SmbSession` 含 `smb2_context*` + 已连接状态 + 最后访问时间；浏览/播放同一根时复用 session；`smb_remove_root` 时销毁；空闲超时 5 分钟自动关闭。
 - `smb_list_dir` 用 `smb2_opendir`/`smb2_readdir`/`smb2_stat`；**opendir 失败直接返回错误码，不降级 share_enum**。
@@ -814,6 +834,7 @@ external fun smbGetActivePlayPath(): String?                  // V2 新增：B7 
 ### Task 3: Native 文件操作（rename/unlink/rmdir/mkdir/trash）
 
 **Files:**
+
 - Modify: `smb_stream.h/.cpp`, `main.cpp`, `MPVLib.kt`, `SmbRepository.kt`
 - Test: `app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt`（V2 新增）
 
@@ -873,6 +894,7 @@ class SmbRepositoryTest {
 ### Task 4: URI 适配 + 播放入口回归
 
 **Files:**
+
 - Modify: `MPVActivity.kt` resolveUri、`Utils.kt`（确认 PROTOCOLS）
 - Test: 播放入口构造 `nassmb://smb/r<rootId>/<path>` 交给 MPVActivity
 
@@ -894,6 +916,7 @@ class SmbRepositoryTest {
 ### Task 5: 文件浏览器 UI 基础（列表 + 面包屑 + 排序 + 本地浏览）
 
 **Files:**
+
 - Create: `browser/FileBrowserActivity.kt`, `FileBrowserFragment.kt`, `BrowserAdapter.kt`, `BreadcrumbView.kt`, `SortManager.kt`
 - Create: `res/layout/activity_file_browser.xml`, `fragment_file_browser.xml`, `item_browser_entry.xml`, `view_breadcrumb.xml`
 - Modify: `AndroidManifest.xml`
@@ -951,6 +974,7 @@ object SortManager {
 ### Task 6: SMB 浏览接入
 
 **Files:**
+
 - Modify: `FileBrowserFragment.kt` — 接 SmbRepository，目录下钻，单击播放
 
 **验收:** 选择 SMB 根 → 列目录 → 下钻子目录 → 单击视频播放。
@@ -963,6 +987,7 @@ object SortManager {
 ### Task 7: 长按菜单 + 对话框（属性/重命名/新建文件夹/删除确认）
 
 **Files:**
+
 - Create: `browser/dialog/*.kt` + 对应 layout
 - Modify: `FileBrowserFragment.kt`
 
@@ -979,6 +1004,7 @@ object SortManager {
 ### Task 8: 选择模式 + 批量删除（逐项结果）
 
 **Files:**
+
 - Create: `browser/SelectionTracker.kt`
 - Modify: `FileBrowserFragment.kt`, `BrowserAdapter.kt`
 - Test: `app/src/test/java/is/xyz/mpv/browser/SelectionTrackerTest.kt`（V2 新增）
@@ -1024,7 +1050,7 @@ class SelectionTrackerTest {
 
 - [x] Step 2: 验证失败（RED：Unresolved reference 'SelectionTracker'）
 - [x] Step 3: 实现 SelectionTracker
-- [x] Step 4: 选择模式 UI（BrowserAdapter selectionMode + 底部工具栏[全选][反选][删除]，无复制/移动/重命名）
+- [x] Step 4: 选择模式 UI（BrowserAdapter selectionMode + 底部工具栏「全选」「反选」「删除」，无复制/移动/重命名）
 - [x] Step 5: 批量删除逐项调 SmbRepository.delete，收集成功/失败结果
 - [x] Step 6: 失败项（含 FILE_IN_USE）显示错误码摘要（position 变化后退出选择模式+显示结果，文档注明）
 - [x] Step 7: 验证测试通过（SelectionTracker 6 个 + 全部 31 个单元测试通过）
@@ -1033,6 +1059,7 @@ class SelectionTrackerTest {
 ### Task 9: 当前目录搜索
 
 **Files:**
+
 - Create: `browser/SearchFilter.kt`
 - Test: `SearchFilterTest.kt`
 
@@ -1072,6 +1099,7 @@ class SearchFilterTest {
 ### Task 10: 快速访问（固定/管理/重排）
 
 **Files:**
+
 - Create: `home/HomeFragment.kt` 快速访问区、`QuickAccessDao` 接线
 - Create: 快速访问管理页
 
@@ -1086,6 +1114,7 @@ class SearchFilterTest {
 ### Task 11: 回收站（能力探测 + 恢复/彻底删除/清空/30天清理）
 
 **Files:**
+
 - Create: `trash/RecycleBinManager.kt`, `RecycleBinActivity.kt`
 - Test: `RecycleBinManagerTest.kt`
 
@@ -1147,6 +1176,7 @@ class RecycleBinManagerTest {
 ### Task 12: 文件首页 + 侧栏抽屉 + 最近播放
 
 **Files:**
+
 - Create/Modify: `home/HomeFragment.kt`（屏①）、`DrawerAdapter.kt`（屏②）
 - Modify: `MainActivity.kt` / `MainScreenFragment.kt` — 以 HomeFragment 为首页
 
@@ -1160,6 +1190,7 @@ class RecycleBinManagerTest {
 ### Task 13: 视图排序设置（屏⑧）
 
 **Files:**
+
 - Create: 视图排序设置 Fragment/Dialog
 - Modify: `Preferences.kt` DataStore 接线
 
@@ -1195,7 +1226,7 @@ class RecycleBinManagerTest {
 ### 5.1 纯 JVM 单元测试（gradlew :app:testDefaultDebugUnitTest，V2 修订）
 
 | 测试 | 覆盖 |
-|---|---|
+| --- | --- |
 | SmokeTest | V2 新增：验证测试基础设施可运行 |
 | SortManagerTest | 名称/时间/大小/自然数字排序；文件夹恒在前；ASC/DESC |
 | SearchFilterTest | 名称/类型过滤；空查询返回全部；范围=当前目录 |
@@ -1208,9 +1239,9 @@ class RecycleBinManagerTest {
 ### 5.2 仪器测试 / 真机验证（需 Redroid 192.168.192.159:5555）
 
 | 项 | 验收 |
-|---|---|
+| --- | --- |
 | SMB 多根浏览 | 添加≥2 根 → 列目录 → 下钻 → 面包屑跳层 |
-| 单击播放 | VideoEntry → nassmb://smb/r<rootId>/<path> → 4K 硬解首帧 |
+| 单击播放 | VideoEntry → `nassmb://smb/r<rootId>/<path>` → 4K 硬解首帧 |
 | 文件操作 | 重命名/新建文件夹/删除（永久+回收） |
 | 选择模式 | 全选/反选/批量删除逐项结果 |
 | 搜索 | 当前目录过滤；切换目录清空 |
@@ -1231,7 +1262,7 @@ class RecycleBinManagerTest {
 ## 6. 风险与回滚（V2 修订）
 
 | 风险 | 缓解 | 回滚 |
-|---|---|---|
+| --- | --- | --- |
 | libsmb2 `smb2_opendir` 在目标 NAS 枚举失败（P0 已记录 STATUS_INVALID_PARAMETER） | **V2：删除 share_enum 降级**；Task 2 Step 0 前置 opendir spike 实测；失败直接报错 | 若 spike 失败，V1-UI-1 范围降级为"仅播放入口"，文件浏览推迟 V1.5 |
 | Keystore 在 Redroid 容器不可用 | **V2：不写入 Room**，仅会话内保存（SmbSessionStore）；UI 提示；不崩溃 | 回退 SharedPreferences（仅会话内，不持久化密码） |
 | URI `r<rootId>` 与 `r` 开头文件夹名冲突（如 "rMovies"） | **V2：`r` 后必须纯数字才识别为 rootId**；"rMovies" 视为降级路径 | 极端场景（文件夹名恰为 "r<数字>"）回退 active root 或用户重命名 |
@@ -1246,7 +1277,7 @@ class RecycleBinManagerTest {
 ## 7. 对抗性自审（计划阶段，V2 修订）
 
 | 维度 | 检查 | V1 结论 | V2 修订 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 范围 | 是否越界 V1.5/V2？ | 屏⑥/复制移动/冲突处理已排除；时间线/缩略图未纳入 | 无变化 |
 | 凭据 | 是否沿用 P0 明文？ | 否，Task 1 强制 Keystore 迁移+明文扫描测试 | **V2：删除明文回退；Encryptor 接口注入；Keystore 不可用→SessionOnly 不写入 Room** |
 | 文件操作入口 | 重命名/删除/新建文件夹是否有 UI 入口？ | §3.4 悬空引用 | **V2：§3.3 入口矩阵明确三处入口（长按菜单+溢出菜单+选择模式工具栏）** |
@@ -1263,6 +1294,7 @@ class RecycleBinManagerTest {
 | 测试 | 关键逻辑是否有测试？ | 排序/搜索/回收站判断/URI/迁移均有 JVM 测试 | **V2：新增 SmokeTest/SelectionTrackerTest/SmbRepositoryTest；扩展 CredentialMigration/RecycleBinManager 测试** |
 
 **未决项（需用户确认）：**
+
 1. URI 多根方案 `nassmb://smb/r<rootId>/<path>` 是否接受（含 P0 手动输入降级）？
 2. 单 module 内按包分层（不拆 Gradle module）是否接受？
 3. smbListDir/smbStat 返回 JSON 字符串（Kotlin 侧用 `org.json.JSONObject` 解析）的 JNI 方案是否接受？
@@ -1311,6 +1343,7 @@ Plan complete and saved to `docs/superpowers/plans/2026-07-15-v1-ui-1-file-brows
 - **不 push**：用户指令中已明确"禁止 push"，所有 commit 仅本地，不执行 `git push`。
 
 **Agent 行为约束**：
+
 1. 完成 Task 后，Agent 应报告"Task N 完成，等待用户指令提交"。
 2. 不得在未获用户明确指令时执行任何 git 操作。
 3. 用户指令提交时，仅 `git add` 本切片相关文件，不 `git add -A`。

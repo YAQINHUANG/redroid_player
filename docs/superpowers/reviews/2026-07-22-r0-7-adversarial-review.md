@@ -5,6 +5,7 @@
 **对照计划审查:** `docs/superpowers/reviews/2026-07-22-r0-7-plan-adversarial-review.md` V1  
 **日期:** 2026-07-22  
 **修订历史:**
+
 - V1 (2026-07-22): 初版。结论 PASS-WARN。
 
 ---
@@ -18,9 +19,9 @@
 ## 门禁核对
 
 | # | 检查项 | 结果 |
-|---|---|---|
+| --- | --- | --- |
 | 1 | `test_smb2.c` / `test_smb2_b.c` 不存在 | **PASS** |
-| 2 | `git -C github/libsmb2 status` 无上述路径 `??`/`A ` | **PASS**（仅 `.gitignore` 为 `M`） |
+| 2 | `git -C github/libsmb2 status` 无上述路径 `??`/`A` | **PASS**（仅 `.gitignore` 为 `M`） |
 | 3 | 根仓 `git ls-files github/libsmb2` 为空 | **PASS**（0） |
 | 4 | 新建 md 无密码字面量 / 完整 `user:pass@` | **PASS**（抽查计划/安全审查/本文件） |
 | 5 | 进度未写「凭证风险已完全关闭」 | **要求落实于 V58**（分拆 Closed / Pending） |

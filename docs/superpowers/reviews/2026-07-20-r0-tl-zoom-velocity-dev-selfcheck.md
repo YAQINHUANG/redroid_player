@@ -1,7 +1,5 @@
 # Task C `R0-TL-ZOOM-VELOCITY` 开发自检要点（供对抗审查）
 
-
-
 **修订历史:**
 
 - V1 (2026-07-20): 短任务 Agent（`cursor-grok-4.5-high-fast`）完成 **C1** 落盘与相关单测；**C2 未做**；未 commit、未 push；真机双指未做。
@@ -21,7 +19,7 @@
 ## V6 死区 / 灵敏度修复说明
 
 | 用户反馈 | 根因（可证伪） | 修复 |
-|---|---|---|
+| --- | --- | --- |
 | 双指缩放不灵敏 | `SPAN_VELOCITY_LOG_GAIN=0.001`：200px/s×100ms 仅 \|Δlog\|≈0.02；相对旧 deltaSpan×6 约弱 6× | 增益 → `0.006`（= `ZOOM_SENSITIVITY/1000`），保持 `Δlog∝velocity×Δt` |
 | 中线附近死区 | 非布局 hit-test；`ScaleGestureDetector` spanSlop 要求 \|Δspan\|≳16–32px 才进 `onScale`；用户常跨中线小间距起手 | `onTouchEvent` 自算 span 速度，POINTER_DOWN 即建基线；小位移（8px）单测钉死生效 |
 
@@ -57,8 +55,6 @@ adb -s 192.168.192.159:5556 install -r …/app-default-universal-debug.apk
 
 ## C1 范围（本轮已完成）
 
-
-
 | 计划条目 | 落地事实 |
 
 |---|---|
@@ -73,11 +69,7 @@ adb -s 192.168.192.159:5556 install -r …/app-default-universal-debug.apk
 
 | begin→end 零 seek RED | `TimelinePinchZoomZeroSideEffectTest`：进行中 pausedFill 起手不追加 restore seek；playing pinch begin→end seek/grab=0 |
 
-
-
 ## C1 回归命令与结果
-
-
 
 ```text
 
@@ -93,11 +85,7 @@ adb -s 192.168.192.159:5556 install -r …/app-default-universal-debug.apk
 
 ```
 
-
-
 ## C2a 完成（本轮）
-
-
 
 | 计划条目 | 落地事实 |
 
@@ -109,11 +97,7 @@ adb -s 192.168.192.159:5556 install -r …/app-default-universal-debug.apk
 
 | 热路径单测 | `TimelineStripViewZoomHotPathTest`（速度生效、同帧聚合、手势中不重绑） |
 
-
-
 ### C2a 回归命令与结果
-
-
 
 ```text
 
@@ -127,11 +111,7 @@ adb -s 192.168.192.159:5556 install -r …/app-default-universal-debug.apk
 
 ```
 
-
-
 ## C2b 完成（本轮）
-
-
 
 | 计划条目 | 落地事实 |
 
@@ -145,11 +125,7 @@ adb -s 192.168.192.159:5556 install -r …/app-default-universal-debug.apk
 
 | 相关单测 | PinchZero + StripViewZoomHotPath + ZoomFrameCoordinator + CoordinateModel + ControllerScrub |
 
-
-
 ### C2b 回归命令与结果
-
-
 
 ```text
 
@@ -169,11 +145,7 @@ adb -s 192.168.192.159:5556 install -r …/app-default-universal-debug.apk
 
 ```
 
-
-
 ### §3.0 C 边界核对（不改 D）
-
-
 
 ```text
 
@@ -191,15 +163,9 @@ onDensityGestureEnd Listener:
 
 ```
 
-
-
 统一 `canFillThumbnails()` 收束归 **Task D**；C 仅保证恢复播放后不走 fill 入口。
 
-
-
 ## C3 完成（开发侧，2026-07-20）
-
-
 
 | 项 | 结果 |
 
@@ -215,11 +181,7 @@ onDensityGestureEnd Listener:
 
 | 1× 4K SMB 真实双指 | **未做** — 阻塞 C Closed / R0-2 关闭 |
 
-
-
 ### C3 回归命令与结果
-
-
 
 ```text
 
@@ -237,11 +199,7 @@ $env:ANDROID_SDK_ROOT='D:\Dev\Android\sdk'
 
 ```
 
-
-
 ## C3 待办（已关闭于开发侧；真机仍缺）
-
-
 
 ~~1. 全量单测 + APK~~ ✅  
 
@@ -251,11 +209,7 @@ $env:ANDROID_SDK_ROOT='D:\Dev\Android\sdk'
 
 2. 内环⑥对抗审查（C 全切片；**可交审**，真机缺口不得隐瞒）
 
-
-
 ## 对抗审查结论草案（开发 Agent，非通过声明）
-
-
 
 - **代码/单测：** C1–C3 计划 Step 1–3 已落地；速度模型、起手 abandon、手势期零 seek/grab、StripView 热路径、`endDensityGesture` §3.0 边界与自检一致。  
 
@@ -265,16 +219,10 @@ $env:ANDROID_SDK_ROOT='D:\Dev\Android\sdk'
 
 - **未做：** Task D/E；commit/push；标 C Closed。
 
-
-
 ## 明确未做
-
-
 
 - ~~Task C Closed / 真机双指 logcat（Step 4）~~ → **手感用户确认通过；logcat 仍缺**
 
 - Task E 完整契约 Closed / 时间线完整交付 Closed（**B 拖动 15s 仍 Required**）
 
 - push
-
-

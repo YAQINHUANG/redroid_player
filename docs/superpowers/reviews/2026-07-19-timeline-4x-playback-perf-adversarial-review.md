@@ -1,12 +1,13 @@
 # 实现对抗审核：R0-TIMELINE-PERF-4X
 
 **修订历史:**
+
 - V1 (2026-07-19): 对照计划 `docs/superpowers/plans/2026-07-19-timeline-4x-playback-perf.md` 与实现 diff。
 
-**结论：通过（可进入文档同步；commit 待用户）**
+## 结论：通过（可进入文档同步；commit 待用户）
 
 | # | 纬度 | 结果 | 说明 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 需求 | Pass | H-4X-A/B/C/D 均有单测；绘制 visibleOnly、播放 upsert、≥2× 跳过 Idle、外推×speed |
 | 2 | 模块 | Pass | 改动限于 Strip/Controller/FilmstripDrawPlan/MPVView/MPVActivity Host；未碰 Scrub/MainGrab/SEEK-A 会话机 |
 | 3 | 交叉 | Pass | 暂停 Idle 仍走 `refreshSlotsFromCacheOnly`；SEEK-A / 9:16 路径未改几何 |

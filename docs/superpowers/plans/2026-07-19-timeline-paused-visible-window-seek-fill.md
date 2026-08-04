@@ -35,7 +35,7 @@
 切片 ID：`R0-THUMB-FILL-SEEK-B`（PausedVisibleWindowSeekFill）。
 
 | 项 | SEEK-A（已落地） | SEEK-B（本切片） | 仍非目标 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 触发 | 详情 + paused | 同左 | 播放中后台 seek |
 | 范围 | 相邻最多 **3** 空槽 | **可见窗全部空槽**（硬 cap） | pad 屏外预填 |
 | 游标 | `frozenPlayheadT` | 保持 | — |
@@ -46,7 +46,7 @@
 ## 2. 契约（钉死）
 
 | 项 | 契约 |
-|---|---|
+| --- | --- |
 | 门禁 | 与 SEEK-A 相同：`detailVisible && paused && !density && !scrub && !exact && !operating && !pausedFillActive && !idleInFlight` |
 | 选槽 | `plan(visibleOnly=true)`；以播放头桶为中心左右交替；跳过 cache hit；`maxSlots = min(visible.size, HARD_CAP)`，`HARD_CAP=48` |
 | Seek / Grab / Restore / Cancel | 与 SEEK-A 完全相同（含 `frozenPlayheadT`、独立 `pausedFillSeekInFlight`、1.5s 超时跳槽） |
@@ -59,7 +59,7 @@
 ## 3. 文件
 
 | 文件 | 职责 |
-|---|---|
+| --- | --- |
 | Modify: `TimelineController.kt` | `MAX_PAUSED_ADJACENT_SLOTS` → `MAX_PAUSED_VISIBLE_FILL_SLOTS=48`；注释同步契约 |
 | Modify: `PausedAdjacentFillPlannerTest.kt` | 新增全窗/高 max 选槽回归 |
 | Modify: `TimelinePausedAdjacentFillTest.kt` | 将「≤3 邻槽」改为「可见空槽全填 + restore」；保留播放中/缩放零 seek |

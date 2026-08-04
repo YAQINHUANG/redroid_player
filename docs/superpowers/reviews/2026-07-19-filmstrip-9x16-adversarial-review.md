@@ -1,6 +1,7 @@
 # 对抗审核：胶片槽 9:16 + 迷你/详情条高同源
 
 **修订历史:**
+
 - V1 (2026-07-19): 用户验收「时间线按 9:16、播放区仍拉伸」后的内环⑥审核。
 
 ## 范围
@@ -10,7 +11,7 @@
 ## 需求符合
 
 | 验收项 | 结论 |
-|---|---|
+| --- | --- |
 | 槽内容 9:16（宽:高） | 通过：`ASPECT_WIDTH/HEIGHT` + `slotHeightPx`；默认 48×85.33dp |
 | 条高与几何同源 | 通过：`miniStripHeightDp`/`detailStripHeightDp` ↔ `dimens.xml` ↔ `player.xml` |
 | 迷你+详情不拉伸 | 通过：共用 `slotContentRect` + `FilmstripBitmapFit.fitCenter`；`scaleToSlot` 仍 fitInside |
@@ -25,7 +26,7 @@
 ## 问题分级
 
 | 级别 | 项 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | 低 | 缓存 `OUT_W×OUT_H` 仍 160×90 | 逻辑桶键；绘制进 9:16 槽靠 fitCenter letterbox，不影响比例 |
 | 低 | dimen 四舍五入 85.33dp | 与 `48×16/9` 浮点差 <0.01dp，可接受 |
 | 建议 | 真机目视 | 确认迷你条增高后底栏是否遮挡；16:9 片源上下留白是否可接受 |

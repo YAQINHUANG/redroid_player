@@ -11,6 +11,7 @@
 **主工作流：** `code-review-bugfix` + 覆盖层 `security-and-hardening`。
 
 **修订历史:**
+
 - V1 (2026-07-22): 初版。锁定删除策略、禁止入库、轮换须用户执行、根仓仅文档关闭。
 
 ---
@@ -18,7 +19,7 @@
 ## 事实基线（内环①，2026-07-22）
 
 | 项 | 值 |
-|---|---|
+| --- | --- |
 | 审计真源 | `docs/superpowers/reviews/2026-07-18-project-status-audit.md` Critical #1 |
 | 根仓 HEAD（计划起草时） | `bb4ba94`（V57；功能 `9da0be1`；**未 push**） |
 | libsmb2 HEAD | `9c652b8` on `master`；工作区仅 `?? test_smb2.c` `?? test_smb2_b.c` |
@@ -46,7 +47,7 @@
 ## 文件结构（本切片）
 
 | 路径 | 动作 | 职责 |
-|---|---|---|
+| --- | --- | --- |
 | `github/libsmb2/test_smb2.c` | **删除** | 含密临时测试 |
 | `github/libsmb2/test_smb2_b.c` | **删除** | 含密临时测试 |
 | `github/libsmb2/.gitignore` | **追加**忽略规则 | 防止再次误加 |
@@ -63,6 +64,7 @@
 ### Task A: 再确认扫描与删除前快照
 
 **Steps:**
+
 1. 在根仓运行非打印明文的扫描：确认副本仍仅两文件；确认根仓 `git ls-files github/libsmb2` 为空。
 2. `git -C github/libsmb2 status --short` 确认仍为 `??`（从未 staged）。
 3. **不要** `git add` 这两文件。
@@ -74,6 +76,7 @@
 ### Task B: 删除含密文件
 
 **Steps:**
+
 1. `Remove-Item` 删除 `github/libsmb2/test_smb2.c` 与 `test_smb2_b.c`。
 2. 确认文件不存在；`git -C github/libsmb2 status` 干净或仅剩将改的 `.gitignore`。
 
@@ -84,6 +87,7 @@
 ### Task C: libsmb2 `.gitignore` 防护
 
 **Steps:**
+
 1. 在 `github/libsmb2/.gitignore` 末尾追加：
 
 ```gitignore
@@ -93,7 +97,11 @@
 /test_smb2*.c
 ```
 
+<!-- markdownlint-disable MD029 -->
+
 2. `git -C github/libsmb2 status`：应显示 `.gitignore` modified；若误创建新 test 文件应显示 ignored。
+
+<!-- markdownlint-enable MD029 -->
 
 **验收:** 新建空 `test_smb2_tmp.c` 后 status 不显示该文件；再删掉临时文件。
 
@@ -106,6 +114,7 @@
 **文件:** `docs/superpowers/reviews/2026-07-22-r0-7-credentials-security-review.md`
 
 **必须包含:**
+
 - 威胁模型：本地磁盘明文 → 误 commit/push → 远程泄漏
 - 处置：已删除；从未进入 libsmb2 或根仓对象库
 - **用户操作清单（阻塞项）:**
@@ -123,6 +132,7 @@
 ### Task E: 根仓进度 V58 + 内环⑥对抗审查
 
 **Steps:**
+
 1. 写 `docs/superpowers/reviews/2026-07-22-r0-7-adversarial-review.md`（独立视角：文件是否真删、ignore 是否生效、文档是否泄漏、是否误标 Closed）。
 2. 更新 `docs/PROJECT-PROGRESS.md` 至 V58：
    - R0-7：文件侧 Closed；凭证轮换 **待用户确认**；在确认前不得写「凭证风险已完全关闭」
@@ -157,7 +167,7 @@ python -c "from pathlib import Path; p=Path(r'E:\Qin\ai\redroid_player\github\li
 ## 风险与门禁
 
 | 风险 | 缓解 |
-|---|---|
+| --- | --- |
 | Agent 把密码写进文档/回复 | 审查清单禁止；只用长度/存在性 |
 | 误 `git add -f` 含密文件 | 删除后无文件；ignore 双保险；commit 前 `git status`/`git diff --cached` |
 | 未轮换就标「风险关闭」 | V58 分拆：文件 Closed / 轮换 Pending |

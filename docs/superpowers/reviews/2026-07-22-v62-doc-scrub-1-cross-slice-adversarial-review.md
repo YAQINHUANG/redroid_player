@@ -1,6 +1,7 @@
 # 跨切片四维对抗审查报告（2026-07-22 V62 DOC-SCRUB-1）
 
 **修订历史:**
+
 - V1 (2026-07-22): 初始版本。外环 1+2+3 DOC-SCRUB-1 切片四维对抗审查汇总，对应 PROJECT-PROGRESS V62。3 个 search subagent 并行执行四维审查。
 
 ## 审核结论
@@ -8,7 +9,7 @@
 **通过（0 新增 Critical / 0 新增 High；0 Medium + 2 Low 不阻断；4 WARN 已处置）。**
 
 | 分级 | 数量 |
-|---|---|
+| --- | --- |
 | Critical | **0** |
 | High | **0** |
 | Medium | **0** |
@@ -29,7 +30,7 @@
 ## 1. 交付面覆盖表
 
 | # | 维度 | 结果 | 事实摘要 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | L-1 孤儿删除 | **Pass** | `view_timeline_detail.xml` 已删；无 `R.layout.view_timeline_detail` 引用 |
 | 2 | L-2 Token 化 | **Pass** | 三面板均用 `ContextCompat.getColor(context, R.color.player_decode_selected)`（≡ `ui_acc` ≡ `#185FA5`）；生产源码无 `0xFF3949AB` 残留 |
 | 3 | L-3 空文件 | **Pass** | `2026-07-22-v54-v55-cross-slice-adversarial-review.md` 已 `git rm` |
@@ -44,7 +45,7 @@
 ## 2. 文档与进度一致性
 
 | 检查 | 结果 | 动作 |
-|---|---|---|
+| --- | --- | --- |
 | 「当前基线」表 HEAD `83406ee` 落后实际 `5cef136` 2 commit | **漂移** | V62 同步：`83406ee` → `5cef136` |
 | 「当前阶段」首行 HEAD + 「。。」双句号 | **漂移 + 笔误** | 同步 + 修复 |
 | 安全审查版本号 V2.1 | **Pass** | 引用与文件实际一致 |
@@ -55,14 +56,14 @@
 ### Low（不阻断）
 
 | ID | 事实 | 建议 |
-|---|---|---|
+| --- | --- | --- |
 | L-A | V61 修订条目未记录本切片 commit hash | V62 已补记；后续切片应记录 |
 | L-B | `PlayerPanelIndigoTokenTest` 的 `resolvePlayerSource` cwd 路径猜测 | 后续改 classpath resource |
 
 ### WARN（已处置）
 
 | ID | 事实 | 处置 |
-|---|---|---|
+| --- | --- | --- |
 | W-1 | 顶层 HEAD 滞后 2 commit | V62 同步 |
 | W-2 | 第 105 行双句号 | V62 修复 |
 | W-3 | DOC-SCRUB-1 对抗审查缺 PRD 维度 | V62 补充 |
@@ -93,7 +94,7 @@
 ## 6. 门禁裁定
 
 | 门禁 | 裁定 |
-|---|---|
+| --- | --- |
 | 内环⑥（本基线） | **通过**（无未修 Critical/High） |
 | V2 完整交付 Closed | **否** |
 | Task E 全契约 Closed | **否** |

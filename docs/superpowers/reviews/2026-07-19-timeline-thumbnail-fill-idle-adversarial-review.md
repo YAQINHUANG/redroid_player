@@ -1,6 +1,7 @@
 # 时间线缩略图 IdleCurrentFrameFill — 实现对抗性审核
 
 **修订历史:**
+
 - V2 (2026-07-19): 吸收 code-reviewer WARNING：Gate 内 gen 校验、`densityGestureActive` volatile、节流不推进观察桶、`closeDetail` cancel、缩放位图 recycle。
 - V1 (2026-07-19): 对 IdleCurrentFrameFill 落地 diff 做内环⑥对抗审核；主工作流 `code-review-bugfix` + 热路径 `performance-optimization`。
 
@@ -11,7 +12,7 @@
 ## 检查项
 
 | # | 项 | 结果 | 事实 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | 未复活 MainGrab | Pass | 无 `MainGrabThumbnailProvider`；`MainGrabThumbnailProviderRemovedTest` + 新测仍断言 classpath 缺失 |
 | 2 | 填槽无 seek | Pass | Idle 路径仅 `frameSource.grabCurrentFrame` / `MPVLib.grabThumbnail`；无 `seek` 命令 |
 | 3 | 缩放期零调度 | Pass | `beginDensityGesture`→`cancelIdleFill`；`decide` 拒 `densityGestureActive`；单测 grabCount=0 |
@@ -24,7 +25,7 @@
 ## 分级问题
 
 | 级别 | 问题 | 处置 |
-|---|---|---|
+| --- | --- | --- |
 | 中 | 仅填播放头 bucket，可见窗两侧仍可能灰 | 已知限制；后续债 |
 | 中 | 当前帧≠桶中心时刻 | 无 seek 代价；接受 |
 | 低 | `operatingTimeline` 为进程级静态，单测须 `@Before` 复位 | 已在新测复位；既有 Scrub 测仍可能污染顺序——建议后续全局 `@After`，不阻塞本切片 |

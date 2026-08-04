@@ -3,9 +3,8 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **修订历史:**
-- V1 (2026-07-17): 将暂停式实时预览设计拆分为可测试的定位协调、播放器事件、UI 和真机回归任务。
-- V2 (2026-07-17): 根据真机拖动日志增加相同目标去重，并将 exact seek 超时从伪造成功改为保持暂停的失败状态。
-- V3 (2026-07-17): 增加 500ms 预览节流回归测试，并在 SMB 4K 文件上验证采样预览与松手精确定位。
+
+- V1-V3 (2026-07-17): 将暂停式实时预览拆分为定位协调、播放器事件、UI 和真机回归任务；增加相同目标去重、exact seek 超时失败状态及 500ms 预览节流，并在 SMB 4K 文件上验证。
 - V4 (2026-07-17): 增加双指缩放暂停/恢复播放的回归测试，并将缩放手势生命周期接入时间线控制器。
 - V5 (2026-07-17): 预览 POC 改用精确 seek，并将预览 in-flight 释放从命令返回迁移到 libmpv 播放重启事件。
 - V6 (2026-07-17): 记录 NAS 4K HEVC 真机 POC：精确预览实际完成约 0.55-0.68 秒，移除临时诊断日志后交付正式 APK。
@@ -52,6 +51,7 @@
 ## Task 1：定位协调器与回归测试
 
 **Files:**
+
 - Create: `app/src/main/java/is/xyz/mpv/timeline/TimelineSeekCoordinator.kt`
 - Create: `app/src/test/java/is/xyz/mpv/timeline/TimelineSeekCoordinatorTest.kt`
 
@@ -113,6 +113,7 @@ Expected: PASS，所有新增断言通过。
 ## Task 2：控制器接入最新目标优先机制
 
 **Files:**
+
 - Modify: `app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt`
 - Modify: `app/src/main/java/is/xyz/mpv/timeline/TimelinePreviewProvider.kt`
 - Test: `app/src/test/java/is/xyz/mpv/timeline/TimelineSeekCoordinatorTest.kt`
@@ -143,6 +144,7 @@ Expected: PASS；既有 `ScrubStateMachineTest` 不得退化。
 ## Task 3：高精度播放位置与按帧 UI 合并
 
 **Files:**
+
 - Modify: `app/src/main/java/is/xyz/mpv/MPVView.kt`
 - Modify: `app/src/main/java/is/xyz/mpv/Utils.kt`
 - Modify: `app/src/main/java/is/xyz/mpv/MPVActivity.kt`
@@ -179,6 +181,7 @@ Expected: PASS。
 ## Task 4：真实 Surface 详情面板与黑屏移除
 
 **Files:**
+
 - Modify: `app/src/main/res/layout/player.xml`
 - Modify: `app/src/main/java/is/xyz/mpv/MPVActivity.kt`
 - Modify: `app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt`
@@ -208,6 +211,7 @@ Expected: BUILD SUCCESSFUL，时间线测试 PASS。
 ## Task 5：代码审查、安装与真机回归
 
 **Files:**
+
 - Review: 上述所有修改文件。
 
 - [ ] **Step 1：静态审查。**
@@ -258,6 +262,7 @@ Expected: 拖动阶段无 `screenshot-raw`；无连续旧 seek 队列；无拖�
 ## Task 6：精确预览与 libmpv 画面完成事件 POC
 
 **Files:**
+
 - Modify: `app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt`
 - Modify: `app/src/main/java/is/xyz/mpv/MPVActivity.kt`
 - Modify: `app/src/test/java/is/xyz/mpv/timeline/TimelineControllerScrubTest.kt`
@@ -299,6 +304,7 @@ Expected: BUILD SUCCESSFUL。安装 `app-default-universal-debug.apk` 后，打�
 ## Task 7：普通页稀疏刻度与缩放期缓存刷新延迟
 
 **Files:**
+
 - Modify: `app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt`
 - Modify: `app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt`
 - Modify: `app/src/test/java/is/xyz/mpv/timeline/TimelineControllerScrubTest.kt`

@@ -1,6 +1,7 @@
 # R0-THUMB-RULER-CACHE 计划对抗审查
 
 **修订历史:**
+
 - V1 (2026-07-23): 对照 `docs/superpowers/plans/2026-07-23-r0-thumb-ruler-cache.md` V1 与 AGENTS 时间线门禁。
 
 ## 结论
@@ -17,7 +18,7 @@ Worker ≠ 第二播放器：无 `MPVView`、无可见 Surface、不接入 `Time
 ## 维度
 
 | # | 检查 | 结果 |
-|---|---|---|
+| --- | --- | --- |
 | 1 | 消主 Surface 跳闪 | Pass：零主 seek 填槽 |
 | 2 | Scrub / Pinch / PLAY-ZERO 门禁 | Pass：计划保留 cancel + canFill |
 | 3 | 与「禁第二播放器」冲突 | Pass：无第二播放器；仅胶片 Bitmap |

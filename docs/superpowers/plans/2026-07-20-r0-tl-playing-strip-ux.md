@@ -1,6 +1,7 @@
 # 播放中胶片空槽 UX Implementation Plan
 
 **修订历史:**
+
 - V3 (2026-07-20): **分支 A 完成**（用户结论=可接受；Task 1/3 文档关）。零业务 diff；PLAY-ZERO 保持；**禁止**整项 R0-THUMB-FILL / 时间线完整交付 Closed。用户授权 commit、不 push。实现对抗审查 N/A：`docs/superpowers/reviews/2026-07-20-r0-tl-playing-strip-ux-adversarial-review.md`。
 - V2 (2026-07-20): 关闭计划对抗审查 Required **R1–R5**（审查：`docs/superpowers/reviews/2026-07-20-r0-tl-playing-strip-ux-plan-adversarial-review.md`）。硬化 `TimelineController` 本切片绝对禁改；编码门禁分层（先 Task 1 用户目视，通过前禁止分支 B 编码）；分支 A 仅关「播放中空槽观感」子债；详情条强制目视；`用户结论` 必填且禁止代理「倾向可接受」顶替 A1。附对抗审查闭环映射表与用户目视检查清单。吸收 Suggestion S1–S4。**仍禁止业务编码 / commit / push**；待计划对抗复审通过后仅允许进入 Task 1。
 - V1 (2026-07-20): 切片 `R0-TL-PLAYING-STRIP-UX` 内环 ①②。基线 HEAD=`3d55f53`；5556 回归 PLAY-ZERO + 空槽代理评估；主工作流 `feature-addition`；**禁止编码 / commit / push**；待计划对抗审核。
@@ -33,7 +34,7 @@
 审查源：`docs/superpowers/reviews/2026-07-20-r0-tl-playing-strip-ux-plan-adversarial-review.md`（0 Critical / 5 Required）。
 
 | ID | 审查要求 | V2 关闭位置 | 关闭状态 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **R1** | `TimelineController` 本切片绝对禁改（非「默认不改」）；停播 hotfix 另开计划，不得并入分支 B | Architecture、Global、§1.3、Task 2 Interfaces、§7、§9 | **Closed** |
 | **R2** | 编码门禁分层：复审后仅 Task 1；用户可接受→仅文档；不可接受才允许分支 B 编码 | §9、Task 0 Step 3、Task 1/2 前置 | **Closed** |
 | **R3** | 分支 A 不得整项关闭 R0-THUMB-FILL / 时间线完整交付 | §4.2 A2、Task 3 Step 1 | **Closed** |
@@ -51,7 +52,7 @@
 ### 1.1 范围（做）
 
 | 域 | 内容 |
-|---|---|
+| --- | --- |
 | 基线 | HEAD、全量单测、5556 1× 4K SMB 播放 ≥30s PLAY-ZERO 证据 |
 | 观感评估 | 播放中**迷你条 + 详情条**空槽是否可接受；**强制用户目视**（两栏均不可省略） |
 | 分支 A | 用户结论=可接受 → 更新 `PROJECT-PROGRESS` + 对抗审核记录，**零业务 diff**；仅关「播放中空槽观感」子债 |
@@ -70,7 +71,7 @@
 ### 1.3 模块边界
 
 | 模块 | 本切片允许 |
-|---|---|
+| --- | --- |
 | `TimelineController` | **绝对禁止修改**（含新增/调整 playing 调度、门禁、lookahead、pause/seek/grab 路径）。停播复现 → 另开 `code-review-bugfix` hotfix 计划，**不得**并入本切片分支 B |
 | `TimelineStripView` | **仅分支 B 且 Task 1 用户结论=不可接受后**：空槽绘制 / paint / 可选轻量 pattern |
 | `FilmstripSlotGeometry` | 只读；分支 B 不得改 1:1 公式 |
@@ -100,7 +101,7 @@ Scrubbing / PinchZooming
 ## 3. 基线事实（内环 ①，2026-07-20）
 
 | 项 | 事实 |
-|---|---|
+| --- | --- |
 | HEAD | `3d55f53c3781686aa52611b8697e5ecb3a8cc696`（V48 文档；功能 `b5d2b9c`） |
 | 工作区 | 干净（仅 `.codegraph/` 未跟踪） |
 | 单测+APK | `:app:testDefaultDebugUnitTest :app:assembleDefaultDebug` **BUILD SUCCESSFUL** |
@@ -116,7 +117,7 @@ Scrubbing / PinchZooming
 ### 4.1 硬验收（两分支共有）
 
 | # | 验收项 | 方法 |
-|---|---|---|
+| --- | --- | --- |
 | H1 | 1× 4K SMB 播放 ≥30s 无 Controller 主动 pause/seek/grab | `TimelinePerf` + 单测；logcat 零 `idleFill`/`pausedFill`/`playFill` |
 | H2 | 无 PLAY-A 停播 UX 回归 | 目视连续播放 + logcat 无 owned pause 链 |
 | H3 | Scrub/缩放/暂停补图不回退 | 既有 B/C/D 单测 + 抽检（本切片不改 Controller） |
@@ -125,7 +126,7 @@ Scrubbing / PinchZooming
 ### 4.2 分支 A — 空槽可接受（仅文档）
 
 | # | 验收项 |
-|---|---|
+| --- | --- |
 | A1 | **用户**确认：播放中**迷你条空槽**与**详情条空槽**（深灰 1:1 方框 + 偶发缓存缩略图）**均可接受**。两栏目视均不可省略。§3 代理「倾向可接受」**不得**满足本项 |
 | A2 | `PROJECT-PROGRESS` 标明：**仅**「播放中空槽观感」子债 Closed；**禁止**关闭整项 `R0-THUMB-FILL`；**禁止**标时间线完整交付 / Task E 4.1–4.4 Closed；PLAY-ZERO 与 A/D 弱旁证表述保持 |
 | A3 | **零** `TimelineStripView` / `TimelineController` 业务 diff |
@@ -133,7 +134,7 @@ Scrubbing / PinchZooming
 ### 4.3 分支 B — 空槽不可接受（最小视觉）
 
 | # | 验收项 |
-|---|---|
+| --- | --- |
 | B1 | 空槽仍有清晰占位；候选**封闭三选一**（边框 / 极轻 diagonal hatch / 槽内「…」— Task 2 选定一种），**禁止**假缩略图 bitmap seek；无开放 TBD |
 | B2 | 播放路径仍零 seek/grab（H1 重跑） |
 | B3 | Robolectric 断言空槽 draw 调用使用新 paint/路径；不引入 playing 调度；**零** `TimelineController` diff |
@@ -146,7 +147,7 @@ Scrubbing / PinchZooming
 在 `192.168.192.159:5556` 播放 `timeline_4k_smb_100s.mp4`（或同规格 1× 4K SMB），连续播放 ≥30s，按序完成：
 
 | # | 检查项 | 通过标准（用户判断） |
-|---|---|---|
+| --- | --- | --- |
 | V1 | 迷你条可见且未长期被 HUD 完全遮挡 | 能看清胶片槽列 |
 | V2 | 播放中迷你条空槽 | 深灰 1:1 方框（+偶发已缓存缩略图）是否可接受 |
 | V3 | **展开详情条**（点击迷你条区域） | 详情条胶片区域清晰可见 |
@@ -186,7 +187,7 @@ Start-Sleep -Seconds 32
 ### 5.2 指标口径
 
 | 指标 | 基线（2026-07-20 ①） | 目标（分支 A/B 后） |
-|---|---|---|
+| --- | --- | --- |
 | `idleFill` / `pausedFill` / `playFill`（32s 播放窗） | **0** | **0** |
 | `playingPathSetPaused/Seek/Grab`（单测 Host） | **0** | **0** |
 | mpv `queuing seek`（播放窗，除片头加载） | **0** | **0** |
@@ -234,12 +235,14 @@ Start-Sleep -Seconds 32
 **前置（硬门禁 R2）：** Task 1 `用户结论=不可接受` 已落盘；计划复审已通过。此前禁止改 `TimelineStripView`。
 
 **Files:**
+
 - Modify: `github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt`（`drawFilmstrip` 空槽分支、`slotEmptyPaint` 或 companion 常量）
 - Create: `github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePlayingStripEmptySlotDrawTest.kt`
 - Test: 既有 `TimelinePlayingPathZeroSideEffectTest`（必须仍绿）
 - **Forbidden:** `TimelineController.kt` 及任何 Controller 调度文件（R1）
 
 **Interfaces:**
+
 - Consumes: `FilmstripSlotGeometry.slotContentRect`；`bitmaps[slot.timeBucketSec]` miss → 空槽分支
 - Produces: 纯 View 层绘制；**不**新增 Controller API；**零** Controller diff
 
@@ -275,6 +278,7 @@ canvas.drawRect(slotRect, slotEmptyBorderPaint) // STROKE 1px
 **前置：** Task 1 `用户结论` 已合法落盘（可接受或不可接受）。
 
 **Files:**
+
 - Modify: `docs/PROJECT-PROGRESS.md`（V49+）
 - Create: `docs/superpowers/reviews/2026-07-20-r0-tl-playing-strip-ux-adversarial-review.md`
 
@@ -287,7 +291,7 @@ canvas.drawRect(slotRect, slotEmptyBorderPaint) // STROKE 1px
 ## 7. 回滚
 
 | 场景 | 动作 |
-|---|---|
+| --- | --- |
 | 分支 B 视觉 patch | revert `TimelineStripView` + 新测试；**不得**曾改 Controller；PLAY-ZERO 保持 |
 | 误引入 playing seek/grab 或误改 Controller | **立即** revert；改开 hotfix 计划（勿并入本切片）；全量单测 + 32s logcat 复验 |
 | 文档 only（分支 A） | revert PROGRESS / review 条目 |
@@ -297,7 +301,7 @@ canvas.drawRect(slotRect, slotEmptyBorderPaint) // STROKE 1px
 ## 8. 自检（writing-plans Self-Review）
 
 | 检查 | 结果 |
-|---|---|
+| --- | --- |
 | Spec 覆盖 PLAY-ZERO / 空槽 / 两分支 | ✅ Task 1–3 |
 | 禁止 PLAY-A | ✅ §Global + Task 2 约束 |
 | Controller 本切片绝对禁改 | ✅ R1 / §1.3 |

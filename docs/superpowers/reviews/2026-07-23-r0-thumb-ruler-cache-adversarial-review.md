@@ -1,6 +1,7 @@
 # R0-THUMB-RULER-CACHE 实现对抗审查
 
 **修订历史:**
+
 - V1 (2026-07-23): 对照计划 V2、代码与单测；三维（需求/模块/回归）。
 
 ## 结论
@@ -10,7 +11,7 @@
 ## 证据
 
 | 项 | 结果 |
-|---|---|
+| --- | --- |
 | 零主 seek 单测 | `TimelinePausedCacheFillTest.pausedFill_usesCacheWorker_zeroMainSeek` PASS |
 | Worker cancel | `FilmstripThumbnailWorkerTest` PASS |
 | SEEK-B kill-switch | `killSwitch_useMainSeekFill_stillSeeks` + 旧 `TimelinePausedAdjacentFillTest`（`useMainSeekFill=true`）PASS |

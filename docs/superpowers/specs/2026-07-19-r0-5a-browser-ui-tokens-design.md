@@ -1,6 +1,7 @@
 # R0-5-A：文件浏览 UI Token 设计冻结
 
 **修订历史:**
+
 - V1 (2026-07-19): 从 `ui-prototype-v3.html` 冻结浅暖蓝 Token；锁定浏览类 Activity 主题隔离与截图验收清单。
 
 ## 目标
@@ -12,7 +13,7 @@
 来源：`docs/design/ui-prototype-v3.html` `:root`，落地为 `colors.xml` 的 `ui_*`：
 
 | Token | Hex | 用途 |
-|---|---|---|
+| --- | --- | --- |
 | `ui_bg` | `#F6F6F4` | 窗体/页面背景 |
 | `ui_card` | `#FFFFFF` | 卡片/内容面 |
 | `ui_ink` | `#2C2C2A` | 主文字 |
@@ -34,7 +35,7 @@
 ## 主题隔离
 
 | 主题 | 用途 |
-|---|---|
+| --- | --- |
 | `AppTheme.Browser` | 浅暖底 + 蓝强调 + 深色顶栏；仅浏览类 Activity |
 | `AppTheme` / `AppTheme.Player` | 保持现有深色；`MPVActivity` 不变 |
 
@@ -54,7 +55,7 @@ Manifest 切换到 `AppTheme.Browser`：
 **包含（视觉对齐，屏①–⑫）：**
 
 | 原型屏 | 现网入口 |
-|---|---|
+| --- | --- |
 | ① 文件首页 · ② 抽屉 | `HomeActivity` + `HomeFragment` + drawer |
 | ③④ 文件夹浏览器 · ⑤ 长按菜单 · ⑥ 粘贴条外观 | `FileBrowserActivity` + fragment + adapter |
 | ⑦ 对话框外观 | 浏览器内 AlertDialog / 主题 dialog |

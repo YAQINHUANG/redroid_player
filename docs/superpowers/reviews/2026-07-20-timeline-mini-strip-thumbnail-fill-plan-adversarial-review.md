@@ -1,6 +1,7 @@
 # 计划对抗审核：迷你条缩略图补图（R0-THUMB-FILL-MINI）
 
 **修订历史:**
+
 - V1 (2026-07-20): 对照 `docs/superpowers/plans/2026-07-20-timeline-mini-strip-thumbnail-fill.md` 与代码事实审核。
 
 ## 结论
@@ -15,7 +16,7 @@
 ## 对抗点
 
 | # | 风险 | 判定 | 处置 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | `closeDetail` 仅 cancel 不重调度 → 关详情后迷你仍空 | **真实缺口** | 计划 Task2 已要求 closeDetail 后 Idle+SEEK-B；必须落地 |
 | 2 | `miniStrip()==null` 时 `filmstripVisible=true` 是否过宽 | **可接受** | 单测夹具与「详情关闭=迷你契约」一致；生产始终有迷你 View |
 | 3 | 迷你 SEEK-B 与详情同 cap=48，暂停 seek 成本高 | **已知接受** | 与详情同契约；非本切片降级；仍 paused-only |

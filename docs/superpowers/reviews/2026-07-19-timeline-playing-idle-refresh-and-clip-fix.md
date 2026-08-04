@@ -1,6 +1,7 @@
 # 报告：1× 播放 Idle 刷帧 + 时间线帧遮挡修复
 
 **修订历史:**
+
 - V1 (2026-07-19): 查码回答 A/B/C 三问；修复播放中缩略图不随桶更新与槽内画面裁切；5556 自测；未 commit。
 
 ## 工作流
@@ -14,7 +15,7 @@
 ### 查码结论（契约）
 
 | 路径 | 播放中 1× | 播放中 ≥2× | 暂停 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **IdleCurrentFrameFill** | 详情可见时随播放头**换桶**抓当前帧（无 seek）；单槽 `upsertSlotBitmap` | `shouldSkipPlayingIdleFill`：`playing && speed≥2` → **跳过** | 允许；pause 事件以 `treatAsPaused` 权威调度 |
 | **SEEK-B / pausedFill** | **绝无**：`maybeSchedulePausedAdjacentFill` 要求 `paused && detailVisible` | 同左 | 详情下串行 seek 填可见空槽 |
 
@@ -38,7 +39,7 @@
 ### 当前契约（代码事实，非产品缺口误写）
 
 | 门禁 | Idle | SEEK-B pausedFill |
-|---|---|---|
+| --- | --- | --- |
 | `host.isDetailVisible()` | **必须**（`IdleCurrentFrameFillScheduler.decide` / `onPlaybackTime` / `onHostPauseChanged`） | **必须**（`maybeSchedulePausedAdjacentFill`） |
 | 迷你条 | 打开详情时 `GONE`；**迷你条路径不 schedule 补图** | 同左 |
 
@@ -69,7 +70,7 @@
 目录：`build_output/idle_refresh_qa/`
 
 | 项 | 结果 |
-|---|---|
+| --- | --- |
 | 1× 详情播放 ~10s | `idle_count=13`，桶号连续递增 `13…25`；`paused_count=0`；`PASS=True` |
 | 截图 | `02_detail_playing_t0.png` / `03_detail_playing_t10.png`（播放头附近帧随时间变化） |
 | 单测 | `IdleCurrentFrameFillSchedulerTest` / `TimelinePlaybackPerfTest` / `FilmstripSlotGeometryTest` + 全量 `:app:testDefaultDebugUnitTest` 绿 |

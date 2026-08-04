@@ -1,9 +1,8 @@
 # 2026-07-18 项目状态对抗性审计
 
 **修订历史:**
-- V11 (2026-07-19): R0-5-A 计划对抗审核通过并实施：浏览类 Activity 切至 `AppTheme.Browser` + `ui_*` Token；播放器主题未改。R0-5 记 Partial（浏览关闭视觉债；播放器仍开）。设计冻结见 `docs/superpowers/specs/2026-07-19-r0-5a-browser-ui-tokens-design.md`。
-- V1 (2026-07-18): 审核当前代码、文档、UI、历史基线和 Redroid 设备状态，记录提交前阻断项与下一阶段建议。
-- V2 (2026-07-18): 补充未跟踪工具与独立第三方仓审查，记录 libsmb2 测试程序中的硬编码 SMB 凭证并设为安全阻断项。
+
+- V1-V2 (2026-07-18): 审核代码、文档、UI、历史基线、Redroid 设备、未跟踪工具和第三方仓；记录提交阻断、下一阶段建议及 libsmb2 测试硬编码凭证安全阻断。
 - V3 (2026-07-18): 复核 R0-TIMELINE-PERF 修复，确认缩放热路径不再执行完整重绑，并新增缩放灵敏度回归测试；真机门禁未关闭。
 - V4 (2026-07-18): 复核双指缩放改为按间距速度线性更新密度，记录 Android ScaleGestureDetector 时间增量作为实现依据。
 - V5 (2026-07-18): 复核缩放增益下调和 NAS 系统 Back 路径，确认文件浏览器系统 Back 不再绕过上级目录状态机。
@@ -12,6 +11,7 @@
 - V8 (2026-07-18): 根因审计确认播放/拖动默认逐帧槽位刷新（SHA-256）与预览 seek 仅等 PLAYBACK_RESTART；热修方案见 `docs/superpowers/plans/2026-07-18-timeline-perf-rootcause-hotfix.md`。真机双指门禁仍未关闭。
 - V9 (2026-07-18): R0-3 关闭：`MainGrabThumbnailProvider` 已从生产代码删除；`DisabledPreviewProvider` 仍为唯一时间线预览接线；classpath 回归测试防止回潮。
 - V10 (2026-07-18): R0-4 关闭：设计/计划正文与 `absolute+exact`、主 Surface 预览对齐；审计中“计划仍写 keyframes”项已消除。
+- V11 (2026-07-19): R0-5-A 计划对抗审核通过并实施：浏览类 Activity 切至 `AppTheme.Browser` + `ui_*` Token；播放器主题未改。R0-5 记 Partial（浏览关闭视觉债；播放器仍开）。设计冻结见 `docs/superpowers/specs/2026-07-19-r0-5a-browser-ui-tokens-design.md`。
 
 ## 审计范围与证据
 
@@ -24,7 +24,7 @@
 ## 进度与历史基线
 
 | 项目 | 结论 | 证据 |
-|---|---|---|
+| --- | --- | --- |
 | 时间线核心文件是否被删除 | 未发现删除 | 对 `76433a1` 的时间线、`MPVActivity`、`MpvApp`、`player.xml` 文件树逐项检查均存在。 |
 | 行为是否保持一致 | 否 | 当前树相对 `76433a1` 在 `MPVActivity`、`TimelineController`、`TimelinePreviewProvider`、`player.xml` 等存在未入库行为差异。 |
 | 当前构建 | 通过，但可复现性不完整 | Gradle 成功；`local.properties` 的 SDK 路径警告仍存在。 |
