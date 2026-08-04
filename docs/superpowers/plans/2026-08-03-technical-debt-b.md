@@ -5,6 +5,8 @@
 
 **修订历史:**
 
+- V5 (2026-08-04): 发现并关闭发布工件一致性门禁：强制 WSL2 NDK r29 重建后的 Native SHA 与旧 APK 不一致，随后替换忽略目录产物、重跑 Gradle 并以新 APK `install -r` 到 5556。最终 Native/APK 内嵌 SHA 一致，Gradle 110 XML/779 tests 全绿；新 PID 4K/VAAPI、前后台和历史续播通过，人工 stat/收藏/长按/PiP/多窗口及外部删除边界不变。
+- V4 (2026-08-04): 5556 恢复后以 `install -r` 完成安装前后 firstInstallTime、172/172b 保留、真实 SMB list/enter/back/快速切换、4K/VAAPI、前后台同进程恢复和历史续播的 ADB 验收；ADB pinned 任务未产生 `onPiPModeChanged(true)`。属性 stat、异步收藏、人工长按和人工 PiP/多窗口保留为未执行人工证据，删除无安全测试文件保持 `NOT_RUN_EXTERNAL`，阶段维持 `PASS-WARN`。
 - V3 (2026-08-03): 同步最终实现与交付边界：V131 已提交为 `d6d2e3f`；SMB stat/rename/mkdir/unlink/rmdir 使用调用栈状态的 raw compound PDU，关闭高层复合包装在超时/链首失败时的所有权风险；真机只做配置保留、list/stat/播放和生命周期增量验证，不重复既有文件操作故障矩阵；本轮已获本地 commit 授权但不 push。
 - V2 (2026-08-03): 根据独立审查补充 list/stat 单次 JNI 错误返回、回收站失败后重建浏览会话和动画结束门控，修正原设计中的全局错误串码与残留 NT 状态风险。
 - V1 (2026-08-03): 建立技术债 B 的实施范围、设计、测试门禁和交付边界。
