@@ -29,7 +29,6 @@ import `is`.xyz.mpv.data.RecentPlaybackRecorder
 import `is`.xyz.mpv.data.dao.ManualRecentDao
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.data.entity.RecentEntity
-import `is`.xyz.mpv.browser.FileBrowserActivity
 import `is`.xyz.mpv.settings.PathRedactor
 import `is`.xyz.mpv.smb.SmbRepository
 import `is`.xyz.mpv.smb.SmbErrorCode
@@ -38,6 +37,11 @@ import `is`.xyz.mpv.smb.toSmbRoot
 import `is`.xyz.mpv.trash.RecycleBinManager
 import `is`.xyz.mpv.trash.DeleteMode as TrashDeleteMode
 import `is`.xyz.mpv.player.PlaybackCheckpointController
+import `is`.xyz.mpv.player.PendingPlaylistStartController
+import `is`.xyz.mpv.player.PlaylistNavigationController
+import `is`.xyz.mpv.player.PlaylistStartAction
+import `is`.xyz.mpv.player.BrowserReturnPolicy
+import `is`.xyz.mpv.player.BrowserReturnTarget
 import `is`.xyz.mpv.timeline.GestureLockOwner
 import `is`.xyz.mpv.timeline.TimelineController
 import `is`.xyz.mpv.timeline.TimelineGestureLock
@@ -112,6 +116,11 @@ import java.util.concurrent.Future
 
 typealias ActivityResultCallback = (Int, Intent?) -> Unit
 typealias StateRestoreCallback = () -> Unit
+
+private data class ParsedPlaybackRequest(
+    val filepath: String,
+    val playlistStartIndex: Int?,
+)
 
 class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObserver {
     // for calls to eventUi() and eventPropertyUi()
@@ -191,6 +200,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // 当前播放路径，用于写入最近播放（V1-UI-1 Task 12）
     @Volatile
     private var currentFilepath: String? = null
+    private val pendingPlaylistStartController = PendingPlaylistStartController()
     private val activePlaybackOwnerId = nextActivePlaybackOwnerId.incrementAndGet()
 
     // V1.7-A：本地播放历史唯一事实源与检查点调度器。
@@ -499,7 +509,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         updateOrientation(true)
 
         // Parse the intent
-        val filepath = parsePathFromIntent(intent)
+        val playbackRequest = parsePlaybackRequest(intent)
+        val filepath = playbackRequest?.filepath
         if (intent.action == Intent.ACTION_VIEW) {
             parseIntentExtras(intent.extras)
         }
@@ -514,10 +525,15 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // 偏好状态机必须先于 playFile 初始化，避免 START_FILE 抢先到达。
         initTrackPreference()
         player.addObserver(this)
-        player.initialize(filesDir.path, cacheDir.path)
+        player.initialize(
+            filesDir.path,
+            cacheDir.path,
+            playlistStartIndex = playbackRequest?.playlistStartIndex,
+        )
         currentFilepath = filepath
         MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, filepath)
         timelineController?.setPlaybackUri(filepath)
+        pendingPlaylistStartController.begin(playbackRequest?.playlistStartIndex)
         player.playFile(filepath)
 
         mediaSession = initMediaSession()
@@ -556,6 +572,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
         extras(result)
         setResult(code, result)
+        BrowserReturnPolicy.from(intent)?.let { target ->
+            startActivity(BrowserReturnPolicy.intent(this, target))
+        }
         finish()
     }
 
@@ -661,13 +680,23 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
         // Happens when mpv is still running (not necessarily playing) and the user selects a new
         // file to be played from another app
-        val filepath = intent?.let { parsePathFromIntent(it) }
+        val playbackRequest = intent?.let { parsePlaybackRequest(it) }
+        val filepath = playbackRequest?.filepath
         if (filepath == null) {
             return
         }
         invalidateMpvMediaGeneration()
+        pendingPlaylistStartController.begin(playbackRequest.playlistStartIndex)
         flushHistoryForSwitch {
-            if (activityUiGate.isBackground() && didResumeBackgroundPlayback) {
+            val foregroundRequest = intent?.getBooleanExtra(EXTRA_FOREGROUND_PLAYBACK_REQUEST, false) == true
+            if (foregroundRequest) {
+                MPVLib.setPropertyString(
+                    "playlist-start",
+                    playbackRequest.playlistStartIndex?.toString() ?: "auto",
+                )
+                MPVLib.command(arrayOf("loadfile", filepath, "replace"))
+                showToast(getString(R.string.notice_file_play))
+            } else if (activityUiGate.isBackground() && didResumeBackgroundPlayback) {
                 if (this.newIntentReplace) {
                     MPVLib.command(arrayOf("loadfile", filepath, "replace"))
                     showToast(getString(R.string.notice_file_play))
@@ -1799,10 +1828,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 target?.origin?.parentPath?.let { result.putExtra(EXTRA_RETURN_PARENT_PATH, it) }
             }
         } else if (target?.origin?.kind == PlaybackOrigin.Kind.SMB && target.origin.rootId != null) {
-            startActivity(Intent(this@MPVActivity, FileBrowserActivity::class.java).apply {
-                putExtra(FileBrowserActivity.EXTRA_ROOT_ID, target.origin.rootId)
-                putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, target.origin.parentPath ?: "")
-            })
+            startActivity(
+                BrowserReturnPolicy.intent(
+                    this@MPVActivity,
+                    BrowserReturnTarget(target.origin.rootId, target.origin.parentPath ?: ""),
+                ),
+            )
             finish()
         } else {
             finishWithResult(RESULT_OK) { result -> result.putExtra(EXTRA_MEDIA_DELETED, true) }
@@ -2222,6 +2253,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             // (no default binding)
             KeyEvent.KEYCODE_CAPTIONS -> cycleSub()
             KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK -> cycleAudio()
+            KeyEvent.KEYCODE_MEDIA_NEXT -> playlistNext()
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> playlistPrev()
             KeyEvent.KEYCODE_INFO -> toggleControls()
                 KeyEvent.KEYCODE_MENU -> openPlayerOverflowMenu()
                 KeyEvent.KEYCODE_GUIDE -> openPlayerOverflowMenu()
@@ -2319,14 +2352,50 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun playlistPrev() {
         if (deleteBusy) return
+        val target = playlistNavigationTarget(-1)
         invalidateMpvMediaGeneration()
-        flushHistoryForSwitch { MPVLib.command(arrayOf("playlist-prev")) }
+        flushHistoryForSwitch {
+            if (target == null)
+                MPVLib.command(arrayOf("playlist-prev"))
+            else
+                MPVLib.command(arrayOf("playlist-play-index", target.toString()))
+        }
     }
 
     private fun playlistNext() {
         if (deleteBusy) return
+        val target = playlistNavigationTarget(1)
         invalidateMpvMediaGeneration()
-        flushHistoryForSwitch { MPVLib.command(arrayOf("playlist-next")) }
+        flushHistoryForSwitch {
+            if (target == null)
+                MPVLib.command(arrayOf("playlist-next"))
+            else
+                MPVLib.command(arrayOf("playlist-play-index", target.toString()))
+        }
+    }
+
+    private fun playlistNavigationTarget(delta: Int): Int? {
+        val playlistCount = try {
+            MPVLib.getPropertyInt("playlist-count")
+        } catch (_: Exception) {
+            null
+        }
+        val playlistPos = try {
+            MPVLib.getPropertyInt("playlist-pos")
+        } catch (_: Exception) {
+            null
+        }
+        val playlistPlayingPos = try {
+            MPVLib.getPropertyInt("playlist-playing-pos")
+        } catch (_: Exception) {
+            null
+        }
+        return PlaylistNavigationController.targetIndex(
+            playlistCount,
+            playlistPos,
+            playlistPlayingPos,
+            delta,
+        )
     }
 
     private fun showToast(msg: String, cancel: Boolean = false) {
@@ -2340,6 +2409,35 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     // Intent/Uri parsing
+
+    private fun parsePlaybackRequest(intent: Intent): ParsedPlaybackRequest? {
+        val streamUris = IntentCompat.getParcelableArrayListExtra(
+            intent,
+            Intent.EXTRA_STREAM,
+            Uri::class.java,
+        )
+        if (!streamUris.isNullOrEmpty()) {
+            val paths = streamUris.mapNotNull { uri ->
+                if (uri.isHierarchical && !uri.isRelative) resolveUri(uri) else null
+            }
+            if (paths.isEmpty()) return null
+            if (paths.size == 1) return ParsedPlaybackRequest(paths.single(), null)
+
+            val startUri = intent.getStringExtra(EXTRA_PLAYLIST_START_URI)
+                ?.let(Uri::parse)
+                ?.takeIf { it.isHierarchical && !it.isRelative }
+                ?.let(::resolveUri)
+            val startFromUri = startUri?.let(paths::indexOf)?.takeIf { it >= 0 }
+            val startIndex = startFromUri
+                ?: intent.getIntExtra(EXTRA_PLAYLIST_START_INDEX, 0)
+                    .coerceIn(0, paths.lastIndex)
+            val memoryUri = "memory://#EXTM3U\n${paths.joinToString("\n")}\n"
+            Log.v(TAG, "Created browser memory playlist URI (${paths.size}), start=$startIndex")
+            return ParsedPlaybackRequest(memoryUri, startIndex)
+        }
+
+        return parsePathFromIntent(intent)?.let { ParsedPlaybackRequest(it, null) }
+    }
 
     private fun parsePathFromIntent(intent: Intent): String? {
         fun safeResolveUri(u: Uri?): String? {
@@ -3651,6 +3749,37 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             finishWithResult(if (playbackHasStarted) RESULT_OK else RESULT_CANCELED)
 
         if (eventId == MpvEvent.MPV_EVENT_START_FILE) {
+            val playlistCount = try {
+                MPVLib.getPropertyInt("playlist-count")
+            } catch (_: Exception) {
+                null
+            }
+            val playlistPos = try {
+                MPVLib.getPropertyInt("playlist-pos")
+            } catch (_: Exception) {
+                null
+            }
+            val playlistPlayingPos = try {
+                MPVLib.getPropertyInt("playlist-playing-pos")
+            } catch (_: Exception) {
+                null
+            }
+            when (val startAction = pendingPlaylistStartController.onStartFile(
+                playlistCount,
+                playlistPos,
+                playlistPlayingPos,
+            )) {
+                is PlaylistStartAction.Switch -> {
+                    MPVLib.command(arrayOf("playlist-play-index", startAction.index.toString()))
+                    return
+                }
+                PlaylistStartAction.Accept,
+                PlaylistStartAction.FallbackZero -> {
+                    MPVLib.setPropertyString("playlist-start", "auto")
+                }
+                PlaylistStartAction.None -> Unit
+            }
+
             // 先在回调线程使旧会话立即失效，主线程排队任务只能处理本代。
             invalidateMpvMediaGeneration()
             val generation = trackPrefSession.startNewSession()
@@ -3691,6 +3820,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     startTrackPreferenceSession(uri, generation)
                 }
             }
+
         }
 
         if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED) {
@@ -3930,6 +4060,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         const val EXTRA_RETURN_TO_BROWSER = "extra_return_to_browser"
         const val EXTRA_RETURN_ROOT_ID = "extra_return_root_id"
         const val EXTRA_RETURN_PARENT_PATH = "extra_return_parent_path"
+        const val EXTRA_PLAYLIST_START_URI = "extra_playlist_start_uri"
+        const val EXTRA_PLAYLIST_START_INDEX = "extra_playlist_start_index"
+        const val EXTRA_FOREGROUND_PLAYBACK_REQUEST = "extra_foreground_playback_request"
         private const val DELETE_STOP_TIMEOUT_MS = 5000L
         private const val DELETE_PREPARE_TIMEOUT_MS =
             `is`.xyz.mpv.timeline.FilmstripThumbnailWorker.DEFAULT_CANCEL_WAIT_MS

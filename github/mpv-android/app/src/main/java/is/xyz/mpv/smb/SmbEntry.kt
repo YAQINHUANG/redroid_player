@@ -9,15 +9,6 @@ data class SmbEntry(
 ) {
     // 判断是否为视频文件（按扩展名）
     fun isVideo(): Boolean {
-        if (isDirectory) return false
-        val ext = name.substringAfterLast('.', "").lowercase()
-        return ext in VIDEO_EXTENSIONS
-    }
-
-    companion object {
-        private val VIDEO_EXTENSIONS = setOf(
-            "mkv", "mp4", "avi", "mov", "wmv", "flv", "ts", "m2ts",
-            "webm", "mpg", "mpeg", "m4v", "3gp", "vob", "ogv"
-        )
+        return SmbEntryTypeClassifier.classify(this) == SmbEntryType.VIDEO
     }
 }

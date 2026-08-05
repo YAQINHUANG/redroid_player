@@ -26,6 +26,24 @@ class BrowserThumbnailRequestTest {
     }
 
     @Test
+    fun `统一视频白名单覆盖常见容器扩展名`() {
+        assertNotNull(
+            BrowserThumbnailRequest.from(
+                7L,
+                "Movies",
+                SmbEntry("capture.MXF", isDirectory = false, size = 123L, mtime = 456L)
+            )
+        )
+        assertNotNull(
+            BrowserThumbnailRequest.from(
+                7L,
+                "Movies",
+                SmbEntry("legacy.RMVB", isDirectory = false, size = 123L, mtime = 456L)
+            )
+        )
+    }
+
+    @Test
     fun `目录和非视频项不生成缩略图请求`() {
         assertNull(
             BrowserThumbnailRequest.from(

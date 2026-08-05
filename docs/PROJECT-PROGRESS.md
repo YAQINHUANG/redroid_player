@@ -5,7 +5,10 @@
 
 **修订历史:**
 
+- V148 (2026-08-05): 完成 V1.9 SMB 原地 7z 压缩、分卷、密码及 TXT 查看/编辑功能的设计与测试计划终审。规格收敛至 V6，压缩测试计划 V4、TXT 测试计划 V3；多轮对抗审核关闭 SMB 稳定对象身份、同句柄校验与 mutation、可信恢复 registry/HMAC、并发与双介质崩溃窗、半写 temp fail-closed、自解压兼容上限、Native/APK 三方哈希及 V3.5 UI/5556 配置保留证据等设计阻断项。新鲜定向基线为 11 个 XML / 28 tests / 0 failure / 0 error / 0 skipped，`archive_smb_io_test` 与 `archive_transaction_test` 在 `-Wall -Wextra -Werror -pthread` 下通过。状态为 `DESIGN_AND_TEST_PLAN_COMPLETE / CODE_NOT_STARTED`，仅允许按共享安全前置→压缩→TXT 顺序进入 RED 开发；本轮未修改生产/测试源码，未安装 APK、未操作设备或 SMB 配置，未执行 Git 写操作。
+- V147 (2026-08-05): 完成 V1.8 文件浏览导航/播放列表/类型图标切片的真实 5556 ADB 烟测闭环。最终全量 Gradle 为 136 个 XML / 864 tests / 0 failure / 0 error / 0 skipped，Debug APK SHA-256 为 `BF007CE19B722B4DCC6F1D9AC7554521D0C5D7CA357E7BB52234BCA788D40A3A`。在既有 `172/transfer_test` 的 3 个视频上确认点击中间项首播正确，下一项/上一项按目录顺序切换正确，真实 4K SMB 命中 VAAPI；播放器确认退出后回到 `FileBrowserActivity` 的 `transfer_test`，无落到主界面。根目录滚动后进入 `v15_acceptance_1/M97_current_apk` 并连续返回，UI XML 显示根目录仍保持原滚动区间。本轮检查到的既有 SMB 路径未找到 txt/压缩包真实样本，人工图标视觉、网格/完整排序、后台复用、SHUTDOWN、历史/删除和物理触控仍为 `NOT_RUN_MANUAL`/未执行；ADB 证据不升级为 `DEVICE_PASS`。5555 未操作、未清数据、未提交、未 push。
 - V145 (2026-08-05): 完成 V1.8 5556 真机闭环尝试：仅对 `192.168.192.159:5556` 使用 `adb install -r`，安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变，既有 `172/172b` 根和 SMB 配置保留；重启后应用 PID `22273`，fatal/ANR 过滤为 0。既有 NAS 目录没有 ZIP、7z、RAR 单卷或分卷夹具；本轮通过应用完成伪归档错误路径、临时目录/文件和 `.nasplayer.tmp` 清理，并观察到预检占用期间删除返回 `STATUS_SHARING_VIOLATION`，重启后可清理，未据此认定代码缺陷。为补充合法 ZIP，临时将本地 APK 推送到 5556，但本地播放器选择器不提供上传到 SMB 的入口，随后已删除临时夹具。真实解压、密码、分卷、取消、断网、超时、覆盖和残留矩阵仍阻塞于缺少 SMB 夹具，状态保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`；5555 未触碰、SMB 配置未清理或重建、未提交、未 push。
+- V146 (2026-08-05): 完成文件浏览导航、目录视频播放列表、播放器返回和文件类型图标切片的 Host 收口。新增统一类型分类器、TXT/文档/压缩包/图片/视频/通用图标、逐目录滚动锚点、按当前排序的完整视频列表、点击项起播校正和浏览器任务栈返回策略。全量 Gradle 为 135 个 XML / 861 tests / 0 failure / 0 error / 0 skipped，Debug APK 组装通过，APK SHA-256 为 `D14A8B412BDEA4DFE097A22CB7DFE0197D6CB1B9A65A39310019E3E564671CBD`；CodeGraph sync/status 为 up to date。仅对 5556 执行 `install -r` 并启动到 `FileBrowserActivity`，UI XML 可见 SMB 根列表；真实 SMB 夹具、人工视觉/触控、播放前后切换、逐层滚动和任务栈矩阵尚未执行，状态为 `CODE_COMPLETE_HOST_PASS / NOT_RUN_DEVICE`。5555 未操作，未提交、未 push。
 - V144 (2026-08-05): 完成 V1.8 开发收口复核：Gradle 单测/Debug 构建复跑成功，变更文档 Markdownlint 为 0 issues，`git diff --check` 退出码 0，CodeGraph sync 成功；清理本轮生成的空 host 日志。APK 与最新 Native 产物 SHA-256 仍一致，真实 5556/NAS 矩阵继续保持 `NOT_RUN_EXTERNAL`，未操作 5555、未清理或重建 SMB 配置、未提交、未 push。
 - V143 (2026-08-05): 执行 V1.8 Native 后端接通收口：固定 7-Zip 26.02 完整解包闭包已静态链接，SMB 随机读/分卷回调、密码、manifest、CRC、实际写入限额、取消/进度、`.tmp/.bak` 原子事务和稳定错误码已接入 JNI。修复重复卷流复用、事务令牌碰撞、缺卷/CRC 错误码、绝对目标路径和供应链契约测试误报。Host 三项 C++ 测试、Native 语法、NDK r29 x86_64、Gradle 124 XML/824 tests 和 Debug APK 均通过；APK 内嵌 `libplayer.so` 与最新 Native 产物 SHA-256 均为 `081523E2258A091F1E438D72F5416549BE38192BA54A86F2EF4280A45BA80835`，APK SHA-256 为 `2E7DBDEAE71033F19D976FA5985F97786C72888366241917864BC48396E485BE`。真实 5556/NAS 矩阵仍为 `NOT_RUN_EXTERNAL`，未操作 5555、未清理或重建 SMB 配置、未提交、未 push。
 - V142 (2026-08-05): 执行 V1.8-SMB-EXTRACT-1：完成分卷识别、manifest/路径/大小安全合约、密码短生命周期、队列/UI 接线、SMB 随机读与 `.tmp/.bak` 原子事务、固定 7-Zip 26.02 供应链材料及 Native smoke。全量 Gradle 为 124 个 XML / 824 tests / 0 failure / 0 error / 0 skipped，三项 Native 合约和隔离 NDK r29 x86_64 构建通过，Debug APK 组装通过。对抗审查确认 Native 仍固定返回 `ARCHIVE_EXTRACT_BACKEND_UNAVAILABLE (104)`，完整 7-Zip factory/codec/handler 闭包、真实 SMB 解压和 5556/NAS 矩阵未完成；状态为 `CODE_PARTIAL_HOST_PASS / BACKEND_BLOCKED`，未安装、未操作 5555、未清理或重建 SMB 配置、未提交、未 push。
@@ -88,6 +91,7 @@
 | BROWSER-ENTRY-METADATA | **Closed（V131 已提交）** | 文件夹显示直接子项数量和更新时间，文件显示大小和更新时间；V131 补充阻止旧代次计数污染缓存，并以目录加载代次闸门拒绝刷新、下钻或返回期间晚到的旧列表。5556 连续刷新与切换回归显示正确目录及 `0/1/2/4/6 项` 等实际元信息。 | 维持目录刷新、搜索/仅视频过滤、滚动回收和 SMB 失败占位回归；不递归统计，不把该功能扩展为目录总大小或播放器性能门禁。 |
 | TECH-DEBT-B | **代码门禁 Closed；发布阶段 PASS-WARN（允许进入下一阶段）** | SMB browse 错误码改为 rc/errno/NT 状态稳定映射，list/stat 错误码在单次 JNI 调用内返回；复合 stat/rename/mkdir/unlink/rmdir 改为调用栈持有的 raw PDU 状态，根写操作双层拒绝；`ActivityUiGate`、命令销毁 token、媒体代次复核、删除 UI 延迟、异步收藏生命周期、目录动作代次、跨 DAO 锁和旧 NT 状态清理已接入。V134 对 Activity/时间线/删除顺序/SMB 映射、Unicode、动态 JSON 和并发追加失败回归并关闭代码问题；用户人工反馈 stat/异步收藏/真实长按正常。 | 自动门禁、Native、APK SHA、5556 核心 ADB 和用户人工 Required 项通过；PiP/多窗口按用户决策暂不纳入本阶段门禁，状态为 `NOT_RUN` 而非 PASS；删除为 `NOT_RUN_EXTERNAL`，不阻塞进入下一阶段。 |
 | V1.8-SMB-EXTRACT-1 | **代码门禁通过；外部验收 Required** | Kotlin 分卷/路径/manifest/大小安全合约、密码清零、队列/UI、完整 7-Zip 26.02 静态闭包、SMB 随机读/分卷回调、密码/CRC、实际写入限额、取消/进度和 `.tmp/.bak` 原子事务已接通；Host/NDK/Gradle 门禁通过。 | 在 `192.168.192.159:5556` 使用既有 SMB 配置和隔离目录完成 ZIP、7z、RAR 单卷/分卷、密码、缺卷、CRC、危险路径、冲突、取消、断网、超时、覆盖、生命周期及残留矩阵；完成前保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`，不得宣称 Closed。 |
+| V1.9-SMB-COMPRESS/TEXT | **设计与测试计划通过；代码未开始** | V6 规格与压缩 V4、TXT V3 测试计划已通过多轮对抗审核；已冻结稳定 SMB 身份、同句柄事务、可信恢复、资源限额、2/10 MiB 文本边界、UI 和 5556 证据契约。 | 先完成 `V1.9-SMB-SAFETY-1` RED→GREEN，再顺序实施压缩与 TXT；每个切片必须通过 Host、NDK、全量 Gradle、三方哈希和独立代码审核，真实 5556 SMB 闭环前最多标 `CODE_COMPLETE_HOST_PASS`。 |
 
 ## 当前阶段与下一切片
 
@@ -98,6 +102,20 @@
 r29 x86_64、全量 Gradle 124 XML / 824 tests / 0 failure / 0 error / 0 skipped 和 Debug APK
 组装均通过。代码状态为 `CODE_COMPLETE_HOST_PASS`，但没有真实归档夹具和 5556/NAS 解压
 证据，外部状态保持 `NOT_RUN_EXTERNAL`。
+
+并行的 V1.8 浏览器导航切片已完成 Host 代码门禁，状态为
+`CODE_COMPLETE_HOST_PASS / NOT_RUN_DEVICE`；具体实施、测试和对抗审查见
+`docs/superpowers/plans/2026-08-05-browser-navigation-playlist-file-icons.md`、
+`docs/superpowers/plans/2026-08-05-browser-navigation-playlist-file-icons-test-plan.md` 和
+`docs/superpowers/reviews/2026-08-05-browser-navigation-playlist-file-icons-adversarial-review.md`。
+
+V1.9 原地 7z 压缩与 TXT 查看/编辑已完成设计和测试计划终审，状态为
+`DESIGN_AND_TEST_PLAN_COMPLETE / CODE_NOT_STARTED`。实施顺序固定为共享安全前置
+`V1.9-SMB-SAFETY-1`、压缩 `V1.9-SMB-COMPRESS-1`、文本 `V1.9-SMB-TEXT-EDIT-1`；入口见
+`docs/superpowers/specs/2026-08-05-smb-7z-compress-text-editor-design.md`、
+`docs/superpowers/plans/2026-08-05-smb-7z-compress-test-plan.md`、
+`docs/superpowers/plans/2026-08-05-smb-text-editor-test-plan.md` 和
+`docs/superpowers/reviews/2026-08-05-smb-7z-compress-text-editor-design-review.md`。
 
 未操作 5555；V145 已将当前 Debug APK 以 `adb install -r` 安装到 5556，未清理或重建 SMB 配置，未提交、未 push。V1.7-A、R0-7、V2、
 V1.5-ACCEPTANCE-2、R0-TIMELINE-PERF-4X 和既有取消/断网/超时/覆盖回滚/tmp/bak 证据保持原事实，

@@ -5,10 +5,13 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import `is`.xyz.mpv.R
+import `is`.xyz.mpv.smb.SmbPathPolicy
 
 // 文件浏览器宿主 Activity
 // 支持通过 EXTRA_ROOT_ID + EXTRA_INITIAL_PATH 直接定位到指定 SMB 目录
 class FileBrowserActivity : AppCompatActivity() {
+
+    private var pendingLocation: Pair<Long, String>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,10 +44,40 @@ class FileBrowserActivity : AppCompatActivity() {
         return true
     }
 
+    override fun onNewIntent(intent: android.content.Intent?) {
+        super.onNewIntent(intent)
+        if (intent == null) return
+        setIntent(intent)
+        pendingLocation = locationFrom(intent)
+        deliverPendingLocation()
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        deliverPendingLocation()
+    }
+
     private fun handleBrowserBack(): Boolean {
         val fragment = supportFragmentManager.findFragmentById(R.id.browserContainer)
             as? FileBrowserFragment
         return fragment?.handleBackPressed() == true
+    }
+
+    private fun deliverPendingLocation() {
+        val location = pendingLocation ?: return
+        val fragment = supportFragmentManager.findFragmentById(R.id.browserContainer)
+            as? FileBrowserFragment ?: return
+        pendingLocation = null
+        fragment.navigateTo(location.first, location.second)
+    }
+
+    private fun locationFrom(source: android.content.Intent): Pair<Long, String>? {
+        val rootId = source.getLongExtra(EXTRA_ROOT_ID, -1L)
+        if (rootId <= 0L) return null
+        val path = SmbPathPolicy.normalizeSubpath(
+            source.getStringExtra(EXTRA_INITIAL_PATH).orEmpty(),
+        ) ?: return null
+        return rootId to path
     }
 
     companion object {

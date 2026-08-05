@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.smb.SmbEntry
+import `is`.xyz.mpv.smb.SmbEntryTypeClassifier
 
 // 文件浏览器列表适配器
 // 普通模式：单击下钻/播放，长按弹菜单或进入选择模式
@@ -39,6 +40,10 @@ class BrowserAdapter(
         selectedPositions.clear()
         notifyDataSetChanged()
     }
+
+    fun entryAt(position: Int): SmbEntry? = items.getOrNull(position)
+
+    fun snapshot(): List<SmbEntry> = items.toList()
 
     fun setThumbnailLoader(loader: BrowserVideoThumbnailLoader?) {
         thumbnailLoader = loader
@@ -127,7 +132,8 @@ class BrowserAdapter(
                 }
             }
         } else {
-            setPlaceholder(holder, R.drawable.ic_play_arrow_black_24dp)
+            val entryType = SmbEntryTypeClassifier.classify(e)
+            setPlaceholder(holder, BrowserEntryIconPolicy.placeholder(entryType))
             holder.meta.text = BrowserEntryMetadata.formatSize(e.size)
             val loader = thumbnailLoader
             if (thumbRequest != null && loader != null) {

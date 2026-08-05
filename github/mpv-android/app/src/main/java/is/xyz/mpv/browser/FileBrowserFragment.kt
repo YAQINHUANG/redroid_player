@@ -122,6 +122,8 @@ class FileBrowserFragment : Fragment() {
     private val deletionRefreshGate = BrowserDeletionRefreshGate()
     private val directoryLoadGate = BrowserDirectoryLoadGate()
     private val directoryActionGate = BrowserDirectoryLoadGate()
+    private val scrollMemory = BrowserScrollMemorySession.memory
+    private var pendingNavigation: Pair<Long, String>? = null
     private val playbackLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -202,6 +204,7 @@ class FileBrowserFragment : Fragment() {
         breadcrumb.onSegmentClick = { index ->
             // 跳到 index 层（截断到 index+1 段）
             if (currentRoot != null && index < pathSegments.size - 1) {
+                saveScrollPosition()
                 if (adapter.isSelectionMode()) exitSelectionMode()
                 while (pathSegments.size > index + 1) {
                     pathSegments.removeAt(pathSegments.lastIndex)
@@ -213,18 +216,33 @@ class FileBrowserFragment : Fragment() {
         }
 
         // 初始加载：检查是否有初始路径参数（从快速访问跳转）
-        val args = arguments
-        val initRootId = args?.getLong(FileBrowserActivity.EXTRA_ROOT_ID, -1L) ?: -1L
-        val initPath = args?.getString(FileBrowserActivity.EXTRA_INITIAL_PATH)
-        if (initRootId > 0 && initPath != null) {
-            loadWithInitialPath(initRootId, initPath)
+        val pending = pendingNavigation
+        if (pending != null) {
+            pendingNavigation = null
+            loadWithInitialPath(pending.first, pending.second)
         } else {
-            loadRootList()
+            val args = arguments
+            val initRootId = args?.getLong(FileBrowserActivity.EXTRA_ROOT_ID, -1L) ?: -1L
+            val initPath = args?.getString(FileBrowserActivity.EXTRA_INITIAL_PATH)
+            if (initRootId > 0 && initPath != null) {
+                loadWithInitialPath(initRootId, initPath)
+            } else {
+                loadRootList()
+            }
         }
+    }
+
+    fun navigateTo(rootId: Long, initialPath: String) {
+        if (!isAdded || !::recycler.isInitialized) {
+            pendingNavigation = rootId to initialPath
+            return
+        }
+        loadWithInitialPath(rootId, initialPath)
     }
 
     // 从快速访问跳转：直接定位到指定 SMB 根的子路径
     private fun loadWithInitialPath(rootId: Long, initialPath: String) {
+        saveScrollPosition()
         directoryActionGate.invalidate()
         val request = directoryLoadGate.nextRequest()
         viewLifecycleOwner.lifecycleScope.launch {
@@ -250,6 +268,7 @@ class FileBrowserFragment : Fragment() {
 
     // 加载 SMB 根列表
     private fun loadRootList() {
+        saveScrollPosition()
         directoryActionGate.invalidate()
         val request = directoryLoadGate.nextRequest()
         pathSegments.clear()
@@ -265,6 +284,8 @@ class FileBrowserFragment : Fragment() {
             if (!directoryLoadGate.isCurrent(request)) return@launch
             if (roots.isEmpty()) {
                 adapter.submit(emptyList())
+                applyViewMode(0L)
+                restoreScrollPosition(BrowserLocationKey.of(0L, ""))
                 showEmpty(getString(R.string.browser_no_roots))
             } else {
                 // 用 SmbEntry 表示根（isDirectory=true，单击进入）
@@ -275,6 +296,8 @@ class FileBrowserFragment : Fragment() {
                 val natural = ViewSortSettings.isNaturalSort(requireContext(), rid)
                 val sorted = SortManager.sort(entries, field, dir, naturalSort = natural)
                 adapter.submit(sorted)
+                applyViewMode(rid)
+                restoreScrollPosition(BrowserLocationKey.of(0L, ""))
                 showEmpty(null)
             }
         }
@@ -284,6 +307,7 @@ class FileBrowserFragment : Fragment() {
     private fun loadCurrentDir() {
         val root = currentRoot ?: return
         val path = currentSmbPath()
+        val locationKey = BrowserLocationKey.of(root.id, path)
         directoryActionGate.invalidate()
         val request = directoryLoadGate.nextRequest()
         folderCountLoader?.invalidateCache()
@@ -293,11 +317,13 @@ class FileBrowserFragment : Fragment() {
             when (result) {
                 is SmbRepository.ListResult.Success -> {
                     currentEntries = result.entries
-                    applyFilter()
+                    applyFilter(restoreScroll = true)
                 }
                 is SmbRepository.ListResult.Error -> {
                     currentEntries = emptyList()
                     adapter.submit(emptyList())
+                    applyViewMode(root.id)
+                    restoreScrollPosition(locationKey)
                     val msg = errorMessage(result.code)
                     showEmpty(msg)
                     Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
@@ -314,6 +340,7 @@ class FileBrowserFragment : Fragment() {
         }
         if (currentRoot == null) {
             // 根列表模式：单击根 → 进入浏览
+            saveScrollPosition()
             val request = directoryLoadGate.nextRequest()
             viewLifecycleOwner.lifecycleScope.launch {
                 val roots = withContext(Dispatchers.IO) { repo.listRoots() }
@@ -325,24 +352,31 @@ class FileBrowserFragment : Fragment() {
             }
         } else if (entry.isDirectory) {
             // 浏览模式：下钻子目录
+            saveScrollPosition()
             pathSegments.add(entry.name)
             updateBreadcrumb()
             resetSearch()
             loadCurrentDir()
         } else if (entry.isVideo()) {
-            // 单击视频 → 构造 nassmb URI 启动 MPVActivity
+            // 单击视频：忽略当前搜索/类型过滤，按目录完整排序生成播放列表。
+            saveScrollPosition()
             val root = currentRoot!!
-            val fullPath = if (currentSmbPath().isEmpty()) entry.name
-                           else "${currentSmbPath()}/${entry.name}"
-            val uri = SmbUriBuilder.build(root.id, fullPath)
-            val intent = Intent(requireContext(), MPVActivity::class.java).apply {
-                action = Intent.ACTION_VIEW
-                data = android.net.Uri.parse(uri)
-                putExtra(MPVActivity.EXTRA_RETURN_TO_BROWSER, true)
-                putExtra(MPVActivity.EXTRA_RETURN_ROOT_ID, root.id)
-                putExtra(MPVActivity.EXTRA_RETURN_PARENT_PATH, currentSmbPath())
-            }
-            playbackLauncher.launch(intent)
+            val plan = BrowserPlaybackPlanner.plan(
+                entries = currentEntries,
+                clicked = entry,
+                sortField = ViewSortSettings.getSortField(requireContext(), root.id),
+                sortDir = ViewSortSettings.getSortDir(requireContext(), root.id),
+                naturalSort = ViewSortSettings.isNaturalSort(requireContext(), root.id),
+                showHidden = ViewSortSettings.isShowHidden(requireContext(), root.id),
+            ) ?: return
+            playbackLauncher.launch(
+                BrowserPlaybackIntentFactory.create(
+                    context = requireContext(),
+                    rootId = root.id,
+                    parentPath = currentSmbPath(),
+                    plan = plan,
+                ),
+            )
         }
     }
 
@@ -1095,6 +1129,7 @@ class FileBrowserFragment : Fragment() {
 
     // 进入某 SMB 根的浏览模式
     private fun enterBrowseMode(root: SmbRoot) {
+        saveScrollPosition()
         currentRoot = root
         pathSegments.clear()
         pathSegments.add(root.displayName)
@@ -1117,6 +1152,7 @@ class FileBrowserFragment : Fragment() {
                 true
             }
             BrowserBackAction.UP_DIRECTORY -> {
+                saveScrollPosition()
                 pathSegments.removeAt(pathSegments.lastIndex)
                 updateBreadcrumb()
                 resetSearch()
@@ -1124,6 +1160,7 @@ class FileBrowserFragment : Fragment() {
                 true
             }
             BrowserBackAction.ROOT_LIST -> {
+                saveScrollPosition()
                 currentRoot = null
                 pathSegments.clear()
                 loadRootList()
@@ -1144,8 +1181,9 @@ class FileBrowserFragment : Fragment() {
     // 应用当前搜索过滤（query + type）到已加载目录项
     // 先排序后过滤，保证过滤结果顺序稳定
     // 排序字段/方向/自然排序从 ViewSortSettings 读取（按 rootId 隔离）
-    private fun applyFilter() {
+    private fun applyFilter(restoreScroll: Boolean = false) {
         val rid = currentRoot?.id ?: 0L
+        val locationKey = BrowserLocationKey.of(rid, currentSmbPath())
         val field = ViewSortSettings.getSortField(requireContext(), rid)
         val dir = ViewSortSettings.getSortDir(requireContext(), rid)
         val natural = ViewSortSettings.isNaturalSort(requireContext(), rid)
@@ -1158,6 +1196,7 @@ class FileBrowserFragment : Fragment() {
             currentRoot?.let { BrowserThumbnailContext(it.id, currentSmbPath()) }
         )
         applyViewMode(rid)
+        if (restoreScroll) restoreScrollPosition(locationKey)
         val msg = when {
             currentEntries.isEmpty() -> getString(R.string.browser_empty)
             filtered.isEmpty() -> getString(R.string.browser_search_no_match)
@@ -1208,6 +1247,41 @@ class FileBrowserFragment : Fragment() {
         else getString(R.string.browser_search_filter_video)
     }
 
+    private fun currentLocationKey(): BrowserLocationKey =
+        BrowserLocationKey.of(currentRoot?.id ?: 0L, currentSmbPath())
+
+    private fun saveScrollPosition() {
+        saveScrollPosition(currentLocationKey())
+    }
+
+    private fun saveScrollPosition(key: BrowserLocationKey) {
+        if (!::recycler.isInitialized || !::adapter.isInitialized) return
+        val layoutManager = recycler.layoutManager as? LinearLayoutManager ?: return
+        val firstPosition = layoutManager.findFirstVisibleItemPosition()
+        if (firstPosition == RecyclerView.NO_POSITION) return
+        val entry = adapter.entryAt(firstPosition) ?: return
+        val itemView = layoutManager.findViewByPosition(firstPosition) ?: return
+        scrollMemory.save(
+            key,
+            BrowserScrollAnchor(
+                entryName = entry.name,
+                isDirectory = entry.isDirectory,
+                fallbackPosition = firstPosition,
+                topOffsetPx = itemView.top - recycler.paddingTop,
+            )
+        )
+    }
+
+    private fun restoreScrollPosition(key: BrowserLocationKey) {
+        val anchor = scrollMemory.get(key) ?: return
+        recycler.post {
+            if (!isAdded || view == null || currentLocationKey() != key) return@post
+            val layoutManager = recycler.layoutManager as? LinearLayoutManager ?: return@post
+            val target = scrollMemory.resolvePosition(anchor, adapter.snapshot())
+            layoutManager.scrollToPositionWithOffset(target, anchor.topOffsetPx)
+        }
+    }
+
     private fun setFolderActionsVisible(visible: Boolean) {
         val visibility = if (visible) View.VISIBLE else View.GONE
         btnNewFolder.visibility = visibility
@@ -1221,6 +1295,7 @@ class FileBrowserFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        saveScrollPosition()
         directoryLoadGate.invalidate()
         directoryActionGate.invalidate()
         thumbnailLoader?.close()

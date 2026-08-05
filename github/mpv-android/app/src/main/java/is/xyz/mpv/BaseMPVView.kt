@@ -19,7 +19,11 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
      *
      * Call this once before the view is shown.
      */
-    fun initialize(configDir: String, cacheDir: String) {
+    fun initialize(
+        configDir: String,
+        cacheDir: String,
+        playlistStartIndex: Int? = null,
+    ) {
         destroyed = false
         MPVLib.create(context)
 
@@ -29,6 +33,10 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
         for (opt in arrayOf("gpu-shader-cache-dir", "icc-cache-dir"))
             MPVLib.setOptionString(opt, cacheDir)
         initOptions()
+
+        if (playlistStartIndex != null && playlistStartIndex >= 0) {
+            MPVLib.setOptionString("playlist-start", playlistStartIndex.toString())
+        }
 
         MPVLib.init()
 
