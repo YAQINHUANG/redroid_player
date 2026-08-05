@@ -5,7 +5,12 @@
 
 **修订历史:**
 
-- V148 (2026-08-05): 完成 V1.9 SMB 原地 7z 压缩、分卷、密码及 TXT 查看/编辑功能的设计与测试计划终审。规格收敛至 V6，压缩测试计划 V4、TXT 测试计划 V3；多轮对抗审核关闭 SMB 稳定对象身份、同句柄校验与 mutation、可信恢复 registry/HMAC、并发与双介质崩溃窗、半写 temp fail-closed、自解压兼容上限、Native/APK 三方哈希及 V3.5 UI/5556 配置保留证据等设计阻断项。新鲜定向基线为 11 个 XML / 28 tests / 0 failure / 0 error / 0 skipped，`archive_smb_io_test` 与 `archive_transaction_test` 在 `-Wall -Wextra -Werror -pthread` 下通过。状态为 `DESIGN_AND_TEST_PLAN_COMPLETE / CODE_NOT_STARTED`，仅允许按共享安全前置→压缩→TXT 顺序进入 RED 开发；本轮未修改生产/测试源码，未安装 APK、未操作设备或 SMB 配置，未执行 Git 写操作。
+- V153 (2026-08-05): 完成 V1.9 SMB 原地 7z 压缩、分卷、密码及 TXT 查看/编辑的最终设计与测试计划审核。规格收敛至 V19，压缩计划 V15、TXT 计划 V11；终审 Critical 0、Required 0。已冻结 qa Gradle/双 APK、universal 与 Release 全输出、QA Native 快照、5555 负向门禁、本地/设备 APK 哈希、配置五快照、具体 instrumentation/第二客户端动作、真实 kill 两阶段、runner 汇总和双 watchdog 收尾。状态为 `DESIGN_AND_TEST_PLAN_COMPLETE / CODE_NOT_STARTED`，允许按共享安全前置→压缩→TXT 顺序进入 RED；本轮仅修改规格、计划、审核和进度文档，未修改生产/测试源码，未安装 APK、未操作设备或 SMB 配置，未执行 Git 写操作。
+- V152 (2026-08-05): V1.9 中间终审稿收敛至 V14 规格、压缩 V11、TXT V9，补齐 qa 双 APK 和基础产物隔离；后续可执行性复核继续发现具体场景、universal/已安装哈希、五快照与 kill/watchdog 缺口，最终结论由 V153 取代。代码仍为 `CODE_NOT_STARTED`。
+- V151 (2026-08-05): V1.9 中间终审稿收敛至 V12 规格、压缩 V9、TXT V7，关闭 capability、release seam 零命中和 secure-window 主链；后续复核继续发现 QA androidTest 构建/定向执行及 Native 产物隔离缺口，最终结论由 V152 取代。当前代码仍为 `CODE_NOT_STARTED`。
+- V150 (2026-08-05): 深层复核中间稿补齐不可变目录身份、逐级拒删 handle chain、目录 rebind/断线重取、有界恢复解析、secure window、真实大于 4 GiB 闭环、TXT 共享安全和真 SMB NO_SPACE，随后继续执行测试 seam 与既有解压密码回归审核；当前代码仍为 `CODE_NOT_STARTED`。
+- V149 (2026-08-05): 深层复核中间稿补齐旧输出身份、registry 独立锁、真实进程并发、严格构建退出/三方哈希和 5556 半写 temp，随后继续执行目录 rebind、解析资源和 secure window 审核；当前代码仍为 `CODE_NOT_STARTED`。
+- V148 (2026-08-05): 形成 V1.9 第一轮规格与两份独立测试计划并进入深层事务复核。新鲜定向基线为 11 个 XML / 28 tests / 0 failure / 0 error / 0 skipped，`archive_smb_io_test` 与 `archive_transaction_test` 在 `-Wall -Wextra -Werror -pthread` 下通过；当前代码仍为 `CODE_NOT_STARTED`。
 - V147 (2026-08-05): 完成 V1.8 文件浏览导航/播放列表/类型图标切片的真实 5556 ADB 烟测闭环。最终全量 Gradle 为 136 个 XML / 864 tests / 0 failure / 0 error / 0 skipped，Debug APK SHA-256 为 `BF007CE19B722B4DCC6F1D9AC7554521D0C5D7CA357E7BB52234BCA788D40A3A`。在既有 `172/transfer_test` 的 3 个视频上确认点击中间项首播正确，下一项/上一项按目录顺序切换正确，真实 4K SMB 命中 VAAPI；播放器确认退出后回到 `FileBrowserActivity` 的 `transfer_test`，无落到主界面。根目录滚动后进入 `v15_acceptance_1/M97_current_apk` 并连续返回，UI XML 显示根目录仍保持原滚动区间。本轮检查到的既有 SMB 路径未找到 txt/压缩包真实样本，人工图标视觉、网格/完整排序、后台复用、SHUTDOWN、历史/删除和物理触控仍为 `NOT_RUN_MANUAL`/未执行；ADB 证据不升级为 `DEVICE_PASS`。5555 未操作、未清数据、未提交、未 push。
 - V145 (2026-08-05): 完成 V1.8 5556 真机闭环尝试：仅对 `192.168.192.159:5556` 使用 `adb install -r`，安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变，既有 `172/172b` 根和 SMB 配置保留；重启后应用 PID `22273`，fatal/ANR 过滤为 0。既有 NAS 目录没有 ZIP、7z、RAR 单卷或分卷夹具；本轮通过应用完成伪归档错误路径、临时目录/文件和 `.nasplayer.tmp` 清理，并观察到预检占用期间删除返回 `STATUS_SHARING_VIOLATION`，重启后可清理，未据此认定代码缺陷。为补充合法 ZIP，临时将本地 APK 推送到 5556，但本地播放器选择器不提供上传到 SMB 的入口，随后已删除临时夹具。真实解压、密码、分卷、取消、断网、超时、覆盖和残留矩阵仍阻塞于缺少 SMB 夹具，状态保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`；5555 未触碰、SMB 配置未清理或重建、未提交、未 push。
 - V146 (2026-08-05): 完成文件浏览导航、目录视频播放列表、播放器返回和文件类型图标切片的 Host 收口。新增统一类型分类器、TXT/文档/压缩包/图片/视频/通用图标、逐目录滚动锚点、按当前排序的完整视频列表、点击项起播校正和浏览器任务栈返回策略。全量 Gradle 为 135 个 XML / 861 tests / 0 failure / 0 error / 0 skipped，Debug APK 组装通过，APK SHA-256 为 `D14A8B412BDEA4DFE097A22CB7DFE0197D6CB1B9A65A39310019E3E564671CBD`；CodeGraph sync/status 为 up to date。仅对 5556 执行 `install -r` 并启动到 `FileBrowserActivity`，UI XML 可见 SMB 根列表；真实 SMB 夹具、人工视觉/触控、播放前后切换、逐层滚动和任务栈矩阵尚未执行，状态为 `CODE_COMPLETE_HOST_PASS / NOT_RUN_DEVICE`。5555 未操作，未提交、未 push。
@@ -91,7 +96,7 @@
 | BROWSER-ENTRY-METADATA | **Closed（V131 已提交）** | 文件夹显示直接子项数量和更新时间，文件显示大小和更新时间；V131 补充阻止旧代次计数污染缓存，并以目录加载代次闸门拒绝刷新、下钻或返回期间晚到的旧列表。5556 连续刷新与切换回归显示正确目录及 `0/1/2/4/6 项` 等实际元信息。 | 维持目录刷新、搜索/仅视频过滤、滚动回收和 SMB 失败占位回归；不递归统计，不把该功能扩展为目录总大小或播放器性能门禁。 |
 | TECH-DEBT-B | **代码门禁 Closed；发布阶段 PASS-WARN（允许进入下一阶段）** | SMB browse 错误码改为 rc/errno/NT 状态稳定映射，list/stat 错误码在单次 JNI 调用内返回；复合 stat/rename/mkdir/unlink/rmdir 改为调用栈持有的 raw PDU 状态，根写操作双层拒绝；`ActivityUiGate`、命令销毁 token、媒体代次复核、删除 UI 延迟、异步收藏生命周期、目录动作代次、跨 DAO 锁和旧 NT 状态清理已接入。V134 对 Activity/时间线/删除顺序/SMB 映射、Unicode、动态 JSON 和并发追加失败回归并关闭代码问题；用户人工反馈 stat/异步收藏/真实长按正常。 | 自动门禁、Native、APK SHA、5556 核心 ADB 和用户人工 Required 项通过；PiP/多窗口按用户决策暂不纳入本阶段门禁，状态为 `NOT_RUN` 而非 PASS；删除为 `NOT_RUN_EXTERNAL`，不阻塞进入下一阶段。 |
 | V1.8-SMB-EXTRACT-1 | **代码门禁通过；外部验收 Required** | Kotlin 分卷/路径/manifest/大小安全合约、密码清零、队列/UI、完整 7-Zip 26.02 静态闭包、SMB 随机读/分卷回调、密码/CRC、实际写入限额、取消/进度和 `.tmp/.bak` 原子事务已接通；Host/NDK/Gradle 门禁通过。 | 在 `192.168.192.159:5556` 使用既有 SMB 配置和隔离目录完成 ZIP、7z、RAR 单卷/分卷、密码、缺卷、CRC、危险路径、冲突、取消、断网、超时、覆盖、生命周期及残留矩阵；完成前保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`，不得宣称 Closed。 |
-| V1.9-SMB-COMPRESS/TEXT | **设计与测试计划通过；代码未开始** | V6 规格与压缩 V4、TXT V3 测试计划已通过多轮对抗审核；已冻结稳定 SMB 身份、同句柄事务、可信恢复、资源限额、2/10 MiB 文本边界、UI 和 5556 证据契约。 | 先完成 `V1.9-SMB-SAFETY-1` RED→GREEN，再顺序实施压缩与 TXT；每个切片必须通过 Host、NDK、全量 Gradle、三方哈希和独立代码审核，真实 5556 SMB 闭环前最多标 `CODE_COMPLETE_HOST_PASS`。 |
+| V1.9-SMB-COMPRESS/TEXT | **设计与测试计划通过；代码未开始** | V19 规格与压缩 V15、TXT V11 已通过独立终审，Critical 0、Required 0；稳定身份、同句柄事务、可信恢复、有界解析、secure window、2/10 MiB 边界，以及 qa 双 APK、universal/Release 全输出、QA Native 快照、5555 负测、设备哈希、五快照、三类 instrumentation 和 watchdog 均已冻结。 | 先完成 `V1.9-SMB-SAFETY-1` RED→GREEN，再顺序实施压缩与 TXT；每个切片必须通过 Host、NDK、全量 Gradle、工件/设备哈希、QA/Candidate/ReleaseCheck seam 门禁和独立代码审核，真实 5556 SMB 闭环前最多标 `CODE_COMPLETE_HOST_PASS`。 |
 
 ## 当前阶段与下一切片
 
@@ -109,7 +114,7 @@ r29 x86_64、全量 Gradle 124 XML / 824 tests / 0 failure / 0 error / 0 skipped
 `docs/superpowers/plans/2026-08-05-browser-navigation-playlist-file-icons-test-plan.md` 和
 `docs/superpowers/reviews/2026-08-05-browser-navigation-playlist-file-icons-adversarial-review.md`。
 
-V1.9 原地 7z 压缩与 TXT 查看/编辑已完成设计和测试计划终审，状态为
+V1.9 原地 7z 压缩与 TXT 查看/编辑已按 V19 规格、压缩 V15 和 TXT V11 完成设计及测试计划终审，状态为
 `DESIGN_AND_TEST_PLAN_COMPLETE / CODE_NOT_STARTED`。实施顺序固定为共享安全前置
 `V1.9-SMB-SAFETY-1`、压缩 `V1.9-SMB-COMPRESS-1`、文本 `V1.9-SMB-TEXT-EDIT-1`；入口见
 `docs/superpowers/specs/2026-08-05-smb-7z-compress-text-editor-design.md`、
