@@ -2,6 +2,7 @@
 #include "smb_error_mapping.h"
 #include "smb_text_codec.h"
 #include "log.h"
+#include "archive_smb_io.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -3159,4 +3160,236 @@ char *smb_copy_file_result(
     }
     json += "]}";
     return strdup(json.c_str());
+}
+
+/* ============ V1.8 归档独立 SMB 随机读写 ============ */
+
+namespace {
+
+struct SmbArchiveHandle {
+    SmbArchiveHandle(struct smb2_context *context, struct smb2fh *file)
+        : smb2(context), fh(file), mutex() {}
+
+    struct smb2_context *smb2;
+    struct smb2fh *fh;
+    pthread_mutex_t mutex;
+};
+
+class SmbArchiveFileOps final : public archive::ArchiveRemoteFileOps {
+public:
+    explicit SmbArchiveFileOps(long root_id) : root_id_(root_id) {}
+
+    ~SmbArchiveFileOps() override {}
+
+    archive::ArchiveRemoteStatus open(
+            const std::string &path,
+            int flags,
+            archive::ArchiveRemoteHandle *handle) override {
+        if (!handle || !validate_operation_path(path.c_str()))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        *handle = archive::kArchiveRemoteInvalidHandle;
+        SmbRootConfig cfg;
+        if (!get_root_config(root_id_, cfg))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
+        struct smb2_context *smb2 = copy_connect(cfg, root_id_);
+        if (!smb2) return archive::ArchiveRemoteStatus(map_last_error(smb2));
+        int open_flags = 0;
+        if ((flags & archive::ARCHIVE_REMOTE_OPEN_WRITE) != 0) {
+            open_flags |= O_WRONLY;
+            if ((flags & archive::ARCHIVE_REMOTE_OPEN_CREATE_EXCLUSIVE) != 0)
+                open_flags |= O_CREAT | O_EXCL;
+        } else {
+            open_flags = O_RDONLY;
+        }
+        const std::string full_path = build_full_path(cfg, path.c_str());
+        struct smb2fh *fh = smb2_open(smb2, full_path.c_str(), open_flags);
+        if (!fh) {
+            const int code = map_sync_error(smb2, -1);
+            smb2_disconnect_share(smb2);
+            smb2_destroy_context(smb2);
+            return archive::ArchiveRemoteStatus(code);
+        }
+        SmbArchiveHandle *state = new SmbArchiveHandle(smb2, fh);
+        pthread_mutex_init(&state->mutex, nullptr);
+        *handle = static_cast<archive::ArchiveRemoteHandle>(
+            reinterpret_cast<uintptr_t>(state));
+        return archive::ArchiveRemoteStatus();
+    }
+
+    archive::ArchiveRemoteStatus pread(
+            archive::ArchiveRemoteHandle handle,
+            uint8_t *buffer,
+            size_t requested,
+            uint64_t offset,
+            size_t *actual) override {
+        if (!actual || (!buffer && requested != 0))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        *actual = 0;
+        SmbArchiveHandle *state = decode(handle);
+        if (!state || requested > UINT32_MAX)
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        pthread_mutex_lock(&state->mutex);
+        const int n = smb2_pread(state->smb2, state->fh, buffer,
+                                 static_cast<uint32_t>(requested), offset);
+        const int code = n < 0 ? map_sync_error(state->smb2, n) : SMB_ERROR_OK;
+        if (n > 0) *actual = static_cast<size_t>(n);
+        pthread_mutex_unlock(&state->mutex);
+        return archive::ArchiveRemoteStatus(code);
+    }
+
+    archive::ArchiveRemoteStatus write(
+            archive::ArchiveRemoteHandle handle,
+            const uint8_t *buffer,
+            size_t requested,
+            uint64_t offset,
+            size_t *actual) override {
+        if (!actual || (!buffer && requested != 0))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        *actual = 0;
+        SmbArchiveHandle *state = decode(handle);
+        if (!state || requested > UINT32_MAX)
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        pthread_mutex_lock(&state->mutex);
+        const int n = smb2_pwrite(state->smb2, state->fh, buffer,
+                                  static_cast<uint32_t>(requested), offset);
+        const int code = n < 0 ? map_sync_error(state->smb2, n) : SMB_ERROR_OK;
+        if (n > 0) *actual = static_cast<size_t>(n);
+        pthread_mutex_unlock(&state->mutex);
+        return archive::ArchiveRemoteStatus(code);
+    }
+
+    archive::ArchiveRemoteStatus close(
+            archive::ArchiveRemoteHandle *handle) override {
+        if (!handle) return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        SmbArchiveHandle *state = decode(*handle);
+        *handle = archive::kArchiveRemoteInvalidHandle;
+        if (!state) return archive::ArchiveRemoteStatus();
+        pthread_mutex_lock(&state->mutex);
+        const int rc = smb2_close(state->smb2, state->fh);
+        const int code = rc == 0 ? SMB_ERROR_OK : map_sync_error(state->smb2, rc);
+        smb2_disconnect_share(state->smb2);
+        smb2_destroy_context(state->smb2);
+        state->fh = nullptr;
+        state->smb2 = nullptr;
+        pthread_mutex_unlock(&state->mutex);
+        pthread_mutex_destroy(&state->mutex);
+        delete state;
+        return archive::ArchiveRemoteStatus(code);
+    }
+
+    archive::ArchiveRemoteStatus stat(
+            const std::string &path,
+            archive::ArchiveRemoteStat *result) override {
+        if (!result || !validate_operation_path(path.c_str()))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        *result = archive::ArchiveRemoteStat();
+        return with_context(path, [this](struct smb2_context *smb2,
+                                          const std::string &full,
+                                          archive::ArchiveRemoteStat *out) -> int {
+            struct smb2_stat_64 st = {};
+            const int rc = smb2_stat(smb2, full.c_str(), &st);
+            if (rc != 0) return map_sync_error(smb2, rc);
+            out->exists = true;
+            out->is_directory = st.smb2_type == SMB2_TYPE_DIRECTORY;
+            out->size = st.smb2_size < 0 ? 0 : static_cast<uint64_t>(st.smb2_size);
+            return SMB_ERROR_OK;
+        }, result);
+    }
+
+    archive::ArchiveRemoteStatus mkdir(const std::string &path) override {
+        return mutate(path, [](struct smb2_context *smb2, const std::string &full) -> int {
+            const int rc = smb2_mkdir(smb2, full.c_str());
+            return rc == 0 ? SMB_ERROR_OK : map_sync_error(smb2, rc);
+        });
+    }
+
+    archive::ArchiveRemoteStatus rename(
+            const std::string &source,
+            const std::string &destination) override {
+        if (!validate_mutation_path(source.c_str()) ||
+                !validate_mutation_path(destination.c_str()))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        SmbRootConfig cfg;
+        if (!get_root_config(root_id_, cfg))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
+        struct smb2_context *smb2 = copy_connect(cfg, root_id_);
+        if (!smb2) return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK);
+        const int rc = smb2_rename(smb2, build_full_path(cfg, source.c_str()).c_str(),
+                                   build_full_path(cfg, destination.c_str()).c_str());
+        const int code = rc == 0 ? SMB_ERROR_OK : map_sync_error(smb2, rc);
+        smb2_disconnect_share(smb2);
+        smb2_destroy_context(smb2);
+        return archive::ArchiveRemoteStatus(code);
+    }
+
+    archive::ArchiveRemoteStatus unlink(const std::string &path) override {
+        return mutate(path, [](struct smb2_context *smb2, const std::string &full) -> int {
+            const int rc = smb2_unlink(smb2, full.c_str());
+            return rc == 0 ? SMB_ERROR_OK : map_sync_error(smb2, rc);
+        });
+    }
+
+    archive::ArchiveRemoteStatus rmdir(const std::string &path) override {
+        return mutate(path, [](struct smb2_context *smb2, const std::string &full) -> int {
+            const int rc = smb2_rmdir(smb2, full.c_str());
+            return rc == 0 ? SMB_ERROR_OK : map_sync_error(smb2, rc);
+        });
+    }
+
+private:
+    typedef int (*ContextOperation)(struct smb2_context *, const std::string &);
+
+    static SmbArchiveHandle *decode(archive::ArchiveRemoteHandle handle) {
+        return reinterpret_cast<SmbArchiveHandle *>(static_cast<uintptr_t>(handle));
+    }
+
+    static int map_sync_error(struct smb2_context *smb2, int rc) {
+        const uint32_t nterror = smb2 ? static_cast<uint32_t>(smb2_get_nterror(smb2)) : 0;
+        return smb_error_from_failure(rc, nterror);
+    }
+
+    static int map_last_error(struct smb2_context *smb2) {
+        return smb2 ? map_sync_error(smb2, -EIO) : SMB_ERROR_NETWORK;
+    }
+
+    template <typename Operation>
+    archive::ArchiveRemoteStatus with_context(
+            const std::string &path,
+            Operation operation,
+            archive::ArchiveRemoteStat *out) {
+        if (!validate_operation_path(path.c_str()))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        SmbRootConfig cfg;
+        if (!get_root_config(root_id_, cfg))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
+        struct smb2_context *smb2 = copy_connect(cfg, root_id_);
+        if (!smb2) return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK);
+        const int code = operation(smb2, build_full_path(cfg, path.c_str()), out);
+        smb2_disconnect_share(smb2);
+        smb2_destroy_context(smb2);
+        return archive::ArchiveRemoteStatus(code);
+    }
+
+    template <typename Operation>
+    archive::ArchiveRemoteStatus mutate(const std::string &path, Operation operation) {
+        if (!validate_mutation_path(path.c_str()))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        SmbRootConfig cfg;
+        if (!get_root_config(root_id_, cfg))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
+        struct smb2_context *smb2 = copy_connect(cfg, root_id_);
+        if (!smb2) return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK);
+        const int code = operation(smb2, build_full_path(cfg, path.c_str()));
+        smb2_disconnect_share(smb2);
+        smb2_destroy_context(smb2);
+        return archive::ArchiveRemoteStatus(code);
+    }
+
+    long root_id_;
+};
+
+}  // namespace
+
+archive::ArchiveRemoteFileOps *smb_create_archive_file_ops(long rootId) {
+    return new SmbArchiveFileOps(rootId);
 }

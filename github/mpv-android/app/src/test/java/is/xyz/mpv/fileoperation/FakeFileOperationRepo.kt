@@ -3,6 +3,9 @@ package `is`.xyz.mpv.fileoperation
 import `is`.xyz.mpv.smb.SmbEntry
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRepository
+import `is`.xyz.mpv.archive.ArchiveContractResult
+import `is`.xyz.mpv.archive.ArchiveInspection
+import `is`.xyz.mpv.archive.ArchiveOperationResult
 
 /**
  * 测试用 FileOperationRepo 假实现，可配置各操作返回值并记录调用。
@@ -35,6 +38,10 @@ class FakeFileOperationRepo : FileOperationRepo {
     var renameAfterHook: (suspend (Triple<Long, String, String>) -> Unit)? = null
     var cancelCopyCalls: Int = 0
     val cancelCopyTokens = mutableListOf<Long>()
+    var archiveResult: ArchiveOperationResult = ArchiveOperationResult(SmbErrorCode.OK)
+    var archiveInspectResult: ArchiveContractResult<ArchiveInspection>? = null
+    var archiveExtractCalls = mutableListOf<Long>()
+    var cancelArchiveCalls = mutableListOf<Long>()
 
     // per-call 覆盖（key 格式："srcPath->dstPath"）
     val copyFileResults: MutableMap<String, FileCopyResult> = mutableMapOf()
@@ -117,6 +124,31 @@ class FakeFileOperationRepo : FileOperationRepo {
     override fun cancelCopy(copyToken: Long) {
         cancelCopyCalls += 1
         cancelCopyTokens.add(copyToken)
+    }
+
+    override suspend fun inspectArchive(
+        rootId: Long,
+        archivePath: String,
+        password: CharArray?,
+        token: Long
+    ): ArchiveContractResult<ArchiveInspection>? = archiveInspectResult
+
+    override suspend fun extractArchive(
+        rootId: Long,
+        archivePath: String,
+        dstDirectory: String,
+        entryIndices: IntArray,
+        outputPaths: Array<String>,
+        conflictModes: IntArray,
+        password: CharArray?,
+        token: Long
+    ): ArchiveOperationResult {
+        archiveExtractCalls.add(token)
+        return archiveResult
+    }
+
+    override fun cancelArchive(token: Long) {
+        cancelArchiveCalls.add(token)
     }
 
     override fun isFileInUse(rootId: Long, path: String): Boolean = isFileInUseResult

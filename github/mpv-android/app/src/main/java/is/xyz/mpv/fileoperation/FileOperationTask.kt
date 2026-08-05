@@ -5,7 +5,8 @@ package `is`.xyz.mpv.fileoperation
  */
 enum class FileOperationType {
     COPY,  // 复制（保留源）
-    MOVE   // 移动（同根 rename / 跨根 copy+删源）
+    MOVE,  // 移动（同根 rename / 跨根 copy+删源）
+    EXTRACT // SMB 归档原地解压
 }
 
 /**
@@ -30,7 +31,7 @@ enum class TaskState {
  * 单个文件操作任务（一个文件或一个目录递归）。
  *
  * @param id 任务唯一 ID（Manager 分配）
- * @param type COPY/MOVE
+ * @param type COPY/MOVE/EXTRACT
  * @param srcRootId 源 SMB 根 ID
  * @param srcPath 源路径（共享内绝对路径，如 "/Movies/a.mkv"）
  * @param dstRootId 目标 SMB 根 ID

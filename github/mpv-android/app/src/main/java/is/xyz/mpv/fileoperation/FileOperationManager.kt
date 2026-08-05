@@ -1,5 +1,7 @@
 package `is`.xyz.mpv.fileoperation
 
+import `is`.xyz.mpv.archive.ArchiveExecutionPayload
+import `is`.xyz.mpv.archive.ArchiveConflictMode
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -17,7 +19,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * 文件操作管理器（V1.5）。
  *
  * 职责：
- * - 串行执行文件操作任务（COPY/MOVE，单文件/目录递归）。
+ * - 串行执行文件操作任务（COPY/MOVE/EXTRACT，单文件/目录递归）。
  * - 目录递归 MAX_DEPTH=64（M-2）；单次 listDir 入队并累加 total（M-3）。
  * - 冲突挂起/恢复（AWAITING_CONFLICT + [resolveConflict]）。
  * - B7 文件防护（MOVE 文件时 [FileOperationRepo.isFileInUse]）+
@@ -57,6 +59,7 @@ class FileOperationManager(
         @Volatile var commitInProgress: Boolean = false,
         @Volatile var copyInProgress: Boolean = false,
         @Volatile var activeCopyToken: Long? = null,
+        @Volatile var activeArchiveToken: Long? = null,
         @Volatile var overwriteCopyInProgress: Boolean = false,
         @Volatile var cancelRequestedDuringOverwrite: Boolean = false
     )
@@ -82,6 +85,8 @@ class FileOperationManager(
     private val taskQueue = Channel<TaskContext>(Channel.UNLIMITED)
     private val listeners = CopyOnWriteArrayList<ManagerListener>()
     private val nextCopyToken = AtomicLong(1L)
+    private val nextArchiveToken = AtomicLong(1L)
+    private val archivePayloads = mutableMapOf<String, ArchiveExecutionPayload>()
     @Volatile
     private var activeTaskId: String? = null
 
@@ -98,6 +103,7 @@ class FileOperationManager(
                     }
                 }
                 if (!started) {
+                    closeArchivePayload(ctx.task.id)
                     completeSignals(ctx)
                     continue
                 }
@@ -134,6 +140,18 @@ class FileOperationManager(
         listeners.forEach { it.onTaskUpdated(task) }
         taskQueue.send(ctx)
         ctx.firstPauseSignal.await()
+    }
+
+    /** 提交归档任务；密码只存在 payload，终态从 map 移除并清零。 */
+    suspend fun submitArchive(task: FileOperationTask, payload: ArchiveExecutionPayload) {
+        require(task.type == FileOperationType.EXTRACT) { "archive task must use EXTRACT" }
+        synchronized(archivePayloads) { archivePayloads[task.id] = payload }
+        try {
+            submit(task)
+        } catch (t: Throwable) {
+            closeArchivePayload(task.id)
+            throw t
+        }
     }
 
     /**
@@ -195,7 +213,12 @@ class FileOperationManager(
             } else {
                 val token = if (activeTaskId == taskId &&
                     ctx.task.state == TaskState.RUNNING && ctx.copyInProgress
-                ) ctx.activeCopyToken else null
+                ) ctx.activeCopyToken else if (
+                    activeTaskId == taskId &&
+                    ctx.task.state == TaskState.RUNNING && ctx.task.type == FileOperationType.EXTRACT
+                ) {
+                    ctx.activeArchiveToken
+                } else null
                 ctx.task.markCanceled()
                 token to true
             }
@@ -203,7 +226,11 @@ class FileOperationManager(
         listeners.forEach { it.onTaskUpdated(ctx.task) }
         // 令牌在进入 Repository 前已分配，故 JNI 启动前取消也不会丢失。
         if (cancellation.first != null) {
-            repo.cancelCopy(checkNotNull(cancellation.first))
+            if (ctx.task.type == FileOperationType.EXTRACT) {
+                repo.cancelArchive(checkNotNull(cancellation.first))
+            } else {
+                repo.cancelCopy(checkNotNull(cancellation.first))
+            }
         } else if (cancellation.second) {
             completeSignals(ctx)
         }
@@ -220,12 +247,13 @@ class FileOperationManager(
     private suspend fun executeTask(ctx: TaskContext) {
         val task = ctx.task
         try {
-            if (isInvalidMoveDestination(task)) {
+            if (task.type == FileOperationType.EXTRACT) {
+                executeArchiveTask(ctx)
+            } else if (isInvalidMoveDestination(task)) {
                 task.markFailed("INVALID_DESTINATION")
                 listeners.forEach { it.onTaskUpdated(task) }
                 return
-            }
-            if (task.isDir) executeDirTask(ctx) else executeFileTask(ctx)
+            } else if (task.isDir) executeDirTask(ctx) else executeFileTask(ctx)
             val completed = synchronized(executionLock) {
                 if (task.state != TaskState.RUNNING) {
                     false
@@ -250,6 +278,7 @@ class FileOperationManager(
                 ctx.commitInProgress = false
                 ctx.moveDeleteInProgress = false
             }
+            closeArchivePayload(task.id)
             // 任务终态清理：清空 applyToAll 记忆（M-3，避免跨任务误套用）
             conflictResolver.clearRemembered()
         }
@@ -258,6 +287,61 @@ class FileOperationManager(
     private fun completeSignals(ctx: TaskContext) {
         if (!ctx.firstPauseSignal.isCompleted) ctx.firstPauseSignal.complete(Unit)
         if (!ctx.finishSignal.isCompleted) ctx.finishSignal.complete(Unit)
+    }
+
+    private suspend fun executeArchiveTask(ctx: TaskContext) {
+        val task = ctx.task
+        val payload = synchronized(archivePayloads) { archivePayloads[task.id] }
+        if (payload == null) {
+            task.markFailed("ARCHIVE_PAYLOAD_MISSING")
+            listeners.forEach { it.onTaskUpdated(task) }
+            return
+        }
+        task.totalItems = payload.plans.count { it.conflictMode != ArchiveConflictMode.SKIP }
+        task.totalBytes = payload.inspection.entries
+            .filter { entry -> payload.plans.any { it.nativeIndex == entry.nativeIndex && it.conflictMode != ArchiveConflictMode.SKIP } }
+            .sumOf { it.unpackedBytes }
+        val plans = payload.plans.filter { it.conflictMode != ArchiveConflictMode.SKIP }
+        if (plans.isEmpty()) return
+        val token = synchronized(executionLock) {
+            if (task.state != TaskState.RUNNING) return
+            val next = nextArchiveToken.getAndIncrement()
+            ctx.activeArchiveToken = next
+            next
+        }
+        val password = payload.copyPasswordForNative()
+        val result = try {
+            repo.extractArchive(
+                rootId = task.srcRootId,
+                archivePath = task.srcPath,
+                dstDirectory = task.dstPath,
+                entryIndices = plans.map { it.nativeIndex }.toIntArray(),
+                outputPaths = plans.map { it.outputPath }.toTypedArray(),
+                conflictModes = plans.map { it.conflictMode.nativeValue }.toIntArray(),
+                password = password,
+                token = token
+            )
+        } finally {
+            password?.fill('\u0000')
+            synchronized(executionLock) { ctx.activeArchiveToken = null }
+        }
+        task.transferredItems = result.committedItems.coerceAtLeast(0)
+        task.transferredBytes = result.committedBytes.coerceAtLeast(0L).coerceAtMost(task.totalBytes)
+        task.residualPaths = result.residualPaths.distinct()
+        if (task.state == TaskState.CANCELED) {
+            if (task.residualPaths.isNotEmpty()) task.error = "CANCELED_RESIDUAL:${task.residualPaths.joinToString("|")}"
+            listeners.forEach { it.onTaskUpdated(task) }
+            return
+        }
+        if (result.code != SmbErrorCode.OK) {
+            task.markFailed(errorName(result.code))
+            listeners.forEach { it.onTaskUpdated(task) }
+        }
+    }
+
+    private fun closeArchivePayload(taskId: String) {
+        val payload = synchronized(archivePayloads) { archivePayloads.remove(taskId) }
+        payload?.close()
     }
 
     private suspend fun executeFileTask(ctx: TaskContext) {
@@ -779,6 +863,14 @@ class FileOperationManager(
         SmbErrorCode.FILE_IN_USE -> "FILE_IN_USE"
         SmbErrorCode.NATIVE_UNAVAILABLE -> "NATIVE_UNAVAILABLE"
         SmbErrorCode.CANCELED -> "CANCELED"
+        100 -> "PASSWORD_REQUIRED"
+        101 -> "WRONG_PASSWORD"
+        102 -> "MISSING_VOLUME"
+        103 -> "UNSUPPORTED_FORMAT"
+        104 -> "BACKEND_UNAVAILABLE"
+        105 -> "INVALID_VOLUME_NAME"
+        106 -> "INVALID_MANIFEST_FIELD"
+        107 -> "CRC_FAILED"
         else -> "UNKNOWN"
     }
 

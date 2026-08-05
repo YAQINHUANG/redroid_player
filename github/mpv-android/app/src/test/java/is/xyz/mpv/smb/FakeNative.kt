@@ -28,8 +28,15 @@ class FakeNative(
     var copyFileTokens: MutableList<Long> = mutableListOf(),
     var cancelCopyTokens: MutableList<Long> = mutableListOf(),
     var copyProgress: Long = 0L,
-    var copyTotal: Long = 0L
+    var copyTotal: Long = 0L,
+    var archiveInspectResult: String? = null,
+    var archiveExtractResult: String? = null,
+    var archiveInspectCalls: MutableList<Pair<Long, String>> = mutableListOf(),
+    var archiveExtractCalls: MutableList<ArchiveExtractCall> = mutableListOf(),
+    var archiveProgress: Long = 0L,
+    var archiveTotal: Long = 0L
 ) : SmbNative {
+    data class ArchiveExtractCall(val token: Long)
     override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int {
         addRootCalls.add(subpath)
         return addRootResult
@@ -73,4 +80,24 @@ class FakeNative(
     override fun smbCancelCopy(copyToken: Long) { cancelCopyTokens.add(copyToken) }
     override fun smbGetCopyProgress(): Long = copyProgress
     override fun smbGetCopyTotal(): Long = copyTotal
+    override fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String? {
+        archiveInspectCalls.add(rootId to archivePath)
+        return archiveInspectResult
+    }
+    override fun smbExtractArchive(
+        rootId: Long,
+        archivePath: String,
+        dstDirectory: String,
+        entryIndices: IntArray,
+        outputPaths: Array<String>,
+        conflictModes: IntArray,
+        password: CharArray?,
+        token: Long
+    ): String? {
+        archiveExtractCalls.add(ArchiveExtractCall(token))
+        return archiveExtractResult
+    }
+    override fun smbCancelArchive(token: Long) {}
+    override fun smbGetArchiveProgress(): Long = archiveProgress
+    override fun smbGetArchiveTotal(): Long = archiveTotal
 }

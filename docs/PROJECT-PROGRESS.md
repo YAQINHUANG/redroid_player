@@ -5,6 +5,10 @@
 
 **修订历史:**
 
+- V145 (2026-08-05): 完成 V1.8 5556 真机闭环尝试：仅对 `192.168.192.159:5556` 使用 `adb install -r`，安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变，既有 `172/172b` 根和 SMB 配置保留；重启后应用 PID `22273`，fatal/ANR 过滤为 0。既有 NAS 目录没有 ZIP、7z、RAR 单卷或分卷夹具；本轮通过应用完成伪归档错误路径、临时目录/文件和 `.nasplayer.tmp` 清理，并观察到预检占用期间删除返回 `STATUS_SHARING_VIOLATION`，重启后可清理，未据此认定代码缺陷。为补充合法 ZIP，临时将本地 APK 推送到 5556，但本地播放器选择器不提供上传到 SMB 的入口，随后已删除临时夹具。真实解压、密码、分卷、取消、断网、超时、覆盖和残留矩阵仍阻塞于缺少 SMB 夹具，状态保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`；5555 未触碰、SMB 配置未清理或重建、未提交、未 push。
+- V144 (2026-08-05): 完成 V1.8 开发收口复核：Gradle 单测/Debug 构建复跑成功，变更文档 Markdownlint 为 0 issues，`git diff --check` 退出码 0，CodeGraph sync 成功；清理本轮生成的空 host 日志。APK 与最新 Native 产物 SHA-256 仍一致，真实 5556/NAS 矩阵继续保持 `NOT_RUN_EXTERNAL`，未操作 5555、未清理或重建 SMB 配置、未提交、未 push。
+- V143 (2026-08-05): 执行 V1.8 Native 后端接通收口：固定 7-Zip 26.02 完整解包闭包已静态链接，SMB 随机读/分卷回调、密码、manifest、CRC、实际写入限额、取消/进度、`.tmp/.bak` 原子事务和稳定错误码已接入 JNI。修复重复卷流复用、事务令牌碰撞、缺卷/CRC 错误码、绝对目标路径和供应链契约测试误报。Host 三项 C++ 测试、Native 语法、NDK r29 x86_64、Gradle 124 XML/824 tests 和 Debug APK 均通过；APK 内嵌 `libplayer.so` 与最新 Native 产物 SHA-256 均为 `081523E2258A091F1E438D72F5416549BE38192BA54A86F2EF4280A45BA80835`，APK SHA-256 为 `2E7DBDEAE71033F19D976FA5985F97786C72888366241917864BC48396E485BE`。真实 5556/NAS 矩阵仍为 `NOT_RUN_EXTERNAL`，未操作 5555、未清理或重建 SMB 配置、未提交、未 push。
+- V142 (2026-08-05): 执行 V1.8-SMB-EXTRACT-1：完成分卷识别、manifest/路径/大小安全合约、密码短生命周期、队列/UI 接线、SMB 随机读与 `.tmp/.bak` 原子事务、固定 7-Zip 26.02 供应链材料及 Native smoke。全量 Gradle 为 124 个 XML / 824 tests / 0 failure / 0 error / 0 skipped，三项 Native 合约和隔离 NDK r29 x86_64 构建通过，Debug APK 组装通过。对抗审查确认 Native 仍固定返回 `ARCHIVE_EXTRACT_BACKEND_UNAVAILABLE (104)`，完整 7-Zip factory/codec/handler 闭包、真实 SMB 解压和 5556/NAS 矩阵未完成；状态为 `CODE_PARTIAL_HOST_PASS / BACKEND_BLOCKED`，未安装、未操作 5555、未清理或重建 SMB 配置、未提交、未 push。
 - V141 (2026-08-05): 删除确认总大小切片按 allowlist 创建中文本地 commit，未 push；代码门禁与自动、Native、5556 安装证据沿用 V140。真实媒体删除、人工长按和删除确认框人工视觉验证仍为 `NOT_RUN_EXTERNAL`/`NOT_RUN_MANUAL`，正式推荐下一阶段仍为 `RELEASE-PACKAGE-COMPLIANCE-1`。
 - V140 (2026-08-04): 当前工作区新增删除确认总大小切片（尚未提交）：SMB 文件/文件夹递归统计、批量汇总、异步取消与旧代次保护、非法名称和异常未知回退均已通过 RED→GREEN。最终强制 Gradle 为 113 个 XML / 796 tests / 0 failure / 0 error / 0 skipped；三项 C++ 测试以 `-Wall -Wextra -Werror` 通过；WSL2 NDK r29 `x86_64` 重建成功，Native 与 APK 内嵌 `libplayer.so` SHA-256 均为 `42868CCD7D4AAC18F20910B7FA5652049E5BAE3F8E8C6FC5C4C92D83F274D51A`，APK SHA-256 为 `6897EDE8A514E9E666FB70209967F0CAF64D9D1EE7532C60D0F00320DAEC10ED`。`git diff --check`、177 份文档 Markdownlint 和 CodeGraph sync 通过。5556 仅使用 `install -r`，安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变，UI 仍保留 `172/172b`，最终 PID fatal/ANR 过滤为 0；5555 未操作。删除真实媒体、人工长按和删除确认框人工视觉验证未执行，保持 `NOT_RUN_EXTERNAL`/`NOT_RUN_MANUAL`，不能以自动或 ADB 证据替代。代码与文档当前仍未提交、未 push；正式推荐下一阶段仍为 `RELEASE-PACKAGE-COMPLIANCE-1`。
 - V139 (2026-08-04): 收口全量 Markdown 文档规范化并完成语义对抗复核：恢复批处理误改的历史任务编号、原始日志 `<clinit>`、连续步骤编号和精确验收选项，修复错误围栏与表格列数，移除自动修复虚构的结果字段；175 份文档 Markdownlint、UTF-8 无 BOM、围栏和差异检查通过。本轮仅提交文档与项目级 Markdownlint 配置，不执行真机、ADB、SMB 配置操作或 push。RELEASE-DEVICE-QA-1 保持 `PASS-WARN` 且代码门禁已通过；下一阶段推荐 `RELEASE-PACKAGE-COMPLIANCE-1`，先关闭第三方许可证/NOTICE、发布版本、签名边界和可重复构建记录，再扩展播放列表编辑。
@@ -51,12 +55,12 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓业务交付提交 | RELEASE-DEVICE-QA-1 代码终审修复提交 `e539d06`；本轮文档规范化另行中文本地提交，均不 push。 |
+| 根仓业务交付提交 | RELEASE-DEVICE-QA-1 代码终审修复提交 `e539d06`；V1.8 解压代码、供应链材料和文档当前未提交、未 push。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | V138：111 个测试结果文件 / 782 tests / 0 failure / 0 error / 0 skipped；3 个纯 C++ 测试与隔离 WSL2 NDK r29 x86_64 构建通过。该轮未替换仓内 Native；通用 Debug APK SHA-256 为 `C09F313456FE1429556825ADE83772043F59BA96EA475BCDA4384A5995585233`。 |
+| 构建 | V143：全量 124 个测试结果文件 / 824 tests / 0 failure / 0 error / 0 skipped；Host 三项 C++ 测试、Native 语法、隔离 WSL2 NDK r29 x86_64 构建和 `:app:assembleDefaultDebug` 通过。最新 Native 与 APK 内嵌 `libplayer.so` SHA-256 均为 `081523E2258A091F1E438D72F5416549BE38192BA54A86F2EF4280A45BA80835`，Debug APK SHA-256 为 `2E7DBDEAE71033F19D976FA5985F97786C72888366241917864BC48396E485BE`；该 APK 已于 V145 仅以 `adb install -r` 安装到 5556。 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`；本轮确认序列号为 `device`，仅使用通用 APK 执行 `adb install -r`。安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变，应用 UI 均显示既有 `172/172b`；真实 `172` list/进入/返回/快速切换/4K/VAAPI、HOME→同进程恢复和历史续播均有新鲜 ADB 证据，当前应用 PID fatal/ANR 过滤为 0。用户人工反馈属性 stat、异步收藏和真实长按正常；PiP/多窗口标记为 `NOT_RUN`，按用户决策不纳入本阶段发布门禁，不宣称 PASS；删除无安全测试文件保持 `NOT_RUN_EXTERNAL`。未使用 uninstall、`pm clear` 或配置重建。 |
+| 新机 | `192.168.192.159:5556`；本轮确认序列号为 `device`，仅使用通用 APK 执行 `adb install -r`。安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变，应用 UI 均显示既有 `172/172b`，重启后 PID `22273`，fatal/ANR 过滤为 0。V145 发现既有 NAS 目录没有真实 ZIP/7z/RAR 夹具；伪归档错误路径和临时残留清理已执行，合法归档矩阵保持 `NOT_RUN_EXTERNAL`。未使用 uninstall、`pm clear` 或配置重建；5555 未操作。 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -83,23 +87,21 @@
 | BROWSER-VIDEO-THUMB | **Closed（V131 已提交）** | 文件夹浏览列表已接入只读 SMB 异步抽帧、160×90 输出、字节限制 LRU、过期回调隔离和 headless 生命周期释放；V131 补充阻止旧代次抽帧污染缓存，并保证跨线程取消可见初始化状态。5556 `transfer_test` 真实缩略图历史证据保持有效。 | 维持目录过滤、滚动、回收和播放入口回归；80–100 GB 长窗口不属于本切片，按用户指示延期。 |
 | BROWSER-ENTRY-METADATA | **Closed（V131 已提交）** | 文件夹显示直接子项数量和更新时间，文件显示大小和更新时间；V131 补充阻止旧代次计数污染缓存，并以目录加载代次闸门拒绝刷新、下钻或返回期间晚到的旧列表。5556 连续刷新与切换回归显示正确目录及 `0/1/2/4/6 项` 等实际元信息。 | 维持目录刷新、搜索/仅视频过滤、滚动回收和 SMB 失败占位回归；不递归统计，不把该功能扩展为目录总大小或播放器性能门禁。 |
 | TECH-DEBT-B | **代码门禁 Closed；发布阶段 PASS-WARN（允许进入下一阶段）** | SMB browse 错误码改为 rc/errno/NT 状态稳定映射，list/stat 错误码在单次 JNI 调用内返回；复合 stat/rename/mkdir/unlink/rmdir 改为调用栈持有的 raw PDU 状态，根写操作双层拒绝；`ActivityUiGate`、命令销毁 token、媒体代次复核、删除 UI 延迟、异步收藏生命周期、目录动作代次、跨 DAO 锁和旧 NT 状态清理已接入。V134 对 Activity/时间线/删除顺序/SMB 映射、Unicode、动态 JSON 和并发追加失败回归并关闭代码问题；用户人工反馈 stat/异步收藏/真实长按正常。 | 自动门禁、Native、APK SHA、5556 核心 ADB 和用户人工 Required 项通过；PiP/多窗口按用户决策暂不纳入本阶段门禁，状态为 `NOT_RUN` 而非 PASS；删除为 `NOT_RUN_EXTERNAL`，不阻塞进入下一阶段。 |
+| V1.8-SMB-EXTRACT-1 | **代码门禁通过；外部验收 Required** | Kotlin 分卷/路径/manifest/大小安全合约、密码清零、队列/UI、完整 7-Zip 26.02 静态闭包、SMB 随机读/分卷回调、密码/CRC、实际写入限额、取消/进度和 `.tmp/.bak` 原子事务已接通；Host/NDK/Gradle 门禁通过。 | 在 `192.168.192.159:5556` 使用既有 SMB 配置和隔离目录完成 ZIP、7z、RAR 单卷/分卷、密码、缺卷、CRC、危险路径、冲突、取消、断网、超时、覆盖、生命周期及残留矩阵；完成前保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`，不得宣称 Closed。 |
 
 ## 当前阶段与下一切片
 
-外环 5 `RELEASE-DEVICE-QA-1` 已以 `PASS-WARN` 收口。V138 的代码终审以 RED→GREEN 关闭媒体命令执行时代次、
-控制器同 URI 代次刷新、SMB 复制建连错误码、播放取消 socket 所有权和 JNI 内嵌 NUL 五项阻断。
-修改后的强制全量 Gradle、C++、隔离 WSL NDK 和 APK 构建均通过，当前无 P0/P1 或发布影响 P2
-代码阻断。
+外环 5 `RELEASE-DEVICE-QA-1` 的历史状态仍为 `PASS-WARN`，当前工作区的
+`V1.8-SMB-EXTRACT-1` 已完成代码门禁。Native 已由 `main.cpp` 真实创建 SMB archive ops，
+接入 7-Zip factory/codec/handler、分卷和密码回调、manifest、CRC、单次批量 Extract、实际
+字节限额、取消/进度与 `.tmp/.bak` 事务；Host 三项 C++ 测试、Native 语法、隔离 WSL2 NDK
+r29 x86_64、全量 Gradle 124 XML / 824 tests / 0 failure / 0 error / 0 skipped 和 Debug APK
+组装均通过。代码状态为 `CODE_COMPLETE_HOST_PASS`，但没有真实归档夹具和 5556/NAS 解压
+证据，外部状态保持 `NOT_RUN_EXTERNAL`。
 
-本轮按用户范围不执行真机、ADB 或 SMB 配置操作，代码门禁结论为 `PASS`，项目阶段保持
-`PASS-WARN` 并允许进入下一阶段。设备侧仍沿用 V137 历史事实：5556 已恢复，安装前后
-`firstInstallTime=2026-07-30 08:37:54` 不变，`172/172b` 保留，真实 SMB list/enter/back/快速切换、
-4K/VAAPI、HOME→同进程恢复和历史续播均取得新鲜 ADB 证据，当前应用 PID fatal/ANR 过滤为 0。
-用户人工反馈属性 stat、异步收藏和真实长按正常；PiP/多窗口当前没有可用入口或不纳入本阶段需求，
-按用户决策标记 `NOT_RUN`，不宣称 PASS，也不作为阻断。删除因没有用户指定的可丢弃文件保持
-`NOT_RUN_EXTERNAL`。5555 未列出且未操作。V1.7-A、R0-7、V2、V1.5-ACCEPTANCE-2 与
-R0-TIMELINE-PERF-4X 的历史状态保持原事实；取消/断网/超时/覆盖回滚/tmp/bak 残留矩阵因当前差异未影响而不重复。
-多设备同步、云端同步和 80–100 GB 4K Remux 长窗口保持 Deferred。
+未操作 5555；V145 已将当前 Debug APK 以 `adb install -r` 安装到 5556，未清理或重建 SMB 配置，未提交、未 push。V1.7-A、R0-7、V2、
+V1.5-ACCEPTANCE-2、R0-TIMELINE-PERF-4X 和既有取消/断网/超时/覆盖回滚/tmp/bak 证据保持原事实，
+多设备同步、云端同步和 80–100 GB 4K Remux 长窗口继续 Deferred。
 
 **用户决策（2026-07-23）**：A 类验收不再追加，V2 可标 Closed（用户接受）。
 
@@ -114,24 +116,27 @@ R0-TIMELINE-PERF-4X 的 5556 证据保持有效，不以新阶段烟测替代。
 
 下一动作：
 
-1. 推荐进入 `RELEASE-PACKAGE-COMPLIANCE-1`：建立 17 个 Native 二进制及应用依赖的版本、许可证、来源和源码提供义务清单；生成随包 NOTICE/第三方许可证入口。
-2. 收口发布版本、ABI、签名密钥外置边界、APK 哈希和可重复构建记录；禁止把签名材料、凭证或机器私有路径提交入库。
-3. 发布合规门禁关闭后再进入 `V2-PLAYLIST-EDIT-1`，只补播放列表删除与重排，不重复实现已经存在的选择、上一项/下一项、循环和随机播放。
-4. PiP/多窗口、删除外部文件、云同步及 80–100 GB 长窗口保持既定 `NOT_RUN`/Deferred 边界；不得 uninstall、`pm clear` 或重建 SMB 根配置。
+1. 在 `192.168.192.159:5556` 使用既有 SMB 配置和用户授权隔离目录执行 V1.8 真机/NAS 矩阵；禁止操作 5555、uninstall、`pm clear` 或重建根配置。
+2. 先验证 ZIP、7z、RAR 单卷/分卷、正确/错误密码、缺卷、危险路径、CRC 和实际输出 SHA-256，再验证冲突、取消、断网、超时、覆盖回滚、生命周期和 `.tmp/.bak` 残留。
+3. 真机门禁完成后更新对抗审查和正式进度为 `Closed` 或记录精确失败项；在此之前不输出发布完成或下一发布阶段通过结论。
+4. V1.8 关闭后再恢复 `RELEASE-PACKAGE-COMPLIANCE-1`，随后才考虑 `V2-PLAYLIST-EDIT-1`；PiP/多窗口、删除外部文件、云同步和 80–100 GB 长窗口保持既定 `NOT_RUN`/Deferred 边界。
 
 ### 下一切片候选
 
 | 候选 | 范围 | 用户感知 | 主工作流 |
 | --- | --- | --- | --- |
+| V1.8-SMB-EXTRACT-1 | SMB 当前文件夹内的 ZIP/7z/RAR 单卷和分卷解压、密码、取消、覆盖回滚与残留提示 | **代码门禁通过，等待 5556/NAS 外部验收** | feature-addition + security-and-hardening |
 | RELEASE-PACKAGE-COMPLIANCE-1 | 第三方许可证/NOTICE、源码提供清单、版本/ABI/签名边界与可重复构建记录 | **推荐下一阶段（待用户确认）** | feature-addition + source-driven-development |
 | V2-PLAYLIST-EDIT-1 | 在现有 `PlaylistDialog` 上增加删除与拖动重排，保持媒体代次和历史提交语义 | 中（用户可见功能） | feature-addition |
 | V1.7 播放历史增强 | 播放进度云端同步+多设备续播（PRD §V1.7） | Deferred（按用户要求最低优先级） | feature-addition |
 | 80–100 GB 长窗口专项 | 超大 4K Remux 长播与 Seek | Deferred（按用户要求延期） | performance-optimization |
 
-**当前推荐阶段**：`RELEASE-PACKAGE-COMPLIANCE-1`。当前仓库仅发现应用主许可证，17 个 x86_64 Native 二进制尚无统一 NOTICE/来源清单；`versionName` 仍为 `2026-04-25-release`，发布签名与可重复构建记录未形成当前事实源。该切片完成前不把当前 Debug APK 宣称为正式可分发发布包。PiP/多窗口、多设备、云端同步和长窗口保持 Deferred，删除失败低频残余风险不在未授权情况下扩展。
+**当前阶段**：`V1.8-SMB-EXTRACT-1`，状态 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`。Native backend 已接通，但必须在 5556/NAS 真实矩阵完成后才能标 Closed 并恢复 `RELEASE-PACKAGE-COMPLIANCE-1`。当前 Debug APK 不宣称为正式可分发发布包；`versionName` 仍为 `2026-04-25-release`，签名和可重复构建记录另有发布阶段门禁。PiP/多窗口、多设备、云端同步和长窗口保持 Deferred，删除失败低频残余风险不在未授权情况下扩展。
 
 ## 证据与审计
 
+- **V142 V1.8 SMB 分卷归档解压执行与对抗审查（2026-08-05）**：完成归档模型、分卷解析、路径/manifest/大小限制、密码清零、队列/UI、SMB 随机读、分块写和 `.tmp/.bak` 事务；固定 7-Zip 26.02 来源、许可证和源码清单随仓库保留。全量 Gradle 为 124 个 XML / 824 tests / 0 failure / 0 error / 0 skipped；`archive_smb_io_test`、`archive_transaction_test`、`archive_inspect_test` 均以 `-std=c++11 -Wall -Wextra -Werror -pthread` 通过；隔离 WSL2 NDK r29 x86_64 与 Debug APK 组装通过，APK 内含 `assets/licenses/7zip-license.txt`。独立审查确认 `main.cpp` 的 inspect/extract 仍固定返回 `ARCHIVE_EXTRACT_BACKEND_UNAVAILABLE (104)`，`Android.sources.mk` 只完成 4 个 handler/register smoke，完整 factory/codec/分卷/密码/输出回调闭包、真实 SMB 解压和 5556/NAS 矩阵均未完成；状态 `CODE_PARTIAL_HOST_PASS / BACKEND_BLOCKED`，未安装、未操作 5555、未清理或重建 SMB 配置、未提交、未 push。详见 `docs/superpowers/reviews/2026-08-05-smb-multipart-archive-extraction-adversarial-review.md`。
+- **V143 V1.8 Native 后端接通与代码终审（2026-08-05）**：固定 7-Zip 26.02 完整解包闭包已静态链接；Native 通过 SMB 独立句柄接入随机读/写、分卷卷流、密码、manifest、链接/重解析拒绝、条目/总量/实际写入限额、CRC、取消/进度、单文件 `.tmp/.bak` 原子事务和稳定错误码。修复重复卷流复用、事务令牌碰撞、缺卷/CRC 码、绝对目标路径和供应链契约测试误报。Host `archive_smb_io_test`、`archive_transaction_test`、`archive_inspect_test` 与 Native 语法检查通过；全量 Gradle 为 124 个 XML / 824 tests / 0 failure / 0 error / 0 skipped；隔离 WSL2 NDK r29 x86_64 和 Debug APK 通过。最新 Native 与 APK 内嵌 `libplayer.so` SHA-256 均为 `081523E2258A091F1E438D72F5416549BE38192BA54A86F2EF4280A45BA80835`，APK SHA-256 为 `2E7DBDEAE71033F19D976FA5985F97786C72888366241917864BC48396E485BE`。状态为 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`；未安装、未操作 5555、未清理或重建 SMB 配置、未提交、未 push。详见 `docs/superpowers/reviews/2026-08-05-smb-multipart-archive-extraction-adversarial-review.md`。
 - **V138 发布代码终审阻断修复（2026-08-04）**：复核 `d2500c7..43633db` 增量及当前源码后，先以失败回归确认五项阻断：旧媒体排队命令可越过媒体切换、同 URI 主线程刷新前的时间线窗口、SMB 复制建连错误码被硬编码 NETWORK 覆盖、播放 cancel/close 存在 fd 复用窗口、JNI UTF-16 内嵌 NUL 可被 C API 截断。最小修复后，定向 Kotlin 回归和 3 个纯 C++ `-std=c++11 -Wall -Wextra -Werror` 测试通过；隔离 WSL2 Ubuntu NDK r29 `x86_64` 构建通过，临时 `libplayer.so` SHA-256 为 `FCAF53536860A811D192720A2E58BF5867F55F8B5248649EACB8035D5C7395E9`，未复制回仓库。最终强制 Gradle 退出 0，111 个 XML / 782 tests / 0 failure / 0 error / 0 skipped，通用 Debug APK SHA-256 为 `C09F313456FE1429556825ADE83772043F59BA96EA475BCDA4384A5995585233`。按用户范围未执行真机、ADB 或 SMB 配置操作，设备结论不升级；代码门禁通过。详见 `docs/superpowers/reviews/2026-08-04-release-code-audit-hotfix-adversarial-review.md`。
 - **V137 用户人工范围决策与阶段放行（2026-08-04）**：用户在 `192.168.192.159:5556` 人工复验反馈属性 stat、浏览器异步书签、播放页异步收藏和真实长按均正常；本轮没有 PiP/多窗口可用入口，且用户明确多窗口不需要、PiP/多窗口不作为本阶段阻断，统一记录为 `NOT_RUN`/Deferred，不宣称 PASS。无用户指定可丢弃文件，删除保持 `NOT_RUN_EXTERNAL`。在此范围决策下，RELEASE-DEVICE-QA-1 保持 `PASS-WARN` 并允许进入下一阶段；未操作 5555，未清数据、未重建 SMB 配置、未 push。
 - **V136 最终工件一致性与 5556 复验（2026-08-04）**：强制 WSL2 NDK r29 `x86_64` 重建初次发现产物 SHA `FDFBB567A88871D0C22967D6EE8A5AFCA1183777C221A7ADE12A7BCE26690013` 与旧 APK 内嵌 SHA `8488D6B81F2647BB6FF21B3F258946708A383751241197C27D43BA6FC714EDA3` 不一致；未将其判为通过。随后仅替换 `.gitignore` 忽略目录中的 Native 产物、重跑强制 Gradle，最终 Native 与 APK 内嵌 SHA 一致为 `FDFBB567A88871D0C22967D6EE8A5AFCA1183777C221A7ADE12A7BCE26690013`，通用 APK SHA 为 `09D41367062501C3033342E4BACD2DD014F98C6793DA4D4510F6640FD91EDB3D`；Gradle 110 个 XML / 779 tests / 0 failure / 0 error / 0 skipped，3 个纯 C++ `-Wall -Wextra -Werror` 测试和 WSL NDK 重建通过。最终 APK 仅以 `install -r` 安装到 5556，安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变；PID `7661` 实际 4K SMB 打开、VAAPI、`vaapi-copy`、前后台同进程恢复和历史 `seek ... 35.700000` 续播通过，PID fatal/ANR 过滤为 0。属性 stat、异步收藏、真实长按、人工 PiP/多窗口和外部删除仍未执行；阶段为 `PASS-WARN`，不允许进入下一阶段。

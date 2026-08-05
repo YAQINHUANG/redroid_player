@@ -1,0 +1,75 @@
+#ifndef ARCHIVE_7ZIP_BRIDGE_H
+#define ARCHIVE_7ZIP_BRIDGE_H
+
+#include "archive_extract.h"
+
+#include <stdint.h>
+
+#include <string>
+
+namespace archive {
+
+/* 与 third_party/7zip/UPSTREAM.md 中的固定提交对应，供后续 JNI 结果携带。 */
+extern const char kArchive7zipUpstreamRevision[];
+
+class ArchiveVolumeResolver {
+public:
+    explicit ArchiveVolumeResolver(const std::string& source_path);
+
+    int resolve(const std::string& requested_basename, std::string* resolved_path) const;
+    static bool is_safe_relative_path(const std::string& path);
+
+private:
+    static bool is_safe_basename(const std::string& basename);
+
+    std::string parent_path_;
+    bool source_path_safe_;
+};
+
+/*
+ * 把 7-Zip 的随机读语义限制到当前 SMB 卷。真正的 IInStream COM 包装在 7-Zip 链接闭包完成后接入，
+ * 不能在未链接 handler 的情况下伪造预检成功。
+ */
+class Archive7zipInputStream {
+public:
+    Archive7zipInputStream(
+            ArchiveRemoteFileOps& ops,
+            const std::string& path,
+            const ArchiveCancellationToken* cancellation = nullptr);
+
+    ArchiveRemoteStatus open();
+    ArchiveReadResult read(uint8_t* bytes, size_t requested);
+    int seek(int64_t offset, int origin, uint64_t* new_position);
+    ArchiveRemoteStatus close();
+
+private:
+    ArchiveRemoteFileOps& ops_;
+    std::string path_;
+    const ArchiveCancellationToken* cancellation_;
+    ArchiveRemoteInputStream input_;
+    uint64_t position_;
+};
+
+class Archive7zipBridge {
+public:
+    explicit Archive7zipBridge(ArchiveRemoteFileOps& ops);
+
+    ArchiveInspectResult inspect(
+            const ArchiveInspectRequest& request,
+            const ArchivePassword* password) const;
+    ArchiveExtractResult extract(
+            const ArchiveExtractRequest& request,
+            const ArchivePassword* password,
+            const ArchiveCancellationToken* cancellation) const;
+
+    static void cancel(uint64_t token);
+    static uint64_t progress();
+    static uint64_t total();
+
+private:
+    ArchiveRemoteFileOps& ops_;
+};
+
+}  // namespace archive
+
+#endif

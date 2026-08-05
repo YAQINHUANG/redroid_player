@@ -28,6 +28,25 @@ interface SmbNative {
     fun smbGetCopyProgress(): Long
     fun smbGetCopyTotal(): Long
 
+    /** V1.8 归档预检；默认实现返回 null，兼容未编入归档 JNI 的旧 APK。 */
+    fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String? = null
+
+    /** V1.8 单次批量解压；请求数组长度由 Repository 校验。 */
+    fun smbExtractArchive(
+        rootId: Long,
+        archivePath: String,
+        dstDirectory: String,
+        entryIndices: IntArray,
+        outputPaths: Array<String>,
+        conflictModes: IntArray,
+        password: CharArray?,
+        token: Long
+    ): String? = null
+
+    fun smbCancelArchive(token: Long) {}
+    fun smbGetArchiveProgress(): Long = 0L
+    fun smbGetArchiveTotal(): Long = 0L
+
     // 默认实现：委托 MPVLib JNI 调用
     object Default : SmbNative {
         override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int =
@@ -51,5 +70,29 @@ interface SmbNative {
         override fun smbCancelCopy(copyToken: Long) = MPVLib.smbCancelCopy(copyToken)
         override fun smbGetCopyProgress(): Long = MPVLib.smbGetCopyProgress()
         override fun smbGetCopyTotal(): Long = MPVLib.smbGetCopyTotal()
+        override fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String? =
+            MPVLib.smbInspectArchive(rootId, archivePath, password, token)
+        override fun smbExtractArchive(
+            rootId: Long,
+            archivePath: String,
+            dstDirectory: String,
+            entryIndices: IntArray,
+            outputPaths: Array<String>,
+            conflictModes: IntArray,
+            password: CharArray?,
+            token: Long
+        ): String? = MPVLib.smbExtractArchive(
+            rootId,
+            archivePath,
+            dstDirectory,
+            entryIndices,
+            outputPaths,
+            conflictModes,
+            password,
+            token
+        )
+        override fun smbCancelArchive(token: Long) = MPVLib.smbCancelArchive(token)
+        override fun smbGetArchiveProgress(): Long = MPVLib.smbGetArchiveProgress()
+        override fun smbGetArchiveTotal(): Long = MPVLib.smbGetArchiveTotal()
     }
 }

@@ -4,6 +4,7 @@
 #include <time.h>
 #include <locale.h>
 #include <atomic>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -21,6 +22,8 @@ extern "C" {
 #include "smb_stream.h"
 #include "smb_error_mapping.h"
 #include "smb_text_codec.h"
+#include "archive_extract.h"
+#include "archive_7zip_bridge.h"
 
 #define ARRAYLEN(a) (sizeof(a)/sizeof(a[0]))
 
@@ -57,6 +60,133 @@ static jstring smb_error_result(JNIEnv *env, int error_code) {
     return new_string_from_utf8(env, json);
 }
 
+static std::string archive_json_escape(const std::string &value) {
+    static const char hex[] = "0123456789abcdef";
+    std::string result;
+    result.reserve(value.size() + 8);
+    for (std::string::const_iterator it = value.begin(); it != value.end(); ++it) {
+        const unsigned char ch = static_cast<unsigned char>(*it);
+        switch (ch) {
+            case '"': result += "\\\""; break;
+            case '\\': result += "\\\\"; break;
+            case '\b': result += "\\b"; break;
+            case '\f': result += "\\f"; break;
+            case '\n': result += "\\n"; break;
+            case '\r': result += "\\r"; break;
+            case '\t': result += "\\t"; break;
+            default:
+                if (ch < 0x20) {
+                    result += "\\u00";
+                    result.push_back(hex[ch >> 4]);
+                    result.push_back(hex[ch & 0x0f]);
+                } else {
+                    result.push_back(static_cast<char>(ch));
+                }
+        }
+    }
+    return result;
+}
+
+static void archive_append_json_string(std::string &json, const std::string &value) {
+    json += "\"";
+    json += archive_json_escape(value);
+    json += "\"";
+}
+
+static jstring archive_inspect_result(JNIEnv *env, const archive::ArchiveInspectResult &result) {
+    if (result.code != archive::ARCHIVE_EXTRACT_OK) {
+        const std::string json = "{\"errorCode\":" + std::to_string(result.code) +
+            ",\"upstreamRevision\":\"" +
+            archive_json_escape(result.upstream_revision) + "\"}";
+        return new_string_from_utf8(env, json.c_str());
+    }
+    std::string json = "{\"format\":";
+    archive_append_json_string(json, result.format);
+    json += ",\"canonicalArchivePath\":";
+    archive_append_json_string(json, result.canonical_archive_path);
+    json += ",\"volumePaths\":[";
+    for (size_t index = 0; index < result.volume_paths.size(); ++index) {
+        if (index > 0) json += ",";
+        archive_append_json_string(json, result.volume_paths[index]);
+    }
+    json += "],\"packedBytes\":" + std::to_string(result.packed_bytes);
+    json += ",\"totalUnpackedBytes\":" + std::to_string(result.total_unpacked_bytes);
+    json += ",\"entries\":[";
+    for (size_t index = 0; index < result.entries.size(); ++index) {
+        const archive::ArchiveEntryMetadata &entry = result.entries[index];
+        if (index > 0) json += ",";
+        json += "{\"index\":" + std::to_string(entry.index) + ",\"path\":";
+        archive_append_json_string(json, entry.path);
+        json += ",\"directory\":";
+        json += entry.is_directory ? "true" : "false";
+        json += ",\"unpackedBytes\":" + std::to_string(entry.unpacked_size);
+        json += ",\"packedBytes\":" + std::to_string(entry.packed_size);
+        json += ",\"encrypted\":";
+        json += entry.is_encrypted ? "true" : "false";
+        json += "}";
+    }
+    json += "]}";
+    return new_string_from_utf8(env, json.c_str());
+}
+
+static jstring archive_extract_result(JNIEnv *env, const archive::ArchiveExtractResult &result) {
+    if (result.code != archive::ARCHIVE_EXTRACT_OK) {
+        const std::string json = "{\"errorCode\":" + std::to_string(result.code) + "}";
+        return new_string_from_utf8(env, json.c_str());
+    }
+    std::string json = "{\"code\":0,\"committedItems\":" +
+        std::to_string(result.committed_items) + ",\"committedBytes\":" +
+        std::to_string(result.committed_bytes) + ",\"residualPaths\":[";
+    for (size_t index = 0; index < result.residual_paths.size(); ++index) {
+        if (index > 0) json += ",";
+        archive_append_json_string(json, result.residual_paths[index]);
+    }
+    json += "]}";
+    return new_string_from_utf8(env, json.c_str());
+}
+
+static bool archive_path_is_safe(const std::string &path) {
+    if (path.empty() || path.find('\\') != std::string::npos ||
+        path.find('\0') != std::string::npos || path.find(':') != std::string::npos ||
+        path.find("//") != std::string::npos) {
+        return false;
+    }
+    std::string::size_type start = 0;
+    while (start <= path.size()) {
+        const std::string::size_type slash = path.find('/', start);
+        const std::string segment = path.substr(
+            start, slash == std::string::npos ? std::string::npos : slash - start);
+        if (segment == "." || segment == "..") return false;
+        if (slash == std::string::npos) break;
+        start = slash + 1;
+    }
+    return true;
+}
+
+static bool archive_path_is_within(const std::string &directory, const std::string &candidate) {
+    std::string base = directory;
+    std::string path = candidate;
+    while (!base.empty() && base.front() == '/') base.erase(base.begin());
+    while (!base.empty() && base.back() == '/') base.pop_back();
+    while (!path.empty() && path.front() == '/') path.erase(path.begin());
+    while (!path.empty() && path.back() == '/') path.pop_back();
+    return !path.empty() && (base.empty() || path == base ||
+        (path.size() > base.size() && path.compare(0, base.size(), base) == 0 &&
+         path[base.size()] == '/'));
+}
+
+static std::unique_ptr<archive::ArchivePassword> archive_password_from_java(
+        JNIEnv *env, jcharArray value) {
+    if (!value) return std::unique_ptr<archive::ArchivePassword>();
+    const jsize length = env->GetArrayLength(value);
+    jchar *chars = env->GetCharArrayElements(value, nullptr);
+    if (!chars) return std::unique_ptr<archive::ArchivePassword>();
+    std::unique_ptr<archive::ArchivePassword> password(new archive::ArchivePassword(
+        reinterpret_cast<const uint16_t *>(chars), static_cast<size_t>(length)));
+    env->ReleaseCharArrayElements(value, chars, JNI_ABORT);
+    return password;
+}
+
 extern "C" {
     jni_func(void, create, jobject appctx);
     jni_func(void, init);
@@ -88,6 +218,14 @@ extern "C" {
     jni_func(void, smbCancelCopy, jlong jcopyToken);
     jni_func(jlong, smbGetCopyProgress);
     jni_func(jlong, smbGetCopyTotal);
+    /* V1.8 SMB 归档契约；完整 7-Zip factory/codec 闭包接入前返回稳定阻断码。 */
+    jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jcharArray jpassword, jlong jtoken);
+    jni_func(jstring, smbExtractArchive, jlong jrootId, jstring jarchivePath, jstring jdstDirectory,
+             jintArray jentryIndices, jobjectArray joutputPaths, jintArray jconflictModes,
+             jcharArray jpassword, jlong jtoken);
+    jni_func(void, smbCancelArchive, jlong jtoken);
+    jni_func(jlong, smbGetArchiveProgress);
+    jni_func(jlong, smbGetArchiveTotal);
 };
 
 JavaVM *g_vm;
@@ -469,4 +607,107 @@ jni_func(jlong, smbGetCopyProgress) {
 
 jni_func(jlong, smbGetCopyTotal) {
     return (jlong)smb_get_copy_total();
+}
+
+jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jcharArray jpassword, jlong jtoken) {
+    std::string archive_path_utf8;
+    if (!jstring_to_utf8(env, jarchivePath, archive_path_utf8) ||
+        !archive_path_is_safe(archive_path_utf8)) {
+        archive::ArchiveInspectResult invalid;
+        invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+        invalid.upstream_revision = archive::kArchive7zipUpstreamRevision;
+        return archive_inspect_result(env, invalid);
+    }
+    std::unique_ptr<archive::ArchiveRemoteFileOps> ops(smb_create_archive_file_ops((long)jrootId));
+    if (!ops) {
+        archive::ArchiveInspectResult unavailable;
+        unavailable.code = archive::ARCHIVE_EXTRACT_BACKEND_UNAVAILABLE;
+        unavailable.upstream_revision = archive::kArchive7zipUpstreamRevision;
+        return archive_inspect_result(env, unavailable);
+    }
+    archive::ArchiveInspectRequest request;
+    request.source_path = archive_path_utf8;
+    request.operation_token = static_cast<uint64_t>(jtoken);
+    const std::unique_ptr<archive::ArchivePassword> password =
+        archive_password_from_java(env, jpassword);
+    const archive::ArchiveInspectResult result = archive::Archive7zipBridge(*ops).inspect(
+        request, password.get());
+    return archive_inspect_result(env, result);
+}
+
+jni_func(jstring, smbExtractArchive, jlong jrootId, jstring jarchivePath, jstring jdstDirectory,
+         jintArray jentryIndices, jobjectArray joutputPaths, jintArray jconflictModes,
+         jcharArray jpassword, jlong jtoken) {
+    std::string archive_path_utf8;
+    std::string dst_directory_utf8;
+    if (!jstring_to_utf8(env, jarchivePath, archive_path_utf8) ||
+        !jstring_to_utf8(env, jdstDirectory, dst_directory_utf8) ||
+        !archive_path_is_safe(archive_path_utf8) ||
+        (!dst_directory_utf8.empty() && !archive_path_is_safe(dst_directory_utf8)) ||
+        !jentryIndices || !joutputPaths || !jconflictModes) {
+        archive::ArchiveExtractResult invalid;
+        invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+        return archive_extract_result(env, invalid);
+    }
+    const jsize entry_count = env->GetArrayLength(jentryIndices);
+    if (entry_count != env->GetArrayLength(joutputPaths) ||
+        entry_count != env->GetArrayLength(jconflictModes)) {
+        archive::ArchiveExtractResult invalid;
+        invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+        return archive_extract_result(env, invalid);
+    }
+    archive::ArchiveExtractRequest request;
+    request.source_path = archive_path_utf8;
+    request.destination_directory = dst_directory_utf8;
+    request.operation_token = static_cast<uint64_t>(jtoken);
+    request.entry_indexes.resize(static_cast<size_t>(entry_count));
+    request.destination_paths.resize(static_cast<size_t>(entry_count));
+    request.conflict_modes.resize(static_cast<size_t>(entry_count));
+    env->GetIntArrayRegion(jentryIndices, 0, entry_count,
+                           reinterpret_cast<jint *>(request.entry_indexes.data()));
+    env->GetIntArrayRegion(jconflictModes, 0, entry_count, request.conflict_modes.data());
+    for (jsize index = 0; index < entry_count; ++index) {
+        if (request.entry_indexes[static_cast<size_t>(index)] < 0 ||
+                request.conflict_modes[static_cast<size_t>(index)] < 0 ||
+                request.conflict_modes[static_cast<size_t>(index)] > 2) {
+            archive::ArchiveExtractResult invalid;
+            invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+            return archive_extract_result(env, invalid);
+        }
+        jstring output = static_cast<jstring>(env->GetObjectArrayElement(joutputPaths, index));
+        if (!output || !jstring_to_utf8(env, output,
+                request.destination_paths[static_cast<size_t>(index)]) ||
+                !archive_path_is_safe(request.destination_paths[static_cast<size_t>(index)]) ||
+                !archive_path_is_within(dst_directory_utf8,
+                    request.destination_paths[static_cast<size_t>(index)])) {
+            if (output) env->DeleteLocalRef(output);
+            archive::ArchiveExtractResult invalid;
+            invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+            return archive_extract_result(env, invalid);
+        }
+        env->DeleteLocalRef(output);
+    }
+    std::unique_ptr<archive::ArchiveRemoteFileOps> ops(smb_create_archive_file_ops((long)jrootId));
+    if (!ops) {
+        archive::ArchiveExtractResult unavailable;
+        unavailable.code = archive::ARCHIVE_EXTRACT_BACKEND_UNAVAILABLE;
+        return archive_extract_result(env, unavailable);
+    }
+    const std::unique_ptr<archive::ArchivePassword> password =
+        archive_password_from_java(env, jpassword);
+    const archive::ArchiveExtractResult result = archive::Archive7zipBridge(*ops).extract(
+        request, password.get(), nullptr);
+    return archive_extract_result(env, result);
+}
+
+jni_func(void, smbCancelArchive, jlong jtoken) {
+    archive::Archive7zipBridge::cancel(static_cast<uint64_t>(jtoken));
+}
+
+jni_func(jlong, smbGetArchiveProgress) {
+    return static_cast<jlong>(archive::Archive7zipBridge::progress());
+}
+
+jni_func(jlong, smbGetArchiveTotal) {
+    return static_cast<jlong>(archive::Archive7zipBridge::total());
 }

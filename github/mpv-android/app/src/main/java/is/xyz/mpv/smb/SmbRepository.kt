@@ -4,6 +4,11 @@ import `is`.xyz.mpv.data.Encryptor
 import `is`.xyz.mpv.data.SmbSessionStore
 import `is`.xyz.mpv.data.dao.SmbRootDao
 import `is`.xyz.mpv.data.entity.SmbRootEntity
+import `is`.xyz.mpv.archive.ArchiveContractResult
+import `is`.xyz.mpv.archive.ArchiveErrorCode
+import `is`.xyz.mpv.archive.ArchiveInspection
+import `is`.xyz.mpv.archive.ArchiveManifestParser
+import `is`.xyz.mpv.archive.ArchiveOperationResult
 import `is`.xyz.mpv.fileoperation.FileCopyResult
 import `is`.xyz.mpv.fileoperation.FileOperationRepo
 import `is`.xyz.mpv.fileoperation.FileStatResult
@@ -311,6 +316,173 @@ class SmbRepository(
     override fun getCopyTotal(): Long = try {
         native.smbGetCopyTotal()
     } catch (_: UnsatisfiedLinkError) { 0L }
+
+    /**
+     * 归档预检。Native 返回的 manifest 只进入严格 [ArchiveManifestParser]，不信任其路径、大小或索引。
+     * passwordCopy 在 JNI 返回后立即清零；调用者持有的 CharArray 由其 Secret 生命周期负责。
+     */
+    override suspend fun inspectArchive(
+        rootId: Long,
+        archivePath: String,
+        password: CharArray?,
+        token: Long
+    ): ArchiveContractResult<ArchiveInspection> {
+        if (!SmbPathPolicy.isSafeMutationPath(archivePath)) {
+            return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_PATH)
+        }
+        return withContext(Dispatchers.IO) {
+            val root = smbRootDao.getById(rootId)
+                ?: return@withContext ArchiveContractResult.Failure(ArchiveErrorCode.NOT_FOUND)
+            when (val inject = ensureNativeRoot(root)) {
+                SmbErrorCode.OK -> Unit
+                SmbErrorCode.NATIVE_UNAVAILABLE ->
+                    return@withContext ArchiveContractResult.Failure(ArchiveErrorCode.NATIVE_UNAVAILABLE)
+                else -> return@withContext ArchiveContractResult.Failure(mapArchiveError(inject))
+            }
+            val passwordCopy = password?.copyOf()
+            try {
+                val json = try {
+                    native.smbInspectArchive(rootId, archivePath, passwordCopy, token)
+                } catch (_: UnsatisfiedLinkError) {
+                    return@withContext ArchiveContractResult.Failure(ArchiveErrorCode.NATIVE_UNAVAILABLE)
+                }
+                if (json == null) {
+                    return@withContext ArchiveContractResult.Failure(
+                        mapArchiveError(parseErrorCode(native.smbGetLastError()))
+                    )
+                }
+                parseArchiveError(json)?.let { return@withContext ArchiveContractResult.Failure(it) }
+                ArchiveManifestParser.parse(json, archivePath.substringBeforeLast('/', ""))
+            } finally {
+                passwordCopy?.fill('\u0000')
+            }
+        }
+    }
+
+    /** 单次批量解压入口；所有数组在进入 JNI 前做长度、路径和索引校验。 */
+    override suspend fun extractArchive(
+        rootId: Long,
+        archivePath: String,
+        dstDirectory: String,
+        entryIndices: IntArray,
+        outputPaths: Array<String>,
+        conflictModes: IntArray,
+        password: CharArray?,
+        token: Long
+    ): ArchiveOperationResult {
+        if (!SmbPathPolicy.isSafeMutationPath(archivePath) ||
+            !SmbPathPolicy.isSafePath(dstDirectory) ||
+            entryIndices.size != outputPaths.size ||
+            entryIndices.size != conflictModes.size ||
+            entryIndices.any { it < 0 || it > Int.MAX_VALUE } ||
+            entryIndices.toSet().size != entryIndices.size ||
+            conflictModes.any { it !in 0..2 } ||
+            outputPaths.any { !isWithinDirectory(dstDirectory, it) }
+        ) {
+            return ArchiveOperationResult(SmbErrorCode.PROTOCOL)
+        }
+        return withContext(Dispatchers.IO) {
+            val root = smbRootDao.getById(rootId)
+                ?: return@withContext ArchiveOperationResult(SmbErrorCode.NOT_FOUND)
+            when (val inject = ensureNativeRoot(root)) {
+                SmbErrorCode.OK -> Unit
+                else -> return@withContext ArchiveOperationResult(inject)
+            }
+            val passwordCopy = password?.copyOf()
+            try {
+                val json = try {
+                    native.smbExtractArchive(
+                        rootId,
+                        archivePath,
+                        dstDirectory,
+                        entryIndices,
+                        outputPaths,
+                        conflictModes,
+                        passwordCopy,
+                        token
+                    )
+                } catch (_: UnsatisfiedLinkError) {
+                    return@withContext ArchiveOperationResult(SmbErrorCode.NATIVE_UNAVAILABLE)
+                }
+                parseArchiveOperationResult(json)
+            } finally {
+                passwordCopy?.fill('\u0000')
+            }
+        }
+    }
+
+    override fun cancelArchive(token: Long) {
+        try {
+            native.smbCancelArchive(token)
+        } catch (_: UnsatisfiedLinkError) {
+            // JNI 未编入时没有正在执行的归档任务。
+        }
+    }
+
+    override fun getArchiveProgress(): Long = try {
+        native.smbGetArchiveProgress()
+    } catch (_: UnsatisfiedLinkError) { 0L }
+
+    override fun getArchiveTotal(): Long = try {
+        native.smbGetArchiveTotal()
+    } catch (_: UnsatisfiedLinkError) { 0L }
+
+    private fun isWithinDirectory(directory: String, path: String): Boolean {
+        if (!SmbPathPolicy.isSafeMutationPath(path)) return false
+        val base = directory.trim('/').let { if (it.isEmpty()) "" else "/$it" }
+        val candidate = path.trim('/').let { if (it.isEmpty()) "" else "/$it" }
+        return base.isEmpty() || candidate == base || candidate.startsWith("$base/")
+    }
+
+    private fun parseArchiveOperationResult(json: String?): ArchiveOperationResult {
+        if (json == null) return ArchiveOperationResult(SmbErrorCode.PROTOCOL)
+        return try {
+            val obj = JSONObject(json)
+            if (obj.has("errorCode")) {
+                ArchiveOperationResult(obj.optInt("errorCode", SmbErrorCode.UNKNOWN))
+            } else {
+                val code = obj.getInt("code")
+                val items = obj.optInt("committedItems", 0)
+                val bytes = obj.optLong("committedBytes", 0L)
+                val residual = obj.optJSONArray("residualPaths")?.let { array ->
+                    List(array.length()) { index -> array.getString(index) }
+                } ?: emptyList()
+                if (items < 0 || bytes < 0L) ArchiveOperationResult(SmbErrorCode.PROTOCOL)
+                else ArchiveOperationResult(code, items, bytes, residual)
+            }
+        } catch (_: Exception) {
+            ArchiveOperationResult(SmbErrorCode.PROTOCOL)
+        }
+    }
+
+    private fun parseArchiveError(json: String): ArchiveErrorCode? {
+        return try {
+            val obj = JSONObject(json)
+            if (!obj.has("errorCode")) null
+            else mapArchiveError(obj.optInt("errorCode", SmbErrorCode.UNKNOWN))
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun mapArchiveError(code: Int): ArchiveErrorCode = when (code) {
+        100 -> ArchiveErrorCode.PASSWORD_REQUIRED
+        101 -> ArchiveErrorCode.WRONG_PASSWORD
+        102 -> ArchiveErrorCode.MISSING_VOLUME
+        103 -> ArchiveErrorCode.UNSUPPORTED_FORMAT
+        104 -> ArchiveErrorCode.BACKEND_UNAVAILABLE
+        105 -> ArchiveErrorCode.INVALID_PATH
+        106 -> ArchiveErrorCode.INVALID_MANIFEST_FIELD
+        107 -> ArchiveErrorCode.CRC_FAILED
+        SmbErrorCode.NOT_FOUND -> ArchiveErrorCode.NOT_FOUND
+        SmbErrorCode.AUTH_FAILED -> ArchiveErrorCode.WRONG_PASSWORD
+        SmbErrorCode.PERMISSION_DENIED -> ArchiveErrorCode.PERMISSION_DENIED
+        SmbErrorCode.TIMEOUT -> ArchiveErrorCode.TIMEOUT
+        SmbErrorCode.NETWORK -> ArchiveErrorCode.NETWORK
+        SmbErrorCode.CANCELED -> ArchiveErrorCode.CANCELED
+        SmbErrorCode.NATIVE_UNAVAILABLE -> ArchiveErrorCode.NATIVE_UNAVAILABLE
+        else -> ArchiveErrorCode.UNKNOWN
+    }
 
     // V1.5 B7 目录防护（H-2）：检查目录内是否包含正在播放的文件
     // 通过 URI 前缀比对：活跃播放 URI 以 "nassmb://smb/r<rootId>/<dirPath>/" 开头即命中

@@ -3,6 +3,9 @@ package `is`.xyz.mpv.fileoperation
 import `is`.xyz.mpv.smb.SmbEntry
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRepository
+import `is`.xyz.mpv.archive.ArchiveOperationResult
+import `is`.xyz.mpv.archive.ArchiveContractResult
+import `is`.xyz.mpv.archive.ArchiveInspection
 
 /** Native 单次复制结果；残留路径由 Native 按根 subpath 后的真实路径直接返回。 */
 data class FileCopyResult(
@@ -149,6 +152,29 @@ interface FileOperationRepo {
 
     /** 当前拷贝总字节（同步，读 native 全局量；默认 0） */
     fun getCopyTotal(): Long = 0L
+
+    /** V1.8 归档预检/批量解压；旧 FakeRepo 默认返回稳定的未实现码。 */
+    suspend fun inspectArchive(
+        rootId: Long,
+        archivePath: String,
+        password: CharArray?,
+        token: Long
+    ): ArchiveContractResult<ArchiveInspection>? = null
+
+    suspend fun extractArchive(
+        rootId: Long,
+        archivePath: String,
+        dstDirectory: String,
+        entryIndices: IntArray,
+        outputPaths: Array<String>,
+        conflictModes: IntArray,
+        password: CharArray?,
+        token: Long
+    ): ArchiveOperationResult = ArchiveOperationResult(SmbErrorCode.NATIVE_UNAVAILABLE)
+
+    fun cancelArchive(token: Long) {}
+    fun getArchiveProgress(): Long = 0L
+    fun getArchiveTotal(): Long = 0L
 
     /** B7 文件防护：文件是否正在播放（URI 全等） */
     fun isFileInUse(rootId: Long, path: String): Boolean

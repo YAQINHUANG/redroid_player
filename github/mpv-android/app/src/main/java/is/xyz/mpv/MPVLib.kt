@@ -77,6 +77,22 @@ object MPVLib {
     external fun smbGetCopyProgress(): Long
     external fun smbGetCopyTotal(): Long
 
+    // V1.8 SMB 归档：密码仅以临时 CharArray 传入，不写入任务或配置。
+    external fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String?
+    external fun smbExtractArchive(
+        rootId: Long,
+        archivePath: String,
+        dstDirectory: String,
+        entryIndices: IntArray,
+        outputPaths: Array<String>,
+        conflictModes: IntArray,
+        password: CharArray?,
+        token: Long
+    ): String?
+    external fun smbCancelArchive(token: Long)
+    external fun smbGetArchiveProgress(): Long
+    external fun smbGetArchiveTotal(): Long
+
     private val observers = mutableListOf<EventObserver>()
 
     @JvmStatic

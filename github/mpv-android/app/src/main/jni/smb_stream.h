@@ -62,6 +62,13 @@ long long smb_get_copy_total(void);
 
 #ifdef __cplusplus
 }
+
+namespace archive {
+class ArchiveRemoteFileOps;
+}
+
+/* 归档任务使用独立 SMB 连接，避免占用浏览会话并支持随机读写。 */
+archive::ArchiveRemoteFileOps *smb_create_archive_file_ops(long rootId);
 #endif
 
 #endif

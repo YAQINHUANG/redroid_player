@@ -33,6 +33,7 @@ import `is`.xyz.mpv.smb.SmbUriBuilder
 import `is`.xyz.mpv.trash.DeleteMode
 import `is`.xyz.mpv.trash.RecycleBinManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,6 +45,16 @@ import `is`.xyz.mpv.fileoperation.FileOperationTask
 import `is`.xyz.mpv.fileoperation.FileOperationType
 import `is`.xyz.mpv.fileoperation.TaskState
 import `is`.xyz.mpv.timeline.MpvHeadlessFilmstripFrameSource
+import `is`.xyz.mpv.archive.ArchiveConflictMode
+import `is`.xyz.mpv.archive.ArchiveContractResult
+import `is`.xyz.mpv.archive.ArchiveEntryPlan
+import `is`.xyz.mpv.archive.ArchiveExecutionPayload
+import `is`.xyz.mpv.archive.ArchiveExtractionPlanner
+import `is`.xyz.mpv.archive.ArchivePasswordSecret
+import `is`.xyz.mpv.archive.ArchivePreflightController
+import `is`.xyz.mpv.archive.ArchivePreflightState
+import `is`.xyz.mpv.archive.ArchiveVolume
+import `is`.xyz.mpv.archive.ArchiveVolumeResolver
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import java.text.SimpleDateFormat
@@ -338,25 +349,183 @@ class FileBrowserFragment : Fragment() {
     private fun onEntryLongClick(entry: SmbEntry, position: Int) {
         if (currentRoot == null) return  // 根列表模式不弹菜单
         val root = currentRoot!!
-        val items = arrayOf(
+        val menu = mutableListOf(
             getString(R.string.browser_menu_bookmark),
             getString(R.string.browser_menu_properties),
             getString(R.string.browser_menu_rename),
             getString(R.string.browser_menu_delete),
-            getString(R.string.browser_menu_select))
+            getString(R.string.browser_menu_select)
+        )
+        val extractMenuIndex = if (!entry.isDirectory && isArchiveName(entry.name)) {
+            menu += getString(R.string.browser_menu_extract)
+            menu.lastIndex
+        } else -1
         AlertDialog.Builder(requireContext())
             .setTitle(entry.name)
-            .setItems(items) { _, which ->
+            .setItems(menu.toTypedArray()) { _, which ->
                 when (which) {
                     0 -> addBookmark(root, entry)
                     1 -> showPropertiesDialog(root, entry)
                     2 -> showRenameDialog(root, entry)
                     3 -> showDeleteConfirmDialog(root, entry)
                     4 -> enterSelectionMode(position)
+                    extractMenuIndex -> startArchivePreflight(root, entry)
                 }
             }
             .show()
     }
+
+    private fun isArchiveName(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        return lower.endsWith(".zip") || lower.endsWith(".7z") || lower.endsWith(".rar") ||
+            Regex("\\.z\\d{2,}$").containsMatchIn(lower) ||
+            Regex("\\.7z\\.\\d+$").containsMatchIn(lower) ||
+            Regex("\\.part\\d+\\.rar$").containsMatchIn(lower) ||
+            Regex("\\.r\\d{2}$").containsMatchIn(lower)
+    }
+
+    /** 预检、密码重试和同目录任务提交；密码不进入 Task 或 Bundle。 */
+    private fun startArchivePreflight(root: SmbRoot, entry: SmbEntry) {
+        val selectedPath = joinBrowserPath(currentSmbPath(), entry.name)
+        val candidates = currentEntries
+            .filter { !it.isDirectory && isArchiveName(it.name) }
+            .map { ArchiveVolume(root.id, joinBrowserPath(currentSmbPath(), it.name)) }
+        val volumeResult = ArchiveVolumeResolver.resolve(
+            ArchiveVolume(root.id, selectedPath),
+            candidates
+        )
+        if (volumeResult is ArchiveContractResult.Failure) {
+            toast(getString(R.string.browser_extract_error, volumeResult.code.name))
+            return
+        }
+        val volumeSet = (volumeResult as ArchiveContractResult.Success).value
+        val sourcePath = volumeSet.canonicalArchivePath
+        val token = UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE
+        val controller = ArchivePreflightController { password ->
+            repo.inspectArchive(root.id, sourcePath, password, token)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            var secret: ArchivePasswordSecret? = null
+            var handedOff = false
+            try {
+                suspend fun inspectWithPrompt(): Boolean {
+                    controller.begin()
+                    if (controller.state != ArchivePreflightState.PASSWORD_REQUIRED) {
+                        return controller.state == ArchivePreflightState.CONFIRMABLE
+                    }
+                    val input = EditText(requireContext()).apply {
+                        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                        hint = getString(R.string.browser_extract_password_hint)
+                    }
+                    val accepted = kotlinx.coroutines.CompletableDeferred<Boolean>()
+                    val dialog = AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.browser_extract_password_title)
+                        .setMessage(R.string.browser_extract_password_message)
+                        .setView(input)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .setNegativeButton(android.R.string.cancel) { _, _ -> accepted.complete(false) }
+                        .create()
+                    dialog.setOnShowListener {
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                            secret?.close()
+                            val password = CharArray(input.text.length) { index -> input.text[index] }
+                            secret = ArchivePasswordSecret(password)
+                            password.fill('\u0000')
+                            dialog.dismiss()
+                            accepted.complete(true)
+                        }
+                        dialog.setOnCancelListener { accepted.complete(false) }
+                    }
+                    dialog.show()
+                    if (!accepted.await()) return false
+                    val current = secret ?: return false
+                    controller.submitPassword(current)
+                    if (controller.state == ArchivePreflightState.PASSWORD_REQUIRED) {
+                        toast(R.string.browser_extract_wrong_password)
+                        return inspectWithPrompt()
+                    }
+                    return controller.state == ArchivePreflightState.CONFIRMABLE
+                }
+                val ready = inspectWithPrompt()
+                if (!ready || controller.state != ArchivePreflightState.CONFIRMABLE) {
+                    if (controller.state != ArchivePreflightState.PASSWORD_REQUIRED) {
+                        controller.failureCode?.let { code ->
+                            toast(getString(R.string.browser_extract_error, code.name))
+                        }
+                    }
+                    return@launch
+                }
+                val inspection = controller.inspection ?: return@launch
+                val existing = buildMap {
+                    for (item in inspection.entries) {
+                        if (item.isDirectory) continue
+                        val stat = repo.stat(root.id, item.relativePath)
+                        if (stat != null) put(item.relativePath, stat.isDirectory)
+                    }
+                }
+                val modes = existing.filterValues { !it }.keys.associateWith { ArchiveConflictMode.OVERWRITE }
+                val planned = ArchiveExtractionPlanner.plan(inspection, currentSmbPath(), existing, modes)
+                if (planned is ArchiveContractResult.Failure) {
+                    toast(getString(R.string.browser_extract_error, planned.code.name))
+                    return@launch
+                }
+                val plans = (planned as ArchiveContractResult.Success).value
+                val confirmed = kotlinx.coroutines.CompletableDeferred<Boolean>()
+                val confirm = AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.browser_extract_confirm_title)
+                    .setMessage(getString(
+                        R.string.browser_extract_confirm_message,
+                        inspection.format.name,
+                        inspection.volumePaths.size,
+                        plans.count { !it.isDirectory },
+                        formatSize(inspection.totalUnpackedBytes),
+                        if (currentSmbPath().isEmpty()) root.displayName else currentSmbPath()
+                    ))
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        if (!controller.submit()) {
+                            secret?.close()
+                            confirmed.complete(false)
+                        } else {
+                            val payload = ArchiveExecutionPayload(inspection, plans, secret)
+                            secret = null
+                            handedOff = true
+                            val task = FileOperationTask(
+                                id = UUID.randomUUID().toString(),
+                                type = FileOperationType.EXTRACT,
+                                srcRootId = root.id,
+                                srcPath = sourcePath,
+                                dstRootId = root.id,
+                                dstPath = currentSmbPath(),
+                                isDir = false,
+                                totalBytes = inspection.totalUnpackedBytes,
+                                totalItems = plans.count { !it.isDirectory }
+                            )
+                            FileOperationService.start(requireContext())
+                            viewLifecycleOwner.lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                                FileOperationService.getManager(requireContext()).submitArchive(task, payload)
+                            }
+                            confirmed.complete(true)
+                        }
+                    }
+                    .setNegativeButton(android.R.string.cancel) { _, _ ->
+                        secret?.close()
+                        confirmed.complete(false)
+                    }
+                    .create()
+                confirm.setOnCancelListener {
+                    secret?.close()
+                    confirmed.complete(false)
+                }
+                confirm.show()
+                confirmed.await()
+            } finally {
+                if (!handedOff) secret?.close()
+            }
+        }
+    }
+
+    private fun joinBrowserPath(parent: String, child: String): String =
+        if (parent.isEmpty()) "/$child" else "/${parent.trim('/')}/$child"
 
     // 添加书签到快速访问
     private fun addBookmark(root: SmbRoot, entry: SmbEntry) {
