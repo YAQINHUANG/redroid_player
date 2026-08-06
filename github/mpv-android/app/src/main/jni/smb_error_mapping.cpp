@@ -58,6 +58,11 @@ static int map_nt_error(uint32_t nterror) {
         case SMB2_STATUS_DIRECTORY_NOT_EMPTY:
             return SMB_ERROR_NOT_EMPTY;
 
+        case SMB2_STATUS_DISK_FULL:
+        case SMB2_STATUS_QUOTA_EXCEEDED:
+        case SMB2_STATUS_PAGEFILE_QUOTA:
+            return SMB_ERROR_NO_SPACE;
+
         case SMB2_STATUS_SHARING_VIOLATION:
         case SMB2_STATUS_FILE_LOCK_CONFLICT:
         case SMB2_STATUS_LOCK_NOT_GRANTED:
@@ -114,6 +119,12 @@ int smb_error_from_failure(int rc, uint32_t nterror) {
             return SMB_ERROR_ALREADY_EXISTS;
         case ENOTEMPTY:
             return SMB_ERROR_NOT_EMPTY;
+        case ENOSPC:
+            return SMB_ERROR_NO_SPACE;
+#ifdef EDQUOT
+        case EDQUOT:
+            return SMB_ERROR_NO_SPACE;
+#endif
         case ETIMEDOUT:
             return SMB_ERROR_TIMEOUT;
         case ECONNREFUSED:

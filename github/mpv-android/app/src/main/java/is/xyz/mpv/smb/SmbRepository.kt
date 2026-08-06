@@ -1,5 +1,6 @@
 package `is`.xyz.mpv.smb
 
+import `is`.xyz.mpv.MpvApp
 import `is`.xyz.mpv.data.Encryptor
 import `is`.xyz.mpv.data.SmbSessionStore
 import `is`.xyz.mpv.data.dao.SmbRootDao
@@ -9,6 +10,25 @@ import `is`.xyz.mpv.archive.ArchiveErrorCode
 import `is`.xyz.mpv.archive.ArchiveInspection
 import `is`.xyz.mpv.archive.ArchiveManifestParser
 import `is`.xyz.mpv.archive.ArchiveOperationResult
+import `is`.xyz.mpv.archive.ArchiveCompressionExecutor
+import `is`.xyz.mpv.archive.ArchiveCompressionManifest
+import `is`.xyz.mpv.archive.ArchiveCompressionManifestEntry
+import `is`.xyz.mpv.archive.ArchiveCompressionListFailure
+import `is`.xyz.mpv.archive.ArchiveCompressionPayload
+import `is`.xyz.mpv.archive.ArchiveCompressionResult
+import `is`.xyz.mpv.archive.ArchiveRecoveryHooks
+import `is`.xyz.mpv.archive.ArchiveRecoveryLease
+import `is`.xyz.mpv.archive.ArchiveRecoveryPrepareResult
+import `is`.xyz.mpv.text.TextCodec
+import `is`.xyz.mpv.text.TextEditorSession
+import `is`.xyz.mpv.text.TextFilePolicy
+import `is`.xyz.mpv.text.TextFileReadResult
+import `is`.xyz.mpv.text.TextNativeWire
+import `is`.xyz.mpv.text.TextNativeSaveResult
+import `is`.xyz.mpv.text.TextPresence
+import `is`.xyz.mpv.text.TextSaveGateway
+import `is`.xyz.mpv.text.TextSaveOutcome
+import `is`.xyz.mpv.text.TextVersion
 import `is`.xyz.mpv.fileoperation.FileCopyResult
 import `is`.xyz.mpv.fileoperation.FileOperationRepo
 import `is`.xyz.mpv.fileoperation.FileStatResult
@@ -17,14 +37,43 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
+private fun archiveRecoverySiblingPath(
+    path: String,
+    token: String,
+    suffix: String,
+    volumeIndex: Int,
+    numbered: Boolean
+): String {
+    val slash = path.lastIndexOf('/')
+    val parent = if (slash < 0) "" else path.substring(0, slash + 1)
+    val name = if (slash < 0) path else path.substring(slash + 1)
+    val base = if (suffix == ".bak") ".${token}.backup-$name" else ".${token}$suffix"
+    return parent + base + if (numbered) ".%03d".format(java.util.Locale.ROOT, volumeIndex + 1) else ""
+}
+
+private fun textRecoverySiblingPath(path: String, token: String, suffix: String): String {
+    val slash = path.lastIndexOf('/')
+    val parent = if (slash < 0) "" else path.substring(0, slash + 1)
+    val name = if (slash < 0) path else path.substring(slash + 1)
+    return "$parent.$name.mpv-extract-$token$suffix"
+}
+
+data class SmbDirectoryIdentityResult(
+    val code: Int,
+    val index: SmbFileIdentity = SmbFileIdentity.unavailable(),
+    val storageIdentity: String? = null
+)
+
 // SMB 仓库层：调用 SmbNative 获取目录/属性/文件操作，返回 DTO 或错误码
 // 线程安全：所有 Native 调用在工作线程（Dispatchers.IO）
 // 注：依赖 SmbRootDao 接口，生产用 Room 实现（Room compiler 恢复后）或 ManualSmbRootDao
 class SmbRepository(
     private val smbRootDao: SmbRootDao,
     private val encryptor: Encryptor,
-    private val native: SmbNative = SmbNative.Default
+    private val native: SmbNative = SmbNative.Default,
+    private val recoveryRegistry: SmbRecoveryRegistry? = MpvApp.recoveryRegistryOrNull()
 ) : FileOperationRepo {
+    private val mutationCoordinator = SmbMutationCoordinator.global
     // 列目录，成功返回条目列表，失败返回错误码
     override suspend fun listDir(rootId: Long, path: String): ListResult {
         if (!SmbPathPolicy.isSafePath(path)) return ListResult.Error(SmbErrorCode.PROTOCOL)
@@ -96,6 +145,21 @@ class SmbRepository(
             }
             FileStatResult(entry, SmbErrorCode.OK)
         }
+    }
+
+    suspend fun captureDirectoryIdentity(rootId: Long, path: String): SmbDirectoryIdentityResult {
+        if (!SmbPathPolicy.isSafePath(path)) return SmbDirectoryIdentityResult(SmbErrorCode.PROTOCOL)
+        val result = statWithResult(rootId, path)
+        val entry = result.entry ?: return SmbDirectoryIdentityResult(result.code)
+        if (entry.wireType != SmbWireFileType.DIRECTORY || !entry.fileIdentity.available ||
+            entry.storageIdentity.isNullOrEmpty()) {
+            return SmbDirectoryIdentityResult(SmbErrorCode.RECOVERY_UNTRUSTED)
+        }
+        return SmbDirectoryIdentityResult(
+            code = SmbErrorCode.OK,
+            index = entry.fileIdentity,
+            storageIdentity = entry.storageIdentity
+        )
     }
 
     /** 计算待删除文件或文件夹包含的文件总大小；无法完整读取时返回 null。 */
@@ -359,6 +423,485 @@ class SmbRepository(
         }
     }
 
+    /** 压缩清单只在 FileOperationManager 已取得串行队列后执行。 */
+    override suspend fun compressArchive(
+        payload: ArchiveCompressionPayload,
+        token: Long,
+        isCanceled: () -> Boolean
+    ): ArchiveCompressionResult {
+        val root = smbRootDao.getById(payload.rootId)
+            ?: return ArchiveCompressionResult(SmbErrorCode.NOT_FOUND, false)
+        val inject = ensureNativeRoot(root)
+        if (inject != SmbErrorCode.OK) return ArchiveCompressionResult(inject, false)
+        val executor = ArchiveCompressionExecutor(
+            listDirectory = { rootId, path ->
+                when (val listed = listDir(rootId, path)) {
+                    is ListResult.Success -> listed.entries
+                    is ListResult.Error -> throw ArchiveCompressionListFailure(listed.code)
+                }
+            },
+            native = native,
+            recoveryHooks = recoveryRegistry?.let { registry ->
+                object : ArchiveRecoveryHooks {
+                    override suspend fun prepare(
+                        payload: ArchiveCompressionPayload,
+                        manifest: ArchiveCompressionManifest,
+                        outputPaths: List<String>
+                    ): ArchiveRecoveryPrepareResult =
+                        prepareCompressionRecovery(registry, payload, manifest, outputPaths)
+
+                    override suspend fun finish(
+                        lease: ArchiveRecoveryLease,
+                        result: ArchiveCompressionResult
+                    ) {
+                        finishRecovery(registry, lease, result)
+                    }
+                }
+            }
+        )
+        return mutationCoordinator.withDirectory(payload.rootId, payload.options.currentDirectory) {
+            executor.execute(payload, token, isCanceled)
+        }
+    }
+
+    private suspend fun prepareCompressionRecovery(
+        registry: SmbRecoveryRegistry,
+        payload: ArchiveCompressionPayload,
+        manifest: ArchiveCompressionManifest,
+        outputPaths: List<String>
+    ): ArchiveRecoveryPrepareResult = withContext(Dispatchers.IO) {
+        if (manifest.entries.isEmpty() || outputPaths.isEmpty() ||
+            outputPaths.size > SmbRecoveryKind.COMPRESSION.maxMappings ||
+            !payload.parentDirectoryIndex.available || payload.parentStorageIdentity.isNullOrEmpty() ||
+            manifest.entries.any {
+                !it.fileIdentity.available || it.storageIdentity != payload.parentStorageIdentity
+            }
+        ) {
+            return@withContext ArchiveRecoveryPrepareResult(SmbErrorCode.RECOVERY_UNTRUSTED)
+        }
+        val directory = payload.options.currentDirectory.trim('/').ifEmpty { "/" }
+        val begin = registry.begin(
+            rootId = payload.rootId,
+            storageIdentity = payload.parentStorageIdentity,
+            directory = directory,
+            targetIndexHex = payload.parentDirectoryIndex.indexHex,
+            kind = SmbRecoveryKind.COMPRESSION,
+            mappingCount = outputPaths.size
+        )
+        val record = begin.record ?: return@withContext ArchiveRecoveryPrepareResult(begin.code)
+        val numbered = outputPaths.size > 1
+        val mappings = ArrayList<SmbRecoveryMapping>(outputPaths.size)
+        for ((index, finalPath) in outputPaths.withIndex()) {
+            val original = statWithResult(payload.rootId, finalPath)
+            val originalEntry = when {
+                original.code == SmbErrorCode.NOT_FOUND && original.entry == null -> null
+                original.code != SmbErrorCode.OK || original.entry == null -> {
+                    registry.remove(record.token)
+                    return@withContext ArchiveRecoveryPrepareResult(
+                        if (original.code == SmbErrorCode.OK) SmbErrorCode.RECOVERY_UNTRUSTED else original.code
+                    )
+                }
+                else -> original.entry
+            }
+            if (originalEntry != null &&
+                (originalEntry.wireType != SmbWireFileType.REGULAR_FILE ||
+                    !originalEntry.fileIdentity.available || originalEntry.storageIdentity.isNullOrEmpty() ||
+                    originalEntry.storageIdentity != record.storageIdentity)
+            ) {
+                registry.remove(record.token)
+                return@withContext ArchiveRecoveryPrepareResult(SmbErrorCode.UNSUPPORTED_TYPE)
+            }
+            val originalSha = if (originalEntry == null) {
+                SmbRecoveryRecord.zeroMarkerSha256()
+            } else {
+                try {
+                    native.smbSha256(payload.rootId, finalPath)
+                } catch (_: UnsatisfiedLinkError) {
+                    null
+                } ?: run {
+                    registry.remove(record.token)
+                    return@withContext ArchiveRecoveryPrepareResult(SmbErrorCode.NATIVE_UNAVAILABLE)
+                }
+            }
+            if (originalEntry != null &&
+                !originalSha.matches(Regex("[0-9a-f]{64}")) ||
+                originalEntry != null && originalSha == SmbRecoveryRecord.zeroMarkerSha256()
+            ) {
+                registry.remove(record.token)
+                return@withContext ArchiveRecoveryPrepareResult(SmbErrorCode.RECOVERY_UNTRUSTED)
+            }
+            val originalSize = originalEntry?.size ?: 0L
+            val originalMtime = originalEntry?.mtimeTicks?.takeIf { it.available }?.ticksSince1601 ?: 0L
+            val originalChange = originalEntry?.changeTimeTicks?.takeIf { it.available }?.ticksSince1601 ?: 0L
+            val originalIndex = originalEntry?.fileIdentity?.indexHex ?: "0000000000000000"
+            mappings += SmbRecoveryMapping(
+                temporaryPath = archiveRecoverySiblingPath(finalPath, record.token, ".tmp.7z", index, numbered),
+                finalPath = finalPath,
+                backupPath = archiveRecoverySiblingPath(finalPath, record.token, ".bak", index, numbered),
+                wireType = SmbWireFileType.REGULAR_FILE.wireValue,
+                complete = false,
+                size = 0L,
+                mtimeTicks = 0L,
+                changeTimeTicks = 0L,
+                fileIdentity = "0000000000000000",
+                sha256 = SmbRecoveryRecord.zeroMarkerSha256(),
+                hadOriginal = originalEntry != null,
+                originalSize = originalSize,
+                originalMtimeTicks = originalMtime,
+                originalChangeTimeTicks = originalChange,
+                originalFileIdentity = originalIndex,
+                originalSha256 = originalSha
+            )
+        }
+        val markerJson = try {
+            native.smbWriteRecoveryMarker(
+                rootId = payload.rootId,
+                directory = directory,
+                token = record.token,
+                sessionEpoch = record.sessionEpoch,
+                generation = record.generation,
+                kind = record.kind.wireValue,
+                phase = SmbRecoveryPhase.WRITING.wireValue,
+                storageIdentity = record.storageIdentity,
+                temporaryPaths = mappings.map { it.temporaryPath }.toTypedArray(),
+                finalPaths = mappings.map { it.finalPath }.toTypedArray(),
+                backupPaths = mappings.map { it.backupPath }.toTypedArray(),
+                typeValues = mappings.map { it.wireType }.toIntArray(),
+                completeFlags = mappings.map { if (it.complete) 1 else 0 }.toIntArray(),
+                hadOriginalFlags = mappings.map { if (it.hadOriginal) 1 else 0 }.toIntArray(),
+                sizes = mappings.map { it.size }.toLongArray(),
+                mtimeTicks = mappings.map { it.mtimeTicks }.toLongArray(),
+                changeTimeTicks = mappings.map { it.changeTimeTicks }.toLongArray(),
+                fileIdentities = mappings.map { it.fileIdentity }.toTypedArray(),
+                sha256s = mappings.map { it.sha256 }.toTypedArray(),
+                originalSizes = mappings.map { it.originalSize }.toLongArray(),
+                originalMtimeTicks = mappings.map { it.originalMtimeTicks }.toLongArray(),
+                originalChangeTimeTicks = mappings.map { it.originalChangeTimeTicks }.toLongArray(),
+                originalFileIdentities = mappings.map { it.originalFileIdentity }.toTypedArray(),
+                originalSha256s = mappings.map { it.originalSha256 }.toTypedArray(),
+                storageIdentities = Array(mappings.size) { record.storageIdentity },
+                parentDirectoryIndex = payload.parentDirectoryIndex.indexHex,
+                parentStorageIdentity = record.storageIdentity
+            )
+        } catch (_: UnsatisfiedLinkError) {
+            null
+        }
+        val response = parseRecoveryMarkerResponse(markerJson)
+        if (response == null || response.first != SmbErrorCode.OK ||
+            !response.second.matches(Regex("[0-9a-f]{64}"))) {
+            registry.remove(record.token)
+            return@withContext ArchiveRecoveryPrepareResult(response?.first ?: SmbErrorCode.NATIVE_UNAVAILABLE)
+        }
+        val localPreparation = registry.prepareMarker(record, mappings, SmbRecoveryPhase.WRITING)
+        if (localPreparation == null || localPreparation.markerSha256 != response.second) {
+            removeRecoveryMarker(record)
+            registry.remove(record.token)
+            return@withContext ArchiveRecoveryPrepareResult(SmbErrorCode.RECOVERY_UNTRUSTED)
+        }
+        val authorized = registry.authorize(
+            record.token, response.second, SmbRecoveryPhase.WRITING, record.generation
+        )
+        if (authorized != SmbErrorCode.OK) {
+            removeRecoveryMarker(record)
+            registry.remove(record.token)
+            return@withContext ArchiveRecoveryPrepareResult(authorized)
+        }
+        ArchiveRecoveryPrepareResult(
+            SmbErrorCode.OK,
+            ArchiveRecoveryLease(
+                token = record.token,
+                generation = record.generation,
+                rootId = payload.rootId,
+                directory = directory,
+                parentDirectoryIndex = payload.parentDirectoryIndex.indexHex,
+                parentStorageIdentity = record.storageIdentity,
+                record = record,
+                mappings = mappings
+            )
+        )
+    }
+
+    private suspend fun finishRecovery(
+        registry: SmbRecoveryRegistry,
+        lease: ArchiveRecoveryLease,
+        result: ArchiveCompressionResult
+    ) = withContext(Dispatchers.IO) {
+        if (result.residualPaths.isNotEmpty()) return@withContext
+        val code = try {
+            native.smbRemoveRecoveryMarker(
+                lease.rootId,
+                lease.directory,
+                lease.token,
+                lease.parentDirectoryIndex,
+                lease.parentStorageIdentity
+            )
+        } catch (_: UnsatisfiedLinkError) {
+            SmbErrorCode.NATIVE_UNAVAILABLE
+        }
+        if (code == SmbErrorCode.OK || code == SmbErrorCode.NOT_FOUND) {
+            registry.remove(lease.token)
+        }
+    }
+
+    private fun parseRecoveryMarkerResponse(raw: String?): Pair<Int, String>? {
+        if (raw == null) return null
+        return try {
+            val objectValue = JSONObject(raw)
+            objectValue.optInt("code", SmbErrorCode.PROTOCOL) to
+                objectValue.optString("markerSha256", "")
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun removeRecoveryMarker(record: SmbRecoveryRecord) {
+        try {
+            native.smbRemoveRecoveryMarker(
+                record.rootId,
+                record.directory,
+                record.token,
+                record.targetIndexHex,
+                record.storageIdentity
+            )
+        } catch (_: UnsatisfiedLinkError) {
+            // JNI 缺失时保留本地记录，等待后续可信恢复。
+        }
+    }
+
+    suspend fun readTextFile(rootId: Long, path: String): TextFileReadResult = withContext(Dispatchers.IO) {
+        if (!SmbPathPolicy.isSafeMutationPath(path) || !TextFilePolicy.isEligiblePath(path)) {
+            return@withContext TextFileReadResult(SmbErrorCode.PROTOCOL)
+        }
+        val stat = statWithResult(rootId, path)
+        val entry = stat.entry ?: return@withContext TextFileReadResult(stat.code)
+        TextFilePolicy.validateRead(path, entry.size)?.let { return@withContext TextFileReadResult(it) }
+        val parentPath = path.substringBeforeLast('/', "")
+        val parentStat = statWithResult(rootId, parentPath)
+        val parentEntry = parentStat.entry ?: return@withContext TextFileReadResult(parentStat.code)
+        if (parentEntry.wireType != SmbWireFileType.DIRECTORY ||
+            !parentEntry.fileIdentity.available || parentEntry.storageIdentity.isNullOrEmpty()) {
+            return@withContext TextFileReadResult(SmbErrorCode.RECOVERY_UNTRUSTED)
+        }
+        val raw = try {
+            native.smbReadText(
+                rootId,
+                path,
+                parentEntry.fileIdentity.indexHex,
+                parentEntry.storageIdentity
+            )
+        } catch (_: UnsatisfiedLinkError) {
+            return@withContext TextFileReadResult(SmbErrorCode.NATIVE_UNAVAILABLE)
+        } ?: return@withContext TextFileReadResult(SmbErrorCode.PROTOCOL)
+        val nativeResult = TextNativeWire.decodeRead(raw)
+        raw.fill(0)
+        if (nativeResult.code != SmbErrorCode.OK) return@withContext TextFileReadResult(nativeResult.code)
+        val decoded = try { TextCodec.decode(nativeResult.bytes) } finally { nativeResult.bytes.fill(0) }
+        when (decoded) {
+            is `is`.xyz.mpv.text.TextDecodeResult.Success -> {
+                TextFileReadResult(
+                    code = SmbErrorCode.OK,
+                    decoded = decoded.value,
+                    fingerprint = nativeResult.fingerprint,
+                    parentDirectoryIndex = parentEntry.fileIdentity,
+                    parentStorageIdentity = parentEntry.storageIdentity,
+                )
+            }
+            is `is`.xyz.mpv.text.TextDecodeResult.Failure -> TextFileReadResult(decoded.code)
+        }
+    }
+
+    fun textSaveGateway(): TextSaveGateway = object : TextSaveGateway {
+        override suspend fun save(
+            rootId: Long,
+            path: String,
+            bytes: ByteArray,
+            expected: TextVersion,
+            forceVersion: TextVersion?,
+            parentDirectoryIndex: SmbFileIdentity,
+            parentStorageIdentity: String?
+        ): TextSaveOutcome = mutationCoordinator.withDirectory(
+            rootId,
+            path.substringBeforeLast('/', "")
+        ) {
+            withContext(Dispatchers.IO) {
+                val recovery = recoveryRegistry?.let {
+                    prepareTextRecovery(
+                        it, rootId, path, expected, parentDirectoryIndex, parentStorageIdentity
+                    )
+                }
+                if (recovery != null && recovery.second == null) {
+                    return@withContext TextSaveOutcome.Failed(recovery.first)
+                }
+                val recoveryLease = recovery?.second
+                val response = try {
+                    native.smbSaveText(
+                        rootId,
+                        path,
+                        bytes,
+                        TextNativeWire.encodeVersion(expected),
+                        forceVersion?.let { TextNativeWire.encodeVersion(it) },
+                        recoveryLease?.record?.sessionEpoch ?: 0L,
+                        recoveryLease?.record?.generation ?: 0L,
+                        recoveryLease?.record?.token.orEmpty(),
+                        parentDirectoryIndex.indexHex,
+                        parentStorageIdentity
+                    )
+                } catch (_: UnsatisfiedLinkError) {
+                    return@withContext TextSaveOutcome.Failed(SmbErrorCode.NATIVE_UNAVAILABLE)
+                }
+                val result = TextNativeWire.decodeSave(response)
+                val actual = result.fingerprint?.let { TextVersion(TextPresence.PRESENT, it) }
+                val outcome = if (result.code != SmbErrorCode.OK || !result.committed) {
+                    TextSaveOutcome.Failed(result.code, actual, result.residualPaths)
+                } else {
+                    TextSaveOutcome.Saved(
+                        fingerprint = checkNotNull(result.fingerprint),
+                        encoding = `is`.xyz.mpv.text.TextEncoding.UTF8,
+                        utf8Bom = false,
+                        committedWithResidual = result.residualPaths.isNotEmpty(),
+                        residualPaths = result.residualPaths
+                    )
+                }
+                recovery?.second?.let { finishTextRecovery(it, result) }
+                outcome
+            }
+        }
+    }
+
+    private data class TextRecoveryLease(
+        val record: SmbRecoveryRecord,
+        val parentDirectoryIndex: String,
+        val parentStorageIdentity: String,
+        val mapping: SmbRecoveryMapping
+    )
+
+    private suspend fun prepareTextRecovery(
+        registry: SmbRecoveryRegistry,
+        rootId: Long,
+        path: String,
+        expected: TextVersion,
+        parentDirectoryIndex: SmbFileIdentity,
+        parentStorageIdentity: String?
+    ): Pair<Int, TextRecoveryLease?> = withContext(Dispatchers.IO) {
+        val fingerprint = expected.fingerprint
+        if (expected.presence != TextPresence.PRESENT || fingerprint == null ||
+            !fingerprint.fileIdentity.available || fingerprint.storageIdentity == null ||
+            !parentDirectoryIndex.available || parentStorageIdentity.isNullOrEmpty()) {
+            return@withContext SmbErrorCode.RECOVERY_UNTRUSTED to null
+        }
+        if (fingerprint.storageIdentity != parentStorageIdentity) {
+            return@withContext SmbErrorCode.RECOVERY_UNTRUSTED to null
+        }
+        val directory = path.substringBeforeLast('/', "").trim('/').ifEmpty { "/" }
+        val begin = registry.begin(
+            rootId = rootId,
+            storageIdentity = parentStorageIdentity,
+            directory = directory,
+            targetIndexHex = parentDirectoryIndex.indexHex,
+            kind = SmbRecoveryKind.TEXT,
+            mappingCount = 1
+        )
+        val record = begin.record ?: return@withContext begin.code to null
+        val mapping = SmbRecoveryMapping(
+            temporaryPath = textRecoverySiblingPath(path, record.token, ".tmp"),
+            finalPath = path,
+            backupPath = textRecoverySiblingPath(path, record.token, ".bak"),
+            wireType = SmbWireFileType.REGULAR_FILE.wireValue,
+            complete = false,
+            size = 0L,
+            mtimeTicks = 0L,
+            changeTimeTicks = 0L,
+            fileIdentity = "0000000000000000",
+            sha256 = SmbRecoveryRecord.zeroMarkerSha256(),
+            hadOriginal = true,
+            originalSize = fingerprint.size,
+            originalMtimeTicks = if (fingerprint.mtime.available) fingerprint.mtime.ticksSince1601 else 0L,
+            originalChangeTimeTicks = if (fingerprint.changeTime.available) fingerprint.changeTime.ticksSince1601 else 0L,
+            originalFileIdentity = fingerprint.fileIdentity.indexHex,
+            originalSha256 = fingerprint.sha256
+        )
+        val markerJson = try {
+            native.smbWriteRecoveryMarker(
+                rootId = rootId,
+                directory = directory,
+                token = record.token,
+                sessionEpoch = record.sessionEpoch,
+                generation = record.generation,
+                kind = record.kind.wireValue,
+                phase = SmbRecoveryPhase.WRITING.wireValue,
+                storageIdentity = record.storageIdentity,
+                temporaryPaths = arrayOf(mapping.temporaryPath),
+                finalPaths = arrayOf(mapping.finalPath),
+                backupPaths = arrayOf(mapping.backupPath),
+                typeValues = intArrayOf(mapping.wireType),
+                completeFlags = intArrayOf(0),
+                hadOriginalFlags = intArrayOf(1),
+                sizes = longArrayOf(mapping.size),
+                mtimeTicks = longArrayOf(mapping.mtimeTicks),
+                changeTimeTicks = longArrayOf(mapping.changeTimeTicks),
+                fileIdentities = arrayOf(mapping.fileIdentity),
+                sha256s = arrayOf(mapping.sha256),
+                originalSizes = longArrayOf(mapping.originalSize),
+                originalMtimeTicks = longArrayOf(mapping.originalMtimeTicks),
+                originalChangeTimeTicks = longArrayOf(mapping.originalChangeTimeTicks),
+                originalFileIdentities = arrayOf(mapping.originalFileIdentity),
+                originalSha256s = arrayOf(mapping.originalSha256),
+                storageIdentities = arrayOf(record.storageIdentity),
+                parentDirectoryIndex = parentDirectoryIndex.indexHex,
+                parentStorageIdentity = parentStorageIdentity
+            )
+        } catch (_: UnsatisfiedLinkError) {
+            null
+        }
+        val response = parseRecoveryMarkerResponse(markerJson)
+        if (response == null || response.first != SmbErrorCode.OK ||
+            !response.second.matches(Regex("[0-9a-f]{64}"))) {
+            registry.remove(record.token)
+            return@withContext (response?.first ?: SmbErrorCode.NATIVE_UNAVAILABLE) to null
+        }
+        val local = registry.prepareMarker(record, listOf(mapping), SmbRecoveryPhase.WRITING)
+        if (local == null || local.markerSha256 != response.second) {
+            removeRecoveryMarker(record)
+            registry.remove(record.token)
+            return@withContext SmbErrorCode.RECOVERY_UNTRUSTED to null
+        }
+        val authorized = registry.authorize(
+            record.token, response.second, SmbRecoveryPhase.WRITING, record.generation
+        )
+        if (authorized != SmbErrorCode.OK) {
+            removeRecoveryMarker(record)
+            registry.remove(record.token)
+            return@withContext authorized to null
+        }
+        SmbErrorCode.OK to TextRecoveryLease(
+            record, parentDirectoryIndex.indexHex, parentStorageIdentity, mapping
+        )
+    }
+
+    private suspend fun finishTextRecovery(
+        lease: TextRecoveryLease,
+        result: TextNativeSaveResult
+    ) = withContext(Dispatchers.IO) {
+        val registry = recoveryRegistry
+        if (result.code != SmbErrorCode.OK || !result.committed || result.residualPaths.isNotEmpty()) {
+            return@withContext
+        }
+        val code = try {
+            native.smbRemoveRecoveryMarker(
+                lease.record.rootId,
+                lease.record.directory,
+                lease.record.token,
+                lease.parentDirectoryIndex,
+                lease.parentStorageIdentity
+            )
+        } catch (_: UnsatisfiedLinkError) {
+            SmbErrorCode.NATIVE_UNAVAILABLE
+        }
+        if (code == SmbErrorCode.OK || code == SmbErrorCode.NOT_FOUND) {
+            registry?.remove(lease.record.token)
+        }
+    }
+
     /** 单次批量解压入口；所有数组在进入 JNI 前做长度、路径和索引校验。 */
     override suspend fun extractArchive(
         rootId: Long,
@@ -416,6 +959,15 @@ class SmbRepository(
             native.smbCancelArchive(token)
         } catch (_: UnsatisfiedLinkError) {
             // JNI 未编入时没有正在执行的归档任务。
+        }
+    }
+
+    /** 压缩与解压共用 Native 取消通道，但令牌仍由各自任务独立分配。 */
+    override fun cancelCompression(token: Long) {
+        try {
+            native.smbCancelArchive(token)
+        } catch (_: UnsatisfiedLinkError) {
+            // JNI 未编入时没有正在执行的压缩任务。
         }
     }
 
@@ -488,9 +1040,10 @@ class SmbRepository(
     // 通过 URI 前缀比对：活跃播放 URI 以 "nassmb://smb/r<rootId>/<dirPath>/" 开头即命中
     // 非挂起函数：仅读 native 全局量，无网络 IO
     override fun isFileInDirPlayed(rootId: Long, dirPath: String): Boolean {
-        if (!SmbPathPolicy.isSafePath(dirPath)) return false
-        val activePath = native.smbGetActivePlayPath() ?: return false
         val normalizedDir = dirPath.trim('/')
+        val policyPath = if (normalizedDir.isEmpty()) "/" else "/$normalizedDir"
+        if (!SmbPathPolicy.isSafePath(policyPath)) return false
+        val activePath = native.smbGetActivePlayPath() ?: return false
         val prefix = SmbUriBuilder.build(rootId, normalizedDir)
         val prefixWithSlash = if (prefix.endsWith("/")) prefix else "$prefix/"
         // 前缀必须含 / 分隔，避免 r1/Movies2 误命中 r1/Movies
@@ -537,11 +1090,51 @@ class SmbRepository(
 
     // 解析单个 JSON 对象为 SmbEntry
     private fun parseEntry(obj: JSONObject): SmbEntry {
+        val name = obj.getString("name")
+        if (!SmbPathPolicy.isValidName(name)) throw IllegalArgumentException("文件名无效")
+        val wireType = if (obj.has("type")) {
+            SmbWireFileType.fromWire(obj.getInt("type"))
+                ?: throw IllegalArgumentException("未知文件类型")
+        } else if (obj.optInt("isDirectory", 0) != 0) {
+            SmbWireFileType.DIRECTORY
+        } else {
+            // 兼容旧 Native 返回；新协议必须带 type。
+            SmbWireFileType.REGULAR_FILE
+        }
+        val fileIdentity = if (obj.has("fileIdentity") && !obj.isNull("fileIdentity")) {
+            SmbFileIdentity.fromWire(obj.getString("fileIdentity"))
+        } else {
+            SmbFileIdentity.unavailable()
+        }
+        val size = obj.optLong("size", 0L)
+        if (size < 0L) throw IllegalArgumentException("负文件大小")
+        val storageIdentity = if (obj.has("storageIdentity") && !obj.isNull("storageIdentity")) {
+            obj.getString("storageIdentity").also {
+                if (!it.matches(Regex("[0-9a-f]{64}"))) {
+                    throw IllegalArgumentException("存储身份格式无效")
+                }
+            }
+        } else {
+            null
+        }
+        val mtimeTicksAvailable = obj.optBoolean("mtimeTicksAvailable", false)
+        val changeTimeTicksAvailable = obj.optBoolean("changeTimeTicksAvailable", false)
         return SmbEntry(
-            name = obj.getString("name"),
-            isDirectory = obj.optInt("isDirectory", 0) != 0,
-            size = obj.optLong("size", 0L),
-            mtime = obj.optLong("mtime", 0L)
+            name = name,
+            isDirectory = wireType == SmbWireFileType.DIRECTORY,
+            size = size,
+            mtime = obj.optLong("mtime", 0L),
+            wireType = wireType,
+            mtimeTicks = SmbTimestamp(
+                available = mtimeTicksAvailable,
+                ticksSince1601 = obj.optLong("mtimeTicks", 0L)
+            ),
+            changeTimeTicks = SmbTimestamp(
+                available = changeTimeTicksAvailable,
+                ticksSince1601 = obj.optLong("changeTimeTicks", 0L)
+            ),
+            fileIdentity = fileIdentity,
+            storageIdentity = storageIdentity
         )
     }
 
@@ -581,6 +1174,14 @@ class SmbRepository(
         SmbErrorCode.FILE_IN_USE,
         SmbErrorCode.NATIVE_UNAVAILABLE,
         SmbErrorCode.CANCELED,
+        SmbErrorCode.NO_SPACE,
+        SmbErrorCode.TOO_LARGE,
+        SmbErrorCode.REMOTE_CHANGED,
+        SmbErrorCode.UNSUPPORTED_TYPE,
+        SmbErrorCode.UNSUPPORTED_ENCODING,
+        SmbErrorCode.BINARY_CONTENT,
+        SmbErrorCode.TOO_MANY_VOLUMES,
+        SmbErrorCode.RECOVERY_UNTRUSTED,
         SmbErrorCode.UNKNOWN -> code
         else -> SmbErrorCode.UNKNOWN
     }

@@ -47,6 +47,107 @@ interface SmbNative {
     fun smbGetArchiveProgress(): Long = 0L
     fun smbGetArchiveTotal(): Long = 0L
 
+    /** TXT 读取结果为固定二进制 DTO：头部后才是原始正文，禁止 JSON/Base64。 */
+    fun smbReadText(
+        rootId: Long,
+        path: String,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String?
+    ): ByteArray? = null
+
+    /** TXT 保存只接受固定 fingerprint DTO，正文以 ByteArray 直传 Native。 */
+    fun smbSaveText(
+        rootId: Long,
+        path: String,
+        bytes: ByteArray,
+        expectedVersion: ByteArray,
+        forceVersion: ByteArray?,
+        recoverySessionEpoch: Long,
+        recoveryGeneration: Long,
+        recoveryToken: String,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String?
+    ): ByteArray? = null
+
+    /** 创建并回读校验远端恢复 marker；结果只包含稳定码和 marker SHA-256。 */
+    fun smbWriteRecoveryMarker(
+        rootId: Long,
+        directory: String,
+        token: String,
+        sessionEpoch: Long,
+        generation: Long,
+        kind: Int,
+        phase: Int,
+        storageIdentity: String,
+        temporaryPaths: Array<String>,
+        finalPaths: Array<String>,
+        backupPaths: Array<String>,
+        typeValues: IntArray,
+        completeFlags: IntArray,
+        hadOriginalFlags: IntArray,
+        sizes: LongArray,
+        mtimeTicks: LongArray,
+        changeTimeTicks: LongArray,
+        fileIdentities: Array<String>,
+        sha256s: Array<String>,
+        originalSizes: LongArray,
+        originalMtimeTicks: LongArray,
+        originalChangeTimeTicks: LongArray,
+        originalFileIdentities: Array<String>,
+        originalSha256s: Array<String>,
+        storageIdentities: Array<String>,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String
+    ): String? = null
+
+    fun smbRemoveRecoveryMarker(
+        rootId: Long,
+        directory: String,
+        token: String,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String
+    ): Int = SmbErrorCode.NATIVE_UNAVAILABLE
+
+    /** 启动恢复只接受本地 registry 已授权的精确 marker 摘要。 */
+    fun smbRecoverRecovery(
+        rootId: Long,
+        directory: String,
+        token: String,
+        sessionEpoch: Long,
+        generation: Long,
+        kind: Int,
+        phase: Int,
+        storageIdentity: String,
+        markerSha256: String,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String
+    ): String? = null
+
+    /** V1.9 原地 7z 创建；正文不经 JSON，密码只作为临时 CharArray 传入。 */
+    fun smbCreateArchive(
+        rootId: Long,
+        sourcePaths: Array<String>,
+        archivePaths: Array<String>,
+        typeValues: IntArray,
+        sizes: LongArray,
+        mtimeTicks: LongArray,
+        changeTimeTicks: LongArray,
+        fileIdentities: Array<String>,
+        storageIdentities: Array<String>,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String?,
+        outputPaths: Array<String>,
+        method: Int,
+        volumeSize: Long,
+        encryptHeaders: Boolean,
+        overwrite: Boolean,
+        password: CharArray?,
+        recoverySessionEpoch: Long,
+        recoveryGeneration: Long,
+        recoveryToken: String,
+        token: Long
+    ): String? = null
+
     // 默认实现：委托 MPVLib JNI 调用
     object Default : SmbNative {
         override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int =
@@ -94,5 +195,115 @@ interface SmbNative {
         override fun smbCancelArchive(token: Long) = MPVLib.smbCancelArchive(token)
         override fun smbGetArchiveProgress(): Long = MPVLib.smbGetArchiveProgress()
         override fun smbGetArchiveTotal(): Long = MPVLib.smbGetArchiveTotal()
+        override fun smbReadText(
+            rootId: Long,
+            path: String,
+            parentDirectoryIndex: String,
+            parentStorageIdentity: String?
+        ): ByteArray? = MPVLib.smbReadText(rootId, path, parentDirectoryIndex, parentStorageIdentity)
+        override fun smbSaveText(
+            rootId: Long,
+            path: String,
+            bytes: ByteArray,
+            expectedVersion: ByteArray,
+            forceVersion: ByteArray?,
+            recoverySessionEpoch: Long,
+            recoveryGeneration: Long,
+            recoveryToken: String,
+            parentDirectoryIndex: String,
+            parentStorageIdentity: String?
+        ): ByteArray? = MPVLib.smbSaveText(
+            rootId, path, bytes, expectedVersion, forceVersion,
+            recoverySessionEpoch, recoveryGeneration, recoveryToken,
+            parentDirectoryIndex, parentStorageIdentity
+        )
+        override fun smbWriteRecoveryMarker(
+            rootId: Long,
+            directory: String,
+            token: String,
+            sessionEpoch: Long,
+            generation: Long,
+            kind: Int,
+            phase: Int,
+            storageIdentity: String,
+            temporaryPaths: Array<String>,
+            finalPaths: Array<String>,
+            backupPaths: Array<String>,
+            typeValues: IntArray,
+            completeFlags: IntArray,
+            hadOriginalFlags: IntArray,
+            sizes: LongArray,
+            mtimeTicks: LongArray,
+            changeTimeTicks: LongArray,
+            fileIdentities: Array<String>,
+            sha256s: Array<String>,
+            originalSizes: LongArray,
+            originalMtimeTicks: LongArray,
+            originalChangeTimeTicks: LongArray,
+            originalFileIdentities: Array<String>,
+            originalSha256s: Array<String>,
+            storageIdentities: Array<String>,
+            parentDirectoryIndex: String,
+            parentStorageIdentity: String
+        ): String? = MPVLib.smbWriteRecoveryMarker(
+            rootId, directory, token, sessionEpoch, generation, kind, phase, storageIdentity,
+            temporaryPaths, finalPaths, backupPaths, typeValues, completeFlags, hadOriginalFlags,
+            sizes, mtimeTicks, changeTimeTicks, fileIdentities, sha256s, originalSizes,
+            originalMtimeTicks, originalChangeTimeTicks, originalFileIdentities, originalSha256s,
+            storageIdentities, parentDirectoryIndex, parentStorageIdentity
+        )
+        override fun smbRemoveRecoveryMarker(
+            rootId: Long,
+            directory: String,
+            token: String,
+            parentDirectoryIndex: String,
+            parentStorageIdentity: String
+        ): Int = MPVLib.smbRemoveRecoveryMarker(
+            rootId, directory, token, parentDirectoryIndex, parentStorageIdentity
+        )
+        override fun smbRecoverRecovery(
+            rootId: Long,
+            directory: String,
+            token: String,
+            sessionEpoch: Long,
+            generation: Long,
+            kind: Int,
+            phase: Int,
+            storageIdentity: String,
+            markerSha256: String,
+            parentDirectoryIndex: String,
+            parentStorageIdentity: String
+        ): String? = MPVLib.smbRecoverRecovery(
+            rootId, directory, token, sessionEpoch, generation, kind, phase, storageIdentity,
+            markerSha256, parentDirectoryIndex, parentStorageIdentity
+        )
+        override fun smbCreateArchive(
+            rootId: Long,
+            sourcePaths: Array<String>,
+            archivePaths: Array<String>,
+            typeValues: IntArray,
+            sizes: LongArray,
+            mtimeTicks: LongArray,
+            changeTimeTicks: LongArray,
+            fileIdentities: Array<String>,
+            storageIdentities: Array<String>,
+            parentDirectoryIndex: String,
+            parentStorageIdentity: String?,
+            outputPaths: Array<String>,
+            method: Int,
+            volumeSize: Long,
+            encryptHeaders: Boolean,
+            overwrite: Boolean,
+            password: CharArray?,
+            recoverySessionEpoch: Long,
+            recoveryGeneration: Long,
+            recoveryToken: String,
+            token: Long
+        ): String? = MPVLib.smbCreateArchive(
+            rootId, sourcePaths, archivePaths, typeValues, sizes, mtimeTicks, changeTimeTicks,
+            fileIdentities, storageIdentities, parentDirectoryIndex, parentStorageIdentity,
+            outputPaths, method, volumeSize, encryptHeaders, overwrite,
+            password, recoverySessionEpoch, recoveryGeneration, recoveryToken, token
+        )
     }
 }

@@ -3,7 +3,7 @@
 namespace archive {
 
 ArchivePassword::ArchivePassword(const uint16_t* utf16, size_t count) : utf16_() {
-    if (!utf16 || count == 0) return;
+    if (!utf16 || count == 0 || !is_valid_length(count)) return;
     utf16_.assign(utf16, utf16 + count);
 }
 

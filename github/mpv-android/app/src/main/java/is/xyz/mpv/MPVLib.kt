@@ -92,6 +92,96 @@ object MPVLib {
     external fun smbCancelArchive(token: Long)
     external fun smbGetArchiveProgress(): Long
     external fun smbGetArchiveTotal(): Long
+    external fun smbReadText(
+        rootId: Long,
+        path: String,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String?
+    ): ByteArray?
+    external fun smbSaveText(
+        rootId: Long,
+        path: String,
+        bytes: ByteArray,
+        expectedVersion: ByteArray,
+        forceVersion: ByteArray?,
+        recoverySessionEpoch: Long,
+        recoveryGeneration: Long,
+        recoveryToken: String,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String?
+    ): ByteArray?
+    external fun smbWriteRecoveryMarker(
+        rootId: Long,
+        directory: String,
+        token: String,
+        sessionEpoch: Long,
+        generation: Long,
+        kind: Int,
+        phase: Int,
+        storageIdentity: String,
+        temporaryPaths: Array<String>,
+        finalPaths: Array<String>,
+        backupPaths: Array<String>,
+        typeValues: IntArray,
+        completeFlags: IntArray,
+        hadOriginalFlags: IntArray,
+        sizes: LongArray,
+        mtimeTicks: LongArray,
+        changeTimeTicks: LongArray,
+        fileIdentities: Array<String>,
+        sha256s: Array<String>,
+        originalSizes: LongArray,
+        originalMtimeTicks: LongArray,
+        originalChangeTimeTicks: LongArray,
+        originalFileIdentities: Array<String>,
+        originalSha256s: Array<String>,
+        storageIdentities: Array<String>,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String
+    ): String?
+    external fun smbRemoveRecoveryMarker(
+        rootId: Long,
+        directory: String,
+        token: String,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String
+    ): Int
+    external fun smbRecoverRecovery(
+        rootId: Long,
+        directory: String,
+        token: String,
+        sessionEpoch: Long,
+        generation: Long,
+        kind: Int,
+        phase: Int,
+        storageIdentity: String,
+        markerSha256: String,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String
+    ): String?
+    external fun smbCreateArchive(
+        rootId: Long,
+        sourcePaths: Array<String>,
+        archivePaths: Array<String>,
+        typeValues: IntArray,
+        sizes: LongArray,
+        mtimeTicks: LongArray,
+        changeTimeTicks: LongArray,
+        fileIdentities: Array<String>,
+        storageIdentities: Array<String>,
+        parentDirectoryIndex: String,
+        parentStorageIdentity: String?,
+        outputPaths: Array<String>,
+        method: Int,
+        volumeSize: Long,
+        encryptHeaders: Boolean,
+        overwrite: Boolean,
+        password: CharArray?,
+        recoverySessionEpoch: Long,
+        recoveryGeneration: Long,
+        recoveryToken: String,
+        token: Long
+    ): String?
 
     private val observers = mutableListOf<EventObserver>()
 

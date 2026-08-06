@@ -19,6 +19,7 @@ public:
     std::map<std::string, int> unlink_errors;
     std::map<std::string, int> rmdir_errors;
     std::vector<std::string> rename_history;
+    std::vector<archive::ArchiveRemoteHandle> unlink_handle_history;
     int write_error = archive::ARCHIVE_REMOTE_OK;
     size_t max_write = static_cast<size_t>(-1);
     uint64_t last_write_offset = 0;
@@ -79,17 +80,42 @@ public:
         return archive::ArchiveRemoteStatus();
     }
 
+    archive::ArchiveRemoteStatus stat_handle(
+            archive::ArchiveRemoteHandle handle,
+            archive::ArchiveRemoteStat* stat) override {
+        const std::map<archive::ArchiveRemoteHandle, std::string>::const_iterator it =
+            handles.find(handle);
+        if (it == handles.end()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
+        return this->stat(it->second, stat);
+    }
+
+    archive::ArchiveRemoteStatus rename_handle_no_replace(
+            archive::ArchiveRemoteHandle handle,
+            const std::string& destination) override {
+        const std::map<archive::ArchiveRemoteHandle, std::string>::const_iterator it =
+            handles.find(handle);
+        if (it == handles.end()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
+        const archive::ArchiveRemoteStatus status = rename(it->second, destination);
+        if (status.ok()) handles[handle] = destination;
+        return status;
+    }
+
     archive::ArchiveRemoteStatus stat(const std::string& path, archive::ArchiveRemoteStat* stat) override {
         if (!stat) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
         if (files.find(path) != files.end()) {
             stat->exists = true;
             stat->is_directory = false;
+            stat->type = archive::ARCHIVE_REMOTE_REGULAR_FILE;
             stat->size = files[path].size();
+            stat->identity_available = true;
+            stat->index_number = 42;
+            stat->storage_identity = std::string(64, 'a');
             return archive::ArchiveRemoteStatus();
         }
         if (directories.find(path) != directories.end()) {
             stat->exists = true;
             stat->is_directory = true;
+            stat->type = archive::ARCHIVE_REMOTE_DIRECTORY;
             stat->size = 0;
             return archive::ArchiveRemoteStatus();
         }
@@ -128,6 +154,14 @@ public:
             return archive::ArchiveRemoteStatus(injected->second);
         if (files.erase(path) == 0) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
         return archive::ArchiveRemoteStatus();
+    }
+
+    archive::ArchiveRemoteStatus unlink_handle(archive::ArchiveRemoteHandle handle) override {
+        const std::map<archive::ArchiveRemoteHandle, std::string>::const_iterator it =
+            handles.find(handle);
+        if (it == handles.end()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+        unlink_handle_history.push_back(handle);
+        return unlink(it->second);
     }
 
     archive::ArchiveRemoteStatus rmdir(const std::string& path) override {
@@ -213,6 +247,32 @@ static void test_temp_rename_failure_rolls_back_old_destination() {
     assert(ops.files.find("out/.movie.mkv.mpv-extract-token-1.bak") == ops.files.end());
 }
 
+static void test_bound_destination_rollback_uses_original_handle() {
+    FakeArchiveRemoteFileOps ops;
+    ops.files["out/movie.mkv"] = {1};
+    archive::ArchiveRemoteStat expected;
+    assert(ops.stat("out/movie.mkv", &expected).ok());
+    ops.rename_errors["out/.movie.mkv.mpv-extract-token-1.tmp->out/movie.mkv"] =
+        archive::ARCHIVE_REMOTE_NETWORK;
+    archive::ArchiveSingleFileTransaction transaction(
+        ops,
+        "out/movie.mkv",
+        "token-1",
+        archive::ARCHIVE_COMMIT_OVERWRITE,
+        nullptr,
+        &expected);
+    assert(transaction.begin().ok());
+    const uint8_t bytes[] = {2};
+    assert(transaction.write(bytes, sizeof(bytes)).ok());
+    const archive::ArchiveTransactionResult result = transaction.commit();
+    assert(result.code == archive::ARCHIVE_REMOTE_NETWORK);
+    assert(!result.committed);
+    assert(ops.files["out/movie.mkv"] == std::vector<uint8_t>({1}));
+    assert(ops.files.find("out/.movie.mkv.mpv-extract-token-1.tmp") == ops.files.end());
+    assert(ops.files.find("out/.movie.mkv.mpv-extract-token-1.bak") == ops.files.end());
+    assert(ops.handles.empty());
+}
+
 static void test_cancel_during_write_cleans_temp_but_cancel_during_commit_does_not_interrupt() {
     FakeArchiveRemoteFileOps ops;
     archive::ArchiveCancellationToken cancellation;
@@ -238,6 +298,21 @@ static void test_cancel_during_write_cleans_temp_but_cancel_during_commit_does_n
     assert(committed.ok());
     assert(committed.committed);
     assert(commit_ops.files["out/movie.mkv"] == std::vector<uint8_t>({2}));
+}
+
+static void test_temp_handle_is_reverified_before_commit() {
+    FakeArchiveRemoteFileOps ops;
+    ops.sparse_write = true;
+    archive::ArchiveSingleFileTransaction transaction = make_transaction(
+        ops, archive::ARCHIVE_COMMIT_CREATE);
+    assert(transaction.begin().ok());
+    const uint8_t bytes[] = {2, 3};
+    assert(transaction.write(bytes, sizeof(bytes)).ok());
+    const archive::ArchiveTransactionResult result = transaction.commit();
+    assert(result.code == archive::ARCHIVE_REMOTE_PROTOCOL);
+    assert(!result.committed);
+    assert(ops.files.find("out/movie.mkv") == ops.files.end());
+    assert(ops.files.find("out/.movie.mkv.mpv-extract-token-1.tmp") == ops.files.end());
 }
 
 static void test_crc_failure_and_cleanup_failure_report_only_own_residual_path() {
@@ -266,6 +341,32 @@ static void test_committed_file_reports_backup_cleanup_failure() {
     assert(ops.files["out/movie.mkv"] == std::vector<uint8_t>({2}));
     assert(result.residual_paths.size() == 1);
     assert(result.residual_paths[0] == "out/.movie.mkv.mpv-extract-token-1.bak");
+}
+
+static void test_bound_backup_cleanup_uses_original_destination_handle() {
+    FakeArchiveRemoteFileOps ops;
+    ops.files["out/movie.mkv"] = {1};
+    archive::ArchiveRemoteStat expected;
+    assert(ops.stat("out/movie.mkv", &expected).ok());
+    archive::ArchiveSingleFileTransaction transaction(
+        ops,
+        "out/movie.mkv",
+        "token-1",
+        archive::ARCHIVE_COMMIT_OVERWRITE,
+        nullptr,
+        &expected);
+    assert(transaction.begin().ok());
+    const uint8_t bytes[] = {2};
+    assert(transaction.write(bytes, sizeof(bytes)).ok());
+    const archive::ArchiveTransactionResult committed = transaction.commit(true);
+    assert(committed.ok());
+    assert(committed.committed);
+    assert(ops.files.find(transaction.backup_path()) != ops.files.end());
+    const archive::ArchiveTransactionResult cleaned = transaction.cleanup_backup();
+    assert(cleaned.ok());
+    assert(ops.files.find(transaction.backup_path()) == ops.files.end());
+    assert(ops.unlink_handle_history.size() == 1);
+    assert(ops.handles.empty());
 }
 
 static void test_write_failure_blocks_commit_and_preserves_old_destination() {
@@ -332,9 +433,12 @@ int main() {
     test_overwrite_commits_via_backup_then_temp();
     test_backup_rename_failure_keeps_old_destination_and_cleans_temp();
     test_temp_rename_failure_rolls_back_old_destination();
+    test_bound_destination_rollback_uses_original_handle();
     test_cancel_during_write_cleans_temp_but_cancel_during_commit_does_not_interrupt();
+    test_temp_handle_is_reverified_before_commit();
     test_crc_failure_and_cleanup_failure_report_only_own_residual_path();
     test_committed_file_reports_backup_cleanup_failure();
+    test_bound_backup_cleanup_uses_original_destination_handle();
     test_write_failure_blocks_commit_and_preserves_old_destination();
     test_transaction_preserves_64_bit_write_offset();
     test_directory_cleanup_only_removes_task_created_empty_directories();

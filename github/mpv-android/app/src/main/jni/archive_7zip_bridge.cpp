@@ -270,11 +270,10 @@ HRESULT password_to_bstr(const ArchivePassword *password, BSTR *result) {
     if (!result) return E_INVALIDARG;
     *result = nullptr;
     if (!password || !password->is_present()) return E_ABORT;
-    const std::vector<wchar_t> value = make_password(password);
+    std::vector<wchar_t> value = make_password(password);
     *result = SysAllocStringLen(value.empty() ? nullptr : value.data(),
                                 static_cast<UINT>(value.size()));
-    std::vector<wchar_t> wiped(value);
-    std::fill(wiped.begin(), wiped.end(), static_cast<wchar_t>(0));
+    std::fill(value.begin(), value.end(), static_cast<wchar_t>(0));
     return *result ? S_OK : E_OUTOFMEMORY;
 }
 

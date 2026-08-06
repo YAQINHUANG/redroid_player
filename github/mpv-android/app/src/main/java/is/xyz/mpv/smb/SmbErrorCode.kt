@@ -15,5 +15,13 @@ object SmbErrorCode {
     const val FILE_IN_USE = 10        // 文件正在播放，禁止删除（B7 防护）
     const val NATIVE_UNAVAILABLE = 11 // JNI 未编入 APK（如 Windows 仅 Gradle 构建缺 smbAddRoot）
     const val CANCELED = 12          // 用户取消（V1.5 smb_copy_file）
+    const val NO_SPACE = 13
+    const val TOO_LARGE = 14
+    const val REMOTE_CHANGED = 15
+    const val UNSUPPORTED_TYPE = 16
+    const val UNSUPPORTED_ENCODING = 17
+    const val BINARY_CONTENT = 18
+    const val TOO_MANY_VOLUMES = 19
+    const val RECOVERY_UNTRUSTED = 20
     const val UNKNOWN = 99
 }

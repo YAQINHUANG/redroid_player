@@ -89,6 +89,8 @@ struct ArchiveExtractResult {
  */
 class ArchivePassword {
 public:
+    static const size_t kMaxCodeUnits = 1024;
+
     ArchivePassword(const uint16_t* utf16, size_t count);
     ~ArchivePassword();
 
@@ -96,6 +98,8 @@ public:
     size_t size() const;
     const uint16_t* data() const;
     void clear();
+
+    static bool is_valid_length(size_t count) { return count <= kMaxCodeUnits; }
 
 private:
     ArchivePassword(const ArchivePassword&);

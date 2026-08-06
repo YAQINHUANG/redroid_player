@@ -1,4 +1,5 @@
 #include "archive_smb_io.h"
+#include "archive_utf8.h"
 
 #include <algorithm>
 #include <atomic>
@@ -269,6 +270,14 @@ static void test_input_and_output_honor_direct_cancellation() {
     assert(canceled_output_write.write_all(&byte, 1, 0).code == archive::ARCHIVE_REMOTE_CANCELED);
 }
 
+static void test_utf8_control_filter_keeps_valid_unicode() {
+    assert(archive::archive_utf8_component_is_safe("中文文件"));
+    assert(archive::archive_utf8_component_is_safe("\xE2\x82\xAC"));
+    assert(!archive::archive_utf8_component_is_safe("\xC2\x80"));
+    assert(!archive::archive_utf8_component_is_safe("\xE0\x80\x80"));
+    assert(!archive::archive_utf8_component_is_safe("\xF4\x90\x80\x80"));
+}
+
 }  // namespace
 
 int main() {
@@ -280,5 +289,6 @@ int main() {
     test_output_retries_short_writes_and_rejects_zero_write();
     test_output_preserves_64_bit_write_offset();
     test_input_and_output_honor_direct_cancellation();
+    test_utf8_control_filter_keeps_valid_unicode();
     return 0;
 }

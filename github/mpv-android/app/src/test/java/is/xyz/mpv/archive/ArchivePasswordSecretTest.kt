@@ -3,6 +3,7 @@ package `is`.xyz.mpv.archive
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 class ArchivePasswordSecretTest {
@@ -26,5 +27,15 @@ class ArchivePasswordSecretTest {
         secret.clear()
         secret.clear()
         assertTrue(secret.isCleared())
+    }
+
+    @Test
+    fun `password length above shared limit is rejected`() {
+        try {
+            ArchivePasswordSecret(CharArray(1025) { 'x' })
+            fail("密码长度超过 1024 个 UTF-16 码元必须拒绝")
+        } catch (_: IllegalArgumentException) {
+            // 预期失败。
+        }
     }
 }

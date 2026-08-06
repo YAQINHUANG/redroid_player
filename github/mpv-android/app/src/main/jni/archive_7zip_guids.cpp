@@ -1,5 +1,8 @@
 #define INITGUID
 
+#include "third_party/7zip/CPP/7zip/ICoder.h"
+#include "third_party/7zip/CPP/7zip/IProgress.h"
+#include "third_party/7zip/CPP/7zip/IStream.h"
 #include "third_party/7zip/CPP/7zip/Archive/IArchive.h"
 #include "third_party/7zip/CPP/7zip/IPassword.h"
 

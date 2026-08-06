@@ -95,7 +95,7 @@ class SmbNativeSafetyWiringTest {
             source.indexOf("static bool is_safe_smb_relative_path"),
             source.indexOf("static bool validate_operation_path")
         )
-        assertTrue(helper.contains("if (*cursor == '\\\\')"))
+        assertTrue(helper.contains("if (*cursor == '\\\\' || *cursor == ':')"))
         assertTrue(helper.contains("if (*cursor == '\\0' || *cursor == '/')"))
     }
 

@@ -1,4 +1,6 @@
 #include "smb_stream.h"
+
+#include "archive_utf8.h"
 #include "smb_error_mapping.h"
 #include "smb_text_codec.h"
 #include "log.h"
@@ -12,6 +14,7 @@
 #include <cctype>
 #include <cerrno>
 #include <atomic>
+#include <algorithm>
 #include <pthread.h>
 #include <string>
 #include <unordered_map>
@@ -71,6 +74,9 @@ struct SmbRootConfig {
     std::string share;
     std::string subpath;
 };
+
+static std::string smb_storage_identity(
+        struct smb2_context *smb2, long root_id, const std::string &path);
 
 /* V1 浏览会话缓存（rootId 级，mutex 序列化 libsmb2 调用） */
 struct SmbBrowseSession {
@@ -800,12 +806,22 @@ static bool parse_root_prefix(const char *path, long *outRootId, const char **ou
 static bool is_safe_smb_relative_path(const char *path) {
     if (!path || strnlen(path, 4096) >= 4096)
         return false;
-    const char *segment = path;
-    for (const char *cursor = path; ; cursor++) {
-        if (*cursor == '\\')
+    const size_t path_length = strlen(path);
+    if (path_length == 0 || (path_length == 1 && path[0] == '/'))
+        return true;
+    const char *segment = path + (path[0] == '/' ? 1 : 0);
+    const char *cursor = segment;
+    for (;; cursor++) {
+        const unsigned char value = static_cast<unsigned char>(*cursor);
+        if (*cursor == '\\' || *cursor == ':')
             return false;
         if (*cursor == '\0' || *cursor == '/') {
             size_t length = (size_t)(cursor - segment);
+            if (length == 0 || length > 255 ||
+                    segment[length - 1] == '.' || segment[length - 1] == ' ')
+                return false;
+            if (!archive::archive_utf8_component_is_safe(std::string(segment, length)))
+                return false;
             if ((length == 1 && segment[0] == '.') ||
                 (length == 2 && segment[0] == '.' && segment[1] == '.')) {
                 return false;
@@ -1507,6 +1523,13 @@ static std::string build_full_path(const SmbRootConfig &cfg, const char *path) {
     return sub + "/" + p;
 }
 
+static int smb_wire_file_type(int smb_type) {
+    if (smb_type == SMB2_TYPE_DIRECTORY) return 2;
+    if (smb_type == SMB2_TYPE_LINK) return 3;
+    if (smb_type == SMB2_TYPE_FILE) return 1;
+    return 0;
+}
+
 char *smb_list_dir(long rootId, const char *path, int *error_code) {
     write_operation_error(error_code, SMB_ERROR_UNKNOWN);
     if (!validate_operation_path(path)) {
@@ -1546,6 +1569,8 @@ char *smb_list_dir(long rootId, const char *path, int *error_code) {
 
     /* 构建 JSON 数组 */
     std::string json = "[";
+    const std::string storage_identity = smb_storage_identity(sess->smb2, rootId, dir_path);
+    const uint64_t epoch_offset = 11644473600ULL;
     bool first = true;
     struct smb2dirent *ent;
     while ((ent = smb2_readdir(sess->smb2, dir)) != NULL) {
@@ -1555,10 +1580,24 @@ char *smb_list_dir(long rootId, const char *path, int *error_code) {
         }
         if (!first) json += ",";
         first = false;
-        int is_dir = (ent->st.smb2_type == SMB2_TYPE_DIRECTORY) ? 1 : 0;
+        const int wire_type = smb_wire_file_type(ent->st.smb2_type);
+        int is_dir = wire_type == 2 ? 1 : 0;
         long long size = (long long)ent->st.smb2_size;
         long long mtime = (long long)ent->st.smb2_mtime;
-        json += smb_build_entry_json(ent->name, is_dir != 0, size, mtime);
+        const bool mtime_available = ent->st.smb2_mtime >= epoch_offset &&
+            ent->st.smb2_mtime_nsec < 1000000000ULL;
+        const bool change_time_available = ent->st.smb2_ctime >= epoch_offset &&
+            ent->st.smb2_ctime_nsec < 1000000000ULL;
+        json += smb_build_entry_json(
+            ent->name, is_dir != 0, size, mtime, wire_type,
+            ent->st.smb2_ino, ent->st.smb2_ino != 0,
+            mtime_available,
+            mtime_available ? ent->st.smb2_mtime * 10000000ULL +
+                ent->st.smb2_mtime_nsec / 100ULL : 0,
+            change_time_available,
+            change_time_available ? ent->st.smb2_ctime * 10000000ULL +
+                ent->st.smb2_ctime_nsec / 100ULL : 0,
+            storage_identity.empty() ? nullptr : storage_identity.c_str());
     }
     json += "]";
 
@@ -1611,15 +1650,29 @@ char *smb_stat(long rootId, const char *path, int *error_code) {
         return NULL;
     }
 
-    int is_dir = (st.smb2_type == SMB2_TYPE_DIRECTORY) ? 1 : 0;
+    const int wire_type = smb_wire_file_type(st.smb2_type);
+    int is_dir = wire_type == 2 ? 1 : 0;
     long long size = (long long)st.smb2_size;
     long long mtime = (long long)st.smb2_mtime;
 
     /* 从路径提取文件名 */
     const char *name = path ? strrchr(path, '/') : NULL;
     name = name ? name + 1 : (path ? path : "");
+    const uint64_t epoch_offset = 11644473600ULL;
+    const bool mtime_available = st.smb2_mtime >= epoch_offset &&
+        st.smb2_mtime_nsec < 1000000000ULL;
+    const bool change_time_available = st.smb2_ctime >= epoch_offset &&
+        st.smb2_ctime_nsec < 1000000000ULL;
+    const std::string storage_identity = smb_storage_identity(sess->smb2, rootId, stat_path);
 
-    const std::string json = smb_build_entry_json(name, is_dir != 0, size, mtime);
+    const std::string json = smb_build_entry_json(
+        name, is_dir != 0, size, mtime, wire_type,
+        st.smb2_ino, st.smb2_ino != 0,
+        mtime_available,
+        mtime_available ? st.smb2_mtime * 10000000ULL + st.smb2_mtime_nsec / 100ULL : 0,
+        change_time_available,
+        change_time_available ? st.smb2_ctime * 10000000ULL + st.smb2_ctime_nsec / 100ULL : 0,
+        storage_identity.empty() ? nullptr : storage_identity.c_str());
 
     sess->last_access = time(NULL);
     pthread_mutex_unlock(&sess->mutex);
@@ -2282,6 +2335,34 @@ static void sha256_to_hex(const uint8_t digest[32], char output[65]) {
         output[i * 2 + 1] = digits[digest[i] & 0x0f];
     }
     output[64] = '\0';
+}
+
+/* 不含用户名/密码的安装内对象身份：端点、share、配置根、卷 fsid 和根目录 inode。 */
+static std::string smb_storage_identity(
+        struct smb2_context *smb2, long root_id, const std::string &path) {
+    if (!smb2) return std::string();
+    SmbRootConfig cfg;
+    if (!get_root_config(root_id, cfg)) return std::string();
+    const std::string root_path = cfg.subpath.empty() ? "." : cfg.subpath;
+    struct smb2_stat_64 root_stat = {};
+    struct smb2_statvfs volume_stat = {};
+    if (smb2_stat(smb2, root_path.c_str(), &root_stat) != 0 || root_stat.smb2_ino == 0)
+        return std::string();
+    const std::string volume_path = path.empty() ? root_path : path;
+    if (smb2_statvfs(smb2, volume_path.c_str(), &volume_stat) != 0)
+        return std::string();
+    const std::string canonical = cfg.host + "\n" + std::to_string(cfg.port) + "\n" +
+        cfg.share + "\n" + cfg.subpath + "\n" + std::to_string(volume_stat.f_fsid) +
+        "\n" + std::to_string(root_stat.smb2_ino);
+    Sha256State state;
+    sha256_init(state);
+    sha256_update(state, reinterpret_cast<const uint8_t *>(canonical.data()), canonical.size());
+    uint8_t digest[32] = {};
+    sha256_final(state, digest);
+    char output[65] = {};
+    sha256_to_hex(digest, output);
+    std::fill(digest, digest + sizeof(digest), 0);
+    return std::string(output);
 }
 
 struct CopyConnectState {
@@ -3167,13 +3248,222 @@ char *smb_copy_file_result(
 namespace {
 
 struct SmbArchiveHandle {
-    SmbArchiveHandle(struct smb2_context *context, struct smb2fh *file)
-        : smb2(context), fh(file), mutex() {}
+    SmbArchiveHandle(
+            struct smb2_context *context,
+            struct smb2fh *file,
+            long root_id,
+            const std::string &path)
+        : smb2(context), fh(file), root_id(root_id), path(path), mutex() {}
 
     struct smb2_context *smb2;
     struct smb2fh *fh;
+    long root_id;
+    std::string path;
     pthread_mutex_t mutex;
 };
+
+struct ArchiveCreateWaitResult {
+    bool finished;
+    int status;
+    uint32_t nterror;
+    smb2_file_id file_id;
+};
+
+static void archive_create_callback(
+        struct smb2_context *, int status, void *command_data, void *private_data) {
+    ArchiveCreateWaitResult *result = static_cast<ArchiveCreateWaitResult *>(private_data);
+    if (!result) return;
+    result->status = status;
+    result->nterror = status == SMB2_STATUS_SUCCESS ? 0 : static_cast<uint32_t>(status);
+    if (status == SMB2_STATUS_SUCCESS && command_data) {
+        const struct smb2_create_reply *reply =
+            static_cast<const struct smb2_create_reply *>(command_data);
+        memcpy(result->file_id, reply->file_id, SMB2_FD_SIZE);
+    }
+    result->finished = true;
+}
+
+static int archive_open_with_share(
+        struct smb2_context *smb2,
+        const char *path,
+        int flags,
+        struct smb2fh **fh) {
+    if (!smb2 || !path || !fh) return SMB_ERROR_PROTOCOL;
+    *fh = nullptr;
+    struct smb2_create_request request = {};
+    request.requested_oplock_level = SMB2_OPLOCK_LEVEL_NONE;
+    request.impersonation_level = SMB2_IMPERSONATION_IMPERSONATION;
+    request.desired_access = (flags & archive::ARCHIVE_REMOTE_OPEN_WRITE) != 0 &&
+        (flags & archive::ARCHIVE_REMOTE_OPEN_DIRECTORY) == 0
+        ? SMB2_FILE_WRITE_DATA | SMB2_FILE_WRITE_EA | SMB2_FILE_WRITE_ATTRIBUTES
+        : ((flags & archive::ARCHIVE_REMOTE_OPEN_DIRECTORY) != 0
+            ? SMB2_FILE_LIST_DIRECTORY | SMB2_FILE_READ_ATTRIBUTES
+            : SMB2_FILE_READ_DATA | SMB2_FILE_READ_EA | SMB2_FILE_READ_ATTRIBUTES);
+    if ((flags & archive::ARCHIVE_REMOTE_OPEN_DELETE) != 0)
+        request.desired_access |= SMB2_DELETE;
+    request.file_attributes = 0;
+    request.share_access = SMB2_FILE_SHARE_READ |
+        ((flags & archive::ARCHIVE_REMOTE_OPEN_DIRECTORY) != 0
+            ? SMB2_FILE_SHARE_WRITE : 0);
+    request.create_disposition =
+        (flags & archive::ARCHIVE_REMOTE_OPEN_CREATE_EXCLUSIVE) != 0
+            ? SMB2_FILE_CREATE
+            : ((flags & archive::ARCHIVE_REMOTE_OPEN_TRUNCATE) != 0
+                ? SMB2_FILE_OVERWRITE : SMB2_FILE_OPEN);
+    request.create_options =
+        (flags & archive::ARCHIVE_REMOTE_OPEN_DIRECTORY) != 0
+            ? SMB2_FILE_DIRECTORY_FILE : SMB2_FILE_NON_DIRECTORY_FILE;
+    request.name = path;
+
+    ArchiveCreateWaitResult result = {false, 0, 0, {}};
+    struct smb2_pdu *pdu = smb2_cmd_create_async(
+        smb2, &request, archive_create_callback, &result);
+    if (!pdu) return smb_error_from_failure(-EIO, static_cast<uint32_t>(smb2_get_nterror(smb2)));
+    smb2_queue_pdu(smb2, pdu);
+    const long long deadline = monotonic_millis() + SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
+    while (!result.finished) {
+        const long long remaining = deadline - monotonic_millis();
+        if (remaining <= 0) return SMB_ERROR_TIMEOUT;
+        struct pollfd poll_data = {};
+        poll_data.fd = smb2_get_fd(smb2);
+        poll_data.events = smb2_which_events(smb2);
+        if (poll_data.fd < 0) return SMB_ERROR_NETWORK;
+        const int wait_ms = remaining > 1000 ? 1000 : static_cast<int>(remaining);
+        const int poll_rc = poll(&poll_data, 1, wait_ms);
+        if (poll_rc < 0) {
+            if (errno == EINTR) continue;
+            return smb_error_from_failure(-errno,
+                static_cast<uint32_t>(smb2_get_nterror(smb2)));
+        }
+        const int service_rc = smb2_service(
+            smb2, poll_rc > 0 ? poll_data.revents : 0);
+        if (service_rc < 0 && !result.finished) {
+            return smb_error_from_failure(service_rc,
+                static_cast<uint32_t>(smb2_get_nterror(smb2)));
+        }
+    }
+    if (result.status != SMB2_STATUS_SUCCESS) {
+        return smb_error_from_failure(-EIO, result.nterror);
+    }
+    *fh = smb2_fh_from_file_id(smb2, &result.file_id);
+    return *fh ? SMB_ERROR_OK : SMB_ERROR_UNKNOWN;
+}
+
+struct ArchiveSetInfoWaitResult {
+    bool finished;
+    int status;
+};
+
+static void archive_set_info_callback(
+        struct smb2_context *, int status, void *, void *private_data) {
+    ArchiveSetInfoWaitResult *result =
+        static_cast<ArchiveSetInfoWaitResult *>(private_data);
+    if (!result) return;
+    result->status = status;
+    result->finished = true;
+}
+
+static int archive_rename_handle_no_replace(
+        SmbArchiveHandle *state, const std::string &destination) {
+    if (!state || !state->smb2 || !state->fh || destination.empty())
+        return SMB_ERROR_PROTOCOL;
+    smb2_file_id *file_id = smb2_get_file_id(state->fh);
+    if (!file_id) return SMB_ERROR_PROTOCOL;
+
+    SmbRootConfig cfg;
+    if (!get_root_config(state->root_id, cfg)) return SMB_ERROR_NOT_FOUND;
+    const std::string full_destination = build_full_path(cfg, destination.c_str());
+    std::string normalized_destination(full_destination);
+    for (char &ch : normalized_destination) {
+        if (ch == '/') ch = '\\';
+    }
+    struct smb2_file_rename_info rename_info = {};
+    rename_info.replace_if_exist = 0;
+    rename_info.file_name = reinterpret_cast<const uint8_t *>(normalized_destination.c_str());
+    struct smb2_set_info_request request = {};
+    request.info_type = SMB2_0_INFO_FILE;
+    request.file_info_class = SMB2_FILE_RENAME_INFORMATION;
+    memcpy(request.file_id, *file_id, SMB2_FD_SIZE);
+    request.input_data = &rename_info;
+
+    ArchiveSetInfoWaitResult result = {false, -EIO};
+    struct smb2_pdu *pdu = smb2_cmd_set_info_async(
+        state->smb2, &request, archive_set_info_callback, &result);
+    if (!pdu) return smb_error_from_failure(-EIO,
+        static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+    smb2_queue_pdu(state->smb2, pdu);
+    const long long deadline = monotonic_millis() + SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
+    while (!result.finished) {
+        const long long remaining = deadline - monotonic_millis();
+        if (remaining <= 0) return SMB_ERROR_TIMEOUT;
+        struct pollfd poll_data = {};
+        poll_data.fd = smb2_get_fd(state->smb2);
+        poll_data.events = smb2_which_events(state->smb2);
+        if (poll_data.fd < 0) return SMB_ERROR_NETWORK;
+        const int wait_ms = remaining > 1000 ? 1000 : static_cast<int>(remaining);
+        const int poll_rc = poll(&poll_data, 1, wait_ms);
+        if (poll_rc < 0) {
+            if (errno == EINTR) continue;
+            return smb_error_from_failure(-errno,
+                static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+        }
+        const int service_rc = smb2_service(
+            state->smb2, poll_rc > 0 ? poll_data.revents : 0);
+        if (service_rc < 0 && !result.finished) {
+            return smb_error_from_failure(service_rc,
+                static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+        }
+    }
+    return result.status == SMB2_STATUS_SUCCESS
+        ? SMB_ERROR_OK
+        : smb_error_from_failure(-EIO, static_cast<uint32_t>(result.status));
+}
+
+static int archive_unlink_handle(SmbArchiveHandle *state) {
+    if (!state || !state->smb2 || !state->fh)
+        return SMB_ERROR_PROTOCOL;
+    smb2_file_id *file_id = smb2_get_file_id(state->fh);
+    if (!file_id) return SMB_ERROR_PROTOCOL;
+    struct smb2_file_disposition_info disposition = {};
+    disposition.delete_pending = 1;
+    struct smb2_set_info_request request = {};
+    request.info_type = SMB2_0_INFO_FILE;
+    request.file_info_class = SMB2_FILE_DISPOSITION_INFORMATION;
+    memcpy(request.file_id, *file_id, SMB2_FD_SIZE);
+    request.input_data = &disposition;
+
+    ArchiveSetInfoWaitResult result = {false, -EIO};
+    struct smb2_pdu *pdu = smb2_cmd_set_info_async(
+        state->smb2, &request, archive_set_info_callback, &result);
+    if (!pdu) return smb_error_from_failure(-EIO,
+        static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+    smb2_queue_pdu(state->smb2, pdu);
+    const long long deadline = monotonic_millis() + SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
+    while (!result.finished) {
+        const long long remaining = deadline - monotonic_millis();
+        if (remaining <= 0) return SMB_ERROR_TIMEOUT;
+        struct pollfd poll_data = {};
+        poll_data.fd = smb2_get_fd(state->smb2);
+        poll_data.events = smb2_which_events(state->smb2);
+        if (poll_data.fd < 0) return SMB_ERROR_NETWORK;
+        const int wait_ms = remaining > 1000 ? 1000 : static_cast<int>(remaining);
+        const int poll_rc = poll(&poll_data, 1, wait_ms);
+        if (poll_rc < 0) {
+            if (errno == EINTR) continue;
+            return smb_error_from_failure(-errno,
+                static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+        }
+        const int service_rc = smb2_service(
+            state->smb2, poll_rc > 0 ? poll_data.revents : 0);
+        if (service_rc < 0 && !result.finished) {
+            return smb_error_from_failure(service_rc,
+                static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+        }
+    }
+    return result.status == SMB2_STATUS_SUCCESS
+        ? SMB_ERROR_OK
+        : smb_error_from_failure(-EIO, static_cast<uint32_t>(result.status));
+}
 
 class SmbArchiveFileOps final : public archive::ArchiveRemoteFileOps {
 public:
@@ -3193,23 +3483,16 @@ public:
             return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
         struct smb2_context *smb2 = copy_connect(cfg, root_id_);
         if (!smb2) return archive::ArchiveRemoteStatus(map_last_error(smb2));
-        int open_flags = 0;
-        if ((flags & archive::ARCHIVE_REMOTE_OPEN_WRITE) != 0) {
-            open_flags |= O_WRONLY;
-            if ((flags & archive::ARCHIVE_REMOTE_OPEN_CREATE_EXCLUSIVE) != 0)
-                open_flags |= O_CREAT | O_EXCL;
-        } else {
-            open_flags = O_RDONLY;
-        }
         const std::string full_path = build_full_path(cfg, path.c_str());
-        struct smb2fh *fh = smb2_open(smb2, full_path.c_str(), open_flags);
-        if (!fh) {
-            const int code = map_sync_error(smb2, -1);
+        struct smb2fh *fh = nullptr;
+        const int open_code = archive_open_with_share(
+            smb2, full_path.c_str(), flags, &fh);
+        if (open_code != SMB_ERROR_OK || !fh) {
             smb2_disconnect_share(smb2);
             smb2_destroy_context(smb2);
-            return archive::ArchiveRemoteStatus(code);
+            return archive::ArchiveRemoteStatus(open_code);
         }
-        SmbArchiveHandle *state = new SmbArchiveHandle(smb2, fh);
+        SmbArchiveHandle *state = new SmbArchiveHandle(smb2, fh, root_id_, full_path);
         pthread_mutex_init(&state->mutex, nullptr);
         *handle = static_cast<archive::ArchiveRemoteHandle>(
             reinterpret_cast<uintptr_t>(state));
@@ -3290,10 +3573,113 @@ public:
             const int rc = smb2_stat(smb2, full.c_str(), &st);
             if (rc != 0) return map_sync_error(smb2, rc);
             out->exists = true;
-            out->is_directory = st.smb2_type == SMB2_TYPE_DIRECTORY;
+            out->type = st.smb2_type == SMB2_TYPE_DIRECTORY
+                ? archive::ARCHIVE_REMOTE_DIRECTORY
+                : (st.smb2_type == SMB2_TYPE_LINK
+                    ? archive::ARCHIVE_REMOTE_SYMLINK
+                    : (st.smb2_type == SMB2_TYPE_FILE
+                        ? archive::ARCHIVE_REMOTE_REGULAR_FILE
+                        : archive::ARCHIVE_REMOTE_OTHER));
+            out->is_directory = out->type == archive::ARCHIVE_REMOTE_DIRECTORY;
             out->size = st.smb2_size < 0 ? 0 : static_cast<uint64_t>(st.smb2_size);
+            out->identity_available = st.smb2_ino != 0;
+            out->index_number = st.smb2_ino;
+            const uint64_t epoch_offset = 11644473600ULL;
+            if (st.smb2_mtime >= epoch_offset && st.smb2_mtime_nsec < 1000000000ULL) {
+                out->mtime_available = true;
+                out->mtime_ticks_since_1601 =
+                    (st.smb2_mtime * 10000000ULL) + (st.smb2_mtime_nsec / 100ULL);
+            }
+            if (st.smb2_ctime >= epoch_offset && st.smb2_ctime_nsec < 1000000000ULL) {
+                out->change_time_available = true;
+                out->change_time_ticks_since_1601 =
+                    (st.smb2_ctime * 10000000ULL) + (st.smb2_ctime_nsec / 100ULL);
+            }
+            out->storage_identity = smb_storage_identity(smb2, root_id_, full);
             return SMB_ERROR_OK;
         }, result);
+    }
+
+    archive::ArchiveRemoteStatus stat_handle(
+            archive::ArchiveRemoteHandle handle,
+            archive::ArchiveRemoteStat *result) override {
+        if (!result) return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        *result = archive::ArchiveRemoteStat();
+        SmbArchiveHandle *state = decode(handle);
+        if (!state) return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        pthread_mutex_lock(&state->mutex);
+        struct smb2_stat_64 st = {};
+        const int rc = smb2_fstat(state->smb2, state->fh, &st);
+        const int code = rc == 0 ? SMB_ERROR_OK : map_sync_error(state->smb2, rc);
+        if (code == SMB_ERROR_OK) {
+            result->exists = true;
+            result->type = st.smb2_type == SMB2_TYPE_DIRECTORY
+                ? archive::ARCHIVE_REMOTE_DIRECTORY
+                : (st.smb2_type == SMB2_TYPE_LINK
+                    ? archive::ARCHIVE_REMOTE_SYMLINK
+                    : (st.smb2_type == SMB2_TYPE_FILE
+                        ? archive::ARCHIVE_REMOTE_REGULAR_FILE
+                        : archive::ARCHIVE_REMOTE_OTHER));
+            result->is_directory = result->type == archive::ARCHIVE_REMOTE_DIRECTORY;
+            result->size = st.smb2_size;
+            result->identity_available = st.smb2_ino != 0;
+            result->index_number = st.smb2_ino;
+            const uint64_t epoch_offset = 11644473600ULL;
+            if (st.smb2_mtime >= epoch_offset && st.smb2_mtime_nsec < 1000000000ULL) {
+                result->mtime_available = true;
+                result->mtime_ticks_since_1601 =
+                    st.smb2_mtime * 10000000ULL + st.smb2_mtime_nsec / 100ULL;
+            }
+            if (st.smb2_ctime >= epoch_offset && st.smb2_ctime_nsec < 1000000000ULL) {
+                result->change_time_available = true;
+                result->change_time_ticks_since_1601 =
+                    st.smb2_ctime * 10000000ULL + st.smb2_ctime_nsec / 100ULL;
+            }
+            result->storage_identity = smb_storage_identity(
+                state->smb2, state->root_id, state->path);
+        }
+        pthread_mutex_unlock(&state->mutex);
+        return archive::ArchiveRemoteStatus(code);
+    }
+
+    archive::ArchiveRemoteStatus rename_no_replace(
+            const std::string &source,
+            const std::string &destination) override {
+        if (!validate_mutation_path(source.c_str()) ||
+                !validate_mutation_path(destination.c_str()))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        archive::ArchiveRemoteHandle handle = archive::kArchiveRemoteInvalidHandle;
+        const archive::ArchiveRemoteStatus open_status = open(
+            source, archive::ARCHIVE_REMOTE_OPEN_READ | archive::ARCHIVE_REMOTE_OPEN_DELETE,
+            &handle);
+        if (!open_status.ok()) return open_status;
+        archive::ArchiveRemoteStatus result = rename_handle_no_replace(handle, destination);
+        const archive::ArchiveRemoteStatus close_status = close(&handle);
+        if (result.ok() && !close_status.ok()) result = close_status;
+        return result;
+    }
+
+    archive::ArchiveRemoteStatus rename_handle_no_replace(
+            archive::ArchiveRemoteHandle handle,
+            const std::string &destination) override {
+        if (!validate_mutation_path(destination.c_str()))
+            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        SmbArchiveHandle *state = decode(handle);
+        if (!state) return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        pthread_mutex_lock(&state->mutex);
+        const int code = archive_rename_handle_no_replace(state, destination);
+        pthread_mutex_unlock(&state->mutex);
+        return archive::ArchiveRemoteStatus(code);
+    }
+
+    archive::ArchiveRemoteStatus unlink_handle(
+            archive::ArchiveRemoteHandle handle) override {
+        SmbArchiveHandle *state = decode(handle);
+        if (!state) return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        pthread_mutex_lock(&state->mutex);
+        const int code = archive_unlink_handle(state);
+        pthread_mutex_unlock(&state->mutex);
+        return archive::ArchiveRemoteStatus(code);
     }
 
     archive::ArchiveRemoteStatus mkdir(const std::string &path) override {
