@@ -12,6 +12,11 @@
   仅 5556 instrumentation runner、QA Native build 目录隔离和 Candidate 证据绑定。
 - V7 (2026-08-05): 完成 V19 规格及压缩 V15、TXT V11 最终终审，补齐三类场景、具体方法/第二客户端
   动作、universal/已安装 APK 哈希、五快照、runner 汇总和设备/主机双 watchdog 收尾。
+- V8 (2026-08-05): 对实现后的共享安全、压缩和 TXT 源码及新鲜 Host/Gradle/NDK/工件证据进行独立
+  复核；当前代码 Critical 0、Required 0，真实 5556 Required 因缺少安全夹具保持 `BLOCKED`。
+- V9 (2026-08-06): 重跑全量 Gradle、Host runner 和 QaSeam/Candidate/ReleaseCheck 三变体；复核
+  畸形恢复 wire、失败结果不清理 registry、三方 Native 哈希和 Candidate/Release seam 隔离，未发现
+  新 Critical/Required，5556 真实矩阵继续 `BLOCKED`。
 
 ## 结论
 
@@ -20,10 +25,11 @@
 | 原 V1 设计 | `REQUEST_CHANGES` | 6 个 Critical 与 12 个 Required，不能直接实施 |
 | 中间 V2 至 V5 设计 | `REQUEST_CHANGES` | 多轮复核继续发现恢复信任、SMB 身份和 TOCTOU 等阻断项 |
 | 最终 V19 设计与 V15/V11 测试计划 | `DESIGN_REVIEW_PASS` | Critical 0、Required 0；阻断项均已转化为可执行、fail-closed 的测试契约 |
-| 当前源码 | `CODE_NOT_STARTED` | 压缩与 TXT 功能尚未实现，不能进入发布或真机验收 |
+| 当前源码 | `CODE_COMPLETE_HOST_PASS / DEVICE_BLOCKED` | 共享安全、压缩和 TXT 已实现并通过 Host/Gradle/NDK/工件门禁；真实 5556 仍未验收 |
 | 开发入口 | 允许进入 RED | 先完成共享安全前置，再按两份独立测试计划实施 |
 
-本结论只批准进入 RED 开发，不批准当前代码进入发布或真机验收阶段。
+本结论批准当前代码进入 `CODE_COMPLETE_HOST_PASS` 交付边界，不批准未完成 5556 真实 SMB 矩阵的
+设备或发布通过结论。
 
 ## 审核范围
 
@@ -183,8 +189,30 @@ volume transaction、text session 和 text Native 模块；既有大文件只保
 4. 每个切片完成后运行全量 Gradle、Host runner、NDK 构建、供应链检查和独立代码审核。
 5. 未通过 5556 真实 SMB 闭环前，只能标 `CODE_COMPLETE_HOST_PASS`，不能标 `DEVICE_PASS`。
 
+## V8/V9 实施后独立复核（2026-08-06）
+
+### 新鲜门禁
+
+- Host 唯一 runner 无过滤执行 10/10：SMB I/O、同 handle 事务、分卷事务、目录 guard、恢复 marker、
+  稳定错误码、文本 codec、TXT 文件、7z 创建和密码安全全部通过。
+- Android 全量基线退出码为 0：28 个 XML、163 tests、0 failure、0 error、0 skipped；Gradle 执行
+  71 个 action。`pwsh` 生成 QaSeam、Candidate 和 ReleaseCheck 均退出码 0；三方 Native SHA-256
+  在各工件内一致，Candidate/Release 的 seam 扫描结果为零，QaSeam 明确包含 seam。
+- 当前源审查确认：密码、正文、凭据、HMAC key、capability 不进入日志、Intent、通知或证据；错误
+  处理使用稳定码；registry/HMAC、独立文件锁、目录 handle chain、同 handle/no-replace、恢复有界解析、
+  SecureWindowLease 和 TXT Native SHA 冲突校验均有代码与回归覆盖。未发现新的 Critical 或 Required。
+- V9 增量复核确认：残余路径 wire 对 malformed UTF-8、危险路径和尾部字节 fail-closed 返回稳定
+  `PROTOCOL`；压缩/TXT 失败或未提交结果不会移除恢复 registry，避免把不可信结果当作完成清理。
+
+### 设备边界
+
+- 本轮没有执行 ADB；5555 未触碰，5556 未安装 Candidate，既有 SMB 配置未清理或重建。
+- 由于当前没有用户授权的隔离 SMB 目录、第二客户端、真实 NO_SPACE/断网注入和安全进程阶段夹具，
+  单卷/分卷/密码/>4 GiB 解压 SHA、覆盖/恢复、TXT 编码/IME/冲突/进程死亡/secure-window、五次配置
+  快照均保持 `BLOCKED`。QaSeam、Host 或 Fake 证据不升级 `DEVICE_PASS`。
+
 ## 工作区与 Git
 
-- 本次审核未修改任何生产源码、测试源码或现有 WIP。
-- 本次未安装 APK、未操作 5555/5556、未清理或重配 SMB。
-- 本次未执行 Git 暂存、提交或 push。
+- 本轮实现只保留 V1.9 共享安全、压缩、TXT、测试、构建脚本和正式文档范围；未执行 reset、clean 或
+  覆盖未知 WIP。
+- 本轮未安装 APK、未操作 5555/5556、未清理或重配 SMB；三项本地提交不 push。

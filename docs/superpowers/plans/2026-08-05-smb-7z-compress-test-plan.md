@@ -23,6 +23,12 @@
   QA→Candidate 跨工件恢复，消除重复安装和快照歧义。
 - V15 (2026-08-05): 补齐目录 guard 的第二客户端动作映射、设备内 watchdog 和超时远端
   instrumentation 单次 fail-safe 收尾。
+- V16 (2026-08-05): 记录 V1.9 压缩实现的 RED→GREEN→REFACTOR 结果、Host 10/10、全量 Gradle、
+  QaSeam/Candidate/ReleaseCheck 三工件和 Native 三方哈希；真实 5556 SMB 矩阵因缺少安全夹具保持
+  `BLOCKED`。
+- V17 (2026-08-06): 重跑最终 Gradle、Host 和三种变体，更新三方 Native/APK 哈希；补充畸形恢复
+  残余路径及失败结果不清理 registry 的 fail-closed 回归，5556 真实矩阵仍因安全夹具缺失保持
+  `BLOCKED`。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。先制造可解释的
 > RED，再做最小实现；不得弱化断言。完成后必须由非开发 Agent 对抗审核并运行全部门禁。
@@ -970,6 +976,33 @@ SHA-256。至少保留一个 QA PREPARED 状态，在 `install -r` Candidate 后
 - 保存 APK、Native 哈希、测试汇总、阶段日志、目录清单、SHA 清单和必要截图；不记录密码或凭据。
 - ADB/XML 只作为结构证据，密码键盘、可见状态和取消反馈需真实交互观察。
 - 只删除本轮授权目录和结果中列出的精确残留；源媒体原件、SMB 根和配置永久禁止清理。
+
+## 本轮执行记录（2026-08-06）
+
+- RED：先加入同 handle 备份清理回归，`archive_transaction_test` 和
+  `archive_volume_transaction_test` 在缺少 `cleanup_backup` 接口时按预期编译失败；补齐最小接口、
+  原句柄 `unlink_handle` 清理和析构关闭后进入 GREEN。
+- 追加 RED→GREEN：将畸形 UTF-8、危险残余路径和尾部字节输入改为要求稳定 `PROTOCOL` 结果；
+  失败或未提交的 Native 保存/压缩结果不再清理恢复 registry，定向测试先失败后通过。
+- GREEN/REFACTOR：唯一 Host runner 无过滤执行通过，输出如下：
+  `archive_smb_io`、`archive_transaction`、`smb_directory_handle_guard`、`archive_recovery_marker`、
+  `smb_error_mapping`、`smb_text_codec`、`smb_text_file`、`archive_compress`、
+  `archive_password_security` 和 `archive_volume_transaction` 共 10/10 PASS。
+- Android 基线：`testDefaultDebugUnitTest :assembleDefaultDebug --rerun-tasks` 退出码 0；28 个 XML、
+  163 tests、0 failure、0 error、0 skipped，Gradle `71 actionable tasks: 71 executed`。
+- 工件：`pwsh build_archive_variants.ps1` 的 QaSeam 退出码 0，seam 存在，三方 Native SHA-256 为
+  `78891690BE4711F60B288B4C1A77D7D7B2019E0374E7EA3CB0FDDA45FDDEF18B`，app/test APK SHA-256 分别为
+  `B6D13C0898053CBC70BC8EEBCE478673C9BC2F551EE03C9313C37C51EA8DC78A` 和
+  `96232E6DE67ADA34596DB1A74FF3FB28C9FD98D1B149D0FD79CC20926A73CEF1`。Candidate 退出码 0、无 seam、
+  三方 Native SHA-256 为 `30C3F616A4EB06DF0968FD94C5DE5D80046D3A5479BC945A514A5DC6AB31952E`，universal
+  APK SHA-256 为 `03008E4ECDAEFEF361C5D12B664327412EE2400B1D77CEB3E314F3FD08F63A9B`。ReleaseCheck
+  退出码 0、无 seam、三方 Native SHA-256 为 `3D5ED29E1BB74F5FDE591E4BA1F788F24B0E278DBFDB9CBE101FDCC690F15DD8`，
+  universal APK SHA-256 为 `A7EDD216010CF71DDACD8E657B284666816D7E27AEA1308F0B147E6D97D05F99`，x86_64
+  split APK SHA-256 为 `3CABACB90507104B200642B8DDF1B944D776F121DA754E5B81E59C88AEB41CF5`；Candidate/Release
+  均无 seam。
+- 状态：代码门禁为 `CODE_COMPLETE_HOST_PASS`。本轮未执行 ADB，5555 未触碰，SMB 配置未修改；真实
+  5556 单卷/分卷/密码/大于 4 GiB/解压 SHA、取消/断网/覆盖/恢复、第二客户端和 NO_SPACE 仍为
+  `BLOCKED`，Host/Fake 不升级为 `DEVICE_PASS`。
 
 ## 完成检查表
 

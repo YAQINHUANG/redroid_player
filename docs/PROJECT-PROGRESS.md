@@ -5,6 +5,25 @@
 
 **修订历史:**
 
+- V155 (2026-08-06): 重跑最终门禁并更新交付证据：全量 Gradle 退出码 0（28 个 XML、163 tests、0
+  failure、0 error、0 skipped），统一 Host runner 10/10 通过，QaSeam/Candidate/ReleaseCheck
+  三变体退出码均为 0。新增恢复 wire 畸形残余路径和失败结果不清理 registry 的 fail-closed 回归；
+  QaSeam Native 三方 SHA-256 为 `78891690BE4711F60B288B4C1A77D7D7B2019E0374E7EA3CB0FDDA45FDDEF18B`，
+  app/test APK SHA-256 为 `B6D13C0898053CBC70BC8EEBCE478673C9BC2F551EE03C9313C37C51EA8DC78A` /
+  `96232E6DE67ADA34596DB1A74FF3FB28C9FD98D1B149D0FD79CC20926A73CEF1`；Candidate Native 三方为
+  `30C3F616A4EB06DF0968FD94C5DE5D80046D3A5479BC945A514A5DC6AB31952E`，universal APK 为
+  `03008E4ECDAEFEF361C5D12B664327412EE2400B1D77CEB3E314F3FD08F63A9B`；ReleaseCheck Native 三方为
+  `3D5ED29E1BB74F5FDE591E4BA1F788F24B0E278DBFDB9CBE101FDCC690F15DD8`，universal/x86_64 split APK 为
+  `A7EDD216010CF71DDACD8E657B284666816D7E27AEA1308F0B147E6D97D05F99` /
+  `3CABACB90507104B200642B8DDF1B944D776F121DA754E5B81E59C88AEB41CF5`。Candidate/Release 无 seam；
+  本轮仍未执行 ADB，5555 未触碰，5556 因缺少安全夹具保持 BLOCKED。
+- V154 (2026-08-05): 完成 V1.9-SMB-SAFETY-1、V1.9-SMB-COMPRESS-1 和
+  V1.9-SMB-TEXT-EDIT-1 的 RED→GREEN→REFACTOR 实施。新鲜 Host runner 10/10 通过；Gradle
+  全量结果为 28 个 XML、163 tests、0 failure、0 error、0 skipped；pwsh 生成的 QaSeam、Candidate、
+  ReleaseCheck 均通过，WSL/jniLibs/APK Native 三方哈希一致，Candidate/Release 无 seam。独立复核未发现
+  新的 Critical/Required。当前状态为 `CODE_COMPLETE_HOST_PASS / DEVICE_BLOCKED`：本轮未执行 ADB，
+  5555 未触碰，SMB 配置未清理或重建；缺少安全隔离夹具、第二 SMB 客户端和真实 NO_SPACE/断网注入，
+  5556 五次配置快照及真实压缩/TXT 矩阵保持 BLOCKED，未以 Host/Fake 冒充设备通过。
 - V153 (2026-08-05): 完成 V1.9 SMB 原地 7z 压缩、分卷、密码及 TXT 查看/编辑的最终设计与测试计划审核。规格收敛至 V19，压缩计划 V15、TXT 计划 V11；终审 Critical 0、Required 0。已冻结 qa Gradle/双 APK、universal 与 Release 全输出、QA Native 快照、5555 负向门禁、本地/设备 APK 哈希、配置五快照、具体 instrumentation/第二客户端动作、真实 kill 两阶段、runner 汇总和双 watchdog 收尾。状态为 `DESIGN_AND_TEST_PLAN_COMPLETE / CODE_NOT_STARTED`，允许按共享安全前置→压缩→TXT 顺序进入 RED；本轮仅修改规格、计划、审核和进度文档，未修改生产/测试源码，未安装 APK、未操作设备或 SMB 配置，未执行 Git 写操作。
 - V152 (2026-08-05): V1.9 中间终审稿收敛至 V14 规格、压缩 V11、TXT V9，补齐 qa 双 APK 和基础产物隔离；后续可执行性复核继续发现具体场景、universal/已安装哈希、五快照与 kill/watchdog 缺口，最终结论由 V153 取代。代码仍为 `CODE_NOT_STARTED`。
 - V151 (2026-08-05): V1.9 中间终审稿收敛至 V12 规格、压缩 V9、TXT V7，关闭 capability、release seam 零命中和 secure-window 主链；后续复核继续发现 QA androidTest 构建/定向执行及 Native 产物隔离缺口，最终结论由 V152 取代。当前代码仍为 `CODE_NOT_STARTED`。
@@ -63,10 +82,10 @@
 
 | 项目 | 当前事实 |
 | --- | --- |
-| 根仓业务交付提交 | RELEASE-DEVICE-QA-1 代码终审修复提交 `e539d06`；V1.8 解压代码、供应链材料和文档当前未提交、未 push。 |
+| 根仓业务交付提交 | RELEASE-DEVICE-QA-1 代码终审修复提交 `e539d06`；V1.9 三个本地提交见本轮交付，均未 push。 |
 | Android 源码位置 | `github/mpv-android/`，由根仓管理 |
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
-| 构建 | V143：全量 124 个测试结果文件 / 824 tests / 0 failure / 0 error / 0 skipped；Host 三项 C++ 测试、Native 语法、隔离 WSL2 NDK r29 x86_64 构建和 `:app:assembleDefaultDebug` 通过。最新 Native 与 APK 内嵌 `libplayer.so` SHA-256 均为 `081523E2258A091F1E438D72F5416549BE38192BA54A86F2EF4280A45BA80835`，Debug APK SHA-256 为 `2E7DBDEAE71033F19D976FA5985F97786C72888366241917864BC48396E485BE`；该 APK 已于 V145 仅以 `adb install -r` 安装到 5556。 |
+| 构建 | V155：Host runner 10/10；Gradle 28 个 XML / 163 tests / 0 failure / 0 error / 0 skipped；QaSeam、Candidate、ReleaseCheck 退出码均为 0。QaSeam Native 三方 SHA-256 为 `78891690BE4711F60B288B4C1A77D7D7B2019E0374E7EA3CB0FDDA45FDDEF18B`，app/test APK SHA-256 为 `B6D13C0898053CBC70BC8EEBCE478673C9BC2F551EE03C9313C37C51EA8DC78A` / `96232E6DE67ADA34596DB1A74FF3FB28C9FD98D1B149D0FD79CC20926A73CEF1`；Candidate Native 三方 SHA-256 为 `30C3F616A4EB06DF0968FD94C5DE5D80046D3A5479BC945A514A5DC6AB31952E`，universal APK SHA-256 为 `03008E4ECDAEFEF361C5D12B664327412EE2400B1D77CEB3E314F3FD08F63A9B`；ReleaseCheck Native 三方 SHA-256 为 `3D5ED29E1BB74F5FDE591E4BA1F788F24B0E278DBFDB9CBE101FDCC690F15DD8`，universal APK SHA-256 为 `A7EDD216010CF71DDACD8E657B284666816D7E27AEA1308F0B147E6D97D05F99`，x86_64 split APK SHA-256 为 `3CABACB90507104B200642B8DDF1B944D776F121DA754E5B81E59C88AEB41CF5`。Candidate/Release 无 seam，QaSeam 明确含 seam。 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | `192.168.192.159:5556`；本轮确认序列号为 `device`，仅使用通用 APK 执行 `adb install -r`。安装前后 `firstInstallTime=2026-07-30 08:37:54` 不变，应用 UI 均显示既有 `172/172b`，重启后 PID `22273`，fatal/ANR 过滤为 0。V145 发现既有 NAS 目录没有真实 ZIP/7z/RAR 夹具；伪归档错误路径和临时残留清理已执行，合法归档矩阵保持 `NOT_RUN_EXTERNAL`。未使用 uninstall、`pm clear` 或配置重建；5555 未操作。 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
@@ -96,7 +115,7 @@
 | BROWSER-ENTRY-METADATA | **Closed（V131 已提交）** | 文件夹显示直接子项数量和更新时间，文件显示大小和更新时间；V131 补充阻止旧代次计数污染缓存，并以目录加载代次闸门拒绝刷新、下钻或返回期间晚到的旧列表。5556 连续刷新与切换回归显示正确目录及 `0/1/2/4/6 项` 等实际元信息。 | 维持目录刷新、搜索/仅视频过滤、滚动回收和 SMB 失败占位回归；不递归统计，不把该功能扩展为目录总大小或播放器性能门禁。 |
 | TECH-DEBT-B | **代码门禁 Closed；发布阶段 PASS-WARN（允许进入下一阶段）** | SMB browse 错误码改为 rc/errno/NT 状态稳定映射，list/stat 错误码在单次 JNI 调用内返回；复合 stat/rename/mkdir/unlink/rmdir 改为调用栈持有的 raw PDU 状态，根写操作双层拒绝；`ActivityUiGate`、命令销毁 token、媒体代次复核、删除 UI 延迟、异步收藏生命周期、目录动作代次、跨 DAO 锁和旧 NT 状态清理已接入。V134 对 Activity/时间线/删除顺序/SMB 映射、Unicode、动态 JSON 和并发追加失败回归并关闭代码问题；用户人工反馈 stat/异步收藏/真实长按正常。 | 自动门禁、Native、APK SHA、5556 核心 ADB 和用户人工 Required 项通过；PiP/多窗口按用户决策暂不纳入本阶段门禁，状态为 `NOT_RUN` 而非 PASS；删除为 `NOT_RUN_EXTERNAL`，不阻塞进入下一阶段。 |
 | V1.8-SMB-EXTRACT-1 | **代码门禁通过；外部验收 Required** | Kotlin 分卷/路径/manifest/大小安全合约、密码清零、队列/UI、完整 7-Zip 26.02 静态闭包、SMB 随机读/分卷回调、密码/CRC、实际写入限额、取消/进度和 `.tmp/.bak` 原子事务已接通；Host/NDK/Gradle 门禁通过。 | 在 `192.168.192.159:5556` 使用既有 SMB 配置和隔离目录完成 ZIP、7z、RAR 单卷/分卷、密码、缺卷、CRC、危险路径、冲突、取消、断网、超时、覆盖、生命周期及残留矩阵；完成前保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`，不得宣称 Closed。 |
-| V1.9-SMB-COMPRESS/TEXT | **设计与测试计划通过；代码未开始** | V19 规格与压缩 V15、TXT V11 已通过独立终审，Critical 0、Required 0；稳定身份、同句柄事务、可信恢复、有界解析、secure window、2/10 MiB 边界，以及 qa 双 APK、universal/Release 全输出、QA Native 快照、5555 负测、设备哈希、五快照、三类 instrumentation 和 watchdog 均已冻结。 | 先完成 `V1.9-SMB-SAFETY-1` RED→GREEN，再顺序实施压缩与 TXT；每个切片必须通过 Host、NDK、全量 Gradle、工件/设备哈希、QA/Candidate/ReleaseCheck seam 门禁和独立代码审核，真实 5556 SMB 闭环前最多标 `CODE_COMPLETE_HOST_PASS`。 |
+| V1.9-SMB-COMPRESS/TEXT | **代码门禁通过；5556 Required BLOCKED** | 三个切片已按顺序实现：可信 registry/HMAC、独立锁、目录 handle chain、同 handle/no-replace 事务、SecureWindowLease、当前目录 7z 单卷/分卷/密码、TXT 严格编码/分块只读/Native 冲突保存和浏览器回传。Host、Gradle、NDK、QA/Candidate/ReleaseCheck、三方哈希和敏感信息扫描通过。 | 需要用户授权的安全隔离目录、第二 SMB 客户端、真实网络/配额注入及可控进程阶段，完成 Candidate 绑定的 5556 单卷/分卷/密码/大文件/恢复/TXT 编码、IME、冲突、进程死亡和 secure-window 矩阵；完成前保持 `DEVICE_BLOCKED`。 |
 
 ## 当前阶段与下一切片
 
@@ -114,15 +133,15 @@ r29 x86_64、全量 Gradle 124 XML / 824 tests / 0 failure / 0 error / 0 skipped
 `docs/superpowers/plans/2026-08-05-browser-navigation-playlist-file-icons-test-plan.md` 和
 `docs/superpowers/reviews/2026-08-05-browser-navigation-playlist-file-icons-adversarial-review.md`。
 
-V1.9 原地 7z 压缩与 TXT 查看/编辑已按 V19 规格、压缩 V15 和 TXT V11 完成设计及测试计划终审，状态为
-`DESIGN_AND_TEST_PLAN_COMPLETE / CODE_NOT_STARTED`。实施顺序固定为共享安全前置
+V1.9 原地 7z 压缩与 TXT 查看/编辑已按 V19 规格、压缩 V15 和 TXT V11 完成实现，状态为
+`CODE_COMPLETE_HOST_PASS / DEVICE_BLOCKED`。实施顺序已完成：共享安全前置
 `V1.9-SMB-SAFETY-1`、压缩 `V1.9-SMB-COMPRESS-1`、文本 `V1.9-SMB-TEXT-EDIT-1`；入口见
 `docs/superpowers/specs/2026-08-05-smb-7z-compress-text-editor-design.md`、
 `docs/superpowers/plans/2026-08-05-smb-7z-compress-test-plan.md`、
 `docs/superpowers/plans/2026-08-05-smb-text-editor-test-plan.md` 和
 `docs/superpowers/reviews/2026-08-05-smb-7z-compress-text-editor-design-review.md`。
 
-未操作 5555；V145 已将当前 Debug APK 以 `adb install -r` 安装到 5556，未清理或重建 SMB 配置，未提交、未 push。V1.7-A、R0-7、V2、
+本轮未操作 5555 或 5556，未清理或重建 SMB 配置；V1.9 Candidate 未安装。V1.7-A、R0-7、V2、
 V1.5-ACCEPTANCE-2、R0-TIMELINE-PERF-4X 和既有取消/断网/超时/覆盖回滚/tmp/bak 证据保持原事实，
 多设备同步、云端同步和 80–100 GB 4K Remux 长窗口继续 Deferred。
 
@@ -139,10 +158,12 @@ R0-TIMELINE-PERF-4X 的 5556 证据保持有效，不以新阶段烟测替代。
 
 下一动作：
 
-1. 在 `192.168.192.159:5556` 使用既有 SMB 配置和用户授权隔离目录执行 V1.8 真机/NAS 矩阵；禁止操作 5555、uninstall、`pm clear` 或重建根配置。
-2. 先验证 ZIP、7z、RAR 单卷/分卷、正确/错误密码、缺卷、危险路径、CRC 和实际输出 SHA-256，再验证冲突、取消、断网、超时、覆盖回滚、生命周期和 `.tmp/.bak` 残留。
-3. 真机门禁完成后更新对抗审查和正式进度为 `Closed` 或记录精确失败项；在此之前不输出发布完成或下一发布阶段通过结论。
-4. V1.8 关闭后再恢复 `RELEASE-PACKAGE-COMPLIANCE-1`，随后才考虑 `V2-PLAYLIST-EDIT-1`；PiP/多窗口、删除外部文件、云同步和 80–100 GB 长窗口保持既定 `NOT_RUN`/Deferred 边界。
+1. 仅在具备安全隔离目录、第二 SMB 客户端、可控故障夹具和用户授权后，使用 Candidate 在
+   `192.168.192.159:5556` 执行剩余 V1.9 真机矩阵；禁止操作 5555、uninstall、`pm clear` 或重建根配置。
+2. 绑定 Candidate APK/Native 哈希验证单卷、分卷、密码、>4 GiB、解压 SHA、覆盖/恢复、TXT 编码、IME、
+   冲突、进程死亡和 secure-window；没有安全条件的场景继续标 `BLOCKED`。
+3. 真机门禁完成后再把对抗审核和正式进度更新为 `DEVICE_PASS` 或记录精确失败项；当前不得输出设备通过。
+4. V1.9 设备门禁关闭后再恢复发布合规阶段；PiP/多窗口、多设备、云同步和 80–100 GB 长窗口保持既定边界。
 
 ### 下一切片候选
 

@@ -10,7 +10,15 @@ std::string smb_build_entry_json(
         const char *name,
         bool is_directory,
         long long size,
-        long long mtime);
+        long long mtime,
+        int wire_type = -1,
+        uint64_t file_index = 0,
+        bool file_index_available = false,
+        bool mtime_ticks_available = false,
+        uint64_t mtime_ticks = 0,
+        bool change_time_ticks_available = false,
+        uint64_t change_time_ticks = 0,
+        const char *storage_identity = nullptr);
 
 /* 将标准 UTF-8 解码为 JNI NewString 所需的 UTF-16 码元。 */
 bool smb_utf8_to_utf16(const char *utf8, std::vector<uint16_t> &out);

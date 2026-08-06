@@ -1,5 +1,7 @@
 #include "smb_text_codec.h"
 
+#include <cstdio>
+#include <cstring>
 #include <iomanip>
 #include <sstream>
 
@@ -34,15 +36,63 @@ std::string smb_build_entry_json(
         const char *name,
         bool is_directory,
         long long size,
-        long long mtime) {
+        long long mtime,
+        int wire_type,
+        uint64_t file_index,
+        bool file_index_available,
+        bool mtime_ticks_available,
+        uint64_t mtime_ticks,
+        bool change_time_ticks_available,
+        uint64_t change_time_ticks,
+        const char *storage_identity) {
+    if (wire_type < 0) wire_type = is_directory ? 2 : 1;
     std::string json = "{\"name\":\"";
     json += json_escape_utf8(name);
-    json += "\",\"isDirectory\":";
+    json += "\",\"type\":";
+    json += std::to_string(wire_type);
+    json += ",\"isDirectory\":";
     json += is_directory ? "1" : "0";
     json += ",\"size\":";
     json += std::to_string(size);
     json += ",\"mtime\":";
     json += std::to_string(mtime);
+    json += ",\"mtimeTicksAvailable\":";
+    json += mtime_ticks_available ? "1" : "0";
+    json += ",\"mtimeTicks\":";
+    json += std::to_string(mtime_ticks_available ? mtime_ticks : 0);
+    json += ",\"changeTimeTicksAvailable\":";
+    json += change_time_ticks_available ? "1" : "0";
+    json += ",\"changeTimeTicks\":";
+    json += std::to_string(change_time_ticks_available ? change_time_ticks : 0);
+    json += ",\"fileIdentity\":";
+    if (file_index_available && file_index != 0) {
+        char index[17];
+        snprintf(index, sizeof(index), "%016llx",
+                 static_cast<unsigned long long>(file_index));
+        json += "\"";
+        json += index;
+        json += "\"";
+    } else {
+        json += "null";
+    }
+    json += ",\"storageIdentity\":";
+    bool valid_storage_identity = storage_identity && std::strlen(storage_identity) == 64;
+    if (valid_storage_identity) {
+        for (const char *value = storage_identity; *value; ++value) {
+            if (!((*value >= '0' && *value <= '9') ||
+                    (*value >= 'a' && *value <= 'f'))) {
+                valid_storage_identity = false;
+                break;
+            }
+        }
+    }
+    if (valid_storage_identity) {
+        json += "\"";
+        json += storage_identity;
+        json += "\"";
+    } else {
+        json += "null";
+    }
     json += "}";
     return json;
 }

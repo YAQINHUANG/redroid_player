@@ -266,6 +266,12 @@
             android:exported="false" />
 
         <activity
+            android:name=".text.TextEditorActivity"
+            android:theme="@style/AppTheme.Browser"
+            android:label="@string/text_editor_title"
+            android:exported="false" />
+
+        <activity
             android:name=".home.QuickAccessManageActivity"
             android:theme="@style/AppTheme.Browser"
             android:label="@string/quick_access_manage_title"
