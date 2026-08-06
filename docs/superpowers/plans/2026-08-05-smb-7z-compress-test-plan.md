@@ -34,6 +34,10 @@
   旧 Candidate 证据，不绑定最终 Candidate，安全夹具缺失项继续 `BLOCKED`。
 - V19 (2026-08-06): 共享安全复核补上恢复目录初始化失败即返回 `PROTOCOL` 的 fail-closed 契约；重新
   生成最终 Candidate/ReleaseCheck，并在最终 Candidate 上再次完成隔离目录单卷压缩/解压。
+- V20 (2026-08-06): 继续在最终 Candidate 的 5556 隔离目录验证密码提交、源归档自覆盖和有效视频覆盖。
+  密码提交未进入任务队列且未产生输出；源归档自覆盖被源/输出不相交策略拒绝；有效视频覆盖在
+  `captureDirectoryIdentity → smbStat` 阶段等待后取消，保持 `BLOCKED/NOT_RUN`，新增状态快照并确认
+  `SelfTest`、本地 Candidate 工件校验通过。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。先制造可解释的
 > RED，再做最小实现；不得弱化断言。完成后必须由非开发 Agent 对抗审核并运行全部门禁。
@@ -996,14 +1000,14 @@ SHA-256。至少保留一个 QA PREPARED 状态，在 `install -r` Candidate 后
 - Android 基线：`testDefaultDebugUnitTest :assembleDefaultDebug --rerun-tasks` 退出码 0；28 个 XML、
   163 tests、0 failure、0 error、0 skipped，Gradle `71 actionable tasks: 71 executed`。
 - 工件：`pwsh build_archive_variants.ps1` 的 QaSeam 退出码 0，seam 存在，三方 Native SHA-256 为
-  `78891690BE4711F60B288B4C1A77D7D7B2019E0374E7EA3CB0FDDA45FDDEF18B`，app/test APK SHA-256 分别为
-  `B6D13C0898053CBC70BC8EEBCE478673C9BC2F551EE03C9313C37C51EA8DC78A` 和
+  `B74AD80513B2040D93FBFDD149AFCDDB8B4D904A5F7FDE2E993C7E4204D5E656`，app/test APK SHA-256 分别为
+  `518DB972F54FF979755FD38A6D2820200D93528831B3BBABE752CA5856307E4A` 和
   `96232E6DE67ADA34596DB1A74FF3FB28C9FD98D1B149D0FD79CC20926A73CEF1`。Candidate 退出码 0、无 seam、
-  三方 Native SHA-256 为 `30C3F616A4EB06DF0968FD94C5DE5D80046D3A5479BC945A514A5DC6AB31952E`，universal
-  APK SHA-256 为 `03008E4ECDAEFEF361C5D12B664327412EE2400B1D77CEB3E314F3FD08F63A9B`。ReleaseCheck
-  退出码 0、无 seam、三方 Native SHA-256 为 `3D5ED29E1BB74F5FDE591E4BA1F788F24B0E278DBFDB9CBE101FDCC690F15DD8`，
-  universal APK SHA-256 为 `A7EDD216010CF71DDACD8E657B284666816D7E27AEA1308F0B147E6D97D05F99`，x86_64
-  split APK SHA-256 为 `3CABACB90507104B200642B8DDF1B944D776F121DA754E5B81E59C88AEB41CF5`；Candidate/Release
+  三方 Native SHA-256 为 `CE6925DAC446D8D4CEDC45911C2BC3E39312DE3D6149CCAB3B342DC66D201467`，universal
+  APK SHA-256 为 `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414`。ReleaseCheck
+  退出码 0、无 seam、三方 Native SHA-256 为 `CD0926C264B20225BB12AAC1C6E3D3EA3A8A51AD54C7F99570EAACCC50B33070`，
+  universal APK SHA-256 为 `060DF53F1DAA4CEADFC22A9E5451C6F3993619FA40CF710900006A2191CF2298`，x86_64
+  split APK SHA-256 为 `A3EDAE59BA9F6CA022612ADFFAF5A01FAEB3747AACB4F91EAA5465683B36B602`；Candidate/Release
   均无 seam。
 - 5556 Candidate 设备证据：显式使用 `192.168.192.159:5556`，在时间戳隔离目录
   `v19_20260806_0131` 对无密码 241.6 MB 视频完成单卷压缩和解压；传输列表两条记录均为“已完成/100%”，
@@ -1012,8 +1016,16 @@ SHA-256。至少保留一个 QA PREPARED 状态，在 `install -r` Candidate 后
   `.7z.001` 等输出。该项记录为 `BLOCKED/NOT_RUN`，不把解析器探测缺失卷的 stat 日志写成 Native 失败。
 - 旧 Candidate 密码证据：同一隔离目录曾完成密码压缩/同密码解压及源 SHA-256
   `e9bcf7cff16c70b70265a49a2769f5c319554f89135e28aee23b47d06176de0a`；因不是最终 Candidate 哈希，
-  不升级为最终 Candidate 的 `DEVICE_PASS`。大于 4 GiB、取消/断网/覆盖/恢复、第二客户端和 NO_SPACE
-  仍因无安全夹具保持 `BLOCKED`，Host/Fake 不替代设备证据。
+  不升级为最终 Candidate 的 `DEVICE_PASS`。
+- 最终 Candidate 密码复测：在 `v19_20260806_0131` 使用进程内唯一哨兵输入密码并在脚本结束清零；
+  提交按钮禁用后未进入传输列表，未出现新归档，返回后传输列表仍只有既有两条 `100%/已完成`，
+  快照和筛查日志不含密码。该项为 `BLOCKED/NOT_ENQUEUED`。
+- 最终 Candidate 覆盖复测：同名源归档输出自身未产生任务，符合源/输出路径不相交保护；随后以隔离目录
+  原始视频覆盖既有 `v19_candidate_final2.7z` 并勾选覆盖，提交在 `captureDirectoryIdentity → smbStat`
+  阶段等待约 20 秒后安全取消，未产生新任务或错误归档。取消后状态快照为
+  `app/build/archive-variants/device-state/20260806-080440165Z-overwrite-cancel/20260806-080443052Z-compression-state.json`；
+  `SelfTest` 与 `LOCAL_ARTIFACTS_OK` 通过。该项为 `BLOCKED/NOT_RUN`，不能以旧任务代替覆盖通过。
+- 大于 4 GiB、断网/恢复、第二客户端和 NO_SPACE 仍因无安全夹具保持 `BLOCKED`，Host/Fake 不替代设备证据。
 
 ## 完成检查表
 

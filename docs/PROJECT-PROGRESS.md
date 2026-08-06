@@ -10,6 +10,13 @@
   ReleaseCheck。最终 Candidate universal APK SHA-256 为 `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414`，
   Native 三方为 `CE6925DAC446D8D4CEDC45911C2BC3E39312DE3D6149CCAB3B342DC66D201467`；该 Candidate 在
   5556 隔离目录再次完成单卷压缩/解压，两条任务均为“已完成/100%”。
+- V158 (2026-08-06): 继续绑定最终 Candidate 在 5556 隔离目录复测密码、源归档自覆盖和有效视频覆盖：
+  密码提交未进入任务队列且未产生输出，源归档自覆盖未绕过源/输出不相交保护；有效视频覆盖在
+  `captureDirectoryIdentity → smbStat` 阶段等待约 20 秒后安全取消，传输列表仍只有两条历史
+  `100%/已完成`。本轮密码未进入日志、快照或 UI 证据；新增取消后配置快照
+  `app/build/archive-variants/device-state/20260806-080440165Z-overwrite-cancel/20260806-080443052Z-compression-state.json`，
+  `SelfTest` 与 `LOCAL_ARTIFACTS_OK` 通过。覆盖、密码、分卷及网络/恢复/第二客户端/NO_SPACE 仍按新鲜证据保持
+  `BLOCKED/NOT_RUN`；5555 未触碰，未 uninstall、`pm clear` 或重建 SMB 配置。
 - V156 (2026-08-06): 绑定最终 Candidate 重新完成 5556 隔离目录单卷无密码压缩与解压：
   `v19_20260806_0131` 中两条传输均为“已完成/100%”，最终 Candidate universal APK SHA-256 为
   `5076C17A5C1FE943054AA13CAFD7B8FA5875D3B2E941B3D1AD967B0C411A8B84`，Native 三方为
