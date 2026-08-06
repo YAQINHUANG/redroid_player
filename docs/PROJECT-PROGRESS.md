@@ -40,6 +40,10 @@
   延时抓取最终回到 `FileBrowserActivity`，因此仅记录为 SMB 视频入口读取成功，不升级为完整播放器或 `DEVICE_PASS`。
   最终压缩/Text 状态快照为 `20260806-090440086Z-compression-state.json` / `20260806-090441086Z-text-state.json`；
   QA 故障注入和跨工件恢复因无安全夹具、第二客户端或 capability 仍为 `BLOCKED`，5555 未触碰，未 uninstall、`pm clear` 或重建配置。
+- V162 (2026-08-06): 补正 Candidate 证据绑定：隔离目录无密码单卷压缩/解压“已完成/100%”属于此前
+  Candidate `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414`，不属于本轮修复后的
+  `E09A3E999ACEC1ABB49F2B7607B34762B01CF5737314C5A993256EA103B4F0D6`；本轮 Candidate 只记录视频入口读取、
+  VAAPI 和无新 ANR，避免旧包结果越过当前 `DEVICE_PASS` 边界。
 - V156 (2026-08-06): 绑定最终 Candidate 重新完成 5556 隔离目录单卷无密码压缩与解压：
   `v19_20260806_0131` 中两条传输均为“已完成/100%”，最终 Candidate universal APK SHA-256 为
   `5076C17A5C1FE943054AA13CAFD7B8FA5875D3B2E941B3D1AD967B0C411A8B84`，Native 三方为
@@ -129,7 +133,7 @@
 | 旧时间线基线 | `github/mpv-android/.git.bak.nested` 中的 `76433a1`，其父链含 `b6b80cb` |
 | 构建 | V161：Host runner 10/10；Gradle 28 个 XML / 163 tests / 0 failure / 0 error / 0 skipped；QaSeam、Candidate、ReleaseCheck 退出码均为 0。QaSeam Native 三方 SHA-256 为 `F43FE25B85E77AAE2A681410C9112CCB90D88D36A147BDA6CC9BCD4E5B00A0B1`，app/test APK SHA-256 为 `6312F421D29C1626D88317617F7D3641E557B49A9EA5835A61309FD6E453E34F` / `96232E6DE67ADA34596DB1A74FF3FB28C9FD98D1B149D0FD79CC20926A73CEF1`；最终 Candidate Native 三方 SHA-256 为 `7AFF3341534B6BB118C0816A0267C99D2D54CB2E89D2FAA4DC77C1362DE1D7D9`，universal APK SHA-256 为 `E09A3E999ACEC1ABB49F2B7607B34762B01CF5737314C5A993256EA103B4F0D6`；ReleaseCheck Native 三方 SHA-256 为 `CD06D197FEA3148B9E3B2C7117287B023790B004060032974BFAB7314450961F`，universal APK SHA-256 为 `3D1E5396B439005BCE6F3C9936B46321ED9448130AFBAFB9F997097171744888`，x86_64 split APK SHA-256 为 `4F76B839DB42FD9AF75B30F0D56B88C9E3AA911DED222A4B7C9D5C972F622E28`。Candidate/Release 无 seam，QaSeam 明确含 seam。 |
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
-| 新机 | `192.168.192.159:5556`；最终仅使用通用 Candidate 执行 `adb install -r -t`，`firstInstallTime=2026-07-30 08:37:54` 保持不变，设备 UI 保留既有 `172/172b` 根和原目录。隔离目录 `v19_20260806_0131` 的无密码单卷压缩、解压在 Candidate 上显示“已完成/100%”；本轮复测隔离视频入口时 Native 打开 `253294414` 字节 SMB 文件并命中 `vaapi-copy`，PID `57995` 延时仍存活且无新的应用 ANR，但最终界面回到 `FileBrowserActivity`，不升级为完整播放器通过。密码、分卷、TXT 本地夹具未绑定最终 Candidate 通过；状态快照持续保存在 `app/build/archive-variants/device-state/`，最新为 `20260806-090440086Z-compression-state.json` / `20260806-090441086Z-text-state.json`；未使用 uninstall、`pm clear` 或配置重建，5555 未操作。 |
+| 新机 | `192.168.192.159:5556`；最终仅使用通用 Candidate 执行 `adb install -r -t`，`firstInstallTime=2026-07-30 08:37:54` 保持不变，设备 UI 保留既有 `172/172b` 根和原目录。隔离目录 `v19_20260806_0131` 的无密码单卷压缩、解压“已完成/100%”证据绑定此前 Candidate SHA-256 `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414`，不绑定本轮 `E09A3E999ACEC1ABB49F2B7607B34762B01CF5737314C5A993256EA103B4F0D6`；本轮复测隔离视频入口时 Native 打开 `253294414` 字节 SMB 文件并命中 `vaapi-copy`，PID `57995` 延时仍存活且无新的应用 ANR，但最终界面回到 `FileBrowserActivity`，不升级为完整播放器通过。密码、分卷、TXT 本地夹具未绑定本轮 Candidate 通过；状态快照持续保存在 `app/build/archive-variants/device-state/`，最新为 `20260806-090440086Z-compression-state.json` / `20260806-090441086Z-text-state.json`；未使用 uninstall、`pm clear` 或配置重建，5555 未操作。 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
 
 ## 已确认完成但仍需保持回归
@@ -157,7 +161,7 @@
 | BROWSER-ENTRY-METADATA | **Closed（V131 已提交）** | 文件夹显示直接子项数量和更新时间，文件显示大小和更新时间；V131 补充阻止旧代次计数污染缓存，并以目录加载代次闸门拒绝刷新、下钻或返回期间晚到的旧列表。5556 连续刷新与切换回归显示正确目录及 `0/1/2/4/6 项` 等实际元信息。 | 维持目录刷新、搜索/仅视频过滤、滚动回收和 SMB 失败占位回归；不递归统计，不把该功能扩展为目录总大小或播放器性能门禁。 |
 | TECH-DEBT-B | **代码门禁 Closed；发布阶段 PASS-WARN（允许进入下一阶段）** | SMB browse 错误码改为 rc/errno/NT 状态稳定映射，list/stat 错误码在单次 JNI 调用内返回；复合 stat/rename/mkdir/unlink/rmdir 改为调用栈持有的 raw PDU 状态，根写操作双层拒绝；`ActivityUiGate`、命令销毁 token、媒体代次复核、删除 UI 延迟、异步收藏生命周期、目录动作代次、跨 DAO 锁和旧 NT 状态清理已接入。V134 对 Activity/时间线/删除顺序/SMB 映射、Unicode、动态 JSON 和并发追加失败回归并关闭代码问题；用户人工反馈 stat/异步收藏/真实长按正常。 | 自动门禁、Native、APK SHA、5556 核心 ADB 和用户人工 Required 项通过；PiP/多窗口按用户决策暂不纳入本阶段门禁，状态为 `NOT_RUN` 而非 PASS；删除为 `NOT_RUN_EXTERNAL`，不阻塞进入下一阶段。 |
 | V1.8-SMB-EXTRACT-1 | **代码门禁通过；外部验收 Required** | Kotlin 分卷/路径/manifest/大小安全合约、密码清零、队列/UI、完整 7-Zip 26.02 静态闭包、SMB 随机读/分卷回调、密码/CRC、实际写入限额、取消/进度和 `.tmp/.bak` 原子事务已接通；Host/NDK/Gradle 门禁通过。 | 在 `192.168.192.159:5556` 使用既有 SMB 配置和隔离目录完成 ZIP、7z、RAR 单卷/分卷、密码、缺卷、CRC、危险路径、冲突、取消、断网、超时、覆盖、生命周期及残留矩阵；完成前保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`，不得宣称 Closed。 |
-| V1.9-SMB-COMPRESS/TEXT | **代码门禁通过；5556 部分验证，Required 仍 BLOCKED** | 三个切片已按顺序实现：可信 registry/HMAC、独立锁、目录 handle chain、同 handle/no-replace 事务、SecureWindowLease、当前目录 7z 单卷/分卷/密码、TXT 严格编码/分块只读/Native 冲突保存和浏览器回传；本轮补上 `smb_add_root` 根配置代次与锁边界修复。Host、Gradle、NDK、QA/Candidate/ReleaseCheck、三方哈希和敏感信息扫描通过；最终 Candidate 已取得隔离目录无密码单卷压缩/解压 UI 证据，并取得隔离视频入口读取与 VAAPI 日志证据。 | 100 MiB 分卷提交前卡在目录身份阶段未入队；密码最终 Candidate、>4 GiB、取消/断网/覆盖/恢复、TXT 编码/IME/冲突/进程死亡/secure-window、完整播放器并行、第二客户端和 NO_SPACE 仍需安全夹具或保持 `BLOCKED`，不得升级为 `DEVICE_PASS`。 |
+| V1.9-SMB-COMPRESS/TEXT | **代码门禁通过；5556 部分验证，Required 仍 BLOCKED** | 三个切片已按顺序实现：可信 registry/HMAC、独立锁、目录 handle chain、同 handle/no-replace 事务、SecureWindowLease、当前目录 7z 单卷/分卷/密码、TXT 严格编码/分块只读/Native 冲突保存和浏览器回传；本轮补上 `smb_add_root` 根配置代次与锁边界修复。Host、Gradle、NDK、QA/Candidate/ReleaseCheck、三方哈希和敏感信息扫描通过；隔离目录无密码单卷压缩/解压 UI 证据绑定此前 Candidate `7F0465…`，本轮 `E09A3…` 仅取得隔离视频入口读取与 VAAPI 日志证据。 | 100 MiB 分卷提交前卡在目录身份阶段未入队；密码最终 Candidate、>4 GiB、取消/断网/覆盖/恢复、TXT 编码/IME/冲突/进程死亡/secure-window、完整播放器并行、第二客户端和 NO_SPACE 仍需安全夹具或保持 `BLOCKED`，不得升级为 `DEVICE_PASS`。 |
 
 ## 当前阶段与下一切片
 
