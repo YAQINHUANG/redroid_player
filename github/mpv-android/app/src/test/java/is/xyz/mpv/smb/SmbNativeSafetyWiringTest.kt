@@ -114,11 +114,11 @@ class SmbNativeSafetyWiringTest {
             source.indexOf("int smb_add_root"),
             source.indexOf("void smb_remove_root")
         )
-        assertTrue(addRootBody.contains("invalidate_browse_session(rootId)"))
+        assertTrue(addRootBody.contains("invalidate_browse_session(rootId,"))
     }
 
     @Test
-    fun `Native重复根配置不得失效会话且更新失效必须原子执行`() {
+    fun `Native重复根配置不得失效会话且会话失效不得持有根配置锁`() {
         val addRootBody = source.substring(
             source.indexOf("int smb_add_root"),
             source.indexOf("void smb_remove_root")
@@ -127,10 +127,10 @@ class SmbNativeSafetyWiringTest {
         assertTrue(addRootBody.contains("same_root_config"))
         val updateIndex = addRootBody.indexOf("g_roots[rootId] = cfg")
         val unlockIndex = addRootBody.indexOf("pthread_mutex_unlock(&g_roots_mutex)")
-        val invalidateIndex = addRootBody.indexOf("invalidate_browse_session(rootId)")
+        val invalidateIndex = addRootBody.indexOf("invalidate_browse_session(rootId,")
         assertTrue(updateIndex >= 0)
-        assertTrue(invalidateIndex > updateIndex)
-        assertTrue(unlockIndex > invalidateIndex)
+        assertTrue(unlockIndex > updateIndex)
+        assertTrue(invalidateIndex > unlockIndex)
     }
 
     @Test
@@ -510,17 +510,15 @@ class SmbNativeSafetyWiringTest {
     }
 
     @Test
-    fun `根配置更新必须在发布前原子失效旧会话`() {
+    fun `根配置更新必须以代次阻止旧会话复用`() {
         val addRootBody = source.substring(
             source.indexOf("int smb_add_root"),
             source.indexOf("void smb_remove_root")
         )
-        val updateIndex = addRootBody.indexOf("g_roots[rootId] = cfg")
-        val invalidateIndex = addRootBody.indexOf("invalidate_browse_session(rootId)")
-        val unlockIndex = addRootBody.indexOf("pthread_mutex_unlock(&g_roots_mutex)")
-        assertTrue(updateIndex >= 0)
-        assertTrue(invalidateIndex > updateIndex)
-        assertTrue(unlockIndex > invalidateIndex)
+        assertTrue(addRootBody.contains("cfg.generation"))
+        assertTrue(addRootBody.contains("invalidate_browse_session(rootId, config_generation)"))
+        assertTrue(source.contains("uint64_t config_generation"))
+        assertTrue(source.contains("sess->config_generation != cfg.generation"))
     }
 
     @Test

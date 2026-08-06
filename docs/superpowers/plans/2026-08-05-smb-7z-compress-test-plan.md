@@ -44,6 +44,13 @@
   `listDir`/`stat` 协程都定位到 `smb_add_root` 全局锁等待，未取得打开终态。进程被系统结束后仅以
   显式 `am start` 恢复到 Home/SMB 根；该结果使当前 Candidate 的播放并发和依赖目录身份的压缩设备项继续
   `BLOCKED/NOT_RUN`，不把恢复后的 UI 可见误写成 SMB 功能通过。
+- V23 (2026-08-06): 针对 V22 的 ANR 增加根配置 `generation` 与会话换代回归，使 `smb_add_root` 不再持有
+  `g_roots_mutex` 等待正在运行的 SMB 会话；旧会话不得被新配置复用。最终 Gradle 为 28 个 XML、163 tests、
+  0 failure、0 error、0 skipped，Host 10/10，Candidate Native 三方为
+  `7AFF3341534B6BB118C0816A0267C99D2D54CB2E89D2FAA4DC77C1362DE1D7D9`，Candidate universal APK 为
+  `E09A3E999ACEC1ABB49F2B7607B34762B01CF5737314C5A993256EA103B4F0D6`。最终 Candidate 5556 点击既有隔离视频后
+  打开 SMB 文件并命中 VAAPI，未出现本次新的 ANR；延时后回到浏览器，故不宣称完整播放或压缩并行 `DEVICE_PASS`。
+  分卷、密码、覆盖、>4 GiB、断网/恢复、第二客户端、NO_SPACE 及 QA 注入仍按安全条件保持 `BLOCKED/NOT_RUN`。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。先制造可解释的
 > RED，再做最小实现；不得弱化断言。完成后必须由非开发 Agent 对抗审核并运行全部门禁。
@@ -1038,6 +1045,10 @@ SHA-256。至少保留一个 QA PREPARED 状态，在 `install -r` Candidate 后
   `smb_add_root` 全局锁等待，主线程与多个目录/stat worker 同时受阻。普通显式启动后 PID `57661` 恢复
   Home/SMB 根，但未再次进入视频、属性或压缩入口；本项记录为当前 Candidate 的新鲜失败证据，仍未改变
   唯一源文件或 SMB 配置。
+- 针对上述失败已完成最小 Native 修复：回归先以旧锁顺序 RED，再以根配置代次和锁释放后会话失效 GREEN。
+  最终 Candidate 在显式 5556 上再次打开隔离视频，Native 日志显示 `253294414` 字节 SMB 文件和
+  `vaapi-copy`，PID `57995` 延时仍存活且无新的应用 ANR；最终界面回到浏览器，仅作为入口读取证据，播放器完整状态和
+  压缩并行仍为 `BLOCKED/NOT_RUN`。最终快照为 `20260806-090440086Z-compression-state.json`，QA 注入与跨工件恢复因无夹具/第二客户端/capability 为 `BLOCKED`。
 
 ## 完成检查表
 

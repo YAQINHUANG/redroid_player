@@ -39,6 +39,12 @@
   与多个目录/stat worker 均在 `smb_add_root` 全局锁等待，未取得打开完成或稳定错误终态。进程被系统结束后
   仅以显式 `am start` 恢复到 Home/SMB 根；真实 TXT 入口仍无安全副本，编辑、保存、IME、冲突和返回滚动
   不执行、不升级为通过。
+- V18 (2026-08-06): 针对共享 Native 根配置锁等待增加 `generation` 回归和锁边界修复。最终 Gradle 为
+  28 个 XML、163 tests、0 failure、0 error、0 skipped，Host 10/10，Candidate Native 三方为
+  `7AFF3341534B6BB118C0816A0267C99D2D54CB2E89D2FAA4DC77C1362DE1D7D9`，Candidate universal APK 为
+  `E09A3E999ACEC1ABB49F2B7607B34762B01CF5737314C5A993256EA103B4F0D6`。最终 Candidate 5556 视频入口复测打开 SMB
+  文件并命中 VAAPI，未出现本次新的 ANR；没有安全 TXT 副本，编码、2/10 MiB、编辑、IME、冲突、进程死亡和返回滚动
+  继续 `BLOCKED/NOT_RUN`，不把入口探针升级为 TXT `DEVICE_PASS`。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。每个行为先有
 > 可解释 RED，再做最小实现；禁止用替换字符、弱化大小边界或 Kotlin 预检绕过 Native 权威校验。
@@ -928,6 +934,10 @@ instrumentation 调用拒绝。最终 `DEVICE_PASS` 只绑定 Candidate app/Nati
 - 后续点击既有隔离 SMB 视频后，`08:22:54` 记录 `is.xyz.mpv/.home.HomeActivity` ANR；ANR 栈显示
   `smb_add_root` 全局锁等待，多个目录/stat worker 同时受阻。系统结束进程后显式启动恢复 PID `57661`，
   Home/SMB 根可见；未重装、未清数据、未修改 SMB 配置，TXT 设备门禁继续为 `BLOCKED/NOT_RUN`。
+- 已用最小 Native 根配置代次修复该锁等待：最终 Candidate 在显式 5556 上再次打开隔离 SMB 视频，日志出现
+  `253294414` 字节文件和 `vaapi-copy`，PID `57995` 延时仍存活且无新的应用 ANR；最终回到浏览器，不能替代真实 TXT
+  编辑器/IME/事务验收。最终 Text 状态快照为 `20260806-090441086Z-text-state.json`；Text QA 注入和跨工件恢复因无安全夹具、
+  第二客户端或 capability 为 `BLOCKED`。
 
 ## 完成检查表
 

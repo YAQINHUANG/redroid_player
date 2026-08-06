@@ -73,6 +73,7 @@ struct SmbRootConfig {
     std::string pass;
     std::string share;
     std::string subpath;
+    uint64_t generation;
 };
 
 static std::string smb_storage_identity(
@@ -83,6 +84,7 @@ struct SmbBrowseSession {
     struct smb2_context *smb2;
     bool connected;
     time_t last_access;
+    uint64_t config_generation;
     pthread_mutex_t mutex;  // 序列化该 session 的所有 libsmb2 调用
 };
 
@@ -659,6 +661,7 @@ static void write_operation_error(int *error_code, int code) {
 
 static std::unordered_map<long, SmbRootConfig> g_roots;
 static pthread_mutex_t g_roots_mutex = PTHREAD_MUTEX_INITIALIZER;
+static uint64_t g_next_root_generation = 0;
 
 static std::unordered_map<long, SmbBrowseSession*> g_browse_sessions;
 static pthread_mutex_t g_sessions_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -1300,14 +1303,17 @@ const char *smb_get_last_error(void) {
 
 /* ============ V1 多根管理 ============ */
 
-static void invalidate_browse_session(long rootId) {
+static void invalidate_browse_session(long rootId, uint64_t generation) {
     pthread_mutex_lock(&g_sessions_mutex);
     auto it = g_browse_sessions.find(rootId);
     if (it != g_browse_sessions.end()) {
         SmbBrowseSession *sess = it->second;
         pthread_mutex_lock(&sess->mutex);
-        /* 配置切换期间不得再发同步 disconnect，直接关闭旧上下文。 */
-        destroy_browse_session_locked(sess, false);
+        if (sess->config_generation != generation) {
+            /* 配置切换期间不得再发同步 disconnect，直接关闭旧上下文。 */
+            destroy_browse_session_locked(sess, false);
+            sess->config_generation = generation;
+        }
         pthread_mutex_unlock(&sess->mutex);
     }
     pthread_mutex_unlock(&g_sessions_mutex);
@@ -1343,15 +1349,21 @@ int smb_add_root(long rootId, const char *host, int port,
     cfg.subpath = subpath ? subpath : "";
 
     bool config_changed = false;
+    uint64_t config_generation = 0;
     pthread_mutex_lock(&g_roots_mutex);
     auto existing = g_roots.find(rootId);
     if (existing == g_roots.end() || !same_root_config(existing->second, cfg)) {
+        cfg.generation = ++g_next_root_generation;
         g_roots[rootId] = cfg;
         config_changed = true;
-        /* roots -> sessions -> session，与会话获取保持同一锁顺序。 */
-        invalidate_browse_session(rootId);
+        config_generation = cfg.generation;
+    } else {
+        cfg.generation = existing->second.generation;
     }
     pthread_mutex_unlock(&g_roots_mutex);
+
+    /* 会话失效可能等待正在进行的 SMB 操作，不能持有根配置锁。 */
+    if (config_changed) invalidate_browse_session(rootId, config_generation);
 
     ALOGI(
         "smb_stream: root configured: rootId=%ld host=%s port=%d share=%s subpath=%s changed=%d",
@@ -1433,6 +1445,7 @@ static SmbBrowseSession *get_or_create_browse_session(
         sess->smb2 = nullptr;
         sess->connected = false;
         sess->last_access = 0;
+        sess->config_generation = 0;
         pthread_mutex_init(&sess->mutex, nullptr);
         g_browse_sessions[rootId] = sess;
     }
@@ -1440,6 +1453,12 @@ static SmbBrowseSession *get_or_create_browse_session(
     pthread_mutex_lock(&sess->mutex);
     pthread_mutex_unlock(&g_sessions_mutex);
     pthread_mutex_unlock(&g_roots_mutex);
+
+    if (sess->config_generation != cfg.generation) {
+        /* 根配置已换代，旧连接不能被新路径快照复用。 */
+        destroy_browse_session_locked(sess, false);
+        sess->config_generation = cfg.generation;
+    }
 
     /* 检查空闲超时：超过 5 分钟未使用则重连 */
     time_t now = time(NULL);
