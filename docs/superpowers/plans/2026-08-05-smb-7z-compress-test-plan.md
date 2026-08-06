@@ -40,6 +40,10 @@
   `SelfTest`、本地 Candidate 工件校验通过。
 - V21 (2026-08-06): 追加只读 SMB 探针：隔离目录刷新和多次 `list_dir` 返回 `OK`，视频属性触发的
   `smb_stat` 只有开始日志且无完成/失败终态；不再把该外部 I/O 卡住误判为压缩代码通过或失败。
+- V22 (2026-08-06): 继续 5556 探针时点击既有隔离 SMB 视频触发应用 ANR；系统 ANR 栈将主线程和多个
+  `listDir`/`stat` 协程都定位到 `smb_add_root` 全局锁等待，未取得打开终态。进程被系统结束后仅以
+  显式 `am start` 恢复到 Home/SMB 根；该结果使当前 Candidate 的播放并发和依赖目录身份的压缩设备项继续
+  `BLOCKED/NOT_RUN`，不把恢复后的 UI 可见误写成 SMB 功能通过。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。先制造可解释的
 > RED，再做最小实现；不得弱化断言。完成后必须由非开发 Agent 对抗审核并运行全部门禁。
@@ -1030,6 +1034,10 @@ SHA-256。至少保留一个 QA PREPARED 状态，在 `install -r` Candidate 后
 - 大于 4 GiB、断网/恢复、第二客户端和 NO_SPACE 仍因无安全夹具保持 `BLOCKED`，Host/Fake 不替代设备证据。
 - 只读探针后隔离目录仍可刷新、视频与归档大小仍可见；Native 日志继续显示 `list_dir OK`，但属性 stat
   无稳定 rc/NT status。该现象进一步固定密码、覆盖和目录身份提交的 `BLOCKED` 边界，不改变唯一源文件。
+- 后续点击既有隔离视频后，`08:22:54` 发生 `is.xyz.mpv/.home.HomeActivity` ANR；系统堆栈显示
+  `smb_add_root` 全局锁等待，主线程与多个目录/stat worker 同时受阻。普通显式启动后 PID `57661` 恢复
+  Home/SMB 根，但未再次进入视频、属性或压缩入口；本项记录为当前 Candidate 的新鲜失败证据，仍未改变
+  唯一源文件或 SMB 配置。
 
 ## 完成检查表
 

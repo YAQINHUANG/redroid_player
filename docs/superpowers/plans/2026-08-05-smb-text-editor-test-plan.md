@@ -35,6 +35,10 @@
 - V16 (2026-08-06): 最终 Candidate 5556 只读探针确认隔离目录 `list_dir` 可用，但视频属性 `smb_stat`
   无完成/失败终态；根目录 `172` 搜索 `txt` 返回“无匹配项目”。新增 Text 状态快照，真实 TXT 夹具、
   编辑和 IME 门禁继续保持 `BLOCKED/NOT_RUN`。
+- V17 (2026-08-06): 继续 5556 只读探针时点击既有隔离 SMB 视频触发应用 ANR；系统 ANR 栈显示主线程
+  与多个目录/stat worker 均在 `smb_add_root` 全局锁等待，未取得打开完成或稳定错误终态。进程被系统结束后
+  仅以显式 `am start` 恢复到 Home/SMB 根；真实 TXT 入口仍无安全副本，编辑、保存、IME、冲突和返回滚动
+  不执行、不升级为通过。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。每个行为先有
 > 可解释 RED，再做最小实现；禁止用替换字符、弱化大小边界或 Kotlin 预检绕过 Native 权威校验。
@@ -921,6 +925,9 @@ instrumentation 调用拒绝。最终 `DEVICE_PASS` 只绑定 Candidate app/Nati
   等待后没有稳定完成/失败码；根目录 `172` 搜索 `txt` 返回“无匹配项目”。本轮 Text 状态快照为
   `app/build/archive-variants/device-state/20260806-081335486Z-stat-txt-probe/20260806-081336184Z-text-state.json`；
   没有安全 SMB TXT 副本，未执行编辑、保存、IME、冲突或返回滚动验收。
+- 后续点击既有隔离 SMB 视频后，`08:22:54` 记录 `is.xyz.mpv/.home.HomeActivity` ANR；ANR 栈显示
+  `smb_add_root` 全局锁等待，多个目录/stat worker 同时受阻。系统结束进程后显式启动恢复 PID `57661`，
+  Home/SMB 根可见；未重装、未清数据、未修改 SMB 配置，TXT 设备门禁继续为 `BLOCKED/NOT_RUN`。
 
 ## 完成检查表
 

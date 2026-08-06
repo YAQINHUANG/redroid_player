@@ -22,6 +22,13 @@
   返回“无匹配项目”。新增 Text 状态快照
   `app/build/archive-variants/device-state/20260806-081335486Z-stat-txt-probe/20260806-081336184Z-text-state.json`；
   真实 TXT 编辑、压缩密码/覆盖提交和网络/恢复矩阵仍保持 `BLOCKED/NOT_RUN`。5555 未触碰，未修改 SMB 配置。
+- V160 (2026-08-06): 继续 5556 只读探针时，点击既有隔离 SMB 视频后应用进程出现新鲜 ANR：
+  `08:22:54` 系统记录 `is.xyz.mpv/.home.HomeActivity` 输入分发超时；ANR 栈显示主线程在
+  `MPVActivity.onCreate → BaseMPVView.loadSmbConfig → smb_add_root` 等待 Native 全局锁，多个
+  `listDir`/`stat` 后台协程也在同一 `smb_add_root` 入口等待，未取得打开完成或稳定错误终态。系统结束该进程后，
+  仅用显式 `am start -n is.xyz.mpv/.home.HomeActivity` 恢复，新 PID `57661` 可回到 Home 和 SMB 根，
+  既有 `172`/`172b` 配置入口仍可见；未重装、未清数据、未操作 5555、未修改 SMB 配置。该 ANR 将当前
+  Candidate 的 SMB 播放/目录并发设备证据保持为失败边界，不升级任何 V1.9 `DEVICE_PASS`。
 - V156 (2026-08-06): 绑定最终 Candidate 重新完成 5556 隔离目录单卷无密码压缩与解压：
   `v19_20260806_0131` 中两条传输均为“已完成/100%”，最终 Candidate universal APK SHA-256 为
   `5076C17A5C1FE943054AA13CAFD7B8FA5875D3B2E941B3D1AD967B0C411A8B84`，Native 三方为
