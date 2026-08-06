@@ -17,6 +17,11 @@
   `app/build/archive-variants/device-state/20260806-080440165Z-overwrite-cancel/20260806-080443052Z-compression-state.json`，
   `SelfTest` 与 `LOCAL_ARTIFACTS_OK` 通过。覆盖、密码、分卷及网络/恢复/第二客户端/NO_SPACE 仍按新鲜证据保持
   `BLOCKED/NOT_RUN`；5555 未触碰，未 uninstall、`pm clear` 或重建 SMB 配置。
+- V159 (2026-08-06): 追加最终 Candidate 的只读 SMB/TXT 探针：隔离目录刷新和多次 `list_dir` 均返回
+  `OK`，视频属性触发的 `smb_stat` 只留下开始日志、未出现完成或失败终态；根目录 `172` 搜索 `txt`
+  返回“无匹配项目”。新增 Text 状态快照
+  `app/build/archive-variants/device-state/20260806-081335486Z-stat-txt-probe/20260806-081336184Z-text-state.json`；
+  真实 TXT 编辑、压缩密码/覆盖提交和网络/恢复矩阵仍保持 `BLOCKED/NOT_RUN`。5555 未触碰，未修改 SMB 配置。
 - V156 (2026-08-06): 绑定最终 Candidate 重新完成 5556 隔离目录单卷无密码压缩与解压：
   `v19_20260806_0131` 中两条传输均为“已完成/100%”，最终 Candidate universal APK SHA-256 为
   `5076C17A5C1FE943054AA13CAFD7B8FA5875D3B2E941B3D1AD967B0C411A8B84`，Native 三方为

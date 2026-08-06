@@ -32,6 +32,9 @@
   继续明确为 `BLOCKED/NOT_RUN`。
 - V15 (2026-08-06): 共享安全复核补上恢复目录初始化失败即返回 `PROTOCOL` 的 fail-closed 契约；
   Candidate/ReleaseCheck 重新构建，TXT 真实 SMB 证据边界不变。
+- V16 (2026-08-06): 最终 Candidate 5556 只读探针确认隔离目录 `list_dir` 可用，但视频属性 `smb_stat`
+  无完成/失败终态；根目录 `172` 搜索 `txt` 返回“无匹配项目”。新增 Text 状态快照，真实 TXT 夹具、
+  编辑和 IME 门禁继续保持 `BLOCKED/NOT_RUN`。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。每个行为先有
 > 可解释 RED，再做最小实现；禁止用替换字符、弱化大小边界或 Kotlin 预检绕过 Native 权威校验。
@@ -899,21 +902,25 @@ instrumentation 调用拒绝。最终 `DEVICE_PASS` 只绑定 Candidate app/Nati
 - Android 基线：`testDefaultDebugUnitTest :assembleDefaultDebug --rerun-tasks` 退出码 0；28 个 XML、
   163 tests、0 failure、0 error、0 skipped，Gradle `71 actionable tasks: 71 executed`。
 - 工件：QaSeam 退出码 0，seam 存在，三方 Native SHA-256 为
-  `78891690BE4711F60B288B4C1A77D7D7B2019E0374E7EA3CB0FDDA45FDDEF18B`，app/test APK SHA-256 为
-  `B6D13C0898053CBC70BC8EEBCE478673C9BC2F551EE03C9313C37C51EA8DC78A` 和
+  `B74AD80513B2040D93FBFDD149AFCDDB8B4D904A5F7FDE2E993C7E4204D5E656`，app/test APK SHA-256 为
+  `518DB972F54FF979755FD38A6D2820200D93528831B3BBABE752CA5856307E4A` 和
   `96232E6DE67ADA34596DB1A74FF3FB28C9FD98D1B149D0FD79CC20926A73CEF1`。Candidate 退出码 0、无 seam、
-  三方 Native SHA-256 为 `30C3F616A4EB06DF0968FD94C5DE5D80046D3A5479BC945A514A5DC6AB31952E`，
-  universal APK SHA-256 为 `03008E4ECDAEFEF361C5D12B664327412EE2400B1D77CEB3E314F3FD08F63A9B`。
+  三方 Native SHA-256 为 `CE6925DAC446D8D4CEDC45911C2BC3E39312DE3D6149CCAB3B342DC66D201467`，
+  universal APK SHA-256 为 `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414`。
   ReleaseCheck 退出码 0、无 seam、三方 Native SHA-256 为
-  `3D5ED29E1BB74F5FDE591E4BA1F788F24B0E278DBFDB9CBE101FDCC690F15DD8`，universal APK SHA-256 为
-  `A7EDD216010CF71DDACD8E657B284666816D7E27AEA1308F0B147E6D97D05F99`，x86_64 split APK SHA-256 为
-  `3CABACB90507104B200642B8DDF1B944D776F121DA754E5B81E59C88AEB41CF5`；Candidate/Release 均无 seam。
+  `CD0926C264B20225BB12AAC1C6E3D3EA3A8A51AD54C7F99570EAACCC50B33070`，universal APK SHA-256 为
+  `060DF53F1DAA4CEADFC22A9E5451C6F3993619FA40CF710900006A2191CF2298`，x86_64 split APK SHA-256 为
+  `A3EDAE59BA9F6CA022612ADFFAF5A01FAEB3747AACB4F91EAA5465683B36B602`；Candidate/Release 均无 seam。
 - 5556 设备边界：Candidate 仅通过显式 `192.168.192.159:5556` 安装，保留 `device-state` 快照；
   本地 UTF-8 小文件与略大于 2 MiB 文件只推送到隔离的 `/sdcard/Download` 夹具目录，应用文本入口要求
   SMB `rootId/path`，没有本地到 SMB 的上传入口，因此未把本地夹具当作 TXT 设备通过。
 - `RunQaOnly -Suite Text` 按计划返回 `BLOCKED`（没有授权故障注入 capability）；`SelfTest` 和
   `CaptureState` 通过。真实 5556 编码/边界/IME/secure-window/冲突/第二客户端/进程死亡和安全网络事务
   仍为 `BLOCKED/NOT_RUN`，不以 Host/Fake 或 ADB XML 替代设备证据；5555 未触碰，SMB 配置未修改。
+- 新鲜 5556 探针：隔离目录刷新和 `list_dir` 多次返回 `OK`，但视频属性触发的 `smb_stat` 只有开始日志，
+  等待后没有稳定完成/失败码；根目录 `172` 搜索 `txt` 返回“无匹配项目”。本轮 Text 状态快照为
+  `app/build/archive-variants/device-state/20260806-081335486Z-stat-txt-probe/20260806-081336184Z-text-state.json`；
+  没有安全 SMB TXT 副本，未执行编辑、保存、IME、冲突或返回滚动验收。
 
 ## 完成检查表
 

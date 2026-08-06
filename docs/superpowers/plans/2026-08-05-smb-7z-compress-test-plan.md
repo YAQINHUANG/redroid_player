@@ -38,6 +38,8 @@
   密码提交未进入任务队列且未产生输出；源归档自覆盖被源/输出不相交策略拒绝；有效视频覆盖在
   `captureDirectoryIdentity → smbStat` 阶段等待后取消，保持 `BLOCKED/NOT_RUN`，新增状态快照并确认
   `SelfTest`、本地 Candidate 工件校验通过。
+- V21 (2026-08-06): 追加只读 SMB 探针：隔离目录刷新和多次 `list_dir` 返回 `OK`，视频属性触发的
+  `smb_stat` 只有开始日志且无完成/失败终态；不再把该外部 I/O 卡住误判为压缩代码通过或失败。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。先制造可解释的
 > RED，再做最小实现；不得弱化断言。完成后必须由非开发 Agent 对抗审核并运行全部门禁。
@@ -1026,6 +1028,8 @@ SHA-256。至少保留一个 QA PREPARED 状态，在 `install -r` Candidate 后
   `app/build/archive-variants/device-state/20260806-080440165Z-overwrite-cancel/20260806-080443052Z-compression-state.json`；
   `SelfTest` 与 `LOCAL_ARTIFACTS_OK` 通过。该项为 `BLOCKED/NOT_RUN`，不能以旧任务代替覆盖通过。
 - 大于 4 GiB、断网/恢复、第二客户端和 NO_SPACE 仍因无安全夹具保持 `BLOCKED`，Host/Fake 不替代设备证据。
+- 只读探针后隔离目录仍可刷新、视频与归档大小仍可见；Native 日志继续显示 `list_dir OK`，但属性 stat
+  无稳定 rc/NT status。该现象进一步固定密码、覆盖和目录身份提交的 `BLOCKED` 边界，不改变唯一源文件。
 
 ## 完成检查表
 
