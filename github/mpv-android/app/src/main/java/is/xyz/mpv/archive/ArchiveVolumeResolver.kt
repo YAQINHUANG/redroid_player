@@ -51,10 +51,15 @@ object ArchiveVolumeResolver {
         if (!hasContiguousVolumes(ordered.map { it.second })) {
             return ArchiveContractResult.Failure(ArchiveErrorCode.MISSING_VOLUME)
         }
+        val canonicalPath = if (selectedInfo.family == "zip") {
+            ordered.firstOrNull { it.second.terminal }?.first?.path
+        } else {
+            ordered.firstOrNull()?.first?.path
+        } ?: return ArchiveContractResult.Failure(ArchiveErrorCode.UNSUPPORTED_FORMAT)
         return ArchiveContractResult.Success(
             ArchiveVolumeSet(
                 format = selectedInfo.format,
-                canonicalArchivePath = ordered.first().first.path,
+                canonicalArchivePath = canonicalPath,
                 volumePaths = ordered.map { it.first.path }
             )
         )

@@ -7,7 +7,7 @@ import org.junit.Test
 class ArchiveVolumeResolverTest {
 
     @Test
-    fun `任意 ZIP 分卷定位 z01 为规范首卷`() {
+    fun `任意 ZIP 分卷按 z01 排序并以 zip 入口`() {
         val result = ArchiveVolumeResolver.resolve(
             selected = ArchiveVolume(7L, "downloads/movie.z02"),
             candidates = listOf(
@@ -20,7 +20,7 @@ class ArchiveVolumeResolverTest {
         assertTrue(result is ArchiveContractResult.Success)
         val set = (result as ArchiveContractResult.Success).value
         assertEquals(ArchiveFormat.ZIP, set.format)
-        assertEquals("downloads/movie.z01", set.canonicalArchivePath)
+        assertEquals("downloads/movie.zip", set.canonicalArchivePath)
         assertEquals(
             listOf("downloads/movie.z01", "downloads/movie.z02", "downloads/movie.zip"),
             set.volumePaths

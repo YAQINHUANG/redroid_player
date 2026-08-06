@@ -220,6 +220,19 @@ void test_extract_contract_rejects_duplicate_indexes_and_unsafe_destination() {
     assert(bridge.extract(request, nullptr, nullptr).code == archive::ARCHIVE_EXTRACT_INVALID_REQUEST);
 }
 
+void test_extract_honors_pending_cancellation_before_remote_open() {
+    NoopRemoteFileOps ops;
+    archive::Archive7zipBridge bridge(ops);
+    archive::ArchiveExtractRequest request;
+    request.source_path = "media/archive.7z.001";
+    request.operation_token = 0x7a11ULL;
+
+    archive::Archive7zipBridge::cancel(request.operation_token);
+    const archive::ArchiveExtractResult result = bridge.extract(request, nullptr, nullptr);
+
+    assert(result.code == archive::ARCHIVE_REMOTE_CANCELED);
+}
+
 }  // namespace
 
 int main() {
@@ -228,5 +241,6 @@ int main() {
     test_input_stream_supports_random_read_and_seek_from_end();
     test_bridge_preserves_remote_open_failure_after_full_7zip_linkage();
     test_extract_contract_rejects_duplicate_indexes_and_unsafe_destination();
+    test_extract_honors_pending_cancellation_before_remote_open();
     return 0;
 }

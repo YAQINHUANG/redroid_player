@@ -1016,8 +1016,8 @@ class SmbRepository(
         102 -> ArchiveErrorCode.MISSING_VOLUME
         103 -> ArchiveErrorCode.UNSUPPORTED_FORMAT
         104 -> ArchiveErrorCode.BACKEND_UNAVAILABLE
-        105 -> ArchiveErrorCode.INVALID_PATH
-        106 -> ArchiveErrorCode.INVALID_MANIFEST_FIELD
+        105 -> ArchiveErrorCode.INVALID_VOLUME_NAME
+        106 -> ArchiveErrorCode.INVALID_REQUEST
         107 -> ArchiveErrorCode.CRC_FAILED
         SmbErrorCode.NOT_FOUND -> ArchiveErrorCode.NOT_FOUND
         SmbErrorCode.AUTH_FAILED -> ArchiveErrorCode.WRONG_PASSWORD

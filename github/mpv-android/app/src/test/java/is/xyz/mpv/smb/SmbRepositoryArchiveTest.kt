@@ -88,4 +88,26 @@ class SmbRepositoryArchiveTest {
         assertEquals(1, native.archiveExtractCalls.size)
         assertEquals(9L, native.archiveExtractCalls.single().token)
     }
+
+    @Test
+    fun `inspectArchive preserves invalid volume name error`() = runBlocking {
+        val result = makeRepo(FakeNative(archiveInspectResult = "{\"errorCode\":105}"))
+            .inspectArchive(1L, "/Movies/movie.zip", null, 10L)
+
+        assertEquals(
+            "INVALID_VOLUME_NAME",
+            (result as ArchiveContractResult.Failure).code.name
+        )
+    }
+
+    @Test
+    fun `inspectArchive preserves invalid request error`() = runBlocking {
+        val result = makeRepo(FakeNative(archiveInspectResult = "{\"errorCode\":106}"))
+            .inspectArchive(1L, "/Movies/movie.zip", null, 11L)
+
+        assertEquals(
+            "INVALID_REQUEST",
+            (result as ArchiveContractResult.Failure).code.name
+        )
+    }
 }

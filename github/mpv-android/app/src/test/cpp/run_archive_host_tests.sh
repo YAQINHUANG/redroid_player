@@ -59,7 +59,7 @@ run_test smb_text_file \
     "$work/jni/archive_transaction.cpp" "$work/jni/archive_sha256.cpp" \
     "$work/jni/archive_smb_io.cpp"
 
-if [[ -z "$filter" || "archive_compress" == *"$filter"* ]]; then
+if [[ -z "$filter" || "archive_compress" == *"$filter"* || "archive_inspect" == *"$filter"* ]]; then
     sevenzip_root="$work/jni/third_party/7zip"
     sevenzip_objects="$work/sevenzip-objects"
     mkdir -p "$sevenzip_objects"
@@ -125,6 +125,14 @@ if [[ -z "$filter" || "archive_compress" == *"$filter"* ]]; then
         "$work/jni/archive_7zip_guids.cpp" "$archive_exports_object" \
         "$sevenzip_register_object" "$copy_register_object" "$lzma_register_object" \
         "$lzma2_register_object" \
+        "$work/libsevenzip-host.a" -ldl
+    run_test archive_inspect \
+        "$work/tests/archive_inspect_test.cpp" \
+        "$work/jni/archive_7zip_bridge.cpp" "$work/jni/archive_extract.cpp" \
+        "$work/jni/archive_transaction.cpp" "$work/jni/archive_sha256.cpp" \
+        "$work/jni/archive_smb_io.cpp" "$work/jni/archive_7zip_guids.cpp" \
+        "$archive_exports_object" "$sevenzip_register_object" \
+        "$copy_register_object" "$lzma_register_object" "$lzma2_register_object" \
         "$work/libsevenzip-host.a" -ldl
 fi
 

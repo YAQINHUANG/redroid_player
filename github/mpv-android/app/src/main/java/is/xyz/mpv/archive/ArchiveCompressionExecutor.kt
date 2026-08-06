@@ -146,7 +146,8 @@ class ArchiveCompressionExecutor(
         ArchiveErrorCode.SIZE_OVERFLOW -> SmbErrorCode.TOO_LARGE
         ArchiveErrorCode.CROSS_ROOT, ArchiveErrorCode.CROSS_DIRECTORY,
         ArchiveErrorCode.INVALID_PATH, ArchiveErrorCode.PATH_TOO_DEEP,
-        ArchiveErrorCode.PATH_TOO_LONG, ArchiveErrorCode.INVALID_MANIFEST_FIELD ->
+        ArchiveErrorCode.PATH_TOO_LONG, ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+        ArchiveErrorCode.INVALID_VOLUME_NAME, ArchiveErrorCode.INVALID_REQUEST ->
             SmbErrorCode.PROTOCOL
         ArchiveErrorCode.NETWORK -> SmbErrorCode.NETWORK
         ArchiveErrorCode.TIMEOUT -> SmbErrorCode.TIMEOUT
