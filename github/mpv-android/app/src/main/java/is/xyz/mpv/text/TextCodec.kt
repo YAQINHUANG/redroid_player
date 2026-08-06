@@ -39,22 +39,25 @@ object TextCodec {
         }
         val payload = if (utf8Bom) bytes.copyOfRange(3, bytes.size) else bytes
         val utf8 = decodeStrict(payload, TextEncoding.UTF8)
-        val pair = if (utf8 != null) {
+        val pair = (if (utf8Bom && utf8 == null) {
+            null
+        } else if (utf8 != null) {
             TextEncoding.UTF8 to utf8
         } else {
             decodeStrict(payload, TextEncoding.GB18030)?.let { TextEncoding.GB18030 to it }
-        } ?: return TextDecodeResult.Failure(`is`.xyz.mpv.smb.SmbErrorCode.UNSUPPORTED_ENCODING)
+        }) ?: return TextDecodeResult.Failure(`is`.xyz.mpv.smb.SmbErrorCode.UNSUPPORTED_ENCODING)
         val text = pair.second.toString()
         validateText(text)?.let { return TextDecodeResult.Failure(it) }
         val lineEnding = detectLineEnding(text)
+        val editable = lineEnding != TextLineEnding.MIXED &&
+            TextFilePolicy.isEditable(bytes.size.toLong())
         return TextDecodeResult.Success(
             DecodedText(
-                text = text,
+                text = if (editable) normalizeLineEndings(text) else text,
                 encoding = pair.first,
                 utf8Bom = utf8Bom && pair.first == TextEncoding.UTF8,
                 lineEnding = lineEnding,
-                editable = lineEnding != TextLineEnding.MIXED &&
-                    TextFilePolicy.isEditable(bytes.size.toLong())
+                editable = editable
             )
         )
     }
@@ -62,12 +65,18 @@ object TextCodec {
     fun encode(value: DecodedText, text: String): ByteArray? {
         if (value.lineEnding == TextLineEnding.MIXED) return null
         validateText(text)?.let { return null }
+        val normalized = normalizeLineEndings(text)
+        val serialized = when (value.lineEnding) {
+            TextLineEnding.CRLF -> normalized.replace("\n", "\r\n")
+            TextLineEnding.CR -> normalized.replace("\n", "\r")
+            else -> normalized
+        }
         val charset = Charset.forName(value.encoding.charsetName)
         val encoder = charset.newEncoder()
             .onMalformedInput(CodingErrorAction.REPORT)
             .onUnmappableCharacter(CodingErrorAction.REPORT)
         val encoded = try {
-            encoder.encode(CharBuffer.wrap(text)).let { buffer ->
+            encoder.encode(CharBuffer.wrap(serialized)).let { buffer ->
                 ByteArray(buffer.remaining()).also { buffer.get(it) }
             }
         } catch (_: CharacterCodingException) {
@@ -123,6 +132,9 @@ object TextCodec {
             else -> TextLineEnding.LF
         }
     }
+
+    private fun normalizeLineEndings(text: String): String =
+        text.replace("\r\n", "\n").replace('\r', '\n')
 
     private fun decodeStrict(bytes: ByteArray, encoding: TextEncoding): CharBuffer? = try {
         Charset.forName(encoding.charsetName).newDecoder()

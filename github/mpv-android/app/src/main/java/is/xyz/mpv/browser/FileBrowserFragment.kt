@@ -520,12 +520,18 @@ class FileBrowserFragment : Fragment() {
                     toast(R.string.browser_compress_password_mismatch)
                     return@button
                 }
+                val volumeText = volume.text.toString().trim()
+                val volumeMiB = ArchiveCompressionPolicy.parseVolumeMiB(volumeText)
+                if (volumeText.isNotEmpty() && volumeMiB == null) {
+                    toast(getString(R.string.browser_compress_invalid, SmbErrorCode.PROTOCOL))
+                    return@button
+                }
                 val options = ArchiveCompressionOptions(
                     currentDirectory = currentDirectory,
                     outputName = output.text.toString(),
                     method = if (standard.isChecked) ArchiveCompressionMethod.LZMA2
                     else ArchiveCompressionMethod.COPY,
-                    volumeMiB = volume.text.toString().trim().takeIf { it.isNotEmpty() }?.toIntOrNull(),
+                    volumeMiB = volumeMiB,
                     encryptHeaders = password.text?.isNotEmpty() == true,
                     overwrite = overwrite.isChecked,
                 )

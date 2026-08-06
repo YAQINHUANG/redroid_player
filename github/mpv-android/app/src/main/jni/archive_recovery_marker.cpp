@@ -243,7 +243,7 @@ std::vector<uint8_t> encode_marker(
                 it->wire_type != ARCHIVE_REMOTE_REGULAR_FILE ||
                 (it->complete && (it->index_number == 0 || it->sha256.size() != 64 ||
                     it->sha256 == zero_sha)) ||
-                (!it->complete && (it->index_number != 0 || it->sha256 != zero_sha)) ||
+                (!it->complete && it->sha256 != zero_sha) ||
                 (!it->had_original && (it->original_index_number != 0 ||
                     it->original_sha256 != zero_sha)) ||
                 (it->had_original && (it->original_index_number == 0 ||
@@ -380,7 +380,7 @@ ArchiveRecoveryMarkerResult ArchiveRecoveryMarker::write(
                 it->wire_type != ARCHIVE_REMOTE_REGULAR_FILE ||
                 (it->complete && (it->index_number == 0 || it->sha256.size() != 64 ||
                     it->sha256 == zero_sha)) ||
-                (!it->complete && (it->index_number != 0 || it->sha256 != zero_sha)) ||
+                (!it->complete && it->sha256 != zero_sha) ||
                 (!it->had_original && (it->original_index_number != 0 ||
                     it->original_sha256 != zero_sha)) ||
                 (it->had_original && (it->original_index_number == 0 ||
@@ -674,6 +674,42 @@ RecoveryObject open_temp(
     return open_new(ops, mapping.temporary_path, mapping, storage_identity);
 }
 
+RecoveryObject open_writing_temp(
+        ArchiveRemoteFileOps& ops,
+        const ArchiveRecoveryMarkerMapping& mapping,
+        const std::string& storage_identity) {
+    RecoveryObject result;
+    ArchiveRemoteHandle handle = kArchiveRemoteInvalidHandle;
+    const ArchiveRemoteStatus open_status = ops.open(
+        mapping.temporary_path,
+        ARCHIVE_REMOTE_OPEN_READ | ARCHIVE_REMOTE_OPEN_DELETE,
+        &handle);
+    if (open_status.code == ARCHIVE_REMOTE_NOT_FOUND) return result;
+    if (!open_status.ok()) {
+        result.match = RECOVERY_ERROR;
+        result.code = open_status.code;
+        return result;
+    }
+    ArchiveRemoteStat stat;
+    const ArchiveRemoteStatus stat_status = ops.stat_handle(handle, &stat);
+    if (!stat_status.ok()) {
+        ops.close(&handle);
+        result.match = RECOVERY_ERROR;
+        result.code = stat_status.code;
+        return result;
+    }
+    if (!stat.exists || stat.type != ARCHIVE_REMOTE_REGULAR_FILE ||
+            !stat.identity_available || stat.index_number != mapping.index_number ||
+            stat.storage_identity != storage_identity) {
+        ops.close(&handle);
+        result.match = RECOVERY_MISMATCH;
+        return result;
+    }
+    result.match = RECOVERY_MATCHED;
+    result.handle = handle;
+    return result;
+}
+
 void close_recovery_object(ArchiveRemoteFileOps& ops, RecoveryObject* object,
         ArchiveRecoveryOutcome* result) {
     if (!object || object->handle == kArchiveRemoteInvalidHandle) return;
@@ -697,11 +733,23 @@ void recover_writing(
     for (std::vector<ArchiveRecoveryMarkerMapping>::const_iterator it = marker.mappings.begin();
             it != marker.mappings.end(); ++it) {
         if (!it->complete) {
-            ArchiveRemoteStat stat;
-            const ArchiveRemoteStatus status = ops.stat(it->temporary_path, &stat);
-            if (status.ok()) add_recovery_residual(result, it->temporary_path);
-            else if (status.code != ARCHIVE_REMOTE_NOT_FOUND && result->code == ARCHIVE_REMOTE_OK)
-                result->code = status.code;
+            if (it->index_number == 0) {
+                ArchiveRemoteStat stat;
+                const ArchiveRemoteStatus status = ops.stat(it->temporary_path, &stat);
+                if (status.ok()) add_recovery_residual(result, it->temporary_path);
+                else if (status.code != ARCHIVE_REMOTE_NOT_FOUND && result->code == ARCHIVE_REMOTE_OK)
+                    result->code = status.code;
+                continue;
+            }
+            RecoveryObject temporary = open_writing_temp(ops, *it, marker.storage_identity);
+            if (temporary.match == RECOVERY_MISSING) continue;
+            if (temporary.match != RECOVERY_MATCHED) {
+                handle_match_failure(result, it->temporary_path, temporary);
+                continue;
+            }
+            const ArchiveRemoteStatus delete_status = ops.unlink_handle(temporary.handle);
+            if (!delete_status.ok()) add_recovery_residual(result, it->temporary_path);
+            close_recovery_object(ops, &temporary, result);
             continue;
         }
         RecoveryObject temporary = open_temp(ops, *it, marker.storage_identity);

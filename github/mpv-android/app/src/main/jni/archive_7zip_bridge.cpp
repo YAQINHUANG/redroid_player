@@ -290,6 +290,10 @@ std::shared_ptr<ArchiveCancellationToken> register_operation(uint64_t token) {
 void unregister_operation(uint64_t token) {
     std::lock_guard<std::mutex> lock(g_operation_mutex);
     g_operations.erase(token);
+    if (g_operations.empty()) {
+        g_progress.store(0);
+        g_total.store(0);
+    }
 }
 
 class ArchiveInputStreamCom;
@@ -857,6 +861,18 @@ OpenArchiveContext open_for_request(
 }
 
 }  // namespace
+
+ArchiveOperationRegistration::ArchiveOperationRegistration(uint64_t token)
+    : token_(token), cancellation_(register_operation(token)) {}
+
+ArchiveOperationRegistration::~ArchiveOperationRegistration() {
+    unregister_operation(token_);
+}
+
+void ArchiveOperationRegistration::update_progress(uint64_t current, uint64_t total) const {
+    g_progress.store(current);
+    g_total.store(total);
+}
 
 ArchiveVolumeResolver::ArchiveVolumeResolver(const std::string &source_path)
     : parent_path_(), source_path_safe_(is_safe_relative_path(source_path)) {

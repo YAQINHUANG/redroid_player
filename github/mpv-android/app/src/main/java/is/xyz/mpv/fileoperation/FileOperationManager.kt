@@ -383,9 +383,24 @@ class FileOperationManager(
             ctx.activeCompressionToken = next
             next
         }
+        val pollJob = scope.launch {
+            while (isActive) {
+                delay(PROGRESS_POLL_INTERVAL_MS)
+                val total = repo.getArchiveTotal().coerceAtLeast(0L)
+                val current = repo.getArchiveProgress().coerceAtLeast(0L)
+                if (total > 0L) task.totalBytes = total
+                task.transferredBytes = if (task.totalBytes > 0L) {
+                    current.coerceAtMost(task.totalBytes)
+                } else {
+                    current
+                }
+                listeners.forEach { it.onTaskUpdated(task) }
+            }
+        }
         val result = try {
             repo.compressArchive(payload, token) { task.state == TaskState.CANCELED }
         } finally {
+            pollJob.cancel()
             synchronized(executionLock) { ctx.activeCompressionToken = null }
         }
         task.transferredBytes = result.bytesWritten.coerceAtLeast(0L)
@@ -395,9 +410,18 @@ class FileOperationManager(
             listeners.forEach { it.onTaskUpdated(task) }
             return
         }
-        if (result.code != SmbErrorCode.OK || !result.committed) {
+        if (!result.committed) {
             task.markFailed(errorName(result.code))
             listeners.forEach { it.onTaskUpdated(task) }
+        } else if (result.code != SmbErrorCode.OK || task.residualPaths.isNotEmpty()) {
+            task.error = if (task.residualPaths.isEmpty()) {
+                "COMPLETED_WARNING:${errorName(result.code)}"
+            } else {
+                task.residualPaths.joinToString(
+                    separator = "|",
+                    prefix = "COMPLETED_RESIDUAL:"
+                )
+            }
         }
     }
 

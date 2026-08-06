@@ -106,7 +106,7 @@ data class SmbRecoveryMapping(
     /** 本任务短 token 备份文件。 */
     val backupPath: String,
     val wireType: Int,
-    /** 只有完整写出并取得稳定身份后才允许自动清理 temporaryPath。 */
+    /** 完整写出后携带哈希；写入中至少携带已创建临时文件的稳定身份才允许自动清理。 */
     val complete: Boolean,
     val size: Long,
     val mtimeTicks: Long,

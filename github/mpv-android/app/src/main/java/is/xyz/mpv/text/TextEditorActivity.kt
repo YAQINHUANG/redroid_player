@@ -27,6 +27,13 @@ import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.security.SecureWindowLease
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
@@ -38,6 +45,7 @@ class TextEditorActivity : AppCompatActivity() {
     private var editor: EditText? = null
     private var textWatcher: android.text.TextWatcher? = null
     private var session: TextEditorSession? = null
+    private var saveOperation: SaveOperation? = null
     private var secureLease: SecureWindowLease? = null
     private var loading = true
 
@@ -61,7 +69,9 @@ class TextEditorActivity : AppCompatActivity() {
         val retained = lastCustomNonConfigurationInstance as? RetainedState
         if (retained != null && retained.session.rootId == rootId && retained.session.path == path) {
             session = retained.session
+            saveOperation = retained.saveOperation
             bindSession()
+            observeSaveOperation()
         } else {
             lifecycleScope.launch {
                 val result = repo.readTextFile(rootId, path)
@@ -82,7 +92,12 @@ class TextEditorActivity : AppCompatActivity() {
     }
 
     override fun onRetainCustomNonConfigurationInstance(): Any? =
-        session?.let(::RetainedState)
+        session?.let { current ->
+            if (!current.saving && current.dirty) {
+                current.edit(editor?.text?.toString().orEmpty())
+            }
+            RetainedState(current, saveOperation)
+        }
 
     override fun onDestroy() {
         editor?.let { view ->
@@ -168,8 +183,8 @@ class TextEditorActivity : AppCompatActivity() {
                 setPadding(dp(16), dp(12), dp(16), dp(12))
                 isSaveEnabled = false
                 editor = this
-                textWatcher = SimpleTextWatcher { value ->
-                    if (current.edit(value)) saveButton.isEnabled = true
+                textWatcher = SimpleTextWatcher {
+                    if (current.markDirty()) saveButton.isEnabled = true
                 }
                 addTextChangedListener(textWatcher)
             }
@@ -195,29 +210,108 @@ class TextEditorActivity : AppCompatActivity() {
         saveButton.isEnabled = current.dirty && decoded.editable
     }
 
-    private fun save() {
+    private fun save(forceVersion: TextVersion? = null) {
         val current = session ?: return
-        if (loading || current.saving) return
+        if (loading || current.saving || saveOperation != null) return
+        if (!current.edit(editor?.text?.toString().orEmpty())) return
+        saveButton.isEnabled = false
+        editor?.isEnabled = false
+        saveOperation = SaveOperation(
+            current,
+            repo.textSaveGateway(),
+            forceVersion
+        )
+        observeSaveOperation()
+    }
+
+    private fun observeSaveOperation() {
+        val operation = saveOperation ?: return
         lifecycleScope.launch {
-            saveButton.isEnabled = false
-            when (val result = TextSaveCoordinator(repo.textSaveGateway()).save(current)) {
-                is TextSaveOutcome.Saved -> {
+            val result = operation.result.await()
+            if (saveOperation !== operation || isFinishing || isDestroyed || isChangingConfigurations) {
+                return@launch
+            }
+            saveOperation = null
+            operation.close()
+            handleSaveOutcome(result)
+        }
+    }
+
+    private fun handleSaveOutcome(result: TextSaveOutcome) {
+        val current = session ?: return
+        when (result) {
+            is TextSaveOutcome.Saved -> {
+                if (result.committedWithResidual) {
+                    showCommittedWarning(result.residualPaths, result.warningCode)
+                } else {
                     setResult(RESULT_OK)
-                    Toast.makeText(this@TextEditorActivity, R.string.text_editor_saved, Toast.LENGTH_SHORT).show()
-                    saveButton.isEnabled = false
+                    Toast.makeText(this, R.string.text_editor_saved, Toast.LENGTH_SHORT).show()
                     finish()
                 }
-                is TextSaveOutcome.Failed -> {
-                    Toast.makeText(this@TextEditorActivity, getString(R.string.text_editor_save_failed, errorText(result.code)), Toast.LENGTH_LONG).show()
+            }
+            is TextSaveOutcome.CommittedWarning ->
+                showCommittedWarning(result.residualPaths, result.code)
+            is TextSaveOutcome.Failed -> {
+                val actual = result.actualVersion
+                if (result.code == SmbErrorCode.REMOTE_CHANGED && actual != null) {
+                    showConflict(actual)
+                } else {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.text_editor_save_failed, errorText(result.code)),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    editor?.isEnabled = true
                     saveButton.isEnabled = current.dirty
                 }
-                else -> saveButton.isEnabled = current.dirty
+            }
+            else -> {
+                editor?.isEnabled = true
+                saveButton.isEnabled = current.dirty
             }
         }
     }
 
+    private fun showConflict(actualVersion: TextVersion) {
+        val absent = actualVersion.presence == TextPresence.ABSENT
+        AlertDialog.Builder(this)
+            .setTitle(R.string.text_editor_conflict_title)
+            .setMessage(if (absent) R.string.text_editor_remote_deleted else R.string.text_editor_remote_changed)
+            .setPositiveButton(
+                if (absent) R.string.text_editor_recreate else R.string.text_editor_force_overwrite
+            ) { _, _ -> save(actualVersion) }
+            .setNegativeButton(R.string.browser_back) { _, _ ->
+                editor?.isEnabled = true
+                saveButton.isEnabled = session?.dirty == true
+            }
+            .show()
+    }
+
+    private fun showCommittedWarning(residualPaths: List<String>, code: Int) {
+        val paths = residualPaths.ifEmpty { listOf(getString(R.string.text_editor_residual_unknown)) }
+        val detail = paths.joinToString("\n")
+        val warning = if (code == SmbErrorCode.OK) {
+            getString(R.string.text_editor_cleanup_incomplete)
+        } else {
+            errorText(code)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.text_editor_committed_warning_title)
+            .setMessage(getString(R.string.text_editor_committed_warning, warning, detail))
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                setResult(RESULT_OK)
+                finish()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
     private fun handleBack() {
         val current = session
+        if (current?.saving == true || saveOperation != null) {
+            Toast.makeText(this, R.string.text_editor_saving, Toast.LENGTH_SHORT).show()
+            return
+        }
         if (current == null || !current.dirty) {
             finish()
             return
@@ -260,7 +354,32 @@ class TextEditorActivity : AppCompatActivity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private data class RetainedState(val session: TextEditorSession)
+    private data class RetainedState(
+        val session: TextEditorSession,
+        val saveOperation: SaveOperation?
+    )
+
+    /** 独立于 Activity 生命周期承载一次保存，旋转只会取消等待者，不会取消 SMB 提交。 */
+    private class SaveOperation(
+        session: TextEditorSession,
+        gateway: TextSaveGateway,
+        forceVersion: TextVersion?
+    ) {
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val result: Deferred<TextSaveOutcome> = scope.async {
+            try {
+                TextSaveCoordinator(gateway).save(session, forceVersion)
+            } catch (_: CancellationException) {
+                TextSaveOutcome.Failed(SmbErrorCode.CANCELED)
+            } catch (_: Exception) {
+                TextSaveOutcome.Failed(SmbErrorCode.UNKNOWN)
+            }
+        }.also { deferred -> deferred.invokeOnCompletion { scope.cancel() } }
+
+        fun close() {
+            scope.cancel()
+        }
+    }
 
     private class ChunkAdapter(private val chunks: List<TextChunk>) : RecyclerView.Adapter<ChunkViewHolder>() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChunkViewHolder =
@@ -279,9 +398,9 @@ class TextEditorActivity : AppCompatActivity() {
 
     private class ChunkViewHolder(val view: TextView) : RecyclerView.ViewHolder(view)
 
-    private class SimpleTextWatcher(private val changed: (String) -> Unit) : android.text.TextWatcher {
+    private class SimpleTextWatcher(private val changed: () -> Unit) : android.text.TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = changed(s?.toString().orEmpty())
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = changed()
         override fun afterTextChanged(s: android.text.Editable?) = Unit
     }
 

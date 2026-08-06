@@ -378,10 +378,11 @@ Z7_CLASS_IMP_COM_2(ArchiveCreateCallback, IArchiveUpdateCallback2, ICryptoGetTex
     std::vector<CMyComPtr<ISequentialInStream>> input_streams_;
     int failure_code_;
     bool password_requested_;
+    uint64_t total_;
 public:
     ArchiveCreateCallback(ArchiveRemoteFileOps& ops, const ArchiveCreateRequest& request)
         : ops_(ops), request_(request), input_streams_(), failure_code_(ARCHIVE_REMOTE_OK),
-          password_requested_(false) {}
+          password_requested_(false), total_(0) {}
 
     int failure_code() const { return failure_code_; }
     bool password_requested() const { return password_requested_; }
@@ -404,13 +405,16 @@ private:
 
 Z7_COM7F_IMF(ArchiveCreateCallback::SetTotal(UInt64 total))
 {
-    (void)total;
+    total_ = static_cast<uint64_t>(total);
+    if (request_.progress_writer) request_.progress_writer(0, total_);
     return S_OK;
 }
 
 Z7_COM7F_IMF(ArchiveCreateCallback::SetCompleted(const UInt64* completeValue))
 {
-    (void)completeValue;
+    if (completeValue && request_.progress_writer) {
+        request_.progress_writer(static_cast<uint64_t>(*completeValue), total_);
+    }
     if (request_.cancellation && request_.cancellation->is_canceled()) {
         failure_code_ = ARCHIVE_REMOTE_CANCELED;
         return E_ABORT;

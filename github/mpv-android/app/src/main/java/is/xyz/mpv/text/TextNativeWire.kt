@@ -20,7 +20,8 @@ data class TextNativeSaveResult(
     val code: Int,
     val committed: Boolean,
     val fingerprint: TextFileFingerprint?,
-    val residualPaths: List<String> = emptyList()
+    val residualPaths: List<String> = emptyList(),
+    val actualVersion: TextVersion? = null
 )
 
 object TextNativeWire {
@@ -79,15 +80,32 @@ object TextNativeWire {
         val code = buffer.int
         val committed = buffer.get().toInt() != 0
         val fingerprint = decodeFingerprint(raw, 9)
+        val actualVersion = when {
+            fingerprint != null -> TextVersion(TextPresence.PRESENT, fingerprint)
+            code == SmbErrorCode.REMOTE_CHANGED && isAbsentFingerprint(raw, 9) ->
+                TextVersion(TextPresence.ABSENT, null)
+            else -> null
+        }
         val residualPaths = decodeResidualPaths(raw)
         if (residualPaths == null) {
             return TextNativeSaveResult(SmbErrorCode.PROTOCOL, false, null)
         }
         return if (code == SmbErrorCode.OK && fingerprint == null) {
-            TextNativeSaveResult(SmbErrorCode.PROTOCOL, false, null, residualPaths)
+            TextNativeSaveResult(SmbErrorCode.PROTOCOL, committed, null, residualPaths)
         } else {
-            TextNativeSaveResult(code, committed, fingerprint, residualPaths)
+            TextNativeSaveResult(code, committed, fingerprint, residualPaths, actualVersion)
         }
+    }
+
+    /** Native 的默认 fingerprint 全零且类型为 OTHER，表示远端对象已不存在。 */
+    private fun isAbsentFingerprint(raw: ByteArray, offset: Int): Boolean {
+        if ((raw[offset].toInt() and 0xff) != SmbWireFileType.OTHER.wireValue) return false
+        if (raw[offset + 1].toInt() != 0) return false
+        val numericFieldsAreZero = raw.copyOfRange(offset + 2, offset + 34)
+            .all { value -> value == 0.toByte() }
+        val hashesAreZero = raw.copyOfRange(offset + 34, offset + FINGERPRINT_BYTES - 1)
+            .all { value -> value == '0'.code.toByte() }
+        return numericFieldsAreZero && hashesAreZero
     }
 
     private fun decodeResidualPaths(raw: ByteArray): List<String>? {

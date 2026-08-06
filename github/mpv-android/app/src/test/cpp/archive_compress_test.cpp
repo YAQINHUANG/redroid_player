@@ -230,6 +230,10 @@ static void test_copy_writer_emits_7z() {
     request.output_paths.push_back("archive.7z");
     request.method = archive::ARCHIVE_CREATE_COPY;
     request.operation_token = 1;
+    std::vector<std::pair<uint64_t, uint64_t>> progress;
+    request.progress_writer = [&progress](uint64_t current, uint64_t total) {
+        progress.push_back(std::make_pair(current, total));
+    };
     const archive::ArchiveCreateResult result = archive::Archive7zipCreator(ops).create(request);
     assert(result.code == archive::ARCHIVE_REMOTE_OK);
     assert(result.output_paths.size() == 1);
@@ -238,6 +242,9 @@ static void test_copy_writer_emits_7z() {
     assert(ops.nodes["archive.7z"].bytes[1] == 0x7a);
     assert(ops.nodes["archive.7z"].bytes[2] == 0xbc);
     assert(ops.nodes["archive.7z"].bytes[3] == 0xaf);
+    assert(!progress.empty());
+    assert(progress.back().first == 5);
+    assert(progress.back().second == 5);
 }
 
 static void test_lzma2_and_split_writer() {

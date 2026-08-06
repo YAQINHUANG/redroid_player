@@ -215,6 +215,16 @@
     <string name="text_editor_load_failed">打开失败：%1$s</string>
     <string name="text_editor_unsaved">存在未保存修改。</string>
     <string name="text_editor_discard">放弃修改</string>
+    <string name="text_editor_saving">正在保存，请稍候</string>
+    <string name="text_editor_conflict_title">远端文件已变化</string>
+    <string name="text_editor_remote_changed">远端文件已被其他客户端修改。是否以当前编辑内容覆盖该版本？</string>
+    <string name="text_editor_remote_deleted">远端文件已被删除。是否在原位置重新创建？</string>
+    <string name="text_editor_force_overwrite">强制覆盖</string>
+    <string name="text_editor_recreate">重新创建</string>
+    <string name="text_editor_committed_warning_title">内容已保存，但清理未完成</string>
+    <string name="text_editor_committed_warning">内容已提交，禁止重复保存。后续错误：%1$s\n需人工检查的路径：\n%2$s</string>
+    <string name="text_editor_cleanup_incomplete">清理未完成</string>
+    <string name="text_editor_residual_unknown">Native 未返回精确残留路径</string>
     <string name="quick_access_folder">文件夹</string>
     <string name="quick_access_video">视频</string>
 

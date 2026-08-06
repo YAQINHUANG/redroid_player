@@ -718,6 +718,19 @@ class SmbNativeSafetyWiringTest {
     }
 
     @Test
+    fun `归档与文本文件操作必须保留建连稳定错误码`() {
+        val archiveBody = source.substring(
+            source.indexOf("class SmbArchiveFileOps"),
+            source.indexOf("archive::ArchiveRemoteFileOps *smb_create_archive_file_ops")
+        )
+
+        assertTrue(archiveBody.contains("int connect_code = SMB_ERROR_UNKNOWN"))
+        assertTrue(archiveBody.contains("&connect_code"))
+        assertFalse(archiveBody.contains("if (!smb2) return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK)"))
+        assertTrue(archiveBody.contains("return archive::ArchiveRemoteStatus(connect_code)"))
+    }
+
+    @Test
     fun `SMB读取期间必须持有cookie锁直到pread结束`() {
         val readBody = source.substring(
             source.indexOf("static int64_t smb_read_cb"),

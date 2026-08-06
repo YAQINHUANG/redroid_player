@@ -6,6 +6,8 @@ import `is`.xyz.mpv.smb.SmbRepository
 import `is`.xyz.mpv.archive.ArchiveContractResult
 import `is`.xyz.mpv.archive.ArchiveInspection
 import `is`.xyz.mpv.archive.ArchiveOperationResult
+import `is`.xyz.mpv.archive.ArchiveCompressionPayload
+import `is`.xyz.mpv.archive.ArchiveCompressionResult
 
 /**
  * 测试用 FileOperationRepo 假实现，可配置各操作返回值并记录调用。
@@ -42,6 +44,12 @@ class FakeFileOperationRepo : FileOperationRepo {
     var archiveInspectResult: ArchiveContractResult<ArchiveInspection>? = null
     var archiveExtractCalls = mutableListOf<Long>()
     var cancelArchiveCalls = mutableListOf<Long>()
+    var compressionResult: ArchiveCompressionResult = ArchiveCompressionResult(SmbErrorCode.OK, true)
+    var compressionCalls = mutableListOf<Long>()
+    var cancelCompressionCalls = mutableListOf<Long>()
+    var compressionHook: (suspend () -> Unit)? = null
+    var currentArchiveProgress: Long = 0L
+    var currentArchiveTotal: Long = 0L
 
     // per-call 覆盖（key 格式："srcPath->dstPath"）
     val copyFileResults: MutableMap<String, FileCopyResult> = mutableMapOf()
@@ -150,6 +158,24 @@ class FakeFileOperationRepo : FileOperationRepo {
     override fun cancelArchive(token: Long) {
         cancelArchiveCalls.add(token)
     }
+
+    override suspend fun compressArchive(
+        payload: ArchiveCompressionPayload,
+        token: Long,
+        isCanceled: () -> Boolean
+    ): ArchiveCompressionResult {
+        compressionCalls.add(token)
+        compressionHook?.invoke()
+        return compressionResult
+    }
+
+    override fun cancelCompression(token: Long) {
+        cancelCompressionCalls.add(token)
+    }
+
+    override fun getArchiveProgress(): Long = currentArchiveProgress
+
+    override fun getArchiveTotal(): Long = currentArchiveTotal
 
     override fun isFileInUse(rootId: Long, path: String): Boolean = isFileInUseResult
 

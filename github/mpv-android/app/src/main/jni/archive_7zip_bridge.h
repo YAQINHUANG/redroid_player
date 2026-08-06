@@ -5,6 +5,7 @@
 
 #include <stdint.h>
 
+#include <memory>
 #include <string>
 
 namespace archive {
@@ -48,6 +49,20 @@ private:
     const ArchiveCancellationToken* cancellation_;
     ArchiveRemoteInputStream input_;
     uint64_t position_;
+};
+
+/** 压缩/解压共用的令牌注册与进度槽；析构时保证撤销活动操作。 */
+class ArchiveOperationRegistration {
+public:
+    explicit ArchiveOperationRegistration(uint64_t token);
+    ~ArchiveOperationRegistration();
+
+    const ArchiveCancellationToken* cancellation() const { return cancellation_.get(); }
+    void update_progress(uint64_t current, uint64_t total) const;
+
+private:
+    uint64_t token_;
+    std::shared_ptr<ArchiveCancellationToken> cancellation_;
 };
 
 class Archive7zipBridge {

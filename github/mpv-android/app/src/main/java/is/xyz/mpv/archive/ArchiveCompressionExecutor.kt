@@ -47,8 +47,12 @@ class ArchiveCompressionExecutor(
             }
             if (isCanceled()) return@withContext ArchiveCompressionResult(SmbErrorCode.CANCELED, false)
             val volumeCount = options.volumeMiB?.let {
-                ArchiveCompressionPolicy.volumeCount(manifest.totalBytes, it)
-                    ?: return@withContext ArchiveCompressionResult(SmbErrorCode.TOO_LARGE, false)
+                ArchiveCompressionPolicy.plannedVolumeCount(
+                    manifest.totalBytes,
+                    it,
+                    manifest.serializedBytes,
+                    manifest.entries.size
+                ) ?: return@withContext ArchiveCompressionResult(SmbErrorCode.TOO_LARGE, false)
             }
             val outputPaths = ArchiveCompressionPolicy.volumePaths(
                 output,

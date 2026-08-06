@@ -14,8 +14,28 @@ class TextCodecTest {
         assertEquals(TextEncoding.UTF8, decoded.encoding)
         assertTrue(decoded.utf8Bom)
         assertEquals(TextLineEnding.CRLF, decoded.lineEnding)
-        assertEquals("一\r\n二\r\n", decoded.text)
+        assertEquals("一\n二\n", decoded.text)
         assertArrayEquals(bytes, TextCodec.encode(decoded, decoded.text))
+    }
+
+    @Test
+    fun `edited text restores original crlf and cr line endings`() {
+        val crlfBytes = "一\r\n二\r\n".toByteArray()
+        val crlf = (TextCodec.decode(crlfBytes) as TextDecodeResult.Success).value
+        assertEquals("一\n二\n", crlf.text)
+        assertArrayEquals("一\r\n二\r\n三\r\n".toByteArray(), TextCodec.encode(crlf, crlf.text + "三\n"))
+
+        val crBytes = "一\r二\r".toByteArray()
+        val cr = (TextCodec.decode(crBytes) as TextDecodeResult.Success).value
+        assertEquals("一\n二\n", cr.text)
+        assertArrayEquals("一\r二\r三\r".toByteArray(), TextCodec.encode(cr, cr.text + "三\n"))
+    }
+
+    @Test
+    fun `invalid utf8 with bom never falls back to another encoding`() {
+        val bytes = byteArrayOf(0xef.toByte(), 0xbb.toByte(), 0xbf.toByte(), 0xff.toByte())
+        val result = TextCodec.decode(bytes) as TextDecodeResult.Failure
+        assertEquals(SmbErrorCode.UNSUPPORTED_ENCODING, result.code)
     }
 
     @Test

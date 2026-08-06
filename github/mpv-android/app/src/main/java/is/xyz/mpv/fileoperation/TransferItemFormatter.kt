@@ -66,7 +66,8 @@ class TransferItemFormatter {
             val remaining = (task.totalBytes - task.transferredBytes).coerceAtLeast(0L)
             formatEta(remaining, task.speed)
         } else null
-        val detailWarning = task.state == TaskState.COMPLETED && task.residualPaths.isNotEmpty()
+        val detailWarning = task.state == TaskState.COMPLETED &&
+            (task.residualPaths.isNotEmpty() || task.error?.startsWith("COMPLETED_") == true)
         val detailText = when {
             task.residualPaths.isNotEmpty() -> {
                 val resId = if (detailWarning) {

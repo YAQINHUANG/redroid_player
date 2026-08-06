@@ -3512,11 +3512,13 @@ public:
         SmbRootConfig cfg;
         if (!get_root_config(root_id_, cfg))
             return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
-        struct smb2_context *smb2 = copy_connect(cfg, root_id_);
+        int connect_code = SMB_ERROR_UNKNOWN;
+        struct smb2_context *smb2 = copy_connect(
+            cfg, root_id_, false, SMB_COPY_IO_STALL_TIMEOUT_MS, &connect_code);
         if (!smb2) {
             ALOGE("smb_stream: archive open connect failed rootId=%ld code=%d",
-                  root_id_, SMB_ERROR_NETWORK);
-            return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK);
+                  root_id_, connect_code);
+            return archive::ArchiveRemoteStatus(connect_code);
         }
         const std::string full_path = build_full_path(cfg, path.c_str());
         struct smb2fh *fh = nullptr;
@@ -3758,8 +3760,10 @@ public:
         SmbRootConfig cfg;
         if (!get_root_config(root_id_, cfg))
             return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
-        struct smb2_context *smb2 = copy_connect(cfg, root_id_);
-        if (!smb2) return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK);
+        int connect_code = SMB_ERROR_UNKNOWN;
+        struct smb2_context *smb2 = copy_connect(
+            cfg, root_id_, false, SMB_COPY_IO_STALL_TIMEOUT_MS, &connect_code);
+        if (!smb2) return archive::ArchiveRemoteStatus(connect_code);
         const int rc = smb2_rename(smb2, build_full_path(cfg, source.c_str()).c_str(),
                                    build_full_path(cfg, destination.c_str()).c_str());
         const int code = rc == 0 ? SMB_ERROR_OK : map_sync_error(smb2, rc);
@@ -3808,8 +3812,10 @@ private:
         SmbRootConfig cfg;
         if (!get_root_config(root_id_, cfg))
             return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
-        struct smb2_context *smb2 = copy_connect(cfg, root_id_);
-        if (!smb2) return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK);
+        int connect_code = SMB_ERROR_UNKNOWN;
+        struct smb2_context *smb2 = copy_connect(
+            cfg, root_id_, false, SMB_COPY_IO_STALL_TIMEOUT_MS, &connect_code);
+        if (!smb2) return archive::ArchiveRemoteStatus(connect_code);
         const int code = operation(smb2, build_full_path(cfg, path.c_str()), out);
         smb2_disconnect_share(smb2);
         smb2_destroy_context(smb2);
@@ -3823,8 +3829,10 @@ private:
         SmbRootConfig cfg;
         if (!get_root_config(root_id_, cfg))
             return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
-        struct smb2_context *smb2 = copy_connect(cfg, root_id_);
-        if (!smb2) return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK);
+        int connect_code = SMB_ERROR_UNKNOWN;
+        struct smb2_context *smb2 = copy_connect(
+            cfg, root_id_, false, SMB_COPY_IO_STALL_TIMEOUT_MS, &connect_code);
+        if (!smb2) return archive::ArchiveRemoteStatus(connect_code);
         const int code = operation(smb2, build_full_path(cfg, path.c_str()));
         smb2_disconnect_share(smb2);
         smb2_destroy_context(smb2);

@@ -151,6 +151,7 @@ object ArchiveCompressionPolicy {
     const val MAX_VOLUMES = 999
     const val MAX_ENTRY_BYTES = 1024
     const val MAX_ENTRY_SEGMENTS = 64
+    private const val OUTPUT_OVERHEAD_FIXED_BYTES = 8L * 1024L * 1024L
 
     private val timestampFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
         .withLocale(Locale.ROOT).withZone(ZoneOffset.UTC)
@@ -172,12 +173,42 @@ object ArchiveCompressionPolicy {
         return volumeMiB.toLong() * 1024L * 1024L
     }
 
+    fun parseVolumeMiB(raw: String): Int? = raw.trim()
+        .takeIf { it.isNotEmpty() }
+        ?.toIntOrNull()
+        ?.takeIf { volumeBytes(it) != null }
+
     /** 返回 null 表示估算会产生第 1000 卷或发生溢出。 */
     fun volumeCount(estimatedBytes: Long, volumeMiB: Int): Int? {
         val bytes = volumeBytes(volumeMiB) ?: return null
         if (estimatedBytes < 0L) return null
         val count = if (estimatedBytes == 0L) 1L else (estimatedBytes - 1L) / bytes + 1L
         return count.toInt().takeIf { count <= MAX_VOLUMES }
+    }
+
+    /**
+     * 输入大小只用于预授权路径，不作为实际卷数上限。固定余量、清单两倍空间和
+     * 8% 编码余量覆盖 7z 容器头及不可压缩数据扩张；最终 999 卷门禁由 Native
+     * 按实际写出位置执行。超大但可压缩输入仍授权到 999 卷，不在 Kotlin 提前拒绝。
+     */
+    fun plannedVolumeCount(
+        estimatedBytes: Long,
+        volumeMiB: Int,
+        manifestBytes: Int,
+        entryCount: Int
+    ): Int? {
+        val bytesPerVolume = volumeBytes(volumeMiB) ?: return null
+        if (estimatedBytes < 0L || manifestBytes < 0 || entryCount < 0) return null
+        val proportional = estimatedBytes / 12L
+        val metadata = manifestBytes.toLong().coerceAtMost(Long.MAX_VALUE / 2L) * 2L
+        val entryReserve = entryCount.toLong().coerceAtMost(Long.MAX_VALUE / 256L) * 256L
+        val reserve = safeAdd(OUTPUT_OVERHEAD_FIXED_BYTES, proportional)
+            ?.let { safeAdd(it, metadata) }
+            ?.let { safeAdd(it, entryReserve) }
+            ?: return MAX_VOLUMES
+        val plannedBytes = safeAdd(estimatedBytes, reserve) ?: return MAX_VOLUMES
+        val count = if (plannedBytes == 0L) 1L else (plannedBytes - 1L) / bytesPerVolume + 1L
+        return count.coerceIn(1L, MAX_VOLUMES.toLong()).toInt()
     }
 
     fun volumePaths(outputPath: String, volumeMiB: Int?, count: Int? = null): List<String>? {
@@ -187,6 +218,9 @@ object ArchiveCompressionPolicy {
         if (volumeCount !in 1..MAX_VOLUMES) return null
         return (1..volumeCount).map { "$outputPath.%03d".format(Locale.ROOT, it) }
     }
+
+    private fun safeAdd(left: Long, right: Long): Long? =
+        if (left < 0L || right < 0L || left > Long.MAX_VALUE - right) null else left + right
 
     fun defaultOutputName(
         currentDirectory: String,

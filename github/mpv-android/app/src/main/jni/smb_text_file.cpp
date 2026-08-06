@@ -328,6 +328,47 @@ SmbTextSaveResult SmbTextFile::save(
         result.code = prepared.code;
         return result;
     }
+    ArchiveRecoveryMarkerMapping recovery_mapping;
+    if (request.recovery_phase_writer) {
+        ArchiveRemoteStat temporary_stat;
+        const ArchiveRemoteStatus temporary_status = ops_.stat_handle(
+            transaction.temporary_handle(), &temporary_stat);
+        if (!temporary_status.ok() || temporary_stat.type != ARCHIVE_REMOTE_REGULAR_FILE ||
+                !temporary_stat.identity_available || temporary_stat.index_number == 0 ||
+                temporary_stat.storage_identity.empty() ||
+                temporary_stat.storage_identity != request.expected.storage_identity) {
+            const ArchiveTransactionResult aborted = transaction.abort(
+                temporary_status.ok() ? ARCHIVE_REMOTE_RECOVERY_UNTRUSTED : temporary_status.code);
+            result.code = aborted.code;
+            result.residual_paths = aborted.residual_paths;
+            return result;
+        }
+        recovery_mapping.temporary_path = transaction.temporary_path();
+        recovery_mapping.final_path = transaction.destination_path();
+        recovery_mapping.backup_path = transaction.backup_path();
+        recovery_mapping.wire_type = ARCHIVE_REMOTE_REGULAR_FILE;
+        recovery_mapping.complete = false;
+        recovery_mapping.had_original = exists;
+        recovery_mapping.size = 0;
+        recovery_mapping.mtime_ticks = 0;
+        recovery_mapping.change_time_ticks = 0;
+        recovery_mapping.index_number = temporary_stat.index_number;
+        recovery_mapping.sha256 = std::string(64, '0');
+        recovery_mapping.original_size = exists ? expected_stat.size : 0;
+        recovery_mapping.original_mtime_ticks = exists && expected_stat.mtime_available
+            ? expected_stat.mtime_ticks_since_1601 : 0;
+        recovery_mapping.original_change_time_ticks = exists && expected_stat.change_time_available
+            ? expected_stat.change_time_ticks_since_1601 : 0;
+        recovery_mapping.original_index_number = exists ? expected_stat.index_number : 0;
+        recovery_mapping.original_sha256 = exists ? expected_sha256 : std::string(64, '0');
+        const int writing_code = request.recovery_phase_writer(1, recovery_mapping);
+        if (writing_code != ARCHIVE_REMOTE_OK) {
+            const ArchiveTransactionResult aborted = transaction.abort(writing_code);
+            result.code = aborted.code;
+            result.residual_paths = aborted.residual_paths;
+            return result;
+        }
+    }
     size_t offset = 0;
     while (offset < request.bytes.size()) {
         const size_t count = std::min(kArchiveRemoteWriteChunkBytes, request.bytes.size() - offset);
@@ -341,7 +382,6 @@ SmbTextSaveResult SmbTextFile::save(
         }
         offset += count;
     }
-    ArchiveRecoveryMarkerMapping recovery_mapping;
     if (request.recovery_phase_writer) {
         ArchiveRemoteStat temporary_stat;
         std::string temporary_sha256;
@@ -381,12 +421,7 @@ SmbTextSaveResult SmbTextFile::save(
             result.residual_paths = aborted.residual_paths;
             return result;
         }
-        recovery_mapping.temporary_path = transaction.temporary_path();
-        recovery_mapping.final_path = transaction.destination_path();
-        recovery_mapping.backup_path = transaction.backup_path();
-        recovery_mapping.wire_type = ARCHIVE_REMOTE_REGULAR_FILE;
         recovery_mapping.complete = true;
-        recovery_mapping.had_original = exists;
         recovery_mapping.size = stable_temporary_stat.size;
         recovery_mapping.mtime_ticks = stable_temporary_stat.mtime_available
             ? stable_temporary_stat.mtime_ticks_since_1601 : 0;
@@ -394,13 +429,6 @@ SmbTextSaveResult SmbTextFile::save(
             ? stable_temporary_stat.change_time_ticks_since_1601 : 0;
         recovery_mapping.index_number = stable_temporary_stat.index_number;
         recovery_mapping.sha256 = temporary_sha256;
-        recovery_mapping.original_size = exists ? expected_stat.size : 0;
-        recovery_mapping.original_mtime_ticks = exists && expected_stat.mtime_available
-            ? expected_stat.mtime_ticks_since_1601 : 0;
-        recovery_mapping.original_change_time_ticks = exists && expected_stat.change_time_available
-            ? expected_stat.change_time_ticks_since_1601 : 0;
-        recovery_mapping.original_index_number = exists ? expected_stat.index_number : 0;
-        recovery_mapping.original_sha256 = exists ? expected_sha256 : std::string(64, '0');
         const int prepared_code = request.recovery_phase_writer(2, recovery_mapping);
         if (prepared_code != ARCHIVE_REMOTE_OK) {
             const ArchiveTransactionResult aborted = transaction.abort(prepared_code);

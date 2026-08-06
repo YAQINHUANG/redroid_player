@@ -1225,8 +1225,7 @@ jni_func(jstring, smbWriteRecoveryMarker, jlong jrootId, jstring jdirectory,
                 static_cast<uint64_t>(*it >= 'a' ? *it - 'a' + 10 : *it - '0');
         }
         mapping.original_sha256 = original_sha256s[position];
-        if (!mapping.complete && (mapping.index_number != 0 ||
-                mapping.sha256 != std::string(64, '0'))) {
+        if (!mapping.complete && mapping.sha256 != std::string(64, '0')) {
             return invalid(archive::ARCHIVE_REMOTE_RECOVERY_UNTRUSTED);
         }
         if (!mapping.had_original && (mapping.original_index_number != 0 ||
@@ -1731,7 +1730,17 @@ jni_func(jstring, smbCreateArchive, jlong jrootId, jobjectArray jsourcePaths,
     }
 
     request.output_paths = transaction.temporary_paths();
-    const archive::ArchiveCreateResult created = archive::Archive7zipCreator(*ops).create(request);
+    archive::ArchiveCreateResult created;
+    {
+        archive::ArchiveOperationRegistration operation(request.operation_token);
+        request.cancellation = operation.cancellation();
+        request.progress_writer = [&operation](uint64_t current, uint64_t total) {
+            operation.update_progress(current, total);
+        };
+        created = archive::Archive7zipCreator(*ops).create(request);
+    }
+    request.cancellation = nullptr;
+    request.progress_writer = std::function<void(uint64_t, uint64_t)>();
     if (created.code != archive::ARCHIVE_REMOTE_OK) {
         const archive::ArchiveVolumeTransactionResult aborted = transaction.abort(created.code);
         return archive_create_result(env, aborted.code, aborted.committed,

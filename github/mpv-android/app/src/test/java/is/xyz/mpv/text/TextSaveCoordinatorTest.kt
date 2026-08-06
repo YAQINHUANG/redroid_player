@@ -1,11 +1,15 @@
 package `is`.xyz.mpv.text
 
 import `is`.xyz.mpv.smb.SmbFileIdentity
+import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbTimestamp
 import `is`.xyz.mpv.smb.SmbWireFileType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 class TextSaveCoordinatorTest {
@@ -33,6 +37,49 @@ class TextSaveCoordinatorTest {
         assertTrue(outcome is TextSaveOutcome.Saved)
         assertEquals(1, gateway.calls)
         assertTrue(!session.dirty)
+    }
+
+    @Test
+    fun `canceled save releases saving state and preserves dirty content`() = runTest {
+        val gateway = object : TextSaveGateway {
+            override suspend fun save(
+                rootId: Long,
+                path: String,
+                bytes: ByteArray,
+                expected: TextVersion,
+                forceVersion: TextVersion?,
+                parentDirectoryIndex: SmbFileIdentity,
+                parentStorageIdentity: String?
+            ): TextSaveOutcome {
+                throw CancellationException("activity recreated")
+            }
+        }
+        val session = session()
+        session.acceptRead(decoded(), fingerprint("a"))
+        session.edit("changed")
+
+        try {
+            TextSaveCoordinator(gateway).save(session)
+            fail("保存取消后应继续抛出取消异常")
+        } catch (_: CancellationException) {
+            // 取消属于协程控制流，只验证会话状态已恢复。
+        }
+
+        assertFalse(session.saving)
+        assertTrue(session.dirty)
+    }
+
+    @Test
+    fun `committed warning clears dirty state to prevent duplicate overwrite`() {
+        val session = session()
+        session.acceptRead(decoded(), fingerprint("a"))
+        session.edit("changed")
+        assertTrue(session.beginSave())
+
+        session.finishSave(TextSaveOutcome.CommittedWarning(SmbErrorCode.TIMEOUT))
+
+        assertFalse(session.saving)
+        assertFalse(session.dirty)
     }
 
     private fun session() = TextEditorSession(1L, "/docs/a.txt", null, SmbFileIdentity.unavailable())

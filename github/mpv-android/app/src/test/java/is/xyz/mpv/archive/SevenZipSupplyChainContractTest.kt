@@ -94,4 +94,15 @@ class SevenZipSupplyChainContractTest {
 
         assertFalse("7-Zip供应链目录含禁止二进制或缓存: $offenders", offenders.isNotEmpty())
     }
+
+    @Test
+    fun `非Windows BSTR释放前必须覆盖内容`() {
+        val runtime = File(sevenZipRoot, "CPP/Common/MyWindows.cpp").readText()
+        val freeBody = runtime.substringAfter("void SysFreeString(BSTR bstr)")
+            .substringBefore("UINT SysStringByteLen")
+
+        assertTrue("SysFreeString 必须读取 BSTR 字节长度", freeBody.contains("CBstrSizeType"))
+        assertTrue("SysFreeString 必须通过 volatile 写入避免被优化", freeBody.contains("volatile Byte"))
+        assertTrue("SysFreeString 必须在 free 前清零", freeBody.indexOf("= 0") < freeBody.indexOf("FreeForBSTR"))
+    }
 }

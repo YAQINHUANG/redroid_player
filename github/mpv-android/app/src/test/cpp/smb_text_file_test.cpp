@@ -274,6 +274,40 @@ static void test_save_commits_through_transaction_and_clears_temp() {
     assert(ops.files.size() == 1);
 }
 
+static void test_save_authorizes_temp_identity_before_writing_body() {
+    FakeTextRemoteFileOps ops;
+    document(ops);
+    const archive::SmbTextReadResult initial = read_document(ops);
+    archive::SmbTextSaveRequest request;
+    request.path = "docs/readme.txt";
+    request.bytes.assign({'n', 'e', 'w'});
+    request.expected_present = true;
+    request.expected = initial.fingerprint;
+    std::vector<int> phases;
+    std::vector<archive::ArchiveRecoveryMarkerMapping> mappings;
+    request.recovery_phase_writer = [&ops, &phases, &mappings](
+            int phase, const archive::ArchiveRecoveryMarkerMapping& mapping) -> int {
+        phases.push_back(phase);
+        mappings.push_back(mapping);
+        if (phase == 1) {
+            assert(!mapping.complete);
+            assert(mapping.index_number != 0);
+            assert(mapping.sha256 == std::string(64, '0'));
+            assert(ops.files[mapping.temporary_path].bytes.empty());
+        }
+        return archive::ARCHIVE_REMOTE_OK;
+    };
+
+    const archive::SmbTextSaveResult result = archive::SmbTextFile(ops).save(
+        request, 81, "0123456789abcdef0123456789abcdef");
+
+    assert(result.code == archive::ARCHIVE_REMOTE_OK);
+    assert(result.committed);
+    assert(phases == std::vector<int>({1, 2, 3}));
+    assert(!mappings.front().complete);
+    assert(mappings[1].complete);
+}
+
 static void test_save_failure_preserves_original_and_reports_stable_code() {
     FakeTextRemoteFileOps ops;
     document(ops);
@@ -309,6 +343,7 @@ int main() {
     test_save_rejects_changed_identity_without_mutation();
     test_save_rejects_changed_change_time_without_mutation();
     test_save_commits_through_transaction_and_clears_temp();
+    test_save_authorizes_temp_identity_before_writing_body();
     test_save_failure_preserves_original_and_reports_stable_code();
     test_read_rejects_oversized_and_non_regular_files();
     return 0;

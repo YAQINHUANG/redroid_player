@@ -2,8 +2,8 @@
 
 **修订历史:**
 
-- V1 (2026-08-05): 完成代码基线、设计、安全、事务、UI 和测试可执行性审核，并给出 V2 处置。
-- V2-V3 (2026-08-05): 形成中间规格与测试计划，持续复核旧输出身份、registry 锁、构建和半写 temp。
+- V1-V3 (2026-08-05): 完成代码基线、设计、安全、事务、UI 和测试可执行性审核，形成中间规格与
+  测试计划，持续复核旧输出身份、registry 锁、构建和半写 temp。
 - V4 (2026-08-05): 完成 V11 规格及压缩 V8、TXT V6 终审，补齐目录 rebind、入队/会话身份、
   有界恢复解析、secure recent-tasks 和共享安全设备门禁。
 - V5 (2026-08-05): 完成 V12 规格及压缩 V9、TXT V7 终审，关闭故障注入 seam 发布面和既有
@@ -21,6 +21,8 @@
   TXT 夹具边界和配置保持证据；未发现新的 Critical/Required，未完成项继续按设备边界保留。
 - V11 (2026-08-06): 复核恢复目录初始化失败的 fail-closed 修复及最终 Candidate/ReleaseCheck 产物；
   重新绑定 5556 单卷压缩/解压证据，未发现新的 Critical/Required。
+- V12 (2026-08-06): 重新对抗审核当前产品源码，关闭压缩终态/取消/进度/分卷及 TXT 生命周期、冲突、
+  编码、恢复、稳定错误码和密码清零阻断项；仅复跑代码与工件门禁，不重复既有真机测试。
 
 ## 结论
 
@@ -29,8 +31,8 @@
 | 原 V1 设计 | `REQUEST_CHANGES` | 6 个 Critical 与 12 个 Required，不能直接实施 |
 | 中间 V2 至 V5 设计 | `REQUEST_CHANGES` | 多轮复核继续发现恢复信任、SMB 身份和 TOCTOU 等阻断项 |
 | 最终 V19 设计与 V15/V11 测试计划 | `DESIGN_REVIEW_PASS` | Critical 0、Required 0；阻断项均已转化为可执行、fail-closed 的测试契约 |
-| 当前源码 | `CODE_COMPLETE_HOST_PASS / DEVICE_BLOCKED` | 共享安全、压缩和 TXT 已实现并通过 Host/Gradle/NDK/工件门禁；真实 5556 仍未验收 |
-| 开发入口 | 允许进入 RED | 先完成共享安全前置，再按两份独立测试计划实施 |
+| 当前源码 | `CODE_COMPLETE_HOST_PASS / DEVICE_PARTIAL_BLOCKED` | 产品代码阻断项已修复并通过 Host/Gradle/NDK/工件门禁；设备故障注入能力仍未验收 |
+| 下一阶段入口 | `CODE_GATE_PASS` | 允许进入下一阶段代码开发；不得把本轮代码复验写成新的真机 PASS |
 
 本结论批准当前代码进入 `CODE_COMPLETE_HOST_PASS` 交付边界，不批准未完成 5556 真实 SMB 矩阵的
 设备或发布通过结论。
@@ -241,6 +243,33 @@ volume transaction、text session 和 text Native 模块；既有大文件只保
 - 5555 未触碰，未执行 uninstall、`pm clear` 或 SMB 配置重建；状态快照保存在
   `github/mpv-android/app/build/archive-variants/device-state/`。最终设备结论只能是部分验证，不能写成
   `DEVICE_PASS`；大于 4 GiB、第二客户端、NO_SPACE、断网/恢复、TXT 真机 IME/冲突/进程死亡仍未验收。
+
+## V12 产品代码对抗复核（2026-08-06）
+
+### 已关闭阻断项
+
+- 压缩：提交已完成但清理/复读告警不再落为失败；取消令牌和 7-Zip 进度已接入 Native；分卷路径按
+  保守容器余量预授权，实际第 1000 卷仍由 Native fail-closed；非法分卷输入不再静默变成单卷。
+- TXT：保存操作跨旋转保留且异常后恢复会话；远端变化可绑定实际版本强制覆盖，远端删除可绑定
+  `ABSENT` 重建；提交后残留显示精确警告并禁止重复覆盖；CRLF/CR、UTF-8 BOM 和大文本编辑热路径修正。
+- 恢复与安全：WRITING temp 在写入首字节前绑定稳定身份，恢复只清理匹配身份的半写临时文件；归档
+  建连保留稳定错误码；7-Zip BSTR 在释放前覆盖密码正文与终止符。
+
+### 新鲜代码门禁
+
+- QA 全量单测：149 个 XML、923 tests、0 failure、0 error、0 skipped。
+- Native Host 唯一 runner：10/10 通过。
+- QaSeam、Candidate、ReleaseCheck 均退出码 0；Candidate/Release 无 seam，三方 Native 哈希一致。
+- 最终 Candidate Native SHA-256 为
+  `D47FC68B712F696F94A9547FCD5E64913FC8F21DD90807036A2D787098E97382`，universal APK SHA-256 为
+  `2FCA6ADFC08FD14993CE596ACD0CDE9743B0DDAC5BAF7360690DB6274E236533`。
+
+### 设备与测试能力边界
+
+本轮遵用户要求不执行 ADB、不重复既有真机测试，历史设备证据不重写为本轮 PASS。现有
+`ArchiveFaultInjectionInstrumentedTest`、`TextSaveFaultInjectionInstrumentedTest` 仍为显式 `@Ignore`，
+`RunQaOnly` 在缺少授权 capability 时 fail-closed；它们不构成产品代码阻断，但设备故障注入矩阵继续为
+`DEVICE_PARTIAL_BLOCKED`，不得以 QA APK 可构建替代真实设备结果。
 
 ## 工作区与 Git
 

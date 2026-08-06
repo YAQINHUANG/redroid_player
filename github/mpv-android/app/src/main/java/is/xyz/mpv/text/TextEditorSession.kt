@@ -73,6 +73,12 @@ class TextEditorSession(
         return true
     }
 
+    fun markDirty(): Boolean {
+        if (document?.editable != true || savingValue) return false
+        dirtyValue = true
+        return true
+    }
+
     fun beginSave(): Boolean {
         if (!dirtyValue || savingValue || document?.editable != true) return false
         savingValue = true
@@ -84,15 +90,28 @@ class TextEditorSession(
         if (result is TextSaveOutcome.Saved) {
             baseline = TextVersion(TextPresence.PRESENT, result.fingerprint)
             dirtyValue = false
+            val previousLineEnding = document?.lineEnding ?: TextLineEnding.NONE
             document = document?.copy(
                 text = content,
                 encoding = result.encoding,
                 utf8Bom = result.utf8Bom,
-                lineEnding = TextCodec.detectLineEnding(content),
+                lineEnding = if (previousLineEnding == TextLineEnding.NONE) {
+                    TextCodec.detectLineEnding(content)
+                } else {
+                    previousLineEnding
+                },
                 editable = true
             )
             generationValue++
+        } else if (result is TextSaveOutcome.CommittedWarning) {
+            // 提交事实优先：即使复读/清理失败，也不能保留 dirty 诱导用户重复覆盖。
+            dirtyValue = false
+            generationValue++
         }
+    }
+
+    fun abortSave() {
+        savingValue = false
     }
 
     fun abandonEdits() {

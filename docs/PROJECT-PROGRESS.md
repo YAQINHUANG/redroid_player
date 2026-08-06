@@ -5,6 +5,16 @@
 
 **修订历史:**
 
+- V163 (2026-08-06): 按代码类门禁重新同步并对抗审核 V1.9 压缩/TXT 增量，修复压缩提交后警告被误报失败、
+  压缩取消与进度未接入 Native、分卷估算提前拒绝和非法输入静默降级；修复 TXT 保存旋转取消、冲突/远端删除
+  无法继续、提交后残留误报失败、CRLF/CR 改写、非法 UTF-8 BOM 降级、WRITING 半写 temp 身份未授权及
+  7-Zip BSTR 密码释放前未清零；归档建连继续透传稳定错误码。新鲜 QA 单测为 149 个 XML、923 tests、
+  0 failure、0 error、0 skipped，Host runner 10/10；QaSeam、ReleaseCheck 与最终 Candidate 均重新构建，
+  Candidate Native 三方 SHA-256 为 `D47FC68B712F696F94A9547FCD5E64913FC8F21DD90807036A2D787098E97382`，
+  universal APK SHA-256 为 `2FCA6ADFC08FD14993CE596ACD0CDE9743B0DDAC5BAF7360690DB6274E236533`，
+  Candidate/Release 无 seam。代码阻断项已关闭；既有 QA instrumentation 故障注入仍因无授权 capability
+  保持 fail-closed，不能冒充设备 PASS。遵用户要求，本轮未执行 ADB、未重复真机测试、未修改 SMB 配置，
+  状态为 `CODE_COMPLETE_HOST_PASS / DEVICE_PARTIAL_BLOCKED`。
 - V157 (2026-08-06): 复核发现恢复目录初始化返回码被忽略，已改为缺少上下文或 JNI 初始化失败时稳定返回
   `PROTOCOL` 并拒绝注册 SMB 根；重新通过 CodeGraph、全量 Gradle、Host 10/10、QaSeam、Candidate 和
   ReleaseCheck。最终 Candidate universal APK SHA-256 为 `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414`，

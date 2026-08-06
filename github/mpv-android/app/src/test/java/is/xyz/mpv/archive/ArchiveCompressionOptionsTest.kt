@@ -20,6 +20,14 @@ class ArchiveCompressionOptionsTest {
     }
 
     @Test
+    fun `volume input distinguishes blank from invalid numeric text`() {
+        assertNull(ArchiveCompressionPolicy.parseVolumeMiB("  "))
+        assertEquals(10, ArchiveCompressionPolicy.parseVolumeMiB("10"))
+        assertNull(ArchiveCompressionPolicy.parseVolumeMiB("999999999999999999999"))
+        assertNull(ArchiveCompressionPolicy.parseVolumeMiB("0"))
+    }
+
+    @Test
     fun `volume boundaries are overflow safe and stop at 999`() {
         assertEquals(1, ArchiveCompressionPolicy.volumeCount(0L, 1))
         assertEquals(999, ArchiveCompressionPolicy.volumeCount(999L * 1024L * 1024L, 1))
@@ -27,6 +35,26 @@ class ArchiveCompressionOptionsTest {
         assertEquals(102400L * 1024L * 1024L, ArchiveCompressionPolicy.volumeBytes(102400))
         assertNull(ArchiveCompressionPolicy.volumeBytes(0))
         assertNull(ArchiveCompressionPolicy.volumeBytes(102401))
+    }
+
+    @Test
+    fun `planned split paths reserve container overhead and leave actual cap to native`() {
+        val oneMiB = 1024L * 1024L
+        val exactBoundary = ArchiveCompressionPolicy.plannedVolumeCount(
+            estimatedBytes = oneMiB,
+            volumeMiB = 1,
+            manifestBytes = 128,
+            entryCount = 1
+        )
+        assertTrue(checkNotNull(exactBoundary) > 1)
+
+        val compressibleLargeInput = ArchiveCompressionPolicy.plannedVolumeCount(
+            estimatedBytes = 1200L * oneMiB,
+            volumeMiB = 1,
+            manifestBytes = 128,
+            entryCount = 1
+        )
+        assertEquals(ArchiveCompressionPolicy.MAX_VOLUMES, compressibleLargeInput)
     }
 
     @Test

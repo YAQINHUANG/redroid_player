@@ -9,7 +9,8 @@ sealed class TextSaveOutcome {
         val encoding: TextEncoding,
         val utf8Bom: Boolean,
         val committedWithResidual: Boolean = false,
-        val residualPaths: List<String> = emptyList()
+        val residualPaths: List<String> = emptyList(),
+        val warningCode: Int = SmbErrorCode.OK
     ) : TextSaveOutcome()
 
     data class Failed(
@@ -18,8 +19,39 @@ sealed class TextSaveOutcome {
         val residualPaths: List<String> = emptyList()
     ) : TextSaveOutcome()
 
+    /** 远端提交已完成，但提交后复读或清理失败；禁止按“保存失败”重试。 */
+    data class CommittedWarning(
+        val code: Int,
+        val residualPaths: List<String> = emptyList()
+    ) : TextSaveOutcome()
+
     object Busy : TextSaveOutcome()
     object NotEditable : TextSaveOutcome()
+}
+
+object TextSaveOutcomeMapper {
+    fun fromNative(
+        result: TextNativeSaveResult,
+        encoding: TextEncoding,
+        utf8Bom: Boolean
+    ): TextSaveOutcome {
+        if (!result.committed) {
+            val code = if (result.code == SmbErrorCode.OK) SmbErrorCode.PROTOCOL else result.code
+            return TextSaveOutcome.Failed(code, result.actualVersion, result.residualPaths)
+        }
+        val fingerprint = result.fingerprint ?: return TextSaveOutcome.CommittedWarning(
+            code = if (result.code == SmbErrorCode.OK) SmbErrorCode.PROTOCOL else result.code,
+            residualPaths = result.residualPaths
+        )
+        return TextSaveOutcome.Saved(
+            fingerprint = fingerprint,
+            encoding = encoding,
+            utf8Bom = utf8Bom,
+            committedWithResidual = result.code != SmbErrorCode.OK || result.residualPaths.isNotEmpty(),
+            residualPaths = result.residualPaths,
+            warningCode = result.code
+        )
+    }
 }
 
 interface TextSaveGateway {
@@ -46,23 +78,29 @@ class TextSaveCoordinator(private val gateway: TextSaveGateway) {
         val bytes = TextCodec.encode(decoded, session.text)
             ?: return TextSaveOutcome.Failed(SmbErrorCode.UNSUPPORTED_ENCODING)
         if (!session.beginSave()) return TextSaveOutcome.Busy
-        val outcome = try {
-            gateway.save(
-                session.rootId,
-                session.path,
-                bytes,
-                expected,
-                forceVersion,
-                session.parentDirectoryIndex,
-                session.parentStorageIdentity
-            )
+        return try {
+            val outcome = gateway.save(
+                    session.rootId,
+                    session.path,
+                    bytes,
+                    expected,
+                    forceVersion,
+                    session.parentDirectoryIndex,
+                    session.parentStorageIdentity
+                )
+            val normalized = if (outcome is TextSaveOutcome.Saved) {
+                outcome.copy(encoding = decoded.encoding, utf8Bom = decoded.utf8Bom)
+            } else outcome
+            session.finishSave(normalized)
+            normalized
+        } catch (failure: kotlinx.coroutines.CancellationException) {
+            session.abortSave()
+            throw failure
+        } catch (failure: Exception) {
+            session.abortSave()
+            throw failure
         } finally {
             bytes.fill(0)
         }
-        val normalized = if (outcome is TextSaveOutcome.Saved) {
-            outcome.copy(encoding = decoded.encoding, utf8Bom = decoded.utf8Bom)
-        } else outcome
-        session.finishSave(normalized)
-        return normalized
     }
 }

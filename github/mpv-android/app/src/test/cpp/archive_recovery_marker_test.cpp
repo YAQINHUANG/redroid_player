@@ -418,6 +418,30 @@ int main() {
     assert(writing_recovery.residual_paths.empty());
     assert(writing_ops.files.find(writing_temp) == writing_ops.files.end());
 
+    RecoveryRemoteFileOps identity_writing_ops;
+    const std::string identity_token = "44444444444444444444444444444444";
+    const std::string identity_temp = "Movies/." + identity_token + ".writing.tmp";
+    identity_writing_ops.put(identity_temp, std::vector<uint8_t>{7, 8, 9});
+    archive::ArchiveRecoveryMarkerMapping identity_mapping = recovery_mapping(
+        identity_writing_ops, identity_temp, "Movies/identity-writing.txt",
+        "Movies/.identity-writing.bak", false, identity_temp);
+    identity_mapping.complete = false;
+    identity_mapping.size = 0;
+    identity_mapping.mtime_ticks = 0;
+    identity_mapping.change_time_ticks = 0;
+    identity_mapping.sha256 = std::string(64, '0');
+    const archive::ArchiveRecoveryMarkerRequest identity_request = recovery_request(
+        1, identity_token, identity_mapping);
+    const archive::ArchiveRecoveryMarkerResult identity_marker =
+        archive::ArchiveRecoveryMarker::write(identity_writing_ops, key_path, identity_request);
+    assert(identity_marker.code == archive::ARCHIVE_REMOTE_OK);
+    const archive::ArchiveRecoveryOutcome identity_recovery =
+        archive::ArchiveRecoveryMarker::recover(
+            identity_writing_ops, key_path, identity_request, identity_marker.marker_sha256);
+    assert(identity_recovery.code == archive::ARCHIVE_REMOTE_OK);
+    assert(identity_recovery.residual_paths.empty());
+    assert(identity_writing_ops.files.find(identity_temp) == identity_writing_ops.files.end());
+
     RecoveryRemoteFileOps prepared_ops;
     const std::string prepared_token = "22222222222222222222222222222222";
     const std::string prepared_temp = "Movies/." + prepared_token + ".prepared.tmp";

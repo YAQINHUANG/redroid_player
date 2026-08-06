@@ -88,7 +88,15 @@ BSTR SysAllocString(const OLECHAR *s)
 void SysFreeString(BSTR bstr)
 {
   if (bstr)
-    FreeForBSTR((CBstrSizeType *)(void *)bstr - 1);
+  {
+    CBstrSizeType *header = (CBstrSizeType *)(void *)bstr - 1;
+    const UINT byteLen = (UINT)*header;
+    volatile Byte *wipe = (volatile Byte *)(void *)bstr;
+    /* BSTR 也承载归档密码；释放前覆盖正文和终止符，避免秘密残留在堆中。 */
+    for (UINT index = 0; index < byteLen + (UINT)sizeof(OLECHAR); ++index)
+      wipe[index] = 0;
+    FreeForBSTR(header);
+  }
 }
 
 UINT SysStringByteLen(BSTR bstr)

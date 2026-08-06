@@ -750,18 +750,11 @@ class SmbRepository(
                     return@withContext TextSaveOutcome.Failed(SmbErrorCode.NATIVE_UNAVAILABLE)
                 }
                 val result = TextNativeWire.decodeSave(response)
-                val actual = result.fingerprint?.let { TextVersion(TextPresence.PRESENT, it) }
-                val outcome = if (result.code != SmbErrorCode.OK || !result.committed) {
-                    TextSaveOutcome.Failed(result.code, actual, result.residualPaths)
-                } else {
-                    TextSaveOutcome.Saved(
-                        fingerprint = checkNotNull(result.fingerprint),
-                        encoding = `is`.xyz.mpv.text.TextEncoding.UTF8,
-                        utf8Bom = false,
-                        committedWithResidual = result.residualPaths.isNotEmpty(),
-                        residualPaths = result.residualPaths
-                    )
-                }
+                val outcome = `is`.xyz.mpv.text.TextSaveOutcomeMapper.fromNative(
+                    result,
+                    `is`.xyz.mpv.text.TextEncoding.UTF8,
+                    false
+                )
                 recovery?.second?.let { finishTextRecovery(it, result) }
                 outcome
             }

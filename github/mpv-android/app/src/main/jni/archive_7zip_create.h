@@ -4,6 +4,7 @@
 #include "archive_extract.h"
 #include "archive_smb_io.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -43,11 +44,12 @@ struct ArchiveCreateRequest {
     const ArchivePassword* password;
     uint64_t operation_token;
     const ArchiveCancellationToken* cancellation;
+    std::function<void(uint64_t, uint64_t)> progress_writer;
 
     ArchiveCreateRequest()
         : entries(), output_paths(), volume_size(0), method(ARCHIVE_CREATE_COPY),
           encrypt_headers(false), password(nullptr), operation_token(0),
-          cancellation(nullptr) {}
+          cancellation(nullptr), progress_writer() {}
 };
 
 struct ArchiveCreateResult {

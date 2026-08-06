@@ -114,6 +114,43 @@ class TextNativeWireTest {
     }
 
     @Test
+    fun `remote deletion conflict preserves absent actual version`() {
+        val raw = ByteArray(171)
+        raw[0] = 'T'.code.toByte()
+        raw[1] = 'X'.code.toByte()
+        raw[2] = 'T'.code.toByte()
+        raw[3] = '1'.code.toByte()
+        ByteBuffer.wrap(raw).order(ByteOrder.BIG_ENDIAN)
+            .putInt(4, SmbErrorCode.REMOTE_CHANGED)
+        // Native 用 OTHER、零 flags 和零字段表达冲突时远端已不存在。
+        raw[9] = SmbWireFileType.OTHER.wireValue.toByte()
+        raw.fill('0'.code.toByte(), 43, 171)
+
+        val decoded = TextNativeWire.decodeSave(raw)
+
+        assertEquals(SmbErrorCode.REMOTE_CHANGED, decoded.code)
+        assertEquals(TextVersion(TextPresence.ABSENT, null), decoded.actualVersion)
+    }
+
+    @Test
+    fun `committed flag survives missing post commit fingerprint`() {
+        val raw = ByteArray(171)
+        raw[0] = 'T'.code.toByte()
+        raw[1] = 'X'.code.toByte()
+        raw[2] = 'T'.code.toByte()
+        raw[3] = '1'.code.toByte()
+        ByteBuffer.wrap(raw).order(ByteOrder.BIG_ENDIAN).putInt(4, SmbErrorCode.OK)
+        raw[8] = 1
+        raw.fill('0'.code.toByte(), 43, 171)
+
+        val decoded = TextNativeWire.decodeSave(raw)
+
+        assertEquals(SmbErrorCode.PROTOCOL, decoded.code)
+        assertTrue(decoded.committed)
+        assertNull(decoded.fingerprint)
+    }
+
+    @Test
     fun `residual paths reject malformed utf8 unsafe paths and trailing bytes`() {
         val malformed = residualWire(byteArrayOf(0xc3.toByte(), 0x28))
         assertEquals(SmbErrorCode.PROTOCOL, TextNativeWire.decodeSave(malformed).code)
