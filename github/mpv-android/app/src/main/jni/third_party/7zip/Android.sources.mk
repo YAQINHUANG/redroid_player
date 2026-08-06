@@ -11,7 +11,8 @@ SEVENZIP_CPP_ALL_ABS := \
         UTFConvert.cpp Wildcard.cpp Xxh64Reg.cpp XzCrc64Init.cpp XzCrc64Reg.cpp) \
     $(addprefix $(SEVENZIP_ROOT)/CPP/Windows/, \
         FileDir.cpp FileFind.cpp FileIO.cpp FileName.cpp PropVariant.cpp \
-        PropVariantConv.cpp PropVariantUtils.cpp System.cpp TimeUtils.cpp) \
+        PropVariantConv.cpp PropVariantUtils.cpp Synchronization.cpp System.cpp \
+        TimeUtils.cpp) \
     $(wildcard $(SEVENZIP_ROOT)/CPP/7zip/Common/*.cpp) \
     $(wildcard $(SEVENZIP_ROOT)/CPP/7zip/Compress/*.cpp) \
     $(wildcard $(SEVENZIP_ROOT)/CPP/7zip/Crypto/*.cpp) \
@@ -27,8 +28,17 @@ SEVENZIP_EXTRACT_SRC_FILES := $(filter-out \
     %DllExports.cpp \
     %DllExportsCompress.cpp \
     %DllExports2Compress.cpp \
-    %Out.cpp \
-    %Update.cpp \
-    %ZipAddCommon.cpp, \
+    %/Out.cpp \
+    %/Update.cpp \
+    %/7zHandlerOut.cpp \
+    %/7zOut.cpp \
+    %/7zUpdate.cpp, \
     $(SEVENZIP_CPP_ALL)) \
     $(patsubst $(SEVENZIP_ROOT)/%,%,$(wildcard $(SEVENZIP_ROOT)/C/*.c))
+
+# V1.9 压缩只额外启用 7z 更新器；分卷由上层的可寻址 SMB 输出流切分，
+# 不启用上游尚标记为未完成的 Z7_7Z_VOL 实验格式。
+SEVENZIP_CREATE_7Z_SRC_FILES := \
+	CPP/7zip/Archive/7z/7zHandlerOut.cpp \
+	CPP/7zip/Archive/7z/7zOut.cpp \
+	CPP/7zip/Archive/7z/7zUpdate.cpp

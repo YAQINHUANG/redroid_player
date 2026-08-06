@@ -13,6 +13,7 @@
 
 #include "7zOut.h"
 
+
 unsigned BoolVector_CountSum(const CBoolVector &v);
 
 static UInt64 UInt64Vector_CountSum(const CRecordVector<UInt64> &v)

@@ -2,6 +2,7 @@ package `is`.xyz.mpv.fileoperation
 
 import `is`.xyz.mpv.archive.ArchiveExecutionPayload
 import `is`.xyz.mpv.archive.ArchiveConflictMode
+import `is`.xyz.mpv.archive.ArchiveCompressionPayload
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -60,6 +61,7 @@ class FileOperationManager(
         @Volatile var copyInProgress: Boolean = false,
         @Volatile var activeCopyToken: Long? = null,
         @Volatile var activeArchiveToken: Long? = null,
+        @Volatile var activeCompressionToken: Long? = null,
         @Volatile var overwriteCopyInProgress: Boolean = false,
         @Volatile var cancelRequestedDuringOverwrite: Boolean = false
     )
@@ -86,7 +88,9 @@ class FileOperationManager(
     private val listeners = CopyOnWriteArrayList<ManagerListener>()
     private val nextCopyToken = AtomicLong(1L)
     private val nextArchiveToken = AtomicLong(1L)
+    private val nextCompressionToken = AtomicLong(1L)
     private val archivePayloads = mutableMapOf<String, ArchiveExecutionPayload>()
+    private val compressionPayloads = mutableMapOf<String, ArchiveCompressionPayload>()
     @Volatile
     private var activeTaskId: String? = null
 
@@ -104,6 +108,7 @@ class FileOperationManager(
                 }
                 if (!started) {
                     closeArchivePayload(ctx.task.id)
+                    closeCompressionPayload(ctx.task.id)
                     completeSignals(ctx)
                     continue
                 }
@@ -150,6 +155,18 @@ class FileOperationManager(
             submit(task)
         } catch (t: Throwable) {
             closeArchivePayload(task.id)
+            throw t
+        }
+    }
+
+    /** 提交压缩任务；递归 list 只能在任务已进入此队列后发生。 */
+    suspend fun submitCompression(task: FileOperationTask, payload: ArchiveCompressionPayload) {
+        require(task.type == FileOperationType.COMPRESS) { "compression task must use COMPRESS" }
+        synchronized(compressionPayloads) { compressionPayloads[task.id] = payload }
+        try {
+            submit(task)
+        } catch (t: Throwable) {
+            closeCompressionPayload(task.id)
             throw t
         }
     }
@@ -218,6 +235,11 @@ class FileOperationManager(
                     ctx.task.state == TaskState.RUNNING && ctx.task.type == FileOperationType.EXTRACT
                 ) {
                     ctx.activeArchiveToken
+                } else if (
+                    activeTaskId == taskId &&
+                    ctx.task.state == TaskState.RUNNING && ctx.task.type == FileOperationType.COMPRESS
+                ) {
+                    ctx.activeCompressionToken
                 } else null
                 ctx.task.markCanceled()
                 token to true
@@ -228,6 +250,8 @@ class FileOperationManager(
         if (cancellation.first != null) {
             if (ctx.task.type == FileOperationType.EXTRACT) {
                 repo.cancelArchive(checkNotNull(cancellation.first))
+            } else if (ctx.task.type == FileOperationType.COMPRESS) {
+                repo.cancelCompression(checkNotNull(cancellation.first))
             } else {
                 repo.cancelCopy(checkNotNull(cancellation.first))
             }
@@ -247,7 +271,9 @@ class FileOperationManager(
     private suspend fun executeTask(ctx: TaskContext) {
         val task = ctx.task
         try {
-            if (task.type == FileOperationType.EXTRACT) {
+            if (task.type == FileOperationType.COMPRESS) {
+                executeCompressionTask(ctx)
+            } else if (task.type == FileOperationType.EXTRACT) {
                 executeArchiveTask(ctx)
             } else if (isInvalidMoveDestination(task)) {
                 task.markFailed("INVALID_DESTINATION")
@@ -279,6 +305,7 @@ class FileOperationManager(
                 ctx.moveDeleteInProgress = false
             }
             closeArchivePayload(task.id)
+            closeCompressionPayload(task.id)
             // 任务终态清理：清空 applyToAll 记忆（M-3，避免跨任务误套用）
             conflictResolver.clearRemembered()
         }
@@ -339,8 +366,48 @@ class FileOperationManager(
         }
     }
 
+    private suspend fun executeCompressionTask(ctx: TaskContext) {
+        val task = ctx.task
+        val payload = synchronized(compressionPayloads) { compressionPayloads[task.id] }
+        if (payload == null) {
+            task.markFailed("COMPRESSION_PAYLOAD_MISSING")
+            listeners.forEach { it.onTaskUpdated(task) }
+            return
+        }
+        task.totalBytes = payload.sources.sumOf { source ->
+            if (source.entry.isDirectory) 0L else source.entry.size.coerceAtLeast(0L)
+        }
+        val token = synchronized(executionLock) {
+            if (task.state != TaskState.RUNNING) return
+            val next = nextCompressionToken.getAndIncrement()
+            ctx.activeCompressionToken = next
+            next
+        }
+        val result = try {
+            repo.compressArchive(payload, token) { task.state == TaskState.CANCELED }
+        } finally {
+            synchronized(executionLock) { ctx.activeCompressionToken = null }
+        }
+        task.transferredBytes = result.bytesWritten.coerceAtLeast(0L)
+        task.residualPaths = result.residualPaths.distinct()
+        if (task.state == TaskState.CANCELED) {
+            if (task.residualPaths.isNotEmpty()) task.error = "CANCELED_RESIDUAL:${task.residualPaths.joinToString("|")}"
+            listeners.forEach { it.onTaskUpdated(task) }
+            return
+        }
+        if (result.code != SmbErrorCode.OK || !result.committed) {
+            task.markFailed(errorName(result.code))
+            listeners.forEach { it.onTaskUpdated(task) }
+        }
+    }
+
     private fun closeArchivePayload(taskId: String) {
         val payload = synchronized(archivePayloads) { archivePayloads.remove(taskId) }
+        payload?.close()
+    }
+
+    private fun closeCompressionPayload(taskId: String) {
+        val payload = synchronized(compressionPayloads) { compressionPayloads.remove(taskId) }
         payload?.close()
     }
 

@@ -52,6 +52,7 @@ class TransferItemFormatter {
             FileOperationType.COPY -> stateLabelRes(R.string.file_op_dst_label_copy)
             FileOperationType.MOVE -> stateLabelRes(R.string.file_op_dst_label_move)
             FileOperationType.EXTRACT -> stateLabelRes(R.string.file_op_dst_label_extract)
+            FileOperationType.COMPRESS -> stateLabelRes(R.string.file_op_dst_label_extract)
         }
         val dstLabel = String.format(Locale.ROOT, dstTemplate, task.dstPath)
         val showCancel = task.state in ACTIVE_STATES

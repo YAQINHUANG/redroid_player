@@ -115,9 +115,9 @@ class FileOperationTaskTest {
     // ---------- 任务类型 ----------
 
     @Test
-    fun `fileOperationType_enum_hasCopyAndMove`() {
+    fun `fileOperationType_enum_hasCopyMoveExtractAndCompress`() {
         val values = FileOperationType.values().map { it.name }.toSet()
-        assertEquals(setOf("COPY", "MOVE", "EXTRACT"), values)
+        assertEquals(setOf("COPY", "MOVE", "EXTRACT", "COMPRESS"), values)
     }
 
     @Test

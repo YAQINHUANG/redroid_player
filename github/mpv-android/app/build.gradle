@@ -10,6 +10,8 @@ android {
     defaultConfig {
         minSdkVersion 23
         targetSdk 35
+        testApplicationId "is.xyz.mpv.test"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         versionCode 46
         versionName "2026-04-25-release"
@@ -28,6 +30,20 @@ android {
             targetSdkVersion 29
             versionNameSuffix "-oldapi"
         }
+    }
+
+    buildTypes {
+        qa {
+            initWith debug
+            debuggable true
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['debug']
+        }
+    }
+
+    testBuildType = "qa"
+    sourceSets {
+        qa.jniLibs.srcDir(layout.buildDirectory.dir("generated/archiveQaJniLibs/qa").get().asFile)
     }
 
     buildFeatures {
@@ -67,6 +83,11 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
+}
+
+// AGP 9 在显式 testBuildType=qa 后不再创建 Debug 单测任务；保留基线命令的稳定入口。
+tasks.register('testDefaultDebugUnitTest') {
+    dependsOn('testDefaultQaUnitTest')
 }
 
 // V2-INTERACT-1：Robolectric 锁文件在 user.home 创建，
@@ -121,4 +142,9 @@ dependencies {
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3"
     testImplementation 'org.mockito:mockito-core:5.10.0'
     testImplementation 'org.mockito.kotlin:mockito-kotlin:5.2.1'
+
+    androidTestImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test:rules:1.5.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
 }

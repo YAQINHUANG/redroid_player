@@ -224,6 +224,16 @@
             style="?android:attr/borderlessButtonStyle" />
 
         <Button
+            android:id="@+id/btnCompress"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/browser_menu_compress"
+            android:textColor="@color/ui_bar_on_dark"
+            android:textSize="13sp"
+            style="?android:attr/borderlessButtonStyle" />
+
+        <Button
             android:id="@+id/btnBatchDelete"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

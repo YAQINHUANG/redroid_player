@@ -6,7 +6,8 @@ package `is`.xyz.mpv.fileoperation
 enum class FileOperationType {
     COPY,  // 复制（保留源）
     MOVE,  // 移动（同根 rename / 跨根 copy+删源）
-    EXTRACT // SMB 归档原地解压
+    EXTRACT, // SMB 归档原地解压
+    COMPRESS // SMB 当前目录原地创建 7z
 }
 
 /**

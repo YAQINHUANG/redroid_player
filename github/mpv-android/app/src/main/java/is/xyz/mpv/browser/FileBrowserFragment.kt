@@ -1,15 +1,19 @@
 package `is`.xyz.mpv.browser
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
+import android.text.InputFilter
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -30,6 +34,8 @@ import `is`.xyz.mpv.smb.SmbRepository
 import `is`.xyz.mpv.smb.SmbPathPolicy
 import `is`.xyz.mpv.smb.SmbRoot
 import `is`.xyz.mpv.smb.SmbUriBuilder
+import `is`.xyz.mpv.text.TextFilePolicy
+import `is`.xyz.mpv.text.TextEditorActivity
 import `is`.xyz.mpv.trash.DeleteMode
 import `is`.xyz.mpv.trash.RecycleBinManager
 import kotlinx.coroutines.Dispatchers
@@ -55,12 +61,20 @@ import `is`.xyz.mpv.archive.ArchivePreflightController
 import `is`.xyz.mpv.archive.ArchivePreflightState
 import `is`.xyz.mpv.archive.ArchiveVolume
 import `is`.xyz.mpv.archive.ArchiveVolumeResolver
+import `is`.xyz.mpv.archive.ArchiveCompressionDialogController
+import `is`.xyz.mpv.archive.ArchiveCompressionMethod
+import `is`.xyz.mpv.archive.ArchiveCompressionOptions
+import `is`.xyz.mpv.archive.ArchiveCompressionPayload
+import `is`.xyz.mpv.archive.ArchiveCompressionPolicy
+import `is`.xyz.mpv.archive.ArchiveCompressionSource
+import `is`.xyz.mpv.security.SecureWindowLease
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import java.time.Instant
 
 // 文件浏览器 Fragment：
 // - 根列表模式：显示所有 SMB 根，单击进入浏览
@@ -124,6 +138,16 @@ class FileBrowserFragment : Fragment() {
     private val directoryActionGate = BrowserDirectoryLoadGate()
     private val scrollMemory = BrowserScrollMemorySession.memory
     private var pendingNavigation: Pair<Long, String>? = null
+    private val textLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (!isAdded || currentRoot == null) return@registerForActivityResult
+        if (result.resultCode == AppCompatActivity.RESULT_OK) {
+            loadCurrentDir()
+        } else {
+            restoreScrollPosition(currentLocationKey())
+        }
+    }
     private val playbackLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -174,6 +198,9 @@ class FileBrowserFragment : Fragment() {
         view.findViewById<View>(R.id.btnBatchDelete).setOnClickListener { confirmBatchDelete() }
         view.findViewById<View>(R.id.btnCopy).setOnClickListener { startClipboard(FileOperationType.COPY) }
         view.findViewById<View>(R.id.btnMove).setOnClickListener { startClipboard(FileOperationType.MOVE) }
+        view.findViewById<View>(R.id.btnCompress).setOnClickListener {
+            startCompressionDialog(adapter.getSelectedEntries().map { it.first })
+        }
         pasteBar = view.findViewById(R.id.pasteBar)
         pasteLabel = view.findViewById(R.id.pasteLabel)
         btnPaste = view.findViewById(R.id.btnPaste)
@@ -357,6 +384,13 @@ class FileBrowserFragment : Fragment() {
             updateBreadcrumb()
             resetSearch()
             loadCurrentDir()
+        } else if (TextFilePolicy.isTextFileName(entry.name)) {
+            saveScrollPosition()
+            val root = currentRoot!!
+            textLauncher.launch(Intent(requireContext(), TextEditorActivity::class.java).apply {
+                putExtra(TextEditorActivity.EXTRA_ROOT_ID, root.id)
+                putExtra(TextEditorActivity.EXTRA_PATH, joinBrowserPath(currentSmbPath(), entry.name))
+            })
         } else if (entry.isVideo()) {
             // 单击视频：忽略当前搜索/类型过滤，按目录完整排序生成播放列表。
             saveScrollPosition()
@@ -394,6 +428,8 @@ class FileBrowserFragment : Fragment() {
             menu += getString(R.string.browser_menu_extract)
             menu.lastIndex
         } else -1
+        val compressMenuIndex = menu.size
+        menu += getString(R.string.browser_menu_compress)
         AlertDialog.Builder(requireContext())
             .setTitle(entry.name)
             .setItems(menu.toTypedArray()) { _, which ->
@@ -404,9 +440,148 @@ class FileBrowserFragment : Fragment() {
                     3 -> showDeleteConfirmDialog(root, entry)
                     4 -> enterSelectionMode(position)
                     extractMenuIndex -> startArchivePreflight(root, entry)
+                    compressMenuIndex -> startCompressionDialog(listOf(entry))
                 }
             }
             .show()
+    }
+
+    private fun startCompressionDialog(entries: List<SmbEntry>) {
+        val root = currentRoot ?: return
+        if (entries.isEmpty()) {
+            toast(R.string.browser_empty)
+            return
+        }
+        val currentDirectory = currentSmbPath()
+        val sources = entries.map { entry ->
+            ArchiveCompressionSource(
+                rootId = root.id,
+                path = joinBrowserPath(currentDirectory, entry.name),
+                entry = entry,
+            )
+        }
+        val panel = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 0, 24, 0)
+        }
+        val output = EditText(requireContext()).apply {
+            hint = getString(R.string.browser_compress_output_name)
+            setText(ArchiveCompressionPolicy.defaultOutputName(currentDirectory, sources, Instant.now()))
+            selectAll()
+        }
+        val volume = EditText(requireContext()).apply {
+            hint = getString(R.string.browser_compress_volume)
+            inputType = InputType.TYPE_CLASS_NUMBER
+        }
+        val password = EditText(requireContext()).apply {
+            hint = getString(R.string.browser_compress_password)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            filters = arrayOf(InputFilter.LengthFilter(ArchivePasswordSecret.MAX_CODE_UNITS))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+            }
+        }
+        val passwordConfirm = EditText(requireContext()).apply {
+            hint = getString(R.string.browser_compress_password_confirm)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            filters = arrayOf(InputFilter.LengthFilter(ArchivePasswordSecret.MAX_CODE_UNITS))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+            }
+        }
+        val standard = CheckBox(requireContext()).apply {
+            text = "标准压缩（LZMA2）"
+            isChecked = !sources.all { !it.entry.isDirectory && it.entry.isVideo() }
+        }
+        val overwrite = CheckBox(requireContext()).apply {
+            text = getString(R.string.browser_compress_overwrite)
+        }
+        panel.addView(output)
+        panel.addView(volume)
+        panel.addView(password)
+        panel.addView(passwordConfirm)
+        panel.addView(standard)
+        panel.addView(overwrite)
+
+        val lease = SecureWindowLease.acquire(requireActivity().window)
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.browser_compress_title)
+            .setView(panel)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        var submitting = false
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener button@{
+                if (submitting) return@button
+                val passwordMatches = password.text.length == passwordConfirm.text.length &&
+                    password.text.indices.all { index -> password.text[index] == passwordConfirm.text[index] }
+                if (!passwordMatches) {
+                    toast(R.string.browser_compress_password_mismatch)
+                    return@button
+                }
+                val options = ArchiveCompressionOptions(
+                    currentDirectory = currentDirectory,
+                    outputName = output.text.toString(),
+                    method = if (standard.isChecked) ArchiveCompressionMethod.LZMA2
+                    else ArchiveCompressionMethod.COPY,
+                    volumeMiB = volume.text.toString().trim().takeIf { it.isNotEmpty() }?.toIntOrNull(),
+                    encryptHeaders = password.text?.isNotEmpty() == true,
+                    overwrite = overwrite.isChecked,
+                )
+                val invalid = ArchiveCompressionDialogController().validate(options, sources)
+                if (invalid != null) {
+                    toast(getString(R.string.browser_compress_invalid, invalid))
+                    return@button
+                }
+                submitting = true
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val identity = repo.captureDirectoryIdentity(root.id, currentDirectory)
+                    if (identity.code != SmbErrorCode.OK) {
+                        submitting = false
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
+                        toast(getString(R.string.browser_compress_invalid, identity.code))
+                        return@launch
+                    }
+                    val secret = CharArray(password.text?.length ?: 0) { index -> password.text[index] }
+                        .takeIf { it.isNotEmpty() }
+                    password.text?.clear()
+                    passwordConfirm.text?.clear()
+                    val outputPath = checkNotNull(options.outputPath())
+                    val payload = ArchiveCompressionPayload(
+                        options,
+                        root.id,
+                        sources,
+                        secret,
+                        identity.index,
+                        identity.storageIdentity
+                    )
+                    secret?.fill('\u0000')
+                    val task = FileOperationTask(
+                        id = UUID.randomUUID().toString(),
+                        type = FileOperationType.COMPRESS,
+                        srcRootId = root.id,
+                        srcPath = currentDirectory,
+                        dstRootId = root.id,
+                        dstPath = outputPath,
+                        isDir = true,
+                    )
+                    exitSelectionMode()
+                    dialog.dismiss()
+                    FileOperationService.start(requireContext())
+                    val manager = FileOperationService.getManager(requireContext())
+                    manager.submitCompression(task, payload)
+                    toast(R.string.browser_compress_submitted)
+                }
+            }
+        }
+        dialog.setOnDismissListener {
+            password.text?.clear()
+            passwordConfirm.text?.clear()
+            lease.close()
+        }
+        dialog.show()
     }
 
     private fun isArchiveName(name: String): Boolean {
@@ -441,15 +616,23 @@ class FileBrowserFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             var secret: ArchivePasswordSecret? = null
             var handedOff = false
+            var secureLease: SecureWindowLease? = null
             try {
                 suspend fun inspectWithPrompt(): Boolean {
                     controller.begin()
                     if (controller.state != ArchivePreflightState.PASSWORD_REQUIRED) {
                         return controller.state == ArchivePreflightState.CONFIRMABLE
                     }
+                    if (secureLease == null) {
+                        secureLease = SecureWindowLease.acquire(requireActivity().window)
+                    }
                     val input = EditText(requireContext()).apply {
                         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                         hint = getString(R.string.browser_extract_password_hint)
+                        filters = arrayOf(InputFilter.LengthFilter(ArchivePasswordSecret.MAX_CODE_UNITS))
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                        }
                     }
                     val accepted = kotlinx.coroutines.CompletableDeferred<Boolean>()
                     val dialog = AlertDialog.Builder(requireContext())
@@ -459,6 +642,7 @@ class FileBrowserFragment : Fragment() {
                         .setPositiveButton(android.R.string.ok, null)
                         .setNegativeButton(android.R.string.cancel) { _, _ -> accepted.complete(false) }
                         .create()
+                    dialog.setOnDismissListener { input.text.clear() }
                     dialog.setOnShowListener {
                         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                             secret?.close()
@@ -554,6 +738,7 @@ class FileBrowserFragment : Fragment() {
                 confirmed.await()
             } finally {
                 if (!handedOff) secret?.close()
+                secureLease?.close()
             }
         }
     }

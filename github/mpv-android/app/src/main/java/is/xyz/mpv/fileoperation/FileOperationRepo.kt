@@ -6,6 +6,8 @@ import `is`.xyz.mpv.smb.SmbRepository
 import `is`.xyz.mpv.archive.ArchiveOperationResult
 import `is`.xyz.mpv.archive.ArchiveContractResult
 import `is`.xyz.mpv.archive.ArchiveInspection
+import `is`.xyz.mpv.archive.ArchiveCompressionPayload
+import `is`.xyz.mpv.archive.ArchiveCompressionResult
 
 /** Native 单次复制结果；残留路径由 Native 按根 subpath 后的真实路径直接返回。 */
 data class FileCopyResult(
@@ -175,6 +177,15 @@ interface FileOperationRepo {
     fun cancelArchive(token: Long) {}
     fun getArchiveProgress(): Long = 0L
     fun getArchiveTotal(): Long = 0L
+
+    /** V1.9 归档创建；清单只能在统一队列取得执行权后枚举。 */
+    suspend fun compressArchive(
+        payload: ArchiveCompressionPayload,
+        token: Long,
+        isCanceled: () -> Boolean = { false }
+    ): ArchiveCompressionResult = ArchiveCompressionResult(SmbErrorCode.NATIVE_UNAVAILABLE, false)
+
+    fun cancelCompression(token: Long) {}
 
     /** B7 文件防护：文件是否正在播放（URI 全等） */
     fun isFileInUse(rootId: Long, path: String): Boolean

@@ -206,6 +206,15 @@
     <string name="browser_type_directory">目录</string>
     <string name="browser_type_video">视频</string>
     <string name="browser_type_file">文件</string>
+    <string name="text_editor_title">文本文件</string>
+    <string name="text_editor_save">保存</string>
+    <string name="text_editor_read_only">只读查看</string>
+    <string name="text_editor_mixed_line_endings">混合换行，仅允许只读查看</string>
+    <string name="text_editor_saved">已保存</string>
+    <string name="text_editor_save_failed">保存失败：%1$s</string>
+    <string name="text_editor_load_failed">打开失败：%1$s</string>
+    <string name="text_editor_unsaved">存在未保存修改。</string>
+    <string name="text_editor_discard">放弃修改</string>
     <string name="quick_access_folder">文件夹</string>
     <string name="quick_access_video">视频</string>
 
@@ -229,6 +238,17 @@
     <string name="browser_menu_delete">删除</string>
     <string name="browser_menu_select">选择</string>
     <string name="browser_menu_extract">解压</string>
+    <string name="browser_menu_compress">压缩为 7z</string>
+    <string name="browser_compress_title">压缩为 7z</string>
+    <string name="browser_compress_output_name">归档名称</string>
+    <string name="browser_compress_volume">分卷大小 MiB（留空为单卷）</string>
+    <string name="browser_compress_password">密码（可选）</string>
+    <string name="browser_compress_password_confirm">确认密码</string>
+    <string name="browser_compress_password_mismatch">两次输入的密码不一致</string>
+    <string name="browser_compress_encrypt_headers">加密文件名</string>
+    <string name="browser_compress_overwrite">允许覆盖同名归档</string>
+    <string name="browser_compress_invalid">压缩参数无效：%1$s</string>
+    <string name="browser_compress_submitted">已提交压缩任务</string>
     <string name="browser_extract_password_title">输入压缩包密码</string>
     <string name="browser_extract_password_message">此密码仅用于当前 SMB 归档任务，不会保存。</string>
     <string name="browser_extract_password_hint">密码</string>
