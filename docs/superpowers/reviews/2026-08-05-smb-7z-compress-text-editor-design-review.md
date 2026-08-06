@@ -17,6 +17,10 @@
 - V9 (2026-08-06): 重跑全量 Gradle、Host runner 和 QaSeam/Candidate/ReleaseCheck 三变体；复核
   畸形恢复 wire、失败结果不清理 registry、三方 Native 哈希和 Candidate/Release seam 隔离，未发现
   新 Critical/Required，5556 真实矩阵继续 `BLOCKED`。
+- V10 (2026-08-06): 独立复核最终 Candidate 绑定后的 5556 单卷压缩/解压 UI 证据、分卷入队前阻断、
+  TXT 夹具边界和配置保持证据；未发现新的 Critical/Required，未完成项继续按设备边界保留。
+- V11 (2026-08-06): 复核恢复目录初始化失败的 fail-closed 修复及最终 Candidate/ReleaseCheck 产物；
+  重新绑定 5556 单卷压缩/解压证据，未发现新的 Critical/Required。
 
 ## 结论
 
@@ -191,7 +195,7 @@ volume transaction、text session 和 text Native 模块；既有大文件只保
 
 ## V8/V9 实施后独立复核（2026-08-06）
 
-### 新鲜门禁
+### V10 新鲜门禁
 
 - Host 唯一 runner 无过滤执行 10/10：SMB I/O、同 handle 事务、分卷事务、目录 guard、恢复 marker、
   稳定错误码、文本 codec、TXT 文件、7z 创建和密码安全全部通过。
@@ -204,12 +208,39 @@ volume transaction、text session 和 text Native 模块；既有大文件只保
 - V9 增量复核确认：残余路径 wire 对 malformed UTF-8、危险路径和尾部字节 fail-closed 返回稳定
   `PROTOCOL`；压缩/TXT 失败或未提交结果不会移除恢复 registry，避免把不可信结果当作完成清理。
 
-### 设备边界
+### V10 设备边界
 
 - 本轮没有执行 ADB；5555 未触碰，5556 未安装 Candidate，既有 SMB 配置未清理或重建。
 - 由于当前没有用户授权的隔离 SMB 目录、第二客户端、真实 NO_SPACE/断网注入和安全进程阶段夹具，
   单卷/分卷/密码/>4 GiB 解压 SHA、覆盖/恢复、TXT 编码/IME/冲突/进程死亡/secure-window、五次配置
   快照均保持 `BLOCKED`。QaSeam、Host 或 Fake 证据不升级 `DEVICE_PASS`。
+
+## V10 最终 Candidate 复核（2026-08-06）
+
+### 新鲜门禁
+
+- Host 唯一 runner 无过滤执行 10/10；完整 Gradle 退出码 0，28 个 XML、163 tests、0 failure、0 error、
+  0 skipped。QaSeam、Candidate、ReleaseCheck 均退出码 0；Candidate/Release 无 seam，三方 Native 哈希
+  分别为 `CE6925DAC446D8D4CEDC45911C2BC3E39312DE3D6149CCAB3B342DC66D201467` 和
+  `CD0926C264B20225BB12AAC1C6E3D3EA3A8A51AD54C7F99570EAACCC50B33070`，Candidate/Release universal
+  APK 哈希分别为 `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414` 和
+  `060DF53F1DAA4CEADFC22A9E5451C6F3993619FA40CF710900006A2191CF2298`。
+- 源码复核保持：密码、正文、凭据、HMAC key 和 capability 不进入日志、Intent、通知或证据；错误处理
+  使用稳定 rc/errno/NT status；恢复、7-Zip COM 生命周期、SMB 读写属性和分卷候选过滤的最新修复均有
+  回归覆盖。未发现新的 Critical 或 Required。
+
+### 设备边界
+
+- 最终 Candidate（universal APK SHA-256 `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414`）仅以显式
+  `adb -s 192.168.192.159:5556 install -r -t` 安装；在隔离目录
+  `v19_20260806_0131` 完成无密码单卷压缩和解压，两条传输记录均为“已完成/100%”，新鲜 logcat 的
+  Fatal、ANR 和归档稳定错误筛查为空。
+- 100 MiB 分卷点击后停留在提交前目录身份阶段，未进入任务队列，也未产生 `.7z.001` 等输出，记为
+  `BLOCKED/NOT_RUN`。此前旧 Candidate 的密码往返不绑定当前最终 Candidate。TXT 本地夹具未进入 SMB，
+  `RunQaOnly` 的安全故障注入入口按计划 `BLOCKED`。
+- 5555 未触碰，未执行 uninstall、`pm clear` 或 SMB 配置重建；状态快照保存在
+  `github/mpv-android/app/build/archive-variants/device-state/`。最终设备结论只能是部分验证，不能写成
+  `DEVICE_PASS`；大于 4 GiB、第二客户端、NO_SPACE、断网/恢复、TXT 真机 IME/冲突/进程死亡仍未验收。
 
 ## 工作区与 Git
 

@@ -596,11 +596,15 @@ class FileBrowserFragment : Fragment() {
     /** 预检、密码重试和同目录任务提交；密码不进入 Task 或 Bundle。 */
     private fun startArchivePreflight(root: SmbRoot, entry: SmbEntry) {
         val selectedPath = joinBrowserPath(currentSmbPath(), entry.name)
-        val candidates = currentEntries
+        val selectedVolume = ArchiveVolume(root.id, selectedPath)
+        val candidates = ArchiveVolumeResolver.candidatesFor(
+            selectedVolume,
+            currentEntries
             .filter { !it.isDirectory && isArchiveName(it.name) }
             .map { ArchiveVolume(root.id, joinBrowserPath(currentSmbPath(), it.name)) }
+        )
         val volumeResult = ArchiveVolumeResolver.resolve(
-            ArchiveVolume(root.id, selectedPath),
+            selectedVolume,
             candidates
         )
         if (volumeResult is ArchiveContractResult.Failure) {

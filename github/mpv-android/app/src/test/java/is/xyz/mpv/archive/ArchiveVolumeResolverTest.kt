@@ -44,6 +44,26 @@ class ArchiveVolumeResolverTest {
     }
 
     @Test
+    fun `同目录其他归档和隐藏临时卷不会进入所选族`() {
+        val selected = ArchiveVolume(7L, "downloads/backup.7z.001")
+        val candidates = ArchiveVolumeResolver.candidatesFor(
+            selected,
+            listOf(
+                selected,
+                ArchiveVolume(7L, "downloads/backup.7z.002"),
+                ArchiveVolume(7L, "downloads/other.zip"),
+                ArchiveVolume(7L, "downloads/.token.tmp.7z")
+            )
+        )
+
+        assertEquals(
+            listOf(selected, ArchiveVolume(7L, "downloads/backup.7z.002")),
+            candidates
+        )
+        assertTrue(ArchiveVolumeResolver.resolve(selected, candidates) is ArchiveContractResult.Success)
+    }
+
+    @Test
     fun `任意新旧 RAR 分卷定位首卷`() {
         val newRar = ArchiveVolumeResolver.resolve(
             selected = ArchiveVolume(7L, "downloads/series.part002.rar"),

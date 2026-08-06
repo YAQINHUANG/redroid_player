@@ -13,7 +13,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $manifestRoot = Join-Path $projectRoot 'build/archive-variants'
 $allowedSerial = '192.168.192.159:5556'
 
@@ -54,7 +54,12 @@ function Invoke-TargetAdb([string[]]$Arguments) {
 }
 
 function Read-Manifest([string]$Mode) {
-    $path = Join-Path $manifestRoot ("$($Mode.ToLowerInvariant())/manifest.json")
+    $directoryName = switch ($Mode) {
+        'QaSeam' { 'qa-seam' }
+        'ReleaseCheck' { 'release-check' }
+        default { $Mode.ToLowerInvariant() }
+    }
+    $path = Join-Path $manifestRoot ("$directoryName/manifest.json")
     if (-not (Test-Path -LiteralPath $path)) { throw "缺少 $Mode manifest" }
     return [pscustomobject]@{ Path = $path; Data = Get-Content -Raw -LiteralPath $path | ConvertFrom-Json }
 }

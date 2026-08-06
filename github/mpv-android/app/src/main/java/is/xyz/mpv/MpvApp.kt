@@ -25,6 +25,7 @@ class MpvApp : Application() {
         super.onCreate()
         recoveryRegistry = SmbRecoveryRegistry(noBackupFilesDir)
         recoveryRegistryInstance = recoveryRegistry
+        applicationContextInstance = applicationContext
         recoveryService = SmbRecoveryService(recoveryRegistry)
         recoveryService.start()
         // AppCompat 路径：锁定应用级 locale，避免 Activity 资源回落到 values-ja 等
@@ -34,8 +35,12 @@ class MpvApp : Application() {
     companion object {
         @Volatile
         private var recoveryRegistryInstance: SmbRecoveryRegistry? = null
+        @Volatile
+        private var applicationContextInstance: Context? = null
 
         fun recoveryRegistryOrNull(): SmbRecoveryRegistry? = recoveryRegistryInstance
+
+        fun recoveryContextOrNull(): Context? = applicationContextInstance
 
         /** Native 在真实提交点回写实际 temp/final/backup marker 后授权本地摘要。 */
         @JvmStatic

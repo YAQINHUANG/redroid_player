@@ -30,4 +30,79 @@ class SmbSafetySourceContractTest {
         assertTrue(source.contains("segment[length - 1] == '.'"))
         assertTrue(source.contains("length == 0"))
     }
+
+    @Test
+    fun `storage identity keeps the SMB share root as an empty relative path`() {
+        val source = String(
+            Files.readAllBytes(Path.of("src/main/jni/smb_stream.cpp")),
+            Charsets.UTF_8
+        )
+        assertTrue(source.contains("const std::string root_path = cfg.subpath;"))
+        assertFalse(source.contains("cfg.subpath.empty() ? \".\" : cfg.subpath"))
+    }
+
+    @Test
+    fun `browser native operations initialize the local recovery directory`() {
+        val app = String(
+            Files.readAllBytes(Path.of("src/main/java/is/xyz/mpv/MpvApp.kt")),
+            Charsets.UTF_8
+        )
+        val nativeApi = String(
+            Files.readAllBytes(Path.of("src/main/java/is/xyz/mpv/smb/SmbNative.kt")),
+            Charsets.UTF_8
+        )
+        val mpvLib = String(
+            Files.readAllBytes(Path.of("src/main/java/is/xyz/mpv/MPVLib.kt")),
+            Charsets.UTF_8
+        )
+        val native = String(
+            Files.readAllBytes(Path.of("src/main/jni/main.cpp")),
+            Charsets.UTF_8
+        )
+        assertTrue(mpvLib.contains("external fun smbSetRecoveryDirectory(appctx: Context): Int"))
+        assertTrue(app.contains("applicationContextInstance = applicationContext"))
+        assertTrue(nativeApi.contains("MPVLib.smbSetRecoveryDirectory(context)"))
+        assertTrue(nativeApi.contains("if (!ensureRecoveryDirectory()) return SmbErrorCode.PROTOCOL"))
+        assertTrue(native.contains("jni_func(jint, smbSetRecoveryDirectory"))
+        assertTrue(native.contains("set_recovery_directory(env, jappctx)"))
+    }
+
+    @Test
+    fun `archive JNI declaration keeps the change time array in C linkage`() {
+        val native = String(
+            Files.readAllBytes(Path.of("src/main/jni/main.cpp")),
+            Charsets.UTF_8
+        )
+        assertTrue(
+            native.split("jlongArray jmtimeTicks, jlongArray jchangeTimeTicks").size - 1 >= 2
+        )
+    }
+
+    @Test
+    fun `7zip input seek accepts an omitted output position`() {
+        val bridge = String(
+            Files.readAllBytes(Path.of("src/main/jni/archive_7zip_bridge.cpp")),
+            Charsets.UTF_8
+        )
+        assertFalse(bridge.contains("if (!newPosition) return E_INVALIDARG"))
+        assertTrue(
+            bridge.contains(
+                "if (code == ARCHIVE_REMOTE_OK && newPosition) *newPosition = position"
+            )
+        )
+    }
+
+    @Test
+    fun `SMB archive write handles request read attributes for transaction stat`() {
+        val source = String(
+            Files.readAllBytes(Path.of("src/main/jni/smb_stream.cpp")),
+            Charsets.UTF_8
+        )
+        assertTrue(
+            source.contains(
+                "SMB2_FILE_WRITE_DATA | SMB2_FILE_WRITE_EA | SMB2_FILE_WRITE_ATTRIBUTES |\n" +
+                    "            SMB2_FILE_READ_ATTRIBUTES"
+            )
+        )
+    }
 }

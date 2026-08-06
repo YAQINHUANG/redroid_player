@@ -2343,14 +2343,25 @@ static std::string smb_storage_identity(
     if (!smb2) return std::string();
     SmbRootConfig cfg;
     if (!get_root_config(root_id, cfg)) return std::string();
-    const std::string root_path = cfg.subpath.empty() ? "." : cfg.subpath;
+    const std::string root_path = cfg.subpath;
     struct smb2_stat_64 root_stat = {};
     struct smb2_statvfs volume_stat = {};
-    if (smb2_stat(smb2, root_path.c_str(), &root_stat) != 0 || root_stat.smb2_ino == 0)
+    const int root_rc = smb2_stat(smb2, root_path.c_str(), &root_stat);
+    if (root_rc != 0 || root_stat.smb2_ino == 0) {
+        ALOGW("smb_stream: storage identity root unavailable rootId=%ld rc=%d ntstatus=%u inode=%llu",
+              root_id, root_rc, static_cast<unsigned int>(smb2_get_nterror(smb2)),
+              static_cast<unsigned long long>(root_stat.smb2_ino));
         return std::string();
+    }
     const std::string volume_path = path.empty() ? root_path : path;
-    if (smb2_statvfs(smb2, volume_path.c_str(), &volume_stat) != 0)
+    const int volume_rc = smb2_statvfs(smb2, volume_path.c_str(), &volume_stat);
+    if (volume_rc != 0) {
+        ALOGW("smb_stream: storage identity volume unavailable rootId=%ld rc=%d ntstatus=%u",
+              root_id, volume_rc, static_cast<unsigned int>(smb2_get_nterror(smb2)));
         return std::string();
+    }
+    ALOGI("smb_stream: storage identity ready rootId=%ld inode=%llu fsid=%u",
+          root_id, static_cast<unsigned long long>(root_stat.smb2_ino), volume_stat.f_fsid);
     const std::string canonical = cfg.host + "\n" + std::to_string(cfg.port) + "\n" +
         cfg.share + "\n" + cfg.subpath + "\n" + std::to_string(volume_stat.f_fsid) +
         "\n" + std::to_string(root_stat.smb2_ino);
@@ -3295,7 +3306,8 @@ static int archive_open_with_share(
     request.impersonation_level = SMB2_IMPERSONATION_IMPERSONATION;
     request.desired_access = (flags & archive::ARCHIVE_REMOTE_OPEN_WRITE) != 0 &&
         (flags & archive::ARCHIVE_REMOTE_OPEN_DIRECTORY) == 0
-        ? SMB2_FILE_WRITE_DATA | SMB2_FILE_WRITE_EA | SMB2_FILE_WRITE_ATTRIBUTES
+        ? SMB2_FILE_WRITE_DATA | SMB2_FILE_WRITE_EA | SMB2_FILE_WRITE_ATTRIBUTES |
+            SMB2_FILE_READ_ATTRIBUTES
         : ((flags & archive::ARCHIVE_REMOTE_OPEN_DIRECTORY) != 0
             ? SMB2_FILE_LIST_DIRECTORY | SMB2_FILE_READ_ATTRIBUTES
             : SMB2_FILE_READ_DATA | SMB2_FILE_READ_EA | SMB2_FILE_READ_ATTRIBUTES);
@@ -3482,12 +3494,19 @@ public:
         if (!get_root_config(root_id_, cfg))
             return archive::ArchiveRemoteStatus(SMB_ERROR_NOT_FOUND);
         struct smb2_context *smb2 = copy_connect(cfg, root_id_);
-        if (!smb2) return archive::ArchiveRemoteStatus(map_last_error(smb2));
+        if (!smb2) {
+            ALOGE("smb_stream: archive open connect failed rootId=%ld code=%d",
+                  root_id_, SMB_ERROR_NETWORK);
+            return archive::ArchiveRemoteStatus(SMB_ERROR_NETWORK);
+        }
         const std::string full_path = build_full_path(cfg, path.c_str());
         struct smb2fh *fh = nullptr;
         const int open_code = archive_open_with_share(
             smb2, full_path.c_str(), flags, &fh);
         if (open_code != SMB_ERROR_OK || !fh) {
+            ALOGE("smb_stream: archive open failed rootId=%ld code=%d ntstatus=%u",
+                  root_id_, open_code,
+                  static_cast<unsigned int>(smb2_get_nterror(smb2)));
             smb2_disconnect_share(smb2);
             smb2_destroy_context(smb2);
             return archive::ArchiveRemoteStatus(open_code);
@@ -3515,6 +3534,12 @@ public:
         const int n = smb2_pread(state->smb2, state->fh, buffer,
                                  static_cast<uint32_t>(requested), offset);
         const int code = n < 0 ? map_sync_error(state->smb2, n) : SMB_ERROR_OK;
+        if (code != SMB_ERROR_OK) {
+            ALOGE("smb_stream: archive pread failed rootId=%ld code=%d ntstatus=%u offset=%llu requested=%zu",
+                  state->root_id, code,
+                  static_cast<unsigned int>(smb2_get_nterror(state->smb2)),
+                  static_cast<unsigned long long>(offset), requested);
+        }
         if (n > 0) *actual = static_cast<size_t>(n);
         pthread_mutex_unlock(&state->mutex);
         return archive::ArchiveRemoteStatus(code);
@@ -3536,6 +3561,12 @@ public:
         const int n = smb2_pwrite(state->smb2, state->fh, buffer,
                                   static_cast<uint32_t>(requested), offset);
         const int code = n < 0 ? map_sync_error(state->smb2, n) : SMB_ERROR_OK;
+        if (code != SMB_ERROR_OK) {
+            ALOGE("smb_stream: archive pwrite failed rootId=%ld code=%d ntstatus=%u offset=%llu requested=%zu",
+                  state->root_id, code,
+                  static_cast<unsigned int>(smb2_get_nterror(state->smb2)),
+                  static_cast<unsigned long long>(offset), requested);
+        }
         if (n > 0) *actual = static_cast<size_t>(n);
         pthread_mutex_unlock(&state->mutex);
         return archive::ArchiveRemoteStatus(code);
@@ -3550,6 +3581,11 @@ public:
         pthread_mutex_lock(&state->mutex);
         const int rc = smb2_close(state->smb2, state->fh);
         const int code = rc == 0 ? SMB_ERROR_OK : map_sync_error(state->smb2, rc);
+        if (code != SMB_ERROR_OK) {
+            ALOGE("smb_stream: archive close failed rootId=%ld code=%d ntstatus=%u",
+                  state->root_id, code,
+                  static_cast<unsigned int>(smb2_get_nterror(state->smb2)));
+        }
         smb2_disconnect_share(state->smb2);
         smb2_destroy_context(state->smb2);
         state->fh = nullptr;
@@ -3611,6 +3647,11 @@ public:
         struct smb2_stat_64 st = {};
         const int rc = smb2_fstat(state->smb2, state->fh, &st);
         const int code = rc == 0 ? SMB_ERROR_OK : map_sync_error(state->smb2, rc);
+        if (code != SMB_ERROR_OK) {
+            ALOGE("smb_stream: archive stat_handle failed rootId=%ld code=%d ntstatus=%u",
+                  state->root_id, code,
+                  static_cast<unsigned int>(smb2_get_nterror(state->smb2)));
+        }
         if (code == SMB_ERROR_OK) {
             result->exists = true;
             result->type = st.smb2_type == SMB2_TYPE_DIRECTORY

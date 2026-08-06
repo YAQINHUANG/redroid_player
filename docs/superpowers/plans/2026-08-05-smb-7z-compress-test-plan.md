@@ -29,6 +29,11 @@
 - V17 (2026-08-06): 重跑最终 Gradle、Host 和三种变体，更新三方 Native/APK 哈希；补充畸形恢复
   残余路径及失败结果不清理 registry 的 fail-closed 回归，5556 真实矩阵仍因安全夹具缺失保持
   `BLOCKED`。
+- V18 (2026-08-06): 在最终 Candidate 上补采 5556 隔离目录无密码单卷压缩/解压 UI 证据；两条任务均
+  显示“已完成/100%”。100 MiB 分卷尝试停留在入队前目录身份阶段，未进入任务队列；密码往返仅保留为
+  旧 Candidate 证据，不绑定最终 Candidate，安全夹具缺失项继续 `BLOCKED`。
+- V19 (2026-08-06): 共享安全复核补上恢复目录初始化失败即返回 `PROTOCOL` 的 fail-closed 契约；重新
+  生成最终 Candidate/ReleaseCheck，并在最终 Candidate 上再次完成隔离目录单卷压缩/解压。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。先制造可解释的
 > RED，再做最小实现；不得弱化断言。完成后必须由非开发 Agent 对抗审核并运行全部门禁。
@@ -1000,9 +1005,15 @@ SHA-256。至少保留一个 QA PREPARED 状态，在 `install -r` Candidate 后
   universal APK SHA-256 为 `A7EDD216010CF71DDACD8E657B284666816D7E27AEA1308F0B147E6D97D05F99`，x86_64
   split APK SHA-256 为 `3CABACB90507104B200642B8DDF1B944D776F121DA754E5B81E59C88AEB41CF5`；Candidate/Release
   均无 seam。
-- 状态：代码门禁为 `CODE_COMPLETE_HOST_PASS`。本轮未执行 ADB，5555 未触碰，SMB 配置未修改；真实
-  5556 单卷/分卷/密码/大于 4 GiB/解压 SHA、取消/断网/覆盖/恢复、第二客户端和 NO_SPACE 仍为
-  `BLOCKED`，Host/Fake 不升级为 `DEVICE_PASS`。
+- 5556 Candidate 设备证据：显式使用 `192.168.192.159:5556`，在时间戳隔离目录
+  `v19_20260806_0131` 对无密码 241.6 MB 视频完成单卷压缩和解压；传输列表两条记录均为“已完成/100%”，
+  新鲜 logcat 的 Fatal、ANR 和归档稳定错误筛查为空。未执行 5555、uninstall、`pm clear` 或 SMB 配置重建。
+- 5556 分卷证据：填写 100 MiB 后点击确定，按钮进入禁用状态但未产生传输任务，随后取消；目录未出现
+  `.7z.001` 等输出。该项记录为 `BLOCKED/NOT_RUN`，不把解析器探测缺失卷的 stat 日志写成 Native 失败。
+- 旧 Candidate 密码证据：同一隔离目录曾完成密码压缩/同密码解压及源 SHA-256
+  `e9bcf7cff16c70b70265a49a2769f5c319554f89135e28aee23b47d06176de0a`；因不是最终 Candidate 哈希，
+  不升级为最终 Candidate 的 `DEVICE_PASS`。大于 4 GiB、取消/断网/覆盖/恢复、第二客户端和 NO_SPACE
+  仍因无安全夹具保持 `BLOCKED`，Host/Fake 不替代设备证据。
 
 ## 完成检查表
 

@@ -474,6 +474,7 @@ extern "C" {
     /* V1 多根管理 + 目录枚举 + B7 防护 */
     jni_func(jint, smbAddRoot, jlong jrootId, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare, jstring jsubpath);
     jni_func(void, smbRemoveRoot, jlong jrootId);
+    jni_func(jint, smbSetRecoveryDirectory, jobject jappctx);
     jni_func(jstring, smbListDir, jlong jrootId, jstring jpath);
     jni_func(jstring, smbStat, jlong jrootId, jstring jpath);
     jni_func(jstring, smbSha256, jlong jrootId, jstring jpath);
@@ -527,7 +528,8 @@ extern "C" {
              jstring jparentDirectoryIndex, jstring jparentStorageIdentity);
     jni_func(jstring, smbCreateArchive, jlong jrootId, jobjectArray jsourcePaths,
              jobjectArray jarchivePaths, jintArray jtypeValues, jlongArray jsizes,
-             jlongArray jmtimeTicks, jobjectArray jfileIdentities,
+             jlongArray jmtimeTicks, jlongArray jchangeTimeTicks,
+             jobjectArray jfileIdentities,
              jobjectArray jstorageIdentities, jstring jparentDirectoryIndex,
              jstring jparentStorageIdentity,
              jobjectArray joutputPaths, jint jmethod,
@@ -545,6 +547,36 @@ std::string g_recovery_directory;
 
 static pthread_t event_thread_id;
 
+static bool set_recovery_directory(JNIEnv *env, jobject appctx) {
+    if (!env || !appctx) return false;
+    jclass context_class = env->GetObjectClass(appctx);
+    if (!context_class) return false;
+    jmethodID get_no_backup = env->GetMethodID(
+        context_class, "getNoBackupFilesDir", "()Ljava/io/File;");
+    if (!get_no_backup) {
+        env->DeleteLocalRef(context_class);
+        return false;
+    }
+    jobject no_backup = env->CallObjectMethod(appctx, get_no_backup);
+    if (!no_backup) {
+        env->DeleteLocalRef(context_class);
+        return false;
+    }
+    jclass file_class = env->GetObjectClass(no_backup);
+    jmethodID get_absolute_path = file_class ? env->GetMethodID(
+        file_class, "getAbsolutePath", "()Ljava/lang/String;") : nullptr;
+    jstring absolute = get_absolute_path ? static_cast<jstring>(
+        env->CallObjectMethod(no_backup, get_absolute_path)) : nullptr;
+    std::string path;
+    const bool valid = jstring_to_utf8(env, absolute, path) && !path.empty();
+    if (valid) g_recovery_directory = path;
+    if (absolute) env->DeleteLocalRef(absolute);
+    if (file_class) env->DeleteLocalRef(file_class);
+    env->DeleteLocalRef(no_backup);
+    env->DeleteLocalRef(context_class);
+    return valid;
+}
+
 static void prepare_environment(JNIEnv *env, jobject appctx) {
     setlocale(LC_NUMERIC, "C");
 
@@ -557,27 +589,7 @@ static void prepare_environment(JNIEnv *env, jobject appctx) {
 
     init_methods_cache(env);
 
-    jclass context_class_for_recovery = env->GetObjectClass(appctx);
-    jmethodID get_no_backup = env->GetMethodID(
-        context_class_for_recovery, "getNoBackupFilesDir", "()Ljava/io/File;");
-    if (get_no_backup) {
-        jobject no_backup = env->CallObjectMethod(appctx, get_no_backup);
-        if (no_backup) {
-            jclass file_class = env->GetObjectClass(no_backup);
-            jmethodID get_absolute_path = env->GetMethodID(
-                file_class, "getAbsolutePath", "()Ljava/lang/String;");
-            if (get_absolute_path) {
-                jstring absolute = static_cast<jstring>(
-                    env->CallObjectMethod(no_backup, get_absolute_path));
-                std::string path;
-                if (jstring_to_utf8(env, absolute, path)) g_recovery_directory = path;
-                if (absolute) env->DeleteLocalRef(absolute);
-            }
-            env->DeleteLocalRef(file_class);
-            env->DeleteLocalRef(no_backup);
-        }
-    }
-    env->DeleteLocalRef(context_class_for_recovery);
+    set_recovery_directory(env, appctx);
 
     /* R0-8: 设置 LIBVA_DRIVERS_PATH 供 libva 查找 iHD_drv_video.so */
     jclass context_class = env->GetObjectClass(appctx);
@@ -671,6 +683,11 @@ jni_func(void, command, jobjectArray jarray) {
 static std::string recovery_key_path() {
     return g_recovery_directory.empty() ? std::string() :
         g_recovery_directory + "/recovery-registry.key";
+}
+
+jni_func(jint, smbSetRecoveryDirectory, jobject jappctx) {
+    return set_recovery_directory(env, jappctx)
+        ? archive::ARCHIVE_REMOTE_OK : archive::ARCHIVE_REMOTE_PROTOCOL;
 }
 
 jni_func(void, smbSetConfig, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare) {
@@ -1227,7 +1244,11 @@ jni_func(jstring, smbWriteRecoveryMarker, jlong jrootId, jstring jdirectory,
     archive::SmbDirectoryHandleGuard directory_guard(*ops);
     const archive::SmbDirectoryHandleGuardResult guard_result = directory_guard.acquire(
         "/", directory, expected_directory, false);
-    if (guard_result.code != archive::ARCHIVE_REMOTE_OK) return invalid(guard_result.code);
+    if (guard_result.code != archive::ARCHIVE_REMOTE_OK) {
+        ALOGE("smb_stream: recovery_marker stage=directory_guard code=%d kind=%d phase=%d",
+              guard_result.code, jkind, jphase);
+        return invalid(guard_result.code);
+    }
     const std::string key_path = g_recovery_directory + "/recovery-registry.key";
     const archive::ArchiveRecoveryMarkerResult marker =
         archive::ArchiveRecoveryMarker::write(*ops, key_path, request);
@@ -1638,13 +1659,21 @@ jni_func(jstring, smbCreateArchive, jlong jrootId, jobjectArray jsourcePaths,
     expected_directory.storage_identity = parent_storage;
     const archive::SmbDirectoryHandleGuardResult guard_result = directory_guard.acquire(
         "/", output_parent, expected_directory, false);
-    if (guard_result.code != archive::ARCHIVE_REMOTE_OK) return invalid(guard_result.code);
+    if (guard_result.code != archive::ARCHIVE_REMOTE_OK) {
+        ALOGE("smb_stream: archive stage=directory_guard code=%d entries=%d outputs=%d",
+              guard_result.code, static_cast<int>(entry_count), static_cast<int>(output_count));
+        return invalid(guard_result.code);
+    }
 
     for (std::vector<archive::ArchiveCreateEntry>::const_iterator it = request.entries.begin();
             it != request.entries.end(); ++it) {
         archive::ArchiveRemoteStat source_stat;
         const archive::ArchiveRemoteStatus source_status = ops->stat(it->source_path, &source_stat);
-        if (!source_status.ok()) return invalid(source_status.code);
+        if (!source_status.ok()) {
+            ALOGE("smb_stream: archive stage=source_stat index=%d code=%d",
+                  static_cast<int>(it - request.entries.begin()), source_status.code);
+            return invalid(source_status.code);
+        }
         const bool source_matches = source_stat.exists &&
             source_stat.type == (it->is_directory
                 ? archive::ARCHIVE_REMOTE_DIRECTORY : archive::ARCHIVE_REMOTE_REGULAR_FILE) &&
@@ -1657,7 +1686,14 @@ jni_func(jstring, smbCreateArchive, jlong jrootId, jobjectArray jsourcePaths,
             (!it->change_time_available ||
                 (source_stat.change_time_available &&
                     source_stat.change_time_ticks_since_1601 == it->change_time_ticks_since_1601));
-        if (!source_matches) return invalid(archive::ARCHIVE_REMOTE_REMOTE_CHANGED);
+        if (!source_matches) {
+            ALOGE("smb_stream: archive stage=source_identity_mismatch index=%d type=%d size=%llu identity=%d storage=%d",
+                  static_cast<int>(it - request.entries.begin()), source_stat.type,
+                  static_cast<unsigned long long>(source_stat.size),
+                  source_stat.identity_available ? 1 : 0,
+                  source_stat.storage_identity.empty() ? 0 : 1);
+            return invalid(archive::ARCHIVE_REMOTE_REMOTE_CHANGED);
+        }
     }
     for (std::vector<std::string>::const_iterator output = output_paths.begin();
             output != output_paths.end(); ++output) {
@@ -1677,6 +1713,9 @@ jni_func(jstring, smbCreateArchive, jlong jrootId, jobjectArray jsourcePaths,
                     return invalid(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
             }
         } else if (destination_status.code != archive::ARCHIVE_REMOTE_NOT_FOUND) {
+            ALOGE("smb_stream: archive stage=destination_stat code=%d index=%d",
+                  destination_status.code,
+                  static_cast<int>(output - output_paths.begin()));
             return invalid(destination_status.code);
         }
     }
@@ -1686,13 +1725,38 @@ jni_func(jstring, smbCreateArchive, jlong jrootId, jobjectArray jsourcePaths,
         joverwrite == JNI_TRUE ? archive::ARCHIVE_COMMIT_OVERWRITE
                                : archive::ARCHIVE_COMMIT_CREATE);
     const archive::ArchiveVolumeTransactionResult prepared = transaction.begin();
-    if (prepared.code != archive::ARCHIVE_REMOTE_OK)
+    if (prepared.code != archive::ARCHIVE_REMOTE_OK) {
+        ALOGE("smb_stream: archive stage=transaction_begin code=%d", prepared.code);
         return invalid(prepared.code);
+    }
 
     request.output_paths = transaction.temporary_paths();
     const archive::ArchiveCreateResult created = archive::Archive7zipCreator(*ops).create(request);
     if (created.code != archive::ARCHIVE_REMOTE_OK) {
         const archive::ArchiveVolumeTransactionResult aborted = transaction.abort(created.code);
+        return archive_create_result(env, aborted.code, aborted.committed,
+                                     created.bytes_written, {}, aborted.residual_paths);
+    }
+    archive::ArchiveRemoteStat inspect_stat;
+    const archive::ArchiveRemoteStatus inspect_stat_status =
+        ops->stat(created.output_paths.front(), &inspect_stat);
+    bool inspect_magic = false;
+    archive::ArchiveRemoteHandle inspect_handle = archive::kArchiveRemoteInvalidHandle;
+    if (inspect_stat_status.ok() && ops->open(
+            created.output_paths.front(), archive::ARCHIVE_REMOTE_OPEN_READ, &inspect_handle).ok()) {
+        uint8_t signature[6] = {};
+        size_t signature_size = 0;
+        const archive::ArchiveRemoteStatus signature_status = ops->pread(
+            inspect_handle, signature, sizeof(signature), 0, &signature_size);
+        inspect_magic = signature_status.ok() && signature_size == sizeof(signature) &&
+            signature[0] == 0x37 && signature[1] == 0x7a && signature[2] == 0xbc &&
+            signature[3] == 0xaf && signature[4] == 0x27 && signature[5] == 0x1c;
+        ops->close(&inspect_handle);
+    }
+    if (!inspect_stat_status.ok() || !inspect_magic) {
+        const int code = !inspect_stat_status.ok()
+            ? inspect_stat_status.code : archive::ARCHIVE_REMOTE_PROTOCOL;
+        const archive::ArchiveVolumeTransactionResult aborted = transaction.abort(code);
         return archive_create_result(env, aborted.code, aborted.committed,
                                      created.bytes_written, {}, aborted.residual_paths);
     }

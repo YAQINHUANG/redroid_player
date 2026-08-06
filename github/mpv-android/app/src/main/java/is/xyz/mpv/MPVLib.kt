@@ -53,6 +53,7 @@ object MPVLib {
     // V1 多根管理：添加/移除 SMB 根配置到 Native 映射表
     external fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int
     external fun smbRemoveRoot(rootId: Long)
+    external fun smbSetRecoveryDirectory(appctx: Context): Int
     // 目录枚举/属性：成功返回数组/对象；失败返回 {"errorCode":N}，兼容旧 Native 时才查询 smbGetLastError。
     external fun smbListDir(rootId: Long, path: String): String?
     external fun smbStat(rootId: Long, path: String): String?

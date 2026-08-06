@@ -8,6 +8,16 @@ object ArchiveVolumeResolver {
     private val newRarVolume = Regex("^(.+)\\.part(\\d+)\\.rar$", RegexOption.IGNORE_CASE)
     private val oldRarVolume = Regex("^(.+)\\.r(\\d{2})$", RegexOption.IGNORE_CASE)
 
+    /** 从当前目录候选中只保留所选归档的同族卷；其他归档不应阻断本次解压。 */
+    fun candidatesFor(selected: ArchiveVolume, candidates: List<ArchiveVolume>): List<ArchiveVolume> {
+        val selectedInfo = parse(selected.path) ?: return emptyList()
+        return candidates.filter { candidate ->
+            parse(candidate.path)?.let { info ->
+                info.family == selectedInfo.family && info.baseName == selectedInfo.baseName
+            } == true
+        }
+    }
+
     fun resolve(
         selected: ArchiveVolume,
         candidates: List<ArchiveVolume>

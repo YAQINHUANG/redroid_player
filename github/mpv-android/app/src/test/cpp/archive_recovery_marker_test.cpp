@@ -379,7 +379,8 @@ int main() {
         archive::ArchiveRecoveryMarker::write(ops, key_path, request);
     assert(written.code == archive::ARCHIVE_REMOTE_OK);
     assert(written.created);
-    assert(written.marker_sha256.size() == 64);
+    assert(written.marker_sha256 ==
+        "32c4443f92075958f6a6e798183733c39cbbb2f2246ff310f5aca2417bc7e390");
     assert(ops.files.find(written.marker_path) != ops.files.end());
     request.phase = 2;
     const std::string pending_path =

@@ -331,10 +331,11 @@ Z7_COM7F_IMF(ArchiveInputStreamCom::Read(void *data, UInt32 size, UInt32 *proces
 
 Z7_COM7F_IMF(ArchiveInputStreamCom::Seek(Int64 offset, UInt32 seekOrigin, UInt64 *newPosition))
 {
-    if (!newPosition) return E_INVALIDARG;
     const int origin = seekOrigin <= static_cast<UInt32>(kSeekEnd)
         ? static_cast<int>(seekOrigin) : -1;
-    const int code = input_.seek(offset, origin, newPosition);
+    uint64_t position = 0;
+    const int code = input_.seek(offset, origin, &position);
+    if (code == ARCHIVE_REMOTE_OK && newPosition) *newPosition = position;
     return hresult_from_remote(code);
 }
 
@@ -383,7 +384,7 @@ public:
         const ArchiveRemoteStatus status = stream->open();
         initial_open_code_ = status.code;
         if (status.ok()) {
-            initial_stream_.Attach(static_cast<IInStream *>(stream));
+            initial_stream_ = static_cast<IInStream *>(stream);
         } else {
           delete stream;
         }
@@ -464,7 +465,7 @@ Z7_COM7F_IMF(ArchiveOpenCallback::GetStream(const wchar_t *name, IInStream **inS
         return hresult_from_remote(open_status.code);
     }
     CMyComPtr<IInStream> holder;
-    holder.Attach(static_cast<IInStream *>(stream));
+    holder = static_cast<IInStream *>(stream);
     volume_streams_.push_back(holder);
     volume_stream_paths_.push_back(resolved);
     volume_paths_.push_back(resolved);
@@ -500,7 +501,7 @@ OpenArchiveContext open_archive(
         const ArchiveCancellationToken *cancellation) {
     OpenArchiveContext context;
     ArchiveOpenCallback *callback = new ArchiveOpenCallback(ops, source_path, password, cancellation);
-    context.callback_interface.Attach(static_cast<IArchiveOpenCallback *>(callback));
+    context.callback_interface = static_cast<IArchiveOpenCallback *>(callback);
     context.callback = callback;
     if (callback->initial_open_code() != ARCHIVE_REMOTE_OK) {
         context.code = callback->initial_open_code();
@@ -793,6 +794,7 @@ Z7_COM7F_IMF(ArchiveExtractCallback::GetStream(
     ArchiveTransactionOutputStream *stream = new ArchiveTransactionOutputStream(
         raw_transaction, this);
     ISequentialOutStream *stream_interface = static_cast<ISequentialOutStream *>(stream);
+    stream_interface->AddRef();
     *outStream = stream_interface;
     return S_OK;
 }
@@ -978,6 +980,7 @@ ArchiveInspectResult Archive7zipBridge::inspect(
     result.format = archive_manifest_format(archive_format_for_path(request.source_path));
     result.canonical_archive_path = request.source_path;
     result.volume_paths = context.callback->volume_paths();
+    if (result.volume_paths.empty()) result.volume_paths.push_back(request.source_path);
     UInt32 item_count = 0;
     if (context.archive->GetNumberOfItems(&item_count) != S_OK || item_count > kMaxEntryCount) {
         context.archive->Close();
@@ -1117,7 +1120,7 @@ ArchiveExtractResult Archive7zipBridge::extract(
     ArchiveExtractCallback *callback = new ArchiveExtractCallback(
         ops_, context.archive, request, password, operation.get());
     CMyComPtr<IArchiveExtractCallback> callback_holder;
-    callback_holder.Attach(static_cast<IArchiveExtractCallback *>(callback));
+    callback_holder = static_cast<IArchiveExtractCallback *>(callback);
     const HRESULT extract_result = context.archive->Extract(
         sorted_indexes.empty() ? nullptr : sorted_indexes.data(),
         static_cast<UInt32>(sorted_indexes.size()), 0, callback);

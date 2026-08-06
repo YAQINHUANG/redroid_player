@@ -1,6 +1,7 @@
 package `is`.xyz.mpv.smb
 
 import `is`.xyz.mpv.MPVLib
+import `is`.xyz.mpv.MpvApp
 
 // SMB Native 调用抽象层，便于单元测试注入 FakeNative
 interface SmbNative {
@@ -150,8 +151,20 @@ interface SmbNative {
 
     // 默认实现：委托 MPVLib JNI 调用
     object Default : SmbNative {
-        override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int =
-            MPVLib.smbAddRoot(rootId, host, port, user, pass, share, subpath)
+        private fun ensureRecoveryDirectory(): Boolean {
+            val context = MpvApp.recoveryContextOrNull() ?: return false
+            try {
+                return MPVLib.smbSetRecoveryDirectory(context) == SmbErrorCode.OK
+            } catch (_: UnsatisfiedLinkError) {
+                // 旧 APK 缺少该 JNI 时保持恢复 fail-closed。
+                return false
+            }
+        }
+
+        override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int {
+            if (!ensureRecoveryDirectory()) return SmbErrorCode.PROTOCOL
+            return MPVLib.smbAddRoot(rootId, host, port, user, pass, share, subpath)
+        }
         override fun smbRemoveRoot(rootId: Long) = MPVLib.smbRemoveRoot(rootId)
         override fun smbListDir(rootId: Long, path: String): String? = MPVLib.smbListDir(rootId, path)
         override fun smbStat(rootId: Long, path: String): String? = MPVLib.smbStat(rootId, path)

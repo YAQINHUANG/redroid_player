@@ -27,6 +27,11 @@
 - V13 (2026-08-06): 重跑最终 Gradle、Host 和三种变体，更新三方 Native/APK 哈希；补充 wire 畸形
   残余路径以及失败/未提交结果保持恢复 registry 的 fail-closed 回归，真实 5556 矩阵继续
   `BLOCKED`。
+- V14 (2026-08-06): 在 5556 仅保留时间戳隔离的本地 TXT 夹具并确认应用没有本地到 SMB 的上传入口；
+  夹具未用于伪造 SMB 验收。Candidate 安装后保留配置快照，真实 TXT 编码、边界、IME、冲突和进程死亡
+  继续明确为 `BLOCKED/NOT_RUN`。
+- V15 (2026-08-06): 共享安全复核补上恢复目录初始化失败即返回 `PROTOCOL` 的 fail-closed 契约；
+  Candidate/ReleaseCheck 重新构建，TXT 真实 SMB 证据边界不变。
 
 > **执行要求:** 按 `docs/agent-workflow/PHASE-WORKFLOW.md` 的切片内环 ①→⑧ 执行。每个行为先有
 > 可解释 RED，再做最小实现；禁止用替换字符、弱化大小边界或 Kotlin 预检绕过 Native 权威校验。
@@ -903,9 +908,12 @@ instrumentation 调用拒绝。最终 `DEVICE_PASS` 只绑定 Candidate app/Nati
   `3D5ED29E1BB74F5FDE591E4BA1F788F24B0E278DBFDB9CBE101FDCC690F15DD8`，universal APK SHA-256 为
   `A7EDD216010CF71DDACD8E657B284666816D7E27AEA1308F0B147E6D97D05F99`，x86_64 split APK SHA-256 为
   `3CABACB90507104B200642B8DDF1B944D776F121DA754E5B81E59C88AEB41CF5`；Candidate/Release 均无 seam。
-- 状态：代码门禁为 `CODE_COMPLETE_HOST_PASS`。本轮未执行 ADB，5555 未触碰，SMB 配置未修改；真实
-  5556 编码/边界/IME/secure-window/冲突/第二客户端/进程死亡和安全网络事务仍为 `BLOCKED`，不以
-  Host/Fake 替代设备证据。
+- 5556 设备边界：Candidate 仅通过显式 `192.168.192.159:5556` 安装，保留 `device-state` 快照；
+  本地 UTF-8 小文件与略大于 2 MiB 文件只推送到隔离的 `/sdcard/Download` 夹具目录，应用文本入口要求
+  SMB `rootId/path`，没有本地到 SMB 的上传入口，因此未把本地夹具当作 TXT 设备通过。
+- `RunQaOnly -Suite Text` 按计划返回 `BLOCKED`（没有授权故障注入 capability）；`SelfTest` 和
+  `CaptureState` 通过。真实 5556 编码/边界/IME/secure-window/冲突/第二客户端/进程死亡和安全网络事务
+  仍为 `BLOCKED/NOT_RUN`，不以 Host/Fake 或 ADB XML 替代设备证据；5555 未触碰，SMB 配置未修改。
 
 ## 完成检查表
 
