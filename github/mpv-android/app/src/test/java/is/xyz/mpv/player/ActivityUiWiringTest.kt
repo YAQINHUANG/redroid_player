@@ -193,8 +193,8 @@ class ActivityUiWiringTest {
         assertTrue(commandBody.contains("mediaGeneration"))
         assertTrue(source.contains("mediaGeneration != playbackCommandGeneration.get()"))
 
-        val startFile = source.indexOf("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
-        val startFileEnd = source.indexOf("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)", startFile)
+        val startFile = source.indexOf("private fun startCurrentFileSession")
+        val startFileEnd = source.indexOf("override fun event", startFile)
         assertTrue(source.substring(startFile, startFileEnd).contains("invalidateMpvMediaGeneration()"))
     }
 

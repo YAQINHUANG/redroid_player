@@ -960,7 +960,7 @@ class FileOperationManager(
         103 -> "UNSUPPORTED_FORMAT"
         104 -> "BACKEND_UNAVAILABLE"
         105 -> "INVALID_VOLUME_NAME"
-        106 -> "INVALID_MANIFEST_FIELD"
+        106 -> "INVALID_REQUEST"
         107 -> "CRC_FAILED"
         else -> "UNKNOWN"
     }

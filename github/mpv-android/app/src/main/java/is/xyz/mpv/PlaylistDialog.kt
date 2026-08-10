@@ -1,8 +1,6 @@
 package `is`.xyz.mpv
 
 import `is`.xyz.mpv.databinding.DialogPlaylistBinding
-import `is`.xyz.mpv.data.dao.ManualRecentDao
-import `is`.xyz.mpv.data.entity.RecentEntity
 import `is`.xyz.mpv.settings.PathRedactor
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -10,19 +8,15 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.runBlocking
 
 internal class PlaylistDialog(private val player: MPVView) {
     private lateinit var binding: DialogPlaylistBinding
 
     private var playlist = listOf<MPVView.PlaylistItem>()
     private var selectedIndex = -1
-    private var resumeItems: List<RecentEntity> = emptyList()
 
     interface Listeners {
         fun pickFile()
@@ -36,25 +30,9 @@ internal class PlaylistDialog(private val player: MPVView) {
     fun buildView(layoutInflater: LayoutInflater): View {
         binding = DialogPlaylistBinding.inflate(layoutInflater)
 
-        resumeItems = try {
-            runBlocking { ManualRecentDao(binding.root.context).getRecent(5) }
-        } catch (_: Exception) {
-            emptyList()
-        }
-        val resumeHost = binding.root.findViewById<LinearLayout>(R.id.resumeHost)
-        val resumeList = binding.root.findViewById<RecyclerView>(R.id.resumeList)
-        if (resumeItems.isEmpty()) {
-            resumeHost.visibility = View.GONE
-        } else {
-            resumeHost.visibility = View.VISIBLE
-            resumeList.layoutManager = LinearLayoutManager(binding.root.context)
-            resumeList.adapter = ResumeAdapter(resumeItems) { uri ->
-                listeners?.onResumePicked(uri)
-            }
-        }
+        binding.root.findViewById<View>(R.id.resumeHost).visibility = View.GONE
 
         binding.list.adapter = CustomAdapter(this)
-        binding.list.setHasFixedSize(true)
         refresh()
 
         binding.fileBtn.setOnClickListener { listeners?.pickFile() }
@@ -139,29 +117,6 @@ internal class PlaylistDialog(private val player: MPVView) {
         }
 
         override fun getItemCount() = parent.playlist.size
-    }
-
-    private class ResumeAdapter(
-        private val items: List<RecentEntity>,
-        private val onClick: (String) -> Unit
-    ) : RecyclerView.Adapter<ResumeAdapter.VH>() {
-        class VH(view: View) : RecyclerView.ViewHolder(view) {
-            val text: TextView = view.findViewById(android.R.id.text1)
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.dialog_playlist_item, parent, false)
-            return VH(view)
-        }
-
-        override fun onBindViewHolder(holder: VH, position: Int) {
-            val item = items[position]
-            holder.text.text = PathRedactor.redact(item.title.ifBlank { item.uri })
-            holder.itemView.setOnClickListener { onClick(item.uri) }
-        }
-
-        override fun getItemCount() = items.size
     }
 
     companion object {

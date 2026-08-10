@@ -27,8 +27,8 @@ class TrackPreferenceWiringTest {
     @Test
     fun `START_FILE从mpv路径绑定当前会话`() {
         val block = source
-            .substringAfter("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
-            .substringBefore("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
+            .substringAfter("private fun startCurrentFileSession")
+            .substringBefore("override fun event")
 
         assertTrue(block.contains("MPVLib.getPropertyString(\"path\")"))
         assertTrue(block.contains("currentFilepath = uri"))

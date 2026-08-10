@@ -51,6 +51,29 @@ class FileBrowserRefreshWiringTest {
     }
 
     @Test
+    fun `切换目录后加载期间不得显示前一目录条目`() {
+        val loadStart = fragmentSource.indexOf("private fun loadCurrentDir()")
+        val loadEnd = fragmentSource.indexOf("private fun onEntryClick", loadStart)
+        val loadBody = fragmentSource.substring(loadStart, loadEnd)
+
+        assertTrue(loadBody.contains("clearPendingDirectoryEntries(locationKey)"))
+    }
+
+    @Test
+    fun `批量删除冻结完整路径并在结果弹窗前刷新目录`() {
+        val confirmStart = fragmentSource.indexOf("private fun confirmBatchDelete")
+        val executeStart = fragmentSource.indexOf("private fun doBatchDelete", confirmStart)
+        val confirmBody = fragmentSource.substring(confirmStart, executeStart)
+        val executeEnd = fragmentSource.indexOf("private fun showPropertiesDialog", executeStart)
+        val executeBody = fragmentSource.substring(executeStart, executeEnd)
+
+        assertTrue(confirmBody.contains("BatchDeleteTarget"))
+        assertTrue(confirmBody.contains("joinBrowserPath(directoryPath, entry.name)"))
+        assertTrue(executeBody.indexOf("loadCurrentDir()") >= 0)
+        assertTrue(executeBody.indexOf("loadCurrentDir()") < executeBody.indexOf("AlertDialog.Builder"))
+    }
+
+    @Test
     fun `文件夹显示手动刷新按钮并直接重新加载当前目录`() {
         assertTrue(fragmentSource.contains("btnRefresh"))
         assertTrue(fragmentSource.contains("btnRefresh.setOnClickListener { loadCurrentDir() }"))

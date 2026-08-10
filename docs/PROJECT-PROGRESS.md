@@ -5,6 +5,23 @@
 
 **修订历史:**
 
+- V165 (2026-08-10): 在仅允许的 `192.168.192.159:5556` 上完成播放队列与删除热修真机闭环：覆盖安装通用
+  Debug APK 成功，SHA-256 为 `32C0BB6831B3A0AEA8CBDFC6B85D7D513E1CD200DDA90B8C4271007C7C17F86C`；
+  `transfer_test` 点击中间视频时新鲜日志命中精确文件、目录队列为 3 项且 VAAPI 为 `vaapi-copy`，未复用
+  其他目录播放项。隔离目录 `v15_acceptance_1/codex_delete_fixture_20260810` 中，播放器删除首项后
+  直接播放原后继项，删除最后一项后回到同一目录且显示“无项目”；多选删除 2 个 241.6 MB 视频时确认框
+  显示 2 项，结果为“已删除 2 个，失败 0 个”，目录保持原位置并为空。构造夹具期间仅取消了一个重复目标
+  的等待传输任务，未写入源文件、未清数据、未卸载、未改 SMB 配置。5551 全程未安装、未点击、未读日志；
+  当前切片状态为 `CODE_COMPLETE_HOST_PASS / DEVICE_PASS_ADB_CLOSED_LOOP`（5556 ADB 真机证据，不替代人工触控验收），
+  其他未相关的 V1.9 外部矩阵仍按各自门禁记录。
+- V164 (2026-08-10): 完成播放队列与删除热修的代码门禁：新目录请求先清旧 mpv 队列，点击项在列表展开和
+  切换属性稳定后精确起播；播放列表弹窗只显示当前 mpv 队列；批量删除冻结完整路径并保证单项失败不阻断后续；
+  播放器删除当前视频后只续播原后继项，末项返回目录且不循环。对抗终审追加修复“已发出切换但索引仍短暂为旧值”
+  的竞态回归。最终全量 Gradle 为 181 个 XML、1106 tests、0 failure、0 error、0 skipped，通用 Debug APK
+  SHA-256 为 `32C0BB6831B3A0AEA8CBDFC6B85D7D513E1CD200DDA90B8C4271007C7C17F86C`，`git diff --check`
+  和 CodeGraph 状态通过。5556 ADB 重连仍为 `offline`，因此本轮安装和隔离 SMB 真机闭环保持 `BLOCKED`；
+  未操作 5551/5555，未卸载、清数据或修改 SMB 配置，未执行 Git 写操作。当前状态为
+  `CODE_COMPLETE_HOST_PASS / DEVICE_BLOCKED`。
 - V163 (2026-08-06): 按代码类门禁重新同步并对抗审核 V1.9 压缩/TXT 增量，修复压缩提交后警告被误报失败、
   压缩取消与进度未接入 Native、分卷估算提前拒绝和非法输入静默降级；修复 TXT 保存旋转取消、冲突/远端删除
   无法继续、提交后残留误报失败、CRLF/CR 改写、非法 UTF-8 BOM 降级、WRITING 半写 temp 身份未授权及
@@ -172,6 +189,7 @@
 | TECH-DEBT-B | **代码门禁 Closed；发布阶段 PASS-WARN（允许进入下一阶段）** | SMB browse 错误码改为 rc/errno/NT 状态稳定映射，list/stat 错误码在单次 JNI 调用内返回；复合 stat/rename/mkdir/unlink/rmdir 改为调用栈持有的 raw PDU 状态，根写操作双层拒绝；`ActivityUiGate`、命令销毁 token、媒体代次复核、删除 UI 延迟、异步收藏生命周期、目录动作代次、跨 DAO 锁和旧 NT 状态清理已接入。V134 对 Activity/时间线/删除顺序/SMB 映射、Unicode、动态 JSON 和并发追加失败回归并关闭代码问题；用户人工反馈 stat/异步收藏/真实长按正常。 | 自动门禁、Native、APK SHA、5556 核心 ADB 和用户人工 Required 项通过；PiP/多窗口按用户决策暂不纳入本阶段门禁，状态为 `NOT_RUN` 而非 PASS；删除为 `NOT_RUN_EXTERNAL`，不阻塞进入下一阶段。 |
 | V1.8-SMB-EXTRACT-1 | **代码门禁通过；外部验收 Required** | Kotlin 分卷/路径/manifest/大小安全合约、密码清零、队列/UI、完整 7-Zip 26.02 静态闭包、SMB 随机读/分卷回调、密码/CRC、实际写入限额、取消/进度和 `.tmp/.bak` 原子事务已接通；Host/NDK/Gradle 门禁通过。 | 在 `192.168.192.159:5556` 使用既有 SMB 配置和隔离目录完成 ZIP、7z、RAR 单卷/分卷、密码、缺卷、CRC、危险路径、冲突、取消、断网、超时、覆盖、生命周期及残留矩阵；完成前保持 `CODE_COMPLETE_HOST_PASS / NOT_RUN_EXTERNAL`，不得宣称 Closed。 |
 | V1.9-SMB-COMPRESS/TEXT | **代码门禁通过；5556 部分验证，Required 仍 BLOCKED** | 三个切片已按顺序实现：可信 registry/HMAC、独立锁、目录 handle chain、同 handle/no-replace 事务、SecureWindowLease、当前目录 7z 单卷/分卷/密码、TXT 严格编码/分块只读/Native 冲突保存和浏览器回传；本轮补上 `smb_add_root` 根配置代次与锁边界修复。Host、Gradle、NDK、QA/Candidate/ReleaseCheck、三方哈希和敏感信息扫描通过；隔离目录无密码单卷压缩/解压 UI 证据绑定此前 Candidate `7F0465…`，本轮 `E09A3…` 仅取得隔离视频入口读取与 VAAPI 日志证据。 | 100 MiB 分卷提交前卡在目录身份阶段未入队；密码最终 Candidate、>4 GiB、取消/断网/覆盖/恢复、TXT 编码/IME/冲突/进程死亡/secure-window、完整播放器并行、第二客户端和 NO_SPACE 仍需安全夹具或保持 `BLOCKED`，不得升级为 `DEVICE_PASS`。 |
+| PLAYLIST-DELETE-HOTFIX | **代码门禁通过；5556 BLOCKED** | 当前目录队列隔离、精确点击起播、批量删除逐项执行、播放器删除后非循环续播均已实现；最终 Gradle 181 个 XML / 1106 tests 全绿，Debug APK 已构建。 | 5556 恢复为 `device` 后仅用 `install -r`，在隔离 SMB 目录完成多删、跨目录列表、点击中间项、删除中间项续播和末项返回闭环。 |
 
 ## 当前阶段与下一切片
 
@@ -180,7 +198,8 @@
 单卷压缩与解压，设备状态仍是部分验证而非 `DEVICE_PASS`。
 
 并行的 V1.8 浏览器导航切片已完成 Host 代码门禁，状态为
-`CODE_COMPLETE_HOST_PASS / NOT_RUN_DEVICE`；具体实施、测试和对抗审查见
+`CODE_COMPLETE_HOST_PASS / NOT_RUN_DEVICE`；本轮播放队列与删除热修进一步达到
+`CODE_COMPLETE_HOST_PASS / DEVICE_BLOCKED`，待 5556 恢复在线后补齐隔离 SMB 闭环。具体实施、测试和对抗审查见
 `docs/superpowers/plans/2026-08-05-browser-navigation-playlist-file-icons.md`、
 `docs/superpowers/plans/2026-08-05-browser-navigation-playlist-file-icons-test-plan.md` 和
 `docs/superpowers/reviews/2026-08-05-browser-navigation-playlist-file-icons-adversarial-review.md`。

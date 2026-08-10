@@ -6,73 +6,125 @@ import org.json.JSONException
 import org.json.JSONObject
 
 object ArchiveManifestParser {
-    fun parse(manifestJson: String, dstDirectory: String): ArchiveContractResult<ArchiveInspection> {
-        ArchiveSafetyLimits.validateManifestBytes(manifestJson.toByteArray(Charsets.UTF_8).size)?.let {
+    fun parse(
+        manifestJson: String,
+        dstDirectory: String,
+        diagnostics: ((String) -> Unit)? = null
+    ): ArchiveContractResult<ArchiveInspection> {
+        val manifestBytes = manifestJson.toByteArray(Charsets.UTF_8).size
+        ArchiveSafetyLimits.validateManifestBytes(manifestBytes)?.let {
+            report(diagnostics, "stage=manifest_bytes code=${it.name} bytes=$manifestBytes")
             return ArchiveContractResult.Failure(it)
         }
         return try {
-            parseObject(JSONObject(manifestJson), dstDirectory)
+            parseObject(JSONObject(manifestJson), dstDirectory, diagnostics)
         } catch (_: JSONException) {
+            report(diagnostics, "stage=json_parse code=MALFORMED_MANIFEST bytes=$manifestBytes")
             ArchiveContractResult.Failure(ArchiveErrorCode.MALFORMED_MANIFEST)
         }
     }
 
     private fun parseObject(
         manifest: JSONObject,
-        dstDirectory: String
+        dstDirectory: String,
+        diagnostics: ((String) -> Unit)?
     ): ArchiveContractResult<ArchiveInspection> {
         val format = requiredString(manifest, "format")?.let { raw ->
             runCatching { ArchiveFormat.valueOf(raw) }.getOrNull()
-        } ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+        } ?: return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=format", diagnostics)
         val canonicalPath = requiredString(manifest, "canonicalArchivePath")
-            ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+            ?: return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=canonicalArchivePath", diagnostics)
         val volumePaths = requiredStringArray(manifest, "volumePaths")
-            ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+            ?: return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=volumePaths", diagnostics)
         val packedBytes = requiredLong(manifest, "packedBytes")
-            ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+            ?: return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=packedBytes", diagnostics)
         val totalUnpackedBytes = requiredLong(manifest, "totalUnpackedBytes")
-            ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+            ?: return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=totalUnpackedBytes", diagnostics)
         val entriesJson = manifest.opt("entries") as? JSONArray
-            ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+            ?: return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=entries", diagnostics)
         ArchiveSafetyLimits.validateEntryCount(entriesJson.length())?.let {
-            return ArchiveContractResult.Failure(it)
+            return failure(it, "reason=entry_count count=${entriesJson.length()}", diagnostics)
         }
         if (volumePaths.isEmpty() || !SmbPathPolicy.isSafePath(canonicalPath) ||
             volumePaths.any { !SmbPathPolicy.isSafePath(it) }
         ) {
-            return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_PATH)
+            return failure(ArchiveErrorCode.INVALID_PATH, "reason=unsafe_volume_path", diagnostics)
         }
         val volumeSet = ArchiveVolumeResolver.resolve(
             ArchiveVolume(0L, canonicalPath),
             volumePaths.map { ArchiveVolume(0L, it) }
         )
-        if (volumeSet is ArchiveContractResult.Failure) return volumeSet
+        if (volumeSet is ArchiveContractResult.Failure) {
+            return failure(volumeSet.code, "reason=volume_resolver", diagnostics)
+        }
         val resolvedVolumes = (volumeSet as ArchiveContractResult.Success).value
         if (resolvedVolumes.format != format || resolvedVolumes.canonicalArchivePath != canonicalPath) {
-            return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+            return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "reason=volume_contract", diagnostics)
         }
 
         val seenIndexes = mutableSetOf<Int>()
         val entries = ArrayList<ArchiveEntryInfo>(entriesJson.length())
         repeat(entriesJson.length()) { position ->
             val item = entriesJson.opt(position) as? JSONObject
-                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+                ?: return failure(
+                    ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+                    "field=entry_object position=$position",
+                    diagnostics
+                )
             val index = requiredInt(item, "index")
-                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
-            if (index < 0) return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
-            if (!seenIndexes.add(index)) return ArchiveContractResult.Failure(ArchiveErrorCode.DUPLICATE_ENTRY_INDEX)
+                ?: return failure(
+                    ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+                    "field=entry.index position=$position",
+                    diagnostics
+                )
+            if (index < 0) {
+                return failure(
+                    ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+                    "reason=negative_entry_index position=$position",
+                    diagnostics
+                )
+            }
+            if (!seenIndexes.add(index)) {
+                return failure(
+                    ArchiveErrorCode.DUPLICATE_ENTRY_INDEX,
+                    "reason=duplicate_entry_index position=$position",
+                    diagnostics
+                )
+            }
             val rawPath = requiredString(item, "path")
-                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+                ?: return failure(
+                    ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+                    "field=entry.path position=$position",
+                    diagnostics
+                )
             val destination = ArchivePathPolicy.resolveEntryPath(dstDirectory, rawPath)
-            if (destination is ArchiveContractResult.Failure) return destination
+            if (destination is ArchiveContractResult.Failure) {
+                return failure(destination.code, "reason=entry_path position=$position", diagnostics)
+            }
             val isDirectory = requiredBoolean(item, "directory")
-                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+                ?: return failure(
+                    ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+                    "field=entry.directory position=$position",
+                    diagnostics
+                )
             val unpackedBytes = requiredLong(item, "unpackedBytes")
-                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+                ?: return failure(
+                    ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+                    "field=entry.unpackedBytes position=$position",
+                    diagnostics
+                )
             val entryPackedBytes = requiredLong(item, "packedBytes")
-                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+                ?: return failure(
+                    ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+                    "field=entry.packedBytes position=$position",
+                    diagnostics
+                )
             val encrypted = requiredBoolean(item, "encrypted")
-                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD)
+                ?: return failure(
+                    ArchiveErrorCode.INVALID_MANIFEST_FIELD,
+                    "field=entry.encrypted position=$position",
+                    diagnostics
+                )
             entries += ArchiveEntryInfo(
                 nativeIndex = index,
                 relativePath = (destination as ArchiveContractResult.Success).value,
@@ -83,8 +135,19 @@ object ArchiveManifestParser {
             )
         }
         ArchiveSafetyLimits.validateInspection(entries, packedBytes, totalUnpackedBytes)?.let {
-            return ArchiveContractResult.Failure(it)
+            val computedUnpackedBytes = computedUnpackedBytes(entries)
+            return failure(
+                it,
+                "reason=inspection_validation entryCount=${entries.size} packedBytes=$packedBytes " +
+                    "totalUnpackedBytes=$totalUnpackedBytes computedUnpackedBytes=${computedUnpackedBytes ?: "overflow"}",
+                diagnostics
+            )
         }
+        report(
+            diagnostics,
+            "stage=manifest_ok format=${format.name} volumeCount=${resolvedVolumes.volumePaths.size} " +
+                "entryCount=${entries.size} packedBytes=$packedBytes totalUnpackedBytes=$totalUnpackedBytes"
+        )
         return ArchiveContractResult.Success(
             ArchiveInspection(
                 format = format,
@@ -95,6 +158,32 @@ object ArchiveManifestParser {
                 totalUnpackedBytes = totalUnpackedBytes
             )
         )
+    }
+
+    private fun computedUnpackedBytes(entries: List<ArchiveEntryInfo>): Long? {
+        var total = 0L
+        entries.forEach { entry ->
+            val sum = ArchiveSafetyLimits.checkedAdd(total, entry.unpackedBytes).first ?: return null
+            total = sum
+        }
+        return total
+    }
+
+    private fun failure(
+        code: ArchiveErrorCode,
+        detail: String,
+        diagnostics: ((String) -> Unit)?
+    ): ArchiveContractResult<Nothing> {
+        report(diagnostics, "stage=manifest_parse code=${code.name} $detail")
+        return ArchiveContractResult.Failure(code)
+    }
+
+    private fun report(diagnostics: ((String) -> Unit)?, message: String) {
+        try {
+            diagnostics?.invoke(message)
+        } catch (_: Exception) {
+            // 诊断回调不能改变清单解析结果。
+        }
     }
 
     private fun requiredString(source: JSONObject, key: String): String? = source.opt(key) as? String

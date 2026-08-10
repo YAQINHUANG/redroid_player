@@ -43,6 +43,19 @@ class ArchiveManifestParserTest {
         assertEquals(ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD), wrongType)
     }
 
+    @Test
+    fun `清单字段失败提供不含路径内容的诊断`() {
+        val diagnostics = mutableListOf<String>()
+        val result = ArchiveManifestParser.parse(
+            """{"format":"ZIP"}""",
+            "downloads",
+            diagnostics::add
+        )
+
+        assertEquals(ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD), result)
+        assertEquals(listOf("stage=manifest_parse code=INVALID_MANIFEST_FIELD field=canonicalArchivePath"), diagnostics)
+    }
+
     private fun manifestWithEntries(indices: String): String {
         val entries = indices.split(",").joinToString(",") { index ->
             "{\"index\":${index.trim()},\"path\":\"movie${index.trim()}.mkv\",\"directory\":false,\"unpackedBytes\":2,\"packedBytes\":2,\"encrypted\":false}"

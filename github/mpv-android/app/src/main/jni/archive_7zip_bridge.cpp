@@ -7,6 +7,7 @@
 #include "third_party/7zip/CPP/7zip/PropID.h"
 #include "third_party/7zip/CPP/Common/MyCom.h"
 #include "third_party/7zip/CPP/Windows/PropVariant.h"
+#include "third_party/7zip/C/7zCrc.h"
 
 #include <algorithm>
 #include <atomic>
@@ -47,6 +48,12 @@ std::unordered_map<uint64_t, std::shared_ptr<ArchiveCancellationToken>> g_operat
 std::unordered_set<uint64_t> g_pending_cancellations;
 std::atomic<uint64_t> g_progress(0);
 std::atomic<uint64_t> g_total(0);
+std::once_flag g_crc_table_once;
+
+void ensure_7zip_crc_table() {
+    // 静态库可能丢弃仅含静态初始化器的 CRC.cpp，必须显式初始化校验表。
+    std::call_once(g_crc_table_once, []() { CrcGenerateTable(); });
+}
 
 bool is_safe_segment(const std::string &segment) {
     if (segment.empty() || segment == "." || segment == "..") return false;
@@ -503,6 +510,7 @@ OpenArchiveContext open_archive(
         const std::string &format,
         const ArchivePassword *password,
         const ArchiveCancellationToken *cancellation) {
+    ensure_7zip_crc_table();
     OpenArchiveContext context;
     ArchiveOpenCallback *callback = new ArchiveOpenCallback(ops, source_path, password, cancellation);
     context.callback_interface = static_cast<IArchiveOpenCallback *>(callback);

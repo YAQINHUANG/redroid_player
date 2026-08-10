@@ -117,6 +117,15 @@ class CurrentMediaDeleteCoordinator {
     }
 
     @Synchronized
+    fun onSuccessHandled(sessionId: Long): Boolean {
+        if (!isActiveSession(sessionId) || state != State.SUCCEEDED) return false
+        state = State.IDLE
+        activeSnapshot = null
+        activePathReleasedDuringPreparation = false
+        return true
+    }
+
+    @Synchronized
     fun onRecoveryLoaded(sessionId: Long): Effect? {
         if (!isActiveSession(sessionId) || state != State.RECOVERING) return null
         val snapshot = activeSnapshot ?: return null

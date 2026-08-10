@@ -1,8 +1,11 @@
 #include "archive_7zip_bridge.h"
 
+#include <algorithm>
 #include <assert.h>
 #include <stdint.h>
 
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -134,6 +137,145 @@ private:
     bool opened_;
 };
 
+class ZipExtractRemoteFileOps : public archive::ArchiveRemoteFileOps {
+public:
+    ZipExtractRemoteFileOps() : files_(), directories_(), handles_(), next_handle_(1) {
+        static const uint8_t zip[] = {
+            0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x1a, 0x57, 0x07, 0x5d, 0x83, 0x16, 0xdc, 0x8c, 0x01, 0x00,
+            0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00,
+            0x61, 0x2e, 0x74, 0x78, 0x74, 0x78, 0x50, 0x4b, 0x01, 0x02,
+            0x14, 0x00, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1a, 0x57,
+            0x07, 0x5d, 0x83, 0x16, 0xdc, 0x8c, 0x01, 0x00, 0x00, 0x00,
+            0x01, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x01, 0x00, 0x00,
+            0x00, 0x00, 0x61, 0x2e, 0x74, 0x78, 0x74, 0x50, 0x4b, 0x05,
+            0x06, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x33,
+            0x00, 0x00, 0x00, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00
+        };
+        files_["media/archive.zip"] = std::vector<uint8_t>(zip, zip + sizeof(zip));
+    }
+
+    archive::ArchiveRemoteStatus open(
+            const std::string& path, int flags, archive::ArchiveRemoteHandle* handle) override {
+        if (!handle) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+        const bool exists = files_.find(path) != files_.end();
+        if (flags == archive::ARCHIVE_REMOTE_OPEN_READ) {
+            if (!exists) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
+        } else if ((flags & archive::ARCHIVE_REMOTE_OPEN_WRITE) &&
+                (flags & archive::ARCHIVE_REMOTE_OPEN_CREATE_EXCLUSIVE)) {
+            if (exists) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+            files_[path] = std::vector<uint8_t>();
+        } else {
+            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+        }
+        *handle = next_handle_++;
+        handles_[*handle] = path;
+        return archive::ArchiveRemoteStatus();
+    }
+
+    archive::ArchiveRemoteStatus pread(
+            archive::ArchiveRemoteHandle handle, uint8_t* bytes, size_t count,
+            uint64_t offset, size_t* actual) override {
+        const std::map<archive::ArchiveRemoteHandle, std::string>::const_iterator found =
+            handles_.find(handle);
+        if (found == handles_.end() || !bytes || !actual)
+            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+        const std::vector<uint8_t>& file = files_[found->second];
+        *actual = 0;
+        if (offset >= file.size()) return archive::ArchiveRemoteStatus();
+        *actual = std::min(count, file.size() - static_cast<size_t>(offset));
+        for (size_t index = 0; index < *actual; ++index)
+            bytes[index] = file[static_cast<size_t>(offset) + index];
+        return archive::ArchiveRemoteStatus();
+    }
+
+    archive::ArchiveRemoteStatus write(
+            archive::ArchiveRemoteHandle handle, const uint8_t* bytes, size_t count,
+            uint64_t offset, size_t* actual) override {
+        const std::map<archive::ArchiveRemoteHandle, std::string>::const_iterator found =
+            handles_.find(handle);
+        if (found == handles_.end() || !bytes || !actual || offset > static_cast<uint64_t>(SIZE_MAX))
+            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+        std::vector<uint8_t>& file = files_[found->second];
+        if (offset != file.size()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+        file.insert(file.end(), bytes, bytes + count);
+        *actual = count;
+        return archive::ArchiveRemoteStatus();
+    }
+
+    archive::ArchiveRemoteStatus close(archive::ArchiveRemoteHandle* handle) override {
+        if (!handle || handles_.erase(*handle) != 1)
+            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+        *handle = archive::kArchiveRemoteInvalidHandle;
+        return archive::ArchiveRemoteStatus();
+    }
+
+    archive::ArchiveRemoteStatus stat_handle(
+            archive::ArchiveRemoteHandle handle, archive::ArchiveRemoteStat* stat) override {
+        const std::map<archive::ArchiveRemoteHandle, std::string>::const_iterator found =
+            handles_.find(handle);
+        return found == handles_.end() ? archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND)
+            : this->stat(found->second, stat);
+    }
+
+    archive::ArchiveRemoteStatus stat(
+            const std::string& path, archive::ArchiveRemoteStat* stat) override {
+        if (!stat) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+        const std::map<std::string, std::vector<uint8_t> >::const_iterator file = files_.find(path);
+        if (file != files_.end()) {
+            stat->exists = true;
+            stat->is_directory = false;
+            stat->type = archive::ARCHIVE_REMOTE_REGULAR_FILE;
+            stat->size = file->second.size();
+            stat->identity_available = true;
+            stat->index_number = 1;
+            stat->storage_identity = "memory";
+            return archive::ArchiveRemoteStatus();
+        }
+        if (directories_.find(path) != directories_.end()) {
+            stat->exists = true;
+            stat->is_directory = true;
+            stat->type = archive::ARCHIVE_REMOTE_DIRECTORY;
+            return archive::ArchiveRemoteStatus();
+        }
+        return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
+    }
+
+    archive::ArchiveRemoteStatus mkdir(const std::string& path) override {
+        return directories_.insert(path).second ? archive::ArchiveRemoteStatus()
+            : archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+    }
+
+    archive::ArchiveRemoteStatus rename(const std::string& source, const std::string& destination) override {
+        const std::map<std::string, std::vector<uint8_t> >::iterator file = files_.find(source);
+        if (file == files_.end()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
+        if (files_.find(destination) != files_.end())
+            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+        files_[destination] = file->second;
+        files_.erase(file);
+        return archive::ArchiveRemoteStatus();
+    }
+
+    archive::ArchiveRemoteStatus unlink(const std::string& path) override {
+        return files_.erase(path) == 1 ? archive::ArchiveRemoteStatus()
+            : archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
+    }
+
+    archive::ArchiveRemoteStatus rmdir(const std::string& path) override {
+        return directories_.erase(path) == 1 ? archive::ArchiveRemoteStatus()
+            : archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
+    }
+
+    const std::vector<uint8_t>& file(const std::string& path) const { return files_.find(path)->second; }
+
+private:
+    std::map<std::string, std::vector<uint8_t> > files_;
+    std::set<std::string> directories_;
+    std::map<archive::ArchiveRemoteHandle, std::string> handles_;
+    archive::ArchiveRemoteHandle next_handle_;
+};
+
 void test_volume_resolver_rejects_escape_and_keeps_sibling() {
     archive::ArchiveVolumeResolver resolver("media/archive.7z.001");
     std::string path;
@@ -220,6 +362,25 @@ void test_extract_contract_rejects_duplicate_indexes_and_unsafe_destination() {
     assert(bridge.extract(request, nullptr, nullptr).code == archive::ARCHIVE_EXTRACT_INVALID_REQUEST);
 }
 
+void test_bridge_extracts_a_real_zip_to_a_transactional_output() {
+    ZipExtractRemoteFileOps ops;
+    archive::Archive7zipBridge bridge(ops);
+    archive::ArchiveExtractRequest request;
+    request.source_path = "media/archive.zip";
+    request.destination_directory = "output";
+    request.entry_indexes.push_back(0);
+    request.destination_paths.push_back("output/a.txt");
+    request.conflict_modes.push_back(0);
+    request.operation_token = 8;
+
+    const archive::ArchiveExtractResult result = bridge.extract(request, nullptr, nullptr);
+
+    assert(result.code == archive::ARCHIVE_EXTRACT_OK);
+    assert(result.committed_items == 1U);
+    assert(result.committed_bytes == 1U);
+    assert(ops.file("output/a.txt") == std::vector<uint8_t>(1, 'x'));
+}
+
 void test_extract_honors_pending_cancellation_before_remote_open() {
     NoopRemoteFileOps ops;
     archive::Archive7zipBridge bridge(ops);
@@ -241,6 +402,7 @@ int main() {
     test_input_stream_supports_random_read_and_seek_from_end();
     test_bridge_preserves_remote_open_failure_after_full_7zip_linkage();
     test_extract_contract_rejects_duplicate_indexes_and_unsafe_destination();
+    test_bridge_extracts_a_real_zip_to_a_transactional_output();
     test_extract_honors_pending_cancellation_before_remote_open();
     return 0;
 }

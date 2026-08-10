@@ -1,5 +1,6 @@
 package `is`.xyz.mpv.smb
 
+import android.util.Log
 import `is`.xyz.mpv.MpvApp
 import `is`.xyz.mpv.data.Encryptor
 import `is`.xyz.mpv.data.SmbSessionStore
@@ -36,6 +37,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+
+private const val ARCHIVE_INSPECT_TAG = "ArchiveInspect"
+private const val ARCHIVE_EXTRACT_TAG = "ArchiveExtract"
 
 private fun archiveRecoverySiblingPath(
     path: String,
@@ -391,32 +395,106 @@ class SmbRepository(
         password: CharArray?,
         token: Long
     ): ArchiveContractResult<ArchiveInspection> {
+        val operationId = java.lang.Long.toHexString(System.nanoTime())
+        Log.i(
+            ARCHIVE_INSPECT_TAG,
+            "event=archive_inspect_start op=$operationId rootId=$rootId " +
+                "pathChars=${archivePath.length} tokenPresent=${token != 0L}"
+        )
         if (!SmbPathPolicy.isSafeMutationPath(archivePath)) {
+            Log.w(
+                ARCHIVE_INSPECT_TAG,
+                "event=archive_inspect_complete op=$operationId result=INVALID_PATH"
+            )
             return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_PATH)
         }
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId)
-                ?: return@withContext ArchiveContractResult.Failure(ArchiveErrorCode.NOT_FOUND)
+                ?: return@withContext ArchiveContractResult.Failure(
+                    ArchiveErrorCode.NOT_FOUND
+                ).also {
+                    Log.e(
+                        ARCHIVE_INSPECT_TAG,
+                        "event=archive_inspect_complete op=$operationId result=NOT_FOUND"
+                    )
+                }
             when (val inject = ensureNativeRoot(root)) {
                 SmbErrorCode.OK -> Unit
                 SmbErrorCode.NATIVE_UNAVAILABLE ->
-                    return@withContext ArchiveContractResult.Failure(ArchiveErrorCode.NATIVE_UNAVAILABLE)
-                else -> return@withContext ArchiveContractResult.Failure(mapArchiveError(inject))
+                    return@withContext ArchiveContractResult.Failure(
+                        ArchiveErrorCode.NATIVE_UNAVAILABLE
+                    ).also {
+                        Log.e(
+                            ARCHIVE_INSPECT_TAG,
+                            "event=archive_inspect_complete op=$operationId result=NATIVE_UNAVAILABLE"
+                        )
+                    }
+                else -> return@withContext ArchiveContractResult.Failure(
+                    mapArchiveError(inject)
+                ).also {
+                    Log.e(
+                        ARCHIVE_INSPECT_TAG,
+                        "event=archive_inspect_complete op=$operationId result=${it.code.name} stage=ensure_root"
+                    )
+                }
             }
             val passwordCopy = password?.copyOf()
             try {
                 val json = try {
                     native.smbInspectArchive(rootId, archivePath, passwordCopy, token)
                 } catch (_: UnsatisfiedLinkError) {
-                    return@withContext ArchiveContractResult.Failure(ArchiveErrorCode.NATIVE_UNAVAILABLE)
-                }
-                if (json == null) {
                     return@withContext ArchiveContractResult.Failure(
-                        mapArchiveError(parseErrorCode(native.smbGetLastError()))
+                        ArchiveErrorCode.NATIVE_UNAVAILABLE
+                    ).also {
+                        Log.e(
+                            ARCHIVE_INSPECT_TAG,
+                            "event=archive_inspect_complete op=$operationId result=NATIVE_UNAVAILABLE stage=native_call"
+                        )
+                    }
+                }
+                Log.i(
+                    ARCHIVE_INSPECT_TAG,
+                    "event=archive_inspect_native_return op=$operationId jsonChars=${json?.length ?: -1}"
+                )
+                if (json == null) {
+                    val nativeCode = parseErrorCode(native.smbGetLastError())
+                    val archiveCode = mapArchiveError(nativeCode)
+                    Log.e(
+                        ARCHIVE_INSPECT_TAG,
+                        "event=archive_inspect_complete op=$operationId result=${archiveCode.name} " +
+                            "stage=native_error nativeCode=$nativeCode"
+                    )
+                    return@withContext ArchiveContractResult.Failure(
+                        archiveCode
                     )
                 }
-                parseArchiveError(json)?.let { return@withContext ArchiveContractResult.Failure(it) }
-                ArchiveManifestParser.parse(json, archivePath.substringBeforeLast('/', ""))
+                parseArchiveError(json)?.let {
+                    Log.e(
+                        ARCHIVE_INSPECT_TAG,
+                        "event=archive_inspect_complete op=$operationId result=${it.name} stage=native_error"
+                    )
+                    return@withContext ArchiveContractResult.Failure(it)
+                }
+                val result = ArchiveManifestParser.parse(
+                    json,
+                    archivePath.substringBeforeLast('/', "")
+                ) { diagnostic ->
+                    Log.w(
+                        ARCHIVE_INSPECT_TAG,
+                        "event=archive_inspect_diagnostic op=$operationId $diagnostic"
+                    )
+                }
+                when (result) {
+                    is ArchiveContractResult.Success -> Log.i(
+                        ARCHIVE_INSPECT_TAG,
+                        "event=archive_inspect_complete op=$operationId result=OK"
+                    )
+                    is ArchiveContractResult.Failure -> Log.e(
+                        ARCHIVE_INSPECT_TAG,
+                        "event=archive_inspect_complete op=$operationId result=${result.code.name} stage=manifest_parse"
+                    )
+                }
+                result
             } finally {
                 passwordCopy?.fill('\u0000')
             }
@@ -906,6 +984,13 @@ class SmbRepository(
         password: CharArray?,
         token: Long
     ): ArchiveOperationResult {
+        val operationId = token.toString(16)
+        Log.i(
+            ARCHIVE_EXTRACT_TAG,
+            "event=archive_extract_start op=$operationId rootId=$rootId " +
+                "sourceChars=${archivePath.length} destinationChars=${dstDirectory.length} " +
+                "entryCount=${entryIndices.size} passwordPresent=${password?.isNotEmpty() == true}"
+        )
         if (!SmbPathPolicy.isSafeMutationPath(archivePath) ||
             !SmbPathPolicy.isSafePath(dstDirectory) ||
             entryIndices.size != outputPaths.size ||
@@ -915,14 +1000,30 @@ class SmbRepository(
             conflictModes.any { it !in 0..2 } ||
             outputPaths.any { !isWithinDirectory(dstDirectory, it) }
         ) {
+            Log.e(
+                ARCHIVE_EXTRACT_TAG,
+                "event=archive_extract_complete op=$operationId code=${SmbErrorCode.PROTOCOL} " +
+                    "stage=client_validation"
+            )
             return ArchiveOperationResult(SmbErrorCode.PROTOCOL)
         }
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId)
-                ?: return@withContext ArchiveOperationResult(SmbErrorCode.NOT_FOUND)
+                ?: return@withContext ArchiveOperationResult(SmbErrorCode.NOT_FOUND).also {
+                    Log.e(
+                        ARCHIVE_EXTRACT_TAG,
+                        "event=archive_extract_complete op=$operationId code=${SmbErrorCode.NOT_FOUND} " +
+                            "stage=root_lookup"
+                    )
+                }
             when (val inject = ensureNativeRoot(root)) {
                 SmbErrorCode.OK -> Unit
-                else -> return@withContext ArchiveOperationResult(inject)
+                else -> return@withContext ArchiveOperationResult(inject).also {
+                    Log.e(
+                        ARCHIVE_EXTRACT_TAG,
+                        "event=archive_extract_complete op=$operationId code=$inject stage=ensure_root"
+                    )
+                }
             }
             val passwordCopy = password?.copyOf()
             try {
@@ -938,9 +1039,29 @@ class SmbRepository(
                         token
                     )
                 } catch (_: UnsatisfiedLinkError) {
-                    return@withContext ArchiveOperationResult(SmbErrorCode.NATIVE_UNAVAILABLE)
+                    return@withContext ArchiveOperationResult(SmbErrorCode.NATIVE_UNAVAILABLE).also {
+                        Log.e(
+                            ARCHIVE_EXTRACT_TAG,
+                            "event=archive_extract_complete op=$operationId " +
+                                "code=${SmbErrorCode.NATIVE_UNAVAILABLE} stage=native_call"
+                        )
+                    }
                 }
-                parseArchiveOperationResult(json)
+                Log.i(
+                    ARCHIVE_EXTRACT_TAG,
+                    "event=archive_extract_native_return op=$operationId jsonChars=${json?.length ?: -1}"
+                )
+                parseArchiveOperationResult(json).also { result ->
+                    val level = if (result.code == SmbErrorCode.OK) Log.INFO else Log.ERROR
+                    Log.println(
+                        level,
+                        ARCHIVE_EXTRACT_TAG,
+                        "event=archive_extract_complete op=$operationId code=${result.code} " +
+                            "committedItems=${result.committedItems} " +
+                            "committedBytes=${result.committedBytes} " +
+                            "residualCount=${result.residualPaths.size} stage=native_result"
+                    )
+                }
             } finally {
                 passwordCopy?.fill('\u0000')
             }

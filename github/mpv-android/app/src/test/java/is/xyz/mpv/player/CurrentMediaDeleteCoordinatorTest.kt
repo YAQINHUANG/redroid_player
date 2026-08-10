@@ -126,6 +126,21 @@ class CurrentMediaDeleteCoordinatorTest {
     }
 
     @Test
+    fun `删除成功安排续播或返回后才释放删除会话`() {
+        val coordinator = CurrentMediaDeleteCoordinator()
+        val prepare = coordinator.confirm(snapshot) as CurrentMediaDeleteCoordinator.Effect.Prepare
+        val stop = coordinator.onPreparationCompleted(prepare.sessionId) as
+            CurrentMediaDeleteCoordinator.Effect.Stop
+        coordinator.onEndFile(stop.sessionId, activePathReleased = true)
+        coordinator.onDeleteFinished(stop.sessionId, success = true)
+
+        assertTrue(coordinator.onSuccessHandled(stop.sessionId))
+        assertEquals(CurrentMediaDeleteCoordinator.State.IDLE, coordinator.state)
+        assertTrue(!coordinator.shouldHoldShutdown)
+        assertTrue(!coordinator.onSuccessHandled(stop.sessionId))
+    }
+
+    @Test
     fun `删除失败恢复定位完成前必须保持删除会话`() {
         val coordinator = CurrentMediaDeleteCoordinator()
         val prepare = coordinator.confirm(snapshot) as CurrentMediaDeleteCoordinator.Effect.Prepare

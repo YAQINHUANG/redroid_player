@@ -28,13 +28,38 @@ class PendingPlaylistStartControllerTest {
     }
 
     @Test
-    fun `索引为零和越界安全回退`() {
+    fun `播放列表尚未展开时等待而不是回退首项`() {
+        val controller = PendingPlaylistStartController()
+
+        controller.begin(2)
+
+        assertEquals(PlaylistStartAction.Wait, controller.onStartFile(1, 0, 0))
+        assertEquals(PlaylistStartAction.Switch(2), controller.onStartFile(3, 0, 0))
+    }
+
+    @Test
+    fun `发出切换后旧索引短暂未更新时继续等待目标项`() {
+        val controller = PendingPlaylistStartController()
+
+        controller.begin(2)
+
+        assertEquals(PlaylistStartAction.Switch(2), controller.onStartFile(3, 0, 0))
+        assertEquals(PlaylistStartAction.Wait, controller.onStartFile(3, 0, 0))
+        assertEquals(PlaylistStartAction.Accept, controller.onStartFile(3, 2, 2))
+        assertEquals(PlaylistStartAction.None, controller.onStartFile(3, 2, 2))
+    }
+
+    @Test
+    fun `索引为零立即接受且长期未展开才安全回退`() {
         val controller = PendingPlaylistStartController()
 
         controller.begin(0)
         assertEquals(PlaylistStartAction.Accept, controller.onStartFile(5, 0))
 
         controller.begin(5)
+        repeat(20) {
+            assertEquals(PlaylistStartAction.Wait, controller.onStartFile(3, 0))
+        }
         assertEquals(PlaylistStartAction.FallbackZero, controller.onStartFile(3, 0))
         assertEquals(PlaylistStartAction.None, controller.onStartFile(3, 0))
     }

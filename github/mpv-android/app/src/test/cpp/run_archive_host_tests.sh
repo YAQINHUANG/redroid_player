@@ -99,10 +99,11 @@ if [[ -z "$filter" || "archive_compress" == *"$filter"* || "archive_inspect" == 
     done < <(
         find "$sevenzip_root/CPP/7zip/Common" "$sevenzip_root/CPP/7zip/Compress" \
             "$sevenzip_root/CPP/7zip/Crypto" "$sevenzip_root/CPP/7zip/Archive/Common" \
-            "$sevenzip_root/CPP/7zip/Archive/7z" -maxdepth 1 -type f -name '*.cpp' \
+            "$sevenzip_root/CPP/7zip/Archive/7z" "$sevenzip_root/CPP/7zip/Archive/Zip" \
+            -maxdepth 1 -type f -name '*.cpp' \
             ! -name 'DllExports.cpp' ! -name 'DllExportsCompress.cpp' \
             ! -name 'DllExports2Compress.cpp' ! -name 'Out.cpp' ! -name 'Update.cpp' \
-            ! -name 'ZipAddCommon.cpp' -print0
+            -print0
         printf '%s\0' "$sevenzip_root/CPP/7zip/Archive/ArchiveExports.cpp"
     )
     while IFS= read -r -d '' source; do
@@ -116,6 +117,7 @@ if [[ -z "$filter" || "archive_compress" == *"$filter"* || "archive_inspect" == 
     ar rcs "$work/libsevenzip-host.a" "${sevenzip_object_files[@]}"
     archive_exports_object="$sevenzip_objects/CPP/7zip/Archive/ArchiveExports.o"
     sevenzip_register_object="$sevenzip_objects/CPP/7zip/Archive/7z/7zRegister.o"
+    zip_register_object="$sevenzip_objects/CPP/7zip/Archive/Zip/ZipRegister.o"
     copy_register_object="$sevenzip_objects/CPP/7zip/Compress/CopyRegister.o"
     lzma_register_object="$sevenzip_objects/CPP/7zip/Compress/LzmaRegister.o"
     lzma2_register_object="$sevenzip_objects/CPP/7zip/Compress/Lzma2Register.o"
@@ -132,6 +134,7 @@ if [[ -z "$filter" || "archive_compress" == *"$filter"* || "archive_inspect" == 
         "$work/jni/archive_transaction.cpp" "$work/jni/archive_sha256.cpp" \
         "$work/jni/archive_smb_io.cpp" "$work/jni/archive_7zip_guids.cpp" \
         "$archive_exports_object" "$sevenzip_register_object" \
+        "$zip_register_object" \
         "$copy_register_object" "$lzma_register_object" "$lzma2_register_object" \
         "$work/libsevenzip-host.a" -ldl
 fi

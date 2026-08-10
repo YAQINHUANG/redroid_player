@@ -152,8 +152,8 @@ class PlayerDeleteWiringTest {
     @Test
     fun `删除失败恢复完成精确定位前不得重启时间线媒体访问`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val startFileBlock = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
-            .substringBefore("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
+        val startFileBlock = source.substringAfter("private fun startCurrentFileSession")
+            .substringBefore("override fun event")
         val restoreBlock = source.substringAfter("private fun restoreDeleteSnapshot")
             .substringBefore("private fun failDeleteRecovery")
 

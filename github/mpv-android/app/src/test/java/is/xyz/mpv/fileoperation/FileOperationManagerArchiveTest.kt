@@ -103,6 +103,19 @@ class FileOperationManagerArchiveTest {
     }
 
     @Test
+    fun `archive invalid request must not be reported as a manifest error`() = runBlocking {
+        val repo = FakeFileOperationRepo()
+        repo.archiveResult = ArchiveOperationResult(code = 106)
+        val manager = FileOperationManager(repo)
+        val task = task()
+
+        manager.submitArchive(task, payload())
+
+        assertEquals(TaskState.FAILED, task.state)
+        assertEquals("INVALID_REQUEST", task.error)
+    }
+
+    @Test
     fun `committed compression cleanup warning is completed and preserves residual paths`() = runBlocking {
         val repo = FakeFileOperationRepo()
         repo.compressionResult = ArchiveCompressionResult(

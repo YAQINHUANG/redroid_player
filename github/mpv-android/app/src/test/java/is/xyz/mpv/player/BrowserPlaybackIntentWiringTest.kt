@@ -21,11 +21,13 @@ class BrowserPlaybackIntentWiringTest {
     }
 
     @Test
-    fun `复用实例的浏览器前台请求先设置起播项再replace且不退后台`() {
+    fun `复用实例的浏览器前台请求先清旧列表再设置起播项和replace且不退后台`() {
         val source = source("java/is/xyz/mpv/MPVActivity.kt")
         val requestStart = source.indexOf("val foregroundRequest")
         val requestEnd = source.indexOf("} else if (activityUiGate.isBackground()", requestStart)
         val foregroundBlock = source.substring(requestStart, requestEnd)
+        assertTrue(foregroundBlock.indexOf("playlist-clear") >= 0)
+        assertTrue(foregroundBlock.indexOf("playlist-clear") < foregroundBlock.indexOf("loadfile"))
         assertTrue(foregroundBlock.indexOf("playlist-start") >= 0)
         assertTrue(foregroundBlock.indexOf("playlist-start") < foregroundBlock.indexOf("loadfile"))
         assertTrue(!foregroundBlock.contains("moveTaskToBack(true)"))
@@ -34,16 +36,46 @@ class BrowserPlaybackIntentWiringTest {
     @Test
     fun `首个START_FILE先核对起播索引再进入历史和轨道会话`() {
         val source = source("java/is/xyz/mpv/MPVActivity.kt")
+        val actionBlock = source.substringAfter("private fun pendingPlaylistStartAction")
+            .substringBefore("private fun startCurrentFileSession")
+        val sessionBlock = source.substringAfter("private fun startCurrentFileSession")
+            .substringBefore("override fun event")
         val block = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
             .substringBefore("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
-        val gate = block.indexOf("pendingPlaylistStartController.onStartFile")
-        val history = block.indexOf("beginHistorySession(uri)")
-        val track = block.indexOf("startTrackPreferenceSession(uri, generation)")
+        val gate = block.indexOf("pendingPlaylistStartAction()")
         assertTrue(gate >= 0)
-        assertTrue(block.contains("playlist-playing-pos"))
-        assertTrue(history > gate)
-        assertTrue(track > history)
+        assertTrue(actionBlock.contains("pendingPlaylistStartController.onStartFile"))
+        assertTrue(actionBlock.contains("playlist-playing-pos"))
+        assertTrue(sessionBlock.contains("beginHistorySession(uri)"))
+        assertTrue(sessionBlock.contains("startTrackPreferenceSession(uri, generation)"))
+        assertTrue(block.indexOf("startCurrentFileSession()") > gate)
         assertTrue(block.contains("return"))
+    }
+
+    @Test
+    fun `等待重查直接接受目标时必须补做START_FILE会话初始化`() {
+        val source = source("java/is/xyz/mpv/MPVActivity.kt")
+        val retry = source.substringAfter("private fun retryPendingPlaylistStart")
+            .substringBefore("private fun pendingPlaylistStartAction")
+
+        assertTrue(retry.contains("startCurrentFileSession()"))
+        assertTrue(retry.contains("MpvEvent.MPV_EVENT_START_FILE"))
+    }
+
+    @Test
+    fun `发出精确起播切换后继续重查直到目标索引生效`() {
+        val source = source("java/is/xyz/mpv/MPVActivity.kt")
+        val retry = source.substringAfter("private fun retryPendingPlaylistStart")
+            .substringBefore("private fun pendingPlaylistStartAction")
+        val event = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
+            .substringBefore("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
+
+        assertTrue(retry.substringAfter("is PlaylistStartAction.Switch")
+            .substringBefore("PlaylistStartAction.Accept")
+            .contains("schedulePendingPlaylistStartRetry()"))
+        assertTrue(event.substringAfter("is PlaylistStartAction.Switch")
+            .substringBefore("PlaylistStartAction.Accept")
+            .contains("schedulePendingPlaylistStartRetry()"))
     }
 
     @Test

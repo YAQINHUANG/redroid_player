@@ -272,6 +272,7 @@ class FileBrowserFragment : Fragment() {
         saveScrollPosition()
         directoryActionGate.invalidate()
         val request = directoryLoadGate.nextRequest()
+        clearPendingDirectoryEntries()
         viewLifecycleOwner.lifecycleScope.launch {
             val roots = withContext(Dispatchers.IO) { repo.listRoots() }
             if (!directoryLoadGate.isCurrent(request)) return@launch
@@ -304,7 +305,7 @@ class FileBrowserFragment : Fragment() {
         setFolderActionsVisible(false)
         searchBar.visibility = View.GONE
         resetSearch()
-        currentEntries = emptyList()
+        clearPendingDirectoryEntries()
         folderCountLoader?.invalidateCache()
         viewLifecycleOwner.lifecycleScope.launch {
             val roots = withContext(Dispatchers.IO) { repo.listRoots() }
@@ -337,6 +338,7 @@ class FileBrowserFragment : Fragment() {
         val locationKey = BrowserLocationKey.of(root.id, path)
         directoryActionGate.invalidate()
         val request = directoryLoadGate.nextRequest()
+        clearPendingDirectoryEntries(locationKey)
         folderCountLoader?.invalidateCache()
         viewLifecycleOwner.lifecycleScope.launch {
             val result = repo.listDir(root.id, path)
@@ -992,6 +994,14 @@ class FileBrowserFragment : Fragment() {
         }
         val root = currentRoot ?: return
         val directoryPath = currentSmbPath()
+        val targets = selected.map { (entry, _) ->
+            BatchDeleteTarget(
+                rootId = root.id,
+                fullPath = joinBrowserPath(directoryPath, entry.name),
+                isDirectory = entry.isDirectory,
+                displayName = entry.name,
+            )
+        }
         val request = directoryActionGate.nextRequest()
         val dialog = AlertDialog.Builder(requireContext())
             .setTitle(R.string.browser_batch_delete_title)
@@ -1002,7 +1012,7 @@ class FileBrowserFragment : Fragment() {
                 )
             )
             .setPositiveButton(R.string.browser_menu_delete) { _, _ ->
-                doBatchDelete(root, directoryPath, selected)
+                doBatchDelete(targets)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
@@ -1046,41 +1056,31 @@ class FileBrowserFragment : Fragment() {
 
     // 逐项删除：成功移除，失败（含 FILE_IN_USE）保留并收集
     private fun doBatchDelete(
-        root: SmbRoot,
-        directoryPath: String,
-        selected: List<Pair<SmbEntry, Int>>
+        targets: List<BatchDeleteTarget>,
     ) {
         viewLifecycleOwner.lifecycleScope.launch {
-            var okCount = 0
-            val failed = mutableListOf<Pair<SmbEntry, Int>>()
-            for ((entry, _) in selected) {
-                val fullPath = if (directoryPath.isEmpty()) entry.name
-                               else "$directoryPath/${entry.name}"
-                val code = withContext(Dispatchers.IO) {
-                    repo.delete(root.id, fullPath, entry.isDirectory)
-                }
-                if (code == SmbErrorCode.OK) okCount++ else failed.add(entry to code)
+            val result = withContext(Dispatchers.IO) {
+                BatchDeleteExecutor(repo::delete).execute(targets)
             }
+            // 删除完成后立即刷新真实目录，不依赖结果弹窗再次确认。
+            exitSelectionMode()
+            loadCurrentDir()
             // 显示结果摘要
-            val msg = if (failed.isEmpty()) {
-                getString(R.string.browser_batch_result, okCount, 0)
+            val msg = if (result.failed.isEmpty()) {
+                getString(R.string.browser_batch_result, result.successCount, 0)
             } else {
-                val failInfo = failed.joinToString("\n") { e ->
-                    val errName = when (e.second) {
+                val failInfo = result.failed.joinToString("\n") { item ->
+                    val errName = when (item.code) {
                         SmbErrorCode.FILE_IN_USE -> getString(R.string.browser_delete_in_use)
-                        else -> "${getString(R.string.browser_op_failed)} (${e.second})"
+                        else -> "${getString(R.string.browser_op_failed)} (${item.code})"
                     }
-                    "${e.first.name}: $errName"
+                    "${item.target.displayName}: $errName"
                 }
-                "${getString(R.string.browser_batch_result, okCount, failed.size)}\n$failInfo"
+                "${getString(R.string.browser_batch_result, result.successCount, result.failed.size)}\n$failInfo"
             }
             AlertDialog.Builder(requireContext())
                 .setMessage(msg)
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    // 退出选择模式并重新加载（失败项 position 已变，显示结果摘要供用户参考）
-                    exitSelectionMode()
-                    loadCurrentDir()
-                }
+                .setPositiveButton(android.R.string.ok, null)
                 .show()
         }
     }
@@ -1536,6 +1536,14 @@ class FileBrowserFragment : Fragment() {
         } else {
             emptyState.visibility = View.GONE
         }
+    }
+
+    /** 目录地址已切换时立刻清除旧列表，避免面包屑和文件列表指向不同目录。 */
+    private fun clearPendingDirectoryEntries(locationKey: BrowserLocationKey? = null) {
+        currentEntries = emptyList()
+        adapter.submit(emptyList())
+        locationKey?.let { applyViewMode(it.rootId) }
+        showEmpty(null)
     }
 
     private fun errorMessage(code: Int): String = when (code) {
