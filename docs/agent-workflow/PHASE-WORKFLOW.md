@@ -2,9 +2,9 @@
 
 【历史流程】
 
-本文件仅用于历史追溯，不再是 redroid_player 当前 AI 工程执行入口。
+本文件不再是 redroid_player 当前执行入口。
 
-当前规则以：
+当前完整规则：
 
 - /AGENTS.md
 - /docs/AI-ENGINEERING-WORKFLOW.md
@@ -13,8 +13,10 @@
 
 为准。
 
-旧流程中的自动下一切片、自动下一阶段、固定 commit 或旧 Git 规则均已废弃。
-如有冲突，以现行流程为准。
+旧文件中的自动驾驶权限、自动跨阶段、固定 Git 行为均已废弃。
+
+其中“外环 1→5 / 内环①→⑧”的工程编排思想已迁移到
+`AI-ENGINEERING-WORKFLOW.md` 的连续工作模式中继续使用。
 
 **用途**：跨项目的主编排闭环——从现状审计到需求做完、再到验收总测。  
 **复制到新项目**：整目录拷贝 `docs/agent-workflow/`，再按 [`PROJECT-OVERLAY.template.md`](./PROJECT-OVERLAY.template.md) 填一份项目覆盖层。

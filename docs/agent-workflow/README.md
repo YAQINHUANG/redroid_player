@@ -4,6 +4,7 @@
 > 当前规则以 `/AGENTS.md`、`/docs/AI-ENGINEERING-WORKFLOW.md`、
 > `/docs/PROJECT-PROGRESS.md` 和 `/docs/PROJECT-AGENT-OVERLAY.md` 为准。
 > 下列流程、模板和提示词中的自动下一切片、自动下一阶段、固定 commit 或旧 Git 规则均已废弃。
+> “外环 1→5 / 内环①→⑧”的工程编排思想已迁移到现行 Workflow 的连续工作模式。
 
 跨项目的「持续阶段开发」编排：**外环 1→5 + 内环 ①→⑧**，并强制挂接：
 
