@@ -1,5 +1,21 @@
 # Agent 持续阶段开发工作流（通用）
 
+【历史流程】
+
+本文件仅用于历史追溯，不再是 redroid_player 当前 AI 工程执行入口。
+
+当前规则以：
+
+- /AGENTS.md
+- /docs/AI-ENGINEERING-WORKFLOW.md
+- /docs/PROJECT-PROGRESS.md
+- /docs/PROJECT-AGENT-OVERLAY.md
+
+为准。
+
+旧流程中的自动下一切片、自动下一阶段、固定 commit 或旧 Git 规则均已废弃。
+如有冲突，以现行流程为准。
+
 **用途**：跨项目的主编排闭环——从现状审计到需求做完、再到验收总测。  
 **复制到新项目**：整目录拷贝 `docs/agent-workflow/`，再按 [`PROJECT-OVERLAY.template.md`](./PROJECT-OVERLAY.template.md) 填一份项目覆盖层。
 

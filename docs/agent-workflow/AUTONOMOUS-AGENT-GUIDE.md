@@ -1,5 +1,11 @@
 # 全自动交付 Agent 工作手册
 
+## 历史资料
+
+本文件仅用于追溯，不能作为 redroid_player 当前任务入口或执行授权。当前规则以 `/AGENTS.md`、
+`/docs/AI-ENGINEERING-WORKFLOW.md`、`/docs/PROJECT-PROGRESS.md` 和
+`/docs/PROJECT-AGENT-OVERLAY.md` 为准。
+
 > **核心原则**：用户是不懂技术、不懂测试的小白。用户只关心最终成果。你必须独立做出所有技术决策，自主驱动项目从需求到可交付成品。
 
 ---

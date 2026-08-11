@@ -1,5 +1,11 @@
 # 可直接粘贴：任意项目 · 持续开发主编排（随本目录拷贝）
 
+## 历史提示词
+
+本文件在 redroid_player 中仅用于追溯，不能作为当前任务入口或执行授权。当前规则以 `/AGENTS.md`、
+`/docs/AI-ENGINEERING-WORKFLOW.md`、`/docs/PROJECT-PROGRESS.md` 和
+`/docs/PROJECT-AGENT-OVERLAY.md` 为准。
+
 > **用法**：把整个 `docs/agent-workflow/` 拷到目标仓库后，把下面「发给 Agent」整段复制给新对话。  
 > Agent 会先建/填覆盖层，再按本目录 `PHASE-WORKFLOW.md` 跑外环→内环。  
 > 不必改提示词里的项目名——Agent 从仓库与覆盖层自行识别。

@@ -1,5 +1,10 @@
 # Agent 工作流包（可复用）
 
+> 【历史资料】本目录在 redroid_player 中仅用于历史追溯，不再是当前工程执行入口。
+> 当前规则以 `/AGENTS.md`、`/docs/AI-ENGINEERING-WORKFLOW.md`、
+> `/docs/PROJECT-PROGRESS.md` 和 `/docs/PROJECT-AGENT-OVERLAY.md` 为准。
+> 下列流程、模板和提示词中的自动下一切片、自动下一阶段、固定 commit 或旧 Git 规则均已废弃。
+
 跨项目的「持续阶段开发」编排：**外环 1→5 + 内环 ①→⑧**，并强制挂接：
 
 - **codex-engineering-workflows**（主工作流路由）

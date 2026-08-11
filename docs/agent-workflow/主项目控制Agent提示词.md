@@ -1,5 +1,9 @@
 # Redroid Player 主项目控制 Agent 提示词
 
+> 【历史提示词】本文件仅用于追溯，不能作为 redroid_player 当前任务入口或执行授权。
+> 当前规则以 `/AGENTS.md`、`/docs/AI-ENGINEERING-WORKFLOW.md`、
+> `/docs/PROJECT-PROGRESS.md` 和 `/docs/PROJECT-AGENT-OVERLAY.md` 为准。
+
 **修订历史:**
 
 - V1 (2026-07-15): 第七轮原型同步审核——新增当前有效的 V1-UI-1 控制指令；下方 LibVLC/P0 内容降为归档历史，禁止作为新任务执行。

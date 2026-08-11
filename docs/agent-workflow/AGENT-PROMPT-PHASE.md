@@ -1,5 +1,11 @@
 # 主 Agent 提示词：单切片内环（通用）
 
+## 历史提示词
+
+本文件仅用于追溯，不能作为 redroid_player 当前任务入口或执行授权。当前规则以 `/AGENTS.md`、
+`/docs/AI-ENGINEERING-WORKFLOW.md`、`/docs/PROJECT-PROGRESS.md` 和
+`/docs/PROJECT-AGENT-OVERLAY.md` 为准。
+
 > 每开一个切片复制一次；替换 `{{SLICE}}` 与覆盖层路径。  
 > 持续做到做完：[`AGENT-PROMPT-CONTINUOUS.md`](./AGENT-PROMPT-CONTINUOUS.md)
 

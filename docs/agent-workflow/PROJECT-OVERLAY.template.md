@@ -1,5 +1,11 @@
 # 项目覆盖层模板（复制到仓库根 `docs/PROJECT-AGENT-OVERLAY.md` 后填写）
 
+## 历史资料
+
+本模板在 redroid_player 中仅用于追溯，不得覆盖当前项目覆盖层。当前规则以 `/AGENTS.md`、
+`/docs/AI-ENGINEERING-WORKFLOW.md`、`/docs/PROJECT-PROGRESS.md` 和
+`/docs/PROJECT-AGENT-OVERLAY.md` 为准。
+
 > 通用流程在 `docs/agent-workflow/`。本文件只写**本项目**差异，便于整包复用到其他仓库。
 
 ---

@@ -1,5 +1,11 @@
 # 主 Agent 提示词：持续阶段开发（通用）
 
+## 历史提示词
+
+本文件仅用于追溯，不能作为 redroid_player 当前任务入口或执行授权。当前规则以 `/AGENTS.md`、
+`/docs/AI-ENGINEERING-WORKFLOW.md`、`/docs/PROJECT-PROGRESS.md` 和
+`/docs/PROJECT-AGENT-OVERLAY.md` 为准。
+
 > 复制下方 fenced 块发给主编排 Agent。先填仓库里的 **项目覆盖层**，再粘贴。  
 > 单切片：[`AGENT-PROMPT-PHASE.md`](./AGENT-PROMPT-PHASE.md)｜流程：[`PHASE-WORKFLOW.md`](./PHASE-WORKFLOW.md)
 
