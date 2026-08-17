@@ -5,6 +5,192 @@
 
 **修订历史:**
 
+- V183 (2026-08-17): 根据产品需求和用户澄清重新分层验收证据。项目目标环境明确为 Redroid Android 13
+  x86_64，操作方式包括 scrcpy、鼠标和触控模拟；因此缺少非 Redroid 实体 Android 不能作为 Issues #1-#8
+  本地整改或 Redroid 目标运行时的前置阻断。当前 `10.144.144.1:5556` 已确认是 Redroid，Candidate
+  APK 精确绑定，Home 启动和只读 SMB 打开/播放启动均属于有效的 Redroid 目标运行时证据。Issue #6/#7
+  仍保留冻结文本要求的人工双指及时间窗审计；ADB 注入不能冒充人工触控，当前没有形成该项可接受的人工记录，
+  记为 `REDROID_RUNTIME_PASS / MANUAL_GESTURE_NOT_RUN`，不再记为因缺少实体 Android 导致的
+  `EXTERNAL_RUNTIME_BLOCKED`。本次未操作 5555、未修改真实 SMB 配置、未操作用户媒体、未执行 Git 写操作。
+- V182 (2026-08-17): 重新审计实体触控入口。当前 ADB 仅有 `10.144.144.1:5556`，其
+  `ro.product.model=redroid13_x86_64`、`ro.product.device=redroid_x86_64`、`ro.hardware=redroid`，
+  明确是 Redroid；`http://10.144.144.1` 返回 fnOS 页面。本机没有 Android USB/fastboot 设备，ADB
+  mDNS 未发现服务。`192.168.192.159:5556` TCP 端口可达，但 `adb connect` 后仍为 `offline`，
+  `adb get-state` 失败，不能作为实体 Android 入口。本轮仅做 ADB/网络/设备属性只读诊断，未操作
+  5555、未安装或启动旧地址设备、未修改真实 SMB 配置、未操作用户媒体、未执行 Git 写操作；
+  Issue #6/#7 的实体人工双指证据继续为 `【外部条件阻断】`。
+- V181 (2026-08-17): 在用户明确提供的 `10.144.144.1:5556` 上完成当前 Candidate 的一次 `adb install -r -t`，
+  安装成功，设备 APK SHA-256 为 `656F56D8F66EA882819687D0DD9C3E1795B9C710160CD773AFA469E0FA0B2A5B`，
+  与当前 Candidate 完全一致；设备 provenance 为 `EXACT_APK_HASH_MATCH`。自动启动 `HomeActivity` 记录为
+  `LAUNCH_PASS`，PID `6175`，`resumedActivityObserved=true`，fatal/ANR 为 0。只读进入现有 SMB 根 `172` 的
+  `transfer_test`，Native 日志确认 `rootId=1`、`nassmb` 注册成功，打开
+  `transfer_test/timeline_4k_smb_100s.mp4`，远端大小 `253294414`，并出现 `Opening done`；独立记录为
+  `device-smb-playback-scenario.json`。`10.144.144.1` HTTP 返回 fnOS 页面，ADB 设备型号为
+  `redroid_x86_64`、Android 13，不是实体 Android；人工双指/物理触控证据仍为 `NOT_RUN`、
+  `【外部条件阻断】`，不能由 ADB 或 Redroid 播放证据替代。旧的 2026-08-12 `device-scenario.json` 已移动为
+  可恢复的 legacy 文件，避免旧地址和旧 APK 证据混入当前记录。本次未操作 5555、未修改真实 SMB 配置、
+  未执行 SMB 删除/移动/回收站操作、未执行 Git 写操作。
+- V180 (2026-08-17): 用户提供新的 5556 可达入口 `10.144.144.1`；HTTP 返回 200，ADB
+  `10.144.144.1:5556` 返回 `device`，产品为 `redroid_x86_64`、Android 13。只读设备包检查显示当前
+  安装 APK SHA-256 为 `0F418A8E0DAA5D9712FD561BB836312F86DD7108F523E27ACF9C22A71909C6AD`、
+  versionCode `8046`，与当前 Candidate `656F56D8F66EA882819687D0DD9C3E1795B9C710160CD773AFA469E0FA0B2A5B`
+  及 Release `DDDFA5D54E82B280C53931F338E75390D80157AE2995105F35D1127F7A44ED4C` 均不一致；
+  因未获得本轮 5556 安装写操作的单独授权，未覆盖安装，设备 provenance 仍为未绑定。#8 设备脚本已
+  将旧地址与用户明确提供的新 5556 地址纳入 allowlist，并保持 5555/未知序列号 fail-closed。
+  本次未操作 5555、未修改真实 SMB 配置、未操作用户媒体、未执行 Git 写操作。
+- V179 (2026-08-13): 重新诊断 5556 的外部运行阻断。`192.168.192.159:5556` 的 TCP 可达结果
+  来自默认路径经本机 Mihomo Meta Tunnel 的 `198.18.0.1` 源地址；绑定 ZeroTier 地址
+  `192.168.192.24` 直连时连接保持 `SynSent`，标准 ADB `CNXN` 无响应。ZeroTier 网卡为 Up，
+  但目标邻居状态为 `Incomplete`、链路地址全零，当前证据指向 ZeroTier 对端/5556 主机路径未建立，
+  不是 APK 或 Native 代码失败。本轮仅清理已核实的临时本地 ADB 进程，未重启 ZeroTier/Mihomo、
+  未修改路由或代理配置；设备、实体双指和真实 NAS 证据继续标记为 `【外部条件阻断】`。
+- V178 (2026-08-13): 重新生成当前工作树的 Candidate 与 unsigned Release 工件并刷新 provenance。
+  Candidate Debug APK SHA-256 为 `656F56D8F66EA882819687D0DD9C3E1795B9C710160CD773AFA469E0FA0B2A5B`，
+  内嵌及绑定 Native SHA-256 为 `F8AC85082652853D44624A6D35C70355D6E7B63745D519C0167DE48C57CCAB38`；
+  Release APK SHA-256 为 `DDDFA5D54E82B280C53931F338E75390D80157AE2995105F35D1127F7A44ED4C`，
+  内嵌及绑定 Native SHA-256 为 `C1AE2FF7C35773132229311A7EECB8734F9C10C96F3105791D6C5575F1FD8173`。
+  ReleaseCheck 退出码为 0、`BUILD SUCCESSFUL`、Candidate/Release 均无 Native seam；本次 provenance
+  仍须绑定最终脏工作树快照，`releaseEligible=false`，设备状态 `NOT_RUN`。5556 仅确认连接状态，
+  未安装或运行工件；若 ADB 仍不可用，设备、实体双指与真实 NAS 证据继续标记为
+  `【外部条件阻断】`。本次未操作 5555、未修改真实 SMB 配置、未操作用户媒体、未执行 Git 写操作。
+- V177 (2026-08-13): 继续消除本地证据缺口。#2 发现 `RecycleBinManager.recycle()` 成功写入
+  registry 后未把 `insert()` 返回的权威 ID 带回 `RecycleResult.item`；新增 RED 断言并以最小改动
+  修复，QA GREEN 后成功结果同时携带唯一 trash path 与 registry ID。当前 Android QA 为 970 tests、
+  0 failure、0 error、0 skipped，Debug 单测任务成功；Native/Host runner 16/16、真实隔离 Samba
+  `HOST_PASS smb_real_samba`、ASan/UBSan/LeakSanitizer 均通过。5556 端口仍 TCP 可达，但两套
+  ADB 37.0.0 客户端均 `connect failed`，标准 ADB `CNXN` 发送后无响应，transport 保持 `offline`；
+  未安装、未采集设备 APK/Native/场景或实体双指证据，仍为 `【外部条件阻断】`。本次变更未操作
+  5555、未修改真实 SMB 配置、未操作用户媒体，未执行 Git 写操作。
+- V176 (2026-08-13): 继续追踪 5556 阻断期间的可替代运行证据。#3 先由真实 Samba `smbd`
+  夹具确定性复现：目录永久删除在服务端返回成功但目录仍保留时，原实现会错误返回 OK；Native
+  现改为删除前枚举、非空稳定返回 `NOT_EMPTY`，删除后再次确认目录已消失，不递归删除子项。
+  新增临时目录/临时端口的真实 SMB Host 测试，使用 `github/libsmb2` 源码临时构建 glibc Host
+  版库，避免把 Android/bionic `libsmb2.a` 直接链接到 Host 进程；ASan/UBSan/LeakSanitizer
+  通过，输出 `HOST_PASS smb_real_samba`。该夹具覆盖文件移动、同名不同事务目标、恢复、文件
+  unlink、空目录 rmdir、非空目录拒绝、子项保留和 traversal fail-closed；不接触用户媒体或真实
+  SMB。现有 Native/Host runner 16/16 通过。5556 当前端口可达但 ADB 仍为 `offline`，未安装、未
+  采集设备 APK/Native/场景或实体双指证据；该部分仍为 `【外部条件阻断】`。本次快照已串行重建
+  Candidate Debug APK `032225EFD8A6BE616C5A1C92E791AC85CADB2DB70699603E04E7302D3AAB897F` /
+  Native `25D0C2DE06474840C4DD3B3014E0F9E08002610E1D7D1708BEADAE16D11D7A1D`，以及 unsigned
+  Release APK `29130F661B471133BA39881EEF1F909316F846D3C77BD2215002110C00A3099C` / Native
+  `3137D50666A756FD6FD2E8CEB13884ACC77D4FD84F9ECE3DFE448CD859696D93`；两份 provenance 均为
+  `HEAD_PLUS_WORKTREE_SNAPSHOT`、`releaseEligible=false`、设备 `NOT_RUN`。未执行 Git 写操作。
+- V175 (2026-08-13): 继续完成 #5/#7 的 Native/Host 行为证据整改。#5 新增 ASan/UBSan Host 测试
+  `smb_stream_generation_session`，实际调用 `smb_stream.cpp` 的 root generation/session 逻辑，证明同配置
+  不触发失效，改配置会等待在途 session 锁释放后清理旧 context 并记录新 generation；#7 新增
+  `thumbnail_headless_native_cancel`，实际调用 `thumbnail_headless.cpp` 的 Native event wait、同步
+  `screenshot-raw` helper，以及 `smb_stream.cpp` 的 read/cancel callback，证明在途读取退出后才达到
+  Host quiescence。两项测试使用受控 mpv/SMB 外部 seam，不冒充真实网络 SMB、真实 mpv 或实体设备证据。
+  Host runner 在 ASan/UBSan 下 16/16 通过；Android QA 为 157 个 XML、970 tests、0 failure、0 error、
+  0 skipped，Debug 单测为 28 个 XML、163 tests、0 failure、0 error、0 skipped。当前工作树强制重建的
+  Candidate Debug APK SHA-256 为 `AADBE3652BF1B3893848C88D516E752CEC9BF7B4C14B850CC565F47675B0757E`，
+  其嵌入及绑定 Native SHA-256 为 `470E9D1393DBC3E6ADD7AA239A3F6182508404546D1C7CAD8CD6FE7E7D7B2CC3`；
+  unsigned Release APK SHA-256 为 `8B029163E57E93F438F4D92209F64C9FF9417C6EEBE3A46A448C74C3D489209C`，
+  其嵌入及绑定 Native SHA-256 为 `4C4715A8B432614D51F238447D115D5C5565477C302E4B4E9D33209B3B950803`。
+  两份 provenance 均绑定当前脏工作树快照 `HEAD_PLUS_WORKTREE_SNAPSHOT`、`releaseEligible=false`，
+  Candidate/Release 的 APK、Native、source snapshot 记录已刷新。5556 仅尝试目标设备连接，实际返回
+  `device offline`，断开/重连和端口探测仍失败，未安装、未采集设备场景，旧 APK 证据不复用；当前设备
+  绑定为 `【外部条件阻断】`。5555 未操作，未清数据、未卸载、未修改真实 SMB 配置、未操作用户媒体，
+  未执行 Git 写操作；当前状态为 `LOCAL_REMEDIATION_CODE_GREEN / EXTERNAL_RUNTIME_BLOCKED`。
+- V174 (2026-08-12): 最终独立证据复审补充 Native 测试边界：#5 已通过 DAO/Native coordinator、取消闸门和
+  最新 DAO 回滚的确定性 Kotlin 证据，但 `smb_stream.cpp` 的 generation/session 行为尚无独立 Host 行为测试；
+  #7 已通过 Worker quiescence、编排和 `thumbnail_cancel_state` 的真实 Host 原子状态测试，但尚无
+  `thumbnail_headless.cpp` 的真实 `mpv_wait_event`、同步 `screenshot-raw` 或 SMB read 在途 Host/设备组合证据。
+  按要求不对无法确定性复现的 #5 进行投机重构，以上均保留为反证和 Runtime 未完成项。已重新生成
+  Candidate/Release provenance 并重新绑定 5556 只读记录；当前状态为
+  `LOCAL_REMEDIATION_LOCALLY_GREEN / RUNTIME_EVIDENCE_INCOMPLETE`，真实 SMB/NAS 与实体 Android 人工触控仍为
+  `【外部条件阻断】`。
+- V173 (2026-08-12): 独立复审补齐 #4 播放器单删接线：当前媒体先冻结 `DeletePlan`，播放器、浏览器
+  单删和批删统一调用 `RecycleBinManager.execute(plan)`，新增接线 RED→GREEN 回归；最终全量 QA 为
+  157 个 XML、970 tests、0 failure、0 error、0 skipped，Debug 单测为 163 tests、0 failure，
+  Host runner 在 ASan/UBSan 下 14/14 通过。当前工作树重建 Candidate Debug APK SHA-256 为
+  `0F418A8E0DAA5D9712FD561BB836312F86DD7108F523E27ACF9C22A71909C6AD`，unsigned Release APK
+  SHA-256 为 `AD5B6FCD308BB664E9A3CBD1B1B513454A3F245C281231FE8980127A9732500E`，嵌入及独立
+  Native SHA-256 均为 `630FA872824A9AD5354C60EBE505ECBD4152A3D3CF14F3EA410755CE6CF17403`。
+  Candidate/Release provenance 与最终 source snapshot 位于 `app/build/provenance/`，仍明确为
+  `HEAD_PLUS_WORKTREE_SNAPSHOT`、`releaseEligible=false`；5556 已用 `install -r` 安装该 Candidate，
+  设备 APK 精确匹配，最终 Home 和系统音频 Player 自动化场景为 `LAUNCH_PASS`，rootless URI 场景为
+  `EXPECTED_REJECT_PASS`，三份记录均绑定该 Candidate manifest。#1/#2/#3/#4/#6 的本地/Host/Android
+  代码门禁已通过；#5 的确定性 coordinator/gate 证据已通过，
+  但真实隔离 SMB 在途 session 的 Player-start harness 未运行；#7 的 Worker quiescence、Native
+  cancel-state 和编排测试已通过，但真实 `mpv_wait_event`、同步 `screenshot-raw` 与 SMB read 在途
+  组合未运行。真实隔离 SMB/NAS 文件/目录/恢复/清理/进程死亡矩阵，以及实体 Android 的“暂停→fill
+  已开始→立即真实双指”仍为 `【外部条件阻断】`。5555 未操作，未清数据、未卸载、未修改真实 SMB
+  配置、未操作用户媒体，未执行 Git 写操作；当前状态为
+  `LOCAL_REMEDIATION_CODE_GREEN / EXTERNAL_RUNTIME_BLOCKED`。
+- V172 (2026-08-12): 继续完成 Issues #1-#8 的本地整改与独立复审。#2 补齐恢复/清理操作的
+  pending 事务、权威 orig/trash 路径、唯一目标和 `registryId + root/path/type` 精确收敛，新增
+  重启恢复及错配 registry 回归；当前 Android QA 为 157 个 XML、969 tests、0 failure、0 error、
+  0 skipped。当前工作树重建 Candidate Debug APK SHA-256 为
+  `40E81FABD657722F5DC6D98C705BDC9787AE4A36E72D1D3EF91173C20F071FE0`，unsigned Release APK
+  SHA-256 为 `1AFF70029F6002967747B709A4A6664ED77BABAA44FB96BAA4F44D2E6E4D9E19`，嵌入及独立
+  Native SHA-256 均为 `630FA872824A9AD5354C60EBE505ECBD4152A3D3CF14F3EA410755CE6CF17403`；
+  Host runner 在 ASan/UBSan 下 14/14 通过，构建和测试门禁通过。Candidate/Release provenance、
+  当前工作树快照、APK→Native→设备绑定均位于 `app/build/provenance/`，仍明确为
+  `HEAD_PLUS_WORKTREE_SNAPSHOT`、`releaseEligible=false`。已授权 5556 以 `install -r` 安装当前
+  Candidate，设备 APK 精确匹配；Home 和系统音频 Player 为 `LAUNCH_PASS`，rootless URI 为
+  `EXPECTED_REJECT_PASS`。#5 已有 coordinator/gate 的确定性反证和本地 GREEN，但未构造真实隔离 SMB
+  在途 session 的 Player-start harness；#7 已有 Worker quiescence、Native cancel-state 和编排测试，
+  但未证明真实 `mpv_wait_event`、同步 `screenshot-raw` 与 SMB read 在途组合。真实隔离 SMB/NAS
+  文件/目录/恢复/清理/进程死亡矩阵，以及实体 Android 的“暂停→fill 已开始→立即真实双指”仍为
+  `【外部条件阻断】`。5555 未操作，未清数据、未卸载、未修改真实 SMB 配置、未操作用户媒体，
+  未执行 Git 写操作；当前状态为 `LOCAL_REMEDIATION_CODE_GREEN / EXTERNAL_RUNTIME_BLOCKED`。
+- V171 (2026-08-12): 独立代码审核继续发现 #6 的 `MPVActivity.executeMpvCommand` 与
+  `submitMpvCommand` 仍有“读取 gesture epoch 后再调用 action”的 TOCTOU 路径；先以缺失
+  `submitForMediaAndGestureGeneration` 的编译失败形成 RED，再新增带 Future 返回值的执行屏障，
+  将 SeekBar/视频横滑和删除准备统一接入同一 gate，GREEN 后 QA 为 157 个 XML、964 tests、
+  0 failure、0 error、0 skipped。当前重建 Candidate Debug APK SHA-256 为
+  `08D86D594261D590A6CB4A1978DD97225F1A0CA26728B83AADC4332EDA3614C8`，unsigned Release APK
+  SHA-256 为 `E4EC812E7BDB8E09C8E065E490C4B5C2002DF6E1962EED99A2A6E5C1BB39C2D2`，嵌入及独立
+  Native SHA-256 仍为 `630FA872824A9AD5354C60EBE505ECBD4152A3D3CF14F3EA410755CE6CF17403`。
+  Candidate/Release 的机器可验证 provenance manifest、source snapshot 和设备绑定位于
+  `app/build/provenance/`；当前工作树明确绑定 `HEAD_PLUS_WORKTREE_SNAPSHOT`、`releaseEligible=false`。
+  5556 已用 `install -r` 安装 Candidate，
+  Home/Player 均为 `LAUNCH_PASS`，rootless URI 为 `EXPECTED_REJECT_PASS`，设备 APK 精确匹配
+  `08D86D594261D590A6CB4A1978DD97225F1A0CA26728B83AADC4332EDA3614C8`；5555 未操作，未清数据、
+  未卸载、未修改真实 SMB 配置、未操作用户媒体。实体人工双指、真实 SMB/NAS 故障矩阵仍为
+  `【外部条件阻断】`。
+- V170 (2026-08-12): 复核 #6 时发现仅用 AtomicLong 比较仍存在“epoch 校验后、媒体命令调用前”
+  的 TOCTOU 窗口；新增执行屏障锁，使 Pinch epoch 失效与实际媒体命令调用不可交错，并用确定性并发
+  RED→GREEN 测试证明该窗口已关闭。Android QA 为 157 个 XML、963 tests、0 failure、0 error、0 skipped；
+  Debug Candidate APK SHA-256 为 `512AD025C8E0FA0EEE6D397D5E2A07348096D32D04AD162B392C401ADCAC9A3E`，
+  unsigned Release APK SHA-256 为 `BD3AAFE9CE2730A33D091AAFB46F8C1A682238201817F78F785D63D698AE14E9`，
+  嵌入及独立 Native SHA-256 均为 `630FA872824A9AD5354C60EBE505ECBD4152A3D3CF14F3EA410755CE6CF17403`；
+  当前 Candidate/Release provenance 仍明确标记为 `HEAD_PLUS_WORKTREE_SNAPSHOT`、`releaseEligible=false`，
+  具体 source snapshot、manifest 和设备绑定见 `app/build/provenance/`。5556 仅以 `install -r` 安装 Candidate，
+  Home 与系统音频 Player 自动化场景均为 `LAUNCH_PASS`、fatal/ANR 为 0；rootless URI 负向场景按预期拒绝日志
+  记录为 `EXPECTED_REJECT_PASS`、fatal/ANR 为 0。5555 未操作，未清数据、未卸载、
+  未修改真实 SMB 配置、未操作用户媒体。实体人工双指、真实 SMB/NAS 故障矩阵仍为 `【外部条件阻断】`。
+- V169 (2026-08-12): 独立代码审核补强 #3/#4：移除 purge 的隐式文件类型默认值和批量目标的隐式永久删除默认值，
+  强制调用方显式传入 `isDirectory`、冻结的 `deleteMode` 与 `trashRelativePath`；完整 Debug 单测为 157 个 XML、
+  962 tests、0 failure、0 error、0 skipped。由当前工作树重建的 Candidate Debug APK SHA-256 为
+  `C89BC1720C0D7E3E0759B792BFB0759D8B595D55D05A68014BCDB500DBBACFAF`，unsigned Release APK SHA-256 为
+  `665CBDD0FB64DA8CD8738F44929062ADFC950457A1AB8C0113824179A0A7A45E`，嵌入及独立 Native SHA-256 均为
+  `630FA872824A9AD5354C60EBE505ECBD4152A3D3CF14F3EA410755CE6CF17403`，三者关系见
+  `app/build/provenance/Candidate.json` 与 `Release.json`；工作树仍为 `HEAD_PLUS_WORKTREE_SNAPSHOT`，
+  `releaseEligible=false`。Candidate 以 `install -r` 覆盖安装至 5556 后，设备 APK 精确匹配，Home 和系统音频
+  Player 自动化启动均为 `LAUNCH_PASS`、fatal/ANR 为 0；rootless `nassmb://smb/Movies/file.mp4` 设备日志明确拒绝。
+  5555 未操作，未清数据、未卸载、未修改真实 SMB 配置、未操作用户媒体。实体人工双指、真实 SMB/NAS 故障矩阵仍为
+  `【外部条件阻断】`。
+- V168 (2026-08-12): 在同一当前工作树补充 Release 构建证据：`:app:assembleDefaultRelease` 退出码为 0，
+  unsigned universal APK SHA-256 为 `19FCDA3CCC7D06A283A3DB15B026CEAE2AE9778BFA396950710AAF6049A69237`，
+  嵌入及独立 Native SHA-256 均为 `630FA872824A9AD5354C60EBE505ECBD4152A3D3CF14F3EA410755CE6CF17403`，
+  记录见 `app/build/provenance/Release.json`。由于工作树仍有未提交整改，Release provenance 绑定为
+  `HEAD_PLUS_WORKTREE_SNAPSHOT` 且 `releaseEligible=false`，不能作为发布级包。更正当前 QA 计数为
+  157 个 XML、962 tests、0 failure、0 error、0 skipped；5556 Candidate Debug 仍以
+  `67F4C883B707FDBD5BD0487699D9C7E7EB163D1A0DBA63AFF2460904685A6671` 精确绑定，Home 和系统音频
+  Player 自动化启动均为 `LAUNCH_PASS`，人工双指、实体 Android 和真实 SMB/NAS 矩阵仍为
+  `【外部条件阻断】`。
+- V167 (2026-08-12): 在当前 HEAD `0fb3dd29b8b2a7c7e90155bce337ca655d757f28` 的未提交工作树上继续
+  整改 Issues #1-#8。#5 已有确定性 coordinator 取消窗口 RED→GREEN、Native 失败回滚、配置闸门内最新
+  DAO 快照和无 UI `runBlocking` 的证据；Android QA 为 157 个 XML、961 tests、0 failure、0 error、
+  0 skipped，Host runner 14/14 通过。Candidate APK SHA-256 为
+  `67F4C883B707FDBD5BD0487699D9C7E7EB163D1A0DBA63AFF2460904685A6671`，嵌入及独立 Native SHA-256
+  为 `630FA872824A9AD5354C60EBE505ECBD4152A3D3CF14F3EA410755CE6CF17403`；5556 已安装并完成当前
+  APK 精确哈希绑定，HomeActivity 与系统音频 MPVActivity 自动化启动均为 `LAUNCH_PASS`，无 fatal/ANR。
+  设备为 `redroid13_x86_64`，人工双指、实体 Android、真实 SMB/NAS 故障矩阵仍为
+  `【外部条件阻断】`，自动化启动不升级为物理设备 PASS。5555 未操作，未清数据、未卸载、未修改真实
+  SMB 配置、未操作用户媒体，未执行 Git 写操作。
 - V166 (2026-08-11): 收敛 AI 工程治理口径。本文件继续是唯一动态项目状态事实源；当前 HEAD 必须在每个
   任务中由 Git 动态确认，测试和设备证据必须绑定实际代码 SHA、构建产物和 APK，历史证据不得冒充当前
   SHA 的 PASS，未提交代码不得写为已完成。本条仅记录状态口径，不声明本轮治理 Markdown 已提交或业务
@@ -166,6 +352,15 @@
 | 参考机 | `192.168.192.159:5555`，只读，不得改动 |
 | 新机 | `192.168.192.159:5556`；最终仅使用通用 Candidate 执行 `adb install -r -t`，`firstInstallTime=2026-07-30 08:37:54` 保持不变，设备 UI 保留既有 `172/172b` 根和原目录。隔离目录 `v19_20260806_0131` 的无密码单卷压缩、解压“已完成/100%”证据绑定此前 Candidate SHA-256 `7F0465C6A9EB73B0C2BCD4E0ED0DBA60C295946162B0BEF873D3C96A70FAB414`，不绑定本轮 `E09A3E999ACEC1ABB49F2B7607B34762B01CF5737314C5A993256EA103B4F0D6`；本轮复测隔离视频入口时 Native 打开 `253294414` 字节 SMB 文件并命中 `vaapi-copy`，PID `57995` 延时仍存活且无新的应用 ANR，但最终界面回到 `FileBrowserActivity`，不升级为完整播放器通过。密码、分卷、TXT 本地夹具未绑定本轮 Candidate 通过；状态快照持续保存在 `app/build/archive-variants/device-state/`，最新为 `20260806-090440086Z-compression-state.json` / `20260806-090441086Z-text-state.json`；未使用 uninstall、`pm clear` 或配置重建，5555 未操作。 |
 | UI 参考 | `docs/design/ui-prototype-v3.html` |
+
+## Issues #1-#8 当前验收分层
+
+| 层级 | 当前结论 | 说明 |
+| --- | --- | --- |
+| 本地整改 | `LOCAL_REMEDIATION_CODE_GREEN` | #1-#8 的 Kotlin、Native、Host 和 Android 定向门禁按当前工作树已通过；#5/#7 的 Host 测试是真实 Native/Host 行为测试，不以 source-string test 代替。 |
+| Redroid 目标运行时 | `REDROID_RUNTIME_PASS` | `10.144.144.1:5556` 为 `redroid13_x86_64`；当前 Candidate APK SHA-256 精确匹配，Home 启动和现有 SMB 根只读枚举、文件打开、播放启动已绑定当前 provenance。 |
+| #6/#7 人工双指 | `MANUAL_GESTURE_NOT_RUN` | 冻结 Issue 仍要求人工双指并审计 Pinch 时间窗；ADB 注入不能替代。该项是独立的人工运行时证据，不等于要求非 Redroid 实体 Android。 |
+| 非 Redroid 实体 Android | `NOT_APPLICABLE` | 产品目标为 Redroid x86_64；实体 Android 只在声明跨硬件兼容性时另行验收，不是本轮 #1-#8 整改前置条件。 |
 
 ## 已确认完成但仍需保持回归
 

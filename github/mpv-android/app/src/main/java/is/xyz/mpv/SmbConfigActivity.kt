@@ -11,7 +11,10 @@ import androidx.lifecycle.lifecycleScope
 import `is`.xyz.mpv.data.KeystoreCrypto
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.data.entity.SmbRootEntity
+import `is`.xyz.mpv.smb.SmbConfigApplyException
+import `is`.xyz.mpv.smb.SmbConfigWriteCoordinator
 import `is`.xyz.mpv.smb.SmbPathPolicy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -126,11 +129,10 @@ class SmbConfigActivity : AppCompatActivity() {
                         if (plain != null) KeystoreCrypto.encrypt(plain) else existingEncryptedPass
                     }
                     val dao = ManualSmbRootDao(this@SmbConfigActivity)
-                    val savedRootId = withContext(Dispatchers.IO) {
-                        val rootId = if (editRootId > 0) {
-                            val old = dao.getById(editRootId)
-                            dao.update(
-                                SmbRootEntity(
+                    withContext(Dispatchers.IO) {
+                        val old = if (editRootId > 0) dao.getById(editRootId) else null
+                        val root = if (editRootId > 0) {
+                            SmbRootEntity(
                                     id = editRootId,
                                     displayName = displayName,
                                     host = host,
@@ -142,14 +144,11 @@ class SmbConfigActivity : AppCompatActivity() {
                                     trashRelativePath = old?.trashRelativePath,
                                     trashVerified = old?.trashVerified ?: false,
                                     sortOrder = old?.sortOrder ?: 0
-                                )
                             )
-                            editRootId
                         } else {
                             val all = dao.getAll()
                             val order = (all.maxOfOrNull { it.sortOrder } ?: -1) + 1
-                            dao.insert(
-                                SmbRootEntity(
+                            SmbRootEntity(
                                     displayName = displayName,
                                     host = host,
                                     port = port,
@@ -158,41 +157,77 @@ class SmbConfigActivity : AppCompatActivity() {
                                     share = share,
                                     subpath = subpath,
                                     sortOrder = order
-                                )
                             )
                         }
-                        rootId
+                        val plain = resolvePasswordForUse(typedPassword)
+                        SmbConfigWriteCoordinator(
+                            dao = dao,
+                            applyNative = { saved ->
+                                MPVLib.smbSetConfig(saved.host, saved.port, saved.user, plain, saved.share)
+                                MPVLib.smbAddRoot(
+                                    saved.id,
+                                    saved.host,
+                                    saved.port,
+                                    saved.user,
+                                    plain,
+                                    saved.share,
+                                    saved.subpath
+                                )
+                            },
+                            rollbackNative = { previous, savedId ->
+                                if (previous == null) {
+                                    MPVLib.smbRemoveRoot(savedId)
+                                } else {
+                                    val previousPass = try {
+                                        if (previous.encryptedPass.isBlank()) ""
+                                        else KeystoreCrypto.decrypt(previous.encryptedPass)
+                                    } catch (_: Exception) {
+                                        ""
+                                    }
+                                    MPVLib.smbSetConfig(
+                                        previous.host,
+                                        previous.port,
+                                        previous.user,
+                                        previousPass,
+                                        previous.share
+                                    )
+                                    MPVLib.smbAddRoot(
+                                        previous.id,
+                                        previous.host,
+                                        previous.port,
+                                        previous.user,
+                                        previousPass,
+                                        previous.share,
+                                        previous.subpath
+                                    )
+                                }
+                            }
+                        ).save(root)
                     }
                     // 清除 legacy 明文键
-                    PreferenceManager.getDefaultSharedPreferences(this@SmbConfigActivity)
-                        .edit()
-                        .remove(KEY_HOST).remove(KEY_PORT).remove(KEY_USER)
-                        .remove(KEY_PASS).remove(KEY_SHARE)
-                        .apply()
-                    // Native 可能同步断开旧浏览会话，必须离开主线程。
-                    val nativeResult = withContext(Dispatchers.IO) {
-                        val plain = resolvePasswordForUse(typedPassword)
-                        MPVLib.smbSetConfig(host, port, user, plain, share)
-                        MPVLib.smbAddRoot(
-                            savedRootId,
-                            host,
-                            port,
-                            user,
-                            plain,
-                            share,
-                            subpath
-                        )
-                    }
-                    if (nativeResult != 0) {
-                        Toast.makeText(
-                            this@SmbConfigActivity,
-                            R.string.smb_save_failed_native,
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return@launch
+                    withContext(Dispatchers.IO) {
+                        PreferenceManager.getDefaultSharedPreferences(this@SmbConfigActivity)
+                            .edit()
+                            .remove(KEY_HOST).remove(KEY_PORT).remove(KEY_USER)
+                            .remove(KEY_PASS).remove(KEY_SHARE)
+                            .commit()
                     }
                     Toast.makeText(this@SmbConfigActivity, R.string.smb_saved, Toast.LENGTH_SHORT).show()
                     finish()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: SmbConfigApplyException) {
+                    Toast.makeText(
+                        this@SmbConfigActivity,
+                        R.string.smb_save_failed_native,
+                        Toast.LENGTH_LONG
+                    ).show()
+                } catch (e: LinkageError) {
+                    Toast.makeText(
+                        this@SmbConfigActivity,
+                        R.string.smb_save_failed_native,
+                        Toast.LENGTH_LONG
+                    ).show()
                 } catch (e: Exception) {
                     Toast.makeText(
                         this@SmbConfigActivity,

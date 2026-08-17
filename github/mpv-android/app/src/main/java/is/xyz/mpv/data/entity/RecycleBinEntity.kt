@@ -10,5 +10,7 @@ data class RecycleBinEntity(
     val origPath: String,             // 原路径
     val trashPath: String,            // 回收站内路径
     val deletedAt: Long,              // 删除时间戳
-    val isDirectory: Boolean
+    val isDirectory: Boolean,
+    // rename 与 registry 的事务键；旧数据没有该字段时保持空字符串。
+    val operationId: String = ""
 )

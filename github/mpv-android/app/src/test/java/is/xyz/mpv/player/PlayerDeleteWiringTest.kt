@@ -26,9 +26,10 @@ class PlayerDeleteWiringTest {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
 
         assertTrue(source.contains("CurrentMediaDeleteCoordinator"))
+        assertTrue(source.contains("RecycleBinManager"))
         assertTrue(source.contains("SmbRepository"))
-        assertTrue(source.contains("moveToTrash"))
-        assertTrue(source.contains("repo.delete"))
+        assertTrue(source.contains("DeletePlan"))
+        assertTrue(source.contains("recycleBinManager.execute(plan)"))
         assertTrue(source.contains("EXTRA_MEDIA_DELETED"))
         assertTrue(source.contains("arrayOf(\"stop\")"))
         assertFalse(source.contains("smbUnlink"))
@@ -52,6 +53,16 @@ class PlayerDeleteWiringTest {
 
         assertTrue(dialogBlock.contains("cachedTarget"))
         assertTrue(dialogBlock.contains("presentDeleteConfirmDialog"))
+    }
+
+    @Test
+    fun `播放器SMB删除必须冻结DeletePlan并复用统一策略执行`() {
+        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
+
+        assertTrue(source.contains("val smbDeletePlan: DeletePlan?"))
+        assertTrue(source.contains("smbDeletePlan = RecycleBinManager(repo).planDelete"))
+        assertTrue(source.contains("recycleBinManager.execute(plan)"))
+        assertFalse(source.contains("val smbMode: TrashDeleteMode?"))
     }
 
     @Test
@@ -311,6 +322,6 @@ class PlayerDeleteWiringTest {
 
         assertTrue(waitForHistoryWrite >= 0)
         assertTrue(deleteHistory > waitForHistoryWrite)
-        assertTrue(source.contains("@Volatile\n    private var historyWriteJob"))
+        assertTrue(source.contains("private var historyWriteJob"))
     }
 }

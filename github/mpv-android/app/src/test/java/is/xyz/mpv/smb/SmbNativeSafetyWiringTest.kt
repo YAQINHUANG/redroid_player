@@ -15,6 +15,14 @@ class SmbNativeSafetyWiringTest {
         ).first { it.isFile }.readText()
     }
 
+    private val pathGuardSource: String by lazy {
+        sequenceOf(
+            File("src/main/jni/smb_root_path_guard.cpp"),
+            File("app/src/main/jni/smb_root_path_guard.cpp"),
+            File("../src/main/jni/smb_root_path_guard.cpp")
+        ).first { it.isFile }.readText()
+    }
+
     private val activitySource: String by lazy {
         sequenceOf(
             File("src/main/java/is/xyz/mpv/MPVActivity.kt"),
@@ -40,14 +48,9 @@ class SmbNativeSafetyWiringTest {
 
     @Test
     fun `URI解码必须携带目标容量并检查失败`() {
-        assertTrue(source.contains("size_t dst_capacity"))
-        assertTrue(
-            source.contains(
-                "url_decode(decoded_uri, sizeof(decoded_uri), uri)"
-            )
-        )
-        assertTrue(source.contains("if (!url_decode("))
-        assertFalse(source.contains("url_decode(decoded_uri, uri)"))
+        assertTrue(pathGuardSource.contains("size_t dst_capacity"))
+        assertTrue(source.contains("smb_decode_uri(decoded_uri, sizeof(decoded_uri), uri)"))
+        assertTrue(pathGuardSource.contains("if (decoded == '\\0')"))
     }
 
     @Test
@@ -85,16 +88,13 @@ class SmbNativeSafetyWiringTest {
 
     @Test
     fun `外部SMB播放路径必须拒绝父目录穿越`() {
-        assertTrue(source.contains("is_safe_smb_relative_path"))
+        assertTrue(pathGuardSource.contains("smb_is_safe_relative_path"))
         assertTrue(source.contains("unsafe SMB path"))
     }
 
     @Test
     fun `Native路径策略必须直接拒绝反斜杠`() {
-        val helper = source.substring(
-            source.indexOf("static bool is_safe_smb_relative_path"),
-            source.indexOf("static bool validate_operation_path")
-        )
+        val helper = pathGuardSource
         assertTrue(helper.contains("if (*cursor == '\\\\' || *cursor == ':')"))
         assertTrue(helper.contains("if (*cursor == '\\0' || *cursor == '/')"))
     }
@@ -105,7 +105,7 @@ class SmbNativeSafetyWiringTest {
             source.indexOf("int smb_add_root"),
             source.indexOf("void smb_remove_root")
         )
-        assertTrue(addRootBody.contains("is_safe_smb_relative_path(subpath)"))
+        assertTrue(addRootBody.contains("smb_is_safe_relative_path(subpath)"))
     }
 
     @Test
@@ -273,9 +273,10 @@ class SmbNativeSafetyWiringTest {
 
     @Test
     fun `浏览属性查询必须按系统错误映射超时而非固定为不存在`() {
+        val statStart = source.indexOf("char *smb_stat")
         val statBody = source.substring(
-            source.indexOf("char *smb_stat"),
-            source.indexOf("void smb_free_string")
+            statStart,
+            source.indexOf("#ifdef NASPLAYER_HOST_TEST", statStart)
         )
         assertTrue(statBody.contains("smb_stat_with_status"))
         assertTrue(statBody.contains("const int code = smb_browse_error(rc, nterror);"))
@@ -527,16 +528,25 @@ class SmbNativeSafetyWiringTest {
             source.indexOf("char *smb_list_dir"),
             source.indexOf("char *smb_stat")
         )
+        val statStart = source.indexOf("char *smb_stat")
         val statBody = source.substring(
-            source.indexOf("char *smb_stat"),
-            source.indexOf("void smb_free_string")
+            statStart,
+            source.indexOf("#ifdef NASPLAYER_HOST_TEST", statStart)
         )
         for (body in listOf(listBody, statBody)) {
-            val sessionIndex = body.indexOf("get_or_create_browse_session(rootId, session_error, cfg)")
-            val pathIndex = body.indexOf("build_full_path(cfg")
-            assertTrue(sessionIndex >= 0)
-            assertTrue(pathIndex > sessionIndex)
-            assertFalse(body.contains("auto root_it = g_roots.find(rootId)"))
+            val compactBody = body.replace(Regex("\\s+"), "")
+            val sessionIndex = compactBody.indexOf("get_or_create_browse_session(rootId,session_error,cfg)")
+            val pathIndex = compactBody.indexOf("build_full_path(cfg")
+            assertTrue("缺少锁定浏览会话调用: " + sessionIndex, sessionIndex >= 0)
+            assertTrue(
+                "路径构建未发生在会话锁定之后: session=" + sessionIndex + " path=" + pathIndex,
+                pathIndex > sessionIndex
+            )
+            assertFalse(
+                "函数体不应直接查 root map，命中=" +
+                    compactBody.indexOf("autoroot_it=g_roots.find(rootId)"),
+                compactBody.contains("autoroot_it=g_roots.find(rootId)")
+            )
         }
     }
 
@@ -573,7 +583,7 @@ class SmbNativeSafetyWiringTest {
             source.indexOf("int smb_verify_trash"),
             source.indexOf("/* ============ V1.5 文件复制 ============ */")
         )
-        assertTrue(moveBody.contains("build_full_path(cfg, trashRelPath)"))
+        assertTrue(moveBody.contains("build_full_path(cfg, trashPath)"))
         assertTrue(verifyBody.contains("build_full_path(cfg, trashRelPath)"))
     }
 

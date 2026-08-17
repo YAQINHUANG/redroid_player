@@ -40,6 +40,11 @@ class HeadlessNativeSafetyWiringTest {
         assertTrue(nativeSource.contains("MPV_EVENT_COMMAND_REPLY"))
         assertTrue(nativeSource.contains("reply_userdata == request_id"))
         assertTrue(nativeSource.contains("mpv_command_async"))
+        assertTrue(nativeSource.contains("if (g_thumb_cancel_state.is_canceled())\n        return NULL;"))
+        val screenshotBlock = nativeSource.substringAfter("static int run_screenshot_raw")
+            .substringBefore("jni_func(jint, thumbCreate")
+        assertTrue(screenshotBlock.contains("mpv_free_node_contents(result);"))
+        assertTrue(screenshotBlock.contains("return -2;"))
     }
 
     @Test

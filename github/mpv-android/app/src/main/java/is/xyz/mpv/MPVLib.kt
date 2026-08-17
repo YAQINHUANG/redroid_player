@@ -63,9 +63,9 @@ object MPVLib {
     external fun smbUnlink(rootId: Long, path: String): Int
     external fun smbRmdir(rootId: Long, path: String): Int
     external fun smbMkdir(rootId: Long, path: String): Int
-    external fun smbMoveToTrash(rootId: Long, path: String, trashRelPath: String): Int
+    external fun smbMoveToTrash(rootId: Long, path: String, trashPath: String): Int
     external fun smbRestoreFromTrash(rootId: Long, trashPath: String, origPath: String): Int
-    external fun smbPurgeFromTrash(rootId: Long, trashPath: String): Int
+    external fun smbPurgeFromTrash(rootId: Long, trashPath: String, isDirectory: Boolean): Int
     external fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int
     // B7 防护：获取当前正在播放的文件 URI，删除前比对
     external fun smbGetActivePlayPath(): String?

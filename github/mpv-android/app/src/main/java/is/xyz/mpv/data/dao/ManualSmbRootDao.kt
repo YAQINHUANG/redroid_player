@@ -84,7 +84,9 @@ class ManualSmbRootDao(context: Context) : SmbRootDao {
                 put("sortOrder", r.sortOrder)
             })
         }
-        prefs.edit().putString(KEY_ROOTS, arr.toString()).apply()
+        check(prefs.edit().putString(KEY_ROOTS, arr.toString()).commit()) {
+            "SMB root persistence commit failed"
+        }
     }
 
     companion object {

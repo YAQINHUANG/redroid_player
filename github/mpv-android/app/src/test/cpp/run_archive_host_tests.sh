@@ -17,11 +17,15 @@ trap cleanup EXIT
 mkdir -p "$work/jni" "$work/tests" "$work/bin"
 cp -a "$app_root/src/main/jni/." "$work/jni/"
 cp -a "$script_dir/." "$work/tests/"
+cp -a "$script_dir/host_include" "$work/host_include"
 
 cxxflags=(
     -std=c++11 -Wall -Wextra -Werror -pthread
     -fsanitize=address,undefined -fno-omit-frame-pointer
-    -I"$work/jni" -I"$work/jni/smb2/include"
+    -ffunction-sections -fdata-sections
+    -DNASPLAYER_HOST_TEST=1
+    -I"$work/host_include" -I"$work/jni" -I"$work/jni/smb2/include"
+    -I"$app_root/../../libmpv/include"
 )
 
 run_test() {
@@ -47,6 +51,34 @@ run_test archive_volume_transaction \
 run_test smb_directory_handle_guard \
     "$work/tests/smb_directory_handle_guard_test.cpp" \
     "$work/jni/smb_directory_handle_guard.cpp"
+run_test smb_root_path_guard \
+    "$work/tests/smb_root_path_guard_test.cpp" "$work/jni/smb_root_path_guard.cpp"
+run_test smb_trash_delete \
+    "$work/tests/smb_trash_delete_test.cpp" "$work/jni/smb_trash_delete.cpp"
+run_test thumbnail_cancel_state \
+    "$work/tests/thumbnail_cancel_state_test.cpp"
+run_test smb_stream_generation_session \
+    "$work/tests/smb_stream_generation_session_test.cpp" \
+    "$work/tests/smb2_android_compat_host.cpp" \
+    "$work/jni/smb_stream.cpp" "$work/jni/smb_root_path_guard.cpp" \
+    "$work/jni/smb_error_mapping.cpp" "$work/jni/smb_text_codec.cpp" \
+    "$work/jni/smb_trash_delete.cpp" "$work/jni/archive_smb_io.cpp" \
+    "$app_root/src/main/jni/smb2/lib/libsmb2.a" -l:libcrypto.so.3 -l:libssl.so.3 -lz -ldl \
+    -Wl,--gc-sections \
+    -Wno-error=unused-parameter -Wno-error=type-limits
+run_test thumbnail_headless_native_cancel \
+    "$work/tests/thumbnail_headless_native_cancel_test.cpp" \
+    "$work/tests/smb2_android_compat_host.cpp" \
+    "$work/jni/thumbnail_headless.cpp" "$work/jni/smb_stream.cpp" \
+    "$work/jni/smb_root_path_guard.cpp" "$work/jni/smb_error_mapping.cpp" \
+    "$work/jni/smb_text_codec.cpp" "$work/jni/smb_trash_delete.cpp" \
+    "$work/jni/archive_smb_io.cpp" \
+    "$app_root/src/main/jni/smb2/lib/libsmb2.a" \
+    -l:libcrypto.so.3 -l:libssl.so.3 -lz -ldl \
+    -Wl,--gc-sections \
+    -Wl,--wrap=smb2_pread -Wl,--wrap=smb2_get_error \
+    -Wno-error=unused-parameter -Wno-error=unused-variable \
+    -Wno-error=type-limits
 run_test archive_recovery_marker \
     "$work/tests/archive_recovery_marker_test.cpp" \
     "$work/jni/archive_recovery_marker.cpp" "$work/jni/archive_sha256.cpp"

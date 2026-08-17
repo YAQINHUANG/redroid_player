@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.data.KeystoreCrypto
 import `is`.xyz.mpv.data.dao.ManualRecycleBinDao
+import `is`.xyz.mpv.data.dao.ManualRecycleBinTransactionStore
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.data.entity.RecycleBinEntity
 import `is`.xyz.mpv.smb.SmbErrorCode
@@ -34,10 +35,11 @@ class RecycleBinActivity : AppCompatActivity() {
 
     private val rootId by lazy { intent.getLongExtra(EXTRA_ROOT_ID, -1L) }
     private val dao by lazy { ManualRecycleBinDao(this) }
+    private val transactionStore by lazy { ManualRecycleBinTransactionStore(this) }
     private val repo by lazy {
         SmbRepository(ManualSmbRootDao(this), KeystoreCrypto)
     }
-    private val mgr by lazy { RecycleBinManager(repo) }
+    private val mgr by lazy { RecycleBinManager(repo, dao, transactionStore) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +69,7 @@ class RecycleBinActivity : AppCompatActivity() {
     private fun loadItems() {
         lifecycleScope.launch {
             val list = withContext(Dispatchers.IO) {
+                mgr.recoverPending()
                 if (rootId == -1L) dao.getAll() else dao.getByRoot(rootId)
             }
             items.clear()
@@ -79,10 +82,9 @@ class RecycleBinActivity : AppCompatActivity() {
         val item = items[position]
         lifecycleScope.launch {
             val code = withContext(Dispatchers.IO) {
-                mgr.restore(item.rootId, item.trashPath, item.origPath)
+                mgr.restore(item)
             }
             if (code == SmbErrorCode.OK) {
-                withContext(Dispatchers.IO) { dao.delete(item) }
                 toast(R.string.trash_restored)
                 loadItems()
             } else if (code == SmbErrorCode.FILE_IN_USE) {
@@ -101,10 +103,9 @@ class RecycleBinActivity : AppCompatActivity() {
             .setPositiveButton(R.string.trash_purge) { _, _ ->
                 lifecycleScope.launch {
                     val code = withContext(Dispatchers.IO) {
-                        mgr.purge(item.rootId, item.trashPath)
+                        mgr.purge(item)
                     }
                     if (code == SmbErrorCode.OK) {
-                        withContext(Dispatchers.IO) { dao.delete(item) }
                         toast(R.string.browser_op_success)
                         loadItems()
                     } else {
@@ -126,10 +127,9 @@ class RecycleBinActivity : AppCompatActivity() {
                     var ok = 0
                     for (item in items.toList()) {
                         val code = withContext(Dispatchers.IO) {
-                            mgr.purge(item.rootId, item.trashPath)
+                            mgr.purge(item)
                         }
                         if (code == SmbErrorCode.OK) {
-                            withContext(Dispatchers.IO) { dao.delete(item) }
                             ok++
                         }
                     }

@@ -29,15 +29,18 @@ import `is`.xyz.mpv.player.TrackRow
 import `is`.xyz.mpv.data.KeystoreCrypto
 import `is`.xyz.mpv.data.RecentPlaybackRecorder
 import `is`.xyz.mpv.data.dao.ManualRecentDao
+import `is`.xyz.mpv.data.dao.ManualRecycleBinDao
+import `is`.xyz.mpv.data.dao.ManualRecycleBinTransactionStore
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.data.entity.RecentEntity
 import `is`.xyz.mpv.settings.PathRedactor
 import `is`.xyz.mpv.smb.SmbRepository
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRoot
+import `is`.xyz.mpv.smb.SmbUriBuilder
 import `is`.xyz.mpv.smb.toSmbRoot
 import `is`.xyz.mpv.trash.RecycleBinManager
-import `is`.xyz.mpv.trash.DeleteMode as TrashDeleteMode
+import `is`.xyz.mpv.trash.DeletePlan
 import `is`.xyz.mpv.player.PlaybackCheckpointController
 import `is`.xyz.mpv.player.PendingPlaylistStartController
 import `is`.xyz.mpv.player.PlaylistNavigationController
@@ -153,24 +156,31 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         val token = activityUiGate.captureCommandToken() ?: return
         val mediaGeneration = playbackCommandGeneration.get()
         val gateMediaGeneration = `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
-        `is`.xyz.mpv.timeline.MpvCommandGate.execute {
-            if (activityUiGate.isCommandCurrent(token) &&
-                mediaGeneration == playbackCommandGeneration.get() &&
-                gateMediaGeneration == `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
-            ) {
-                action()
+        val gestureEpoch = `is`.xyz.mpv.timeline.MpvCommandGate.currentGestureEpoch()
+        `is`.xyz.mpv.timeline.MpvCommandGate.executeForMediaAndGestureGeneration(
+            expectedMediaGeneration = gateMediaGeneration,
+            expectedGestureEpoch = gestureEpoch,
+            block = {
+                if (activityUiGate.isCommandCurrent(token) &&
+                    mediaGeneration == playbackCommandGeneration.get()
+                ) {
+                    action()
+                }
             }
-        }
+        )
     }
 
     private fun <T> submitMpvCommand(action: () -> T): Future<T>? {
         val token = activityUiGate.captureCommandToken() ?: return null
         val mediaGeneration = playbackCommandGeneration.get()
         val gateMediaGeneration = `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
-        return `is`.xyz.mpv.timeline.MpvCommandGate.submit {
+        val gestureEpoch = `is`.xyz.mpv.timeline.MpvCommandGate.currentGestureEpoch()
+        return `is`.xyz.mpv.timeline.MpvCommandGate.submitForMediaAndGestureGeneration(
+            expectedMediaGeneration = gateMediaGeneration,
+            expectedGestureEpoch = gestureEpoch
+        ) {
             if (!activityUiGate.isCommandCurrent(token) ||
-                mediaGeneration != playbackCommandGeneration.get() ||
-                gateMediaGeneration != `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
+                mediaGeneration != playbackCommandGeneration.get()
             ) {
                 throw CancellationException("activity destroyed")
             }
@@ -252,7 +262,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private data class CurrentDeleteTarget(
         val origin: PlaybackOrigin,
         val smbRoot: SmbRoot? = null,
-        val smbMode: TrashDeleteMode? = null,
+        val smbDeletePlan: DeletePlan? = null,
     )
 
 
@@ -530,34 +540,36 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // 偏好状态机必须先于 playFile 初始化，避免 START_FILE 抢先到达。
         initTrackPreference()
         player.addObserver(this)
-        player.initialize(
-            filesDir.path,
-            cacheDir.path,
-            playlistStartIndex = playbackRequest?.playlistStartIndex,
-        )
-        currentFilepath = filepath
-        MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, filepath)
-        timelineController?.setPlaybackUri(filepath)
-        beginPendingPlaylistStart(playbackRequest?.playlistStartIndex)
-        player.playFile(filepath)
+        lifecycleScope.launch {
+            player.initialize(
+                filesDir.path,
+                cacheDir.path,
+                playlistStartIndex = playbackRequest?.playlistStartIndex,
+            )
+            currentFilepath = filepath
+            MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, filepath)
+            timelineController?.setPlaybackUri(filepath)
+            beginPendingPlaylistStart(playbackRequest?.playlistStartIndex)
+            player.playFile(filepath)
 
-        mediaSession = initMediaSession()
-        updateMediaSession()
-        with (BackgroundPlaybackService) {
-            mediaToken = mediaSession?.sessionToken
-            thumbnailChanged = {
-                updateMediaSession()
+            mediaSession = initMediaSession()
+            updateMediaSession()
+            with (BackgroundPlaybackService) {
+                mediaToken = mediaSession?.sessionToken
+                thumbnailChanged = {
+                    updateMediaSession()
+                }
             }
+
+            audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val audioSessionId = audioManager!!.generateAudioSessionId()
+            if (audioSessionId != AudioManager.ERROR)
+                player.setAudioSessionId(audioSessionId)
+            else
+                Log.w(TAG, "AudioManager.generateAudioSessionId() returned error")
+
+            volumeControlStream = STREAM_TYPE
         }
-
-        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val audioSessionId = audioManager!!.generateAudioSessionId()
-        if (audioSessionId != AudioManager.ERROR)
-            player.setAudioSessionId(audioSessionId)
-        else
-            Log.w(TAG, "AudioManager.generateAudioSessionId() returned error")
-
-        volumeControlStream = STREAM_TYPE
     }
 
     private fun finishWithResult(
@@ -1390,7 +1402,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     ?: return@withContext null
                 val root = entity.toSmbRoot()
                 val repo = SmbRepository(ManualSmbRootDao(applicationContext), KeystoreCrypto)
-                CurrentDeleteTarget(parsed, root, RecycleBinManager(repo).resolveDeleteMode(root))
+                val path = parsed.mediaPath ?: return@withContext null
+                val stat = repo.stat(root.id, path) ?: return@withContext null
+                if (stat.isDirectory) return@withContext null
+                CurrentDeleteTarget(
+                    origin = parsed,
+                    smbRoot = root,
+                    smbDeletePlan = RecycleBinManager(repo).planDelete(root, path, stat.isDirectory),
+                )
             }
             PlaybackOrigin.Kind.FILE -> {
                 val path = parsed.mediaPath ?: return@withContext null
@@ -1466,7 +1485,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun presentDeleteConfirmDialog(target: CurrentDeleteTarget) {
         if (!activityUiGate.allowsUi()) return
-        val modeText = if (target.smbMode == TrashDeleteMode.RECYCLABLE) {
+        val modeText = if (target.smbDeletePlan?.mode == `is`.xyz.mpv.trash.DeleteMode.RECYCLABLE) {
             getString(R.string.player_delete_recyclable)
         } else {
             getString(R.string.player_delete_permanent)
@@ -1695,20 +1714,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             val target = deleteTarget ?: return@withContext false
             when (target.origin.kind) {
                 PlaybackOrigin.Kind.SMB -> {
-                    val root = target.smbRoot ?: return@withContext false
-                    val path = target.origin.mediaPath ?: return@withContext false
+                    val plan = target.smbDeletePlan ?: return@withContext false
                     val repo = SmbRepository(ManualSmbRootDao(applicationContext), KeystoreCrypto)
-                    val stat = repo.stat(root.id, path) ?: return@withContext false
-                    if (stat.isDirectory) return@withContext false
-                    when (target.smbMode) {
-                        TrashDeleteMode.RECYCLABLE -> {
-                            val trash = root.trashRelativePath ?: return@withContext false
-                            repo.moveToTrash(root.id, path, trash) == SmbErrorCode.OK
-                        }
-                        TrashDeleteMode.PERMANENT ->
-                            repo.delete(root.id, path, isDir = false) == SmbErrorCode.OK
-                        null -> false
-                    }
+                    val recycleBinManager = RecycleBinManager(
+                        repo,
+                        ManualRecycleBinDao(applicationContext),
+                        ManualRecycleBinTransactionStore(applicationContext)
+                    )
+                    recycleBinManager.execute(plan) == SmbErrorCode.OK
                 }
                 PlaybackOrigin.Kind.FILE -> {
                     val path = target.origin.mediaPath ?: return@withContext false
@@ -2600,8 +2613,15 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             // mpv supports data URIs but needs data:// to pass it through correctly
             "data" -> "data://${data.schemeSpecificPart}"
             "http", "https", "rtmp", "rtmps", "rtp", "rtsp", "mms", "mmst", "mmsh",
-            "tcp", "udp", "lavf", "ftp", "nassmb"
-            -> asString
+            "tcp", "udp", "lavf", "ftp" -> asString
+            "nassmb" -> {
+                if (SmbUriBuilder.parseStrict(asString) == null) {
+                    Log.e(TAG, "rejecting nassmb URI without a valid V1 root path")
+                    null
+                } else {
+                    asString
+                }
+            }
             else -> null
         }
 

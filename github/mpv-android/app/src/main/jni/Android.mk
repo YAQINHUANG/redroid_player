@@ -142,6 +142,8 @@ LOCAL_SRC_FILES := \
 	thumbnail_headless.cpp \
 	smb_error_mapping.cpp \
 	smb_text_codec.cpp \
+	smb_root_path_guard.cpp \
+	smb_trash_delete.cpp \
 	smb_stream.cpp \
 	archive_smb_io.cpp \
 	archive_sha256.cpp \

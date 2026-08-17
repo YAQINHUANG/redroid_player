@@ -20,15 +20,17 @@ class NotificationButtonReceiver : BroadcastReceiver() {
                 }
             "$PREFIX.ACTION_PREV" -> {
                 val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()
-                MpvCommandGate.executeForMediaGeneration(mediaGeneration) {
+                val gestureEpoch = MpvCommandGate.currentGestureEpoch()
+                MpvCommandGate.executeForMediaAndGestureGeneration(mediaGeneration, gestureEpoch, block = {
                     MPVLib.command(arrayOf("playlist-prev"))
-                }
+                })
             }
             "$PREFIX.ACTION_NEXT" -> {
                 val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()
-                MpvCommandGate.executeForMediaGeneration(mediaGeneration) {
+                val gestureEpoch = MpvCommandGate.currentGestureEpoch()
+                MpvCommandGate.executeForMediaAndGestureGeneration(mediaGeneration, gestureEpoch, block = {
                     MPVLib.command(arrayOf("playlist-next"))
-                }
+                })
             }
         }
     }

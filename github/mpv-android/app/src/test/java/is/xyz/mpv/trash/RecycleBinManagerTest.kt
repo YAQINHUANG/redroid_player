@@ -1,6 +1,8 @@
 package `is`.xyz.mpv.trash
 
 import `is`.xyz.mpv.data.Encryptor
+import `is`.xyz.mpv.data.dao.RecycleBinDao
+import `is`.xyz.mpv.data.dao.RecycleBinTransactionStore
 import `is`.xyz.mpv.data.dao.SmbRootDao
 import `is`.xyz.mpv.data.entity.RecycleBinEntity
 import `is`.xyz.mpv.data.entity.SmbRootEntity
@@ -34,6 +36,13 @@ class RecycleBinManagerTest {
         id = 1, displayName = "", host = "", port = 445, user = "", share = "",
         subpath = "", trashRelativePath = trash, trashVerified = verified, sortOrder = 0)
 
+    private fun makeTransactionalManager(native: SmbNative): RecycleBinManager =
+        RecycleBinManager(
+            makeRepo(native),
+            mock<RecycleBinDao>(),
+            mock<RecycleBinTransactionStore>()
+        )
+
     @Test
     fun `无trashRelativePath时永久删除`() {
         val mgr = RecycleBinManager(makeRepo())
@@ -55,8 +64,12 @@ class RecycleBinManagerTest {
     @Test
     fun `恢复时原路径已存在文件返回ALREADY_EXISTS`() = runBlocking {
         val native = FakeNative(restoreResult = SmbErrorCode.ALREADY_EXISTS)
-        val mgr = RecycleBinManager(makeRepo(native))
-        val err = mgr.restore(1L, "/.trash/old.mkv", "/Movies/old.mkv")
+        val mgr = makeTransactionalManager(native)
+        val item = RecycleBinEntity(
+            id = 1L, rootId = 1L, origPath = "/Movies/old.mkv",
+            trashPath = "/.trash/old.mkv", deletedAt = 1L, isDirectory = false
+        )
+        val err = mgr.restore(item)
         assertEquals(SmbErrorCode.ALREADY_EXISTS, err)
     }
 
@@ -66,8 +79,12 @@ class RecycleBinManagerTest {
             restoreResult = SmbErrorCode.OK,
             activePlayPath = "nassmb://smb/r1/Movies/old.mkv"
         )
-        val mgr = RecycleBinManager(makeRepo(native))
-        val err = mgr.restore(1L, "/.trash/old.mkv", "/Movies/old.mkv")
+        val mgr = makeTransactionalManager(native)
+        val item = RecycleBinEntity(
+            id = 1L, rootId = 1L, origPath = "/Movies/old.mkv",
+            trashPath = "/.trash/old.mkv", deletedAt = 1L, isDirectory = false
+        )
+        val err = mgr.restore(item)
         assertEquals(SmbErrorCode.FILE_IN_USE, err)
     }
 
@@ -76,16 +93,31 @@ class RecycleBinManagerTest {
         runBlocking {
             val mockNative = mock<SmbNative> {
                 on { smbAddRoot(any(), any(), any(), any(), any(), any(), any()) } doReturn SmbErrorCode.OK
-                on { smbPurgeFromTrash(1L, "/.trash/old.mkv") } doReturn SmbErrorCode.OK
+                on { smbPurgeFromTrash(1L, "/.trash/old.mkv", false) } doReturn SmbErrorCode.OK
             }
-            val mgr = RecycleBinManager(makeRepo(mockNative))
+            val mgr = makeTransactionalManager(mockNative)
             val now = System.currentTimeMillis()
             val expired = RecycleBinEntity(
                 id = 1, rootId = 1, origPath = "/old.mkv", trashPath = "/.trash/old.mkv",
                 deletedAt = now - 31L * 24 * 3600 * 1000, isDirectory = false)
             mgr.cleanExpired(listOf(expired), now)
-            verify(mockNative).smbPurgeFromTrash(1L, "/.trash/old.mkv")
+            verify(mockNative).smbPurgeFromTrash(1L, "/.trash/old.mkv", false)
         }
+    }
+
+    @Test
+    fun `目录回收项使用rmdir策略并保留NOT_EMPTY`() = runBlocking {
+        val native = FakeNative(purgeResult = SmbErrorCode.NOT_EMPTY)
+        val mgr = makeTransactionalManager(native)
+        val item = RecycleBinEntity(
+            id = 1L, rootId = 1L, origPath = "/old-folder",
+            trashPath = "/.trash/old-folder", deletedAt = 1L, isDirectory = true
+        )
+
+        val code = mgr.purge(item)
+
+        assertEquals(SmbErrorCode.NOT_EMPTY, code)
+        assertEquals(true, native.purgeCalls.single().third)
     }
 
     @Test
@@ -94,13 +126,13 @@ class RecycleBinManagerTest {
             val mockNative = mock<SmbNative> {
                 on { smbAddRoot(any(), any(), any(), any(), any(), any(), any()) } doReturn SmbErrorCode.OK
             }
-            val mgr = RecycleBinManager(makeRepo(mockNative))
+            val mgr = makeTransactionalManager(mockNative)
             val now = System.currentTimeMillis()
             val fresh = RecycleBinEntity(
                 id = 1, rootId = 1, origPath = "/old.mkv", trashPath = "/.trash/old.mkv",
                 deletedAt = now - 10L * 24 * 3600 * 1000, isDirectory = false)  // 10天前，未过期
             mgr.cleanExpired(listOf(fresh), now)
-            verify(mockNative, never()).smbPurgeFromTrash(any(), any())
+            verify(mockNative, never()).smbPurgeFromTrash(any(), any(), any())
         }
     }
 }

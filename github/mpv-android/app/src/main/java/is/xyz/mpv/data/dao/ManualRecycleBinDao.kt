@@ -54,7 +54,8 @@ class ManualRecycleBinDao(context: Context) : RecycleBinDao {
                     origPath = o.getString("origPath"),
                     trashPath = o.getString("trashPath"),
                     deletedAt = o.getLong("deletedAt"),
-                    isDirectory = o.getBoolean("isDirectory")
+                    isDirectory = o.getBoolean("isDirectory"),
+                    operationId = o.optString("operationId", "")
                 )
             }
         } catch (e: Exception) {
@@ -72,9 +73,12 @@ class ManualRecycleBinDao(context: Context) : RecycleBinDao {
                 put("trashPath", r.trashPath)
                 put("deletedAt", r.deletedAt)
                 put("isDirectory", r.isDirectory)
+                put("operationId", r.operationId)
             })
         }
-        prefs.edit().putString(KEY_ITEMS, arr.toString()).apply()
+        check(prefs.edit().putString(KEY_ITEMS, arr.toString()).commit()) {
+            "recycle bin registry commit failed"
+        }
     }
 
     companion object {

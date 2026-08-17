@@ -1,11 +1,32 @@
 package `is`.xyz.mpv.browser
 
 import `is`.xyz.mpv.smb.SmbErrorCode
+import `is`.xyz.mpv.trash.DeleteMode
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class BatchDeleteExecutorTest {
+
+    @Test
+    fun `批量执行使用确认时冻结的删除策略和回收路径`() = runBlocking {
+        val received = mutableListOf<BatchDeleteTarget>()
+        val executor = BatchDeleteExecutor { target ->
+            received += target
+            SmbErrorCode.OK
+        }
+        val target = BatchDeleteTarget(
+            rootId = 7L,
+            fullPath = "dir/a.mp4",
+            isDirectory = false,
+            displayName = "a.mp4",
+            deleteMode = DeleteMode.RECYCLABLE,
+            trashRelativePath = ".trash"
+        )
+
+        assertEquals(1, executor.execute(listOf(target)).successCount)
+        assertEquals(target, received.single())
+    }
 
     @Test
     fun `一个目标失败不阻止后续目标删除`() = runBlocking {
@@ -20,6 +41,8 @@ class BatchDeleteExecutorTest {
                 fullPath = "dir/$name",
                 isDirectory = false,
                 displayName = name,
+                deleteMode = DeleteMode.PERMANENT,
+                trashRelativePath = null,
             )
         }
 
@@ -41,7 +64,14 @@ class BatchDeleteExecutorTest {
             SmbErrorCode.OK
         }
         val targets = listOf("a.mp4", "b.mp4", "c.mp4").map { name ->
-            BatchDeleteTarget(7L, "dir/$name", false, name)
+            BatchDeleteTarget(
+                rootId = 7L,
+                fullPath = "dir/$name",
+                isDirectory = false,
+                displayName = name,
+                deleteMode = DeleteMode.PERMANENT,
+                trashRelativePath = null,
+            )
         }
 
         val result = executor.execute(targets)

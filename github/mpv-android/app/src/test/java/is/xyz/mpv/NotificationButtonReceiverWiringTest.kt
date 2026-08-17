@@ -32,8 +32,10 @@ class NotificationButtonReceiverWiringTest {
         val nextBody = source.substring(nextStart, nextEnd)
         assertTrue(playPauseBody.contains("MpvCommandGate.executeForCurrentMedia"))
         assertTrue(previousBody.contains("val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()"))
-        assertTrue(previousBody.contains("MpvCommandGate.executeForMediaGeneration(mediaGeneration)"))
+        assertTrue(previousBody.contains("val gestureEpoch = MpvCommandGate.currentGestureEpoch()"))
+        assertTrue(previousBody.contains("MpvCommandGate.executeForMediaAndGestureGeneration(mediaGeneration, gestureEpoch, block ="))
         assertTrue(nextBody.contains("val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()"))
-        assertTrue(nextBody.contains("MpvCommandGate.executeForMediaGeneration(mediaGeneration)"))
+        assertTrue(nextBody.contains("val gestureEpoch = MpvCommandGate.currentGestureEpoch()"))
+        assertTrue(nextBody.contains("MpvCommandGate.executeForMediaAndGestureGeneration(mediaGeneration, gestureEpoch, block ="))
     }
 }

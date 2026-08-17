@@ -28,4 +28,18 @@ object SmbUriBuilder {
         // 无 r 前缀或 r 后非数字 → 降级，path 为完整 rest
         return Pair(null, rest)
     }
+
+    /** 导出 nassmb 入口使用的严格 V1 解析，不允许回退到默认根。 */
+    fun parseStrict(uri: String): Pair<Long, String>? {
+        if (!uri.startsWith(PREFIX)) return null
+        val rest = uri.removePrefix(PREFIX)
+        val slash = rest.indexOf('/')
+        if (slash <= 1) return null
+        val first = rest.substring(0, slash)
+        if (first[0] != 'r' || first.substring(1).any { !it.isDigit() }) return null
+        val rootId = first.substring(1).toLongOrNull() ?: return null
+        val path = rest.substring(slash + 1)
+        if (path.isEmpty()) return null
+        return rootId to path
+    }
 }

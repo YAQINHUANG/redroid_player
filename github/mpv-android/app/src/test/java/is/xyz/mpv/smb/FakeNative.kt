@@ -15,10 +15,14 @@ class FakeNative(
     var moveToTrashResult: Int = SmbErrorCode.OK,
     var restoreResult: Int = SmbErrorCode.OK,
     var purgeResult: Int = SmbErrorCode.OK,
+    var moveToTrashCalls: MutableList<Triple<Long, String, String>> = mutableListOf(),
+    var purgeCalls: MutableList<Triple<Long, String, Boolean>> = mutableListOf(),
+    var statResults: MutableMap<String, String?> = mutableMapOf(),
     var verifyTrashResult: Int = SmbErrorCode.OK,
     var activePlayPath: String? = null,
     var lastError: String? = null,
     var addRootCalls: MutableList<String> = mutableListOf(),
+    var addRootHosts: MutableList<String> = mutableListOf(),
     // V1.5 文件操作
     var copyFileResult: Int = SmbErrorCode.OK,
     var copyFileCommitted: Boolean = true,
@@ -39,11 +43,12 @@ class FakeNative(
     data class ArchiveExtractCall(val token: Long)
     override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int {
         addRootCalls.add(subpath)
+        addRootHosts.add(host)
         return addRootResult
     }
     override fun smbRemoveRoot(rootId: Long) {}
     override fun smbListDir(rootId: Long, path: String): String? = listDirResult
-    override fun smbStat(rootId: Long, path: String): String? = statResult
+    override fun smbStat(rootId: Long, path: String): String? = statResults[path] ?: statResult
     override fun smbSha256(rootId: Long, path: String): String? {
         if (sha256ThrowsUle) throw UnsatisfiedLinkError("stub smbSha256")
         sha256Calls.add(rootId to path)
@@ -53,9 +58,15 @@ class FakeNative(
     override fun smbUnlink(rootId: Long, path: String): Int = deleteResult
     override fun smbRmdir(rootId: Long, path: String): Int = rmdirResult
     override fun smbMkdir(rootId: Long, path: String): Int = mkdirResult
-    override fun smbMoveToTrash(rootId: Long, path: String, trashRelPath: String): Int = moveToTrashResult
+    override fun smbMoveToTrash(rootId: Long, path: String, trashPath: String): Int {
+        moveToTrashCalls += Triple(rootId, path, trashPath)
+        return moveToTrashResult
+    }
     override fun smbRestoreFromTrash(rootId: Long, trashPath: String, origPath: String): Int = restoreResult
-    override fun smbPurgeFromTrash(rootId: Long, trashPath: String): Int = purgeResult
+    override fun smbPurgeFromTrash(rootId: Long, trashPath: String, isDirectory: Boolean): Int {
+        purgeCalls += Triple(rootId, trashPath, isDirectory)
+        return purgeResult
+    }
     override fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int = verifyTrashResult
     override fun smbGetActivePlayPath(): String? = activePlayPath
     override fun smbGetLastError(): String? = lastError

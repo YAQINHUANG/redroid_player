@@ -3,6 +3,7 @@ package `is`.xyz.mpv.timeline
 import android.graphics.Bitmap
 import android.os.Looper
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -52,6 +53,34 @@ class TimelineControllerScrubTest {
             TimelineSeekAction.Exact(50.0, restorePlayback = true)
         )
         assertArrayEquals(arrayOf("seek", "50.0", "absolute+exact"), cmd)
+    }
+
+    @Test
+    fun exactSeekQueuedBeforePinch_isDroppedAtExecution() {
+        val blockerStarted = CountDownLatch(1)
+        val releaseBlocker = CountDownLatch(1)
+        val seekCommands = mutableListOf<Array<String>>()
+        MpvCommandGate.execute {
+            blockerStarted.countDown()
+            releaseBlocker.await(3, TimeUnit.SECONDS)
+        }
+        assertTrue(blockerStarted.await(3, TimeUnit.SECONDS))
+
+        val controller = TimelineController(
+            host = AppHost(paused = false),
+            enabled = true,
+            commandExecutor = { seekCommands += it }
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.beginScrubForTest()
+        controller.endScrubForTest(50.0)
+        controller.beginDensityGestureForTest()
+        releaseBlocker.countDown()
+
+        assertTrue(MpvCommandGate.awaitIdle(3_000L))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("Pinch 开始后 exact seek 不得落到播放器", seekCommands.isEmpty())
+        controller.endDensityGestureForTest()
     }
 
     // Task 2 Step 1：Scrub 构造无需 TimelinePreviewProvider（主 Surface 路径）

@@ -225,6 +225,34 @@ class SmbRepositoryTest {
     }
 
     @Test
+    fun `根注入在配置闸门内重新读取最新DAO快照`() = runBlocking {
+        val oldRoot = SmbRootEntity(
+            id = 1L,
+            displayName = "old",
+            host = "old-host",
+            user = "user",
+            encryptedPass = "enc",
+            share = "Media"
+        )
+        val newRoot = oldRoot.copy(host = "new-host")
+        var reads = 0
+        val dao = mock<SmbRootDao> {
+            onBlocking { getById(1L) } doAnswer {
+                reads++
+                if (reads == 1) oldRoot else newRoot
+            }
+        }
+        val fakeNative = FakeNative()
+        val encryptor = mock<Encryptor> {
+            on { decrypt("enc") } doReturn "secret123"
+        }
+        val repo = SmbRepository(dao, encryptor, fakeNative)
+
+        assertEquals(SmbErrorCode.OK, repo.delete(1L, "/Movies/test.mkv", isDir = false))
+        assertEquals(listOf("new-host"), fakeNative.addRootHosts)
+    }
+
+    @Test
     fun `移动到回收站成功返回OK`() = runBlocking {
         val fakeNative = FakeNative(moveToTrashResult = SmbErrorCode.OK, activePlayPath = null)
         val (repo, _, _) = makeMockSetup(fakeNative = fakeNative)
@@ -258,7 +286,7 @@ class SmbRepositoryTest {
             assertEquals(SmbErrorCode.PROTOCOL, repo.moveToTrash(1L, "/source", rootPath))
             assertEquals(SmbErrorCode.PROTOCOL, repo.restoreFromTrash(1L, rootPath, "/target"))
             assertEquals(SmbErrorCode.PROTOCOL, repo.restoreFromTrash(1L, ".trash/source", rootPath))
-            assertEquals(SmbErrorCode.PROTOCOL, repo.purgeFromTrash(1L, rootPath))
+            assertEquals(SmbErrorCode.PROTOCOL, repo.purgeFromTrash(1L, rootPath, false))
             assertEquals(SmbErrorCode.PROTOCOL, repo.verifyTrash(1L, rootPath))
             assertEquals(
                 SmbErrorCode.PROTOCOL,

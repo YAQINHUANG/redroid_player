@@ -24,6 +24,7 @@ class FilmstripThumbnailWorker(
     private val releaseDone = CountDownLatch(1)
     private val lock = Any()
     private val queue = ArrayDeque<ThumbSlot>()
+    private val quiescenceCallbacks = ArrayDeque<() -> Unit>()
     private var running = false
     private var currentUri: String = ""
     private var onFrame: ((ThumbSlot, Bitmap?) -> Unit)? = null
@@ -64,19 +65,34 @@ class FilmstripThumbnailWorker(
         cancel(notifyDone = true)
     }
 
-    private fun cancel(notifyDone: Boolean) {
+    /** 取消当前批次，并在在途 decode 与会话释放完成后回调。 */
+    fun cancelAndNotifyQuiesced(onQuiesced: () -> Unit) {
+        cancel(notifyDone = true, onQuiesced = onQuiesced)
+    }
+
+    private fun cancel(notifyDone: Boolean, onQuiesced: (() -> Unit)? = null) {
         generation.incrementAndGet()
         try {
             source.cancelPending()
         } catch (_: Throwable) {
         }
+        var notifyQuiescedNow = false
         synchronized(lock) {
             queue.clear()
             onFrame = null
             val done = onDone
             onDone = null
-            running = false
             if (notifyDone && done != null) mainHandler.post(done)
+            if (onQuiesced != null) {
+                if (running) {
+                    quiescenceCallbacks.addLast(onQuiesced)
+                } else {
+                    notifyQuiescedNow = true
+                }
+            }
+        }
+        if (notifyQuiescedNow) {
+            onQuiesced?.invoke()
         }
     }
 
@@ -112,16 +128,8 @@ class FilmstripThumbnailWorker(
         if (released.get()) {
             return await(releaseDone, timeoutMs)
         }
-        cancel()
         val done = CountDownLatch(1)
-        executor.execute {
-            try {
-                source.releaseSession()
-            } catch (_: Throwable) {
-            } finally {
-                done.countDown()
-            }
-        }
+        cancel(notifyDone = true, onQuiesced = { done.countDown() })
         return await(done, timeoutMs)
     }
 
@@ -147,11 +155,47 @@ class FilmstripThumbnailWorker(
         }
     }
 
+    private fun notifyQuiesced() {
+        val callbacks = synchronized(lock) {
+            if (quiescenceCallbacks.isEmpty()) {
+                emptyList()
+            } else {
+                val copied = quiescenceCallbacks.toList()
+                quiescenceCallbacks.clear()
+                copied
+            }
+        }
+        callbacks.forEach { callback ->
+            try {
+                callback()
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    /** 当前代次失效后释放会话；若取消期间又排入新批次，继续复用同一串行 drain。 */
+    private fun finishCanceledGeneration(): Int? {
+        try {
+            source.releaseSession()
+        } catch (_: Throwable) {
+        }
+        notifyQuiesced()
+        return synchronized(lock) {
+            if (released.get() || queue.isEmpty()) {
+                running = false
+                null
+            } else {
+                generation.get()
+            }
+        }
+    }
+
     private fun drain(genAtStart: Int) {
+        var activeGeneration = genAtStart
         while (true) {
-            if (genAtStart != generation.get()) {
-                synchronized(lock) { running = false }
-                return
+            if (activeGeneration != generation.get()) {
+                activeGeneration = finishCanceledGeneration() ?: return
+                continue
             }
             val slot: ThumbSlot?
             val uri: String
@@ -162,17 +206,35 @@ class FilmstripThumbnailWorker(
                 uri = currentUri
                 frameCb = onFrame
                 doneCb = onDone
-                if (slot == null) {
-                    running = false
-                    onFrame = null
-                    onDone = null
-                }
             }
             if (slot == null) {
+                if (activeGeneration != generation.get()) {
+                    activeGeneration = finishCanceledGeneration() ?: return
+                    continue
+                }
                 if (doneCb != null) mainHandler.post(doneCb)
                 try {
                     source.releaseSession()
                 } catch (_: Throwable) {
+                }
+                if (activeGeneration != generation.get()) {
+                    notifyQuiesced()
+                    activeGeneration = synchronized(lock) {
+                        if (released.get() || queue.isEmpty()) {
+                            running = false
+                            onFrame = null
+                            onDone = null
+                            null
+                        } else {
+                            generation.get()
+                        }
+                    } ?: return
+                    continue
+                }
+                synchronized(lock) {
+                    running = false
+                    onFrame = null
+                    onDone = null
                 }
                 return
             }
@@ -181,17 +243,15 @@ class FilmstripThumbnailWorker(
             } catch (_: Throwable) {
                 null
             }
-            if (genAtStart != generation.get()) {
-                try {
-                    source.releaseSession()
-                } catch (_: Throwable) {
-                }
-                return
+            if (activeGeneration != generation.get()) {
+                activeGeneration = finishCanceledGeneration() ?: return
+                continue
             }
             val cb = frameCb
             if (cb != null) {
+                val callbackGeneration = activeGeneration
                 mainHandler.post {
-                    if (genAtStart == generation.get()) cb(slot, bmp)
+                    if (callbackGeneration == generation.get()) cb(slot, bmp)
                 }
             }
         }

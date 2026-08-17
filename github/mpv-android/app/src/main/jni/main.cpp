@@ -485,9 +485,9 @@ extern "C" {
     jni_func(jint, smbUnlink, jlong jrootId, jstring jpath);
     jni_func(jint, smbRmdir, jlong jrootId, jstring jpath);
     jni_func(jint, smbMkdir, jlong jrootId, jstring jpath);
-    jni_func(jint, smbMoveToTrash, jlong jrootId, jstring jpath, jstring jtrashRelPath);
+    jni_func(jint, smbMoveToTrash, jlong jrootId, jstring jpath, jstring jtrashPath);
     jni_func(jint, smbRestoreFromTrash, jlong jrootId, jstring jtrashPath, jstring jorigPath);
-    jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath);
+    jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath, jboolean jisDirectory);
     jni_func(jint, smbVerifyTrash, jlong jrootId, jstring jtrashRelPath);
     /* V1.5 文件复制 */
     jni_func(jstring, smbCopyFileResult, jlong jsrcRootId, jstring jsrcPath, jlong jdstRootId, jstring jdstPath, jint joverwrite, jlong jcopyToken);
@@ -881,17 +881,17 @@ jni_func(jint, smbMkdir, jlong jrootId, jstring jpath) {
     return ret;
 }
 
-jni_func(jint, smbMoveToTrash, jlong jrootId, jstring jpath, jstring jtrashRelPath) {
+jni_func(jint, smbMoveToTrash, jlong jrootId, jstring jpath, jstring jtrashPath) {
     long rootId = (long)jrootId;
     std::string path_utf8;
     std::string trash_path_utf8;
     if (!jstring_to_utf8(env, jpath, path_utf8) ||
-        !jstring_to_utf8(env, jtrashRelPath, trash_path_utf8)) {
+        !jstring_to_utf8(env, jtrashPath, trash_path_utf8)) {
         return SMB_ERROR_PROTOCOL;
     }
     const char *path = jpath ? path_utf8.c_str() : NULL;
-    const char *trashRelPath = jtrashRelPath ? trash_path_utf8.c_str() : NULL;
-    int ret = smb_move_to_trash(rootId, path, trashRelPath);
+    const char *trashPath = jtrashPath ? trash_path_utf8.c_str() : NULL;
+    int ret = smb_move_to_trash(rootId, path, trashPath);
     return ret;
 }
 
@@ -909,12 +909,12 @@ jni_func(jint, smbRestoreFromTrash, jlong jrootId, jstring jtrashPath, jstring j
     return ret;
 }
 
-jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath) {
+jni_func(jint, smbPurgeFromTrash, jlong jrootId, jstring jtrashPath, jboolean jisDirectory) {
     long rootId = (long)jrootId;
     std::string trash_path_utf8;
     if (!jstring_to_utf8(env, jtrashPath, trash_path_utf8)) return SMB_ERROR_PROTOCOL;
     const char *trashPath = jtrashPath ? trash_path_utf8.c_str() : NULL;
-    int ret = smb_purge_from_trash(rootId, trashPath);
+    int ret = smb_purge_from_trash(rootId, trashPath, jisDirectory ? 1 : 0);
     return ret;
 }
 

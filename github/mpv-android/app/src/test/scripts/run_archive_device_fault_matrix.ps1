@@ -6,7 +6,7 @@ param(
     [string]$Action = 'SelfTest',
     [ValidateSet('Compression', 'Text')]
     [string]$Suite = 'Compression',
-    [string]$Serial = '192.168.192.159:5556',
+    [string]$Serial = '10.144.144.1:5556',
     [string]$StateDir = '',
     [string]$FixtureRoot = ''
 )
@@ -15,11 +15,11 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $manifestRoot = Join-Path $projectRoot 'build/archive-variants'
-$allowedSerial = '192.168.192.159:5556'
+$allowedSerials = @('192.168.192.159:5556', '10.144.144.1:5556')
 
 function Assert-AllowedSerial([string]$value) {
-    if ($value -ne $allowedSerial) {
-        throw "BLOCKED: 只允许 5556，拒绝设备序列号 $value"
+    if ($allowedSerials -notcontains $value) {
+        throw "BLOCKED: 只允许明确指定的 5556 地址，拒绝设备序列号 $value"
     }
 }
 
@@ -40,8 +40,8 @@ function Assert-SafeStateDir([string]$value) {
 function Invoke-TargetAdb([string[]]$Arguments) {
     Assert-AllowedSerial $Serial
     if ($Arguments.Count -eq 0 -or $Arguments[0] -ne '-s' -or
-        $Arguments.Count -lt 2 -or $Arguments[1] -ne $allowedSerial) {
-        throw '内部错误：ADB 命令缺少显式 5556 序列号'
+        $Arguments.Count -lt 2 -or $Arguments[1] -ne $Serial) {
+        throw '内部错误：ADB 命令缺少当前显式 5556 序列号'
     }
     if (($Arguments -join ' ') -match 'adb devices|connectedAndroidTest|uninstall|pm clear') {
         throw '内部错误：禁止的设备命令'
@@ -88,9 +88,9 @@ function Verify-LocalArtifacts {
 function Capture-State {
     $target = Assert-SafeStateDir $StateDir
     $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmssfffZ')
-    $package = Invoke-TargetAdb @('-s', $allowedSerial, 'shell', 'dumpsys', 'package', 'is.xyz.mpv')
+    $package = Invoke-TargetAdb @('-s', $Serial, 'shell', 'dumpsys', 'package', 'is.xyz.mpv')
     $state = [ordered]@{
-        serial = $allowedSerial
+        serial = $Serial
         suite = $Suite
         capturedAtUtc = $stamp
         packageDumpSha256 = [Convert]::ToHexString(
@@ -113,7 +113,7 @@ function Install-Variant([string]$Mode) {
     Verify-LocalArtifacts
     $manifest = Read-Manifest $Mode
     Assert-FileHash $manifest.Data.apkPath $manifest.Data.apkSha256
-    Invoke-TargetAdb @('-s', $allowedSerial, 'install', '-r', '-t', $manifest.Data.apkPath) | Out-Null
+    Invoke-TargetAdb @('-s', $Serial, 'install', '-r', '-t', $manifest.Data.apkPath) | Out-Null
     Write-Output "INSTALLED=$Mode"
 }
 
@@ -128,9 +128,9 @@ switch ($Action) {
         try {
             $Serial = '192.168.192.159:5555'
             try { Assert-AllowedSerial $Serial; throw 'SelfTest 未拒绝 5555' } catch { if (-not $_.Exception.Message.StartsWith('BLOCKED:')) { throw } }
-            $Serial = $allowedSerial
+            foreach ($approvedSerial in $allowedSerials) { Assert-AllowedSerial $approvedSerial }
+            $Serial = '10.144.144.1:5556'
             try { Invoke-TargetAdb @('shell', 'get-state'); throw 'SelfTest 未拒绝默认设备' } catch { if (-not $_.Exception.Message.Contains('显式 5556')) { throw } }
-            $Serial = $allowedSerial
             Write-Output 'SELF_TEST_OK'
         } finally {
             $Serial = $oldSerial

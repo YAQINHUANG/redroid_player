@@ -1,6 +1,8 @@
 #include "smb_stream.h"
 
 #include "archive_utf8.h"
+#include "smb_root_path_guard.h"
+#include "smb_trash_delete.h"
 #include "smb_error_mapping.h"
 #include "smb_text_codec.h"
 #include "log.h"
@@ -16,6 +18,12 @@
 #include <atomic>
 #include <algorithm>
 #include <pthread.h>
+#ifdef NASPLAYER_HOST_TEST
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
+#endif
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -537,6 +545,52 @@ static int smb_rename_with_status(
     );
 }
 
+/*
+ * 目录删除不能依赖服务端对 DELETE_ON_CLOSE 的返回值：部分服务端会对非空
+ * 目录返回成功，但关闭句柄后仍保留目录。删除前后都检查目录内容，确保
+ * 非空目录稳定返回 ENOTEMPTY，且不会递归删除子项。
+ * 返回值：0=目录为空，1=路径不存在，负数=SMB/本地错误。
+ */
+static int smb_check_directory_state(
+        SmbBrowseSession *sess,
+        const char *path,
+        uint32_t &nterror) {
+    int open_rc = -EIO;
+    uint32_t open_nterror = 0;
+    struct smb2dir *dir = smb2_opendir_with_status(
+        sess,
+        path,
+        open_rc,
+        open_nterror
+    );
+    if (!dir) {
+        const int open_error = smb_browse_error(open_rc, open_nterror);
+        if (open_error == SMB_ERROR_NOT_FOUND) {
+            nterror = 0;
+            return 1;
+        }
+        nterror = open_nterror;
+        return open_rc;
+    }
+
+    bool has_child = false;
+    struct smb2dirent *ent;
+    while ((ent = smb2_readdir(sess->smb2, dir)) != nullptr) {
+        if (strcmp(ent->name, ".") == 0 || strcmp(ent->name, "..") == 0) {
+            continue;
+        }
+        has_child = true;
+        break;
+    }
+    smb2_closedir(sess->smb2, dir);
+    nterror = 0;
+    if (has_child) {
+        smb2_set_error(sess->smb2, "directory is not empty");
+        return -ENOTEMPTY;
+    }
+    return 0;
+}
+
 static int queue_raw_create_close(
         struct smb2_context *smb2,
         const char *path,
@@ -586,7 +640,14 @@ static int smb_remove_with_status(
         const char *path,
         bool directory,
         uint32_t &nterror) {
-    return smb_wait_for_raw_compound(
+    if (directory) {
+        const int state = smb_check_directory_state(sess, path, nterror);
+        if (state != 0) {
+            return state == 1 ? -ENOENT : state;
+        }
+    }
+
+    const int delete_rc = smb_wait_for_raw_compound(
         sess,
         [sess, path, directory](SmbRawCompoundResult *result) {
             return queue_raw_create_close(
@@ -607,6 +668,19 @@ static int smb_remove_with_status(
         nullptr,
         nterror
     );
+    if (!directory || delete_rc != 0) {
+        return delete_rc;
+    }
+
+    const int state_after_delete = smb_check_directory_state(
+        sess, path, nterror);
+    if (state_after_delete == 1) {
+        return 0;
+    }
+    if (state_after_delete == 0) {
+        return -EIO;
+    }
+    return state_after_delete;
 }
 
 static int smb_unlink_with_status(
@@ -665,6 +739,10 @@ static uint64_t g_next_root_generation = 0;
 
 static std::unordered_map<long, SmbBrowseSession*> g_browse_sessions;
 static pthread_mutex_t g_sessions_mutex = PTHREAD_MUTEX_INITIALIZER;
+#ifdef NASPLAYER_HOST_TEST
+static std::atomic<bool> g_host_test_invalidation_probe(false);
+static SmbBrowseSession *g_host_test_locked_session = nullptr;
+#endif
 
 /* B7 防护：当前正在播放的 SMB URI */
 static std::string g_active_play_uri;
@@ -704,45 +782,6 @@ static void set_smb_error_code(int code, const char *fmt, ...) {
     pthread_mutex_unlock(&g_smb_error_mutex);
 }
 
-static bool url_decode(char *dst, size_t dst_capacity, const char *src) {
-    if (!dst || dst_capacity == 0 || !src) {
-        return false;
-    }
-
-    char *out = dst;
-    size_t remaining = dst_capacity - 1;
-    char a, b;
-    while (*src) {
-        if (remaining == 0) {
-            *out = '\0';
-            return false;
-        }
-        if (*src == '%' && ((a = src[1]) && (b = src[2])) && isxdigit(a) && isxdigit(b)) {
-            if (a >= 'a') a -= 'a'-'A';
-            if (a >= 'A') a -= ('A' - 10);
-            else a -= '0';
-            if (b >= 'a') b -= 'a'-'A';
-            if (b >= 'A') b -= ('A' - 10);
-            else b -= '0';
-            const char decoded = 16*a+b;
-            if (decoded == '\0') {
-                *out = '\0';
-                return false;
-            }
-            *out++ = decoded;
-            src+=3;
-        } else if (*src == '+') {
-            *out++ = ' ';
-            src++;
-        } else {
-            *out++ = *src++;
-        }
-        remaining--;
-    }
-    *out = '\0';
-    return true;
-}
-
 static std::string make_server_str(const char *host, int port) {
     char buf[256];
     if (port == 445) {
@@ -777,67 +816,8 @@ static std::string json_escape(const char *s) {
     return out;
 }
 
-/* 解析 URI 路径中的 r<rootId>/ 前缀
- * 输入: path 指向 URI 中 "nassmb://smb/" 之后的部分，如 "r1/Movies/test.mkv" 或 "Movies/test.mkv"
- * 输出: rootId（若解析到），remaining 指向 rootId 之后的路径
- * 返回: true=解析到 rootId，false=无 r 前缀（降级）
- */
-static bool parse_root_prefix(const char *path, long *outRootId, const char **outRemaining) {
-    if (path[0] != 'r' || !isdigit((unsigned char)path[1])) {
-        *outRootId = -1;
-        *outRemaining = path;
-        return false;
-    }
-    /* 解析 r 后的数字 */
-    const char *p = path + 1;
-    long id = 0;
-    while (isdigit((unsigned char)*p)) {
-        id = id * 10 + (*p - '0');
-        p++;
-    }
-    if (*p != '/') {
-        /* r 后数字但无 /，视为无效前缀，降级 */
-        *outRootId = -1;
-        *outRemaining = path;
-        return false;
-    }
-    *outRootId = id;
-    *outRemaining = p + 1;
-    return true;
-}
-
-static bool is_safe_smb_relative_path(const char *path) {
-    if (!path || strnlen(path, 4096) >= 4096)
-        return false;
-    const size_t path_length = strlen(path);
-    if (path_length == 0 || (path_length == 1 && path[0] == '/'))
-        return true;
-    const char *segment = path + (path[0] == '/' ? 1 : 0);
-    const char *cursor = segment;
-    for (;; cursor++) {
-        const unsigned char value = static_cast<unsigned char>(*cursor);
-        if (*cursor == '\\' || *cursor == ':')
-            return false;
-        if (*cursor == '\0' || *cursor == '/') {
-            size_t length = (size_t)(cursor - segment);
-            if (length == 0 || length > 255 ||
-                    segment[length - 1] == '.' || segment[length - 1] == ' ')
-                return false;
-            if (!archive::archive_utf8_component_is_safe(std::string(segment, length)))
-                return false;
-            if ((length == 1 && segment[0] == '.') ||
-                (length == 2 && segment[0] == '.' && segment[1] == '.')) {
-                return false;
-            }
-            if (*cursor == '\0')
-                return true;
-            segment = cursor + 1;
-        }
-    }
-}
-
 static bool validate_operation_path(const char *path) {
-    if (is_safe_smb_relative_path(path))
+    if (smb_is_safe_relative_path(path))
         return true;
     set_smb_error_code(8, "unsafe SMB operation path");
     return false;
@@ -1028,6 +1008,120 @@ static void smb_cancel_cb(void *cookie) {
     if (fd >= 0) shutdown(fd, SHUT_RDWR);
 }
 
+#ifdef NASPLAYER_HOST_TEST
+extern "C" {
+static std::mutex g_host_test_read_mutex;
+static std::condition_variable g_host_test_read_condition;
+static SmbCookie *g_host_test_read_cookie = nullptr;
+static std::thread g_host_test_read_thread;
+static bool g_host_test_read_started = false;
+static bool g_host_test_read_finished = false;
+static bool g_host_test_read_cancel_requested = false;
+static int g_host_test_read_result = 0;
+
+int smb_host_test_start_blocking_read(void) {
+    std::lock_guard<std::mutex> lock(g_host_test_read_mutex);
+    if (g_host_test_read_cookie || g_host_test_read_thread.joinable()) return -1;
+    SmbCookie *cookie = new SmbCookie();
+    cookie->is_local = false;
+    cookie->local_fp = nullptr;
+    cookie->smb2 = reinterpret_cast<struct smb2_context *>(1);
+    cookie->smb2_fh = reinterpret_cast<struct smb2fh *>(1);
+    cookie->file_size = 1;
+    cookie->offset = 0;
+    cookie->cancelled.store(false, std::memory_order_release);
+    cookie->smb_fd.store(-1, std::memory_order_release);
+    pthread_mutex_init(&cookie->mutex, nullptr);
+    g_host_test_read_cookie = cookie;
+    g_host_test_read_started = false;
+    g_host_test_read_finished = false;
+    g_host_test_read_cancel_requested = false;
+    g_host_test_read_result = 0;
+    g_host_test_read_thread = std::thread([cookie]() {
+        char byte = 0;
+        const int64_t result = smb_read_cb(cookie, &byte, 1);
+        {
+            std::lock_guard<std::mutex> result_lock(g_host_test_read_mutex);
+            g_host_test_read_result = static_cast<int>(result);
+            g_host_test_read_finished = true;
+        }
+        g_host_test_read_condition.notify_all();
+    });
+    return 0;
+}
+
+int smb_host_test_wait_read_started(int timeout_ms) {
+    std::unique_lock<std::mutex> lock(g_host_test_read_mutex);
+    return g_host_test_read_condition.wait_for(
+               lock,
+               std::chrono::milliseconds(timeout_ms),
+               []() { return g_host_test_read_started; })
+        ? 0
+        : -1;
+}
+
+int smb_host_test_wait_read_finished(int timeout_ms) {
+    std::unique_lock<std::mutex> lock(g_host_test_read_mutex);
+    return g_host_test_read_condition.wait_for(
+               lock,
+               std::chrono::milliseconds(timeout_ms),
+               []() { return g_host_test_read_finished; })
+        ? 0
+        : -1;
+}
+
+int smb_host_test_read_result(void) {
+    std::lock_guard<std::mutex> lock(g_host_test_read_mutex);
+    return g_host_test_read_result;
+}
+
+void smb_host_test_cancel_read(void) {
+    SmbCookie *cookie = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_host_test_read_mutex);
+        cookie = g_host_test_read_cookie;
+    }
+    if (!cookie) return;
+    smb_cancel_cb(cookie);
+    {
+        std::lock_guard<std::mutex> lock(g_host_test_read_mutex);
+        g_host_test_read_cancel_requested = true;
+    }
+    g_host_test_read_condition.notify_all();
+}
+
+int smb_host_test_read_quiescent(void) {
+    std::lock_guard<std::mutex> lock(g_host_test_read_mutex);
+    return g_host_test_read_finished ? 1 : 0;
+}
+
+void smb_host_test_release_read(void) {
+    if (g_host_test_read_thread.joinable()) g_host_test_read_thread.join();
+    std::lock_guard<std::mutex> lock(g_host_test_read_mutex);
+    if (g_host_test_read_cookie) {
+        pthread_mutex_destroy(&g_host_test_read_cookie->mutex);
+        delete g_host_test_read_cookie;
+        g_host_test_read_cookie = nullptr;
+    }
+    g_host_test_read_started = false;
+    g_host_test_read_finished = false;
+    g_host_test_read_cancel_requested = false;
+    g_host_test_read_result = 0;
+}
+
+int smb_host_test_fake_pread(
+        struct smb2_context *, struct smb2fh *, unsigned char *,
+        unsigned int, unsigned long long) {
+    std::unique_lock<std::mutex> lock(g_host_test_read_mutex);
+    g_host_test_read_started = true;
+    g_host_test_read_condition.notify_all();
+    g_host_test_read_condition.wait(
+        lock, []() { return g_host_test_read_cancel_requested; });
+    return -1;
+}
+}
+#endif
+
 static int local_open(SmbCookie *c, const char *path) {
     ALOGV("smb_stream: opening local file: %s", path);
 
@@ -1051,7 +1145,7 @@ static int local_open(SmbCookie *c, const char *path) {
     return 0;
 }
 
-/* V1: 从 rootId 映射表或 P0 全局配置解析连接参数和文件路径
+/* V1: 从 rootId 映射表解析连接参数和文件路径
  * path 指向 "nassmb://smb/" 之后的部分（已跳过前导 /）
  * 返回: 0=成功（out 参数填充），非 0=mpv 错误码
  */
@@ -1061,60 +1155,46 @@ static int resolve_smb_target(const char *path,
                               std::string &out_share, std::string &out_file_path) {
     long rootId = -1;
     const char *remaining = path;
-    bool has_root = parse_root_prefix(path, &rootId, &remaining);
-    if (!is_safe_smb_relative_path(remaining)) {
+    const SmbRootPathStatus root_status =
+        smb_parse_root_path(path, &rootId, &remaining);
+    if (root_status != SMB_ROOT_PATH_VALID) {
+        set_smb_error("SMB URI requires a valid root prefix");
+        ALOGE("smb_stream: rejected nassmb path without a valid root prefix");
+        return MPV_ERROR_INVALID_PARAMETER;
+    }
+    if (!smb_is_safe_relative_path(remaining)) {
         set_smb_error("unsafe SMB path");
         ALOGE("smb_stream: unsafe SMB path rejected");
         return MPV_ERROR_INVALID_PARAMETER;
     }
 
-    if (has_root) {
-        /* V1 主路径：从映射表查找 root 配置 */
-        pthread_mutex_lock(&g_roots_mutex);
-        auto it = g_roots.find(rootId);
-        if (it == g_roots.end()) {
-            pthread_mutex_unlock(&g_roots_mutex);
-            set_smb_error("rootId %ld not found in mapping", rootId);
-            ALOGE("smb_stream: rootId %ld not configured", rootId);
-            return MPV_ERROR_LOADING_FAILED;
-        }
-        SmbRootConfig cfg = it->second;
+    /* V1 主路径：从映射表查找 root 配置；不再回落到 P0 全局配置。 */
+    pthread_mutex_lock(&g_roots_mutex);
+    auto it = g_roots.find(rootId);
+    if (it == g_roots.end()) {
         pthread_mutex_unlock(&g_roots_mutex);
-
-        out_host = cfg.host;
-        out_port = cfg.port;
-        out_user = cfg.user;
-        out_pass = cfg.pass;
-        out_share = cfg.share;
-        /* subpath 非空时前缀到文件路径 */
-        if (!cfg.subpath.empty()) {
-            if (!is_safe_smb_relative_path(cfg.subpath.c_str())) {
-                set_smb_error("unsafe SMB root subpath");
-                return MPV_ERROR_INVALID_PARAMETER;
-            }
-            out_file_path = cfg.subpath + "/" + remaining;
-        } else {
-            out_file_path = remaining;
-        }
-        return 0;
-    }
-
-    /* P0 降级：无 r 前缀，使用全局配置 */
-    ALOGW("smb_stream: no r<rootId> prefix in URI, falling back to P0 global config: %s", path);
-    pthread_mutex_lock(&g_smb_config.mutex);
-    if (!g_smb_config.configured) {
-        pthread_mutex_unlock(&g_smb_config.mutex);
-        set_smb_error("SMB not configured - please set credentials in SMB Config");
-        ALOGE("smb_stream: SMB not configured (P0 fallback)");
+        set_smb_error("rootId %ld not found in mapping", rootId);
+        ALOGE("smb_stream: rootId %ld not configured", rootId);
         return MPV_ERROR_LOADING_FAILED;
     }
-    out_host = g_smb_config.host;
-    out_port = g_smb_config.port;
-    out_user = g_smb_config.user;
-    out_pass = g_smb_config.pass;
-    out_share = g_smb_config.share;
-    pthread_mutex_unlock(&g_smb_config.mutex);
-    out_file_path = remaining;
+    SmbRootConfig cfg = it->second;
+    pthread_mutex_unlock(&g_roots_mutex);
+
+    out_host = cfg.host;
+    out_port = cfg.port;
+    out_user = cfg.user;
+    out_pass = cfg.pass;
+    out_share = cfg.share;
+    /* subpath 非空时前缀到文件路径 */
+    if (!cfg.subpath.empty()) {
+        if (!smb_is_safe_relative_path(cfg.subpath.c_str())) {
+            set_smb_error("unsafe SMB root subpath");
+            return MPV_ERROR_INVALID_PARAMETER;
+        }
+        out_file_path = cfg.subpath + "/" + remaining;
+    } else {
+        out_file_path = remaining;
+    }
     return 0;
 }
 
@@ -1174,7 +1254,7 @@ static int smb_open_cb(void *user_data, char *uri, mpv_stream_cb_info *info) {
     ALOGV("smb_stream: open request length=%zu", encoded_length);
 
     char decoded_uri[4096];
-    if (!url_decode(decoded_uri, sizeof(decoded_uri), uri)) {
+    if (!smb_decode_uri(decoded_uri, sizeof(decoded_uri), uri)) {
         set_smb_error("Invalid or overlong SMB URI");
         ALOGE("smb_stream: rejected invalid or overlong decoded URI");
         return MPV_ERROR_INVALID_PARAMETER;
@@ -1196,7 +1276,7 @@ static int smb_open_cb(void *user_data, char *uri, mpv_stream_cb_info *info) {
 
     if (strncmp(decoded_uri, "nassmb://local", 14) == 0) {
         const char *path = decoded_uri + 14;
-        if (*path != '/' || !is_safe_smb_relative_path(path)) {
+        if (*path != '/' || !smb_is_safe_relative_path(path)) {
             ALOGE("smb_stream: invalid nassmb uri (expected / after local): %s", decoded_uri);
             pthread_mutex_destroy(&c->mutex);
             delete c;
@@ -1304,6 +1384,9 @@ const char *smb_get_last_error(void) {
 /* ============ V1 多根管理 ============ */
 
 static void invalidate_browse_session(long rootId, uint64_t generation) {
+#ifdef NASPLAYER_HOST_TEST
+    g_host_test_invalidation_probe.store(true, std::memory_order_release);
+#endif
     pthread_mutex_lock(&g_sessions_mutex);
     auto it = g_browse_sessions.find(rootId);
     if (it != g_browse_sessions.end()) {
@@ -1335,7 +1418,7 @@ int smb_add_root(long rootId, const char *host, int port,
         set_smb_error_code(7, "host and share are required");
         return 7;  // NETWORK
     }
-    if (subpath && !is_safe_smb_relative_path(subpath)) {
+    if (subpath && !smb_is_safe_relative_path(subpath)) {
         set_smb_error_code(8, "unsafe SMB root subpath");
         return 8;  // PROTOCOL
     }
@@ -1706,6 +1789,106 @@ char *smb_stat(long rootId, const char *path, int *error_code) {
     return result;
 }
 
+#ifdef NASPLAYER_HOST_TEST
+int smb_host_test_get_root_generation(long rootId, unsigned long long *generation) {
+    if (!generation) return -1;
+    pthread_mutex_lock(&g_roots_mutex);
+    auto it = g_roots.find(rootId);
+    if (it == g_roots.end()) {
+        pthread_mutex_unlock(&g_roots_mutex);
+        return -1;
+    }
+    *generation = static_cast<unsigned long long>(it->second.generation);
+    pthread_mutex_unlock(&g_roots_mutex);
+    return 0;
+}
+
+int smb_host_test_prepare_session(long rootId) {
+    uint64_t generation = 0;
+    pthread_mutex_lock(&g_roots_mutex);
+    auto root_it = g_roots.find(rootId);
+    if (root_it == g_roots.end()) {
+        pthread_mutex_unlock(&g_roots_mutex);
+        return -1;
+    }
+    generation = root_it->second.generation;
+    pthread_mutex_unlock(&g_roots_mutex);
+
+    pthread_mutex_lock(&g_sessions_mutex);
+    if (g_browse_sessions.find(rootId) != g_browse_sessions.end()) {
+        pthread_mutex_unlock(&g_sessions_mutex);
+        return -1;
+    }
+    SmbBrowseSession *sess = new SmbBrowseSession();
+    sess->smb2 = smb2_init_context();
+    if (!sess->smb2) {
+        delete sess;
+        pthread_mutex_unlock(&g_sessions_mutex);
+        return -1;
+    }
+    sess->connected = true;
+    sess->last_access = time(NULL);
+    sess->config_generation = generation;
+    pthread_mutex_init(&sess->mutex, nullptr);
+    g_browse_sessions[rootId] = sess;
+    pthread_mutex_unlock(&g_sessions_mutex);
+    return 0;
+}
+
+int smb_host_test_lock_session(long rootId) {
+    pthread_mutex_lock(&g_sessions_mutex);
+    auto it = g_browse_sessions.find(rootId);
+    SmbBrowseSession *sess = it == g_browse_sessions.end() ? nullptr : it->second;
+    pthread_mutex_unlock(&g_sessions_mutex);
+    if (!sess) return -1;
+    g_host_test_locked_session = sess;
+    pthread_mutex_lock(&sess->mutex);
+    return 0;
+}
+
+int smb_host_test_unlock_session(long rootId) {
+    (void)rootId;
+    SmbBrowseSession *sess = g_host_test_locked_session;
+    g_host_test_locked_session = nullptr;
+    if (!sess) return -1;
+    pthread_mutex_unlock(&sess->mutex);
+    return 0;
+}
+
+int smb_host_test_get_session_snapshot(
+        long rootId, SmbHostTestSessionSnapshot *snapshot) {
+    if (!snapshot) return -1;
+    pthread_mutex_lock(&g_sessions_mutex);
+    auto it = g_browse_sessions.find(rootId);
+    SmbBrowseSession *sess = it == g_browse_sessions.end() ? nullptr : it->second;
+    if (sess) pthread_mutex_lock(&sess->mutex);
+    pthread_mutex_unlock(&g_sessions_mutex);
+    if (!sess) {
+        snapshot->root_generation = 0;
+        snapshot->session_generation = 0;
+        snapshot->session_exists = 0;
+        snapshot->connected = 0;
+        snapshot->has_context = 0;
+        return -1;
+    }
+    snapshot->session_generation =
+        static_cast<unsigned long long>(sess->config_generation);
+    snapshot->connected = sess->connected ? 1 : 0;
+    snapshot->has_context = sess->smb2 ? 1 : 0;
+    snapshot->session_exists = 1;
+    pthread_mutex_unlock(&sess->mutex);
+    return smb_host_test_get_root_generation(rootId, &snapshot->root_generation);
+}
+
+void smb_host_test_reset_invalidation_probe(void) {
+    g_host_test_invalidation_probe.store(false, std::memory_order_release);
+}
+
+int smb_host_test_invalidation_probe_entered(void) {
+    return g_host_test_invalidation_probe.load(std::memory_order_acquire) ? 1 : 0;
+}
+#endif
+
 void smb_free_string(char *str) {
     free(str);
 }
@@ -1874,8 +2057,8 @@ int smb_mkdir(long rootId, const char *path) {
     return err;
 }
 
-int smb_move_to_trash(long rootId, const char *path, const char *trashRelPath) {
-    if (!validate_mutation_path(path) || !validate_mutation_path(trashRelPath))
+int smb_move_to_trash(long rootId, const char *path, const char *trashPath) {
+    if (!validate_mutation_path(path) || !validate_mutation_path(trashPath))
         return 8;
     SmbRootConfig cfg;
     int session_error = SMB_ERROR_UNKNOWN;
@@ -1892,27 +2075,29 @@ int smb_move_to_trash(long rootId, const char *path, const char *trashRelPath) {
         return b7;
     }
 
-    /* 构建回收站内目标路径: trashRelPath/<原文件名> */
+    /* 事务层已生成唯一目标；Native 只负责按权威路径完成 rename。 */
     std::string old_smb = build_full_path(cfg, path);
-    const char *basename = strrchr(path, '/');
-    basename = basename ? basename + 1 : path;
-
-    std::string trash_dir = build_full_path(cfg, trashRelPath);
-    std::string new_smb = trash_dir.empty()
-        ? std::string(basename)
-        : trash_dir + "/" + basename;
+    std::string trash_relative_path = trashPath ? trashPath : "";
+    const size_t slash = trash_relative_path.find_last_of('/');
+    const std::string trash_dir_relative = slash == std::string::npos
+        ? std::string()
+        : trash_relative_path.substr(0, slash);
+    std::string trash_dir = build_full_path(cfg, trash_dir_relative.c_str());
+    std::string new_smb = build_full_path(cfg, trashPath);
 
     /* 确保回收站目录存在（尝试 mkdir，已存在则忽略错误） */
     uint32_t mkdir_nterror = 0;
-    const int mkdir_rc = smb_mkdir_with_status(sess, trash_dir.c_str(), mkdir_nterror);
-    const int mkdir_error = smb_browse_error(mkdir_rc, mkdir_nterror);
-    const bool trash_exists = mkdir_error == SMB_ERROR_ALREADY_EXISTS;
-    if (mkdir_rc != 0 && !trash_exists) {
-        const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
-        set_smb_error_code(mkdir_error, "mkdir trash '%s' failed: %s", trash_dir.c_str(), emsg ? emsg : "unknown");
-        reset_browse_session_after_failure(sess, mkdir_error);
-        pthread_mutex_unlock(&sess->mutex);
-        return mkdir_error;
+    if (!trash_dir.empty()) {
+        const int mkdir_rc = smb_mkdir_with_status(sess, trash_dir.c_str(), mkdir_nterror);
+        const int mkdir_error = smb_browse_error(mkdir_rc, mkdir_nterror);
+        const bool trash_exists = mkdir_error == SMB_ERROR_ALREADY_EXISTS;
+        if (mkdir_rc != 0 && !trash_exists) {
+            const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
+            set_smb_error_code(mkdir_error, "mkdir trash '%s' failed: %s", trash_dir.c_str(), emsg ? emsg : "unknown");
+            reset_browse_session_after_failure(sess, mkdir_error);
+            pthread_mutex_unlock(&sess->mutex);
+            return mkdir_error;
+        }
     }
 
     uint32_t nterror = 0;
@@ -1952,7 +2137,7 @@ int smb_restore_from_trash(long rootId, const char *trashPath, const char *origP
     return err;
 }
 
-int smb_purge_from_trash(long rootId, const char *trashPath) {
+int smb_purge_from_trash(long rootId, const char *trashPath, int isDirectory) {
     if (!validate_mutation_path(trashPath))
         return 8;
     SmbRootConfig cfg;
@@ -1963,12 +2148,18 @@ int smb_purge_from_trash(long rootId, const char *trashPath) {
 
     std::string smb_path = build_full_path(cfg, trashPath);
     uint32_t nterror = 0;
-    int rc = smb_unlink_with_status(sess, smb_path.c_str(), nterror);
+    const bool delete_directory =
+        smb_trash_delete_operation(isDirectory) == SMB_TRASH_DELETE_DIRECTORY;
+    int rc = delete_directory
+        ? smb_rmdir_with_status(sess, smb_path.c_str(), nterror)
+        : smb_unlink_with_status(sess, smb_path.c_str(), nterror);
     int err = smb_browse_error(rc, nterror);
     if (err != 0) {
         const char *emsg = sess->smb2 ? smb2_get_error(sess->smb2) : nullptr;
-        set_smb_error_code(err, "purge '%s' failed: %s", smb_path.c_str(), emsg ? emsg : "unknown");
-        ALOGE("smb_stream: purge failed rootId=%ld: %s", rootId, emsg ? emsg : "unknown");
+        set_smb_error_code(err, "%s '%s' failed: %s", delete_directory ? "rmdir" : "unlink",
+                           smb_path.c_str(), emsg ? emsg : "unknown");
+        ALOGE("smb_stream: purge %s failed rootId=%ld: %s", delete_directory ? "rmdir" : "unlink",
+              rootId, emsg ? emsg : "unknown");
     }
     reset_browse_session_after_failure(sess, err);
     pthread_mutex_unlock(&sess->mutex);

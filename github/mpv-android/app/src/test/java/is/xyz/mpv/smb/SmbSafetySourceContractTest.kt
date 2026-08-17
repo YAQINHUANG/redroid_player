@@ -24,11 +24,16 @@ class SmbSafetySourceContractTest {
             Files.readAllBytes(Path.of("src/main/jni/smb_stream.cpp")),
             Charsets.UTF_8
         )
-        assertTrue(source.contains("*cursor == ':'"))
-        assertTrue(source.contains("archive_utf8_component_is_safe"))
-        assertTrue(source.contains("length > 255"))
-        assertTrue(source.contains("segment[length - 1] == '.'"))
-        assertTrue(source.contains("length == 0"))
+        val pathGuard = String(
+            Files.readAllBytes(Path.of("src/main/jni/smb_root_path_guard.cpp")),
+            Charsets.UTF_8
+        )
+        assertTrue(pathGuard.contains("*cursor == ':'"))
+        assertTrue(pathGuard.contains("archive_utf8_component_is_safe"))
+        assertTrue(pathGuard.contains("length > 255"))
+        assertTrue(pathGuard.contains("segment[length - 1] == '.'"))
+        assertTrue(pathGuard.contains("length == 0"))
+        assertTrue(source.contains("smb_is_safe_relative_path"))
     }
 
     @Test

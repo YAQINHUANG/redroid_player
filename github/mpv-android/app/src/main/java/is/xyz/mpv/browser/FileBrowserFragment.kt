@@ -24,6 +24,8 @@ import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.mpv.MPVActivity
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.data.KeystoreCrypto
+import `is`.xyz.mpv.data.dao.ManualRecycleBinDao
+import `is`.xyz.mpv.data.dao.ManualRecycleBinTransactionStore
 import `is`.xyz.mpv.data.dao.ManualQuickAccessDao
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
 import `is`.xyz.mpv.data.entity.QuickAccessEntity
@@ -116,6 +118,13 @@ class FileBrowserFragment : Fragment() {
 
     private val repo: SmbRepository by lazy {
         SmbRepository(ManualSmbRootDao(requireContext()), KeystoreCrypto)
+    }
+    private val recycleBinManager: RecycleBinManager by lazy {
+        RecycleBinManager(
+            repo,
+            ManualRecycleBinDao(requireContext()),
+            ManualRecycleBinTransactionStore(requireContext())
+        )
     }
 
     // 当前路径分段：segs[0]=根名（根列表模式时为 "SMB"），后续为各级目录名
@@ -995,11 +1004,15 @@ class FileBrowserFragment : Fragment() {
         val root = currentRoot ?: return
         val directoryPath = currentSmbPath()
         val targets = selected.map { (entry, _) ->
+            val fullPath = joinBrowserPath(directoryPath, entry.name)
+            val plan = recycleBinManager.planDelete(root, fullPath, entry.isDirectory)
             BatchDeleteTarget(
                 rootId = root.id,
-                fullPath = joinBrowserPath(directoryPath, entry.name),
+                fullPath = fullPath,
                 isDirectory = entry.isDirectory,
                 displayName = entry.name,
+                deleteMode = plan.mode,
+                trashRelativePath = plan.trashRelativePath,
             )
         }
         val request = directoryActionGate.nextRequest()
@@ -1007,7 +1020,7 @@ class FileBrowserFragment : Fragment() {
             .setTitle(R.string.browser_batch_delete_title)
             .setMessage(
                 buildBatchDeleteMessage(
-                    selected.size,
+                    targets,
                     deleteSizeText(totalSize = null, calculating = true)
                 )
             )
@@ -1027,7 +1040,7 @@ class FileBrowserFragment : Fragment() {
             }
             if (!dialog.isShowing || !directoryActionGate.isCurrent(request)) return@launch
             dialog.setMessage(buildBatchDeleteMessage(
-                selected.size,
+                targets,
                 deleteSizeText(totalSize, calculating = false)
             ))
             deleteButton.isEnabled = true
@@ -1060,7 +1073,15 @@ class FileBrowserFragment : Fragment() {
     ) {
         viewLifecycleOwner.lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                BatchDeleteExecutor(repo::delete).execute(targets)
+                BatchDeleteExecutor { target ->
+                    recycleBinManager.execute(
+                        target.rootId,
+                        target.fullPath,
+                        target.isDirectory,
+                        target.deleteMode,
+                        target.trashRelativePath
+                    )
+                }.execute(targets)
             }
             // 删除完成后立即刷新真实目录，不依赖结果弹窗再次确认。
             exitSelectionMode()
@@ -1221,8 +1242,8 @@ class FileBrowserFragment : Fragment() {
         val request = directoryActionGate.nextRequest()
         val fullPath = if (currentSmbPath().isEmpty()) entry.name
                        else "${currentSmbPath()}/${entry.name}"
-        val mgr = RecycleBinManager(repo)
-        val mode = mgr.resolveDeleteMode(root)
+        val plan = recycleBinManager.planDelete(root, fullPath, entry.isDirectory)
+        val mode = plan.mode
         val warning = if (mode == DeleteMode.RECYCLABLE) R.string.browser_delete_recyclable_warning
                       else R.string.browser_delete_permanent_warning
         val dialog = AlertDialog.Builder(requireContext())
@@ -1236,14 +1257,7 @@ class FileBrowserFragment : Fragment() {
             ))
             .setPositiveButton(R.string.browser_menu_delete) { _, _ ->
                 viewLifecycleOwner.lifecycleScope.launch {
-                    val code = withContext(Dispatchers.IO) {
-                        if (mode == DeleteMode.RECYCLABLE) {
-                            val trashRel = root.trashRelativePath ?: ""
-                            repo.moveToTrash(root.id, fullPath, trashRel)
-                        } else {
-                            repo.delete(root.id, fullPath, entry.isDirectory)
-                        }
-                    }
+                    val code = withContext(Dispatchers.IO) { recycleBinManager.execute(plan) }
                     when (code) {
                         SmbErrorCode.OK -> {
                             toast(if (mode == DeleteMode.RECYCLABLE) R.string.browser_delete_recycled
@@ -1294,10 +1308,18 @@ class FileBrowserFragment : Fragment() {
         append(getString(warning))
     }
 
-    private fun buildBatchDeleteMessage(count: Int, sizeText: String): String = buildString {
-        append(getString(R.string.browser_batch_delete_confirm, count))
+    private fun buildBatchDeleteMessage(targets: List<BatchDeleteTarget>, sizeText: String): String = buildString {
+        append(getString(R.string.browser_batch_delete_confirm, targets.size))
         append('\n')
         append(getString(R.string.browser_delete_total_size, sizeText))
+        append('\n')
+        val modes = targets.map { it.deleteMode }.toSet()
+        val warning = when {
+            modes.size > 1 -> R.string.browser_batch_delete_mixed_warning
+            DeleteMode.RECYCLABLE in modes -> R.string.browser_batch_delete_recyclable_warning
+            else -> R.string.browser_batch_delete_permanent_warning
+        }
+        append(getString(warning))
     }
 
     private fun deleteSizeText(totalSize: Long?, calculating: Boolean): String = when {

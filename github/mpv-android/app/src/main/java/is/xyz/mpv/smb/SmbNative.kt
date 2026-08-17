@@ -15,9 +15,10 @@ interface SmbNative {
     fun smbUnlink(rootId: Long, path: String): Int
     fun smbRmdir(rootId: Long, path: String): Int
     fun smbMkdir(rootId: Long, path: String): Int
-    fun smbMoveToTrash(rootId: Long, path: String, trashRelPath: String): Int
+    /** 第三个参数是回收站内的精确唯一目标路径，不是目录。 */
+    fun smbMoveToTrash(rootId: Long, path: String, trashPath: String): Int
     fun smbRestoreFromTrash(rootId: Long, trashPath: String, origPath: String): Int
-    fun smbPurgeFromTrash(rootId: Long, trashPath: String): Int
+    fun smbPurgeFromTrash(rootId: Long, trashPath: String, isDirectory: Boolean): Int
     fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int
     fun smbGetActivePlayPath(): String?
     fun smbGetLastError(): String?
@@ -173,9 +174,9 @@ interface SmbNative {
         override fun smbUnlink(rootId: Long, path: String): Int = MPVLib.smbUnlink(rootId, path)
         override fun smbRmdir(rootId: Long, path: String): Int = MPVLib.smbRmdir(rootId, path)
         override fun smbMkdir(rootId: Long, path: String): Int = MPVLib.smbMkdir(rootId, path)
-        override fun smbMoveToTrash(rootId: Long, path: String, trashRelPath: String): Int = MPVLib.smbMoveToTrash(rootId, path, trashRelPath)
+        override fun smbMoveToTrash(rootId: Long, path: String, trashPath: String): Int = MPVLib.smbMoveToTrash(rootId, path, trashPath)
         override fun smbRestoreFromTrash(rootId: Long, trashPath: String, origPath: String): Int = MPVLib.smbRestoreFromTrash(rootId, trashPath, origPath)
-        override fun smbPurgeFromTrash(rootId: Long, trashPath: String): Int = MPVLib.smbPurgeFromTrash(rootId, trashPath)
+        override fun smbPurgeFromTrash(rootId: Long, trashPath: String, isDirectory: Boolean): Int = MPVLib.smbPurgeFromTrash(rootId, trashPath, isDirectory)
         override fun smbVerifyTrash(rootId: Long, trashRelPath: String): Int = MPVLib.smbVerifyTrash(rootId, trashRelPath)
         override fun smbGetActivePlayPath(): String? = MPVLib.smbGetActivePlayPath()
         override fun smbGetLastError(): String? = MPVLib.smbGetLastError()

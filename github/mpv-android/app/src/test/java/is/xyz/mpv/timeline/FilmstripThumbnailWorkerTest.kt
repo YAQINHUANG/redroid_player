@@ -9,6 +9,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.junit.Assert.assertFalse
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -136,6 +137,53 @@ class FilmstripThumbnailWorkerTest {
 
         assertTrue("取消必须立即传递到在途解码源", cancelCalled.await(1, TimeUnit.SECONDS))
         allowDecodeToFinish.countDown()
+        worker.release()
+        executor.shutdownNow()
+    }
+
+    @Test
+    fun cancelNotifiesQuiescenceOnlyAfterInFlightDecodeAndSessionRelease() {
+        val decodeEntered = CountDownLatch(1)
+        val allowDecodeToFinish = CountDownLatch(1)
+        val sessionReleased = CountDownLatch(1)
+        val decoding = AtomicBoolean(false)
+        val releasedDuringDecode = AtomicBoolean(false)
+        val source = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
+                decoding.set(true)
+                decodeEntered.countDown()
+                try {
+                    allowDecodeToFinish.await(3, TimeUnit.SECONDS)
+                } finally {
+                    decoding.set(false)
+                }
+                return null
+            }
+
+            override fun releaseSession() {
+                releasedDuringDecode.set(decoding.get())
+                sessionReleased.countDown()
+            }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val worker = FilmstripThumbnailWorker(source, executor)
+        worker.enqueue(
+            "nassmb://smb/r1/a.mkv",
+            listOf(ThumbSlot(1, 1.5)),
+            { _, _ -> },
+            {}
+        )
+
+        assertTrue(decodeEntered.await(3, TimeUnit.SECONDS))
+        val quiesced = CountDownLatch(1)
+        worker.cancelAndNotifyQuiesced { quiesced.countDown() }
+
+        assertFalse("取消确认不得早于在途 decode 退出", quiesced.await(100, TimeUnit.MILLISECONDS))
+        allowDecodeToFinish.countDown()
+        assertTrue("必须在源会话释放后确认静默", quiesced.await(3, TimeUnit.SECONDS))
+        assertTrue(sessionReleased.await(3, TimeUnit.SECONDS))
+        assertFalse("不得在 decode 仍运行时释放会话", releasedDuringDecode.get())
+
         worker.release()
         executor.shutdownNow()
     }

@@ -17,6 +17,7 @@
 #include "jni_utils.h"
 #include "log.h"
 #include "smb_stream.h"
+#include "thumbnail_cancel_state.h"
 #include "thumbnail_rgba_copy.h"
 
 extern "C" {
@@ -31,7 +32,7 @@ extern "C" {
 /* 独立于 g_mpv 的第二实例 handle */
 static mpv_handle *g_thumb = NULL;
 static char g_native_lib_dir[512] = {0};
-static std::atomic<bool> g_thumb_canceled{false};
+static thumbnail::CancelState g_thumb_cancel_state;
 static std::atomic<uint64_t> g_thumb_request_id{1};
 
 static int drain_events(mpv_handle *h) {
@@ -56,7 +57,7 @@ static int wait_request_and_event(
     bool command_replied = false;
     bool target_seen = false;
     while (elapsed < timeout_sec) {
-        if (g_thumb_canceled.load())
+        if (g_thumb_cancel_state.is_canceled())
             return -2;
         mpv_event *ev = mpv_wait_event(h, step);
         elapsed += step;
@@ -83,6 +84,30 @@ static inline mpv_node make_node_str(const char *s) {
     return r;
 }
 
+/* screenshot-raw 是同步命令；取消后必须释放命令结果并向上返回取消/失败。 */
+static int run_screenshot_raw(mpv_handle *h, mpv_node *result) {
+    if (!h || !result) return MPV_ERROR_INVALID_PARAMETER;
+    mpv_node c{}, c_args[3];
+    mpv_node_list c_array{};
+    c_args[0] = make_node_str("screenshot-raw");
+    c_args[1] = make_node_str("video");
+    c_args[2] = make_node_str("rgba");
+    c_array.num = 3;
+    c_array.values = c_args;
+    c.format = MPV_FORMAT_NODE_ARRAY;
+    c.u.list = &c_array;
+    const int command_result = mpv_command_node(h, &c, result);
+    if (command_result < 0) {
+        ALOGE("thumbSeekAndGrab: screenshot-raw failed");
+        return command_result;
+    }
+    if (g_thumb_cancel_state.is_canceled()) {
+        mpv_free_node_contents(result);
+        return -2;
+    }
+    return 0;
+}
+
 jni_func(jint, thumbCreate, jobject appctx) {
     if (g_thumb) {
         ALOGE("thumbCreate: already created");
@@ -91,7 +116,7 @@ jni_func(jint, thumbCreate, jobject appctx) {
 
     /* 浏览器可能先于主播放器创建 headless，必须先初始化 Bitmap JNI 缓存。 */
     init_methods_cache(env);
-    g_thumb_canceled.store(false);
+    g_thumb_cancel_state.reset();
 
     /* 获取 native library 目录，设置 LIBVA_DRIVERS_PATH 供 libva 查找 iHD_drv_video.so */
     if (g_native_lib_dir[0] == '\0') {
@@ -180,12 +205,12 @@ jni_func(void, thumbDestroy) {
         return;
     mpv_terminate_destroy(g_thumb);
     g_thumb = NULL;
-    g_thumb_canceled.store(false);
+    g_thumb_cancel_state.reset();
     ALOGV("thumbDestroy: ok");
 }
 
 jni_func(void, thumbCancel) {
-    g_thumb_canceled.store(true);
+    g_thumb_cancel_state.cancel();
     mpv_handle *thumb = g_thumb;
     if (!thumb)
         return;
@@ -206,7 +231,7 @@ jni_func(jint, thumbLoadFile, jstring juri) {
         mpv_command(g_thumb, stop_cmd);
         return 0;
     }
-    g_thumb_canceled.store(false);
+    g_thumb_cancel_state.reset();
     if (drain_events(g_thumb) < 0)
         return -1;
 
@@ -230,6 +255,8 @@ jni_func(jint, thumbLoadFile, jstring juri) {
         ALOGE("thumbLoadFile: FILE_LOADED timeout");
         return -2;
     }
+    if (g_thumb_cancel_state.is_canceled())
+        return -2;
 
     ALOGV("thumbLoadFile: ok");
     return 0;
@@ -238,7 +265,7 @@ jni_func(jint, thumbLoadFile, jstring juri) {
 jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint maxWidth, jint maxHeight) {
     if (!g_thumb || maxWidth <= 0 || maxHeight <= 0)
         return NULL;
-    g_thumb_canceled.store(false);
+    g_thumb_cancel_state.reset();
     if (drain_events(g_thumb) < 0)
         return NULL;
 
@@ -262,24 +289,12 @@ jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint maxWidth, jint maxHeight)
         ALOGE("thumbSeekAndGrab: PLAYBACK_RESTART timeout");
         return NULL;
     }
+    if (g_thumb_cancel_state.is_canceled())
+        return NULL;
 
     /* screenshot-raw 抓帧 */
     mpv_node result{};
-    {
-        mpv_node c{}, c_args[3];
-        mpv_node_list c_array{};
-        c_args[0] = make_node_str("screenshot-raw");
-        c_args[1] = make_node_str("video");
-        c_args[2] = make_node_str("rgba");
-        c_array.num = 3;
-        c_array.values = c_args;
-        c.format = MPV_FORMAT_NODE_ARRAY;
-        c.u.list = &c_array;
-        if (mpv_command_node(g_thumb, &c, &result) < 0) {
-            ALOGE("thumbSeekAndGrab: screenshot-raw failed");
-            return NULL;
-        }
-    }
+    if (run_screenshot_raw(g_thumb, &result) < 0) return NULL;
 
     /* 解析帧数据（复用 thumbnail.cpp 模式） */
     int w = 0, h = 0, stride = 0;
@@ -377,3 +392,32 @@ jni_func(jobject, thumbSeekAndGrab, jdouble tSec, jint maxWidth, jint maxHeight)
     ALOGV("thumbSeekAndGrab: ok t=%.1f %dx%d", (double)tSec, w, h);
     return bitmap;
 }
+
+#ifdef NASPLAYER_HOST_TEST
+extern "C" int thumbnail_host_test_wait_request_and_event(
+        mpv_handle *h,
+        unsigned long long request_id,
+        mpv_event_id target_event,
+        double timeout_sec) {
+    return wait_request_and_event(h, request_id, target_event, timeout_sec);
+}
+
+extern "C" void thumbnail_host_test_set_handle(mpv_handle *h) {
+    g_thumb = h;
+}
+
+extern "C" void thumbnail_host_test_reset_cancel(void) {
+    g_thumb_cancel_state.reset();
+}
+
+extern "C" int thumbnail_host_test_run_screenshot_raw(mpv_handle *h) {
+    mpv_node result{};
+    const int ret = run_screenshot_raw(h, &result);
+    if (ret == 0) mpv_free_node_contents(&result);
+    return ret;
+}
+
+extern "C" int thumbnail_host_test_is_canceled(void) {
+    return g_thumb_cancel_state.is_canceled() ? 1 : 0;
+}
+#endif

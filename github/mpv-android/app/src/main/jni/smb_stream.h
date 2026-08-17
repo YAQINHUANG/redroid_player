@@ -44,9 +44,10 @@ int smb_rename(long rootId, const char *oldPath, const char *newPath);
 int smb_unlink(long rootId, const char *path);
 int smb_rmdir(long rootId, const char *path);
 int smb_mkdir(long rootId, const char *path);
-int smb_move_to_trash(long rootId, const char *path, const char *trashRelPath);
+/* trashPath 是回收站内的精确唯一目标路径，不是回收站目录。 */
+int smb_move_to_trash(long rootId, const char *path, const char *trashPath);
 int smb_restore_from_trash(long rootId, const char *trashPath, const char *origPath);
-int smb_purge_from_trash(long rootId, const char *trashPath);
+int smb_purge_from_trash(long rootId, const char *trashPath, int isDirectory);
 int smb_verify_trash(long rootId, const char *trashRelPath);
 
 /* V1.5 文件复制：分块拷贝 src→dst（同根或跨根），临时文件 + 原子改名。
@@ -69,6 +70,37 @@ class ArchiveRemoteFileOps;
 
 /* 归档任务使用独立 SMB 连接，避免占用浏览会话并支持随机读写。 */
 archive::ArchiveRemoteFileOps *smb_create_archive_file_ops(long rootId);
+#endif
+
+#ifdef NASPLAYER_HOST_TEST
+extern "C" {
+struct SmbHostTestSessionSnapshot {
+    unsigned long long root_generation;
+    unsigned long long session_generation;
+    int session_exists;
+    int connected;
+    int has_context;
+};
+
+int smb_host_test_get_root_generation(long rootId, unsigned long long *generation);
+int smb_host_test_prepare_session(long rootId);
+int smb_host_test_lock_session(long rootId);
+int smb_host_test_unlock_session(long rootId);
+int smb_host_test_get_session_snapshot(
+        long rootId, SmbHostTestSessionSnapshot *snapshot);
+void smb_host_test_reset_invalidation_probe(void);
+int smb_host_test_invalidation_probe_entered(void);
+int smb_host_test_start_blocking_read(void);
+int smb_host_test_wait_read_started(int timeout_ms);
+int smb_host_test_wait_read_finished(int timeout_ms);
+int smb_host_test_read_result(void);
+void smb_host_test_cancel_read(void);
+int smb_host_test_read_quiescent(void);
+void smb_host_test_release_read(void);
+int smb_host_test_fake_pread(
+        struct smb2_context *, struct smb2fh *, unsigned char *,
+        unsigned int, unsigned long long);
+}
 #endif
 
 #endif

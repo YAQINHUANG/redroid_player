@@ -37,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.UUID
 
 private const val ARCHIVE_INSPECT_TAG = "ArchiveInspect"
 private const val ARCHIVE_EXTRACT_TAG = "ArchiveExtract"
@@ -240,10 +241,22 @@ class SmbRepository(
         }
     }
 
-    // 移动到回收站（B7: 文件正在播放时返回 FILE_IN_USE）
+    // 移动到回收站；旧调用保留，但 Native 也接收精确唯一目标路径。
     suspend fun moveToTrash(rootId: Long, path: String, trashRelPath: String): Int {
         if (!SmbPathPolicy.isSafeMutationPath(path) ||
             !SmbPathPolicy.isSafeMutationPath(trashRelPath)
+        ) {
+            return SmbErrorCode.PROTOCOL
+        }
+        val basename = path.substringAfterLast('/')
+        val trashPath = "${trashRelPath.trimEnd('/')}/.${UUID.randomUUID()}-$basename"
+        return moveToTrashExact(rootId, path, trashPath)
+    }
+
+    // 事务协调器使用此方法，确保 registry 中保存的就是 Native 实际 rename 目标。
+    suspend fun moveToTrashExact(rootId: Long, path: String, trashPath: String): Int {
+        if (!SmbPathPolicy.isSafeMutationPath(path) ||
+            !SmbPathPolicy.isSafeMutationPath(trashPath)
         ) {
             return SmbErrorCode.PROTOCOL
         }
@@ -257,7 +270,7 @@ class SmbRepository(
             if (isFileInUse(rootId, path)) {
                 return@withContext SmbErrorCode.FILE_IN_USE
             }
-            native.smbMoveToTrash(rootId, path, trashRelPath)
+            native.smbMoveToTrash(rootId, path, trashPath)
         }
     }
 
@@ -283,7 +296,7 @@ class SmbRepository(
     }
 
     // 从回收站彻底删除
-    suspend fun purgeFromTrash(rootId: Long, trashPath: String): Int {
+    suspend fun purgeFromTrash(rootId: Long, trashPath: String, isDirectory: Boolean): Int {
         if (!SmbPathPolicy.isSafeMutationPath(trashPath)) return SmbErrorCode.PROTOCOL
         return withContext(Dispatchers.IO) {
             val root = smbRootDao.getById(rootId) ?: return@withContext SmbErrorCode.NOT_FOUND
@@ -291,7 +304,7 @@ class SmbRepository(
                 SmbErrorCode.OK -> Unit
                 else -> return@withContext inject
             }
-            native.smbPurgeFromTrash(rootId, trashPath)
+            native.smbPurgeFromTrash(rootId, trashPath, isDirectory)
         }
     }
 
@@ -1165,18 +1178,32 @@ class SmbRepository(
     }
 
     // 确保 Native 映射表已包含该 rootId（解密密码后注入）；缺 JNI 时返回错误码而非崩溃
-    private fun ensureNativeRoot(root: SmbRootEntity): Int {
+    private suspend fun ensureNativeRoot(root: SmbRootEntity): Int {
         if (!SmbPathPolicy.isSafePath(root.subpath)) {
             return SmbErrorCode.PROTOCOL
         }
-        val pass = try {
-            encryptor.decrypt(root.encryptedPass)
-        } catch (e: Exception) {
-            // Keystore 不可用时从会话内存储取明文凭证
-            SmbSessionStore.get(root.host) ?: return SmbErrorCode.AUTH_FAILED
-        }
         return try {
-            native.smbAddRoot(root.id, root.host, root.port, root.user, pass, root.share, root.subpath)
+            SmbConfigRuntimeGate.withExclusive {
+                val latestRoot = smbRootDao.getById(root.id) ?: return@withExclusive SmbErrorCode.NOT_FOUND
+                if (!SmbPathPolicy.isSafePath(latestRoot.subpath)) {
+                    return@withExclusive SmbErrorCode.PROTOCOL
+                }
+                val pass = try {
+                    encryptor.decrypt(latestRoot.encryptedPass)
+                } catch (e: Exception) {
+                    // Keystore 不可用时从会话内存储取明文凭证
+                    SmbSessionStore.get(latestRoot.host) ?: return@withExclusive SmbErrorCode.AUTH_FAILED
+                }
+                native.smbAddRoot(
+                    latestRoot.id,
+                    latestRoot.host,
+                    latestRoot.port,
+                    latestRoot.user,
+                    pass,
+                    latestRoot.share,
+                    latestRoot.subpath
+                )
+            }
         } catch (e: UnsatisfiedLinkError) {
             android.util.Log.w("SmbRepository", "smbAddRoot JNI missing in this APK")
             SmbErrorCode.NATIVE_UNAVAILABLE

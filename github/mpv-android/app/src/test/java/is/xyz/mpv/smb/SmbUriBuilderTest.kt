@@ -49,4 +49,24 @@ class SmbUriBuilderTest {
         assertNull(rootId)  // r 后非数字，降级
         assertEquals("rMovies/test.mkv", path)
     }
+
+    @Test
+    fun `严格入口拒绝无root malformed和空路径`() {
+        listOf(
+            "nassmb://smb/Movies/test.mkv",
+            "nassmb://smb/rMovies/test.mkv",
+            "nassmb://smb/r1",
+            "nassmb://smb/r1/",
+        ).forEach { uri ->
+            assertNull("应拒绝 $uri", SmbUriBuilder.parseStrict(uri))
+        }
+    }
+
+    @Test
+    fun `严格入口只接受数字root和非空路径`() {
+        assertEquals(7L to "Movies/a.mkv", SmbUriBuilder.parseStrict("nassmb://smb/r7/Movies/a.mkv"))
+        assertEquals(1L to "%2e%2e/a.mkv", SmbUriBuilder.parseStrict("nassmb://smb/r1/%2e%2e/a.mkv"))
+        assertNull(SmbUriBuilder.parseStrict("nassmb://smb/r-1/a.mkv"))
+        assertNull(SmbUriBuilder.parseStrict("nassmb://smb/r9223372036854775808/a.mkv"))
+    }
 }

@@ -44,7 +44,7 @@ class TimelineReleaseSafetyWiringTest {
         assertTrue(
             "dispatchExactSeek must reject released controllers",
             dispatchBody.contains("released || mediaAccessSuspended") &&
-                dispatchBody.contains("return@execute")
+                dispatchBody.contains("return@executeForMediaAndGestureGeneration")
         )
     }
 
@@ -71,8 +71,13 @@ class TimelineReleaseSafetyWiringTest {
             setUriBody.indexOf("commandMediaGeneration = MpvCommandGate.currentMediaGeneration()") in
                 0 until setUriBody.indexOf("if (playbackUri != uri)")
         )
-        assertTrue(source.contains("MpvCommandGate.executeForMediaGeneration(commandGeneration)"))
+        assertTrue(source.contains("MpvCommandGate.executeForMediaAndGestureGeneration("))
+        assertTrue(source.contains("val gestureEpoch = MpvCommandGate.currentGestureEpoch()"))
+        assertTrue(source.contains("MpvCommandGate.invalidateGestureEpoch()"))
         assertTrue(source.contains("commandGeneration != MpvCommandGate.currentMediaGeneration()"))
+        assertTrue(source.contains("cancelAndNotifyQuiesced"))
+        assertTrue(source.contains("DENSITY_QUIESCENCE_TIMEOUT_MS"))
+        assertTrue(source.contains("densityMediaQuiesced"))
         assertTrue(dispatcherSource.contains("MpvCommandGate.executeForCurrentMedia(block)"))
         assertTrue(!source.contains("MpvCommandGate.execute {"))
     }
