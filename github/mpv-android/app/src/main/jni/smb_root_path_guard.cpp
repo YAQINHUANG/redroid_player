@@ -92,9 +92,6 @@ bool smb_decode_uri(char *dst, size_t dst_capacity, const char *src) {
             }
             *out++ = decoded;
             src += 3;
-        } else if (*src == '+') {
-            *out++ = ' ';
-            ++src;
         } else {
             *out++ = *src++;
         }

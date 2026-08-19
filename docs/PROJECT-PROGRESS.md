@@ -5,6 +5,47 @@
 
 **修订历史:**
 
+- V186 (2026-08-19): `192.168.192.159:5556` 已通过 ZeroTier 恢复为可用的 Redroid Android 13
+  x86_64 目标；在不清数据、不改真实 SMB 配置和不写用户媒体的前提下，以 `adb install -r -t` 安装
+  V185 Candidate，设备 APK SHA-256 为
+  `A2AF1E94ADE6445B17D4480C0140D98547C4C2D6E58EDE05E2348A10300A08D3`，与 Candidate 精确匹配，
+  外部、APK 内嵌及绑定 Native SHA-256 均为
+  `963C144B2F71F0247B07DCA3C087E479F8EDA5CCF125C2E5A52312D345B45202`。只读真实 SMB 播放
+  `X-Men.First.Class.2011.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.5.1-FGT.mkv` 时，Native 确认大小
+  `45123402084`，随后出现 `Opening done`、`file-loaded`、首帧和音视频播放，播放位置从
+  `2939000` 增长到 `2979366` ms；大文件播放黑屏和进度不动在当前 Candidate 上未复现。用户随后人工
+  完成播放和返回操作，设备历史记录到大小 `7685807875` 的《画江湖之天罡》播放位置 `600880` ms；
+  返回后 Launcher 为 `topResumedActivity`，Activity/Window 中无 `MPVActivity` 或播放器确认对话框。
+  含字面 `HDR+` 的“黑鹰坠落”目录已由 Native `list_dir` 按原名打开，证明 `+` 未被改为空格；但该片
+  本身未形成 `Opening done` 或播放历史，因此不记为该具体文件播放 PASS。当前 Candidate 的 Home 场景为
+  `LAUNCH_PASS`、fatal/ANR 为 0，设备 provenance 为 `EXACT_APK_HASH_MATCH`。未操作 5555、未清数据、
+  未修改真实 SMB 配置、未写或删除用户媒体、未执行 commit/push。
+- V185 (2026-08-19): 在已发布 HEAD `cc050ed3568dfd24bc7d2a37ef0e30e30c438a7a` 的未提交工作树上，
+  确定性定位并整改大文件播放黑屏的两条独立启动路径缺陷：异步 SMB 配置完成后注册
+  `SurfaceHolder.Callback` 可能错过已创建 Surface，现由可测试生命周期协调器补偿当前有效 Surface、避免
+  重复 attach/load，并在重建时恢复当前 VO；Native SMB URI 解码不再把字面 `+` 错误转换为空格，仍仅对
+  `%2B/%2b` 解码加号并保持 traversal、反斜杠、冒号、NUL 和输出溢出 fail-closed。播放器返回键保留
+  删除忙碌、锁定 UI、时间线详情三个前置分支，其余情况直接退出，不再显示播放列表确认框或设置项。
+  三项均完成确定性 RED→GREEN；Native Host 全套通过，无过滤 QA/Debug 兼容入口以 `--rerun-tasks`
+  重新执行后为 159 suites、984 tests、0 failure、0 error、0 skipped，Candidate 构建成功且无 QA seam。
+  Candidate APK SHA-256 为 `A2AF1E94ADE6445B17D4480C0140D98547C4C2D6E58EDE05E2348A10300A08D3`，
+  WSL、外部及 APK 内 Native SHA-256 均为
+  `963C144B2F71F0247B07DCA3C087E479F8EDA5CCF125C2E5A52312D345B45202`；provenance 绑定为
+  `HEAD_PLUS_WORKTREE_SNAPSHOT`、`releaseEligible=false`。独立代码审核无 Critical/代码 Required；其
+  验证 Required 已由上述无过滤全量测试关闭。`10.144.144.1:5556` 在安装前从 ADB 列表消失，主动连接及
+  TCP 5556/80 均超时，因此 Candidate 未安装、APK 哈希未设备绑定，含 `+` 的同一大文件、45.1 GB 文件、
+  小文件、`time-pos` 增长和直接退出设备验收均为 `【外部条件阻断】`。未操作 5555、未清数据、未修改真实
+  SMB 配置、未写用户媒体、未执行 commit/push。
+- V184 (2026-08-18): 重新锁定根仓 HEAD `cc050ed3568dfd24bc7d2a37ef0e30e30c438a7a`，远端同分支
+  SHA 一致，工作树干净。用户提供的 `10.144.144.1:5556` 确认为 Redroid Android 13 x86_64；当前
+  Candidate APK SHA-256 为 `57051155269DA5A60958CDCF37FB0444958267597026228ABEC335A78FE7AAC0`，
+  内嵌及外部 Native SHA-256 为 `C1AE2FF7C35773132229311A7EECB8734F9C10C96F3105791D6C5575F1FD8173`，
+  通过 `adb install -r -t` 安装后设备 APK 哈希精确匹配，设备 provenance 为 `EXACT_APK_HASH_MATCH`。
+  当前 Candidate 的 Home 启动记录为 `LAUNCH_PASS`，PID `6373`，fatal/ANR 为 0；既有 SMB 配置只读打开
+  `transfer_test/timeline_4k_smb_100s.mp4`，Native 日志确认文件大小 `253294414`、`Opening done`，
+  播放启动记录为 `LAUNCH_PASS`，fatal/ANR 为 0。#6/#7 的人工双指时间窗仍为 `MANUAL_GESTURE_NOT_RUN`；
+  本机未找到 scrcpy，`http://10.144.144.1` 仅为 fnOS 页面，不能据此伪造人工触控证据。本轮未操作 5555、
+  未修改真实 SMB 配置、未操作用户媒体、未执行 commit/push。
 - V183 (2026-08-17): 根据产品需求和用户澄清重新分层验收证据。项目目标环境明确为 Redroid Android 13
   x86_64，操作方式包括 scrcpy、鼠标和触控模拟；因此缺少非 Redroid 实体 Android 不能作为 Issues #1-#8
   本地整改或 Redroid 目标运行时的前置阻断。当前 `10.144.144.1:5556` 已确认是 Redroid，Candidate
@@ -358,7 +399,7 @@
 | 层级 | 当前结论 | 说明 |
 | --- | --- | --- |
 | 本地整改 | `LOCAL_REMEDIATION_CODE_GREEN` | #1-#8 的 Kotlin、Native、Host 和 Android 定向门禁按当前工作树已通过；#5/#7 的 Host 测试是真实 Native/Host 行为测试，不以 source-string test 代替。 |
-| Redroid 目标运行时 | `REDROID_RUNTIME_PASS` | `10.144.144.1:5556` 为 `redroid13_x86_64`；当前 Candidate APK SHA-256 精确匹配，Home 启动和现有 SMB 根只读枚举、文件打开、播放启动已绑定当前 provenance。 |
+| Redroid 目标运行时 | `REDROID_RUNTIME_PASS` | `10.144.144.1:5556` 为 `redroid13_x86_64`；当前 Candidate APK SHA-256 为 `57051155269DA5A60958CDCF37FB0444958267597026228ABEC335A78FE7AAC0` 且设备精确匹配，Home 启动和现有 SMB 根只读枚举、文件打开、播放启动已绑定当前 provenance。 |
 | #6/#7 人工双指 | `MANUAL_GESTURE_NOT_RUN` | 冻结 Issue 仍要求人工双指并审计 Pinch 时间窗；ADB 注入不能替代。该项是独立的人工运行时证据，不等于要求非 Redroid 实体 Android。 |
 | 非 Redroid 实体 Android | `NOT_APPLICABLE` | 产品目标为 Redroid x86_64；实体 Android 只在声明跨硬件兼容性时另行验收，不是本轮 #1-#8 整改前置条件。 |
 

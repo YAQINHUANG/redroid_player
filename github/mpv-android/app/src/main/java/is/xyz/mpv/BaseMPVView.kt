@@ -18,6 +18,50 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
     @Volatile
     private var destroyed = false
 
+    private var voInUse: String = "gpu"
+
+    private val surfaceLifecycle = SurfaceLifecycleCoordinator(
+        object : SurfaceLifecycleCoordinator.Operations {
+            override fun observeProperties() = this@BaseMPVView.observeProperties()
+
+            override fun addCallback() = holder.addCallback(this@BaseMPVView)
+
+            override fun attachSurface() {
+                Log.w(TAG, "attaching surface")
+                MPVLib.attachSurface(holder.surface)
+            }
+
+            override fun setSurfaceSize(width: Int, height: Int) {
+                MPVLib.setPropertyString("android-surface-size", "${width}x$height")
+            }
+
+            override fun enableForceWindow() {
+                MPVLib.setOptionString("force-window", "yes")
+            }
+
+            override fun disableForceWindow() {
+                MPVLib.setPropertyString("force-window", "no")
+            }
+
+            override fun loadFile(path: String) {
+                MPVLib.command(arrayOf("loadfile", path))
+            }
+
+            override fun setVo(vo: String) {
+                MPVLib.setPropertyString("vo", vo)
+            }
+
+            override fun restoreVo() {
+                MPVLib.setPropertyString("vo", voInUse)
+            }
+
+            override fun detachSurface() {
+                Log.w(TAG, "detaching surface")
+                MPVLib.detachSurface()
+            }
+        }
+    )
+
     /**
      * Initialize libmpv.
      *
@@ -54,8 +98,7 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
         // need to idle at least once for playFile() logic to work
         MPVLib.setOptionString("idle", "once")
 
-        holder.addCallback(this)
-        observeProperties()
+        surfaceLifecycle.initialize(currentSurfaceState(holder))
     }
 
     /**
@@ -66,6 +109,7 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
     fun destroy() {
         if (destroyed) return
         destroyed = true
+        surfaceLifecycle.destroy()
         // Disable surface callbacks to avoid using uninitialized mpv state
         holder.removeCallback(this)
 
@@ -77,16 +121,12 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
 
     protected abstract fun observeProperties()
 
-    private var filePath: String? = null
-
     /**
      * Set the first file to be played once the player is ready.
      */
     fun playFile(filePath: String) {
-        this.filePath = filePath
+        surfaceLifecycle.playFile(filePath)
     }
-
-    private var voInUse: String = "gpu"
 
     /**
      * Sets the VO to use.
@@ -101,35 +141,26 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         if (destroyed) return
-        MPVLib.setPropertyString("android-surface-size", "${width}x$height")
+        surfaceLifecycle.onSurfaceChanged(SurfaceLifecycleState(holder.surface.isValid, width, height))
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         if (destroyed) return
-        Log.w(TAG, "attaching surface")
-        MPVLib.attachSurface(holder.surface)
-        // This forces mpv to render subs/osd/whatever into our surface even if it would ordinarily not
-        MPVLib.setOptionString("force-window", "yes")
-
-        if (filePath != null) {
-            MPVLib.command(arrayOf("loadfile", filePath as String))
-            filePath = null
-        } else {
-            // We disable video output when the context disappears, enable it back
-            MPVLib.setPropertyString("vo", voInUse)
-        }
+        surfaceLifecycle.onSurfaceCreated(currentSurfaceState(holder))
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         if (destroyed) return
-        Log.w(TAG, "detaching surface")
-        MPVLib.setPropertyString("vo", "null")
-        MPVLib.setPropertyString("force-window", "no")
-        // Note that before calling detachSurface() we need to be sure that libmpv
-        // is done using the surface.
-        // FIXME: There could be a race condition here, because I don't think
-        // setting a property will wait for VO deinit.
-        MPVLib.detachSurface()
+        surfaceLifecycle.onSurfaceDestroyed()
+    }
+
+    private fun currentSurfaceState(holder: SurfaceHolder): SurfaceLifecycleState {
+        val frame = holder.surfaceFrame
+        return SurfaceLifecycleState(
+            valid = holder.surface.isValid,
+            width = frame?.width() ?: 0,
+            height = frame?.height() ?: 0,
+        )
     }
 
     companion object {

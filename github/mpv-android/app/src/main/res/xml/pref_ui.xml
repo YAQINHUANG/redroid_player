@@ -33,11 +33,4 @@
         android:entryValues="@array/background_play_values"
         android:title="@string/pref_no_ui_pause_title" />
 
-    <SwitchPreferenceCompat
-        android:defaultValue="true"
-        app:iconSpaceReserved="false"
-        android:key="playlist_exit_warning"
-        android:summary="@string/pref_playlist_exit_warning_summary"
-        android:title="@string/pref_playlist_exit_warning_title" />
-
 </PreferenceScreen>

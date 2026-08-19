@@ -422,7 +422,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var useTimeRemaining = false
 
     private var ignoreAudioFocus = false
-    private var playlistExitWarning = true
     private var newIntentReplace = false
 
     private var smoothSeekGesture = false
@@ -853,7 +852,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         this.showMediaTitle = prefs.getBoolean("display_media_title", false)
         this.useTimeRemaining = prefs.getBoolean("use_time_remaining", false)
         this.ignoreAudioFocus = prefs.getBoolean("ignore_audio_focus", false)
-        this.playlistExitWarning = prefs.getBoolean("playlist_exit_warning", true)
         this.newIntentReplace = prefs.getBoolean("new_intent_replace", false)
         this.smoothSeekGesture = prefs.getBoolean("seek_gesture_smooth", false)
         // V2-INTERACT-1 切片 A：长按倍速目标速度（默认 2.0）
@@ -2358,33 +2356,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun onBackPressedImpl() {
-        if (deleteBusy) return
-        if (lockedUI)
-            return showUnlockControls()
-
-        if (binding.timelineDetailRoot.isVisible) {
-            timelineController?.closeDetail()
-            return
-        }
-
-        val notYetPlayed = psc.playlistCount - psc.playlistPos - 1
-        if (notYetPlayed <= 0 || !playlistExitWarning) {
-            finishWithResult(RESULT_OK, true)
-            return
-        }
-
-        val restore = pauseForDialog()
-        with (AlertDialog.Builder(this)) {
-            setMessage(getString(R.string.exit_warning_playlist, notYetPlayed))
-            setPositiveButton(R.string.dialog_yes) { dialog, _ ->
-                dialog.dismiss()
-                finishWithResult(RESULT_OK, true)
-            }
-            setNegativeButton(R.string.dialog_no) { dialog, _ ->
-                dialog.dismiss()
-                restore()
-            }
-            create().show()
+        when (resolvePlayerBackAction(deleteBusy, lockedUI, binding.timelineDetailRoot.isVisible)) {
+            PlayerBackAction.BLOCK -> Unit
+            PlayerBackAction.SHOW_UNLOCK -> showUnlockControls()
+            PlayerBackAction.CLOSE_TIMELINE -> timelineController?.closeDetail()
+            PlayerBackAction.EXIT -> finishWithResult(RESULT_OK, true)
         }
     }
 
@@ -2588,7 +2564,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     }
                     null
                 } else {
-                    path
+                    // exported Activity 的 custom extra 同样可能来自外部调用方。
+                    val uri = Uri.parse(path)
+                    if (uri.scheme.equals("nassmb", ignoreCase = true)) resolveUri(uri) else path
                 }
             }
         }
