@@ -51,6 +51,26 @@ Local Codex 在已批准范围内负责需求产品化、基线和风险判定�
 对本项目，该责任覆盖 Android 播放器产品规划、Native/JNI/SMB 设计、播放队列与时间线、文件/压缩/TXT 编辑、
 Host/Native/APK/设备测试编排、发布候选与最终交付。
 
+## 项目级交付政策
+
+```text
+PROJECT_DELIVERY_POLICY = CODEX_FULL_DELIVERY
+FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
+```
+
+用户提出产品目标后，Local Codex 将其转换为技术范围 `X`，并在连续工作模式、范围 `X`、Freeze 和既定门禁均
+满足时，自主完成普通技术选择、Slice、开发、Host/构建验证和正常 GitHub 流程（Issue、分支、PR、commit、push、
+Review 回复）。用户无需逐项裁决普通架构、Schema、并发、测试、Bug 修复方式、Slice 顺序或普通 Git 操作；
+用户提出的更严格限制始终优先。
+
+常设授权只覆盖产品目标内的软件、Host、构建和正常 GitHub 工作，不会把审核后提交模式改为连续模式。任何
+审核后提交任务仍默认在完成报告后停止，只有当前任务明确批准时才可 `commit` 或 `push`。
+
+它不覆盖超出产品目标的新功能、新且未冻结的三级风险、冻结契约变更、密码/2FA/CAPTCHA、新增付费、不可逆真实
+数据删除、高风险生产写操作、force push、history rewrite、自动 merge、绕过保护或用户最终产品验收。对本项目，
+它还不覆盖 `192.168.192.159:5555` 的任何写操作、未经任务授权的 5556 操作、真实 NAS/SMB 写入、用户媒体删除、
+清除既有 SMB 配置、真机人工触控验收，以及 `libmpv`、`libsmb2`、`mpvKt` 等第三方仓修改。
+
 ## 工作模式
 
 ### 审核后提交模式（默认）
@@ -65,16 +85,12 @@ Host/Native/APK/设备测试编排、发布候选与最终交付。
 
 ### 连续工作模式
 
-仅在用户明确授权时启用。它保留完整的外环 1→5 与每个已批准切片的内环①→⑧，不能压缩为
-“开发 → 测试 → 提交”。只取消已批准切片之间的等待点，不得自动跨阶段。
+连续模式在当前产品任务明确启用后生效。它保留完整的外环 1→5 与每个已批准切片的内环①→⑧，不能压缩为
+“开发 → 测试 → 提交”。只取消范围 `X` 内已批准切片之间的等待点，不得自动跨阶段。
 
-用户明确把技术和流程委托给 Local Codex，并冻结批准范围 `X` 时，可启用
-`FULL_DELIVERY_DELEGATION = ENABLED`。它是连续工作模式的配置，不是第四种工作模式；在范围 `X` 内，
-Local Codex 可自行决定普通技术方案、Slice、测试、整改、Issue、分支、PR、commit 和 push，但不能扩大
-范围 `X` 或跳过 Freeze、独立审核、测试、证据和安全门。
-
-该委托不覆盖真实 NAS 写入、用户媒体删除、5555 写操作、未经当前任务明确授权的 5556 安装或清数据，
-以及真机人工触控验收。
+`FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 是连续模式的项目级配置，不是第四种工作模式。在范围 `X`
+已冻结、全部门禁通过且不存在硬停条件时，Local Codex 可自行完成普通技术方案、Slice、测试、整改、Issue、分支、
+PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核、测试、证据和安全门。
 
 完整编排、阶段切换门、总验收和停止条件见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -103,8 +119,8 @@ Local Codex 可自行决定普通技术方案、Slice、测试、整改、Issue�
 - `redroid_player-Web-C`：仅处理严重分歧、三级数据/安全争议、正式 Release 与最终交付复核。
 
 三者必须使用相互独立的 Project-only memory。任何网页交接必须遵守
-[浏览器中继合同](docs/AI-BROWSER-RELAY.md)：目标是 ChatGPT 网页版普通 Chat，模型必须为 `Pro`，预期模型为
-`GPT-5.6 Sol Pro`；界面、账号、额度或模型 fallback 不能确认时 fail-closed。
+[浏览器中继合同](docs/AI-BROWSER-RELAY.md)：目标是 ChatGPT 网页版普通 Chat，可观察模型必须为 `Pro`，其映射为
+`GPT-5.6 Sol Pro`；若页面只显示 `Pro` 则记录映射后继续，界面、账号、额度或模型 fallback 不能确认时 fail-closed。
 
 用户只会因真实产品语义、密码/2FA/CAPTCHA、付费、私有材料、不可逆真实数据或高风险环境、项目硬门、
 范围 `X` 完成或最终产品验收而被中断。关键裁决或阻断码为 `【审核问题无效】`、`【架构冲突】`、
@@ -120,7 +136,8 @@ Local Codex 可自行决定普通技术方案、Slice、测试、整改、Issue�
 | 三级 | 新阶段或新需求、重大架构、SMB 会话/锁/generation 状态所有权、Native/JNI 核心生命周期、并发模型、数据格式或持久化模型、Breaking API、播放器核心队列或状态机重大变化、时间线核心架构、安全边界或破坏性文件操作语义 |
 
 三级风险必须先完成 `A/B/C 方案 → 独立对抗审核 → 修订 → Local 可实施性审核 → 冻结`。
-风险等级不直接授予 `commit` 或 `push` 权限；Git 权限始终由工作模式与用户明确授权决定。
+风险等级不直接授予 `commit` 或 `push` 权限；Git 权限始终由当前工作模式、范围 `X`、常设授权、既定门禁与用户更严格
+限制共同决定。
 
 ## 独立审核
 
@@ -167,8 +184,9 @@ Native、Candidate、QA、Host runner、Markdownlint、CodeGraph 与真机测试
 
 ## Git 停止规则与完成报告
 
-除用户逐项明确授权，或在已冻结范围 `X` 内明确启用 `FULL_DELIVERY_DELEGATION` 外，不执行 `git add`、
-`git commit`、`git push`、force push、自动 merge、破坏性 Git 操作或设备/数据操作。连续模式遇到新三级风险、
+审核后提交模式下，除用户当前任务明确批准外，不执行 `git add`、`git commit`、`git push`、PR、merge 或破坏性
+Git 操作。连续模式仅可在范围 `X` 已冻结且常设授权生效时完成范围内的正常 GitHub 操作；始终禁止 force push、
+history rewrite、自动 merge、绕过保护及破坏性设备/数据操作。连续模式遇到新三级风险、
 `【架构冲突】`、`【计划冲突】`、
 `【外部条件阻断】`、范围外 P0/P1、Native/Host 或必需真机门禁失败、冻结需求/架构修改、未授权 NAS、
 账号、密钥、生产环境或只读 5555 操作时必须停止。提交前必须完成独立审核、相关验证、
