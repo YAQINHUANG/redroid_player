@@ -5,6 +5,8 @@
 - V1 (2026-08-24): 建立 Web A/B/C 的普通 Chat、Pro 模型、会话、Prompt、输出、恢复和 GitHub 交接合同。
 - V2 (2026-08-24): 增加连续模式下的条件式自动中继、Relay Preflight、`.ai/` 持久状态、网页信任边界、
   Review/Fix SHA 与 Integration Gate 对齐；不改变项目硬门。
+- V3 (2026-08-24): 对齐产品任务自动派发与 `P → Freeze → X` 两阶段授权；补强 Fix Review、Relay Lock 和
+  Pre-/Final-Integration 时序，不改变项目硬门。
 
 ## 定位与非目标
 
@@ -16,21 +18,34 @@
 [AI 工程流程](AI-ENGINEERING-WORKFLOW.md) 已授予的权限；网页结论始终是技术意见，不替代本地独立审核、测试、
 Freeze、Integration Gate 或项目硬门。网页不得直接写入本地代码、真实数据、设备、SMB/NAS 或 GitHub。
 
-当前处于审核后提交模式时，中继只允许准备或只读检查；不得启动浏览器、发送 Prompt、创建 Chat、Issue、分支、PR
-或提交。本文件只定义未来连续模式下的受控自动中继，不在当前任务中执行该行为。
+`TASK_INTENT = AUDIT_OR_GOVERNANCE` 或 `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` 的审核后提交任务，中继只允许准备
+或只读检查；不得启动浏览器、发送 Prompt、创建 Chat、Issue、分支、PR 或提交。`TASK_INTENT = PRODUCT_DELIVERY`
+的 C2/C3 是受限例外：它可在产品意图信封 `P` 下自动交接网页设计，但仍不是连续工作模式，也没有实现或 Git 权限。
 
 ## 条件式自动中继权限
 
-当且仅当下列条件同时成立，Local Codex 才可以自动打开 Built-in Browser 或 Codex Chrome 扩展、进入普通 Chat、
-选择对应 Project 与 `Pro`、发送 Prompt、监控输出、保存裁决、返回本地继续开发或整改，并使用 GitHub 工具完成
-范围内的正常流程：
+### C2/C3：产品发现与设计路径
 
-1. 当前处于连续工作模式。
-2. `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 生效。
-3. 当前动作属于已冻结范围 `X`。
-4. Relay Preflight 通过。
-5. 不存在安全、模型、登录或外部条件阻断。
-6. 网页动作不突破项目专属硬门。
+当且仅当下列条件同时成立，Local Codex 才可以为 C2 或 C3 自动打开 Built-in Browser 或 Codex Chrome 扩展、进入
+普通 Chat、选择对应 Project 与 `Pro`、发送经去重的设计 Prompt 并监控输出：
+
+1. `TASK_INTENT = PRODUCT_DELIVERY` 且有效 `Product Intent Envelope P` 已在 C0 建立。
+2. `Freeze reference = pending` 被明确记录；不得把它伪装为范围 `X`。
+3. Relay Preflight 通过。
+4. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
+
+`P` 路径只允许 C2 Web A 设计和 C3 Web B 独立设计审核。它不允许修改实现、创建 Issue、commit、push、数据/设备/
+SMB/NAS 写入或任何 C6 之后的动作。
+
+### C6 及之后：冻结范围的交付路径
+
+当且仅当下列条件同时成立，Local Codex 才可以在 C6 及之后自动交接网页、继续实施或使用 GitHub 工具完成范围内的
+正常流程：
+
+1. C5 已完成并建立 `Implementation Scope X`，Freeze reference 可复核。
+2. 当前处于连续工作模式，且 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 对当前 `X` 内动作生效。
+3. Relay Preflight 通过。
+4. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
 
 任一条件不满足时必须 fail-closed。自动中继不可用但人工交接仍可安全完成时，记录 `MANUAL_WEB_HANDOFF`；人工交接
 也不可用时输出 `【网页交接条件阻断】`。不得跳过 Web 审核或把不可用的自动中继伪装成已闭环。
@@ -44,7 +59,8 @@ Freeze、Integration Gate 或项目硬门。网页不得直接写入本地代码
   且其设置已经传播。
 - 模型选择器可以选择 `Pro`，没有额度、fallback 或模型切换提示。
 - `.ai/` 已被 Git 忽略，本地 relay-state 可读写，且 `git`、`gh` 或 GitHub Connector/API 可用。
-- 当前分支、Baseline SHA、范围 `X`、Freeze reference 以及需要时的 Review/Fix SHA 可确认。
+- 当前分支和 Baseline SHA 可确认；C2/C3 必须确认 `P` 与 `Freeze reference = pending`，C6 及之后必须确认范围 `X`、
+  Freeze reference 以及需要时的 Review/Fix SHA。
 
 Preflight 不通过时不得发送 Prompt。满足人工交接条件时记录 `MANUAL_WEB_HANDOFF`；否则输出
 `【网页交接条件阻断】`，并保留失败证据。
@@ -107,8 +123,9 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | `Baseline SHA` | 本轮开始时重新确认的 SHA |
 | `Target SHA` | 待审核或待比较的真实 SHA；尚无时明确 `NOT_CREATED` |
 | `Review SHA` / `Fix SHA` | C8 首次审核 SHA / C10 修复后 SHA；不适用时明确原因 |
-| `Freeze Reference` | Scope、Architecture、Plan Freeze 的可复核引用 |
-| `Approved Scope X` | 已冻结的产品范围、非目标和退出条件 |
+| `Authorization Basis` | C2/C3 为 `Product Intent Envelope P`；C6 及之后为 `Implementation Scope X` 与常设授权 |
+| `Freeze Reference` | C2/C3 明确 `pending`；C6 及之后为 Scope、Architecture、Plan Freeze 的可复核引用 |
+| `Approved Scope X` | C2/C3 明确 `NOT_CREATED`；C6 及之后为已冻结的产品范围、非目标和退出条件 |
 | `Stage ID` / `Slice ID` | 当前阶段和切片；不适用时明确原因 |
 | `Role` | `WEB_A`、`WEB_B` 或 `WEB_C` |
 | `ChatGPT Project` | 与角色匹配的固定 Project |
@@ -121,8 +138,8 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | `Prompt SHA256` | 发送前计算的完整 Prompt 哈希 |
 | `Started At` / `Retry Count` | 开始时间和当前重试次数 |
 
-`Approved Scope X` 不能由历史计划、未提交代码或网页建议推断；分支、基线 SHA、阶段、Freeze 契约、Review/Fix SHA
-或 Reviewer 角色变化后，先重新确认本表再交接。
+`P`、`Approved Scope X` 或 Freeze reference 均不能由历史计划、未提交代码或网页建议推断；分支、基线 SHA、阶段、
+Freeze 契约、Review/Fix SHA 或 Reviewer 角色变化后，先重新确认本表再交接。
 
 ## Chat 隔离、Prompt 与防重复
 
@@ -139,8 +156,9 @@ YYYYMMDD-<branch>-<sha8>-WEB-C-RELEASE-GATE
 发送 Prompt 前计算 `Prompt SHA256`，并记录 Chat ID、Prompt Hash、最后一条用户消息和发送状态。页面卡顿或恢复后，
 必须先核对该 Prompt 是否已经发送；不得重复发送同一 Prompt 形成两个并发技术结论。
 
-Prompt 必须携带会话合同中的基线、目标、范围 `X`、阶段、切片、角色、明确问题、非目标、所需裁决字段、
-证据边界与禁止操作。Relay State 和 Prompt 均不得保存或粘贴 SMB 凭证、用户媒体真实完整路径、NAS 私有地址、
+C2/C3 Prompt 必须携带会话合同中的基线、目标、`P`、`Freeze reference = pending`、角色、明确问题、非目标、
+所需裁决字段、证据边界与禁止操作，不得声称已有 `X`。C6 及之后的 Prompt 必须携带当前范围 `X`、Freeze reference、
+阶段、切片和对应 SHA。Relay State 和 Prompt 均不得保存或粘贴 SMB 凭证、用户媒体真实完整路径、NAS 私有地址、
 设备认证信息、密码、Token、Cookie、2FA、CAPTCHA、私钥、未脱敏真实数据或敏感完整 URL。网页不能被要求直接
 执行本地命令、修改仓库、设备、数据、NAS 或 GitHub。
 
@@ -160,6 +178,18 @@ WEB_C_RELEASE_GATE: PASS | PASS_WITH_DECLARED_LIMITS | FAIL | BLOCKED
 ```
 
 缺少规定字段、没有基线证据或把外部阻断写成通过时，不得进入下一环。
+
+`WEB_B_FIX_REVIEW` 的状态转移固定为：
+
+```text
+PASS             → C11
+CONDITIONAL_PASS → 留在 C10；逐条满足条件、补齐证据，并由 Web B 在当前 Fix SHA 重新输出 PASS
+FAIL             → 留在 C10
+BLOCKED          → STOP
+```
+
+Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致代码、配置、依赖或构建变化时，旧的 Fix Review 和
+后续阶段验收均失效，必须以新的当前 Fix SHA 重新审核。
 
 ### 完成检测
 
@@ -207,23 +237,44 @@ WEB_C_RELEASE_GATE: PASS | PASS_WITH_DECLARED_LIMITS | FAIL | BLOCKED
 `.ai/` 必须被 Git 忽略，不得提交。它不得存储密码、Token、Cookie、2FA、CAPTCHA、私钥、未脱敏真实数据、
 敏感完整 URL、SMB 凭证、用户媒体真实完整路径、NAS 私有地址或设备认证信息。
 
-`relay-state.json` 至少记录 Repository、Branch、Baseline SHA、Review SHA、Fix SHA、Freeze reference、Scope X、
-Stage/Slice、当前 Flow C 状态、Web Role、Project、Chat ID、Prompt SHA256、send status、retry count、
-observation budget、verdict、next action 和 last successful timestamp。中继状态机为：
+每次写入、保留或交接 `.ai/` 内容前，都必须完成 `REDACTION_CHECK: PASS`：检查并拒绝上述敏感字段、SMB 凭证、
+用户媒体真实完整路径、NAS 私有地址、设备认证信息和未经脱敏的完整 URL。检查失败时不得落盘或发送，并输出
+`【网页交接条件阻断】`。
+
+`.ai/` 只保留当前任务恢复所需的最小脱敏状态。任务完成或 `BLOCKED` 后，必须立即释放并清理 Relay Lock、临时文件和
+不再需要的 relay-state；只有明确需要恢复或审计时，才可保留脱敏 handoff，最长 7 个自然日，到期必须删除。保留期间
+不得作为新任务的授权或证据替代；清理结果只记录是否成功，不记录敏感内容。
+
+`relay-state.json` 至少记录 Repository、Branch、Baseline SHA、`TASK_INTENT`、授权依据（`P` 或 `X`）、Review SHA、
+Fix SHA、Freeze reference、Scope X、Stage/Slice、当前 Flow C 状态、Web Role、Project、Chat ID、Prompt SHA256、
+send status、retry count、observation budget、verdict、next action 和 last successful timestamp。中继状态机为：
 
 ```text
 NOT_STARTED → PREFLIGHT_OK → PROMPT_SENT → OUTPUT_VERIFYING
 → OUTPUT_ACCEPTED | BLOCKED | HANDOFF_READY
 ```
 
-每次状态写入必须先写临时文件、`flush`/`fsync`、原子 rename、更新 lock，并记录前态与后态。同一仓库只允许一个
-有效 Relay Lock。进程或浏览器重启后必须依次读取 relay-state、验证 Git 基线、验证 Chat 与最后一条 Prompt、确认
-Prompt 是否已经发送，再决定等待、恢复或重发；不得仅凭本地状态认定网页审核 `PASS`，也不得重复发送同一 Prompt。
+`relay-lock.json` 至少记录：
 
-流程 C 的权威交付状态是 C0 用户需求接入至 C15 Final Release/Tag/Issue Close，完整定义见
-[AI 工程流程](AI-ENGINEERING-WORKFLOW.md)。中继只在 C2、C3、C9、C10、C11 或 C12 形成网页意见；C4 的 Local
-技术裁决、C5 Freeze、C7 本地开发闭环、C8 的 Review SHA、C10 的 Fix SHA、C12.5 Integration Gate、C13 交付、
-C14 用户验收和 C15 发布均不能由网页替代。
+| 字段 | 要求 |
+| --- | --- |
+| `owner_id` | 当前中继拥有者的稳定标识。 |
+| `process_session_identity` | 进程与会话身份，供恢复时确认 owner 是否仍存活。 |
+| `acquired_at` / `heartbeat_at` / `lease_expires_at` | 获取、心跳和租约到期时间。 |
+| `fencing_token` | 单调递增的栅栏令牌；旧 owner 的任何写入必须被拒绝。 |
+| `Repository` / `Branch` / `Baseline SHA` | 本次有效锁绑定的真实 Git 基线。 |
+| `state_version` | 对应 relay-state 的版本，用于检测陈旧写入。 |
+
+每次状态或锁写入必须先写临时文件、`flush`/`fsync`、原子 rename、校验 owner 与 `fencing_token`，再记录前态与后态。
+同一仓库只允许一个有效 Relay Lock。禁止盲目抢占旧锁；租约到期本身不足以接管。只有确认旧 owner 已终止、租约已失效、
+Git/Chat 基线一致，并重新完成 Preflight 后，才可由新 owner 创建新的 `fencing_token` 恢复。进程或浏览器重启后必须
+依次读取 relay-state、验证 Git 基线、验证 Chat 与最后一条 Prompt、确认 Prompt 是否已经发送，再决定等待、恢复或重发；
+不得仅凭本地状态认定网页审核 `PASS`，也不得重复发送同一 Prompt。
+
+流程 C 的权威交付状态是 C0 用户需求接入至 C15 Final Integration Gate、merge/tag/release/Issue Close，完整定义见
+[AI 工程流程](AI-ENGINEERING-WORKFLOW.md)。中继只在 C2、C3、C9、C10、C11 或 C12 形成网页意见；其中 C2/C3
+使用 `P`，C9 及之后必须使用 `X`。C4 的 Local 技术裁决、C5 Freeze、C7 本地开发闭环、C8 的 Review SHA、C10 的
+Fix SHA、C12.5 Pre-Integration Gate、C13 交付、C14 用户验收和 C15 Final Integration Gate 均不能由网页替代。
 
 Local Codex 接收网页输出后，必须结合当前代码、Git diff、测试、Runtime、数据库/设备状态和冻结契约输出
 `LOCAL_TECHNICAL_DECISION`。只有 Local 判定可实施、当前工作模式允许且所有既定门禁通过时，才可交接到
@@ -231,7 +282,8 @@ Local Codex 接收网页输出后，必须结合当前代码、Git diff、测试
 
 候选 Finding 必须先经 Web A → Web B → Local 只读验证 → 证据综合 → Finding Freeze，才能创建 Issue。C9 只能以
 `Baseline SHA → Review SHA` 进行首次代码审核；存在整改时，C10 必须产生新的 `Fix SHA`，并以
-`Review SHA → Fix SHA` 进行 Web B Fix Review。不得预先开启无条件 auto-merge、提前 merge 或关闭 Issue。
+当前 `Fix SHA` 进行 Web B Fix Review。`CONDITIONAL_PASS` 和 `FAIL` 均不得离开 C10；只有当前 Fix SHA 的 `PASS`
+才可进入 C11。不得预先开启无条件 auto-merge、提前 merge 或关闭 Issue。
 
 ## 浏览器信任边界与 Prompt Injection
 

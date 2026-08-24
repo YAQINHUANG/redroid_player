@@ -58,12 +58,24 @@ PROJECT_DELIVERY_POLICY = CODEX_FULL_DELIVERY
 FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 ```
 
-用户提出产品目标后，Local Codex 将其转换为技术范围 `X`，并在连续工作模式、范围 `X`、Freeze 和既定门禁均
-满足时，自主完成普通技术选择、Slice、开发、Host/构建验证和正常 GitHub 流程（Issue、分支、PR、commit、push、
-Review 回复）。用户无需逐项裁决普通架构、Schema、并发、测试、Bug 修复方式、Slice 顺序或普通 Git 操作；
-用户提出的更严格限制始终优先。
+任务启动时先按用户语言自动归类：
 
-常设授权只覆盖产品目标内的软件、Host、构建和正常 GitHub 工作，不会把审核后提交模式改为连续模式。任何
+- `TASK_INTENT = PRODUCT_DELIVERY`：功能、Bug 修复、产品改进或“完成当前软件”自动进入流程 C。C0～C4
+  使用产品意图信封 `P` 完成发现和技术设计；C5 Freeze 后自动建立范围 `X`、切换连续工作模式，并由常设授权
+  推进范围内交付。用户不需要理解或指定工作模式。
+- `TASK_INTENT = AUDIT_OR_GOVERNANCE`：文档、流程、架构或代码审核等元任务默认采用审核后提交模式。
+- `TASK_INTENT = EXPLICIT_MODE_OVERRIDE`：用户明确要求只读、只审核、改完先看或禁止 Git 时优先采用更严格限制；
+  即使任务同时属于产品交付，也不得自动放宽该限制。
+
+产品请求先建立 `Product Intent Envelope P`，其 `Freeze reference = pending`。`P` 只允许 C1 基线读取、C2 Web A
+设计、C3 Web B 独立设计审核、C4 Local 可实施性审核、只读证据读取，以及通过 Preflight 和去重后的 C2/C3 网页
+Prompt；不得修改实现、创建 Issue、commit、push 或写入数据、设备、SMB/NAS。只有 C5 Freeze 才建立技术范围 `X`。
+
+在没有更严格用户限制时，范围 `X` 已冻结、既定门禁通过且当前动作属于 `X` 后，Local Codex 可自主完成普通技术
+选择、Slice、开发、Host/构建验证和正常 GitHub 流程（Issue、分支、PR、commit、push、Review 回复）。用户无需
+逐项裁决普通架构、Schema、并发、测试、Bug 修复方式、Slice 顺序或普通 Git 操作。
+
+常设授权只覆盖已冻结范围 `X` 内的软件、Host、构建和正常 GitHub 工作。它不会放宽审核或治理任务；任何
 审核后提交任务仍默认在完成报告后停止，只有当前任务明确批准时才可 `commit` 或 `push`。
 
 它不覆盖超出产品目标的新功能、新且未冻结的三级风险、冻结契约变更、密码/2FA/CAPTCHA、新增付费、不可逆真实
@@ -85,8 +97,9 @@ Review 回复）。用户无需逐项裁决普通架构、Schema、并发、测�
 
 ### 连续工作模式
 
-连续模式在当前产品任务明确启用后生效。它保留完整的外环 1→5 与每个已批准切片的内环①→⑧，不能压缩为
-“开发 → 测试 → 提交”。只取消范围 `X` 内已批准切片之间的等待点，不得自动跨阶段。
+对 `TASK_INTENT = PRODUCT_DELIVERY`，连续模式无需用户另行启用：仅在 C5 Freeze 建立范围 `X` 后自动生效。
+它保留完整的外环 1→5 与每个已批准切片的内环①→⑧，不能压缩为“开发 → 测试 → 提交”。只取消范围 `X` 内
+已批准切片之间的等待点，不得自动跨阶段；C0～C4 的 `P` 不是连续模式，也不授予实现或 Git 权限。
 
 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 是连续模式的项目级配置，不是第四种工作模式。在范围 `X`
 已冻结、全部门禁通过且不存在硬停条件时，Local Codex 可自行完成普通技术方案、Slice、测试、整改、Issue、分支、
@@ -106,8 +119,8 @@ PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核
   阶段切换门；外环 5：批准范围总验收。
 - 每个已批准切片都执行内环①基线、②计划、③独立计划审核、④ RED→最小实现→GREEN、⑤测试、
   ⑥独立代码审核、⑦整改/重测/真实文档同步、⑧本地验收→按授权执行 Git。
-- 阶段计划中写有“下一阶段”不等于用户批准。当前阶段完成时，外环 4 必须重新确认下一阶段是否已获
-  用户明确授权；外环 5 完成后必须停止。
+- 阶段计划中写有“下一阶段”不等于它属于范围 `X`。当前阶段完成时，外环 4 必须重新确认下一阶段仍在
+  已冻结范围 `X` 内；外环 5 完成后必须停止。
 
 ## 流程 C 与多端技术委员会
 

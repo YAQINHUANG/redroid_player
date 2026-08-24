@@ -10,6 +10,8 @@
   GitHub 与 Release Gate 闭环；不改变项目动态状态或长期项目红线。
 - V4 (2026-08-24): 将完整交付委托收敛为范围内的常设授权；补齐条件式浏览器中继、Review/Fix SHA、
   C12.5 Integration Gate 与 C15 发布关闭门，不改变动态状态或项目硬门。
+- V5 (2026-08-24): 增加产品任务自动派发和 `P → Freeze → X` 两阶段授权；修正 Fix Review、阶段验收及
+  Pre-/Final-Integration 的时序，不改变项目硬门。
 
 ## 定位与文档职责
 
@@ -50,6 +52,38 @@ git fetch origin
 - 未提交改动只能以 WIP 或明确的未提交边界记录；不得在项目进度中写为已交付或已完成。
 - 阶段计划写有“下一阶段”不等于它属于范围 `X`；Local Codex 必须重新核验产品目标、风险和 Freeze，
   超出产品目标时才请求用户以产品语言定义新的范围。
+
+## 任务意图自动派发与两阶段授权
+
+任务启动时，Local Codex 按用户的产品语言而不是技术术语自动确定下列任务意图：
+
+| 任务意图 | 自动判定与有效执行约束 |
+| --- | --- |
+| `TASK_INTENT = PRODUCT_DELIVERY` | 用户提出功能、Bug 修复、产品改进或“完成当前软件”时使用。自动进入流程 C：C0～C4 是发现与技术设计期，C5 Freeze 后在无更严格限制时自动切换连续工作模式。用户无需理解或指定工作模式。 |
+| `TASK_INTENT = AUDIT_OR_GOVERNANCE` | 文档、流程、架构、计划、代码审核和其他治理元任务使用。默认保持审核后提交模式。 |
+| `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` | 用户明确要求只读、只审核、改完先看或禁止 Git 时使用。它优先施加更严格限制；即使同时存在产品目标，也不得自动放宽。 |
+
+### Product Intent Envelope P
+
+`TASK_INTENT = PRODUCT_DELIVERY` 在 C0 直接建立 `Product Intent Envelope P`，其
+`Freeze reference = pending`。`P` 仅允许：
+
+- C1 的真实基线和只读 GitHub、源码、文档、测试证据读取。
+- C2 的 Web A 设计、C3 的 Web B 独立设计审核、C4 的 Local 可实施性审核与技术裁决。
+- 经 Relay Preflight 和 Prompt 去重后的 C2/C3 自动网页 Prompt。
+
+`P` 不允许修改代码、测试、配置、依赖或其他实现，不能创建 Issue、commit 或 push，也不能写入数据、设备、
+SMB/NAS。它不是范围 `X`，不得被网页意见、历史计划或未提交内容升级为实现授权。
+
+### Implementation Scope X
+
+只有 C4 为 `LOCAL_TECHNICAL_DECISION: IMPLEMENTABLE` 且 C5 完成 Requirements、Architecture 和 Plan Freeze 后，
+才能建立 `Implementation Scope X`。`X` 必须记录产品结果、阶段和 Slice、非目标、数据/设备/Git 边界、验收与退出条件，
+并给出可复核 Freeze reference。
+
+不存在 `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` 时，C5 建立 `X` 会自动切换连续工作模式；
+`FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 此时才可对 `X` 内、已通过既定门禁的普通软件、Host、构建和
+GitHub 动作生效。`X` 不覆盖任何项目硬门、三级 Freeze 或用户更严格限制。
 
 ## 角色与技术裁决边界
 
@@ -97,14 +131,14 @@ CODEX_ROLE = DELIVERY_OWNER_AND_TECHNICAL_AUTHORITY
 FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 ```
 
-用户提出产品目标、用户场景、期望或不可接受结果后，即授权 Local Codex 将其转换为技术范围 `X`，完成 Web A/B/C
-设计与审核、Scope/Architecture/Plan Freeze、Slice、开发、调试、测试、整改、Issue、分支、PR、Review 闭环与
-最终软件交付。用户无需逐项批准普通数据库或 Schema、并发模型、测试方法、Bug 修复方式、Slice 顺序或正常 GitHub
-操作；真实产品语义歧义仍必须使用产品语言询问。
+产品目标、用户场景、期望或不可接受结果先形成 `TASK_INTENT = PRODUCT_DELIVERY` 与产品意图信封 `P`，再经 C2～C4
+设计和本地裁决，在 C5 Freeze 后建立范围 `X`。这使 Local Codex 可以完成 Web A/B/C 设计与审核、Freeze、Slice、
+开发、调试、测试、整改、Issue、分支、PR、Review 闭环与最终软件交付，而不要求用户逐项批准普通数据库或 Schema、
+并发模型、测试方法、Bug 修复方式、Slice 顺序或正常 GitHub 操作；真实产品语义歧义仍必须使用产品语言询问。
 
-常设授权只在连续工作模式、范围 `X` 已冻结、当前动作属于范围 `X` 且全部既定门禁通过时，授予普通软件、Host、
-构建和正常 GitHub 操作权限。它不把审核后提交模式改成连续模式，也不允许把未冻结计划、网页意见或历史证据当作
-范围授权。
+常设授权只在 C5 已建立的连续工作模式、范围 `X`、当前动作属于 `X` 且全部既定门禁通过时，授予普通软件、Host、
+构建和正常 GitHub 操作权限。它不适用于 `P`，不会放宽审核或治理任务，也不允许把未冻结计划、网页意见或历史证据
+当作范围授权。
 
 常设授权不覆盖超出产品目标的新用户功能、新且未 Freeze 的三级风险、冻结契约变更、密码/2FA/CAPTCHA、新增付费、
 不可逆真实数据删除、高风险生产写操作、force push、history rewrite、自动 merge、绕过 branch protection、
@@ -138,8 +172,9 @@ FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 
 ### 连续工作模式
 
-连续模式在当前产品任务明确启用后生效。它必须完整保留外环 1→5 与每个属于范围 `X` 的切片的内环①→⑧；
-不得压缩为“开发 → 测试 → 提交”，也不得降低任何工程门禁。
+对 `TASK_INTENT = PRODUCT_DELIVERY`，连续模式无需用户另行启用，只在 C5 Freeze 建立范围 `X` 后自动生效。
+它必须完整保留外环 1→5 与每个属于范围 `X` 的切片的内环①→⑧；不得压缩为“开发 → 测试 → 提交”，也不得降低
+任何工程门禁。C0～C4 的 `P` 不是连续工作模式，也不授予实现、Issue 或 Git 权限。
 
 连续模式仅取消范围 `X` 内切片之间的等待用户确认停点。完成一个切片后，只能进入下一已确认属于范围 `X` 的
 切片，并重新执行内环①→⑧。
@@ -244,15 +279,15 @@ Freeze、独立审核、测试、证据、项目 Overlay 或本文件的停止�
 ### 流程 C：Codex 主导的多端技术设计与完整交付
 
 流程 C 是 A/B 的上层编排器，不是第四种工作模式，也不授予绕过风险、Freeze、测试、证据或安全门的权限。
-它决定何时进入 A 或 B，并对已冻结范围 `X` 的完整软件交付负责：
+它在 C0～C4 处理产品发现和技术设计，在 C5 后对已冻结范围 `X` 的完整软件交付负责：
 
 ```text
-C0  用户需求接入（产品语言）
+C0  用户需求接入（产品语言，建立 Product Intent Envelope P）
 → C1  Codex 建立真实项目基线
 → C2  Web A 需求、架构和阶段方案设计
 → C3  Web B 独立对抗审核
 → C4  Codex 本地可实施性审核与技术裁决
-→ C5  Requirements / Architecture / Plan Freeze
+→ C5  Requirements / Architecture / Plan Freeze，建立范围 X 并自动切换连续模式
 → C6  GitHub Issue / Slice 建立
 → C7  Codex 本地开发、测试、独立审核和整改
 → C8  按工作模式执行 commit → push → PR，产生 Review SHA
@@ -260,24 +295,37 @@ C0  用户需求接入（产品语言）
    ├─ PASS → C11 Web A 阶段验收
    ├─ CHANGES_REQUIRED → C10 Codex 验证 Finding、整改、重测、push，产生 Fix SHA
    │                    → Web B Fix Review（Review SHA → Fix SHA）
-   │                    ├─ PASS / CONDITIONAL_PASS → C11 Web A 阶段验收
-   │                    └─ FAIL / BLOCKED → C10 或停止
+   │                    ├─ PASS → C11 Web A 阶段验收
+   │                    ├─ CONDITIONAL_PASS → 留在 C10，逐条满足条件并重新审核当前 Fix SHA
+   │                    ├─ FAIL → 留在 C10
+   │                    └─ BLOCKED → 停止
    └─ BLOCKED → 停止
 C11 → C12 Web C Release Gate（仅正式 Release 或规定高风险情形）
-    → C12.5 Integration Gate
+    → C12.5 Pre-Integration Gate（只检查 merge readiness，不 merge 稳定分支）
     → C13 Release Candidate / 可运行产品交付
     → C14 用户最终产品验收
-    → C15 Final Release / Tag / Issue Close
+    → C15 Final Integration Gate → merge / tag / release / Issue Close
 ```
 
-审核后提交模式在 C7 完成报告后停止，只有用户随后明确批准才进入 C8。连续模式仅可在范围 `X` 内由常设授权推进
-C8；C8 的 GitHub 操作仍必须完成所有既定门禁。C5 缺失、C4 为 `REVISE`/冲突/外部阻断，C9 未形成完整
-`WEB_B_CODE_REVIEW`，或 C10 的 Fix Review 未通过时，不得进入后续验收、Integration、merge 或关闭。
+审核后提交模式在 C7 完成报告后停止，只有用户随后明确批准才进入 C8。`P` 仅可推进 C1～C4，并可在 C2/C3 经
+Preflight 自动发送网页 Prompt；C6 及之后的实现、Git 或网页动作必须已有 `X`、常设授权、Freeze 和 Preflight。
+连续模式仅可在范围 `X` 内由常设授权推进 C8；C8 的 GitHub 操作仍必须完成所有既定门禁。C5 缺失、C4 为
+`REVISE`/冲突/外部阻断，C9 未形成完整 `WEB_B_CODE_REVIEW`，或 C10 的 Fix Review 未输出当前 Fix SHA 的 `PASS` 时，
+不得进入后续验收、Integration、merge 或关闭。
 
 `Review SHA` 是 C8 首次提交并推送后用于首次 Web B 代码审核的主仓 SHA；`Fix SHA` 仅能是针对
 `WEB_B_CODE_REVIEW: CHANGES_REQUIRED` 产生、重测并推送后的后继 SHA。C9 只能审核 `Baseline SHA → Review SHA`；
-C10 的 Web B Fix Review 只能审核 `Review SHA → Fix SHA`。首次实现 SHA 不得称为 Fix SHA，旧 SHA 的审核结论
-不得复用到新提交；C9 为 `PASS` 时可直接进入 C11，`CHANGES_REQUIRED` 时才进入 C10，`BLOCKED` 时停止。
+C10 的 Web B Fix Review 必须审核当前 `Fix SHA`。首次实现 SHA 不得称为 Fix SHA，旧 SHA 的审核结论不得复用到新提交。
+C9 为 `PASS` 时可直接进入 C11，`CHANGES_REQUIRED` 时才进入 C10，`BLOCKED` 时停止。
+
+`WEB_B_FIX_REVIEW: CONDITIONAL_PASS` 不等于通过。C10 必须逐条满足全部条件、补齐相应证据并在当前 `Fix SHA` 上
+重新请求 Web B Fix Review；只有 Web B 重新输出 `WEB_B_FIX_REVIEW: PASS` 才能进入 C11。`FAIL` 同样留在 C10，
+`BLOCKED` 必须停止。Local Codex 不得自行把 `CONDITIONAL_PASS` 升级为 `PASS`。
+
+C11 的 `WEB_A_STAGE_ACCEPTANCE` 是范围 `X` 的最终技术验收，不是用户产品验收。C11 后任何代码、配置、依赖或构建
+变化都会使该结论失效，必须先重新执行适用的 Web B Review，再重新取得 C11 的当前有效结论。C15 只能引用当前有效的
+`WEB_A_STAGE_ACCEPTANCE: PASS`，或按已声明条件实际满足且未掩盖硬门的允许带限制通过类结论；不得使用其他未定义的
+Web A 验收名称。
 
 ## 多端技术委员会与网页交接
 
@@ -286,7 +334,7 @@ C10 的 Web B Fix Review 只能审核 `Review SHA → Fix SHA`。首次实现 SH
 
 | 角色 | 固定 Project | 职责 |
 | --- | --- | --- |
-| Web A | `redroid_player-Web-A` | 需求技术化、现状分析、A/B/C 方案、阶段计划、Slice、主审核、阶段与最终功能验收。 |
+| Web A | `redroid_player-Web-A` | 需求技术化、现状分析、A/B/C 方案、阶段计划、Slice、主审核和范围 `X` 的最终技术验收。 |
 | Web B | `redroid_player-Web-B` | 独立架构/计划/代码/Finding/Fix/测试对抗审核，主动尝试推翻 Web A 与 Local Codex 结论；不参加 Web A 的第一版方案设计。 |
 | Web C | `redroid_player-Web-C` | 仅处理 A/B 严重分歧、三级架构争议、数据/安全/隐私争议、高风险 Migration、正式 Release 或最终交付复核。 |
 
@@ -398,18 +446,21 @@ Web A 主审核
 → C8 commit → push → PR，产生 Review SHA
 → C9 Web B Code Review
 → C10 整改、Fix SHA 与 Web B Fix Review
-→ C11 Web A Final Acceptance
-→ C12/C12.5 Release Gate 与 Integration Gate
+→ C11 `WEB_A_STAGE_ACCEPTANCE`
+→ C12 Web C Release Gate
+→ C12.5 Pre-Integration Gate
+→ C13 Release Candidate / 可运行产品交付
 → C14 用户最终产品验收
-→ C15 Final Release / Tag / Issue Close
+→ C15 Final Integration Gate → merge / tag / release / Issue Close
 ```
 
 首次发现疑点时只记录候选问题和证据，不创建 Issue。只有完成证据综合并冻结根因、整改范围、验收条件、
 风险与外部阻断后，才可创建 Issue。
 
 Issue 必须按“根因 + 整改边界”拆分：不同根因、不同数据或设备风险、不同验证闭环不得混入同一 Issue。
-Issue 只能在 C15 关闭；Fix SHA 已 push、测试通过、Web B Fix Review、Web A 最终验收或 Integration Gate 通过均不
-单独构成关闭条件。用户验收失败时不得发布 Final 或关闭 Issue，必须保留或回滚 RC 后回到对应 Slice。
+Issue 只能在 C15 关闭；Fix SHA 已 push、测试通过、Web B Fix Review、`WEB_A_STAGE_ACCEPTANCE` 或
+Pre-Integration Gate 通过均不单独构成关闭条件。用户验收失败时不得发布 Final 或关闭 Issue，必须保留或回滚 RC
+后回到对应 Slice。
 
 ## GitHub 流程与合并门
 
@@ -418,20 +469,37 @@ Local Codex 优先使用 `git`、`gh` 或 GitHub Connector/API；浏览器中继
 分支、commit、push、PR、Review 回复和 Issue 更新；审核后提交模式仍需当前任务明确批准。
 
 始终禁止 force push、history rewrite、绕过 branch protection、跳过 required checks、删除仓库、删除未经授权的
-远程分支、提前关闭 Issue、未经审核直接 merge，以及预先开启无条件 auto-merge。C8 不是 merge 门；只有 C12.5
-Integration Gate 全部通过、Web A 最终验收完成且当前策略允许时，才可显式 merge。
+远程分支、提前关闭 Issue、未经审核直接 merge，以及预先开启无条件 auto-merge。C8 和 C12.5 都不是稳定分支的
+merge 门；只有 C15 Final Integration Gate 通过、C14 用户产品验收通过、当前 `WEB_A_STAGE_ACCEPTANCE` 有效且当前
+策略允许时，才可显式 merge。
 
-### C12.5 Integration Gate
+### C12.5 Pre-Integration Gate
 
-Integration Gate 必须把结论绑定到以下实际对象和证据：
+C12.5 只检查 merge readiness，不得 merge 稳定分支、发布 Final、创建 Final Tag 或关闭 Issue。它必须把结论绑定到
+以下实际对象和证据：
 
 - 当前 `expected head SHA`、主仓 `Review SHA`、适用时的 `Fix SHA`、Freeze reference、目标分支和 PR 状态。
-- required checks、Web B 对应 SHA 的审核结论、未解决 review thread，以及 Web A 阶段验收和需要时的 Web C Release Gate。
+- required checks、Web B 对应 SHA 的审核结论、未解决 review thread、当前有效的 `WEB_A_STAGE_ACCEPTANCE`，以及需要时的
+  Web C Release Gate。
 - Migration/rollback 计划、构建产物、实际 APK SHA-256，以及 Host、Native、Debug、Candidate、Device 各自的证据等级。
 - 未完成的真机门禁、`192.168.192.159:5555`/`192.168.192.159:5556` 的只读或写操作记录、工作树状态和项目硬门。
 
-缺少、过期、未绑定当前 SHA 的任何必需项均为 `BLOCKED`，不得 merge。没有 PR 或 merge 的仓库必须将 Integration
-Gate 记为 `NOT_APPLICABLE` 并写明具体原因，不能静默跳过。
+只有以上对象均绑定到不可变的 `Review SHA` 或当前 `Fix SHA` 时，才可从该 SHA 构建 C13 Release Candidate。缺少、过期、
+未绑定当前 SHA 的任何必需项均为 `BLOCKED`，不得进入 C13。若仓库有专用 staging/RC 分支，C12.5 可按仓库政策
+合并到该分支，但必须明确它不是稳定分支、用户拒收时可直接丢弃或回滚，且不得提前发布 Final。
+
+没有 PR 或 merge 的仓库必须将 Pre-Integration Gate 记为 `NOT_APPLICABLE` 并写明具体原因；这不豁免 C15 的最终
+证据复核。
+
+### C15 Final Integration Gate
+
+C15 只能在 C14 用户产品验收通过后执行。它必须再次核验 `expected head SHA`、目标分支和 PR 状态、required checks、
+Web B 对当前 SHA 的审核结论、未解决 review thread、当前有效的 `WEB_A_STAGE_ACCEPTANCE`、适用的 Web C Release Gate、
+实际 APK SHA-256、Host/Native/Debug/Candidate/Device 证据等级，以及 Migration/rollback 和未完成真机门禁。
+
+任一对象在 C12.5 或 C11 后因代码、配置、依赖、构建或证据变化而失效时，C15 必须回到相应审核、测试或 C11，
+不得复用旧通过记录。全部通过后，才可按 GitHub 政策显式 merge、tag、release 与关闭 Issue；用户拒收或任一门禁失败时，
+不得发布 Final 或关闭 Issue，并保留或回滚 RC。
 
 ## 最终软件交付定义
 
@@ -439,10 +507,12 @@ Gate 记为 `NOT_APPLICABLE` 并写明具体原因，不能静默跳过。
 
 - 用户需求已转化为明确验收场景，Requirements 已满足，Architecture Freeze 未被破坏，所有批准 Slice 已完成。
 - 所有 Acceptance Criteria、当前 SHA 的 Required Tests、必要 Runtime/DB/设备验证和本地独立代码审核均有证据。
-- Web B Code Review/Fix Review 已通过；Web A Stage Acceptance 为通过类结论；正式 Release 时 Web C Release Gate
-  已通过，C12.5 Integration Gate 已按实际 SHA、APK 和证据等级通过或有明确 `NOT_APPLICABLE` 原因。
+- Web B Code Review/Fix Review 已通过；当前有效的 `WEB_A_STAGE_ACCEPTANCE` 为 `PASS` 或允许的带限制通过类结论；
+  正式 Release 时 Web C Release Gate 已通过，C12.5 Pre-Integration Gate 已按实际 SHA、APK 和证据等级通过或有
+  明确 `NOT_APPLICABLE` 原因。
 - 文档与 Git 一致，工作树状态明确，规定提交已 push，安装包或部署产物及其 SHA-256 可用，备份和回滚方式明确。
-- C14 用户产品验收通过后，才可在 C15 按 GitHub 政策 Final Release、Tag 和 Close；用户验收失败不得伪装为 Final。
+- C14 用户产品验收通过后，C15 Final Integration Gate 已重新校验当前 SHA、checks、review、APK 与回滚，才可按
+  GitHub 政策 Final Release、Tag 和 Close；用户验收失败不得伪装为 Final。
 - 未关闭风险已留账，外部阻断没有被伪装成 PASS。
 
 最终面向用户的交付报告优先说明软件实现内容、安装/启动方式、验收步骤、需备份的数据、已知限制、回滚方式、
