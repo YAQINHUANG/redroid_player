@@ -12,6 +12,8 @@
   C12.5 Integration Gate 与 C15 发布关闭门，不改变动态状态或项目硬门。
 - V5 (2026-08-24): 增加产品任务自动派发和 `P → Freeze → X` 两阶段授权；修正 Fix Review、阶段验收及
   Pre-/Final-Integration 的时序，不改变项目硬门。
+- V6 (2026-08-24): 按最终交付结果派发复合任务，明确范围 `X` 的阶段续行；增加 RC 验收合同、
+  限制通过处置与最终集成同一性证明，不改变项目硬门。
 
 ## 定位与文档职责
 
@@ -55,13 +57,22 @@ git fetch origin
 
 ## 任务意图自动派发与两阶段授权
 
-任务启动时，Local Codex 按用户的产品语言而不是技术术语自动确定下列任务意图：
+任务启动时，Local Codex 按用户的最终产品结果而不是“审核”“计划”或“Bug”等单个技术关键词自动确定任务意图。
+判定优先级固定为：
+
+```text
+EXPLICIT_MODE_OVERRIDE
+>
+PRODUCT_DELIVERY_WITH_WRITE_OUTCOME
+>
+AUDIT_ONLY
+```
 
 | 任务意图 | 自动判定与有效执行约束 |
 | --- | --- |
-| `TASK_INTENT = PRODUCT_DELIVERY` | 用户提出功能、Bug 修复、产品改进或“完成当前软件”时使用。自动进入流程 C：C0～C4 是发现与技术设计期，C5 Freeze 后在无更严格限制时自动切换连续工作模式。用户无需理解或指定工作模式。 |
-| `TASK_INTENT = AUDIT_OR_GOVERNANCE` | 文档、流程、架构、计划、代码审核和其他治理元任务使用。默认保持审核后提交模式。 |
-| `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` | 用户明确要求只读、只审核、改完先看或禁止 Git 时使用。它优先施加更严格限制；即使同时存在产品目标，也不得自动放宽。 |
+| `PRODUCT_DELIVERY_WITH_WRITE_OUTCOME → TASK_INTENT = PRODUCT_DELIVERY` | 功能、Bug 修复、产品改进、“完成当前软件”、“审核并修复”或“检查后整改”等包含实现、修复、运行或交付结果的任务使用。自动进入流程 C：C0～C4 是发现与技术设计期，C5 Freeze 后在无更严格限制时自动切换连续工作模式。用户无需理解或指定工作模式。 |
+| `AUDIT_ONLY → TASK_INTENT = AUDIT_OR_GOVERNANCE` | 最终交付物仅为报告、计划或审核结论，且没有实现、修复或交付要求的文档、流程、架构、计划、代码审核和其他治理元任务使用。默认保持审核后提交模式。 |
+| `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` | 用户明确要求只读、不得修改、只审核、改完先看或禁止 Git 时使用。它优先施加更严格限制；即使同时存在产品目标，也不得自动放宽。只有最终产品语义确实无法判定时才询问用户。 |
 
 ### Product Intent Envelope P
 
@@ -78,8 +89,9 @@ SMB/NAS。它不是范围 `X`，不得被网页意见、历史计划或未提交
 ### Implementation Scope X
 
 只有 C4 为 `LOCAL_TECHNICAL_DECISION: IMPLEMENTABLE` 且 C5 完成 Requirements、Architecture 和 Plan Freeze 后，
-才能建立 `Implementation Scope X`。`X` 必须记录产品结果、阶段和 Slice、非目标、数据/设备/Git 边界、验收与退出条件，
-并给出可复核 Freeze reference。
+才能建立 `Implementation Scope X`。`X` 必须记录产品结果、用户产品目标已预先批准的阶段集合和 Slice 集合、非目标、
+数据/设备/Git 边界、验收与退出条件，并给出可复核 Freeze reference。每个明确列入 C5 冻结 `X` 的阶段或 Slice 均已
+受常设授权覆盖；阶段计划中的“下一阶段”本身不构成列入 `X` 的证据。
 
 不存在 `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` 时，C5 建立 `X` 会自动切换连续工作模式；
 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 此时才可对 `X` 内、已通过既定门禁的普通软件、Host、构建和
@@ -143,7 +155,7 @@ FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 常设授权不覆盖超出产品目标的新用户功能、新且未 Freeze 的三级风险、冻结契约变更、密码/2FA/CAPTCHA、新增付费、
 不可逆真实数据删除、高风险生产写操作、force push、history rewrite、自动 merge、绕过 branch protection、
 跳过 required checks 或用户最终产品验收。对本项目还不覆盖 `192.168.192.159:5555` 的任何写操作、未经任务授权的
-5556 操作、真实 NAS/SMB 写入、用户媒体删除、清除既有 SMB 配置、真机人工触控验收及第三方
+5556 操作、真实 NAS/SMB 写入、用户媒体删除、清除既有 SMB 配置、真机人工触控验收及第三方 Native 仓
 `libmpv`/`libsmb2`/`mpvKt` 修改。用户提出的更严格限制始终优先。
 
 ## 工作模式
@@ -176,14 +188,15 @@ FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 它必须完整保留外环 1→5 与每个属于范围 `X` 的切片的内环①→⑧；不得压缩为“开发 → 测试 → 提交”，也不得降低
 任何工程门禁。C0～C4 的 `P` 不是连续工作模式，也不授予实现、Issue 或 Git 权限。
 
-连续模式仅取消范围 `X` 内切片之间的等待用户确认停点。完成一个切片后，只能进入下一已确认属于范围 `X` 的
-切片，并重新执行内环①→⑧。
+连续模式仅取消范围 `X` 内切片和阶段之间的等待用户确认停点。完成一个切片后，只能进入下一明确列入当前冻结 `X` 的
+切片，并重新执行内环①→⑧；不得把范围外内容或新需求伪装成范围内续行。
 
 #### 批准范围 X 与完整交付委托
 
-批准范围 `X` 必须明确产品结果、阶段与 Slice 集合、非目标、数据/设备/Git 边界、验收标准和退出条件。Local
-Codex 根据用户产品目标拟定范围 `X`，并在 Scope/Architecture/Plan Freeze 后记录其引用；阶段计划中的“下一阶段”
-本身不证明该阶段仍在范围 `X` 内。
+批准范围 `X` 必须明确产品结果、用户产品目标已预先批准的阶段与 Slice 集合、非目标、数据/设备/Git 边界、验收标准
+和退出条件。Local Codex 根据用户产品目标拟定范围 `X`，并在 Scope/Architecture/Plan Freeze 后记录其引用。凡明确
+列入该冻结集合的阶段均由常设授权覆盖，不需逐阶段再次征求用户许可；阶段计划中的“下一阶段”本身不证明该阶段仍在
+范围 `X` 内。
 
 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 不是第四种工作模式。连续模式与范围 `X` 的 Freeze 同时成立
 后，Local Codex 可在范围内自行决定普通技术架构与实施、Slice 顺序、Bug 修复、测试、普通重构、兼容与回滚、
@@ -225,20 +238,24 @@ Freeze、独立审核、测试、证据、项目 Overlay 或本文件的停止�
 
 #### 外环 4：阶段切换门
 
-当前阶段完成后必须判断：
+当前阶段完成后必须按下列门执行：
 
 ```text
-下一阶段是否仍属于已冻结范围 X？
+当前阶段完成
+↓
+下一阶段是否明确列入当前冻结的 X？
 ├─ 是
-│  → 重新确认阶段目标、风险和计划
-│  → 必要时完成三级冻结
-│  → 进入下一范围内阶段的外环 3
+│  → 确认 Freeze reference 未变化
+│  → 重新核验风险、计划、必需测试与项目硬门
+│  → 若没有硬停条件，进入下一范围内阶段的外环 3；不得逐阶段询问用户
 └─ 否
+   → 这是范围 X 外的新产品范围
    → 停止
-   → 等待用户以产品语言定义新增范围
+   → 建立新的 Product Intent Envelope P
 ```
 
-范围 `X` 中预先包含的阶段或 Slice 可以连续推进；不得因此自动进入范围外阶段。
+新三级风险、冻结契约变化或其他硬停条件仍按其专属门禁停止；范围 `X` 中预先明确列入的阶段或 Slice 可以连续推进，
+不得因此自动进入范围外阶段。
 
 #### 外环 5：批准范围总验收
 
@@ -484,22 +501,153 @@ C12.5 只检查 merge readiness，不得 merge 稳定分支、发布 Final、创
 - Migration/rollback 计划、构建产物、实际 APK SHA-256，以及 Host、Native、Debug、Candidate、Device 各自的证据等级。
 - 未完成的真机门禁、`192.168.192.159:5555`/`192.168.192.159:5556` 的只读或写操作记录、工作树状态和项目硬门。
 
-只有以上对象均绑定到不可变的 `Review SHA` 或当前 `Fix SHA` 时，才可从该 SHA 构建 C13 Release Candidate。缺少、过期、
+只有以上对象均绑定到不可变的 `Review SHA` 或当前 `Fix SHA` 时，才可从该 SHA 构建 C13 Release Candidate。C12.5 通过时
+必须创建一个不可变的 `RC_ACCEPTANCE_CONTRACT`；重跑 C12.5 时创建新合同，绝不改写已交给用户的合同：
+
+```text
+RC_ACCEPTANCE_CONTRACT
+
+scope_x:
+freeze_reference:
+repository:
+source_branch:
+rc_source_sha:
+rc_source_tree_sha:
+target_branch:
+target_base_sha:
+pr_number_or_na:
+merge_strategy:
+build_profile:
+artifact_name:
+artifact_sha256_or_deployment_revision:
+apk_sha256_or_na:
+device_evidence_level:
+device_evidence_reference:
+acceptance_criteria_reference:
+runtime_environment:
+created_at:
+```
+
+`rc_source_sha` 只能是已经通过 C9，必要时 C10，并具有当前有效 C11 的 `Review SHA` 或 `Fix SHA`；
+`rc_source_tree_sha` 必须由该 SHA 的实际 Git tree 读取，`target_base_sha` 必须是 C12.5 时稳定目标分支的实际 Git SHA。
+`artifact_sha256_or_deployment_revision` 必须是不可变摘要或部署修订，不能以文件名、`latest` 或人工描述替代。Android RC 的
+`apk_sha256_or_na` 必须为实际交付 APK 的 SHA-256，不得标记为 `NA`；`device_evidence_level` 和
+`device_evidence_reference` 必须如实绑定实际设备证据。`NOT_RUN`、Host、Native、Debug 或 ADB 自动化均不得冒充
+`DEVICE_PASS` 或人工触控通过。
+
+C13 必须将合同中精确命名、精确摘要的 RC 交给用户，不得以同名重建物、`latest`、其他 APK 或其他部署替代。缺少、过期、
 未绑定当前 SHA 的任何必需项均为 `BLOCKED`，不得进入 C13。若仓库有专用 staging/RC 分支，C12.5 可按仓库政策
 合并到该分支，但必须明确它不是稳定分支、用户拒收时可直接丢弃或回滚，且不得提前发布 Final。
 
 没有 PR 或 merge 的仓库必须将 Pre-Integration Gate 记为 `NOT_APPLICABLE` 并写明具体原因；这不豁免 C15 的最终
 证据复核。
 
-### C15 Final Integration Gate
+### C14 用户产品验收记录
 
-C15 只能在 C14 用户产品验收通过后执行。它必须再次核验 `expected head SHA`、目标分支和 PR 状态、required checks、
-Web B 对当前 SHA 的审核结论、未解决 review thread、当前有效的 `WEB_A_STAGE_ACCEPTANCE`、适用的 Web C Release Gate、
-实际 APK SHA-256、Host/Native/Debug/Candidate/Device 证据等级，以及 Migration/rollback 和未完成真机门禁。
+C14 的用户只验收 C13 交付 RC 的产品行为，不承担技术评审。每次验收必须建立以下记录，并通过
+`rc_acceptance_contract_reference` 连接到不可变 `RC_ACCEPTANCE_CONTRACT`，逐项绑定相同对象：
 
-任一对象在 C12.5 或 C11 后因代码、配置、依赖、构建或证据变化而失效时，C15 必须回到相应审核、测试或 C11，
-不得复用旧通过记录。全部通过后，才可按 GitHub 政策显式 merge、tag、release 与关闭 Issue；用户拒收或任一门禁失败时，
-不得发布 Final 或关闭 Issue，并保留或回滚 RC。
+```text
+USER_PRODUCT_ACCEPTANCE: PASS | FAIL | BLOCKED
+
+acceptance_id:
+rc_acceptance_contract_reference:
+scope_x:
+freeze_reference:
+repository:
+rc_source_sha:
+rc_source_tree_sha:
+artifact_sha256_or_deployment_revision:
+apk_sha256_or_na:
+device_evidence_level:
+device_evidence_reference:
+acceptance_criteria_reference:
+acceptance_environment:
+accepted_at:
+declared_limits:
+```
+
+用户不能确认正在验收哪一个精确 RC 时，不得推断为 `PASS`。`FAIL` 必须回到对应 Slice；`BLOCKED` 可保留该 RC，但不得进入
+C15；只有 `PASS` 可进入最终集成。记录不得包含账号、Cookie、凭证、私有媒体完整路径或其他敏感数据。可在本地中继状态中
+保留脱敏恢复检查点，但长期验收摘要必须进入 PR、Issue、Release 证据或唯一动态项目状态源，不能只存在于可清理的 `.ai/`。
+
+### 限制通过的发布处置
+
+任何 Web A、Web B 或 Web C 的带限制通过、保留意见或同类结论，都必须由 Local Codex 对当前 SHA 输出：
+
+```text
+RELEASE_DISPOSITION: ELIGIBLE | RC_ONLY | BLOCKED
+```
+
+`ELIGIBLE` 仅在以下条件全部满足时成立：技术债不影响 Acceptance Criteria；不存在数据、安全、隐私、兼容、回滚硬门；
+每项后续工作均已有 Issue；所有用户可见限制已记录；需要 Web C 时其 Release Gate 已通过；并且用户已在 C14 被告知并
+接受该限制。否则只能是 `RC_ONLY` 或 `BLOCKED`，默认不得推断为 `ELIGIBLE`。C10 的
+`CONDITIONAL_PASS` 仍停留在 C10，不能用本处置绕过当前 Fix SHA 的重新审核。
+
+每个阻断必须标为发布阻断或非发布阻断。涉及 Required Test、真实 Runtime、数据库、设备、安全、权威证据或发布环境的
+外部阻断，永远不得 Final、Release 或关闭 Issue。解除阻断后必须以当前 SHA 重新取得 C11；Local Codex 不得自行提升网页
+结论。未分类、硬门或尚未证明不影响产品的阻断一律为 `BLOCKED`。
+
+### C15 Final Integration Gate 与 Post-Integration Attestation
+
+C15 首先必须重新 fetch `target_branch` 并读取其实际 SHA。若它不等于合同中的 `target_base_sha`，必须记录
+`TARGET_BRANCH_DRIFT` 并 fail closed；不得把已验收 RC 直接集成到已前进的稳定分支。唯一恢复路径是：前瞻性地重新集成、
+检查最终源树、重新执行受影响的审核/测试/Pre-Integration Gate、重建 RC，并在必要时重新 C14。优先使用保留已验收提交的
+fast-forward；没有冲突不等于源树等价。
+
+只有 Target Drift 检查已得到 `false` 后，C15 才能继续；以下条件必须全部满足：
+
+```text
+USER_PRODUCT_ACCEPTANCE: PASS
+RELEASE_DISPOSITION: ELIGIBLE
+TARGET_BRANCH_DRIFT: false
+WEB_A_STAGE_ACCEPTANCE 在 rc_source_sha 上仍有效
+Web B Review / Fix Review 对当前 SHA 仍有效
+需要时 Web C Release Gate 有效
+C12.5 RC_ACCEPTANCE_CONTRACT 有效
+required checks: PASS
+```
+
+C15 的预集成复核还必须再次核验 `expected head SHA`、目标分支和 PR 状态、未解决 review thread、实际 APK SHA-256、
+Host/Native/Debug/Candidate/Device 的独立证据等级、Migration/rollback 与未完成真机门禁；任何过期、缺失或未绑定当前
+对象的证据都必须回到相应审核、测试或 C11。
+
+在目标未漂移且所有 C15 前置门通过时，才可按合同 `merge_strategy` 显式集成。集成后、创建 Tag/Final Release/关闭 Issue 前，
+必须建立并通过以下 `FINAL_INTEGRATION_ATTESTATION`：
+
+```text
+FINAL_INTEGRATION_ATTESTATION: PASS | BLOCKED
+
+accepted_rc_source_sha:
+accepted_rc_tree_sha:
+accepted_artifact_digest:
+accepted_apk_sha256_or_na:
+target_base_sha:
+final_commit_sha:
+final_tree_sha:
+merge_strategy:
+tree_diff_rc_to_final:
+final_artifact_digest:
+final_apk_sha256:
+final_device_evidence_level:
+final_device_evidence_reference:
+post_integration_tests:
+attested_at:
+```
+
+`final_commit_sha`、`final_tree_sha` 和所有摘要必须实际读取或由对应构建产生；Tag 必须指向 `final_commit_sha`。Final APK 必须从
+`final_commit_sha` 构建，且 `final_apk_sha256` 必须与用户验收 APK 的 SHA-256 比较。若两者不同，必须记录可复现性原因，
+从 `final_commit_sha` 产生发布级构建，执行 smoke、必要回归和必要验收；只要用户可见行为或 Acceptance Criteria 可能变化，
+就必须重新 C14。不得把不同产物或历史 APK 说成已验收产物。
+
+`final_tree_sha` 与 `accepted_rc_tree_sha` 不同即使没有冲突也会立即使旧 C14 失效。除经明确批准、且已证明不影响二进制和
+运行行为的纯发布元数据外，任何源码、配置、依赖、资源或构建输入变化都必须回到 C7～C14；纯发布元数据也必须记录差异、
+重建最终产物并完成必要的重新验收和新的 C14 记录。任一对象在 C12.5 或 C11 后因代码、配置、依赖、构建或证据变化而失效时，
+C15 必须回到相应审核、测试或 C11，不得复用旧通过记录。
+
+只有 `FINAL_INTEGRATION_ATTESTATION: PASS` 后，才可按 GitHub 政策创建 Tag、发布 Final，并关闭当前范围 `X`、当前
+Fix/Review SHA 和当前验收合同所对应的 Issue；不得批量关闭范围外 Issue。用户拒收、Target Drift、最终证明失败或任一门禁
+失败时，不得创建 Tag、发布 Final 或关闭 Issue，并保留或回滚 RC。
 
 ## 最终软件交付定义
 
@@ -508,11 +656,12 @@ Web B 对当前 SHA 的审核结论、未解决 review thread、当前有效的 
 - 用户需求已转化为明确验收场景，Requirements 已满足，Architecture Freeze 未被破坏，所有批准 Slice 已完成。
 - 所有 Acceptance Criteria、当前 SHA 的 Required Tests、必要 Runtime/DB/设备验证和本地独立代码审核均有证据。
 - Web B Code Review/Fix Review 已通过；当前有效的 `WEB_A_STAGE_ACCEPTANCE` 为 `PASS` 或允许的带限制通过类结论；
-  正式 Release 时 Web C Release Gate 已通过，C12.5 Pre-Integration Gate 已按实际 SHA、APK 和证据等级通过或有
-  明确 `NOT_APPLICABLE` 原因。
+  正式 Release 时 Web C Release Gate 已通过，C12.5 Pre-Integration Gate 已按实际 SHA、APK、实际设备证据等级和
+  不可变 `RC_ACCEPTANCE_CONTRACT` 通过或有明确 `NOT_APPLICABLE` 原因。
 - 文档与 Git 一致，工作树状态明确，规定提交已 push，安装包或部署产物及其 SHA-256 可用，备份和回滚方式明确。
-- C14 用户产品验收通过后，C15 Final Integration Gate 已重新校验当前 SHA、checks、review、APK 与回滚，才可按
-  GitHub 政策 Final Release、Tag 和 Close；用户验收失败不得伪装为 Final。
+- C14 用户产品验收已绑定 RC source/tree、产物和 APK SHA-256；`RELEASE_DISPOSITION` 为 `ELIGIBLE`，且 C15 已检测
+  Target Drift、证明 final tree/最终 APK 来自 `final_commit_sha` 并通过 `FINAL_INTEGRATION_ATTESTATION`，才可按 GitHub
+  政策 Final Release、Tag 和 Close；用户验收失败不得伪装为 Final。
 - 未关闭风险已留账，外部阻断没有被伪装成 PASS。
 
 最终面向用户的交付报告优先说明软件实现内容、安装/启动方式、验收步骤、需备份的数据、已知限制、回滚方式、

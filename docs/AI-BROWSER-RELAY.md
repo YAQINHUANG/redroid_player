@@ -7,6 +7,8 @@
   Review/Fix SHA 与 Integration Gate 对齐；不改变项目硬门。
 - V3 (2026-08-24): 对齐产品任务自动派发与 `P → Freeze → X` 两阶段授权；补强 Fix Review、Relay Lock 和
   Pre-/Final-Integration 时序，不改变项目硬门。
+- V4 (2026-08-24): 对齐复合产品任务派发、范围 `X` 阶段续行，以及 RC 用户验收和最终集成产物同一性记录；
+  不改变中继权限或项目硬门。
 
 ## 定位与非目标
 
@@ -18,9 +20,11 @@
 [AI 工程流程](AI-ENGINEERING-WORKFLOW.md) 已授予的权限；网页结论始终是技术意见，不替代本地独立审核、测试、
 Freeze、Integration Gate 或项目硬门。网页不得直接写入本地代码、真实数据、设备、SMB/NAS 或 GitHub。
 
-`TASK_INTENT = AUDIT_OR_GOVERNANCE` 或 `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` 的审核后提交任务，中继只允许准备
-或只读检查；不得启动浏览器、发送 Prompt、创建 Chat、Issue、分支、PR 或提交。`TASK_INTENT = PRODUCT_DELIVERY`
-的 C2/C3 是受限例外：它可在产品意图信封 `P` 下自动交接网页设计，但仍不是连续工作模式，也没有实现或 Git 权限。
+任务意图必须按 [AI 工程流程](AI-ENGINEERING-WORKFLOW.md) 的最终产品结果优先级确定；“审核并修复”或“检查后整改”属于
+`TASK_INTENT = PRODUCT_DELIVERY`，不能仅因含有“审核”而降为治理任务。`TASK_INTENT = AUDIT_OR_GOVERNANCE` 或
+`TASK_INTENT = EXPLICIT_MODE_OVERRIDE` 的审核后提交任务，中继只允许准备或只读检查；不得启动浏览器、发送 Prompt、创建
+Chat、Issue、分支、PR 或提交。`TASK_INTENT = PRODUCT_DELIVERY` 的 C2/C3 是受限例外：它可在产品意图信封 `P` 下自动交接
+网页设计，但仍不是连续工作模式，也没有实现或 Git 权限。
 
 ## 条件式自动中继权限
 
@@ -137,6 +141,11 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | `Prompt Type` | 设计、设计审核、代码审核、修复复审、验收或 Release Gate |
 | `Prompt SHA256` | 发送前计算的完整 Prompt 哈希 |
 | `Started At` / `Retry Count` | 开始时间和当前重试次数 |
+| `RC Acceptance Contract Reference` | 仅 C12.5 及之后：不可变合同的脱敏引用，含 `rc_source_sha`、`rc_source_tree_sha`、目标分支、`target_base_sha` 和 `merge_strategy`。 |
+| `RC Artifact / APK Digest` | 仅 C12.5 及之后：不可变产物摘要与 Android RC 的 APK SHA-256；不得使用文件名、`latest` 或人工描述替代。 |
+| `Device Evidence Level / Reference` | 仅 C12.5 及之后：实际设备证据等级和脱敏引用；`NOT_RUN`、Host 或 ADB 自动化不得标为人工设备通过。 |
+| `User Acceptance / Release Disposition` | 仅 C14/C15：`USER_PRODUCT_ACCEPTANCE`、`RELEASE_DISPOSITION` 和对应脱敏证据引用。 |
+| `Final Integration Attestation Reference` | 仅 C15：`TARGET_BRANCH_DRIFT`、`final_commit_sha`、最终产物摘要与证明状态的脱敏引用。 |
 
 `P`、`Approved Scope X` 或 Freeze reference 均不能由历史计划、未提交代码或网页建议推断；分支、基线 SHA、阶段、
 Freeze 契约、Review/Fix SHA 或 Reviewer 角色变化后，先重新确认本表再交接。
@@ -158,9 +167,10 @@ YYYYMMDD-<branch>-<sha8>-WEB-C-RELEASE-GATE
 
 C2/C3 Prompt 必须携带会话合同中的基线、目标、`P`、`Freeze reference = pending`、角色、明确问题、非目标、
 所需裁决字段、证据边界与禁止操作，不得声称已有 `X`。C6 及之后的 Prompt 必须携带当前范围 `X`、Freeze reference、
-阶段、切片和对应 SHA。Relay State 和 Prompt 均不得保存或粘贴 SMB 凭证、用户媒体真实完整路径、NAS 私有地址、
-设备认证信息、密码、Token、Cookie、2FA、CAPTCHA、私钥、未脱敏真实数据或敏感完整 URL。网页不能被要求直接
-执行本地命令、修改仓库、设备、数据、NAS 或 GitHub。
+阶段、切片和对应 SHA。C12.5/C13/C14/C15 的 RC 合同、用户验收、处置和最终证明均由 Local Codex 生成并核验；网页
+Prompt 只能提供技术意见，不能写入、升级或替代这些记录。Relay State 和 Prompt 均不得保存或粘贴 SMB 凭证、用户媒体
+真实完整路径、NAS 私有地址、设备认证信息、密码、Token、Cookie、2FA、CAPTCHA、私钥、未脱敏真实数据或敏感完整 URL。
+网页不能被要求直接执行本地命令、修改仓库、设备、数据、NAS 或 GitHub。
 
 ## 裁决字段与输出完成检测
 
@@ -232,6 +242,9 @@ Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致�
     web-b-fix-review.md
     web-a-stage-acceptance.md
     web-c-release-gate.md
+    rc-acceptance-contract.json
+    user-product-acceptance.json
+    final-integration-attestation.json
 ```
 
 `.ai/` 必须被 Git 忽略，不得提交。它不得存储密码、Token、Cookie、2FA、CAPTCHA、私钥、未脱敏真实数据、
@@ -241,13 +254,18 @@ Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致�
 用户媒体真实完整路径、NAS 私有地址、设备认证信息和未经脱敏的完整 URL。检查失败时不得落盘或发送，并输出
 `【网页交接条件阻断】`。
 
-`.ai/` 只保留当前任务恢复所需的最小脱敏状态。任务完成或 `BLOCKED` 后，必须立即释放并清理 Relay Lock、临时文件和
-不再需要的 relay-state；只有明确需要恢复或审计时，才可保留脱敏 handoff，最长 7 个自然日，到期必须删除。保留期间
-不得作为新任务的授权或证据替代；清理结果只记录是否成功，不记录敏感内容。
+`.ai/` 只保留当前任务恢复所需的最小脱敏状态。`rc-acceptance-contract.json`、
+`user-product-acceptance.json` 和 `final-integration-attestation.json` 都只是可选的脱敏恢复检查点，不能成为唯一权威
+验收记录。长期 RC/用户验收/发布证明摘要必须进入 PR、Issue、Release 证据或唯一动态项目状态源。任务完成或 `BLOCKED`
+后，必须立即释放并清理 Relay Lock、临时文件和不再需要的 relay-state；只有明确需要恢复或审计时，才可保留脱敏 handoff，
+最长 7 个自然日，到期必须删除。保留期间不得作为新任务的授权或证据替代；清理结果只记录是否成功，不记录敏感内容。
 
 `relay-state.json` 至少记录 Repository、Branch、Baseline SHA、`TASK_INTENT`、授权依据（`P` 或 `X`）、Review SHA、
-Fix SHA、Freeze reference、Scope X、Stage/Slice、当前 Flow C 状态、Web Role、Project、Chat ID、Prompt SHA256、
-send status、retry count、observation budget、verdict、next action 和 last successful timestamp。中继状态机为：
+Fix SHA、Freeze reference、Scope X、已冻结阶段/Slice 集合、当前 Flow C 状态、Web Role、Project、Chat ID、Prompt SHA256、
+send status、retry count、observation budget、verdict、next action 和 last successful timestamp。C12.5 及之后还必须以
+脱敏引用记录 RC 合同 ID、`rc_source_sha`、`rc_source_tree_sha`、目标分支/`target_base_sha`、merge strategy、不可变
+产物摘要、APK SHA-256、实际设备证据等级/引用、`USER_PRODUCT_ACCEPTANCE`、`RELEASE_DISPOSITION`、
+`TARGET_BRANCH_DRIFT` 和 `FINAL_INTEGRATION_ATTESTATION`。中继状态机为：
 
 ```text
 NOT_STARTED → PREFLIGHT_OK → PROMPT_SENT → OUTPUT_VERIFYING
@@ -274,7 +292,8 @@ Git/Chat 基线一致，并重新完成 Preflight 后，才可由新 owner 创�
 流程 C 的权威交付状态是 C0 用户需求接入至 C15 Final Integration Gate、merge/tag/release/Issue Close，完整定义见
 [AI 工程流程](AI-ENGINEERING-WORKFLOW.md)。中继只在 C2、C3、C9、C10、C11 或 C12 形成网页意见；其中 C2/C3
 使用 `P`，C9 及之后必须使用 `X`。C4 的 Local 技术裁决、C5 Freeze、C7 本地开发闭环、C8 的 Review SHA、C10 的
-Fix SHA、C12.5 Pre-Integration Gate、C13 交付、C14 用户验收和 C15 Final Integration Gate 均不能由网页替代。
+Fix SHA、C12.5 的不可变 RC 合同、C13 精确 RC 交付、C14 用户验收、`RELEASE_DISPOSITION`、Target Drift 检查和
+C15 Final Integration Attestation 均不能由网页替代或仅凭 `.ai/` 状态成立。
 
 Local Codex 接收网页输出后，必须结合当前代码、Git diff、测试、Runtime、数据库/设备状态和冻结契约输出
 `LOCAL_TECHNICAL_DECISION`。只有 Local 判定可实施、当前工作模式允许且所有既定门禁通过时，才可交接到

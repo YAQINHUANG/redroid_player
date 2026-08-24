@@ -58,22 +58,24 @@ PROJECT_DELIVERY_POLICY = CODEX_FULL_DELIVERY
 FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 ```
 
-任务启动时先按用户语言自动归类：
+任务启动时按最终产品结果而非“审核”“计划”或“Bug”等单个关键词自动归类，优先级为
+`EXPLICIT_MODE_OVERRIDE > PRODUCT_DELIVERY_WITH_WRITE_OUTCOME > AUDIT_ONLY`：
 
-- `TASK_INTENT = PRODUCT_DELIVERY`：功能、Bug 修复、产品改进或“完成当前软件”自动进入流程 C。C0～C4
-  使用产品意图信封 `P` 完成发现和技术设计；C5 Freeze 后自动建立范围 `X`、切换连续工作模式，并由常设授权
-  推进范围内交付。用户不需要理解或指定工作模式。
-- `TASK_INTENT = AUDIT_OR_GOVERNANCE`：文档、流程、架构或代码审核等元任务默认采用审核后提交模式。
-- `TASK_INTENT = EXPLICIT_MODE_OVERRIDE`：用户明确要求只读、只审核、改完先看或禁止 Git 时优先采用更严格限制；
-  即使任务同时属于产品交付，也不得自动放宽该限制。
+- `PRODUCT_DELIVERY_WITH_WRITE_OUTCOME → TASK_INTENT = PRODUCT_DELIVERY`：功能、Bug 修复、产品改进、
+  “完成当前软件”、“审核并修复”或“检查后整改”等要求可运行产品结果的任务进入流程 C。C0～C4 使用产品意图信封
+  `P`；C5 Freeze 后自动建立范围 `X`、切换连续工作模式，并由常设授权推进范围内交付。用户不需要理解或指定工作模式。
+- `AUDIT_ONLY → TASK_INTENT = AUDIT_OR_GOVERNANCE`：最终交付物仅为报告、计划或审核结论，且没有实现、修复或交付
+  要求的文档、流程、架构或代码审核元任务，默认采用审核后提交模式。
+- `TASK_INTENT = EXPLICIT_MODE_OVERRIDE`：用户明确要求只读、不得修改、只审核、改完先看或禁止 Git 时优先采用更严格
+  限制；即使任务同时属于产品交付，也不得自动放宽该限制。仅当最终产品语义确实无法判定时，才以产品语言询问用户。
 
 产品请求先建立 `Product Intent Envelope P`，其 `Freeze reference = pending`。`P` 只允许 C1 基线读取、C2 Web A
 设计、C3 Web B 独立设计审核、C4 Local 可实施性审核、只读证据读取，以及通过 Preflight 和去重后的 C2/C3 网页
 Prompt；不得修改实现、创建 Issue、commit、push 或写入数据、设备、SMB/NAS。只有 C5 Freeze 才建立技术范围 `X`。
 
-在没有更严格用户限制时，范围 `X` 已冻结、既定门禁通过且当前动作属于 `X` 后，Local Codex 可自主完成普通技术
-选择、Slice、开发、Host/构建验证和正常 GitHub 流程（Issue、分支、PR、commit、push、Review 回复）。用户无需
-逐项裁决普通架构、Schema、并发、测试、Bug 修复方式、Slice 顺序或普通 Git 操作。
+范围 `X` 必须写明用户产品目标已预先纳入的阶段和 Slice 集合。没有更严格用户限制时，凡明确列入冻结 `X` 的阶段或
+Slice，在 Freeze reference 未变化且既定门禁通过后，均受常设授权覆盖；Local Codex 可自主完成普通技术选择、开发、
+Host/构建验证和正常 GitHub 流程（Issue、分支、PR、commit、push、Review 回复），无需逐阶段再次询问用户。
 
 常设授权只覆盖已冻结范围 `X` 内的软件、Host、构建和正常 GitHub 工作。它不会放宽审核或治理任务；任何
 审核后提交任务仍默认在完成报告后停止，只有当前任务明确批准时才可 `commit` 或 `push`。
@@ -119,8 +121,9 @@ PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核
   阶段切换门；外环 5：批准范围总验收。
 - 每个已批准切片都执行内环①基线、②计划、③独立计划审核、④ RED→最小实现→GREEN、⑤测试、
   ⑥独立代码审核、⑦整改/重测/真实文档同步、⑧本地验收→按授权执行 Git。
-- 阶段计划中写有“下一阶段”不等于它属于范围 `X`。当前阶段完成时，外环 4 必须重新确认下一阶段仍在
-  已冻结范围 `X` 内；外环 5 完成后必须停止。
+- 阶段计划中写有“下一阶段”不等于它属于范围 `X`。当前阶段完成时，外环 4 只要确认下一阶段明确列入冻结 `X`、
+  Freeze reference 未变、风险/计划/测试/硬门复核通过，即可连续推进，不逐阶段询问用户；否则停止并建立新的
+  `Product Intent Envelope P`。外环 5 完成后必须停止。
 
 ## 流程 C 与多端技术委员会
 
