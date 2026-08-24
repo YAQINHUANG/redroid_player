@@ -21,6 +21,7 @@ git fetch origin
 | --- | --- |
 | `AGENTS.md` | Local Codex 短执行入口 |
 | `docs/AI-ENGINEERING-WORKFLOW.md` | 唯一现行完整 AI 工程流程 |
+| `docs/AI-BROWSER-RELAY.md` | Web A/B/C 浏览器中继、会话与 Prompt 合同 |
 | `docs/PROJECT-PROGRESS.md` | 唯一动态项目状态事实源 |
 | `docs/PROJECT-AGENT-OVERLAY.md` | 长期项目红线 |
 | `docs/agent-workflow/` | 历史资料，不是当前执行入口 |
@@ -31,11 +32,24 @@ git fetch origin
 - [Native 层与 SMB 设计](docs/design/11-Native层与SMB设计.md)
 - [VA-API 硬解 POC](docs/design/28-VA-API硬解POC方案与构建记录.md)
 
-## Local Codex 职责
+## 角色与技术裁决
 
-Local Codex 负责在用户授权范围内完成基线确认、范围和风险判定、计划、独立审核、实现、验证、
-证据整理、整改和完成报告。不得把开发 Agent 的口头结论、历史测试、历史 APK 或未提交代码当作
-当前验收事实；不得越过用户明确的 Git、设备、数据或第三方仓授权边界。
+`USER_ROLE = PRODUCT_OWNER_AND_FINAL_ACCEPTOR`
+
+用户负责提出产品目标、场景、预期或不可接受的结果，提供只有用户掌握的业务材料、账号、样例或外部条件，
+并对最终可运行软件进行体验验收。用户不承担技术架构、数据模型、并发与状态所有权、API、测试、Bug 根因、
+Slice、Git 策略或 Web A/B/C 技术分歧裁决；不得向用户抛出纯技术选择。真实产品语义分歧必须转换成普通
+产品语言再询问。
+
+`CODEX_ROLE = DELIVERY_OWNER_AND_TECHNICAL_AUTHORITY`
+
+Local Codex 在已批准范围内负责需求产品化、基线和风险判定、A/B/C 技术方案、Freeze、Slice、开发、
+调试、测试、Runtime/设备验证、独立审核、整改、GitHub 流程、阶段验收、Release Gate 与最终软件交付。
+网页结论只是技术意见，不能直接修改本地代码；与当前代码、测试、Runtime 或冻结契约冲突时，Local Codex
+必须以可复现证据裁决。
+
+对本项目，该责任覆盖 Android 播放器产品规划、Native/JNI/SMB 设计、播放队列与时间线、文件/压缩/TXT 编辑、
+Host/Native/APK/设备测试编排、发布候选与最终交付。
 
 ## 工作模式
 
@@ -54,6 +68,14 @@ Local Codex 负责在用户授权范围内完成基线确认、范围和风险�
 仅在用户明确授权时启用。它保留完整的外环 1→5 与每个已批准切片的内环①→⑧，不能压缩为
 “开发 → 测试 → 提交”。只取消已批准切片之间的等待点，不得自动跨阶段。
 
+用户明确把技术和流程委托给 Local Codex，并冻结批准范围 `X` 时，可启用
+`FULL_DELIVERY_DELEGATION = ENABLED`。它是连续工作模式的配置，不是第四种工作模式；在范围 `X` 内，
+Local Codex 可自行决定普通技术方案、Slice、测试、整改、Issue、分支、PR、commit 和 push，但不能扩大
+范围 `X` 或跳过 Freeze、独立审核、测试、证据和安全门。
+
+该委托不覆盖真实 NAS 写入、用户媒体删除、5555 写操作、未经当前任务明确授权的 5556 安装或清数据，
+以及真机人工触控验收。
+
 完整编排、阶段切换门、总验收和停止条件见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
 
@@ -70,6 +92,24 @@ Local Codex 负责在用户授权范围内完成基线确认、范围和风险�
   ⑥独立代码审核、⑦整改/重测/真实文档同步、⑧本地验收→按授权执行 Git。
 - 阶段计划中写有“下一阶段”不等于用户批准。当前阶段完成时，外环 4 必须重新确认下一阶段是否已获
   用户明确授权；外环 5 完成后必须停止。
+
+## 流程 C 与多端技术委员会
+
+流程 C 是审核整改流程 A 与阶段开发流程 B 的上层交付编排器；完整步骤和 GitHub 门禁见
+[AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
+
+- `redroid_player-Web-A`：需求技术化、方案、阶段计划、主审核与阶段验收。
+- `redroid_player-Web-B`：独立对抗设计、计划、代码、修复和测试审核；不参与 Web A 第一版方案。
+- `redroid_player-Web-C`：仅处理严重分歧、三级数据/安全争议、正式 Release 与最终交付复核。
+
+三者必须使用相互独立的 Project-only memory。任何网页交接必须遵守
+[浏览器中继合同](docs/AI-BROWSER-RELAY.md)：目标是 ChatGPT 网页版普通 Chat，模型必须为 `Pro`，预期模型为
+`GPT-5.6 Sol Pro`；界面、账号、额度或模型 fallback 不能确认时 fail-closed。
+
+用户只会因真实产品语义、密码/2FA/CAPTCHA、付费、私有材料、不可逆真实数据或高风险环境、项目硬门、
+范围 `X` 完成或最终产品验收而被中断。关键裁决或阻断码为 `【审核问题无效】`、`【架构冲突】`、
+`【计划冲突】`、`【外部条件阻断】`、`【网页交接条件阻断】`、`【模型条件阻断】` 与
+`【网页输出不完整】`；每项必须附可复现证据。
 
 ## 风险等级
 
@@ -127,8 +167,9 @@ Native、Candidate、QA、Host runner、Markdownlint、CodeGraph 与真机测试
 
 ## Git 停止规则与完成报告
 
-不经用户明确授权，不执行 `git add`、`git commit`、`git push`、force push、自动 merge、破坏性
-Git 操作或设备/数据操作。连续模式遇到新三级风险、`【架构冲突】`、`【计划冲突】`、
+除用户逐项明确授权，或在已冻结范围 `X` 内明确启用 `FULL_DELIVERY_DELEGATION` 外，不执行 `git add`、
+`git commit`、`git push`、force push、自动 merge、破坏性 Git 操作或设备/数据操作。连续模式遇到新三级风险、
+`【架构冲突】`、`【计划冲突】`、
 `【外部条件阻断】`、范围外 P0/P1、Native/Host 或必需真机门禁失败、冻结需求/架构修改、未授权 NAS、
 账号、密钥、生产环境或只读 5555 操作时必须停止。提交前必须完成独立审核、相关验证、
 `git diff --check` 与暂存范围核对。
