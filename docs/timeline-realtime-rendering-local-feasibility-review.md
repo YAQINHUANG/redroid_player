@@ -12,6 +12,7 @@
 - V45 (2026-08-25): 将 Stage 0C clean source/patch/toolchain→replay D06、当前 JNI 输入和当前 release-check APK entry 按 SHA-256 绑定为传递来源链，并保留“同一次 Gradle 进程编译 libmpv”不适用、Candidate/Final Release 和 packaged applicability 未闭合的边界。
 - V46 (2026-08-25): 将 V45 增量交由精确 Project 的普通 Chat/Pro Web B 独立只读复核；确认两个 provenance 子项关闭，但 R74 总体、packaged applicability、Freeze、Issue、用户授权和开发入口仍未闭合。
 - V47 (2026-08-25): 将文档与 provenance 证据发布到远程分支 `codex/timeline-v2-stage0c-provenance-20260825` 的 `f644918e`，并由角色精确 Project `redroid_player-Web-B` 完成完整 1–7 结构化只读复核；确认 remote input 可读但原始 source/toolchain/object/operand/D06/JNI/APK 字节未随 commit 提供，当前源码→`libplayer.so`、settled seam、唯一 Frame Owner、quiescence、lease、Canvas A、benchmark 和全部治理门仍未闭合。
+- V48 (2026-08-25): 按提交后的真实工作区重锁 tracked/untracked 分类，并将文档哈希明确标注为当前 checkout 字节；不改变 Web B、Local feasibility 或开发入口裁决。
 
 > **审核裁决：** `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 > **当前实现/运行时：** `NOT_IMPLEMENTED / NOT_RUN`
@@ -27,7 +28,7 @@
 | target branch | `main`；题设预期分支为 `codex/playlist-delete-hotfix-20260810`，仅作漂移检测 |
 | local HEAD | `f644918e190b56b1cb314f72ed4d518c5e70180a` |
 | origin target branch tip | `origin/main@36fb2343cacf66cbf0cedb08f03d025527896036` |
-| working tree | 0 个已跟踪改动；未跟踪候选文档、Stage 0B/0C 证据和报告；无产品源码/Gradle 改动 |
+| working tree | 0 个已跟踪改动；剩余未跟踪项为旧 Stage 0C run 目录、脚本和 `__pycache__` WIP；无产品源码/Gradle 改动 |
 | audit time | `2026-08-25T15:19:32+08:00`（完成远程 `f644918e` 输入核验和精确 Project Web B 完整 1–7 结构化独立只读终稿） |
 | current project stage | `V1.9-SMB-COMPRESS/TEXT`，`CODE_COMPLETE_HOST_PASS / DEVICE_PARTIAL_BLOCKED` |
 
@@ -39,20 +40,21 @@
 `BASELINE REVALIDATION REQUIRED`；但该治理-only 远端漂移使当前 origin/Freeze 相等性失效，且本轮正式 Web B
 输入仍绑定本地 `13f7c55` 证据窗口，任何新的正式门禁仍必须绑定当前 origin、角色精确 Project 和完整输入重新复审。
 
-上一治理改动已进入本地 HEAD；新治理提交目前只存在于远端，未自动合并。当前没有已跟踪 WIP；未跟踪文件仍是
-候选文档、证据、报告或归档，不能冒充 GitHub Freeze 基线。用户对本任务给出的严格顺序仍优先：provenance 和
-独立复核之后，才能重新争取 Local PASS、Architecture Freeze、Issue Freeze 和明确实施授权。
+V2 四件套、Local report、Stage 0B/0C README、当前 run 的选定 provenance 和本轮 Web B 终稿已进入本地 HEAD
+`f644918e`/`09e7592c` 并推送到独立审计分支；origin/main 的两个治理提交未自动合并。剩余未跟踪项是旧 run 目录、脚本和
+`__pycache__` WIP，不能冒充 GitHub Freeze 基线。用户对本任务给出的严格顺序仍优先：provenance 和独立复核之后，
+才能重新争取 Local PASS、Architecture Freeze、Issue Freeze 和明确实施授权。
 
 ### 1.1 工作区分类
 
 | 分类 | 文件 | 结论 |
 | --- | --- | --- |
-| 当前任务候选 WIP | `timeline-realtime-rendering-*-v2.md` 四件套 | 用户提供的候选输入；本轮仅做文档整改与复审，均未跟踪，不能冒充 GitHub Freeze。 |
-| 原始研究候选 WIP | `deep-research-report.md` | 一级标题与任务指定的原始研究报告一致；未跟踪。 |
+| 当前任务候选 WIP | `timeline-realtime-rendering-*-v2.md` 四件套 | 已进入独立审计分支追踪；仍是 `CANDIDATE — NOT FROZEN`，不能冒充 Architecture Freeze。 |
+| 原始研究候选 WIP | `deep-research-report.md` | 一级标题与任务指定的原始研究报告一致；已进入审计分支，但仍是历史研究输入。 |
 | 当前任务关联、角色未声明 WIP | 三份无 `-v2` 的时间线文档及 `timeline-realtime-rendering-docs-v2.zip` | 未覆盖、不整理、不作为冻结事实。 |
-| 当前审核产物 | `timeline-realtime-rendering-local-feasibility-review.md` | 未跟踪；只记录 Local 事实，不替代 `PROJECT-PROGRESS.md`。 |
-| 阶段 0B/0C provenance 证据 | `docs/provenance/timeline-v2-stage0b/`、`timeline-v2-stage0c/` 与 `runs/20260824T124100Z/review-identity-amendment.md` | Stage 0C final run 已证明恢复历史 source→binary→Candidate APK；普通 current-prefix rebuild、当前 HEAD→APK、设备和 Release 仍不在结论内。 |
-| 当前 HEAD 治理变更 | `AGENTS.md`、`docs/AI-BROWSER-RELAY.md`、`docs/AI-ENGINEERING-WORKFLOW.md` | 本地仍为 `13f7c55`；`origin/main@36fb234` 领先 2 个治理-only 提交，差异未与 V2 架构源码重叠；本轮只读核对，不把它们计作当前任务改动。 |
+| 当前审核产物 | `timeline-realtime-rendering-local-feasibility-review.md` | 已进入本地 HEAD 和独立审计分支；只记录 Local 事实，不替代 `PROJECT-PROGRESS.md`。 |
+| 阶段 0B/0C provenance 证据 | `docs/provenance/timeline-v2-stage0b/`、`timeline-v2-stage0c/` 与 `runs/20260824T124100Z/review-identity-amendment.md` | 选定审计工件已进入独立审计分支；Stage 0C final run 证明的是历史 source→binary→Candidate APK，普通 current-prefix rebuild、当前 HEAD→Candidate、设备和 Release 仍不在结论内。 |
+| 当前 HEAD 治理变更 | `AGENTS.md`、`docs/AI-BROWSER-RELAY.md`、`docs/AI-ENGINEERING-WORKFLOW.md` | 本地 `f644918e` 未自动合并 `origin/main@36fb234` 的 2 个治理-only 提交；差异未与 V2 架构源码重叠，本轮不把它们计作当前任务实施。 |
 
 候选 WIP 已满足“不得进入实施”的停止条件；它们不妨碍本次阶段 0 只读审核。
 
@@ -60,25 +62,25 @@
 
 ### 2.1 已解析的候选输入
 
-| 文档 | SHA-256 | 本地状态 |
+| 文档 | SHA-256（当前 checkout 字节） | 本地状态 |
 | --- | --- | --- |
-| `docs/timeline-realtime-rendering-architecture-v2.md` | `CED85DD2EE192CC73C9118DB289E67C22C9C4628289A2CCFB666C2FEAA226212` | V11；当前本地 `main@f644918e` 候选；未跟踪；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
-| `docs/timeline-realtime-rendering-development-plan-v2.md` | `7DB3B03124D3D7FA5E423B568872CC1BF6126AE04A7FFE96D0EC1B846BC40424` | V11；当前本地 `main@f644918e` 候选；未跟踪；阶段 0/1 仍是候选路线；远端治理-only 漂移未重叠。 |
-| `docs/timeline-realtime-rendering-test-plan-v2.md` | `170BBC49FC7FE8F6C816AD6371908462B5EFFFB7DA24FB1C110E798A9FEFCB20` | V11；当前本地 `main@f644918e` 候选；未跟踪；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
-| `docs/timeline-realtime-rendering-v2-review-resolution.md` | `8CA43DDF2F9C829ABCDE09FD91CD7DDA6B6DEB1E109F17D0A8802829A37646DC` | V11；当前尾部为 `CHANGES REQUIRED`；未跟踪。 |
-| `docs/provenance/timeline-v2-stage0b/README.md` | `17C8BAFB34D6F9A8664ACD78EDA63CCC4B8642B546DB7CE33298C90ECCB4CD45` | V3；历史 Stage 0B 证据说明；未跟踪。 |
-| `docs/provenance/timeline-v2-stage0c/README.md` | `F8AB2E0AAE60060A795496B13FF5B432C1DC35351A162365FB7F2826E794DEEC` | V9；Stage 0C 历史/current run 说明和 V45 Web B 复核；未跟踪。 |
-| `docs/provenance/timeline-v2-stage0c/runs/20260824T124100Z/review-identity-amendment.md` | `748078F6EE9692F642EECC67D20DF262B4C2EF4279BDF3586B26DC21C99243A8` | V1；历史 APK/审计 HEAD 身份补充；未跟踪。 |
-| `docs/provenance/timeline-v2-stage0c/runs/20260825T111629Z/current-head-host-debug-apk-provenance.md` | `F33552E7912901E72DCE01685172A16FCD2593E19612C54C55FF3F13EF067EA1` | V1；当前本地 Host Debug APK 身份补充；未跟踪；不覆盖 Candidate、Benchmark、Final Release 或设备。 |
-| `docs/provenance/timeline-v2-stage0c/runs/20260825T111629Z/packaged-libmpv-static-contract.md` | `91738B76EAC0C6BCA519871FE3F547ECC1F8C8931FDE33E4067F03DE30EAF674` | V1；实际 D06 ELF/API/第一方调用点静态合同补充；未跟踪；不覆盖 settled runtime。 |
-| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/review-identity-amendment.md` | `56C15C7E8AF97C959D1B202DB742A8899FA399D8A47EB47B0009F3B8F6C12EBB` | 当前根仓 HEAD/历史 APK 身份轴附录；未跟踪。 |
-| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/current-head-release-check-apk-provenance.md` | `EC63E526889FC37207F1C2307E28A78F56AA9B7EF8CC740B4D9C03B33564628A` | 当前 HEAD `defaultRelease` unsigned ReleaseCheck envelope；未跟踪；不覆盖 Candidate/Final Release。 |
+| `docs/timeline-realtime-rendering-architecture-v2.md` | `19816DD29987462CEF6A43E3C506885E4DB1B254AF0479F2366A63A760745318` | V11；已进入独立审计分支；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-development-plan-v2.md` | `E7C5AAB2A58C636192E10724417259E270892BEB8A95A4B52063BB43FCA3C44C` | V11；已进入独立审计分支；阶段 0/1 仍是候选路线；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-test-plan-v2.md` | `51FD65BB8703B09EC9C292E4C1A9A3E9DA09BDB07059F2FDD456110A2A1A7CB7` | V11；已进入独立审计分支；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-v2-review-resolution.md` | `EE118FF10DD2D88D1152756B29996EB3F91388406BF6C6E3A3452E2253CE6850` | V11；已进入独立审计分支；当前尾部为 `CHANGES REQUIRED`。 |
+| `docs/provenance/timeline-v2-stage0b/README.md` | `17C8BAFB34D6F9A8664ACD78EDA63CCC4B8642B546DB7CE33298C90ECCB4CD45` | V3；已进入独立审计分支；历史 Stage 0B 证据说明。 |
+| `docs/provenance/timeline-v2-stage0c/README.md` | `EEDCFB8F315E86180F4E3CEEBB26566FD3D66F29B83C62B720C09E5EFAC6C931` | V10；已进入独立审计分支；Stage 0C 历史/current run 说明和 Web B 复核。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260824T124100Z/review-identity-amendment.md` | `748078F6EE9692F642EECC67D20DF262B4C2EF4279BDF3586B26DC21C99243A8` | V1；已进入独立审计分支；历史 APK/审计 HEAD 身份补充。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T111629Z/current-head-host-debug-apk-provenance.md` | `F33552E7912901E72DCE01685172A16FCD2593E19612C54C55FF3F13EF067EA1` | V1；已进入独立审计分支；当前 Host Debug APK 身份补充，不覆盖 Candidate、Benchmark、Final Release 或设备。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T111629Z/packaged-libmpv-static-contract.md` | `91738B76EAC0C6BCA519871FE3F547ECC1F8C8931FDE33E4067F03DE30EAF674` | V1；已进入独立审计分支；实际 D06 ELF/API/第一方调用点静态合同，不覆盖 settled runtime。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/review-identity-amendment.md` | `56C15C7E8AF97C959D1B202DB742A8899FA399D8A47EB47B0009F3B8F6C12EBB` | 已进入独立审计分支；当前根仓 HEAD/历史 APK 身份轴附录。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/current-head-release-check-apk-provenance.md` | `EC63E526889FC37207F1C2307E28A78F56AA9B7EF8CC740B4D9C03B33564628A` | 已进入独立审计分支；当前 `defaultRelease` unsigned ReleaseCheck envelope，不覆盖 Candidate/Final Release。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/current-head-libmpv-chain-binding.md` | `4BA5CB938D906315321FCAF7BFAB8F05D7268BAB96C7BCA4DB3354269E2CA1EF` | V45 传递来源链；角色限定的 SHA-256 provenance 绑定；已进入远程审计分支。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/packaged-libplayer-mpv-static-applicability.md` | `20059FCC2B28215D61F5023705DDC355A12426622CE64CAE3828A5C3966A6830` | 当前 x86_64 `libplayer.so`/D06 的 19/19 名称级静态闭合；不覆盖源码构建、ABI、settled 或运行时。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-stage0c-provenance-final-review.md` | `C1C1BA031A0DAA223142E27564D574FCA66D6DBBF8B68D92C6A389EB844009B7` | Web B 完整 1–7 结构化终稿；独立只读，最终裁决为 `CHANGES REQUIRED / BLOCKED`。 |
-| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-v45-libmpv-chain-review-packet.txt` | `ECF8FC7219E98343FF81D870D0B2ABB05F27BE73DF02166E2EAAC68E350511D0` | V45 Web B 增量输入包；未跟踪。 |
-| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-v42-release-check-review-packet.txt` | `1AB34AE77CEE2DCC24F574D0015B90EA66C0944DA653B1BF5D207E9EDFD88E92` | V42 Web B 增量输入包；未跟踪；不等于网页独立 raw-byte proof。 |
-| `docs/deep-research-report.md` | `F4B98357D786E0B61C9AC46BE7EE2B0BED9DB7E59DA9102C1227FB4680551467` | 找到的原始研究报告；未跟踪。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-v45-libmpv-chain-review-packet.txt` | `ECF8FC7219E98343FF81D870D0B2ABB05F27BE73DF02166E2EAAC68E350511D0` | 已进入独立审计分支；V45 Web B 增量输入包。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-v42-release-check-review-packet.txt` | `1AB34AE77CEE2DCC24F574D0015B90EA66C0944DA653B1BF5D207E9EDFD88E92` | 已进入独立审计分支；V42 Web B 增量输入包，不等于网页独立 raw-byte proof。 |
+| `docs/deep-research-report.md` | `A5D08ABAB6BB7B8222E7D429178D4D85B43E055F5FF6289C576E510F146166FC` | 已进入独立审计分支；找到的原始研究报告。 |
 
 已读取当前 HEAD 下的 `AGENTS.md`、`docs/AI-ENGINEERING-WORKFLOW.md`、
 `docs/AI-BROWSER-RELAY.md`、`docs/PROJECT-PROGRESS.md` 和 `docs/PROJECT-AGENT-OVERLAY.md`。
