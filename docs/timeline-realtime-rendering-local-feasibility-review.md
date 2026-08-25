@@ -18,6 +18,7 @@
 - V51 (2026-08-25): 将便携 evidence envelope 交由精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro` 独立复核并等待完成；Web B 确认文档和 manifest 可读但归档/ELF/APK 成员不能展开，Stage 0B settled seam 与全部治理门仍未闭合，正式裁决保持 `CHANGES REQUIRED`。
 - V52 (2026-08-25): 将本轮 Web B 完整输出和本地裁决同步提交后重锁真实 HEAD 为 `ece4c25`，并确认独立审计分支已快进到同一 SHA；不改变 Web B 输入 `5de7a060` 的裁决。
 - V53 (2026-08-25): 将本地 header、ELF、APK entry 和第一方 Native seam 转成 Web B 可直接读取的静态文本证据；仅降低网页不可展开的可读性缺口，不升级 provenance、settled seam 或开发门。
+- V54 (2026-08-25): 固化绑定 `7dce55b` 的 Web B 独立复核提示词并标记 `NOT SENT`；明确 30 分钟网页等待和发送前 action-time 确认要求。
 
 > **审核裁决：** `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 > **当前实现/运行时：** `NOT_IMPLEMENTED / NOT_RUN`
@@ -1552,6 +1553,16 @@ quiescence、lease、Canvas A、Benchmark 或治理门；不得进入阶段 1、
 
 该增量需由精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro` 独立只读复核；复核前不升级
 `ADVERSARIAL V2 REVIEW`、Local PASS 或开发入口。
+
+### 8.36 待发送的 Web B 复核输入
+
+为避免网页端遗漏边界，本轮将待发送 Prompt 固化在：
+
+`docs/provenance/timeline-v2-stage0c/runs/20260825T090101Z/web-b-readable-static-review-prompt.txt`
+
+该 Prompt 精确绑定当前审计分支提交 `7dce55b1c29736f70b71d9c5dc8de311f53860c4`，要求网页端只读检查新增可读静态证据，
+并分别裁决 header/ELF/APK 文本、历史 controlled replay、当前源码→`libplayer.so`、Stage 0B settled seam、Frame Owner、
+quiescence、ThumbnailLease 与治理门。文件末尾明确 `NOT SENT`；在浏览器 action-time 确认前不得发送。
 
 ## 9. 官方资料核验
 
