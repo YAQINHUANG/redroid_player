@@ -22,6 +22,7 @@
   `BOOTSTRAP_PREFLIGHT` / `FULL_RELAY_PREFLIGHT`，不改变 X、Freeze 或项目硬门。
 - V10 (2026-08-25): 建立正式 Web A/B/C 的远端交接硬门，统一 commit/push、GitHub 可见性、网页输入身份和结论失效规则。
 - V11 (2026-08-25): 将正式网页输出观察预算固定为 30 分钟，从 `SENT_CONFIRMED` 起计时，不提前判定慢输出超时。
+- V12 (2026-08-25): 将现行委员会收敛为 A/B 双审；B 默认由独立 Local Codex 承担，Web B 按风险升级，Web C 不再是当前必经节点。
 
 ## 定位与文档职责
 
@@ -31,7 +32,7 @@
 | --- | --- |
 | `/AGENTS.md` | Local Codex 短执行入口 |
 | `/docs/AI-ENGINEERING-WORKFLOW.md` | 现行完整工程流程 |
-| `/docs/AI-BROWSER-RELAY.md` | Web A/B/C 浏览器中继、会话、Prompt 与恢复合同 |
+| `/docs/AI-BROWSER-RELAY.md` | Web A/B 浏览器中继、会话、Prompt 与恢复合同 |
 | `/docs/PROJECT-PROGRESS.md` | 唯一动态项目状态事实源 |
 | `/docs/PROJECT-AGENT-OVERLAY.md` | 长期项目红线 |
 
@@ -55,6 +56,9 @@ WEB_DEEP_RESEARCH_MODE = FORBIDDEN
 WEB_TEMPORARY_CHAT = FORBIDDEN
 WEB_MODEL_OPTION = PRO
 WEB_MODEL_EXPECTED = GPT-5.6_SOL_PRO
+REVIEW_GOVERNANCE = TWO_REVIEWER_MODEL
+WEB_C_ROLE = DEPRECATED
+WEB_C_REQUIRED = FALSE
 ```
 
 `WEB_MODEL_EXPECTED` 是 `Model Option = Pro` 的预期映射。Local Codex 是唯一主编排者，负责自动进入网页、选择
@@ -149,8 +153,8 @@ AUDIT_ONLY
 `Freeze reference = pending`。`P` 仅允许：
 
 - C1 的真实基线和只读 GitHub、源码、文档、测试证据读取。
-- C2 的 Web A 设计、C3 的 Web B 独立设计审核、C4 的 Local 可实施性审核与技术裁决。
-- 经 Relay Preflight 和 Prompt 去重后的 C2/C3 自动网页 Prompt。
+- A 主设计、B 独立复审、C4 的 Local 可实施性审核与技术裁决；B 默认由独立 Local Codex 承担。
+- 仅在选定 Provider 为 Web A 或 Web B 且通过 Relay Preflight 和 Prompt 去重后，才允许自动网页 Prompt。
 
 `P` 不允许修改代码、测试、配置、依赖或其他实现，不能创建 Issue 或写入数据、设备、SMB/NAS。若网页需要读取
 Local Codex 新增的正式 P/设计输入，只允许通过 `P_REMOTE_HANDOFF_COMMIT` 进行本轮白名单内的 docs-only
@@ -158,7 +162,7 @@ commit/push；它不是范围 `X`，不得被网页意见、历史计划或未�
 
 ### P_PROJECT_BOOTSTRAP
 
-`P_PROJECT_BOOTSTRAP` 是 C2/C3 首次建立当前 Web 角色 Project 的网页技术委员会基础设施动作。它只在以下条件全部成立
+`P_PROJECT_BOOTSTRAP` 只在选定 Provider 为 `WEB_A` 或 `WEB_B` 时，用于 C2/C3 首次建立当前 Web Provider Project；它是网页基础设施动作。它只在以下条件全部成立
 时可用：
 
 ```text
@@ -169,29 +173,28 @@ P ID / Version = ESTABLISHED
 Freeze Reference = PENDING
 X = NOT_CREATED
 EXPLICIT_MODE_OVERRIDE = NONE
-CURRENT_ROLE_EXACT_PROJECT_COUNT = 0
+CURRENT_WEB_PROVIDER_EXACT_PROJECT_COUNT = 0
 CURRENT_ACCOUNT = CONFIRMED
 INTERFACE = CHAT
 MODEL_OPTION = PRO
 FALLBACK = false
 ```
 
-精确 Project 与角色固定映射如下：
+精确 Project 与 Web Provider 固定映射如下：
 
-| Web 角色 | 精确 Project |
+| Web Provider | 精确 Project |
 | --- | --- |
 | Web A | `redroid_player-Web-A` |
 | Web B | `redroid_player-Web-B` |
-| Web C | `redroid_player-Web-C` |
 
-Bootstrap 只允许：搜索当前角色的精确 Project、确认数量为 0、创建精确名称 Project、设置 Project-only memory、写入最小
+Bootstrap 只允许：搜索当前 Web Provider 的精确 Project、确认数量为 0、创建精确名称 Project、设置 Project-only memory、写入最小
 项目说明和 `YAQINHUANG/redroid_player` 仓库边界、重新进入 Project 设置、验证名称、Project ID/URL、memory 和设置
-传播、更新脱敏 `project-map.json`，然后重新执行完整 `FULL_RELAY_PREFLIGHT`。当前角色数量为 1 时不得重复创建，直接进入
-Full Preflight；数量大于 1 时必须 fail-closed 并输出 `【网页项目阻断】`。当前角色首次创建不要求其他 Web 角色的 Project
-预先存在；其他角色在首次调用时分别执行自己的 Bootstrap。
+传播、更新脱敏 `project-map.json`，然后重新执行完整 `FULL_RELAY_PREFLIGHT`。当前 Web Provider 的精确 Project 数量为 1 时不得重复创建，直接进入
+Full Preflight；数量大于 1 时必须 fail-closed 并输出 `【网页项目阻断】`。当前 Provider 首次创建不要求另一个 Web Provider
+的 Project 预先存在。已存在的 Web-C Project 不删除，只标记 `LEGACY / UNUSED`，不得进入 Preflight、路由或放行条件。
 
 Bootstrap 禁止业务代码、Issue、任何 Git 操作、SMB/NAS、5555/5556、设备、第三方仓、全局 Chat、Work、Codex、Deep
-Research、Temporary Chat、Extra High 或任何非 Pro 模型。Project 创建只属于网页技术委员会基础设施，不构成 `X`、Freeze、
+Research、Temporary Chat、Extra High 或任何非 Pro 模型。Project 创建只属于网页基础设施，不构成 `X`、Freeze、
 实现授权或产品验收。`P_REMOTE_HANDOFF_COMMIT` 不属于 Bootstrap 动作，仅是正式网页 Prompt 前远端交接硬门允许的
 docs-only 提交例外。
 
@@ -212,14 +215,14 @@ GitHub 动作生效。`X` 不覆盖任何项目硬门、三级 Freeze 或用户�
 
 用户只负责以非技术语言提出产品目标、场景、期望或不可接受结果，提供只有用户掌握的业务规则、账号、样例
 或外部条件，并对最终可运行软件进行产品体验验收。用户不承担技术架构、数据库或 Schema、Migration、
-并发模型、状态所有权、API、测试设计、Bug 根因、Slice、Git 策略或 Web A/B/C 分歧裁决。
+并发模型、状态所有权、API、测试设计、Bug 根因、Slice、Git 策略或 A/B 分歧裁决。
 
 除产品语义存在真实歧义外，Local Codex 不得把普通技术选择重新交给用户。需要用户决定的语义必须转成
 产品语言，例如询问“删除后是否应保留历史以便恢复”，而非询问底层删除实现。
 
 `CODEX_ROLE = DELIVERY_OWNER_AND_TECHNICAL_AUTHORITY`
 
-Local Codex 在已批准范围内承担需求产品化、当前状态审计、阶段规划、A/B/C 技术方案、本地可实施性审核、
+Local Codex 在已批准范围内承担需求产品化、当前状态审计、阶段规划、A/B 技术方案、本地可实施性审核、
 技术裁决、Requirements/Architecture/Plan Freeze、Slice、开发、调试、测试、Runtime/设备验证、独立计划和
 代码审核、整改、GitHub、阶段验收、Release Gate 与最终软件交付责任。
 
@@ -237,9 +240,61 @@ LOCAL_TECHNICAL_DECISION: PLAN_CONFLICT
 LOCAL_TECHNICAL_DECISION: EXTERNAL_BLOCKED
 ```
 
-证据优先级依次为：当前可复现事实、已冻结需求与架构、当前测试与 Runtime、Web B 独立审核、Web A 设计建议、
+证据优先级依次为：当前可复现事实、已冻结需求与架构、当前测试与 Runtime、B 独立审核、A 设计建议、
 历史计划。必要时还可输出 `【审核问题无效】`、`【架构冲突】`、`【计划冲突】`、`【外部条件阻断】`、
 `【网页交接条件阻断】`、`【模型条件阻断】` 或 `【网页输出不完整】`；每项均须附复现证据。
+
+## A/B Provider 路由与独立性
+
+现行审核模型只有 A 主设计/主审核和 B 独立复审：
+
+```text
+REVIEW_GOVERNANCE = TWO_REVIEWER_MODEL
+ORCHESTRATOR = LOCAL_CODEX
+A_PROVIDER = LOCAL_CODEX_A | WEB_A
+B_PROVIDER = LOCAL_CODEX_B | WEB_B
+WEB_C_ROLE = DEPRECATED
+WEB_C_REQUIRED = FALSE
+```
+
+| Provider | 角色 | 责任 |
+| --- | --- | --- |
+| `LOCAL_CODEX_A` 或 `WEB_A` | A | 产品需求技术化、方案和计划主审、架构审查、阶段实现主审、阶段最终技术验收。 |
+| `LOCAL_CODEX_B` 或 `WEB_B` | B | 独立反证 A 的结论、计划/代码/测试/Runtime/Finding/修复复核。 |
+| `LOCAL_CODEX` | Orchestrator | 选择 Provider、综合 A/B 证据、最终技术裁决、Freeze、开发、测试、整改、GitHub、RC 和最终交付。 |
+
+Provider 路由固定为：
+
+- L1：`LOCAL_CODEX_A → LOCAL_CODEX_B`，B 使用独立上下文；`WEB_REVIEW_REQUIRED = FALSE`。
+- L2：设计可使用 `WEB_A`，Slice 由 Local Codex 开发和测试，`LOCAL_CODEX_B` 审核每个 Slice；阶段完成时可由 Web A
+  读取已 push 的 `GATED_CANDIDATE_SHA` 做一次阶段审核。不要求每个 Slice 调用网页。
+- L3：默认 `WEB_A → LOCAL_CODEX_B`。仅当 Local B 无法建立独立上下文、A/B 严重冲突、Local B 缺少必要证据读取能力、
+  高风险边界需要第二个外部上下文或用户明确要求时，将 B 升级为 `WEB_B`；不得因为 L3 自动增加 Web C。
+
+当 `B_PROVIDER = LOCAL_CODEX_B` 时，必须满足：
+
+```text
+B_INDEPENDENCE = SEPARATE_CONTEXT_REQUIRED
+B_MODE = READ_ONLY_REVIEW
+B_MAY_MODIFY_CODE = FALSE
+```
+
+Local B 必须使用独立 Subagent、独立会话或新的审核上下文，重新读取范围、代码和测试，主动尝试推翻实现者结论，
+输出文件、函数、触发条件和证据，并给出 `PASS`、`CHANGES_REQUIRED` 或 `BLOCKED`。审核期间不得同步修改代码，不能把
+自测结果当作独立审核；无法满足独立性时切换为 `WEB_B`。
+
+现行结论字段固定为：
+
+```text
+A_REVIEW: PASS | CHANGES_REQUIRED | BLOCKED
+B_REVIEW: PASS | CHANGES_REQUIRED | BLOCKED
+FINAL_TECHNICAL_DECISION: IMPLEMENT | REVISE | BLOCKED
+A_STAGE_ACCEPTANCE: PASS | PASS_WITH_EXTERNAL_BLOCKERS | PASS_WITH_TECH_DEBT | FAIL
+```
+
+`WEB_A_DESIGN`、`WEB_B_DESIGN_REVIEW`、`WEB_B_CODE_REVIEW` 和 `WEB_B_FIX_REVIEW` 仅在对应 Web Provider 被选中时作为
+细分证据字段；它们不能增加审核角色，`WEB_C_RELEASE_GATE` 不再是正式必需字段。历史文档中的 Web C 仅统一标为
+`LEGACY_WEB_C_REFERENCE`，不得作为当前放行条件。
 
 ## 项目级常设完整交付政策
 
@@ -252,8 +307,8 @@ CODEX_ROLE = DELIVERY_OWNER_AND_TECHNICAL_AUTHORITY
 FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 ```
 
-产品目标、用户场景、期望或不可接受结果先形成 `TASK_INTENT = PRODUCT_DELIVERY` 与产品意图信封 `P`，再经 C2～C4
-设计和本地裁决，在 C5 Freeze 后建立范围 `X`。这使 Local Codex 可以完成 Web A/B/C 设计与审核、Freeze、Slice、
+产品目标、用户场景、期望或不可接受结果先形成 `TASK_INTENT = PRODUCT_DELIVERY` 与产品意图信封 `P`，再经 A/B
+设计和本地裁决，在 C5 Freeze 后建立范围 `X`。这使 Local Codex 可以完成 A/B 设计与审核、Freeze、Slice、
 开发、调试、测试、整改、Issue、分支、PR、Review 闭环与最终软件交付，而不要求用户逐项批准普通数据库或 Schema、
 并发模型、测试方法、Bug 修复方式、Slice 顺序或正常 GitHub 操作；真实产品语义歧义仍必须使用产品语言询问。
 
@@ -309,7 +364,7 @@ FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 
 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 不是第四种工作模式。连续模式与范围 `X` 的 Freeze 同时成立
 后，Local Codex 可在范围内自行决定普通技术架构与实施、Slice 顺序、Bug 修复、测试、普通重构、兼容与回滚、
-Issue 拆分、分支/PR、commit/push，及按风险决定是否再次调用 Web B 或 Web C；它不得扩大范围 `X`、越过三级
+Issue 拆分、分支/PR、commit/push，及按风险决定是否调用 Web A 或升级为 Web B；它不得扩大范围 `X`、越过三级
 Freeze、独立审核、测试、证据、项目 Overlay 或本文件的停止规则。
 
 #### 外环 1：审核现状
@@ -402,7 +457,7 @@ Freeze、独立审核、测试、证据、项目 Overlay 或本文件的停止�
 流程 B 使用连续工作模式的外环 1→5 与每个获批 Slice 的内环①→⑧。它只处理已冻结且属于范围 `X` 的阶段；
 每个 Slice 仍要完成独立计划审核、开发、测试、独立代码审核、整改和本地验收。
 
-### 流程 C：Codex 主导的多端技术设计与完整交付
+### 流程 C：Codex 主导的 A/B 双审与完整交付
 
 流程 C 是 A/B 的上层编排器，不是第四种工作模式，也不授予绕过风险、Freeze、测试、证据或安全门的权限。
 它在 C0～C4 处理产品发现和技术设计，在 C5 后对已冻结范围 `X` 的完整软件交付负责：
@@ -410,51 +465,53 @@ Freeze、独立审核、测试、证据、项目 Overlay 或本文件的停止�
 ```text
 C0  用户需求接入（产品语言，建立 Product Intent Envelope P）
 → C1  Codex 建立真实项目基线
-→ C2  Web A 需求、架构和阶段方案设计
-→ C3  Web B 独立对抗审核
+→ C2  A 主设计（`LOCAL_CODEX_A` 或需要时 `WEB_A`）
+→ C3  B 独立复审（默认 `LOCAL_CODEX_B`，需要时 `WEB_B`）
 → C4  Codex 本地可实施性审核与技术裁决
 → C5  Requirements / Architecture / Plan Freeze，建立范围 X 并自动切换连续模式
 → C6  GitHub Issue / Slice 建立
 → C7  Codex 本地开发、测试、独立审核和整改
-→ C8  按工作模式执行 commit → push → PR，产生 Review SHA
-→ C9  Web B Code Review（Baseline SHA → Review SHA）
-   ├─ PASS → C11 Web A 阶段验收
+→ C8  B 通过后按工作模式执行 commit → push → PR，产生 Review SHA
+→ C9  B Review（Local B 审核 dirty diff；Web B 仅审核已 push 的 Review SHA）
+   ├─ PASS → C11 A 阶段验收（需要阶段外部验收时调用 Web A）
    ├─ CHANGES_REQUIRED → C10 Codex 验证 Finding、整改、重测、push，产生 Fix SHA
-   │                    → Web B Fix Review（Review SHA → Fix SHA）
-   │                    ├─ PASS → C11 Web A 阶段验收
+   │                    → B Fix Review（Local B 或 Web B，绑定当前 Fix SHA）
+   │                    ├─ PASS → C11 A 阶段验收
    │                    ├─ CONDITIONAL_PASS → 留在 C10，逐条满足条件并重新审核当前 Fix SHA
    │                    ├─ FAIL → 留在 C10
    │                    └─ BLOCKED → 停止
    └─ BLOCKED → 停止
-C11 → C12（必要时）Web C Release Gate（仅正式 Release 或规定高风险情形）
+C11 → C12（必要时）A/B Release Readiness 与 Local Codex 最终技术裁决
     → C12.5 Pre-Integration Gate（只检查 merge readiness，不 merge 稳定分支）
     → C13 Release Candidate / 可运行产品交付
     → C14 用户最终产品验收
     → C15 Final Integration Gate → merge / tag / release / Issue Close
 ```
 
-审核后提交模式在 C7 完成报告后停止，只有用户随后明确批准才进入 C8。`P` 仅可推进 C1～C4，并可在 C2/C3 经
-Preflight 自动发送网页 Prompt；C6 及之后的实现、Git 或网页动作必须已有 `X`、常设授权、Freeze 和 Preflight。
+审核后提交模式在 C7 完成报告后停止，只有用户随后明确批准才进入 C8。`P` 仅可推进 C1～C4；只有选定 Web Provider
+且通过 Preflight 时，C2/C3 才自动发送网页 Prompt。C6 及之后的实现、Git 或网页动作必须已有 `X`、常设授权、Freeze
+和适用的 Preflight。
 连续模式仅可在范围 `X` 内由常设授权推进 C8；C8 的 GitHub 操作仍必须完成所有既定门禁。C5 缺失、C4 为
-`REVISE`/冲突/外部阻断，C9 未形成完整 `WEB_B_CODE_REVIEW`，或 C10 的 Fix Review 未输出当前 Fix SHA 的 `PASS` 时，
+`REVISE`/冲突/外部阻断，C9 未形成完整 `B_REVIEW`，或 C10 的 Fix Review 未输出当前 Fix SHA 的 `PASS` 时，
 不得进入后续验收、Integration、merge 或关闭。
 
-`Review SHA` 是 C8 首次提交并推送后用于首次 Web B 代码审核的主仓 SHA；`Fix SHA` 仅能是针对
-`WEB_B_CODE_REVIEW: CHANGES_REQUIRED` 产生、重测并推送后的后继 SHA。C9 只能审核 `Baseline SHA → Review SHA`；
-C10 的 Web B Fix Review 必须审核当前 `Fix SHA`。首次实现 SHA 不得称为 Fix SHA，旧 SHA 的审核结论不得复用到新提交。
-C9 为 `PASS` 时可直接进入 C11，`CHANGES_REQUIRED` 时才进入 C10，`BLOCKED` 时停止。
+`Review SHA` 是 B 通过后首次提交并推送、供需要的 Web B 或阶段验收读取的主仓 SHA；Local B 可在 commit 前审核 dirty
+diff，不需要为 Local B 审核创建中间提交。`Fix SHA` 仅能是针对 `B_REVIEW: CHANGES_REQUIRED` 产生、重测并推送后的
+后继 SHA。Web B 只能审核 `Baseline SHA → Review SHA` 或 `Review SHA → Fix SHA`，首次实现 SHA 不得称为 Fix SHA，
+旧 SHA 的审核结论不得复用到新提交。B 为 `PASS` 时可进入 C11，`CHANGES_REQUIRED` 时才进入 C10，`BLOCKED` 时停止。
 
 ### GATED_CANDIDATE_SHA
 
-`GATED_CANDIDATE_SHA` 是 C11、C12、C12.5、C13、C14 和 C15 共同绑定的唯一候选 SHA：
+`GATED_CANDIDATE_SHA` 是 C11、C12、C12.5、C13、C14 和 C15 共同绑定的唯一候选 SHA。它必须绑定当前 `B_REVIEW: PASS`；
+Local B 的 dirty-diff 通过在 commit 后绑定新 SHA，Web B 的通过则绑定已 push 的 Review/Fix SHA：
 
 ```text
-C9 WEB_B_CODE_REVIEW: PASS
+C9 B_REVIEW: PASS
   GATED_CANDIDATE_SHA = Review SHA
   GATED_REVIEW_TYPE = CODE_REVIEW
   Fix SHA = NOT_APPLICABLE
 
-C10 WEB_B_FIX_REVIEW: PASS
+C10 B_REVIEW: PASS（Fix Review）
   GATED_CANDIDATE_SHA = 最新 Fix SHA
   GATED_REVIEW_TYPE = FIX_REVIEW
 ```
@@ -462,19 +519,18 @@ C10 WEB_B_FIX_REVIEW: PASS
 `CONDITIONAL_PASS`、`FAIL` 或 `BLOCKED` 均不能更新 `GATED_CANDIDATE_SHA`，也不能进入 C11。不得伪造 Fix SHA，
 不得让 C11、RC、用户验收或最终集成引用旧 Review/Fix SHA。
 
-`WEB_B_FIX_REVIEW: CONDITIONAL_PASS` 不等于通过。C10 必须逐条满足全部条件、补齐相应证据并在当前 `Fix SHA` 上
-重新请求 Web B Fix Review；只有 Web B 重新输出 `WEB_B_FIX_REVIEW: PASS` 才能进入 C11。`FAIL` 同样留在 C10，
+`WEB_B_FIX_REVIEW: CONDITIONAL_PASS`（仅在 B Provider 为 Web B 时使用）不等于通过。C10 必须逐条满足全部条件、补齐
+相应证据并在当前 `Fix SHA` 上重新复审；只有 B 重新输出 `B_REVIEW: PASS` 才能进入 C11。`FAIL` 同样留在 C10，
 `BLOCKED` 必须停止。Local Codex 不得自行把 `CONDITIONAL_PASS` 升级为 `PASS`。
 
-C11 的 `WEB_A_STAGE_ACCEPTANCE` 是范围 `X` 的最终技术验收，不是用户产品验收。C11 后任何代码、配置、依赖或构建
-变化都会使该结论失效，必须先重新执行适用的 Web B Review，再重新取得 C11 的当前有效结论。C15 只能引用当前有效的
-`WEB_A_STAGE_ACCEPTANCE: PASS`，或按已声明条件实际满足且未掩盖硬门的允许带限制通过类结论；不得使用其他未定义的
-Web A 验收名称。
+C11 的 `A_STAGE_ACCEPTANCE` 是范围 `X` 的阶段最终技术验收，不是用户产品验收；仅在阶段边界、L2/L3、正式 RC、用户明确
+要求或 Local B 要求外部主审时调用 Web A。C11 后任何代码、配置、依赖或构建变化都会使该结论失效，必须先重新执行
+适用的 B Review，再重新取得当前有效的 A 阶段验收；不得使用 `LEGACY_WEB_C_REFERENCE` 作为放行条件。
 
-## Web A/B/C 远端交接硬门
+## Web A/B 远端交接硬门
 
-正式 Web A、Web B 或 Web C 节点的输入只能来自 GitHub 远端可读取内容和当前 Prompt，不能把 Local Codex 工作树
-或完成报告当作网页审核证据。三个治理文档统一采用以下不变量：
+正式 Web A 或 Web B 节点的输入只能来自 GitHub 远端可读取内容和当前 Prompt，不能把 Local Codex 工作树或完成报告
+当作网页审核证据。三份治理文档统一采用以下不变量：
 
 ```text
 WEB_REVIEW_SOURCE = GITHUB_REMOTE_ONLY
@@ -568,7 +624,7 @@ Deep Research、旧 SHA、把本地 diff 粘贴成远端审核或无限等待。
 
 ### REMOTE_INPUT_IDENTITY_CHECK
 
-每个正式网页 Prompt 的第一阶段都必须先要求 Web A/B/C 输出：
+每个正式网页 Prompt 的第一阶段都必须先要求 Web A 或 Web B 输出：
 
 ```text
 REMOTE_INPUT_IDENTITY:
@@ -593,17 +649,19 @@ GitHub Source:
 - **C2 Web A**：使用 `P_HANDOFF_SHA = WEB_HANDOFF_SHA`。如果 P、需求或状态只存在于 Prompt 且仓库没有相关修改，
   直接复用 upstream SHA，不创建空 commit；Local Codex 新增正式 P/设计输入时，只能先进行 docs-only 的
   `P_REMOTE_HANDOFF_COMMIT`、push 和远端核验。该提交不建立 `X`、Freeze 或实现授权。
-- **C3 Web B**：Web A 输出被 Local Codex 整理到正式设计或计划文档后，必须先完成 Local 可实施性初检、commit、push，
-  以 `DESIGN_REVIEW_HANDOFF_SHA` 交给 Web B；Web B 不得审核只存在于未提交工作树中的 Proposal。
-- **C9 Web B Code Review**：代码、测试、必要文档和状态证据必须先经 Local 独立审核、commit、push，形成 `Review SHA`；
-  Web B 只能审核 `Baseline SHA → Review SHA`。
-- **C10 Web B Fix Review**：每轮整改必须重测、Local 独立审核、commit、push，形成新的 `Fix SHA`，并在对应 Project 新建
-  Chat；Web B 只能审核 `Review SHA → 最新 Fix SHA`，不得复用旧 SHA 结论。
-- **C11 Web A Stage Acceptance**：当前候选必须已有 Web B `PASS`，所有相关修改已包含在已 push 的 `GATED_CANDIDATE_SHA`，
-  交接工作树没有相关未提交差异，且 Web A 能读取该 SHA。C9/C10 通过后若任何相关文件变化，旧 Web B 结论和
-  `GATED_CANDIDATE_SHA` 同时失效，必须重新 commit、push、Web B 审核，再进入 C11。
-- **C12 Web C Release Gate**：必须绑定当前已 push 的 `GATED_CANDIDATE_SHA`、RC identity、artifact digest 和 release
-  evidence。Release Gate 输入发生仓库修改时，必须先 commit、push，并重新执行适用的 Web B/Web A 失效检查。
+- **C3 B 复审**：默认由 `LOCAL_CODEX_B` 在独立上下文审核，可直接审核 dirty diff，不需要提前 commit；若 B Provider 为
+  `WEB_B`，则设计输入必须先完成 Local 可实施性初检、commit、push，生成 `DESIGN_REVIEW_HANDOFF_SHA`，Web B 只能审核
+  远端可读取的设计候选。
+- **C9 B Code Review**：`LOCAL_CODEX_B` 可在 commit 前审核 dirty diff；`WEB_B` 必须在代码、测试、必要文档和状态证据
+  经 Local 独立审核、commit、push 后审核 `Baseline SHA → Review SHA`。两种路径都必须形成 `B_REVIEW: PASS`。
+- **C10 B Fix Review**：每轮整改必须重测并由独立 B 复审当前 `Fix SHA`；B 为 `WEB_B` 时必须 commit、push，并在对应
+  Project 新建 Chat，Web B 只能审核 `Review SHA → 最新 Fix SHA`，不得复用旧 SHA 结论。
+- **C11 A Stage Acceptance**：仅在阶段边界、L2/L3、正式 RC、用户明确要求或 Local B 要求外部主审时调用 Web A。当前
+  候选必须已有 `B_REVIEW: PASS`，所有相关修改已包含在已 push 的 `GATED_CANDIDATE_SHA`，交接工作树没有相关未提交差异，
+  且 Web A 能读取该 SHA。C9/C10 通过后若任何相关文件变化，B 结论和 `GATED_CANDIDATE_SHA` 同时失效，必须重新审核。
+- **C12 A/B Release Readiness**：正式 RC 或发布边界可再次调用 Web A；该意见必须绑定当前已 push 的
+  `GATED_CANDIDATE_SHA`、RC identity、artifact digest 和 release evidence。不增加第三个 Release Gate；输入发生仓库
+  修改时，必须先 commit、push，并重新执行适用的 B/A 失效检查。
 
 以下事件会立即使当前网页结论失效：相关文件修改、新 commit、amend、rebase、cherry-pick、merge、目标分支漂移、
 artifact digest 变化、测试证据对应 SHA 变化、P/X/Freeze 变化或 Review/Fix SHA 变化。失效后必须重新本地验证、
@@ -628,20 +686,19 @@ Local Codex 必须持续执行完成检测；如果输出提前满足全部完�
 该 30 分钟预算只约束网页回复输出，不改变 `WEB_REMOTE_VISIBILITY` 的最多两次探测、`SEND_UNKNOWN` 对账、Prompt
 防重复、模型/Project 隔离或最终集成门。
 
-## 多端技术委员会与网页交接
+## A/B 双审与网页交接
 
-三个 ChatGPT Project 必须独立并使用 Project-only memory；网页只提供技术意见，不能直接写入仓库、设备、
-数据库或 GitHub。
+现行审核模型只有 A 主设计/主审核和 B 独立复审；网页只提供技术意见，不能直接写入仓库、设备、数据库或 GitHub。
 
-| 角色 | 固定 Project | 职责 |
+| 角色 | Provider / 固定 Project | 职责 |
 | --- | --- | --- |
-| Web A | `redroid_player-Web-A` | 需求技术化、现状分析、A/B/C 方案、阶段计划、Slice、主审核和范围 `X` 的最终技术验收。 |
-| Web B | `redroid_player-Web-B` | 独立架构/计划/代码/Finding/Fix/测试对抗审核，主动尝试推翻 Web A 与 Local Codex 结论；不参加 Web A 的第一版方案设计。 |
-| Web C | `redroid_player-Web-C` | 仅处理 A/B 严重分歧、三级架构争议、数据/安全/隐私争议、高风险 Migration、正式 Release 或最终交付复核。 |
+| A | `LOCAL_CODEX_A` 或 `WEB_A` / `redroid_player-Web-A` | 需求技术化、方案和计划主审、架构审查、阶段实现主审和阶段最终技术验收。 |
+| B | `LOCAL_CODEX_B` 或 `WEB_B` / `redroid_player-Web-B` | 独立反证 A 的结论，复审计划、代码、测试、Runtime、Finding 和修复。 |
+| Orchestrator | `LOCAL_CODEX` | 选择 Provider、综合 A/B 证据并作最终技术裁决；负责 Freeze、开发、测试、整改、GitHub、RC 和最终交付。 |
 
-三个 Project 必须最终相互独立并使用 Project-only memory，但它们不是 C2/C3 的全局启动前置条件。每次网页节点只核验当前
-`Web Role` 的精确 Project；当前角色缺失时先执行 `P_PROJECT_BOOTSTRAP`，其他角色缺失不得阻塞当前角色。当前角色存在多个
-同名 Project 时必须阻断，不能猜测或选择其中一个。
+`LOCAL_CODEX_B` 必须使用独立上下文、只读审核且不得在审核期间修改代码。L1 默认使用 Local A/B，不强制网页；L2/L3
+可使用 Web A 主审，Web B 只在独立性、证据或严重分歧条件满足升级规则时使用。已存在的 Web-C Project 不删除，只标记
+`LEGACY / UNUSED`；不得自动迁移历史聊天，也不得把它作为 Preflight、正式路由或发布放行条件。
 
 Web B 必须重点攻击：用户媒体误删、canonical path/symlink/跨根访问、SMB session/lock/generation、stale
 callback、JNI 生命周期、ANR/死锁、播放队列与 mpv 状态竞态、删除当前媒体后的 successor、headless thumbnail
@@ -666,7 +723,7 @@ callback、JNI 生命周期、ANR/死锁、播放队列与 mpv 状态竞态、�
 三级风险在实现前必须完成：
 
 ```text
-A/B/C 方案
+A 方案
 → 独立对抗审核
 → 修订
 → Local 可实施性审核
@@ -728,8 +785,8 @@ Required 问题必须整改并复核；审核不以历史测试或开发者口�
 → ⑨ 独立 Local 代码审核
 → ⑩ 整改和重测
 → ⑪ 本地验收
-→ ⑫ 按工作模式移交 C8 产生 Review SHA
-→ ⑬ 在 C9 对 Review SHA 执行 Web B Code Review
+→ ⑫ Local B PASS 后按工作模式移交 C8 产生 Review SHA
+→ ⑬ C9 执行 B Review；Local B 可审核 dirty diff，Web B 仅审核已 push 的 Review SHA
 ```
 
 L2/L3 任务不得由同一上下文完成设计、实施和唯一审核。可用时使用独立 Agent/Subagent；不可用时必须显式
@@ -741,8 +798,8 @@ Native、Runtime 或设备事实。
 正式问题流转固定为：
 
 ```text
-Web A 主审核
-→ Web B 独立复审
+A 主审核
+→ B 独立复审（默认 Local B，需要时 Web B）
 → Local Codex 只读验证
 → 证据综合
 → Finding Freeze
@@ -751,10 +808,10 @@ Web A 主审核
 → 本地独立代码审核
 → 测试 / Runtime / 设备验证
 → C8 commit → push → PR，产生 Review SHA
-→ C9 Web B Code Review
-→ C10 整改、Fix SHA 与 Web B Fix Review
-→ C11 `WEB_A_STAGE_ACCEPTANCE`
-→ C12 Web C Release Gate
+→ C9 `B_REVIEW`
+→ C10 整改、Fix SHA 与 B Fix Review
+→ C11 `A_STAGE_ACCEPTANCE`（需要时 Web A）
+→ C12 A/B Release Readiness 与 Local Codex 技术裁决
 → C12.5 Pre-Integration Gate
 → C13 Release Candidate / 可运行产品交付
 → C14 用户最终产品验收
@@ -765,7 +822,7 @@ Web A 主审核
 风险与外部阻断后，才可创建 Issue。
 
 Issue 必须按“根因 + 整改边界”拆分：不同根因、不同数据或设备风险、不同验证闭环不得混入同一 Issue。
-Issue 只能在 C15 关闭；Fix SHA 已 push、测试通过、Web B Fix Review、`WEB_A_STAGE_ACCEPTANCE` 或
+Issue 只能在 C15 关闭；Fix SHA 已 push、测试通过、B Review、`A_STAGE_ACCEPTANCE` 或
 Pre-Integration Gate 通过均不单独构成关闭条件。用户验收失败时不得发布 Final 或关闭 Issue，必须保留或回滚 RC
 后回到对应 Slice。
 
@@ -777,7 +834,7 @@ Local Codex 优先使用 `git`、`gh` 或 GitHub Connector/API；浏览器中继
 
 始终禁止 force push、history rewrite、绕过 branch protection、跳过 required checks、删除仓库、删除未经授权的
 远程分支、提前关闭 Issue、未经审核直接 merge，以及预先开启无条件 auto-merge。C8 和 C12.5 都不是稳定分支的
-merge 门；只有 C15 Final Integration Gate 通过、C14 用户产品验收通过、当前 `WEB_A_STAGE_ACCEPTANCE` 有效且当前
+merge 门；只有 C15 Final Integration Gate 通过、C14 用户产品验收通过、当前 `A_STAGE_ACCEPTANCE` 有效且当前
 策略允许时，才可显式 merge。
 
 ### C12.5 Pre-Integration Gate
@@ -786,8 +843,7 @@ C12.5 只检查 merge readiness，不得 merge 稳定分支、发布 Final、创
 以下实际对象和证据：
 
 - 当前 `expected head SHA`、主仓 `Review SHA`、适用时的 `Fix SHA`、Freeze reference、目标分支和 PR 状态。
-- required checks、Web B 对应 SHA 的审核结论、未解决 review thread、当前有效的 `WEB_A_STAGE_ACCEPTANCE`，以及需要时的
-  Web C Release Gate。
+- required checks、B 对应 SHA 的审核结论、未解决 review thread、当前有效的 `A_STAGE_ACCEPTANCE`（适用时）。
 - Migration/rollback 计划、构建产物、实际 APK SHA-256，以及 Host、Native、Debug、Candidate、Device 各自的证据等级。
 - 未完成的真机门禁、`192.168.192.159:5555`/`192.168.192.159:5556` 的只读或写操作记录、工作树状态和项目硬门。
 
@@ -818,7 +874,7 @@ runtime_environment:
 created_at:
 ```
 
-`rc_source_sha` 只能是已经通过 C9，必要时 C10，并具有当前有效 C11 的 `Review SHA` 或 `Fix SHA`；
+`rc_source_sha` 只能是已经通过 B Review，必要时 C10，并具有当前有效 C11 的 `Review SHA` 或 `Fix SHA`；
 `rc_source_tree_sha` 必须由该 SHA 的实际 Git tree 读取，`target_base_sha` 必须是 C12.5 时稳定目标分支的实际 Git SHA。
 `artifact_sha256_or_deployment_revision` 必须是不可变摘要或部署修订，不能以文件名、`latest` 或人工描述替代。Android RC 的
 `apk_sha256_or_na` 必须为实际交付 APK 的 SHA-256，不得标记为 `NA`；`device_evidence_level` 和
@@ -863,14 +919,14 @@ C15；只有 `PASS` 可进入最终集成。记录不得包含账号、Cookie、
 
 ### 限制通过的发布处置
 
-任何 Web A、Web B 或 Web C 的带限制通过、保留意见或同类结论，都必须由 Local Codex 对当前 SHA 输出：
+任何 A 或 B Provider 的带限制通过、保留意见或同类结论，都必须由 Local Codex 对当前 SHA 输出：
 
 ```text
 RELEASE_DISPOSITION: ELIGIBLE | RC_ONLY | BLOCKED
 ```
 
 `ELIGIBLE` 仅在以下条件全部满足时成立：技术债不影响 Acceptance Criteria；不存在数据、安全、隐私、兼容、回滚硬门；
-每项后续工作均已有 Issue；所有用户可见限制已记录；需要 Web C 时其 Release Gate 已通过；并且用户已在 C14 被告知并
+每项后续工作均已有 Issue；所有用户可见限制已记录；需要 Web A 或 Web B 时其对应 A/B 结论已通过；并且用户已在 C14 被告知并
 接受该限制。否则只能是 `RC_ONLY` 或 `BLOCKED`，默认不得推断为 `ELIGIBLE`。C10 的
 `CONDITIONAL_PASS` 仍停留在 C10，不能用本处置绕过当前 Fix SHA 的重新审核。
 
@@ -891,9 +947,8 @@ fast-forward；没有冲突不等于源树等价。
 USER_PRODUCT_ACCEPTANCE: PASS
 RELEASE_DISPOSITION: ELIGIBLE
 TARGET_BRANCH_DRIFT: false
-WEB_A_STAGE_ACCEPTANCE 在 rc_source_sha 上仍有效
-Web B Review / Fix Review 对当前 SHA 仍有效
-需要时 Web C Release Gate 有效
+适用的 A_STAGE_ACCEPTANCE 在 rc_source_sha 上仍有效
+B_REVIEW 对当前 SHA 仍有效
 C12.5 RC_ACCEPTANCE_CONTRACT 有效
 required checks: PASS
 ```
@@ -1064,8 +1119,8 @@ Project 内新 Chat、Pro、Prompt SHA256、发送状态和输出监控合同传
 
 - 用户需求已转化为明确验收场景，Requirements 已满足，Architecture Freeze 未被破坏，所有批准 Slice 已完成。
 - 所有 Acceptance Criteria、当前 SHA 的 Required Tests、必要 Runtime/DB/设备验证和本地独立代码审核均有证据。
-- Web B Code Review/Fix Review 已通过；当前有效的 `WEB_A_STAGE_ACCEPTANCE` 为 `PASS` 或允许的带限制通过类结论；
-  正式 Release 时 Web C Release Gate 已通过，C12.5 Pre-Integration Gate 已按实际 SHA、APK、实际设备证据等级和
+- B Review 已通过；适用时当前有效的 `A_STAGE_ACCEPTANCE` 为 `PASS` 或允许的带限制通过类结论；C12.5
+  Pre-Integration Gate 已按实际 SHA、APK、实际设备证据等级和
   不可变 `RC_ACCEPTANCE_CONTRACT` 通过或有明确 `NOT_APPLICABLE` 原因。
 - 文档与 Git 一致，工作树状态明确，规定提交已 push，安装包或部署产物及其 SHA-256 可用，备份和回滚方式明确。
 - C14 用户产品验收已绑定 RC source/tree、产物和 APK SHA-256；`RELEASE_DISPOSITION` 为 `ELIGIBLE`，且 C15 已检测
@@ -1111,7 +1166,7 @@ Project 内新 Chat、Pro、Prompt SHA256、发送状态和输出监控合同传
 
 - 任务、分支、基线 SHA、当前 HEAD 和修改文件。
 - upstream 引用与 SHA、默认分支、治理来源分支/SHA、工作树 WIP 及 `NO_CHANGES`（适用时）。
-- 用户/Codex 角色、`PROJECT_DELIVERY_POLICY`、Web A/B/C、流程 A/B/C、三种工作模式、
+- 用户/Codex 角色、`PROJECT_DELIVERY_POLICY`、A/B Provider、流程 A/B/C、三种工作模式、
   `FULL_DELIVERY_DELEGATION`、范围 `X`、
   外环 1→5、内环①→⑧、阶段切换门、外环 5 总验收、风险、项目进度事实源、Overlay、历史资料、
   Review SHA/Fix SHA、Integration Gate、GitHub Issue/PR/merge/Close 与项目红线结果。
@@ -1123,7 +1178,8 @@ Project 内新 Chat、Pro、Prompt SHA256、发送状态和输出监控合同传
   `git diff --cached --check`、业务测试、外部阻断和剩余风险；治理 Markdown Profile 还必须明确业务、Native、
   APK、SMB、NAS、设备测试 `未运行`。
 - `git status --short`、commit、push、PR、merge 和 Close 是否执行。
-- 无人值守最终裁决：`UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`；远端交接裁决：
+- 双审最终裁决：`TWO_REVIEWER_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`；无人值守最终裁决：
+  `UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`；远端交接裁决：
   `REMOTE_WEB_HANDOFF_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`。
 
 默认模式完成报告后停止，等待用户审核。

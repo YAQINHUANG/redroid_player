@@ -7,6 +7,7 @@
 - V3 (2026-08-25): 修复 P 阶段首次 Project 初始化死锁，拆分当前角色 Bootstrap 与完整 Relay Preflight。
 - V4 (2026-08-25): 增加正式 Web A/B/C 的远端交接硬门，要求先 commit/push、核验 GitHub 可见性和网页输入 SHA。
 - V5 (2026-08-25): 将正式网页输出观察预算固定为 30 分钟，从 `SENT_CONFIRMED` 起计时，避免慢输出被过早判定超时。
+- V6 (2026-08-25): 将现行委员会收敛为 A 主设计/主审核与 B 独立复审；B 默认由独立 Local Codex 承担，Web B 按风险升级，Web C 仅保留历史兼容标记。
 
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -36,7 +37,7 @@ git rev-parse '@{u}'
 | --- | --- |
 | `AGENTS.md` | Local Codex 短执行入口 |
 | `docs/AI-ENGINEERING-WORKFLOW.md` | 唯一现行完整 AI 工程流程 |
-| `docs/AI-BROWSER-RELAY.md` | Web A/B/C 浏览器中继、会话与 Prompt 合同 |
+| `docs/AI-BROWSER-RELAY.md` | Web A/B 浏览器中继、会话与 Prompt 合同 |
 | `docs/PROJECT-PROGRESS.md` | 唯一动态项目状态事实源 |
 | `docs/PROJECT-AGENT-OVERLAY.md` | 长期项目红线 |
 | `docs/agent-workflow/` | 历史资料，不是当前执行入口 |
@@ -53,12 +54,12 @@ git rev-parse '@{u}'
 
 用户负责提出产品目标、场景、预期或不可接受的结果，提供只有用户掌握的业务材料、账号、样例或外部条件，
 并对最终可运行软件进行体验验收。用户不承担技术架构、数据模型、并发与状态所有权、API、测试、Bug 根因、
-Slice、Git 策略或 Web A/B/C 技术分歧裁决；不得向用户抛出纯技术选择。真实产品语义分歧必须转换成普通
+Slice、Git 策略或 A/B 技术分歧裁决；不得向用户抛出纯技术选择。真实产品语义分歧必须转换成普通
 产品语言再询问。
 
 `CODEX_ROLE = DELIVERY_OWNER_AND_TECHNICAL_AUTHORITY`
 
-Local Codex 在已批准范围内负责需求产品化、基线和风险判定、A/B/C 技术方案、Freeze、Slice、开发、
+Local Codex 在已批准范围内负责需求产品化、基线和风险判定、A/B 技术方案、Freeze、Slice、开发、
 调试、测试、Runtime/设备验证、独立审核、整改、GitHub 流程、阶段验收、Release Gate 与最终软件交付。
 网页结论只是技术意见，不能直接修改本地代码；与当前代码、测试、Runtime 或冻结契约冲突时，Local Codex
 必须以可复现证据裁决。
@@ -101,8 +102,8 @@ WEB_MODEL_EXPECTED = GPT-5.6_SOL_PRO
 - `TASK_INTENT = EXPLICIT_MODE_OVERRIDE`：用户明确要求只读、不得修改、只审核、改完先看或禁止 Git 时优先采用更严格
   限制；即使任务同时属于产品交付，也不得自动放宽该限制。仅当最终产品语义确实无法判定时，才以产品语言询问用户。
 
-产品请求先建立 `Product Intent Envelope P`，其 `Freeze reference = pending`。`P` 只允许 C1 基线读取、C2 Web A
-设计、C3 Web B 独立设计审核、C4 Local 可实施性审核、只读证据读取，以及通过 Preflight 和去重后的 C2/C3 网页
+产品请求先建立 `Product Intent Envelope P`，其 `Freeze reference = pending`。`P` 只允许 C1 基线读取、A 主设计、B 独立复审、
+C4 Local 可实施性审核、只读证据读取，以及通过 Preflight 和去重后的网页
 Prompt；不得修改实现、创建 Issue 或写入数据、设备、SMB/NAS。若网页需要读取 Local Codex 新增的正式 P/设计输入，
 只允许通过 `P_REMOTE_HANDOFF_COMMIT` 进行本轮白名单内的 docs-only commit/push；它不建立 `X`，也不授予业务实现权限。
 只有 C5 Freeze 才建立技术范围 `X`。
@@ -159,58 +160,63 @@ PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核
   Freeze reference 未变、风险/计划/测试/硬门复核通过，即可连续推进，不逐阶段询问用户；否则停止并建立新的
   `Product Intent Envelope P`。外环 5 完成后必须停止。
 
-## 流程 C 与多端技术委员会
+## A/B 双审与网页交接
 
-流程 C 是审核整改流程 A 与阶段开发流程 B 的上层交付编排器；完整步骤和 GitHub 门禁见
-[AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
-
-- `redroid_player-Web-A`：需求技术化、方案、阶段计划、主审核与阶段验收。
-- `redroid_player-Web-B`：独立对抗设计、计划、代码、修复和测试审核；不参与 Web A 第一版方案。
-- `redroid_player-Web-C`：仅处理严重分歧、三级数据/安全争议、正式 Release 与最终交付复核。
-
-三者必须使用相互独立的 Project-only memory。任何网页交接必须遵守
-[浏览器中继合同](docs/AI-BROWSER-RELAY.md)：目标是 ChatGPT 网页版普通 Chat，可观察模型必须为 `Pro`，其映射为
-`GPT-5.6 Sol Pro`；若页面只显示 `Pro` 则记录映射后继续，界面、账号、额度或模型 fallback 不能确认时 fail-closed。
-
-正式网页节点必须先完成下述 `WEB_REMOTE_HANDOFF_GATE` 远端交接硬门，再按不可变顺序执行：Local Codex 打开 `chatgpt.com`，确认普通 Chat，搜索并打开角色完全匹配的
-Project，核对精确名称和 Project-only memory，在该 Project 内创建并核对新 Chat，选择 `Pro`，再发送 Prompt。
-Project 不存在时只允许自动创建精确名称的 Project 并重新验证设置；无法确认时输出 `【网页项目阻断】`，不得退回全局 Chat。
-
-远端交接硬门统一定义如下：
+流程 C 仍是审核整改流程 A 与阶段开发流程 B 的上层交付编排器；完整证据门和内部状态见
+[AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。现行审核模型固定为：
 
 ```text
-WEB_REVIEW_SOURCE = GITHUB_REMOTE_ONLY
-NO_REMOTE_HANDOFF_SHA = NO_WEB_CHAT
-NO_UNPUSHED_RELEVANT_DIFF = TRUE
-WEB_HANDOFF_REQUIRES_REMOTE_VISIBILITY = TRUE
+REVIEW_GOVERNANCE = TWO_REVIEWER_MODEL
+ORCHESTRATOR = LOCAL_CODEX
+A_PROVIDER = LOCAL_CODEX_A | WEB_A
+B_PROVIDER = LOCAL_CODEX_B | WEB_B
+WEB_C_ROLE = DEPRECATED
+WEB_C_REQUIRED = FALSE
 ```
 
-每个节点必须绑定远端可解析的 `WEB_HANDOFF_SHA`。有交接相关修改时，必须完成本地验证和独立审核，精确暂存、
-commit、push、fetch、远端 SHA/tree 核验和 GitHub 可见性核验后，才可打开正式网页 Chat；无相关修改时不得创建空
-commit，复用当前 tracking upstream SHA，但仍须核验远端可见性。只有 `WEB_HANDOFF_STATUS = READY` 或
-`NO_CHANGES_REUSE_REMOTE` 可以继续；网页第一阶段必须输出 `REMOTE_INPUT_IDENTITY: PASS`，确认仓库、分支、请求 SHA、
-观察 SHA、tree SHA 和交接文件后才能开始设计或审核。相关文件再次变化、目标分支漂移、证据 SHA 变化或提交历史变化
-都会使旧网页结论失效，必须重新验证、push 并在对应 Project 新建 Chat。
-若确认 GitHub 可见性必须打开网页，只允许先进行普通 Chat 的只读探测；在 `WEB_REMOTE_VISIBILITY: PASS` 前不得进入
-正式 Project、创建审核 Chat 或发送 Prompt。
+正式角色只保留：
 
-正式网页输出观察统一采用：
+| 角色 | Provider | 职责 |
+| --- | --- | --- |
+| A 主设计/主审核 | `LOCAL_CODEX_A` 或 `WEB_A` | 产品需求技术化、方案和计划主审、架构审查、阶段实现主审、阶段最终技术验收。 |
+| B 独立复审 | `LOCAL_CODEX_B` 或 `WEB_B` | 独立反证 A 的结论、计划/代码/测试/Runtime/Finding/修复复核。 |
+| Local Codex Orchestrator | `LOCAL_CODEX` | 选择 Provider、综合证据、最终技术裁决、Freeze、开发、测试、整改、GitHub、RC 和最终交付。 |
+
+A/B 都只提供技术意见；最终决定始终由 Local Codex Orchestrator 根据真实代码、测试、Runtime、数据库、设备和冻结契约作出。
+`LOCAL_CODEX_B` 必须使用独立上下文、只读审核且不得在审核期间修改代码；无法保持独立性时才切换为 `WEB_B`。
+
+默认路由为：L1 采用 `LOCAL_CODEX_A → LOCAL_CODEX_B`，不强制网页；L2/L3 设计和阶段边界可采用
+`WEB_A → LOCAL_CODEX_B`；`WEB_B` 只在 Local B 无法独立、A/B 严重冲突、证据读取不足、高风险边界或用户明确要求时升级使用。
+不得因风险等级自动增加 Web C。
+
+日常交付入口统一为：
 
 ```text
-WEB_OUTPUT_TIMEOUT = 30_MINUTES
-OUTPUT_OBSERVATION_START = SENT_CONFIRMED
-OUTPUT_TIMEOUT_BEFORE_30_MINUTES = FORBIDDEN
+1. 用户产品需求与真实 Git 基线
+2. Local Codex 制定最小方案和计划
+3. A 主审
+4. B 独立复审
+5. Local Codex 综合裁决并 Freeze
+6. Local Codex 开发、测试、Local B 代码审核、整改
+7. commit → push；必要时 Web A 远端阶段审核
+8. RC → 用户最终验收 → 最终集成和发布
 ```
 
-从 `SENT_CONFIRMED` 起持续监控完成条件；满足条件可以提前完成，但 30 分钟内不得输出
-`【网页输出不完整】`。达到 30 分钟仍不完整时，才允许执行既有一次补全请求和最多两次自动恢复。该预算只适用于网页
-回复输出，不改变 GitHub 可见性探测的最多两次重试、`SEND_UNKNOWN` 对账或防重复发送规则。
+正式网页节点只允许 Web A 或 Web B，并必须先通过
+[浏览器中继合同](docs/AI-BROWSER-RELAY.md)定义的 `WEB_REMOTE_HANDOFF_GATE`：先完成本地修改、测试和 Local 独立审核，
+再 commit、push、fetch、核验远端 SHA/tree 和 GitHub 可见性，进入 `chatgpt.com` 普通 Chat、对应精确 Project、
+项目内新 Chat，确认 `Project-only memory`、`Model Option = Pro`、无 fallback 后，先取得
+`REMOTE_INPUT_IDENTITY: PASS` 才能发送正式 Prompt。未提交或未推送的修改不得进入网页审核；无相关变化时复用 tracking
+upstream SHA，不创建空 commit。
 
-首次 C2/C3 不要求 Web A、Web B、Web C 三个 Project 已全部存在。当前角色的精确 Project 数量为 0 时，先按
-`P_PROJECT_BOOTSTRAP` 执行 `BOOTSTRAP_PREFLIGHT`、创建精确 Project、设置 Project-only memory、写最小项目说明和仓库边界，
-再重新验证并执行 `FULL_RELAY_PREFLIGHT`；数量为 1 时跳过创建并直接执行 Full Preflight；数量大于 1 时必须输出
-`【网页项目阻断】`。Bootstrap 只属于网页技术委员会基础设施，不建立 `X`、Freeze 或实现授权，也不获得业务代码、Git、
-SMB/NAS、5555/5556、设备或第三方仓权限。
+P 阶段只按当前实际选中的 Web Provider 延迟初始化对应 Project；未选 Web Provider 时不创建 Project。当前 Web Project
+数量为 0 时执行 `P_PROJECT_BOOTSTRAP` 与 `BOOTSTRAP_PREFLIGHT`，数量为 1 时直接 Full Preflight，数量大于 1 时输出
+`【网页项目阻断】`。Web A Project 为 `redroid_player-Web-A`，Web B Project 为 `redroid_player-Web-B`。
+既有 Web-C Project 不删除，只标记 `LEGACY / UNUSED`，不进入 Preflight、正式路由或放行条件。
+
+正式网页输出仍从 `SENT_CONFIRMED` 起观察 30 分钟；达到 30 分钟前不得输出 `【网页输出不完整】`，既有补全、最多两次恢复、
+`SEND_UNKNOWN` 对账和 Prompt 防重复规则不变。其他项目专项硬门、P/X、RC、用户验收、事务化最终集成、5555 只读、
+5556 授权、SMB/NAS、第三方 Native 和人工触控证据门均保持不变。
 
 用户只会因真实产品语义、密码/2FA/CAPTCHA、付费、私有材料、不可逆真实数据或高风险环境、项目硬门、
 范围 `X` 完成或最终产品验收而被中断。关键裁决或阻断码为 `【审核问题无效】`、`【架构冲突】`、
@@ -225,7 +231,7 @@ SMB/NAS、5555/5556、设备或第三方仓权限。
 | 二级 | P1、功能切片、跨模块或重要播放/文件行为变化 |
 | 三级 | 新阶段或新需求、重大架构、SMB 会话/锁/generation 状态所有权、Native/JNI 核心生命周期、并发模型、数据格式或持久化模型、Breaking API、播放器核心队列或状态机重大变化、时间线核心架构、安全边界或破坏性文件操作语义 |
 
-三级风险必须先完成 `A/B/C 方案 → 独立对抗审核 → 修订 → Local 可实施性审核 → 冻结`。
+三级风险必须先完成 `A 方案 → B 独立对抗审核 → 修订 → Local 可实施性审核 → 冻结`；B 可由独立 Local Codex 承担，必要时升级为 Web B，不能增加 Web C。
 风险等级不直接授予 `commit` 或 `push` 权限；Git 权限始终由当前工作模式、范围 `X`、常设授权、既定门禁与用户更严格
 限制共同决定。
 
@@ -285,6 +291,7 @@ history rewrite、自动 merge、绕过保护及破坏性设备/数据操作。�
 完成报告必须列出真实分支、基线 SHA、当前 HEAD、修改文件、治理或实现结果、验证结果、未运行项、
 外部阻断、剩余风险、`git status --short`，以及 commit/push 是否执行。
 流程 C 的无人值守治理任务还必须给出：`GATED_CANDIDATE_SHA`、RC/最终集成状态，以及
+`TWO_REVIEWER_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`、
 `UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`、
 `REMOTE_WEB_HANDOFF_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`、`WEB_HANDOFF_SHA`、远端可见性和
 `REMOTE_INPUT_IDENTITY`；只有相应裁决为 `PASS` 才允许进入该任务已授权的 Git 门。
