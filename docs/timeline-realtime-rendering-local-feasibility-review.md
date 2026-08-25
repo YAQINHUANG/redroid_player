@@ -15,6 +15,7 @@
 - V48 (2026-08-25): 按提交后的真实工作区重锁 tracked/untracked 分类，并将文档哈希明确标注为当前 checkout 字节；不改变 Web B、Local feasibility 或开发入口裁决。
 - V49 (2026-08-25): 将报告顶部当前基线更新为后续 docs-only 提交 `c2d562ea`，并保留 Web B 实际复核对象 `f644918e` 的历史边界；不改变任何治理裁决。
 - V50 (2026-08-25): 增加便携 libmpv provenance evidence envelope，提供 clean source/patch/patched tree、225 个 object、27 个实际 link operand、D06、当前 JNI 和 release-check APK 原始字节；独立复核入口仍需重新执行，`libplayer` 非同字节与完整 NDK/portable replay 边界保持 fail-closed。
+- V51 (2026-08-25): 将便携 evidence envelope 交由精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro` 独立复核并等待完成；Web B 确认文档和 manifest 可读但归档/ELF/APK 成员不能展开，Stage 0B settled seam 与全部治理门仍未闭合，正式裁决保持 `CHANGES REQUIRED`。
 
 > **审核裁决：** `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 > **当前实现/运行时：** `NOT_IMPLEMENTED / NOT_RUN`
@@ -28,22 +29,24 @@
 | --- | --- |
 | repository | `YAQINHUANG/redroid_player` |
 | target branch | `main`；题设预期分支为 `codex/playlist-delete-hotfix-20260810`，仅作漂移检测 |
-| local HEAD | `c2d562eaac76c94b651311857bd6cf46b5f24412` |
+| local HEAD | `5de7a060e3be183cbc957ba6be6684f44bda437a` |
+| remote audit branch tip | `codex/timeline-v2-stage0c-provenance-20260825@5de7a060e3be183cbc957ba6be6684f44bda437a` |
 | origin target branch tip | `origin/main@36fb2343cacf66cbf0cedb08f03d025527896036` |
 | working tree | 0 个已跟踪改动；剩余未跟踪项为旧 Stage 0C run 目录、脚本和 `__pycache__` WIP；无产品源码/Gradle 改动 |
-| audit time | `2026-08-25T15:29:27+08:00`（完成远程 `f644918e` 输入核验、Web B 完整 1–7 终稿和后续 docs-only 基线校正） |
+| audit time | `2026-08-25T16:46:11+08:00`（完成远程 `5de7a060` 输入核验、Web B Stage 0C/0B 独立终稿和远程分支校验） |
 | current project stage | `V1.9-SMB-COMPRESS/TEXT`，`CODE_COMPLETE_HOST_PASS / DEVICE_PARTIAL_BLOCKED` |
 
-已重新查询本地与 origin tracking；当前本地 `main@c2d562eaac76c94b651311857bd6cf46b5f24412`，upstream/origin 为
+已重新查询本地与 origin tracking；当前本地 `main@5de7a060e3be183cbc957ba6be6684f44bda437a`，upstream/origin 为
 `origin/main@36fb2343cacf66cbf0cedb08f03d025527896036`，origin/main 仍领先 2 个治理提交；本地与题设预期分支/`2631571`
 不同，且 docs-only 审计提交已另行推送到 `codex/timeline-v2-stage0c-provenance-20260825`。未执行 checkout、reset、pull、merge 或回退。新增两个远端提交为 `0793302` 和 `36fb234`，其差异仅包含
 `AGENTS.md`、`docs/AI-BROWSER-RELAY.md` 和 `docs/AI-ENGINEERING-WORKFLOW.md`（327 行新增、29 行删除），未发现
 时间线、播放器、SMB、诊断、构建或测试源码重叠。因此不触发“V2 架构重叠漂移”的
-`BASELINE REVALIDATION REQUIRED`；但该治理-only 远端漂移使当前 origin/Freeze 相等性失效，且本轮正式 Web B
-输入仍绑定本地 `13f7c55` 证据窗口，任何新的正式门禁仍必须绑定当前 origin、角色精确 Project 和完整输入重新复审。
+`BASELINE REVALIDATION REQUIRED`；但该治理-only 远端漂移使当前 origin/Freeze 相等性失效。历史 `13f7c55` 只保留为旧
+run 的证据窗口；本轮最新 Web B 输入已绑定远程审计 tip `5de7a060`，任何新的正式门禁仍必须绑定当前 origin、角色精确
+Project 和完整输入重新复审。
 
 V2 四件套、Local report、Stage 0B/0C README、当前 run 的选定 provenance 和本轮 Web B 终稿已进入本地 HEAD
-`c2d562ea`（前序 `f644918e`、`09e7592c`）并推送到独立审计分支；origin/main 的两个治理提交未自动合并。剩余未跟踪项是旧 run 目录、脚本和
+`5de7a060`（前序 `c2d562ea`、`f644918e`、`09e7592c`）并推送到独立审计分支；origin/main 的两个治理提交未自动合并。剩余未跟踪项是旧 run 目录、脚本和
 `__pycache__` WIP，不能冒充 GitHub Freeze 基线。用户对本任务给出的严格顺序仍优先：provenance 和独立复核之后，
 才能重新争取 Local PASS、Architecture Freeze、Issue Freeze 和明确实施授权。
 
@@ -1469,6 +1472,45 @@ PORTABLE_REPLAY_FROM_EXTRACTED_BUNDLE: NOT_RUN
 
 这次提交把 Web B 要求的原始 source/operand/D06/JNI/APK 字节放到远程可读取的受控路径，但不把“可下载”写成“独立复核已 PASS”。下一轮必须在精确 Project、普通 Chat、`Pro` 下重新提交该路径并等待网页回复完成；网页复核期间使用 30 分钟超时预算。重新复核前，`ADVERSARIAL V2 REVIEW`、Local PASS、Architecture Freeze、TL-PERF-01 Issue Freeze、用户实施授权和 Freeze baseline equality 仍为 `NO`。
 
+### 8.34 远程 `5de7a060` 的 Web B provenance 与 Stage 0B seam 独立复核
+
+便携 evidence envelope 已在远程审计分支 `codex/timeline-v2-stage0c-provenance-20260825` 的
+`5de7a060e3be183cbc957ba6be6684f44bda437a` 中提交，并在精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro`
+会话中重新发送、持续监控至网页输出完成。完整原始输出归档于
+`docs/provenance/timeline-v2-stage0c/runs/20260825T084611Z/web-b-stage0c-portable-evidence-review.md`；对应聊天为
+<https://chatgpt.com/g/g-p-6a8cffb0e6dc8191a7f1001af076acf0-redroid-player-web-b/c/6a8d3cb6-d0b4-83e8-a0c5-5d540d1851d8>。
+
+Web B 的独立输入分类如下：
+
+- 当前 commit、V2 文档、Local report、Stage 0B/0C 文档、portable README、manifest 和 JSON/Markdown 元数据可读；`§8.33`
+  已实际核对（证据角色：远程 Source）；
+- `source/*.tar.gz`、`objects/*.tar.gz`、`operands/*.tar.gz`、`metadata/run-logs.tar.gz`、D06/JNI/libplayer/APK
+  二进制或归档成员在网页侧无法展开，故为 `GITHUB_SOURCE_UNREADABLE`，manifest 中的 SHA 只能作为 Local declaration，不能
+  升级为本轮独立 SHA-256 复算；
+- 文本 metadata 可独立确认 `269 operands`、`252 resolved inputs`，但 225 objects、ELF exports/imports、headers、APK entry
+  的原始字节未独立复算；完整 NDK 未入 Git，`PORTABLE_REPLAY_FROM_EXTRACTED_BUNDLE: NOT_RUN`；
+- Web B 复核到的静态上限是第一方调用面可见、Android.mk 的 prebuilt/link 关系可见，以及 Local 声明的 `19/19 mpv_*` 名称级闭合；
+  实际 `client.h`/`stream_cb.h` 字节、ELF ABI、calling convention、运行时回调与生命周期仍未证明。
+
+Stage 0B seam 的独立复核没有升级结论：`mpv_wait_event`、`mpv_terminate_destroy`、`mpv_stream_cb_add_ro`、cancel→read
+return→close、callback/resource release、session owner handoff、SMB I/O/decode 退出、PinchActivationGate、PlayResumeGate、
+Bitmap/ThumbnailLease 和唯一 Frame Owner 仍缺 request-level settled 结果或 pending-callback 归零证明。Web B 明确指出：
+“证据链变强但 seam 仍未闭合”。
+
+本轮 Web B 的门禁表全部 fail-closed：
+
+| Gate | Web B 结论 |
+| --- | --- |
+| `ADVERSARIAL V2 REVIEW` | `CHANGES REQUIRED` |
+| `LOCAL FEASIBILITY REVIEW` | `CHANGES REQUIRED` |
+| `ARCHITECTURE FREEZE` | `NOT FROZEN` |
+| `TL-PERF-01 ISSUE` | `NOT CREATED / NOT FROZEN` |
+| `USER APPROVAL` | `NOT CONFIRMED` |
+| `CURRENT HEAD == FREEZE BASELINE` | `NOT ESTABLISHED` |
+
+因此便携 provenance 已纠正“远程 tree 完全没有原始工件”的绝对缺口，但没有关闭 Stage 0B settled seam、Frame Owner、
+quiescence、lease、Canvas A、Benchmark 或治理门；不得进入阶段 1、创建/冻结 TL-PERF-01 或实施产品代码。
+
 ## 9. 官方资料核验
 
 访问日期均为 2026-08-24，只使用官方 Android、AndroidX 和锁定上游项目资料：
@@ -1503,7 +1545,7 @@ HEAD→release-like unsigned artifact 已由 Local 构建 envelope 绑定，但�
 baseline equality 仍未建立，不能进入阶段 1。即便之后进入 TL-PERF-01，也只能做 OFF/Canvas 测量基础、低开销 metrics/trace
 和最小 OperationOrigin；不得自动进入 permit/quiescence、Canvas A 优化或 RenderNode。
 
-当前停止原因是证据和治理门未闭合，而不是 V2 源码重叠冲突：当前 Web B 复核已完成但为 `CHANGES REQUIRED`；Local 仍为
+当前停止原因是证据和治理门未闭合，而不是 V2 源码重叠冲突：针对远程 `5de7a060` 的 Web B 复核已完成但为 `CHANGES REQUIRED`；Local 仍为
 `CHANGES REQUIRED`，且没有 Architecture Freeze、TL-PERF-01 Issue Freeze、用户实施授权或 Freeze baseline 相等性。
 产品代码、Gradle、Issue、设备、SMB/NAS 未执行；本轮仅提交并推送 docs/provenance 审计记录，commit/push 详见最终报告。
 
