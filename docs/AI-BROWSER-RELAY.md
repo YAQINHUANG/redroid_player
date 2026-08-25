@@ -11,6 +11,7 @@
   不改变中继权限或项目硬门。
 - V5 (2026-08-25): 固化普通 Chat、精确 Project、项目内新 Chat、Pro 的不可变进入顺序，补充缺失 Project
   创建复核、版本隔离、发送状态、防重复和 `GATED_CANDIDATE_SHA` 会话字段，不改变项目硬门。
+- V6 (2026-08-25): 增加治理候选、更新前/远端证明和失败回滚的事务化中继边界，不把治理激活伪装成产品 Release。
 
 ## 定位与非目标
 
@@ -369,6 +370,41 @@ C15 Final Integration Attestation 均不能由网页替代或仅凭 `.ai/` 状�
 Local Codex 接收网页输出后，必须结合当前代码、Git diff、测试、Runtime、数据库/设备状态和冻结契约输出
 `LOCAL_TECHNICAL_DECISION`。只有 Local 判定可实施、当前工作模式允许且所有既定门禁通过时，才可交接到
 `git`、`gh` 或 GitHub Connector/API；浏览器不替代可靠 GitHub 操作。
+
+### 事务化候选与远端更新中继边界
+
+浏览器可以传递审核意见，但不能创建、替代或单独批准最终集成证明。对于纯治理 Markdown 的候选，Relay state 必须
+脱敏记录以下字段，并绑定同一个 `GATED_CANDIDATE_SHA`：
+
+```text
+FINAL_INTEGRATION_CANDIDATE:
+target_branch:
+target_base_sha:
+gated_candidate_sha:
+candidate_commit_sha:
+candidate_tree_sha:
+candidate_artifact_digest:
+candidate_apk_sha256:
+merge_strategy:
+candidate_tests:
+rollback_target_sha:
+rollback_strategy:
+
+PRE_UPDATE_FINAL_ATTESTATION.status: PASS | FAIL | BLOCKED
+TARGET_BRANCH_DRIFT: true | false
+REMOTE_UPDATE_ATTESTATION.status: PASS | FAIL | BLOCKED
+FINAL_INTEGRATION_ROLLBACK.status: NOT_REQUIRED | REQUIRED | PASS | FAIL | BLOCKED
+```
+
+更新前 Local Codex 必须 fetch，并证明实际目标 SHA 等于 `target_base_sha` 且 `TARGET_BRANCH_DRIFT: false`；只有
+`PRE_UPDATE_FINAL_ATTESTATION.status: PASS` 才能推送。推送后必须再次 fetch，验证远端 commit/tree 与候选完全一致，
+并分别证明 `main` 和默认业务分支的远端状态。更新后测试失败时只能走普通 revert commit/PR，禁止 force push、
+auto-merge、Tag、Release 或 Close，并验证恢复后的远端 tree。`REMOTE_UPDATE_ATTESTATION` 和
+`FINAL_INTEGRATION_ROLLBACK` 只能由 Local Codex 结合 Git 事实填写，网页回复不能替代它们。
+
+纯治理 Markdown 的 APK、设备、用户产品验收和业务测试只能记录为 `NOT_APPLICABLE` 或 `未运行（纯治理 Markdown）`。
+这类候选可以得到 `GOVERNANCE_FINAL_INTEGRATION_ATTESTATION.status: PASS`，但不得写成产品
+`FINAL_INTEGRATION_ATTESTATION.status: PASS`，也不得降低 5555/5556、SMB/NAS、媒体、第三方 Native 或人工触控硬门。
 
 候选 Finding 必须先经 Web A → Web B → Local 只读验证 → 证据综合 → Finding Freeze，才能创建 Issue。C9 只能以
 `Baseline SHA → Review SHA` 进行首次代码审核；存在整改时，C10 必须产生新的 `Fix SHA`，并以

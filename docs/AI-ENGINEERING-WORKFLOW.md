@@ -16,6 +16,8 @@
   限制通过处置与最终集成同一性证明，不改变项目硬门。
 - V7 (2026-08-25): 固化无人值守普通 Chat、精确 Project、Project 内新 Chat、Pro、发送监控、
   `GATED_CANDIDATE_SHA`、治理 Markdown 整改 Profile 与项目缺失阻断合同，不改变项目硬门。
+- V8 (2026-08-25): 增加最终候选、更新前证明、远端更新证明、失败回滚和默认业务分支激活的事务合同，
+  不降低产品验收、设备、SMB/NAS、Native 或人工触控硬门。
 
 ## 定位与文档职责
 
@@ -83,8 +85,11 @@ SMB/NAS 和真机状态。白名单文件若在本轮开始前已有无法分离
 分支/SHA、用户 WIP 无法确认，必须输出 `【基线冲突】`，不得覆盖、整文件暂存或继续提交。
 
 若白名单没有差异，必须输出 `NO_CHANGES`，不执行 stage、commit 或 push。存在差异时只允许使用精确白名单暂存，
-核对暂存 diff 后创建中文 commit；只 push 当前分支，验证 local HEAD 与 upstream SHA 完全一致。任何情况下不得
-使用 `git add -A`、自动 merge、force push、history rewrite 或绕过保护。
+核对暂存 diff 后创建中文 commit；普通治理任务只 push 当前分支，验证 local HEAD 与 upstream SHA 完全一致。若当前任务
+明确授权事务化默认分支激活，则候选从 `main` 独立 worktree 产生，先按 `PRE_UPDATE_FINAL_ATTESTATION` 和
+`REMOTE_UPDATE_ATTESTATION` 更新 `main`，再以重新 fetch 后的 `origin/main` 对默认业务分支执行普通 fast-forward；两次
+更新均须分别证明目标 SHA/tree 与候选一致。任何情况下不得使用 `git add -A`、自动 merge、force push、history rewrite
+或绕过保护。
 
 ## 任务启动与事实边界
 
@@ -726,6 +731,125 @@ C15 必须回到相应审核、测试或 C11，不得复用旧通过记录。
 只有 `FINAL_INTEGRATION_ATTESTATION: PASS` 后，才可按 GitHub 政策创建 Tag、发布 Final，并关闭当前范围 `X`、当前
 Fix/Review SHA 和当前验收合同所对应的 Issue；不得批量关闭范围外 Issue。用户拒收、Target Drift、最终证明失败或任一门禁
 失败时，不得创建 Tag、发布 Final 或关闭 Issue，并保留或回滚 RC。
+
+### 治理提交的事务化最终集成
+
+`C15` 的产品最终集成和受限治理 Markdown 的分支激活都必须使用不可变候选与两阶段远端证明。该合同不能替代
+C14 用户产品验收、C15 产品发布门或项目硬门；它只规定候选如何被验证、更新和回滚。纯治理 Markdown 本轮不建立
+产品 `P`、实现 `X`、RC 或 APK。
+
+候选记录必须在提交后生成，并绑定同一个 `GATED_CANDIDATE_SHA`：
+
+```text
+FINAL_INTEGRATION_CANDIDATE:
+target_branch:
+target_base_sha:
+gated_candidate_sha:
+candidate_commit_sha:
+candidate_tree_sha:
+candidate_artifact_digest:
+candidate_apk_sha256:
+merge_strategy:
+candidate_tests:
+rollback_target_sha:
+rollback_strategy:
+```
+
+`candidate_commit_sha` 必须等于 `GATED_CANDIDATE_SHA`；候选必须来自干净、已提交的工作树，不能来自未提交差异。
+产品候选的 APK、app/server 和其他产物必须都来自该候选 SHA；若最终候选与 C14 已验收 RC 的 tree 或 APK 不等价，旧
+验收立即失效，必须回到相应审核、构建或 C14。纯治理 Markdown 的 `candidate_artifact_digest`、
+`candidate_apk_sha256` 可以记录 `NOT_APPLICABLE`，`candidate_tests` 必须记录 `未运行（纯治理 Markdown）`，这不构成
+产品构建或产品验收证据。
+
+稳定分支更新前必须在同一候选上完成以下证明：
+
+```text
+PRE_UPDATE_FINAL_ATTESTATION:
+status: PASS | FAIL | BLOCKED
+
+accepted_rc_source_sha:
+accepted_rc_tree_sha:
+accepted_apk_sha256:
+candidate_commit_sha:
+candidate_tree_sha:
+candidate_apk_sha256:
+target_branch:
+target_base_sha:
+tree_diff_rc_to_candidate:
+required_checks:
+candidate_tests:
+rollback_path:
+attested_at:
+```
+
+执行证明前必须 fetch 远端，并统一记录：
+
+```text
+TARGET_BRANCH_DRIFT: true | false
+```
+
+只有 `TARGET_BRANCH_DRIFT: false` 且实际目标 SHA 等于 `target_base_sha` 时，
+`PRE_UPDATE_FINAL_ATTESTATION.status: PASS` 才有效。`main` 和默认业务分支是两个独立的更新目标；若两者都更新，必须
+分别记录并复核各自的 `target_base_sha`，不得用一次旧的本地 remote-tracking 读取替代第二次 fetch。
+
+每次推送后都必须重新 fetch，并记录远端实际结果：
+
+```text
+REMOTE_UPDATE_ATTESTATION:
+status: PASS | FAIL | BLOCKED
+
+expected_target_before:
+expected_target_after:
+actual_remote_target_sha:
+actual_remote_tree_sha:
+candidate_commit_sha:
+candidate_tree_sha:
+remote_apk_sha256:
+verified_at:
+```
+
+`actual_remote_target_sha` 必须等于 `expected_target_after` 和 `candidate_commit_sha`，
+`actual_remote_tree_sha` 必须等于 `candidate_tree_sha`。默认业务分支激活只有在 `main` 的远端证明和目标业务分支的
+远端证明都通过后才可报告为 `ACTIVE`；不得把本地 HEAD 或未重新 fetch 的旧引用当作远端证明。纯治理 Markdown 的
+`remote_apk_sha256` 记录为 `NOT_APPLICABLE`。
+
+更新失败或更新后测试失败时，事务必须保留失败状态并按以下路径处理：
+
+```text
+FINAL_INTEGRATION_ROLLBACK:
+status: NOT_REQUIRED | REQUIRED | PASS | FAIL | BLOCKED
+
+failed_candidate_sha:
+rollback_target_sha:
+rollback_commit_sha:
+expected_restored_tree_sha:
+actual_restored_tree_sha:
+rollback_tests:
+completed_at:
+```
+
+回滚只能使用普通 revert commit/PR，禁止 force push、history rewrite、auto-merge 或绕过 required checks；必须验证远端
+恢复 tree。失败后不得 Tag、Release 或 Close，也不得把回滚写成 `FINAL_INTEGRATION_ATTESTATION: PASS`。
+
+只有以下条件全部满足，才允许 Tag/Release/Close：
+
+```text
+USER_PRODUCT_ACCEPTANCE: PASS
+RELEASE_DISPOSITION: ELIGIBLE
+TARGET_BRANCH_DRIFT: false
+PRE_UPDATE_FINAL_ATTESTATION.status: PASS
+REMOTE_UPDATE_ATTESTATION.status: PASS
+post-update tests: PASS
+FINAL_INTEGRATION_ROLLBACK.status: NOT_REQUIRED
+FINAL_INTEGRATION_ATTESTATION.status: PASS
+required checks: PASS
+```
+
+本轮纯治理激活只验证治理提交的候选、分支和远端 tree 传播；其 `USER_PRODUCT_ACCEPTANCE`、APK、设备和业务测试不
+得伪造为 `PASS`，也不得进入 Tag/Release/Close。可单独记录
+`GOVERNANCE_FINAL_INTEGRATION_ATTESTATION.status: PASS`，但这不等于产品
+`FINAL_INTEGRATION_ATTESTATION.status: PASS`。浏览器中继只负责按普通 Chat、精确 Project、Project-only memory、
+Project 内新 Chat、Pro、Prompt SHA256、发送状态和输出监控合同传递意见，不能替代上述 Git、产物、用户、设备或回滚证明。
 
 ## 最终软件交付定义
 

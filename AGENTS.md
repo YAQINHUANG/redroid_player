@@ -3,6 +3,7 @@
 **修订历史:**
 
 - V1 (2026-08-25): 固化无人值守主编排、普通 Chat/Project/Pro 网页合同入口及最终治理裁决字段。
+- V2 (2026-08-25): 补齐治理候选、更新前/远端证明、失败回滚和默认业务分支激活合同。
 
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -244,3 +245,17 @@ history rewrite、自动 merge、绕过保护及破坏性设备/数据操作。�
 外部阻断、剩余风险、`git status --short`，以及 commit/push 是否执行。
 流程 C 的无人值守治理任务还必须给出：`GATED_CANDIDATE_SHA`、RC/最终集成状态，以及
 `UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`；只有 `PASS` 才允许进入该任务已授权的 Git 门。
+
+### 事务化最终集成与默认分支激活
+
+纯治理 Markdown 任务必须按
+[AI 工程流程的事务化最终集成合同](docs/AI-ENGINEERING-WORKFLOW.md#治理提交的事务化最终集成)
+记录不可变候选。`candidate_commit_sha` 必须等于 `GATED_CANDIDATE_SHA`，候选必须来自干净且已提交的
+工作树；更新前必须重新 fetch，并证明 `TARGET_BRANCH_DRIFT: false` 以及实际目标 SHA 等于
+`target_base_sha`。只有 `PRE_UPDATE_FINAL_ATTESTATION.status: PASS` 才能更新稳定分支；更新后必须重新
+fetch，并使 `REMOTE_UPDATE_ATTESTATION` 的远端 commit/tree 与候选完全一致。
+
+更新后测试失败时只能走普通 revert commit/PR，禁止 force push、auto-merge、Tag、Release 或 Close，且必须
+复核恢复后的远端 tree；`FINAL_INTEGRATION_ROLLBACK` 不能被写成 Final PASS。纯治理 Markdown 可以将 APK、产品
+验收和业务测试标为 `NOT_APPLICABLE` 或 `未运行（纯治理 Markdown）`，但不得据此宣称产品 RC、Release 或用户验收
+通过；产品发布仍必须满足完整 C14/C15 门禁。
