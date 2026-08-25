@@ -11,11 +11,12 @@
 - V44 (2026-08-25): 重新 fetch origin 后确认远端新增提交仅修改治理流程文件；更新 origin 身份和 drift 记录，不改变本地 HEAD、V2 代码重叠判断或 Stage 0 fail-closed 结论。
 - V45 (2026-08-25): 将 Stage 0C clean source/patch/toolchain→replay D06、当前 JNI 输入和当前 release-check APK entry 按 SHA-256 绑定为传递来源链，并保留“同一次 Gradle 进程编译 libmpv”不适用、Candidate/Final Release 和 packaged applicability 未闭合的边界。
 - V46 (2026-08-25): 将 V45 增量交由精确 Project 的普通 Chat/Pro Web B 独立只读复核；确认两个 provenance 子项关闭，但 R74 总体、packaged applicability、Freeze、Issue、用户授权和开发入口仍未闭合。
+- V47 (2026-08-25): 将文档与 provenance 证据发布到远程分支 `codex/timeline-v2-stage0c-provenance-20260825` 的 `f644918e`，并由角色精确 Project `redroid_player-Web-B` 完成完整 1–7 结构化只读复核；确认 remote input 可读但原始 source/toolchain/object/operand/D06/JNI/APK 字节未随 commit 提供，当前源码→`libplayer.so`、settled seam、唯一 Frame Owner、quiescence、lease、Canvas A、benchmark 和全部治理门仍未闭合。
 
 > **审核裁决：** `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 > **当前实现/运行时：** `NOT_IMPLEMENTED / NOT_RUN`
 > **开发入口：** `BLOCKED`
-> **范围：** 阶段 0B/0C provenance 证据、V2 候选文档事实同步与独立只读审核。未修改产品代码、Gradle、GitHub Issue、设备、SMB 或 NAS。
+> **范围：** 阶段 0B/0C provenance 证据、V2 候选文档事实同步与独立只读审核。未修改产品代码、Gradle、GitHub Issue、设备、SMB 或 NAS；仅按用户授权提交并推送 docs/provenance 审计记录。
 > **证据边界：** Local 裁决只回答锁定架构能否在当前工程实施；第一方 settled seam、唯一 Frame Owner、Bitmap lease 和 Benchmark module 当前仍为 `NOT_IMPLEMENTED`，不能冒充运行时 PASS。治理、Freeze、Issue 和实施授权 Gate 另行判定。
 
 ## 1. 真实基线
@@ -24,15 +25,15 @@
 | --- | --- |
 | repository | `YAQINHUANG/redroid_player` |
 | target branch | `main`；题设预期分支为 `codex/playlist-delete-hotfix-20260810`，仅作漂移检测 |
-| local HEAD | `13f7c556739becbfb3a6d7e44aaee33a47473520` |
+| local HEAD | `f644918e190b56b1cb314f72ed4d518c5e70180a` |
 | origin target branch tip | `origin/main@36fb2343cacf66cbf0cedb08f03d025527896036` |
 | working tree | 0 个已跟踪改动；未跟踪候选文档、Stage 0B/0C 证据和报告；无产品源码/Gradle 改动 |
-| audit time | `2026-08-25T14:37:10+08:00`（完成 V45 provenance 传递链复核、精确 Project Web B 独立只读终稿和 origin 基线重锁） |
+| audit time | `2026-08-25T15:19:32+08:00`（完成远程 `f644918e` 输入核验和精确 Project Web B 完整 1–7 结构化独立只读终稿） |
 | current project stage | `V1.9-SMB-COMPRESS/TEXT`，`CODE_COMPLETE_HOST_PASS / DEVICE_PARTIAL_BLOCKED` |
 
-已重新查询本地与 origin tracking；当前本地 `main@13f7c55`，upstream/origin 为
-`origin/main@36fb2343cacf66cbf0cedb08f03d025527896036`，本地落后 2 个提交，且与题设预期分支/`2631571`
-不同；未执行 checkout、reset、pull、merge 或回退。新增两个远端提交为 `0793302` 和 `36fb234`，其差异仅包含
+已重新查询本地与 origin tracking；当前本地 `main@f644918e190b56b1cb314f72ed4d518c5e70180a`，upstream/origin 为
+`origin/main@36fb2343cacf66cbf0cedb08f03d025527896036`，origin/main 仍领先 2 个治理提交；本地与题设预期分支/`2631571`
+不同，且 docs-only 审计提交已另行推送到 `codex/timeline-v2-stage0c-provenance-20260825`。未执行 checkout、reset、pull、merge 或回退。新增两个远端提交为 `0793302` 和 `36fb234`，其差异仅包含
 `AGENTS.md`、`docs/AI-BROWSER-RELAY.md` 和 `docs/AI-ENGINEERING-WORKFLOW.md`（327 行新增、29 行删除），未发现
 时间线、播放器、SMB、诊断、构建或测试源码重叠。因此不触发“V2 架构重叠漂移”的
 `BASELINE REVALIDATION REQUIRED`；但该治理-only 远端漂移使当前 origin/Freeze 相等性失效，且本轮正式 Web B
@@ -61,9 +62,9 @@
 
 | 文档 | SHA-256 | 本地状态 |
 | --- | --- | --- |
-| `docs/timeline-realtime-rendering-architecture-v2.md` | `CED85DD2EE192CC73C9118DB289E67C22C9C4628289A2CCFB666C2FEAA226212` | V11；当前本地 `main@13f7c55` 候选；未跟踪；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
-| `docs/timeline-realtime-rendering-development-plan-v2.md` | `7DB3B03124D3D7FA5E423B568872CC1BF6126AE04A7FFE96D0EC1B846BC40424` | V11；当前本地 `main@13f7c55` 候选；未跟踪；阶段 0/1 仍是候选路线；远端治理-only 漂移未重叠。 |
-| `docs/timeline-realtime-rendering-test-plan-v2.md` | `170BBC49FC7FE8F6C816AD6371908462B5EFFFB7DA24FB1C110E798A9FEFCB20` | V11；当前本地 `main@13f7c55` 候选；未跟踪；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-architecture-v2.md` | `CED85DD2EE192CC73C9118DB289E67C22C9C4628289A2CCFB666C2FEAA226212` | V11；当前本地 `main@f644918e` 候选；未跟踪；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-development-plan-v2.md` | `7DB3B03124D3D7FA5E423B568872CC1BF6126AE04A7FFE96D0EC1B846BC40424` | V11；当前本地 `main@f644918e` 候选；未跟踪；阶段 0/1 仍是候选路线；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-test-plan-v2.md` | `170BBC49FC7FE8F6C816AD6371908462B5EFFFB7DA24FB1C110E798A9FEFCB20` | V11；当前本地 `main@f644918e` 候选；未跟踪；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
 | `docs/timeline-realtime-rendering-v2-review-resolution.md` | `8CA43DDF2F9C829ABCDE09FD91CD7DDA6B6DEB1E109F17D0A8802829A37646DC` | V11；当前尾部为 `CHANGES REQUIRED`；未跟踪。 |
 | `docs/provenance/timeline-v2-stage0b/README.md` | `17C8BAFB34D6F9A8664ACD78EDA63CCC4B8642B546DB7CE33298C90ECCB4CD45` | V3；历史 Stage 0B 证据说明；未跟踪。 |
 | `docs/provenance/timeline-v2-stage0c/README.md` | `F8AB2E0AAE60060A795496B13FF5B432C1DC35351A162365FB7F2826E794DEEC` | V9；Stage 0C 历史/current run 说明和 V45 Web B 复核；未跟踪。 |
@@ -72,7 +73,9 @@
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T111629Z/packaged-libmpv-static-contract.md` | `91738B76EAC0C6BCA519871FE3F547ECC1F8C8931FDE33E4067F03DE30EAF674` | V1；实际 D06 ELF/API/第一方调用点静态合同补充；未跟踪；不覆盖 settled runtime。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/review-identity-amendment.md` | `56C15C7E8AF97C959D1B202DB742A8899FA399D8A47EB47B0009F3B8F6C12EBB` | 当前根仓 HEAD/历史 APK 身份轴附录；未跟踪。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/current-head-release-check-apk-provenance.md` | `EC63E526889FC37207F1C2307E28A78F56AA9B7EF8CC740B4D9C03B33564628A` | 当前 HEAD `defaultRelease` unsigned ReleaseCheck envelope；未跟踪；不覆盖 Candidate/Final Release。 |
-| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/current-head-libmpv-chain-binding.md` | `4BA5CB938D906315321FCAF7BFAB8F05D7268BAB96C7BCA4DB3354269E2CA1EF` | V45 传递来源链；角色限定的 SHA-256 provenance 绑定；未跟踪。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/current-head-libmpv-chain-binding.md` | `4BA5CB938D906315321FCAF7BFAB8F05D7268BAB96C7BCA4DB3354269E2CA1EF` | V45 传递来源链；角色限定的 SHA-256 provenance 绑定；已进入远程审计分支。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/packaged-libplayer-mpv-static-applicability.md` | `20059FCC2B28215D61F5023705DDC355A12426622CE64CAE3828A5C3966A6830` | 当前 x86_64 `libplayer.so`/D06 的 19/19 名称级静态闭合；不覆盖源码构建、ABI、settled 或运行时。 |
+| `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-stage0c-provenance-final-review.md` | `C1C1BA031A0DAA223142E27564D574FCA66D6DBBF8B68D92C6A389EB844009B7` | Web B 完整 1–7 结构化终稿；独立只读，最终裁决为 `CHANGES REQUIRED / BLOCKED`。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-v45-libmpv-chain-review-packet.txt` | `ECF8FC7219E98343FF81D870D0B2ABB05F27BE73DF02166E2EAAC68E350511D0` | V45 Web B 增量输入包；未跟踪。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-v42-release-check-review-packet.txt` | `1AB34AE77CEE2DCC24F574D0015B90EA66C0944DA653B1BF5D207E9EDFD88E92` | V42 Web B 增量输入包；未跟踪；不等于网页独立 raw-byte proof。 |
 | `docs/deep-research-report.md` | `F4B98357D786E0B61C9AC46BE7EE2B0BED9DB7E59DA9102C1227FB4680551467` | 找到的原始研究报告；未跟踪。 |
@@ -1395,6 +1398,43 @@ Web B 特别要求不要使用不带角色限定的泛化名称 `TRANSITIVE_SOUR
 同时确认 Architecture Freeze、TL-PERF-01 Issue Freeze、用户实施授权和 baseline relock 均未建立；设备、Redroid、
 SMB、Pinch、Benchmark 和 runtime 仍为 `NOT_RUN`。
 
+### 8.32 远程 docs-only commit 的完整 Web B 结构化独立复核
+
+为使 Web B 直接读取 GitHub 上的文档和静态适用性证据，本轮将审核文档和 provenance 证据发布到远程分支
+`codex/timeline-v2-stage0c-provenance-20260825`，commit 为
+`f644918e190b56b1cb314f72ed4d518c5e70180a`（parent `13f7c556739becbfb3a6d7e44aaee33a47473520`）。远程变更共 54 个文件，
+全部位于 `docs/`；没有修改产品源码、Gradle、第一方 JNI、第三方仓、设备或 SMB。随后在角色精确 Project
+`redroid_player-Web-B` 的普通 Chat、Project-only memory 和 `Pro` 下完成完整 1–7 结构化只读终稿：
+
+`https://chatgpt.com/g/g-p-6a8cffb0e6dc8191a7f1001af076acf0-redroid-player-web-b/c/6a8d3cb6-d0b4-83e8-a0c5-5d540d1851d8`
+
+详细逐项记录见
+`docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/web-b-stage0c-provenance-final-review.md`。
+
+Web B 的远程输入完整性裁决为 `READABLE`，但它明确指出：远程 commit 不含 clean source、锁定工具链可执行文件、225 个
+object、269 个 operand、D06 ELF、当前 JNI `libmpv.so`、当前 `libplayer.so` 或 unsigned APK 原始字节。因此原始字节的独立
+复算仍为 `NOT ESTABLISHED`；Local 文档中的 SHA 只能作为声明，不能升级为 Web B raw-byte proof。Web B 同时复核同一 commit
+tree 的实际产品源码，确认：
+
+- 当前 `libplayer.so` 与 D06 的 19/19 `mpv_*` 名称级静态闭合有 Local evidence；这不证明当前源码生成该 ELF、ABI/runtime 或
+  settled 生命周期。
+- Gradle 只包装预置 `jniLibs/libmpv.so`，`SAME_GRADLE_INVOCATION_SOURCE_TO_LIBMPV = NOT_APPLICABLE`；当前源码→当前
+  `libplayer.so = NOT_PROVEN`。
+- 唯一 Frame Owner、Pinch quiescence、Play resume quiescence、Native/SMB settled seam、thumbnail identity/lease、Canvas A
+  和 Benchmark 均为 `NOT_IMPLEMENTED` 或 `NOT_RUN`；RenderNode B 只能延后到 Canvas A 未达标并重新 Freeze 后。
+
+Web B 要求的下一轮关闭动作是：提供可移植不可变的 source/patch/toolchain/object/operand/D06/JNI/APK evidence envelope，
+在锁定当前源码与工具链上实际构建并绑定 `libplayer.so`，独立重算 headers/ELF/API/ABI，随后重新执行 adversarial 与 Local
+review；在此之前不得创建/冻结 TL-PERF-01 Issue，不得实施产品代码。
+
+本轮 Web B 最终输出：
+
+```text
+ADVERSARIAL V2 REVIEW: CHANGES REQUIRED
+LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED
+DEVELOPMENT ENTRY: BLOCKED
+```
+
 ## 9. 官方资料核验
 
 访问日期均为 2026-08-24，只使用官方 Android、AndroidX 和锁定上游项目资料：
@@ -1420,20 +1460,18 @@ release-like unsigned APK、APK entry、headers 和 ELF 符号的本地字节复
 仍不是 read/close/release 真值，实际 PLAYING 顺序冲突，Frame callback 无法证明归零，Bitmap identity/lease 未实现；
 第一方 settled seam 尚未实现，benchmark compile 也未运行。项目阶段、Freeze、Issue 与用户切片授权同样未满足。
 
-当前 V40 report packet、身份附录、V42 release-check 增量包和 V3 provenance 文本源已在角色精确 Project
-`redroid_player-Web-B` 的新普通 Chat 中完成独立只读复核；页面保持 `Pro` 和项目范围。网页确实读取了新增 Project
-Source，但它们仍是 Local transcript/evidence packet，不是网页对当前 checkout 或原始字节的独立复算。V43 复核 URL 和逐项
-结论见 8.28；正式裁决仍为 `ADVERSARIAL V2 REVIEW: CHANGES REQUIRED`，Local 仍为 `CHANGES REQUIRED`。当前
-HEAD→release-like unsigned artifact 已由独立构建 envelope 绑定，但普通 current-prefix rebuild 仍为 `NON_IDENTICAL`，
-V45 Web B 已将角色限定的历史 replay D06→当前 JNI→ReleaseCheck entry provenance 子项关闭；历史 Candidate 仍没有当前
-根仓 build HEAD 绑定，packaged libmpv 适用性仍为 `INCONCLUSIVE`。Architecture Freeze、
-TL-PERF-01 Issue/scope、用户实施授权和 Freeze baseline equality 仍未建立，不能进入阶段 1。即便之后进入 TL-PERF-01，也只能做
-OFF/Canvas 测量基础、低开销 metrics/trace 和最小 OperationOrigin；不得自动进入 permit/quiescence、Canvas A 优化
-或 RenderNode。
+当前 V40 report packet、身份附录、V42/V45 增量和最新 Stage 0C provenance 文本源已在角色精确 Project
+`redroid_player-Web-B` 的普通 Chat 中完成独立只读复核；页面保持 `Pro` 和项目范围。V47 的完整 1–7 终稿见 §8.32，
+正式裁决仍为 `ADVERSARIAL V2 REVIEW: CHANGES REQUIRED`，Local 仍为 `CHANGES REQUIRED`。当前
+HEAD→release-like unsigned artifact 已由 Local 构建 envelope 绑定，但普通 current-prefix rebuild 仍为 `NON_IDENTICAL`，
+历史 replay D06→当前 JNI→ReleaseCheck entry 只在角色限定的 SHA-256 声明层闭合；历史 Candidate 没有当前根仓 build HEAD
+绑定，packaged libmpv 适用性仍为 `INCONCLUSIVE`。Architecture Freeze、TL-PERF-01 Issue/scope、用户实施授权和 Freeze
+baseline equality 仍未建立，不能进入阶段 1。即便之后进入 TL-PERF-01，也只能做 OFF/Canvas 测量基础、低开销 metrics/trace
+和最小 OperationOrigin；不得自动进入 permit/quiescence、Canvas A 优化或 RenderNode。
 
 当前停止原因是证据和治理门未闭合，而不是 V2 源码重叠冲突：当前 Web B 复核已完成但为 `CHANGES REQUIRED`；Local 仍为
 `CHANGES REQUIRED`，且没有 Architecture Freeze、TL-PERF-01 Issue Freeze、用户实施授权或 Freeze baseline 相等性。
-产品代码、Gradle、Issue、设备、SMB/NAS 和 Git 写入均未执行。
+产品代码、Gradle、Issue、设备、SMB/NAS 未执行；本轮仅提交并推送 docs/provenance 审计记录，commit/push 详见最终报告。
 
 `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 

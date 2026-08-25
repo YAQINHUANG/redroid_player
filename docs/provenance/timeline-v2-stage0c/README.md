@@ -11,6 +11,7 @@
 - V7 (2026-08-25): 记录当前根仓 HEAD 的 `defaultRelease` unsigned release-like 构建 envelope；确认当前 HEAD→ReleaseCheck artifact 可证，但不升级 Candidate、Final Release 或同一构建 source→binary。
 - V8 (2026-08-25): 将历史 clean source/patch/toolchain→replay D06、当前 JNI 输入和当前 release-check APK entry 按 SHA-256 绑定为传递来源链；明确同一次 Gradle 进程编译 libmpv 不适用，保留 Candidate/Final Release 和 packaged applicability 边界。
 - V9 (2026-08-25): 归档 V45 传递来源链的独立 Web B 复核；关闭角色限定的 provenance 子项，但保留 R74 overall、packaged applicability、Candidate/Final Release 和治理门禁未闭合。
+- V10 (2026-08-25): 归档远程 `f644918e` 对应的 Web B 完整 1–7 结构化独立只读复核；确认原始字节未随远程 commit 提供、当前源码→`libplayer.so` 未证明，所有实现与治理门仍为 fail-closed。
 
 ## 1. 范围与结论语义
 
@@ -46,6 +47,10 @@ mpv-player/mpv@e5486b96d7d06dd148337899bfdc46bf25101663
 `D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D`（8,224,912 bytes）。因此该 run 加强了当前
 审计 HEAD 的 provenance 身份，但没有把 current-prefix clean rebuild 升级为 D06 字节复现，也没有把历史 Candidate
 APK 升级为当前 HEAD 构建产物。
+
+该 provenance run 生成后，根仓仅提交了 docs-only 审计提交
+`f644918e190b56b1cb314f72ed4d518c5e70180a`；因此 `13f7c55` 是 run 的证据审计 HEAD，`f644918e` 是当前远程文档审计
+分支 tip，不能把二者混写为同一构建身份。
 
 ## 2. 最终 run 的机器证据
 
@@ -156,3 +161,11 @@ Web B 同时要求保留 `R74 OVERALL: PARTIALLY_RESOLVED / NOT CLOSED`、
 `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`、`ADVERSARIAL V2 REVIEW: CHANGES REQUIRED`、
 `DEVELOPMENT ENTRY: BLOCKED`；详情见报告 §8.31 及聊天
 <https://chatgpt.com/g/g-p-6a8cffb0e6dc8191a7f1001af076acf0-redroid-player-web-b/c/6a8d3553-db54-83e8-bd20-8b04fce466fd>。
+
+最新完整 Web B 复核记录为
+`runs/20260825T132610Z/web-b-stage0c-provenance-final-review.md`，对应聊天为
+<https://chatgpt.com/g/g-p-6a8cffb0e6dc8191a7f1001af076acf0-redroid-player-web-b/c/6a8d3cb6-d0b4-83e8-a0c5-5d540d1851d8>。
+该复核确认远程输入可读、19/19 `mpv_*` 名称级静态闭合和声明角色内部一致，但原始 source/toolchain/object/operand/D06/JNI/APK
+字节未随远程 commit 提供，当前源码→当前 `libplayer.so` 为 `NOT_PROVEN`；唯一 Frame Owner、Pinch/Play resume
+quiescence、Native/SMB settled seam、thumbnail lease、Canvas A、benchmark 和 Architecture/Issue/授权/基线门均未闭合。
+因此 Stage 0C provenance 目录仍不是 Architecture Freeze、TL-PERF-01 Issue Freeze 或开发授权。
