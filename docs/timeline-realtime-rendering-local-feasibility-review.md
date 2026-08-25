@@ -14,6 +14,7 @@
 - V47 (2026-08-25): 将文档与 provenance 证据发布到远程分支 `codex/timeline-v2-stage0c-provenance-20260825` 的 `f644918e`，并由角色精确 Project `redroid_player-Web-B` 完成完整 1–7 结构化只读复核；确认 remote input 可读但原始 source/toolchain/object/operand/D06/JNI/APK 字节未随 commit 提供，当前源码→`libplayer.so`、settled seam、唯一 Frame Owner、quiescence、lease、Canvas A、benchmark 和全部治理门仍未闭合。
 - V48 (2026-08-25): 按提交后的真实工作区重锁 tracked/untracked 分类，并将文档哈希明确标注为当前 checkout 字节；不改变 Web B、Local feasibility 或开发入口裁决。
 - V49 (2026-08-25): 将报告顶部当前基线更新为后续 docs-only 提交 `c2d562ea`，并保留 Web B 实际复核对象 `f644918e` 的历史边界；不改变任何治理裁决。
+- V50 (2026-08-25): 增加便携 libmpv provenance evidence envelope，提供 clean source/patch/patched tree、225 个 object、27 个实际 link operand、D06、当前 JNI 和 release-check APK 原始字节；独立复核入口仍需重新执行，`libplayer` 非同字节与完整 NDK/portable replay 边界保持 fail-closed。
 
 > **审核裁决：** `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 > **当前实现/运行时：** `NOT_IMPLEMENTED / NOT_RUN`
@@ -70,7 +71,9 @@ V2 四件套、Local report、Stage 0B/0C README、当前 run 的选定 provenan
 | `docs/timeline-realtime-rendering-test-plan-v2.md` | `51FD65BB8703B09EC9C292E4C1A9A3E9DA09BDB07059F2FDD456110A2A1A7CB7` | V11；当前审计分支 tip `c2d562ea`；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
 | `docs/timeline-realtime-rendering-v2-review-resolution.md` | `EE118FF10DD2D88D1152756B29996EB3F91388406BF6C6E3A3452E2253CE6850` | V11；已进入独立审计分支；当前尾部为 `CHANGES REQUIRED`。 |
 | `docs/provenance/timeline-v2-stage0b/README.md` | `17C8BAFB34D6F9A8664ACD78EDA63CCC4B8642B546DB7CE33298C90ECCB4CD45` | V3；已进入独立审计分支；历史 Stage 0B 证据说明。 |
-| `docs/provenance/timeline-v2-stage0c/README.md` | `EEDCFB8F315E86180F4E3CEEBB26566FD3D66F29B83C62B720C09E5EFAC6C931` | V10；已进入独立审计分支；Stage 0C 历史/current run 说明和 Web B 复核。 |
+| `docs/provenance/timeline-v2-stage0c/README.md` | `013C2C8DFB6599158CD2FFB1510F66A2A023F9B9966797EB01375CB9D82019A9` | V11；补充便携 raw-byte provenance 包入口和边界；仍不是 Freeze 或实施授权。 |
+| `docs/provenance/timeline-v2-stage0c/portable/20260825T132610Z/README.md` | `31F28742BC69B86DA44265447E9AA9ED65F73E3F520E06AECA4157392A931A99` | V1；便携证据包使用说明、工具链和 replay 边界。 |
+| `docs/provenance/timeline-v2-stage0c/portable/20260825T132610Z/portable-artifact-manifest.json` | `4156A9009DA90A9E6389F67FCCE99B8AB01ACB29A9EF761651F5E7D60F5E5CD2` | V1；49 项原始/元数据工件的字节清单和 operand member 映射。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260824T124100Z/review-identity-amendment.md` | `748078F6EE9692F642EECC67D20DF262B4C2EF4279BDF3586B26DC21C99243A8` | V1；已进入独立审计分支；历史 APK/审计 HEAD 身份补充。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T111629Z/current-head-host-debug-apk-provenance.md` | `F33552E7912901E72DCE01685172A16FCD2593E19612C54C55FF3F13EF067EA1` | V1；已进入独立审计分支；当前 Host Debug APK 身份补充，不覆盖 Candidate、Benchmark、Final Release 或设备。 |
 | `docs/provenance/timeline-v2-stage0c/runs/20260825T111629Z/packaged-libmpv-static-contract.md` | `91738B76EAC0C6BCA519871FE3F547ECC1F8C8931FDE33E4067F03DE30EAF674` | V1；已进入独立审计分支；实际 D06 ELF/API/第一方调用点静态合同，不覆盖 settled runtime。 |
@@ -1437,6 +1440,34 @@ ADVERSARIAL V2 REVIEW: CHANGES REQUIRED
 LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED
 DEVELOPMENT ENTRY: BLOCKED
 ```
+
+### 8.33 便携 libmpv provenance evidence envelope 与 native 反证
+
+针对 §8.32 指出的“远程 commit 不含原始字节”缺口，本轮只在本地生成并校验便携证据包，没有修改产品源码、Gradle、第三方仓、设备或 SMB。入口为：
+
+`docs/provenance/timeline-v2-stage0c/portable/20260825T132610Z/README.md`
+
+清单为 `portable-artifact-manifest.json`，SHA-256 为
+`4156A9009DA90A9E6389F67FCCE99B8AB01ACB29A9EF761651F5E7D60F5E5CD2`。它包含：
+
+- clean `github/libmpv` source archive（commit `e5486b96`）、Android/VA-API patch、patched tree `0fc89`；
+- 225 个 `libmpv.so.p/*.o`、历史 recovery link command 和 27 个实际 resolved link operand（总原始输入约 119 MB，按 FFmpeg/support 分档归档）；
+- NDK `29.0.14206865` 的官方包身份、SHA-1、`source.properties` 和逐工具 SHA-256 lock；完整官方 NDK 包不入 Git；
+- replay D06 `8,224,912` bytes、当前 JNI `libmpv.so`、`libva` inputs、当前 prebuilt `libplayer.so` 和 `defaultRelease` unsigned APK；
+- 当前普通 prefix `libmpv` 输出与 D06 的非同字节反证，以及当前源码直接构建 `libplayer.so` 与既有 JNI input 的非同字节反证。
+
+本地复核结果：
+
+```text
+PORTABLE_MANIFEST_VERIFY: PASS
+REPLAY_D06 == CURRENT_JNI_LIBMPV: BYTE_IDENTITY_PROVEN
+CURRENT_JNI_LIBMPV == RELEASE_CHECK_APK_ENTRY: BYTE_IDENTITY_PROVEN
+NORMAL_CURRENT_PREFIX_REBUILD: NON_IDENTICAL
+CURRENT_SOURCE_TO_CURRENT_LIBPLAYER: NOT_PROVEN (direct output FE7E... != prebuilt 963C...)
+PORTABLE_REPLAY_FROM_EXTRACTED_BUNDLE: NOT_RUN
+```
+
+这次提交把 Web B 要求的原始 source/operand/D06/JNI/APK 字节放到远程可读取的受控路径，但不把“可下载”写成“独立复核已 PASS”。下一轮必须在精确 Project、普通 Chat、`Pro` 下重新提交该路径并等待网页回复完成；网页复核期间使用 30 分钟超时预算。重新复核前，`ADVERSARIAL V2 REVIEW`、Local PASS、Architecture Freeze、TL-PERF-01 Issue Freeze、用户实施授权和 Freeze baseline equality 仍为 `NO`。
 
 ## 9. 官方资料核验
 

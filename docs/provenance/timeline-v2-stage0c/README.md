@@ -12,6 +12,7 @@
 - V8 (2026-08-25): 将历史 clean source/patch/toolchain→replay D06、当前 JNI 输入和当前 release-check APK entry 按 SHA-256 绑定为传递来源链；明确同一次 Gradle 进程编译 libmpv 不适用，保留 Candidate/Final Release 和 packaged applicability 边界。
 - V9 (2026-08-25): 归档 V45 传递来源链的独立 Web B 复核；关闭角色限定的 provenance 子项，但保留 R74 overall、packaged applicability、Candidate/Final Release 和治理门禁未闭合。
 - V10 (2026-08-25): 归档远程 `f644918e` 对应的 Web B 完整 1–7 结构化独立只读复核；确认原始字节未随远程 commit 提供、当前源码→`libplayer.so` 未证明，所有实现与治理门仍为 fail-closed。
+- V11 (2026-08-25): 增加便携证据包，提供 clean source、patch、patched tree、225 个 object、实际 link operand、D06、当前 JNI 和 release-check APK 原始字节；保留完整 NDK 未入仓、portable replay 未运行、`libplayer` 非同字节和治理门未闭合边界。
 
 ## 1. 范围与结论语义
 
@@ -118,9 +119,10 @@ APK 的 `apkBuildGitHead: UNKNOWN`。
 - `FIRST_PARTY_SETTLED_SEAM_IMPLEMENTATION: NOT_IMPLEMENTED`
 - 设备、Redroid、人工 Pinch、SMB、4K 和 Final Release：`NOT_RUN`
 
-Stage 0C 是未跟踪的 Local WIP，不是 GitHub Architecture Freeze、TL-PERF-01 Issue Freeze 或实施授权。独立复核
-允许本目录标记 provenance closure，但项目阶段、唯一 Frame Owner、quiescence、Bitmap ownership、Benchmark
-和所有治理门禁仍须分别满足。`mpv-object-digests.json` 自身逐条 schema 与 operand-map 交叉绑定属于非阻断 Optional。
+旧 Stage 0C run、脚本和构建临时目录仍是 Local WIP；本次便携证据包属于受控 `docs/provenance` 输入，仍不是 GitHub
+Architecture Freeze、TL-PERF-01 Issue Freeze 或实施授权。独立复核允许本目录标记 provenance closure，但项目阶段、唯一
+Frame Owner、quiescence、Bitmap ownership、Benchmark 和所有治理门禁仍须分别满足。`mpv-object-digests.json` 自身逐条
+schema 与 operand-map 交叉绑定属于非阻断 Optional。
 
 当前根仓 HEAD 下的最新 run 为 `20260825T132610Z`；其身份附录为
 `runs/20260825T132610Z/review-identity-amendment.md`。最新 Web B 复核确认
@@ -165,7 +167,14 @@ Web B 同时要求保留 `R74 OVERALL: PARTIALLY_RESOLVED / NOT CLOSED`、
 最新完整 Web B 复核记录为
 `runs/20260825T132610Z/web-b-stage0c-provenance-final-review.md`，对应聊天为
 <https://chatgpt.com/g/g-p-6a8cffb0e6dc8191a7f1001af076acf0-redroid-player-web-b/c/6a8d3cb6-d0b4-83e8-a0c5-5d540d1851d8>。
-该复核确认远程输入可读、19/19 `mpv_*` 名称级静态闭合和声明角色内部一致，但原始 source/toolchain/object/operand/D06/JNI/APK
-字节未随远程 commit 提供，当前源码→当前 `libplayer.so` 为 `NOT_PROVEN`；唯一 Frame Owner、Pinch/Play resume
-quiescence、Native/SMB settled seam、thumbnail lease、Canvas A、benchmark 和 Architecture/Issue/授权/基线门均未闭合。
-因此 Stage 0C provenance 目录仍不是 Architecture Freeze、TL-PERF-01 Issue Freeze 或开发授权。
+该复核确认远程输入可读、19/19 `mpv_*` 名称级静态闭合和声明角色内部一致；其指出的 raw-byte 缺口由
+`portable/20260825T132610Z/` 证据包补齐为可下载、可按清单复核的 source/patch/toolchain-lock/object/operand/D06/JNI/APK 输入，
+但完整 NDK 未入仓、从解包证据包的 portable replay 仍为 `NOT_RUN`，当前源码→当前 `libplayer.so` 仍为 `NOT_PROVEN`。
+唯一 Frame Owner、Pinch/Play resume quiescence、Native/SMB settled seam、thumbnail lease、Canvas A、benchmark 和
+Architecture/Issue/授权/基线门仍未闭合；因此 Stage 0C provenance 目录仍不是 Architecture Freeze、TL-PERF-01 Issue Freeze 或开发授权。
+
+便携证据包入口：
+
+`portable/20260825T132610Z/README.md`
+
+清单 SHA-256：`4156A9009DA90A9E6389F67FCCE99B8AB01ACB29A9EF761651F5E7D60F5E5CD2`。
