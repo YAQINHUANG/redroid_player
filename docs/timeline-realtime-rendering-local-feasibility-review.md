@@ -16,6 +16,7 @@
 - V49 (2026-08-25): 将报告顶部当前基线更新为后续 docs-only 提交 `c2d562ea`，并保留 Web B 实际复核对象 `f644918e` 的历史边界；不改变任何治理裁决。
 - V50 (2026-08-25): 增加便携 libmpv provenance evidence envelope，提供 clean source/patch/patched tree、225 个 object、27 个实际 link operand、D06、当前 JNI 和 release-check APK 原始字节；独立复核入口仍需重新执行，`libplayer` 非同字节与完整 NDK/portable replay 边界保持 fail-closed。
 - V51 (2026-08-25): 将便携 evidence envelope 交由精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro` 独立复核并等待完成；Web B 确认文档和 manifest 可读但归档/ELF/APK 成员不能展开，Stage 0B settled seam 与全部治理门仍未闭合，正式裁决保持 `CHANGES REQUIRED`。
+- V52 (2026-08-25): 将本轮 Web B 完整输出和本地裁决同步提交后重锁真实 HEAD 为 `ece4c25`，并确认独立审计分支已快进到同一 SHA；不改变 Web B 输入 `5de7a060` 的裁决。
 
 > **审核裁决：** `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 > **当前实现/运行时：** `NOT_IMPLEMENTED / NOT_RUN`
@@ -29,14 +30,14 @@
 | --- | --- |
 | repository | `YAQINHUANG/redroid_player` |
 | target branch | `main`；题设预期分支为 `codex/playlist-delete-hotfix-20260810`，仅作漂移检测 |
-| local HEAD | `5de7a060e3be183cbc957ba6be6684f44bda437a` |
-| remote audit branch tip | `codex/timeline-v2-stage0c-provenance-20260825@5de7a060e3be183cbc957ba6be6684f44bda437a` |
+| local HEAD | `ece4c25c4eb000c2af0b607d6b987962ce6d9ed5` |
+| remote audit branch tip | `codex/timeline-v2-stage0c-provenance-20260825@ece4c25c4eb000c2af0b607d6b987962ce6d9ed5` |
 | origin target branch tip | `origin/main@36fb2343cacf66cbf0cedb08f03d025527896036` |
 | working tree | 0 个已跟踪改动；剩余未跟踪项为旧 Stage 0C run 目录、脚本和 `__pycache__` WIP；无产品源码/Gradle 改动 |
-| audit time | `2026-08-25T16:46:11+08:00`（完成远程 `5de7a060` 输入核验、Web B Stage 0C/0B 独立终稿和远程分支校验） |
+| audit time | `2026-08-25T16:51:22+08:00`（完成远程 `5de7a060` 输入核验、Web B Stage 0C/0B 独立终稿、docs-only 提交和远程分支校验） |
 | current project stage | `V1.9-SMB-COMPRESS/TEXT`，`CODE_COMPLETE_HOST_PASS / DEVICE_PARTIAL_BLOCKED` |
 
-已重新查询本地与 origin tracking；当前本地 `main@5de7a060e3be183cbc957ba6be6684f44bda437a`，upstream/origin 为
+已重新查询本地与 origin tracking；当前本地 `main@ece4c25c4eb000c2af0b607d6b987962ce6d9ed5`，upstream/origin 为
 `origin/main@36fb2343cacf66cbf0cedb08f03d025527896036`，origin/main 仍领先 2 个治理提交；本地与题设预期分支/`2631571`
 不同，且 docs-only 审计提交已另行推送到 `codex/timeline-v2-stage0c-provenance-20260825`。未执行 checkout、reset、pull、merge 或回退。新增两个远端提交为 `0793302` 和 `36fb234`，其差异仅包含
 `AGENTS.md`、`docs/AI-BROWSER-RELAY.md` 和 `docs/AI-ENGINEERING-WORKFLOW.md`（327 行新增、29 行删除），未发现
@@ -46,7 +47,7 @@ run 的证据窗口；本轮最新 Web B 输入已绑定远程审计 tip `5de7a0
 Project 和完整输入重新复审。
 
 V2 四件套、Local report、Stage 0B/0C README、当前 run 的选定 provenance 和本轮 Web B 终稿已进入本地 HEAD
-`5de7a060`（前序 `c2d562ea`、`f644918e`、`09e7592c`）并推送到独立审计分支；origin/main 的两个治理提交未自动合并。剩余未跟踪项是旧 run 目录、脚本和
+`ece4c25`（前序 `5de7a060`、`c2d562ea`、`f644918e`、`09e7592c`）并推送到独立审计分支；origin/main 的两个治理提交未自动合并。剩余未跟踪项是旧 run 目录、脚本和
 `__pycache__` WIP，不能冒充 GitHub Freeze 基线。用户对本任务给出的严格顺序仍优先：provenance 和独立复核之后，
 才能重新争取 Local PASS、Architecture Freeze、Issue Freeze 和明确实施授权。
 

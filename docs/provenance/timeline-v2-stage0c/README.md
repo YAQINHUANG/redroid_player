@@ -14,6 +14,7 @@
 - V10 (2026-08-25): 归档远程 `f644918e` 对应的 Web B 完整 1–7 结构化独立只读复核；确认原始字节未随远程 commit 提供、当前源码→`libplayer.so` 未证明，所有实现与治理门仍为 fail-closed。
 - V11 (2026-08-25): 增加便携证据包，提供 clean source、patch、patched tree、225 个 object、实际 link operand、D06、当前 JNI 和 release-check APK 原始字节；保留完整 NDK 未入仓、portable replay 未运行、`libplayer` 非同字节和治理门未闭合边界。
 - V12 (2026-08-25): 将远程 `5de7a060` 便携证据包交由精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro` 独立复核；网页可读文档与 manifest，但无法展开归档/ELF/APK 成员，Stage 0B seam 与全部治理门仍为 fail-closed。
+- V13 (2026-08-25): 归档 Web B 完整输出、Local 报告同步和 docs-only 提交 `ece4c25`；独立复核输入仍精确绑定 `5de7a060`，分支已快进到 `ece4c25`，不改变 `CHANGES REQUIRED` 裁决。
 
 ## 1. 范围与结论语义
 
@@ -174,9 +175,9 @@ Web B 同时要求保留 `R74 OVERALL: PARTIALLY_RESOLVED / NOT CLOSED`、
 唯一 Frame Owner、Pinch/Play resume quiescence、Native/SMB settled seam、thumbnail lease、Canvas A、benchmark 和
 Architecture/Issue/授权/基线门仍未闭合；因此 Stage 0C provenance 目录仍不是 Architecture Freeze、TL-PERF-01 Issue Freeze 或开发授权。
 
-针对本次新增便携 evidence envelope，Web B 已在远程审计 tip
-`codex/timeline-v2-stage0c-provenance-20260825@5de7a060e3be183cbc957ba6be6684f44bda437a` 的精确 Project 普通
-Chat/`Pro` 会话中完成第二次独立只读复核。完整原始输出记录为
+针对本次新增便携 evidence envelope，Web B 的唯一复核输入是远程审计 commit
+`5de7a060e3be183cbc957ba6be6684f44bda437a`；复核记录随后以 docs-only commit
+`ece4c25c4eb000c2af0b607d6b987962ce6d9ed5` 快进发布到同一审计分支。Web B 在精确 Project 普通 Chat/`Pro` 会话中完成第二次独立只读复核。完整原始输出记录为
 `runs/20260825T084611Z/web-b-stage0c-portable-evidence-review.md`，对应聊天为
 <https://chatgpt.com/g/g-p-6a8cffb0e6dc8191a7f1001af076acf0-redroid-player-web-b/c/6a8d3cb6-d0b4-83e8-a0c5-5d540d1851d8>。
 本轮独立结论为：文档、manifest、JSON/Markdown metadata 和第一方源码可读；source/object/operand/log/archive、D06/JNI/
