@@ -1,0 +1,64 @@
+# WEB B V45 INCREMENTAL REVIEW PACKET — CURRENT HEAD LIBMPV CHAIN
+
+Audit date: 2026-08-25
+Repository: YAQINHUANG/redroid_player
+Local branch: main
+Local root HEAD: 13f7c556739becbfb3a6d7e44aaee33a47473520
+Origin/main: 36fb2343cacf66cbf0cedb08f03d025527896036 (local behind 2; governance-only drift)
+Stage: V1.9-SMB-COMPRESS/TEXT / CODE_COMPLETE_HOST_PASS / DEVICE_PARTIAL_BLOCKED
+Scope: Stage 0C provenance-only; no product source, Gradle, third-party, Issue, device or SMB writes.
+
+PURPOSE
+Re-review whether the exact current HEAD release-like APK can be connected to the clean
+libmpv source/patch/toolchain replay without claiming that Gradle compiled libmpv.
+
+LOCAL EVIDENCE
+Stage 0C run: 20260825T132610Z
+Source commit/tree: e5486b96d7d06dd148337899bfdc46bf25101663 / 0fc89b7685fea3e7cf492824c34fa707a045991c
+Patch set SHA: 660A4B14D413B3090D54876BA5BD0882A67A6BBD2ACD63D7906DC7FA2FE777FF
+Source materialization SHA: E90031D14C98E587FB3AE7E039EC21C9EA2368EC772DD0548541A9842E6F7484
+Toolchain lock SHA: 8C5774ACA424232D45452B15378CADB8404520A25DA0EA230F5586ECE25A9782
+Replay log SHA: 8A8A252A4FA537E83477F526C11DC20C1E4C274E30558ED899EE3596E63544F1
+Recovered manifest SHA: 572F1C2F35348FEF29F44401DBF1FD0144637BAF61A0F1BD19DD21F5923021BF
+
+Replay output:
+path=/home/huang/stage0c-mpv-8xsc9ez1/mpv/_build_x86_64/libmpv.replay.so
+bytes=8224912
+sha256=D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D
+WSL test -f exit=0; stat=8224912 bytes; sha256sum matched.
+
+Current Android JNI input:
+path=github/mpv-android/app/src/main/jniLibs/x86_64/libmpv.so
+bytes=8224912
+sha256=D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D
+Replay output and current input are byte-identity bound by length and SHA-256.
+
+Current HEAD release-check build:
+command=github/mpv-android/gradlew.bat :app:assembleDefaultRelease --rerun-tasks --no-daemon --console=plain
+exit=0; result=BUILD SUCCESSFUL; actionableTasks=51
+variant=defaultRelease; role=RELEASE_CHECK_UNSIGNED; signing=UNSIGNED
+apk=github/mpv-android/app/build/outputs/apk/default/release/app-default-universal-release-unsigned.apk
+apkBytes=39778268
+apkSha256=3D9D49566E0E3D70183364D801929726DC9E1CA0E1BA965AB5411D333C99993C
+apkEntry=lib/x86_64/libmpv.so
+apkEntryBytes=8224912
+apkEntrySha256=D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D
+apkEntryCrc32=BD34FB4F
+APK entry and current JNI input are byte-identical.
+
+PROPOSED EVIDENCE DECISION
+CLEAN_SOURCE_PATCH_TOOLCHAIN_TO_REPLAY_D06: PROVEN (historical controlled replay)
+REPLAY_D06_TO_CURRENT_JNI_INPUT: BYTE_IDENTITY_PROVEN
+CURRENT_HEAD_GRADLE_TO_RELEASE_CHECK_UNSIGNED_APK: LOCALLY_PROVEN
+TRANSITIVE_SOURCE_TO_BINARY_TO_APK_CHAIN: PROVEN_AT_SHA256_IDENTITY
+SAME_GRADLE_INVOCATION_SOURCE_TO_LIBMPV: NOT_APPLICABLE (Gradle packages prebuilt jniLibs input)
+CURRENT_HEAD_TO_CANDIDATE_APK: INCONCLUSIVE
+CURRENT_HEAD_TO_FINAL_RELEASE: NOT_ESTABLISHED
+PACKAGED_LIBMPV_STATIC_CONTRACT_APPLICABILITY: INCONCLUSIVE
+
+REQUEST TO WEB B
+Independently review the three edges and decide whether the transitive SHA-256 source→binary→APK
+chain closes the provenance sub-item, while preserving the non-applicability of “same Gradle
+invocation source→libmpv”, and preserving Candidate/Final Release/static API applicability gates.
+Do not infer Architecture Freeze, TL-PERF-01 Issue Freeze, implementation approval, device, SMB,
+Pinch, runtime, or Final Release PASS from this packet.

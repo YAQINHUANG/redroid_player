@@ -1,0 +1,48 @@
+V42 RELEASE-CHECK DELTA PACKET
+
+This is a Local evidence delta for an independent read-only Web B review. It is not an independent checkout or raw-byte proof.
+
+LOCAL BASELINE
+repository: YAQINHUANG/redroid_player
+root HEAD: 13f7c556739becbfb3a6d7e44aaee33a47473520
+root tree: 55c1fb987b2abe83f5a438836e565ba2a907b688
+github/mpv-android tracked tree: eab90ca5c3f017a992ab92dc83f348e7521da913
+github/libmpv commit: e5486b96d7d06dd148337899bfdc46bf25101663
+github/libmpv tree: 0fc89b7685fea3e7cf492824c34fa707a045991c
+origin/main: 0793302383d20662f8d735e88f34edaff173692f
+
+CURRENT HEAD RELEASE-LIKE BUILD
+command: github/mpv-android/gradlew.bat :app:assembleDefaultRelease --rerun-tasks --no-daemon --console=plain
+environment: Java D:\Dev\Tools\MicrosoftOpenJDK21\jdk-21.0.11+10; Android SDK D:\Dev\Android\sdk
+exit code: 0
+result: BUILD SUCCESSFUL in 5m 3s; 51 actionable tasks
+variant: defaultRelease
+role: RELEASE_CHECK_UNSIGNED
+applicationId: is.xyz.mpv
+versionCode: 8046
+versionName: 2026-04-25-release
+APK: github/mpv-android/app/build/outputs/apk/default/release/app-default-universal-release-unsigned.apk
+APK bytes: 39778268
+APK SHA-256: 3D9D49566E0E3D70183364D801929726DC9E1CA0E1BA965AB5411D333C99993C
+APK entry: lib/x86_64/libmpv.so
+entry bytes: 8224912
+entry SHA-256: D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D
+
+NATIVE SOURCE/BINARY SEPARATION
+clean source/patch/toolchain -> D06: RECOVERED_HISTORICAL_BUILD_REPLAY: PROVEN
+normal current-prefix rebuild -> D06: NOT_PROVEN (NON_IDENTICAL)
+Gradle build source -> D06 in same envelope: NOT_PROVEN
+reason: app/src/main/jniLibs/x86_64/libmpv.so is consumed as a prepackaged Native input by the Gradle APK path.
+
+ROLE-BOUND RESULTS
+current HEAD -> release-like unsigned APK: LOCALLY_PROVEN
+current HEAD -> historical 2FCA Candidate: INCONCLUSIVE
+current HEAD -> Final Release: NOT_ESTABLISHED
+D06 -> historical 2FCA binary/APK: PROVEN
+current HEAD -> D35 Host Debug: LOCALLY_PROVEN BY SEPARATE BUILD RECORD
+packaged libmpv static contract applicability: INCONCLUSIVE
+first-party settled seam: NOT_IMPLEMENTED
+runtime/device/SMB/Pinch/Benchmark/Final Release: NOT_RUN
+
+REVIEW REQUEST
+Treat this delta as the newest input after V40 report packet and current-head identity amendment. Do not upgrade RELEASE_CHECK_UNSIGNED to Candidate or Final Release. Determine whether the new current HEAD -> release-like APK envelope closes any prior Required, and keep all other gates fail-closed unless the evidence explicitly supports them.
