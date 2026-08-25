@@ -8,6 +8,8 @@
 - V4 (2026-08-25): 增加正式 Web A/B/C 的远端交接硬门，要求先 commit/push、核验 GitHub 可见性和网页输入 SHA。
 - V5 (2026-08-25): 将正式网页输出观察预算固定为 30 分钟，从 `SENT_CONFIRMED` 起计时，避免慢输出被过早判定超时。
 - V6 (2026-08-25): 将现行委员会收敛为 A 主设计/主审核与 B 独立复审；B 默认由独立 Local Codex 承担，Web B 按风险升级，Web C 仅保留历史兼容标记。
+- V7 (2026-08-25): 将 Local B 最终复审绑定到不可变 staged tree，并补齐 commit tree、远端 tree 与候选 SHA 的同一性证明。
+- V8 (2026-08-25): 闭合 Local B 五类绑定记录的身份、索引树、commit、tracking ref、远端和候选 SHA 等式。
 
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -170,6 +172,10 @@ REVIEW_GOVERNANCE = TWO_REVIEWER_MODEL
 ORCHESTRATOR = LOCAL_CODEX
 A_PROVIDER = LOCAL_CODEX_A | WEB_A
 B_PROVIDER = LOCAL_CODEX_B | WEB_B
+B_DEFAULT_PROVIDER = LOCAL_CODEX_B
+B_INDEPENDENCE = SEPARATE_CONTEXT_REQUIRED
+B_MODE = READ_ONLY_REVIEW
+B_MAY_MODIFY_CODE = FALSE
 WEB_C_ROLE = DEPRECATED
 WEB_C_REQUIRED = FALSE
 ```
@@ -189,6 +195,53 @@ A/B 都只提供技术意见；最终决定始终由 Local Codex Orchestrator �
 `WEB_A → LOCAL_CODEX_B`；`WEB_B` 只在 Local B 无法独立、A/B 严重冲突、证据读取不足、高风险边界或用户明确要求时升级使用。
 不得因风险等级自动增加 Web C。
 
+Local B 可以在开发期间查看 dirty diff，但这只能记录为：
+
+```text
+LOCAL_B_PRELIMINARY_REVIEW:
+ADVISORY
+status: PASS_WITHOUT_BINDING | CHANGES_REQUIRED | BLOCKED
+```
+
+`PASS_WITHOUT_BINDING` 不得生成 `GATED_CANDIDATE_SHA`、授权 commit/push 或进入 C11、RC、Issue Close。最终
+Local B PASS 必须由独立只读上下文审核明确候选文件暂存后的 `git write-tree`，并记录
+`LOCAL_B_REVIEW_SNAPSHOT`、完整 staged binary diff 的 `reviewed_diff_sha256` 和 `REVIEWED_INDEX_TREE_SHA`。Local B 审核期间
+不得修改代码或 index；PASS 后进入 `LOCAL_B_REVIEW_STATE = FROZEN_FOR_COMMIT`，直到 commit 完成前候选文件和
+index 均不得变化。
+
+commit 前必须再次证明当前 index tree 等于 reviewed tree；commit 后必须证明 `HEAD^` 等于预期父 SHA、
+`HEAD^{tree}` 等于 reviewed tree；push 后还必须证明 commit SHA、tracking upstream、远端分支 SHA 以及本地、
+upstream、GitHub 远端 tree 与快照完全一致；快照还必须固定 branch/target branch、base/expected parent/target base
+等式、reviewed/staged 文件集合与范围，以及不相等的 implementer/reviewer context ID。只有
+`LOCAL_B_REVIEW_ATTESTATION`、`LOCAL_B_COMMIT_BINDING`、
+`LOCAL_B_REMOTE_BINDING` 和 `LOCAL_B_CANDIDATE_BINDING` 全部为 `PASS`，才可产生 `B_REVIEW: PASS` 与
+`GATED_CANDIDATE_SHA`。完整字段、整改重做和 C9 身份绑定见[工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
+
+```text
+for each Local B record:
+  repository = snapshot.repository
+  branch = snapshot.branch
+  target_branch = snapshot.target_branch
+  base_sha = snapshot.base_sha
+  expected_parent_sha = snapshot.expected_parent_sha
+  reviewed_base_sha = snapshot.reviewed_base_sha
+  target_base_sha = snapshot.target_base_sha
+target_branch = branch
+base_sha = expected_parent_sha = reviewed_base_sha = target_base_sha
+reviewed_files = staged_files
+reviewed_scope = staged_scope
+staged_file_set_sha256:
+file_scope_binding_status = PASS
+implementer_context_id != reviewer_context_id
+context_separation = PASS
+commit_parent_sha = `HEAD^` = expected_parent_sha
+commit_tree_sha = `HEAD^{tree}` = reviewed_tree_sha = reviewed_index_tree_sha
+reviewed_tree_sha = reviewed_index_tree_sha = `REVIEWED_INDEX_TREE_SHA`
+upstream_ref = target_branch
+review_sha = commit_sha = upstream_sha = remote_branch_sha
+review_sha_tree = local_commit_tree_sha = upstream_tree_sha = remote_commit_tree_sha
+```
+
 日常交付入口统一为：
 
 ```text
@@ -197,7 +250,7 @@ A/B 都只提供技术意见；最终决定始终由 Local Codex Orchestrator �
 3. A 主审
 4. B 独立复审
 5. Local Codex 综合裁决并 Freeze
-6. Local Codex 开发、测试、Local B 代码审核、整改
+6. Local Codex 开发、测试、Local B staged-tree 最终复审、整改
 7. commit → push；必要时 Web A 远端阶段审核
 8. RC → 用户最终验收 → 最终集成和发布
 ```
@@ -295,6 +348,8 @@ history rewrite、自动 merge、绕过保护及破坏性设备/数据操作。�
 `UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`、
 `REMOTE_WEB_HANDOFF_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`、`WEB_HANDOFF_SHA`、远端可见性和
 `REMOTE_INPUT_IDENTITY`；只有相应裁决为 `PASS` 才允许进入该任务已授权的 Git 门。
+Local B 路径还必须列出 `LOCAL_B_REVIEW_SNAPSHOT`、reviewed index tree、commit/remote tree 绑定、
+`LOCAL_B_CANDIDATE_BINDING` 和 `LOCAL_B_IDENTITY_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`。
 
 ### 事务化最终集成与默认分支激活
 
