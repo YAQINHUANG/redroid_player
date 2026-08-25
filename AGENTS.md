@@ -5,6 +5,7 @@
 - V1 (2026-08-25): 固化无人值守主编排、普通 Chat/Project/Pro 网页合同入口及最终治理裁决字段。
 - V2 (2026-08-25): 补齐治理候选、更新前/远端证明、失败回滚和默认业务分支激活合同。
 - V3 (2026-08-25): 修复 P 阶段首次 Project 初始化死锁，拆分当前角色 Bootstrap 与完整 Relay Preflight。
+- V4 (2026-08-25): 增加正式 Web A/B/C 的远端交接硬门，要求先 commit/push、核验 GitHub 可见性和网页输入 SHA。
 
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -101,7 +102,9 @@ WEB_MODEL_EXPECTED = GPT-5.6_SOL_PRO
 
 产品请求先建立 `Product Intent Envelope P`，其 `Freeze reference = pending`。`P` 只允许 C1 基线读取、C2 Web A
 设计、C3 Web B 独立设计审核、C4 Local 可实施性审核、只读证据读取，以及通过 Preflight 和去重后的 C2/C3 网页
-Prompt；不得修改实现、创建 Issue、commit、push 或写入数据、设备、SMB/NAS。只有 C5 Freeze 才建立技术范围 `X`。
+Prompt；不得修改实现、创建 Issue 或写入数据、设备、SMB/NAS。若网页需要读取 Local Codex 新增的正式 P/设计输入，
+只允许通过 `P_REMOTE_HANDOFF_COMMIT` 进行本轮白名单内的 docs-only commit/push；它不建立 `X`，也不授予业务实现权限。
+只有 C5 Freeze 才建立技术范围 `X`。
 
 范围 `X` 必须写明用户产品目标已预先纳入的阶段和 Slice 集合。没有更严格用户限制时，凡明确列入冻结 `X` 的阶段或
 Slice，在 Freeze reference 未变化且既定门禁通过后，均受常设授权覆盖；Local Codex 可自主完成普通技术选择、开发、
@@ -168,12 +171,30 @@ PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核
 [浏览器中继合同](docs/AI-BROWSER-RELAY.md)：目标是 ChatGPT 网页版普通 Chat，可观察模型必须为 `Pro`，其映射为
 `GPT-5.6 Sol Pro`；若页面只显示 `Pro` 则记录映射后继续，界面、账号、额度或模型 fallback 不能确认时 fail-closed。
 
-正式网页节点必须按不可变顺序执行：Local Codex 打开 `chatgpt.com`，确认普通 Chat，搜索并打开角色完全匹配的
+正式网页节点必须先完成下述 `WEB_REMOTE_HANDOFF_GATE` 远端交接硬门，再按不可变顺序执行：Local Codex 打开 `chatgpt.com`，确认普通 Chat，搜索并打开角色完全匹配的
 Project，核对精确名称和 Project-only memory，在该 Project 内创建并核对新 Chat，选择 `Pro`，再发送 Prompt。
 Project 不存在时只允许自动创建精确名称的 Project 并重新验证设置；无法确认时输出 `【网页项目阻断】`，不得退回全局 Chat。
 
+远端交接硬门统一定义如下：
+
+```text
+WEB_REVIEW_SOURCE = GITHUB_REMOTE_ONLY
+NO_REMOTE_HANDOFF_SHA = NO_WEB_CHAT
+NO_UNPUSHED_RELEVANT_DIFF = TRUE
+WEB_HANDOFF_REQUIRES_REMOTE_VISIBILITY = TRUE
+```
+
+每个节点必须绑定远端可解析的 `WEB_HANDOFF_SHA`。有交接相关修改时，必须完成本地验证和独立审核，精确暂存、
+commit、push、fetch、远端 SHA/tree 核验和 GitHub 可见性核验后，才可打开正式网页 Chat；无相关修改时不得创建空
+commit，复用当前 tracking upstream SHA，但仍须核验远端可见性。只有 `WEB_HANDOFF_STATUS = READY` 或
+`NO_CHANGES_REUSE_REMOTE` 可以继续；网页第一阶段必须输出 `REMOTE_INPUT_IDENTITY: PASS`，确认仓库、分支、请求 SHA、
+观察 SHA、tree SHA 和交接文件后才能开始设计或审核。相关文件再次变化、目标分支漂移、证据 SHA 变化或提交历史变化
+都会使旧网页结论失效，必须重新验证、push 并在对应 Project 新建 Chat。
+若确认 GitHub 可见性必须打开网页，只允许先进行普通 Chat 的只读探测；在 `WEB_REMOTE_VISIBILITY: PASS` 前不得进入
+正式 Project、创建审核 Chat 或发送 Prompt。
+
 首次 C2/C3 不要求 Web A、Web B、Web C 三个 Project 已全部存在。当前角色的精确 Project 数量为 0 时，先按
-`P_PROJECT_BOOTSTRAP` 执行 Bootstrap Preflight、创建精确 Project、设置 Project-only memory、写最小项目说明和仓库边界，
+`P_PROJECT_BOOTSTRAP` 执行 `BOOTSTRAP_PREFLIGHT`、创建精确 Project、设置 Project-only memory、写最小项目说明和仓库边界，
 再重新验证并执行 `FULL_RELAY_PREFLIGHT`；数量为 1 时跳过创建并直接执行 Full Preflight；数量大于 1 时必须输出
 `【网页项目阻断】`。Bootstrap 只属于网页技术委员会基础设施，不建立 `X`、Freeze 或实现授权，也不获得业务代码、Git、
 SMB/NAS、5555/5556、设备或第三方仓权限。
@@ -251,7 +272,9 @@ history rewrite、自动 merge、绕过保护及破坏性设备/数据操作。�
 完成报告必须列出真实分支、基线 SHA、当前 HEAD、修改文件、治理或实现结果、验证结果、未运行项、
 外部阻断、剩余风险、`git status --short`，以及 commit/push 是否执行。
 流程 C 的无人值守治理任务还必须给出：`GATED_CANDIDATE_SHA`、RC/最终集成状态，以及
-`UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`；只有 `PASS` 才允许进入该任务已授权的 Git 门。
+`UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`、
+`REMOTE_WEB_HANDOFF_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`、`WEB_HANDOFF_SHA`、远端可见性和
+`REMOTE_INPUT_IDENTITY`；只有相应裁决为 `PASS` 才允许进入该任务已授权的 Git 门。
 
 ### 事务化最终集成与默认分支激活
 

@@ -14,6 +14,7 @@
 - V6 (2026-08-25): 增加治理候选、更新前/远端证明和失败回滚的事务化中继边界，不把治理激活伪装成产品 Release。
 - V7 (2026-08-25): 修复首次 Project 初始化死锁，拆分 `BOOTSTRAP_PREFLIGHT` 与 `FULL_RELAY_PREFLIGHT`，按当前 Web
   角色延迟创建精确 Project，不要求三个 Project 预先存在。
+- V8 (2026-08-25): 增加正式节点的远端交接硬门，要求先 commit/push、确认 GitHub 可见性和网页输入 SHA，再进入审核。
 
 ## 定位与非目标
 
@@ -29,7 +30,8 @@ Freeze、Integration Gate 或项目硬门。网页不得直接写入本地代码
 `TASK_INTENT = PRODUCT_DELIVERY`，不能仅因含有“审核”而降为治理任务。`TASK_INTENT = AUDIT_OR_GOVERNANCE` 或
 `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` 的审核后提交任务，中继只允许准备或只读检查；不得启动浏览器、发送 Prompt、创建
 Chat、Issue、分支、PR 或提交。`TASK_INTENT = PRODUCT_DELIVERY` 的 C2/C3 是受限例外：它可在产品意图信封 `P` 下自动交接
-网页设计，但仍不是连续工作模式，也没有实现或 Git 权限。
+网页设计，但仍不是连续工作模式，也没有业务实现权限；网页需要读取 Local Codex 新增的正式 P/设计输入时，只允许
+通过 `P_REMOTE_HANDOFF_COMMIT` 进行本轮白名单内的 docs-only commit/push。
 
 ## 条件式自动中继权限
 
@@ -42,11 +44,13 @@ Chat、Issue、分支、PR 或提交。`TASK_INTENT = PRODUCT_DELIVERY` 的 C2/C
 2. `Freeze reference = pending` 被明确记录；不得把它伪装为范围 `X`。
 3. 当前角色精确 Project 数量为 0 时，`BOOTSTRAP_PREFLIGHT: PASS` 和 `P_PROJECT_BOOTSTRAP` 已完成；数量为 1 时记录
    `BOOTSTRAP_PREFLIGHT: NOT_REQUIRED`；数量大于 1 时输出 `【网页项目阻断】`。
-4. `FULL_RELAY_PREFLIGHT: PASS`。
-5. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
+4. `WEB_HANDOFF_STATUS = READY | NO_CHANGES_REUSE_REMOTE` 且 `WEB_REMOTE_VISIBILITY: PASS`。
+5. `FULL_RELAY_PREFLIGHT: PASS`。
+6. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
 
-`P` 路径只允许 C2 Web A 设计和 C3 Web B 独立设计审核。它不允许修改实现、创建 Issue、commit、push、数据/设备/
-SMB/NAS 写入或任何 C6 之后的动作。
+`P` 路径只允许 C2 Web A 设计和 C3 Web B 独立设计审核。它不允许修改实现、创建 Issue、数据/设备/SMB/NAS 写入或
+任何 C6 之后的动作；如需让网页读取新建的正式 P/设计输入，只能使用不建立 `X` 的
+`P_REMOTE_HANDOFF_COMMIT` docs-only commit/push。
 
 ### C6 及之后：冻结范围的交付路径
 
@@ -55,8 +59,9 @@ SMB/NAS 写入或任何 C6 之后的动作。
 
 1. C5 已完成并建立 `Implementation Scope X`，Freeze reference 可复核。
 2. 当前处于连续工作模式，且 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 对当前 `X` 内动作生效。
-3. `FULL_RELAY_PREFLIGHT: PASS`。
-4. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
+3. `WEB_HANDOFF_STATUS = READY | NO_CHANGES_REUSE_REMOTE` 且 `WEB_REMOTE_VISIBILITY: PASS`。
+4. `FULL_RELAY_PREFLIGHT: PASS`。
+5. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
 
 任一条件不满足时必须 fail-closed。自动中继不可用但人工交接仍可安全完成时，记录 `MANUAL_WEB_HANDOFF`；人工交接
 也不可用时输出 `【网页交接条件阻断】`。不得跳过 Web 审核或把不可用的自动中继伪装成已闭环。
@@ -131,7 +136,8 @@ Web C → redroid_player-Web-C
 写入前必须有 `REDACTION_CHECK: PASS`，不得保存账号凭证、Cookie、Token、私有完整 URL 或其他敏感数据。Bootstrap 禁止
 业务代码、Issue、任何 Git 操作、SMB/NAS、5555/5556、设备、第三方仓、全局 Chat、Work、Codex、Deep Research、
 Temporary Chat、Extra High 或任何非 Pro 模型。Project 创建只属于网页技术委员会基础设施，不构成 `X`、Freeze、实现授权
-或产品验收。
+或产品验收。`P_REMOTE_HANDOFF_COMMIT` 不属于 Bootstrap 动作，仅是正式网页 Prompt 前远端交接硬门允许的 docs-only
+提交例外。
 
 ### FULL_RELAY_PREFLIGHT
 
@@ -153,6 +159,151 @@ Temporary Chat、Extra High 或任何非 Pro 模型。Project 创建只属于网
 Project、名称/ID/URL/memory/所属关系无法确认，或 Full Preflight 任一项失败时，必须输出
 `【网页项目阻断】` 或 `【网页交接条件阻断】`，不得退回全局 Chat、错误 Project 或旧 Chat。
 
+## 远端交接硬门
+
+每个正式 Web A/B/C 节点都必须先通过 `WEB_REMOTE_HANDOFF_GATE`。网页正式输入只能来自 GitHub 远端可读取内容和
+当前 Prompt；Local Codex 工作树、未推送 commit 和完成报告都不是网页审核证据：
+
+```text
+WEB_REVIEW_SOURCE = GITHUB_REMOTE_ONLY
+NO_REMOTE_HANDOFF_SHA = NO_WEB_CHAT
+NO_UNPUSHED_RELEVANT_DIFF = TRUE
+WEB_HANDOFF_REQUIRES_REMOTE_VISIBILITY = TRUE
+```
+
+### WEB_REMOTE_HANDOFF_GATE 记录
+
+正式节点打开 Project 或发送 Prompt 前，必须保存脱敏记录：
+
+```text
+WEB_REMOTE_HANDOFF_GATE:
+Repository:
+Branch:
+Upstream Ref:
+Baseline SHA:
+WEB_HANDOFF_SHA:
+WEB_HANDOFF_TREE_SHA:
+Compare Base SHA:
+HANDOFF_RELEVANT_DIFF: YES | NO
+Handoff Scope:
+Handoff Files:
+Artifact Digests:
+Required Tests:
+Local Review Result:
+Commit Status:
+Push Status:
+Remote Visibility:
+GitHub Readability:
+Created At:
+WEB_HANDOFF_STATUS: READY | NO_CHANGES_REUSE_REMOTE | COMMIT_REQUIRED | PUSH_REQUIRED | REMOTE_PENDING | BLOCKED
+```
+
+`Handoff Scope` 只能包含当前网页需要审核的内容；不得包含用户无关 WIP、未完成 Slice、范围外重构、Secret、本地
+缓存、`.ai/`、临时日志或未批准的状态修改。交接所用工作树必须满足 `HANDOFF_SCOPE_CLEAN = TRUE`；其他工作树可以
+保留用户 WIP，但不得被交接工作树暂存或提交。
+
+### 有相关修改时先 commit/push
+
+`HANDOFF_RELEVANT_DIFF = YES` 时，必须按以下不可变顺序执行：
+
+```text
+本地实现或文档修改
+→ 本地验证
+→ Local 独立计划/代码审核
+→ 精确暂存
+→ commit
+→ push
+→ fetch
+→ 远端 commit/tree/branch 核验
+→ GitHub 可见性探测
+→ 普通 Chat 的正式 Project/Chat Preflight
+→ 发送 Prompt
+```
+
+本地验证或独立审核失败时，不得为了调用网页而提交。只允许 `git add -- <明确交接文件列表>`，禁止 `git add -A`
+和 `git add .`；commit 必须是语义明确的中文 commit，不得把多个独立阶段或根因混入同一 handoff commit。
+
+push 后必须重新 fetch，并证明：
+
+```text
+local HEAD = upstream SHA
+upstream SHA = WEB_HANDOFF_SHA
+remote branch SHA = WEB_HANDOFF_SHA
+WEB_HANDOFF_TREE_SHA = WEB_HANDOFF_SHA^{tree}
+```
+
+使用 `git ls-remote --heads origin <当前分支>` 读取远端 branch ref；如果 `gh` 或 GitHub API 可用，还必须读取
+Repository、Branch、`WEB_HANDOFF_SHA`、commit message 和 changed files。commit 失败时输出 `【提交阻断】`；push
+失败或远端非快进时输出 `【推送阻断】`；local/upstream/remote SHA 或 tree 不一致时输出 `【远端同一性阻断】`。任何
+上述阻断都不得打开正式网页 Chat。
+
+### 没有相关修改时复用远端 SHA
+
+`HANDOFF_RELEVANT_DIFF = NO` 表示所有相关输入已经存在于当前 tracking upstream。此时直接使用 upstream SHA 作为
+`WEB_HANDOFF_SHA`，状态为 `NO_CHANGES_REUSE_REMOTE`，仍须核验远端 SHA、tree、branch 和 GitHub 可见性；不得创建
+空 commit、改写历史或只为“每次聊天有新 SHA”制造变化。重新询问同一 SHA、补同一 Chat 的缺失字段或重读已有网页输出，
+也不得创建空提交。
+
+只有 `WEB_HANDOFF_STATUS = READY` 或 `NO_CHANGES_REUSE_REMOTE` 可以进入网页。`COMMIT_REQUIRED`、`PUSH_REQUIRED`、
+`REMOTE_PENDING` 和 `BLOCKED` 必须停在本地。
+
+### GitHub 可见性与网页输入身份
+
+push 成功不等于 ChatGPT 网页已经读取到新提交。发送正式 Prompt 前必须记录：
+
+```text
+WEB_REMOTE_VISIBILITY: PASS | PENDING | BLOCKED
+```
+
+`PASS` 要求 GitHub 能解析精确 `WEB_HANDOFF_SHA`，普通 Chat 的 GitHub 读取能力可用，当前 Project 对目标仓库有读取
+权限，网页能够读取目标分支和 `Handoff Files`，且没有引用旧 SHA。`PENDING` 只允许有界等待和重新探测，最多自动重试
+两次；禁止切换 Work、Deep Research、旧 SHA、把本地 diff 粘贴成远端审核或无限等待。普通 Chat 的只读可见性探测
+可以用于确认 GitHub 读取能力，但在 `PASS` 前不得选择 Project、创建正式审核 Chat 或发送正式 Prompt。两次探测仍
+不可读取、账号或 Project 错误、私有仓库未授权、页面只能读取旧版本或 GitHub Connector/App 不可用时输出
+`【GitHub读取阻断】`。
+
+每个正式 Prompt 的第一阶段都必须是 `REMOTE_INPUT_IDENTITY_CHECK`，要求网页先输出：
+
+```text
+REMOTE_INPUT_IDENTITY:
+PASS | BLOCKED | MISMATCH
+
+Repository:
+Branch:
+Requested SHA:
+Observed SHA:
+Tree SHA:
+Compare Base:
+Files Read:
+GitHub Source:
+```
+
+只有 Repository、Branch 完全一致，`Observed SHA = WEB_HANDOFF_SHA`，`Tree SHA` 等于
+`WEB_HANDOFF_TREE_SHA`，能够读取所有 `Handoff Files`，且不是依据 Prompt 摘要猜测源码时，才是
+`REMOTE_INPUT_IDENTITY: PASS`。`BLOCKED` 或 `MISMATCH` 不得继续审核，不得使用旧 SHA 或 Local Codex 完成报告补齐。
+
+### C2/C3/C9/C10/C11/C12 绑定
+
+- **C2 Web A**：记录 `P_HANDOFF_SHA = WEB_HANDOFF_SHA`。如果 P、需求或状态只存在于 Prompt 且仓库没有相关修改，
+  复用 upstream SHA，不创建空 commit；Local Codex 新增正式 P/设计输入时，只允许先执行
+  `P_REMOTE_HANDOFF_COMMIT` docs-only commit/push。该例外不建立 `X`、Freeze 或实现授权。
+- **C3 Web B**：Web A 输出被整理到正式设计或计划文档后，必须完成 Local 可实施性初检、commit、push，生成
+  `DESIGN_REVIEW_HANDOFF_SHA`，Web B 只能审核远端可读取的设计候选。
+- **C9 Web B Code Review**：代码、测试、必要文档和状态证据必须先经 Local 独立审核、commit、push，形成 `Review SHA`；
+  Web B 只能审核 `Baseline SHA → Review SHA`。
+- **C10 Web B Fix Review**：每轮整改必须重测、Local 独立审核、commit、push，形成新的 `Fix SHA`，并在对应 Project 新建
+  Chat；Web B 只能审核 `Review SHA → 最新 Fix SHA`，不得复用旧 SHA 结论。
+- **C11 Web A Stage Acceptance**：必须绑定当前 Web B `PASS`、已 push 且可读取的 `GATED_CANDIDATE_SHA`，交接工作树不
+  存在相关未提交修改。C9/C10 通过后任何相关文件变化都会使旧 Web B 结论和 `GATED_CANDIDATE_SHA` 失效，必须重新
+  commit、push、Web B 审核，再进入 C11。
+- **C12 Web C Release Gate**：必须绑定当前已 push 的 `GATED_CANDIDATE_SHA`、RC identity、artifact digest 和 release
+  evidence。Release Gate 输入发生仓库修改时，先 commit、push，再重新执行适用的 Web B/Web A 失效检查。
+
+以下任一变化都会使当前网页结论失效：相关文件修改、新 commit、amend、rebase、cherry-pick、merge、目标分支漂移、
+artifact digest 变化、测试证据对应 SHA 变化、P/X/Freeze 变化、Review SHA 或 Fix SHA 变化。失效后必须重新本地验证、
+commit、push、远端核验、GitHub 可见性探测，并在对应 Project 新建 Chat。只有回复截断、补全同一 SHA 的缺失裁决字段、
+同一 SHA 的一次澄清且没有仓库修改时，才可继续同一 Chat。
+
 ## 固定网页目标
 
 ### 不可变网页进入顺序
@@ -160,7 +311,10 @@ Project、名称/ID/URL/memory/所属关系无法确认，或 Full Preflight 任
 每个正式节点都必须由 Local Codex 按以下顺序执行，顺序中任一步无法确认都不得发送 Prompt：
 
 ```text
-Local Codex 启动 Built-in Browser 或 Codex Chrome 扩展
+完成 WEB_REMOTE_HANDOFF_GATE 的本地 Git/远端 SHA 核验
+→ 如需确认 GitHub 网页可见性，启动 Browser 但仅允许普通 Chat 只读探测
+→ WEB_REMOTE_VISIBILITY = PASS
+→ 进入正式网页节点：启动 Built-in Browser 或 Codex Chrome 扩展
 → 打开 chatgpt.com
 → 验证当前页面是 ChatGPT 网页版普通 Chat
 → 按 Web Role 搜索并打开完全匹配的 ChatGPT Project
@@ -241,8 +395,16 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | `Repository` | `YAQINHUANG/redroid_player` |
 | `Branch` | 当前真实分支 |
 | `Baseline SHA` | 本轮开始时重新确认的 SHA |
+| `WEB_HANDOFF_SHA` | 本次网页交接绑定的已提交、已推送且远端可解析 SHA |
+| `WEB_HANDOFF_TREE_SHA` | `WEB_HANDOFF_SHA^{tree}` 的真实 tree SHA |
+| `Compare Base SHA` | 本次审核比较基线；不适用时明确 `NOT_APPLICABLE` |
 | `Target SHA` | 待审核或待比较的真实 SHA；尚无时明确 `NOT_CREATED` |
 | `Review SHA` / `Fix SHA` | C8 首次审核 SHA / C10 修复后 SHA；不适用时明确原因 |
+| `Handoff Scope` / `Handoff Files` | 本次网页允许读取的范围和文件清单；不得含用户 WIP、Secret 或 `.ai/` |
+| `Artifact Digests` | 与本次审核绑定的产物摘要；不适用时明确 `NOT_APPLICABLE` |
+| `Required Tests` / `Local Test Evidence` | 本次交接所需测试和当前 SHA 的本地证据；未运行必须明确记录 |
+| `Local Review Result` | Local 独立计划/代码审核结果和证据引用 |
+| `WEB_HANDOFF_STATUS` | `READY` 或 `NO_CHANGES_REUSE_REMOTE` 才可发送；其他状态 fail-closed |
 | `Authorization Basis` | C2/C3 为 `Product Intent Envelope P`；C6 及之后为 `Implementation Scope X` 与常设授权 |
 | `P ID / Version` | 当前产品意图信封的不可变标识；无 P 时明确 `NOT_APPLICABLE` |
 | `X ID` | 当前实现范围的不可变标识；C2/C3 明确 `NOT_CREATED` |
@@ -398,9 +560,10 @@ Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致�
 后，必须立即释放并清理 Relay Lock、临时文件和不再需要的 relay-state；只有明确需要恢复或审计时，才可保留脱敏 handoff，
 最长 7 个自然日，到期必须删除。保留期间不得作为新任务的授权或证据替代；清理结果只记录是否成功，不记录敏感内容。
 
-`relay-state.json` 至少记录 Repository、Branch、Baseline SHA、`TASK_INTENT`、授权依据（`P` 或 `X`）、Review SHA、
-Fix SHA、`GATED_CANDIDATE_SHA`、Freeze reference、Scope X、已冻结阶段/Slice 集合、当前 Flow C 状态、Web Role、
-Expected Project、Observed Project、Chat ID、Prompt SHA256、send status（`SEND_IN_FLIGHT`、`SENT_CONFIRMED` 或
+`relay-state.json` 至少记录 Repository、Branch、Baseline SHA、`TASK_INTENT`、授权依据（`P` 或 `X`）、`WEB_HANDOFF_SHA`、
+`WEB_HANDOFF_TREE_SHA`、Compare Base SHA、Handoff Scope/Files、`WEB_HANDOFF_STATUS`、`WEB_REMOTE_VISIBILITY`、
+`REMOTE_INPUT_IDENTITY`、Review SHA、Fix SHA、`GATED_CANDIDATE_SHA`、Freeze reference、Scope X、已冻结阶段/Slice 集合、
+当前 Flow C 状态、Web Role、Expected Project、Observed Project、Chat ID、Prompt SHA256、send status（`SEND_IN_FLIGHT`、`SENT_CONFIRMED` 或
 `SEND_UNKNOWN`）、retry count、observation budget、verdict、next action 和 last successful timestamp。C12.5 及之后还必须以
 脱敏引用记录 RC 合同 ID、`rc_source_sha`、`rc_source_tree_sha`、目标分支/`target_base_sha`、merge strategy、不可变
 产物摘要、APK SHA-256、实际设备证据等级/引用、`USER_PRODUCT_ACCEPTANCE`、`RELEASE_DISPOSITION`、
@@ -501,6 +664,10 @@ Reviewer 结论。
 
 | 状态 | 触发条件 | 允许恢复方式 |
 | --- | --- | --- |
+| `【提交阻断】` | 本地验证、Local 独立审核或精确 commit 失败 | 修复本地问题并重新验证；不得打开正式网页。 |
+| `【推送阻断】` | push 失败、远端非快进或 tracking upstream 无法确认 | 恢复可验证的非破坏性 push 条件；禁止 force push，不得打开正式网页。 |
+| `【远端同一性阻断】` | local、upstream、远端 branch 的 SHA/tree 与 `WEB_HANDOFF_SHA` 不一致 | 重新 fetch 并查明漂移；不得使用旧 SHA 或打开正式网页。 |
+| `【GitHub读取阻断】` | GitHub 无法解析精确 SHA、Project 无读取权限、只能读取旧版本或两次探测仍未可见 | 恢复远端可见性后重新执行 Handoff Gate；不得让网页审核旧版本。 |
 | `【网页交接条件阻断】` | 非普通 Chat、角色/Project/会话字段不完整或隔离无法确认 | 新建或重新核验正确 Chat，再重新执行预检。 |
 | `【网页项目阻断】` | Project 不存在且创建后仍无法确认精确名称、角色映射、Project-only memory 或设置传播 | 仅在同一角色的精确 Project 设置可复核后重新预检。 |
 | `【模型条件阻断】` | Pro、预期模型、账号、额度或 fallback 合同不满足 | 恢复同一合同后重新预检；不得降级模型。 |

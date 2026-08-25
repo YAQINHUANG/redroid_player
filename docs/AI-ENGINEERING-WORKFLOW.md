@@ -20,6 +20,7 @@
   不降低产品验收、设备、SMB/NAS、Native 或人工触控硬门。
 - V9 (2026-08-25): 修复 P 阶段首次 Project 初始化死锁，增加 `P_PROJECT_BOOTSTRAP` 及按当前角色拆分的
   `BOOTSTRAP_PREFLIGHT` / `FULL_RELAY_PREFLIGHT`，不改变 X、Freeze 或项目硬门。
+- V10 (2026-08-25): 建立正式 Web A/B/C 的远端交接硬门，统一 commit/push、GitHub 可见性、网页输入身份和结论失效规则。
 
 ## 定位与文档职责
 
@@ -150,8 +151,9 @@ AUDIT_ONLY
 - C2 的 Web A 设计、C3 的 Web B 独立设计审核、C4 的 Local 可实施性审核与技术裁决。
 - 经 Relay Preflight 和 Prompt 去重后的 C2/C3 自动网页 Prompt。
 
-`P` 不允许修改代码、测试、配置、依赖或其他实现，不能创建 Issue、commit 或 push，也不能写入数据、设备、
-SMB/NAS。它不是范围 `X`，不得被网页意见、历史计划或未提交内容升级为实现授权。
+`P` 不允许修改代码、测试、配置、依赖或其他实现，不能创建 Issue 或写入数据、设备、SMB/NAS。若网页需要读取
+Local Codex 新增的正式 P/设计输入，只允许通过 `P_REMOTE_HANDOFF_COMMIT` 进行本轮白名单内的 docs-only
+commit/push；它不是范围 `X`，不得被网页意见、历史计划或未提交内容升级为实现授权。
 
 ### P_PROJECT_BOOTSTRAP
 
@@ -189,7 +191,8 @@ Full Preflight；数量大于 1 时必须 fail-closed 并输出 `【网页项目
 
 Bootstrap 禁止业务代码、Issue、任何 Git 操作、SMB/NAS、5555/5556、设备、第三方仓、全局 Chat、Work、Codex、Deep
 Research、Temporary Chat、Extra High 或任何非 Pro 模型。Project 创建只属于网页技术委员会基础设施，不构成 `X`、Freeze、
-实现授权或产品验收。
+实现授权或产品验收。`P_REMOTE_HANDOFF_COMMIT` 不属于 Bootstrap 动作，仅是正式网页 Prompt 前远端交接硬门允许的
+docs-only 提交例外。
 
 ### Implementation Scope X
 
@@ -467,6 +470,145 @@ C11 的 `WEB_A_STAGE_ACCEPTANCE` 是范围 `X` 的最终技术验收，不是用
 `WEB_A_STAGE_ACCEPTANCE: PASS`，或按已声明条件实际满足且未掩盖硬门的允许带限制通过类结论；不得使用其他未定义的
 Web A 验收名称。
 
+## Web A/B/C 远端交接硬门
+
+正式 Web A、Web B 或 Web C 节点的输入只能来自 GitHub 远端可读取内容和当前 Prompt，不能把 Local Codex 工作树
+或完成报告当作网页审核证据。三个治理文档统一采用以下不变量：
+
+```text
+WEB_REVIEW_SOURCE = GITHUB_REMOTE_ONLY
+NO_REMOTE_HANDOFF_SHA = NO_WEB_CHAT
+NO_UNPUSHED_RELEVANT_DIFF = TRUE
+WEB_HANDOFF_REQUIRES_REMOTE_VISIBILITY = TRUE
+```
+
+### WEB_REMOTE_HANDOFF_GATE
+
+每个正式网页节点进入正式 Project/Chat 前，必须生成脱敏的 `WEB_REMOTE_HANDOFF_GATE` 记录：
+
+```text
+WEB_REMOTE_HANDOFF_GATE:
+Repository:
+Branch:
+Upstream Ref:
+Baseline SHA:
+WEB_HANDOFF_SHA:
+WEB_HANDOFF_TREE_SHA:
+Compare Base SHA:
+HANDOFF_RELEVANT_DIFF: YES | NO
+Handoff Scope:
+Handoff Files:
+Artifact Digests:
+Required Tests:
+Local Review Result:
+Commit Status:
+Push Status:
+Remote Visibility:
+GitHub Readability:
+Created At:
+WEB_HANDOFF_STATUS: READY | NO_CHANGES_REUSE_REMOTE | COMMIT_REQUIRED | PUSH_REQUIRED | REMOTE_PENDING | BLOCKED
+```
+
+`Handoff Scope` 只能包含本次网页需要审核的内容；不得包含用户无关 WIP、未完成 Slice、范围外重构、Secret、缓存、
+`.ai/`、临时日志或未批准的状态修改。交接工作树必须满足 `HANDOFF_SCOPE_CLEAN = TRUE`；其他工作树可以保留用户 WIP，
+但不得被交接工作树暂存或提交。
+
+`HANDOFF_RELEVANT_DIFF = YES` 时，顺序固定为：
+
+```text
+本地实现或文档修改
+→ 本地验证
+→ Local 独立计划/代码审核
+→ 精确暂存
+→ commit
+→ push
+→ fetch
+→ 远端 commit/tree/branch 核验
+→ GitHub 可见性探测
+→ 打开正式网页 Chat
+```
+
+验证失败、独立审核未通过、commit 失败或 push 失败时，不得为了调用网页而提交。只允许显式暂存交接文件，例如
+`git add -- <本次明确文件列表>`；禁止 `git add -A` 和 `git add .`。commit 必须语义明确、使用中文，不能把多个
+独立阶段或根因混入一个 handoff commit。
+
+`HANDOFF_RELEVANT_DIFF = NO` 时，当前相关输入已经存在于 tracking upstream：不创建空 commit、不改写提交历史，
+直接使用当前 upstream SHA 作为 `WEB_HANDOFF_SHA`，但仍须核验远端 SHA、tree、branch 和 GitHub 可见性。不得为了
+“每次聊天都有新 SHA”、重新询问同一 SHA、补同一 Chat 的缺失字段或重读旧输出而创建空提交。
+
+只有 `WEB_HANDOFF_STATUS = READY` 或 `NO_CHANGES_REUSE_REMOTE` 可以进入正式网页；`COMMIT_REQUIRED`、`PUSH_REQUIRED`、
+`REMOTE_PENDING` 和 `BLOCKED` 都必须停在本地。
+
+### Push 后远端同一性与 GitHub 可见性
+
+push 后必须重新执行 `git fetch origin`，读取 local HEAD、tracking upstream、`HEAD^{tree}` 和
+`git ls-remote --heads origin <当前分支>`，并证明：
+
+```text
+local HEAD = upstream SHA
+upstream SHA = WEB_HANDOFF_SHA
+remote branch SHA = WEB_HANDOFF_SHA
+WEB_HANDOFF_TREE_SHA = WEB_HANDOFF_SHA^{tree}
+```
+
+若 `gh` 或 GitHub API 可用，还必须读取 Repository、Branch、`WEB_HANDOFF_SHA`、commit message 和 changed files。
+push 失败、远端非快进或任一 SHA/tree 不一致时输出 `【推送阻断】` 或 `【远端同一性阻断】`，不得打开正式网页。
+
+push 成功不等于网页已经能读取提交。正式 Prompt 前必须记录：
+
+```text
+WEB_REMOTE_VISIBILITY: PASS | PENDING | BLOCKED
+```
+
+`PASS` 要求 GitHub 能解析精确 SHA，普通 Chat 的 GitHub 读取能力可用，当前 Project 对目标仓库有读取权限，网页能
+读取目标分支和交接文件且没有引用旧 SHA。`PENDING` 只允许有界等待并重新探测，最多自动重试两次；禁止切换 Work、
+Deep Research、旧 SHA、把本地 diff 粘贴成远端审核或无限等待。两次探测仍失败、账号/Project/权限错误、只能读取旧
+版本或 Connector 不可用时输出 `【GitHub读取阻断】`。
+
+### REMOTE_INPUT_IDENTITY_CHECK
+
+每个正式网页 Prompt 的第一阶段都必须先要求 Web A/B/C 输出：
+
+```text
+REMOTE_INPUT_IDENTITY:
+PASS | BLOCKED | MISMATCH
+
+Repository:
+Branch:
+Requested SHA:
+Observed SHA:
+Tree SHA:
+Compare Base:
+Files Read:
+GitHub Source:
+```
+
+只有 Repository、Branch 完全一致，`Observed SHA = WEB_HANDOFF_SHA`，能够读取本次 `Handoff Files`，且没有依据 Prompt
+摘要猜测源码时，才是 `REMOTE_INPUT_IDENTITY: PASS`。`BLOCKED` 或 `MISMATCH` 不得继续审核，也不得用旧 SHA 或本地
+完成报告补齐身份。
+
+### 各流程节点的远端绑定
+
+- **C2 Web A**：使用 `P_HANDOFF_SHA = WEB_HANDOFF_SHA`。如果 P、需求或状态只存在于 Prompt 且仓库没有相关修改，
+  直接复用 upstream SHA，不创建空 commit；Local Codex 新增正式 P/设计输入时，只能先进行 docs-only 的
+  `P_REMOTE_HANDOFF_COMMIT`、push 和远端核验。该提交不建立 `X`、Freeze 或实现授权。
+- **C3 Web B**：Web A 输出被 Local Codex 整理到正式设计或计划文档后，必须先完成 Local 可实施性初检、commit、push，
+  以 `DESIGN_REVIEW_HANDOFF_SHA` 交给 Web B；Web B 不得审核只存在于未提交工作树中的 Proposal。
+- **C9 Web B Code Review**：代码、测试、必要文档和状态证据必须先经 Local 独立审核、commit、push，形成 `Review SHA`；
+  Web B 只能审核 `Baseline SHA → Review SHA`。
+- **C10 Web B Fix Review**：每轮整改必须重测、Local 独立审核、commit、push，形成新的 `Fix SHA`，并在对应 Project 新建
+  Chat；Web B 只能审核 `Review SHA → 最新 Fix SHA`，不得复用旧 SHA 结论。
+- **C11 Web A Stage Acceptance**：当前候选必须已有 Web B `PASS`，所有相关修改已包含在已 push 的 `GATED_CANDIDATE_SHA`，
+  交接工作树没有相关未提交差异，且 Web A 能读取该 SHA。C9/C10 通过后若任何相关文件变化，旧 Web B 结论和
+  `GATED_CANDIDATE_SHA` 同时失效，必须重新 commit、push、Web B 审核，再进入 C11。
+- **C12 Web C Release Gate**：必须绑定当前已 push 的 `GATED_CANDIDATE_SHA`、RC identity、artifact digest 和 release
+  evidence。Release Gate 输入发生仓库修改时，必须先 commit、push，并重新执行适用的 Web B/Web A 失效检查。
+
+以下事件会立即使当前网页结论失效：相关文件修改、新 commit、amend、rebase、cherry-pick、merge、目标分支漂移、
+artifact digest 变化、测试证据对应 SHA 变化、P/X/Freeze 变化或 Review/Fix SHA 变化。失效后必须重新本地验证、
+commit、push、远端核验、GitHub 可见性探测，并在对应 Project 新建 Chat。只有补全同一 SHA 的缺失字段、回复截断、
+同一 SHA 的一次澄清且没有仓库修改时，才可继续同一 Chat。
+
 ## 多端技术委员会与网页交接
 
 三个 ChatGPT Project 必须独立并使用 Project-only memory；网页只提供技术意见，不能直接写入仓库、设备、
@@ -491,6 +633,8 @@ callback、JNI 生命周期、ANR/死锁、播放队列与 mpv 状态竞态、�
 `Model Option = Pro`、正确账号、无额度或 fallback 提示。`Pro` 映射到预期 `GPT-5.6 Sol Pro`；如果网页只显示
 `Pro` 而未显示底层完整标签，可记录映射后继续，不得因此永久阻断。Pro 不可选、模型选择器不明确或发生 fallback
 时，输出 `【网页交接条件阻断】` 或 `【模型条件阻断】`，不得静默降级。
+正式节点还必须先通过 `WEB_REMOTE_HANDOFF_GATE` 和 `WEB_REMOTE_VISIBILITY: PASS`，并在网页 Prompt 第一阶段取得
+`REMOTE_INPUT_IDENTITY: PASS`；远端 SHA、tree、分支或交接文件无法确认时不得进入对应 Project 的正式 Chat。
 
 ## 风险等级与 Git 权限
 
@@ -954,10 +1098,13 @@ Project 内新 Chat、Pro、Prompt SHA256、发送状态和输出监控合同传
   Review SHA/Fix SHA、Integration Gate、GitHub Issue/PR/merge/Close 与项目红线结果。
 - 浏览器中继的普通 Chat、Pro/预期模型、Project-only memory、会话/Prompt Hash、完成检测、fallback fail-closed
   与重试上限状态；Expected/Observed Project、项目内新 Chat、发送状态和 `GATED_CANDIDATE_SHA`。
+- `WEB_REVIEW_SOURCE`、`WEB_REMOTE_HANDOFF_GATE`、`HANDOFF_RELEVANT_DIFF`、`WEB_HANDOFF_SHA`/tree、远端可见性、
+  `REMOTE_INPUT_IDENTITY`、无变化复用远端 SHA、空提交禁止、节点失效规则和 `P_REMOTE_HANDOFF_COMMIT`（适用时）。
 - Markdownlint、链接检查、治理合同、CodeGraph、`git check-ignore .ai/test`、`git diff --check`、
   `git diff --cached --check`、业务测试、外部阻断和剩余风险；治理 Markdown Profile 还必须明确业务、Native、
   APK、SMB、NAS、设备测试 `未运行`。
 - `git status --short`、commit、push、PR、merge 和 Close 是否执行。
-- 无人值守最终裁决：`UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`。
+- 无人值守最终裁决：`UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`；远端交接裁决：
+  `REMOTE_WEB_HANDOFF_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`。
 
 默认模式完成报告后停止，等待用户审核。
