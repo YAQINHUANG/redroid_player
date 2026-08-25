@@ -13,6 +13,7 @@
 - V46 (2026-08-25): 将 V45 增量交由精确 Project 的普通 Chat/Pro Web B 独立只读复核；确认两个 provenance 子项关闭，但 R74 总体、packaged applicability、Freeze、Issue、用户授权和开发入口仍未闭合。
 - V47 (2026-08-25): 将文档与 provenance 证据发布到远程分支 `codex/timeline-v2-stage0c-provenance-20260825` 的 `f644918e`，并由角色精确 Project `redroid_player-Web-B` 完成完整 1–7 结构化只读复核；确认 remote input 可读但原始 source/toolchain/object/operand/D06/JNI/APK 字节未随 commit 提供，当前源码→`libplayer.so`、settled seam、唯一 Frame Owner、quiescence、lease、Canvas A、benchmark 和全部治理门仍未闭合。
 - V48 (2026-08-25): 按提交后的真实工作区重锁 tracked/untracked 分类，并将文档哈希明确标注为当前 checkout 字节；不改变 Web B、Local feasibility 或开发入口裁决。
+- V49 (2026-08-25): 将报告顶部当前基线更新为后续 docs-only 提交 `c2d562ea`，并保留 Web B 实际复核对象 `f644918e` 的历史边界；不改变任何治理裁决。
 
 > **审核裁决：** `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 > **当前实现/运行时：** `NOT_IMPLEMENTED / NOT_RUN`
@@ -26,13 +27,13 @@
 | --- | --- |
 | repository | `YAQINHUANG/redroid_player` |
 | target branch | `main`；题设预期分支为 `codex/playlist-delete-hotfix-20260810`，仅作漂移检测 |
-| local HEAD | `f644918e190b56b1cb314f72ed4d518c5e70180a` |
+| local HEAD | `c2d562eaac76c94b651311857bd6cf46b5f24412` |
 | origin target branch tip | `origin/main@36fb2343cacf66cbf0cedb08f03d025527896036` |
 | working tree | 0 个已跟踪改动；剩余未跟踪项为旧 Stage 0C run 目录、脚本和 `__pycache__` WIP；无产品源码/Gradle 改动 |
-| audit time | `2026-08-25T15:19:32+08:00`（完成远程 `f644918e` 输入核验和精确 Project Web B 完整 1–7 结构化独立只读终稿） |
+| audit time | `2026-08-25T15:29:27+08:00`（完成远程 `f644918e` 输入核验、Web B 完整 1–7 终稿和后续 docs-only 基线校正） |
 | current project stage | `V1.9-SMB-COMPRESS/TEXT`，`CODE_COMPLETE_HOST_PASS / DEVICE_PARTIAL_BLOCKED` |
 
-已重新查询本地与 origin tracking；当前本地 `main@f644918e190b56b1cb314f72ed4d518c5e70180a`，upstream/origin 为
+已重新查询本地与 origin tracking；当前本地 `main@c2d562eaac76c94b651311857bd6cf46b5f24412`，upstream/origin 为
 `origin/main@36fb2343cacf66cbf0cedb08f03d025527896036`，origin/main 仍领先 2 个治理提交；本地与题设预期分支/`2631571`
 不同，且 docs-only 审计提交已另行推送到 `codex/timeline-v2-stage0c-provenance-20260825`。未执行 checkout、reset、pull、merge 或回退。新增两个远端提交为 `0793302` 和 `36fb234`，其差异仅包含
 `AGENTS.md`、`docs/AI-BROWSER-RELAY.md` 和 `docs/AI-ENGINEERING-WORKFLOW.md`（327 行新增、29 行删除），未发现
@@ -41,7 +42,7 @@
 输入仍绑定本地 `13f7c55` 证据窗口，任何新的正式门禁仍必须绑定当前 origin、角色精确 Project 和完整输入重新复审。
 
 V2 四件套、Local report、Stage 0B/0C README、当前 run 的选定 provenance 和本轮 Web B 终稿已进入本地 HEAD
-`f644918e`/`09e7592c` 并推送到独立审计分支；origin/main 的两个治理提交未自动合并。剩余未跟踪项是旧 run 目录、脚本和
+`c2d562ea`（前序 `f644918e`、`09e7592c`）并推送到独立审计分支；origin/main 的两个治理提交未自动合并。剩余未跟踪项是旧 run 目录、脚本和
 `__pycache__` WIP，不能冒充 GitHub Freeze 基线。用户对本任务给出的严格顺序仍优先：provenance 和独立复核之后，
 才能重新争取 Local PASS、Architecture Freeze、Issue Freeze 和明确实施授权。
 
@@ -64,9 +65,9 @@ V2 四件套、Local report、Stage 0B/0C README、当前 run 的选定 provenan
 
 | 文档 | SHA-256（当前 checkout 字节） | 本地状态 |
 | --- | --- | --- |
-| `docs/timeline-realtime-rendering-architecture-v2.md` | `19816DD29987462CEF6A43E3C506885E4DB1B254AF0479F2366A63A760745318` | V11；已进入独立审计分支；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
-| `docs/timeline-realtime-rendering-development-plan-v2.md` | `E7C5AAB2A58C636192E10724417259E270892BEB8A95A4B52063BB43FCA3C44C` | V11；已进入独立审计分支；阶段 0/1 仍是候选路线；远端治理-only 漂移未重叠。 |
-| `docs/timeline-realtime-rendering-test-plan-v2.md` | `51FD65BB8703B09EC9C292E4C1A9A3E9DA09BDB07059F2FDD456110A2A1A7CB7` | V11；已进入独立审计分支；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-architecture-v2.md` | `19816DD29987462CEF6A43E3C506885E4DB1B254AF0479F2366A63A760745318` | V11；当前审计分支 tip `c2d562ea`；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-development-plan-v2.md` | `E7C5AAB2A58C636192E10724417259E270892BEB8A95A4B52063BB43FCA3C44C` | V11；当前审计分支 tip `c2d562ea`；阶段 0/1 仍是候选路线；远端治理-only 漂移未重叠。 |
+| `docs/timeline-realtime-rendering-test-plan-v2.md` | `51FD65BB8703B09EC9C292E4C1A9A3E9DA09BDB07059F2FDD456110A2A1A7CB7` | V11；当前审计分支 tip `c2d562ea`；`REVISION CANDIDATE — NOT FROZEN`；远端治理-only 漂移未重叠。 |
 | `docs/timeline-realtime-rendering-v2-review-resolution.md` | `EE118FF10DD2D88D1152756B29996EB3F91388406BF6C6E3A3452E2253CE6850` | V11；已进入独立审计分支；当前尾部为 `CHANGES REQUIRED`。 |
 | `docs/provenance/timeline-v2-stage0b/README.md` | `17C8BAFB34D6F9A8664ACD78EDA63CCC4B8642B546DB7CE33298C90ECCB4CD45` | V3；已进入独立审计分支；历史 Stage 0B 证据说明。 |
 | `docs/provenance/timeline-v2-stage0c/README.md` | `EEDCFB8F315E86180F4E3CEEBB26566FD3D66F29B83C62B720C09E5EFAC6C931` | V10；已进入独立审计分支；Stage 0C 历史/current run 说明和 Web B 复核。 |
