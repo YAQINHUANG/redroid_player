@@ -10,6 +10,7 @@
 - V6 (2026-08-25): 将现行委员会收敛为 A 主设计/主审核与 B 独立复审；B 默认由独立 Local Codex 承担，Web B 按风险升级，Web C 仅保留历史兼容标记。
 - V7 (2026-08-25): 将 Local B 最终复审绑定到不可变 staged tree，并补齐 commit tree、远端 tree 与候选 SHA 的同一性证明。
 - V8 (2026-08-25): 闭合 Local B 五类绑定记录的身份、索引树、commit、tracking ref、远端和候选 SHA 等式。
+- V9 (2026-08-25): 将最终测试证据绑定到 reviewed index tree、候选 commit tree 和远端 tree，补齐隔离测试、产物摘要与失效重做门。
 
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -204,7 +205,8 @@ status: PASS_WITHOUT_BINDING | CHANGES_REQUIRED | BLOCKED
 ```
 
 `PASS_WITHOUT_BINDING` 不得生成 `GATED_CANDIDATE_SHA`、授权 commit/push 或进入 C11、RC、Issue Close。最终
-Local B PASS 必须由独立只读上下文审核明确候选文件暂存后的 `git write-tree`，并记录
+Local B PASS 必须由独立只读上下文重新读取 Freeze/Scope、reviewed Tree、完整 staged binary diff、测试和证据限制，审核
+明确候选文件暂存后的 `git write-tree`，并记录
 `LOCAL_B_REVIEW_SNAPSHOT`、完整 staged binary diff 的 `reviewed_diff_sha256` 和 `REVIEWED_INDEX_TREE_SHA`。Local B 审核期间
 不得修改代码或 index；PASS 后进入 `LOCAL_B_REVIEW_STATE = FROZEN_FOR_COMMIT`，直到 commit 完成前候选文件和
 index 均不得变化。
@@ -213,9 +215,11 @@ commit 前必须再次证明当前 index tree 等于 reviewed tree；commit 后�
 `HEAD^{tree}` 等于 reviewed tree；push 后还必须证明 commit SHA、tracking upstream、远端分支 SHA 以及本地、
 upstream、GitHub 远端 tree 与快照完全一致；快照还必须固定 branch/target branch、base/expected parent/target base
 等式、reviewed/staged 文件集合与范围，以及不相等的 implementer/reviewer context ID。只有
-`LOCAL_B_REVIEW_ATTESTATION`、`LOCAL_B_COMMIT_BINDING`、
-`LOCAL_B_REMOTE_BINDING` 和 `LOCAL_B_CANDIDATE_BINDING` 全部为 `PASS`，才可产生 `B_REVIEW: PASS` 与
-`GATED_CANDIDATE_SHA`。完整字段、整改重做和 C9 身份绑定见[工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
+`CANDIDATE_TEST_ATTESTATION.status: PASS`、`CANDIDATE_TEST_ATTESTATION.tested_source_tree_sha = reviewed_index_tree_sha`、
+`LOCAL_B_REVIEW_ATTESTATION.status: PASS`、`LOCAL_B_COMMIT_BINDING.status: PASS`、
+`LOCAL_B_REMOTE_BINDING.status: PASS` 和 `LOCAL_B_CANDIDATE_BINDING.status: PASS`，才可产生 `B_REVIEW: PASS` 与
+`GATED_CANDIDATE_SHA`。完整字段、整改重做和
+C9 身份绑定见[工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
 
 ```text
 for each Local B record:
@@ -241,6 +245,56 @@ upstream_ref = target_branch
 review_sha = commit_sha = upstream_sha = remote_branch_sha
 review_sha_tree = local_commit_tree_sha = upstream_tree_sha = remote_commit_tree_sha
 ```
+
+### 最终测试与候选 Tree 同一性摘要
+
+开发工作区测试只记录反馈：
+
+```text
+DEVELOPMENT_TEST_RESULT:
+PASS | FAIL | BLOCKED
+```
+
+它不能直接授权 Local B 最终 PASS、commit、push、网页审核或候选 SHA。最终候选固定执行“实现和开发测试 → 精确暂存
+候选文件 → `git write-tree` → 隔离清洁环境测试该 Tree → Local B 审核同一 Tree 和测试证据 → commit → push → 核验远端
+Tree”；只允许 `git add -- <候选文件清单>`，禁止 `git add -A` 和 `git add .`。最终测试必须使用临时 worktree、临时
+commit 或等价隔离环境，证明源码完整来自 `REVIEWED_INDEX_TREE_SHA`（即 `reviewed_index_tree_sha`），并记录：
+
+```text
+CANDIDATE_TEST_ATTESTATION
+
+status: PASS | FAIL | BLOCKED
+snapshot_id:
+reviewed_index_tree_sha:
+tested_source_tree_sha:
+test_commands:
+test_results:
+environment_fingerprint:
+declared_non_repo_inputs:
+artifact_digests:
+  tested_artifact_digest:
+  candidate_artifact_digest:
+tracked_clean_before:
+tracked_clean_after:
+evidence_limits:
+```
+
+CANDIDATE_TEST_IDENTITY_GOVERNANCE:
+PASS | CHANGES_REQUIRED | BLOCKED
+
+只有 `CANDIDATE_TEST_IDENTITY_GOVERNANCE: PASS` 才能 commit、push、产生 `B_REVIEW: PASS`、`GATED_CANDIDATE_SHA` 或进入
+Web 审核、RC、Issue Close。`CHANGES_REQUIRED` 或 `BLOCKED` 必须输出 `【候选测试同一性阻断】`，并禁止上述动作，重新暂存、
+生成 Tree、隔离测试和 Local B 审核。
+
+强制等式为
+`tested_source_tree_sha = reviewed_index_tree_sha = local_commit_tree_sha = upstream_tree_sha = remote_commit_tree_sha`；存在产物时
+`tested_artifact_digest = candidate_artifact_digest`，无产物时两者均为 `NOT_APPLICABLE`。测试或生成器改变 tracked 文件、
+Tree、产物摘要、隔离证明或证据时，快照和全部后续 binding 立即失效，必须重新暂存、生成 Tree、测试和 Local B 审核。
+任一不一致输出 `【候选测试同一性阻断】`，不得进入 B_REVIEW、GATED、Web、RC 或 Issue Close。Runtime、数据库、APK、
+NAS 或设备证据必须另行绑定 `source_tree_sha`、`artifact_digest`、`runtime_environment`、`database_or_schema_reference`、
+`device_identity_or_evidence_level` 和 `result`，不得用 Mock、Host、旧 APK、旧日志或替代环境冒充当前候选验收。
+每轮 C10 必须重新测试、生成新 Tree、新 attestation 并重新 Local B 审核；旧证据不得复用。完整合同见
+[AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)和[浏览器中继合同](docs/AI-BROWSER-RELAY.md)。
 
 日常交付入口统一为：
 
@@ -349,14 +403,17 @@ history rewrite、自动 merge、绕过保护及破坏性设备/数据操作。�
 `REMOTE_WEB_HANDOFF_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`、`WEB_HANDOFF_SHA`、远端可见性和
 `REMOTE_INPUT_IDENTITY`；只有相应裁决为 `PASS` 才允许进入该任务已授权的 Git 门。
 Local B 路径还必须列出 `LOCAL_B_REVIEW_SNAPSHOT`、reviewed index tree、commit/remote tree 绑定、
-`LOCAL_B_CANDIDATE_BINDING` 和 `LOCAL_B_IDENTITY_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`。
+`CANDIDATE_TEST_ATTESTATION`、`LOCAL_B_CANDIDATE_BINDING`、
+`CANDIDATE_TEST_IDENTITY_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED` 和
+`LOCAL_B_IDENTITY_GOVERNANCE: PASS | CHANGES_REQUIRED | BLOCKED`。
 
 ### 事务化最终集成与默认分支激活
 
 纯治理 Markdown 任务必须按
 [AI 工程流程的事务化最终集成合同](docs/AI-ENGINEERING-WORKFLOW.md#治理提交的事务化最终集成)
 记录不可变候选。`candidate_commit_sha` 必须等于 `GATED_CANDIDATE_SHA`，候选必须来自干净且已提交的
-工作树；更新前必须重新 fetch，并证明 `TARGET_BRANCH_DRIFT: false` 以及实际目标 SHA 等于
+工作树，且 `CANDIDATE_TEST_ATTESTATION.status: PASS`、`CANDIDATE_TEST_IDENTITY_GOVERNANCE: PASS`。必须证明
+`tested_source_tree_sha = reviewed_index_tree_sha = local_commit_tree_sha = upstream_tree_sha = remote_commit_tree_sha`；更新前必须重新 fetch，并证明 `TARGET_BRANCH_DRIFT: false` 以及实际目标 SHA 等于
 `target_base_sha`。只有 `PRE_UPDATE_FINAL_ATTESTATION.status: PASS` 才能更新稳定分支；更新后必须重新
 fetch，并使 `REMOTE_UPDATE_ATTESTATION` 的远端 commit/tree 与候选完全一致。
 
