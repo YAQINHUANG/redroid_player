@@ -14,6 +14,8 @@
   Pre-/Final-Integration 的时序，不改变项目硬门。
 - V6 (2026-08-24): 按最终交付结果派发复合任务，明确范围 `X` 的阶段续行；增加 RC 验收合同、
   限制通过处置与最终集成同一性证明，不改变项目硬门。
+- V7 (2026-08-25): 固化无人值守普通 Chat、精确 Project、Project 内新 Chat、Pro、发送监控、
+  `GATED_CANDIDATE_SHA`、治理 Markdown 整改 Profile 与项目缺失阻断合同，不改变项目硬门。
 
 ## 定位与文档职责
 
@@ -33,6 +35,57 @@
 项目需求、架构、计划、审核与源码提供任务事实，但不可覆盖本文件、`AGENTS.md`、项目进度事实源或
 项目红线。
 
+## 全局无人值守主编排合同
+
+```text
+AUTOMATION_MODE = UNATTENDED_FULL_DELIVERY
+ORCHESTRATOR = LOCAL_CODEX
+USER_ROLE = PRODUCT_OWNER_AND_FINAL_ACCEPTOR
+CODEX_ROLE = DELIVERY_OWNER_AND_TECHNICAL_AUTHORITY
+WEB_INTERFACE = CHAT
+WEB_WORK_MODE = FORBIDDEN
+WEB_CODEX_MODE = FORBIDDEN
+WEB_DEEP_RESEARCH_MODE = FORBIDDEN
+WEB_TEMPORARY_CHAT = FORBIDDEN
+WEB_MODEL_OPTION = PRO
+WEB_MODEL_EXPECTED = GPT-5.6_SOL_PRO
+```
+
+`WEB_MODEL_EXPECTED` 是 `Model Option = Pro` 的预期映射。Local Codex 是唯一主编排者，负责自动进入网页、选择
+Project、创建项目内新 Chat、发送 Prompt、监控完整输出并作本地技术裁决；用户不需要复制 Prompt 或持续监控网页。
+自动化只在本文件授予的 P/X、Freeze、Preflight、审核、测试和项目硬门全部满足时继续。
+
+### 受限治理 Markdown 整改 Profile
+
+仅当当前用户任务明确声明纯治理 Markdown 整改、连续治理模式和本轮白名单时启用本 Profile。它是当前任务的
+受限执行合同，不建立产品 `P` 或实现范围 `X`，不改变流程 C，也不授予业务开发、浏览器真实操作或产品验收权限：
+
+```text
+WORK_MODE = CONTINUOUS_GOVERNANCE_REMEDIATION
+AUTO_COMMIT = ENABLED
+AUTO_PUSH = ENABLED
+AUTO_MERGE = FORBIDDEN
+FORCE_PUSH = FORBIDDEN
+```
+
+本 Profile 的白名单必须由当前任务显式给出；本轮附件给出的白名单是：
+
+```text
+AGENTS.md
+docs/AI-ENGINEERING-WORKFLOW.md
+docs/AI-BROWSER-RELAY.md
+.gitignore（仅允许新增或确认 .ai/）
+```
+
+本轮非目标包括 `docs/PROJECT-PROGRESS.md`、`docs/PROJECT-AGENT-OVERLAY.md`、其他文档、Kotlin/Java/Native
+业务代码与测试、第三方仓、`.ai/` 状态内容、ChatGPT 登录/Project/Prompt、浏览器、Issue、PR、merge、设备、
+SMB/NAS 和真机状态。白名单文件若在本轮开始前已有无法分离的跟踪修改，或分支、upstream、默认分支、治理来源
+分支/SHA、用户 WIP 无法确认，必须输出 `【基线冲突】`，不得覆盖、整文件暂存或继续提交。
+
+若白名单没有差异，必须输出 `NO_CHANGES`，不执行 stage、commit 或 push。存在差异时只允许使用精确白名单暂存，
+核对暂存 diff 后创建中文 commit；只 push 当前分支，验证 local HEAD 与 upstream SHA 完全一致。任何情况下不得
+使用 `git add -A`、自动 merge、force push、history rewrite 或绕过保护。
+
 ## 任务启动与事实边界
 
 每个任务先在根仓执行：
@@ -43,6 +96,13 @@ git branch --show-current
 git rev-parse HEAD
 git remote -v
 git fetch origin
+```
+
+若当前分支存在 upstream，还必须读取其真实引用和 SHA；不存在 upstream 时记录 `NOT_CONFIGURED`：
+
+```powershell
+git rev-parse --abbrev-ref --symbolic-full-name '@{u}'
+git rev-parse '@{u}'
 ```
 
 随后读取本文件、`AGENTS.md`、项目进度事实源、项目覆盖层，以及与任务直接相关的需求、架构、计划、
@@ -317,7 +377,7 @@ C0  用户需求接入（产品语言，建立 Product Intent Envelope P）
    │                    ├─ FAIL → 留在 C10
    │                    └─ BLOCKED → 停止
    └─ BLOCKED → 停止
-C11 → C12 Web C Release Gate（仅正式 Release 或规定高风险情形）
+C11 → C12（必要时）Web C Release Gate（仅正式 Release 或规定高风险情形）
     → C12.5 Pre-Integration Gate（只检查 merge readiness，不 merge 稳定分支）
     → C13 Release Candidate / 可运行产品交付
     → C14 用户最终产品验收
@@ -334,6 +394,24 @@ Preflight 自动发送网页 Prompt；C6 及之后的实现、Git 或网页动�
 `WEB_B_CODE_REVIEW: CHANGES_REQUIRED` 产生、重测并推送后的后继 SHA。C9 只能审核 `Baseline SHA → Review SHA`；
 C10 的 Web B Fix Review 必须审核当前 `Fix SHA`。首次实现 SHA 不得称为 Fix SHA，旧 SHA 的审核结论不得复用到新提交。
 C9 为 `PASS` 时可直接进入 C11，`CHANGES_REQUIRED` 时才进入 C10，`BLOCKED` 时停止。
+
+### GATED_CANDIDATE_SHA
+
+`GATED_CANDIDATE_SHA` 是 C11、C12、C12.5、C13、C14 和 C15 共同绑定的唯一候选 SHA：
+
+```text
+C9 WEB_B_CODE_REVIEW: PASS
+  GATED_CANDIDATE_SHA = Review SHA
+  GATED_REVIEW_TYPE = CODE_REVIEW
+  Fix SHA = NOT_APPLICABLE
+
+C10 WEB_B_FIX_REVIEW: PASS
+  GATED_CANDIDATE_SHA = 最新 Fix SHA
+  GATED_REVIEW_TYPE = FIX_REVIEW
+```
+
+`CONDITIONAL_PASS`、`FAIL` 或 `BLOCKED` 均不能更新 `GATED_CANDIDATE_SHA`，也不能进入 C11。不得伪造 Fix SHA，
+不得让 C11、RC、用户验收或最终集成引用旧 Review/Fix SHA。
 
 `WEB_B_FIX_REVIEW: CONDITIONAL_PASS` 不等于通过。C10 必须逐条满足全部条件、补齐相应证据并在当前 `Fix SHA` 上
 重新请求 Web B Fix Review；只有 Web B 重新输出 `WEB_B_FIX_REVIEW: PASS` 才能进入 C11。`FAIL` 同样留在 C10，
@@ -701,13 +779,17 @@ Fix/Review SHA 和当前验收合同所对应的 Issue；不得批量关闭范�
 完成报告必须包含：
 
 - 任务、分支、基线 SHA、当前 HEAD 和修改文件。
+- upstream 引用与 SHA、默认分支、治理来源分支/SHA、工作树 WIP 及 `NO_CHANGES`（适用时）。
 - 用户/Codex 角色、`PROJECT_DELIVERY_POLICY`、Web A/B/C、流程 A/B/C、三种工作模式、
   `FULL_DELIVERY_DELEGATION`、范围 `X`、
   外环 1→5、内环①→⑧、阶段切换门、外环 5 总验收、风险、项目进度事实源、Overlay、历史资料、
   Review SHA/Fix SHA、Integration Gate、GitHub Issue/PR/merge/Close 与项目红线结果。
 - 浏览器中继的普通 Chat、Pro/预期模型、Project-only memory、会话/Prompt Hash、完成检测、fallback fail-closed
-  与重试上限状态。
-- Markdownlint、链接检查、治理合同、CodeGraph、`git diff --check`、业务测试、外部阻断和剩余风险。
+  与重试上限状态；Expected/Observed Project、项目内新 Chat、发送状态和 `GATED_CANDIDATE_SHA`。
+- Markdownlint、链接检查、治理合同、CodeGraph、`git check-ignore .ai/test`、`git diff --check`、
+  `git diff --cached --check`、业务测试、外部阻断和剩余风险；治理 Markdown Profile 还必须明确业务、Native、
+  APK、SMB、NAS、设备测试 `未运行`。
 - `git status --short`、commit、push、PR、merge 和 Close 是否执行。
+- 无人值守最终裁决：`UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`。
 
 默认模式完成报告后停止，等待用户审核。

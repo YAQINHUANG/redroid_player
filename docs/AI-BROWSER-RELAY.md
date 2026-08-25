@@ -9,6 +9,8 @@
   Pre-/Final-Integration 时序，不改变项目硬门。
 - V4 (2026-08-24): 对齐复合产品任务派发、范围 `X` 阶段续行，以及 RC 用户验收和最终集成产物同一性记录；
   不改变中继权限或项目硬门。
+- V5 (2026-08-25): 固化普通 Chat、精确 Project、项目内新 Chat、Pro 的不可变进入顺序，补充缺失 Project
+  创建复核、版本隔离、发送状态、防重复和 `GATED_CANDIDATE_SHA` 会话字段，不改变项目硬门。
 
 ## 定位与非目标
 
@@ -59,8 +61,9 @@ SMB/NAS 写入或任何 C6 之后的动作。
 每次启动或恢复自动中继前必须同时确认：
 
 - ChatGPT Desktop 或 Codex 版本满足当前浏览器功能要求，Built-in Browser 或 Codex Chrome 扩展真实可调用。
-- `chatgpt.com` 已获允许，当前账号已登录且正确；Web A、Web B、Web C 三个 Project 均存在、均为 Project-only memory，
-  且其设置已经传播。
+- `chatgpt.com` 已获允许，当前账号已登录且正确；Web A、Web B、Web C 的预期 Project 均已核验为精确名称、
+  Project-only memory 且设置已传播。缺失 Project 必须先执行“Project 缺失处理”并重新验证，不能把未完成创建的状态
+  当作 Preflight 通过。
 - 模型选择器可以选择 `Pro`，没有额度、fallback 或模型切换提示。
 - `.ai/` 已被 Git 忽略，本地 relay-state 可读写，且 `git`、`gh` 或 GitHub Connector/API 可用。
 - 当前分支和 Baseline SHA 可确认；C2/C3 必须确认 `P` 与 `Freeze reference = pending`，C6 及之后必须确认范围 `X`、
@@ -70,6 +73,46 @@ Preflight 不通过时不得发送 Prompt。满足人工交接条件时记录 `M
 `【网页交接条件阻断】`，并保留失败证据。
 
 ## 固定网页目标
+
+### 不可变网页进入顺序
+
+每个正式节点都必须由 Local Codex 按以下顺序执行，顺序中任一步无法确认都不得发送 Prompt：
+
+```text
+Local Codex 启动 Built-in Browser 或 Codex Chrome 扩展
+→ 打开 chatgpt.com
+→ 验证当前页面是 ChatGPT 网页版普通 Chat
+→ 按 Web Role 搜索并打开完全匹配的 ChatGPT Project
+→ 验证 Project 名称精确相等，且 Project Memory = Project-only
+→ 在该 Project 内点击/创建新 Chat
+→ 验证新 Chat 属于该 Project，而不是全局 Chat
+→ 选择 Model Option = Pro
+→ 再输入并发送正式 Prompt
+```
+
+Project 名称、所属关系或 memory 设置无法确认时，必须输出 `【网页项目阻断】` 或
+`【网页交接条件阻断】`；不得退回全局 Chat、错误 Project 或旧 Chat。自动化负责 Prompt 输入、发送、完整输出
+监控与固定裁决字段解析，用户不需要复制 Prompt 或持续监控网页。
+
+### Project 缺失处理
+
+未来无人值守运行中，若预期 Project 不存在，Standing Authorization 只允许自动创建以下精确名称的 Project，
+设置 `Project Memory = Project-only`、最小项目说明和 `YAQINHUANG/redroid_player` 仓库边界，然后重新进入 Project
+设置页验证名称、memory 和设置传播：
+
+```text
+Web A → redroid_player-Web-A
+Web B → redroid_player-Web-B
+Web C → redroid_player-Web-C
+```
+
+创建后仍无法确认精确名称、角色映射、Project-only memory 或设置传播时，输出：
+
+```text
+【网页项目阻断】
+```
+
+不得使用全局 Chat、错误 Project 或未完成设置传播的 Project 继续。
 
 ### 普通 Chat 界面
 
@@ -128,19 +171,26 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | `Target SHA` | 待审核或待比较的真实 SHA；尚无时明确 `NOT_CREATED` |
 | `Review SHA` / `Fix SHA` | C8 首次审核 SHA / C10 修复后 SHA；不适用时明确原因 |
 | `Authorization Basis` | C2/C3 为 `Product Intent Envelope P`；C6 及之后为 `Implementation Scope X` 与常设授权 |
+| `P ID / Version` | 当前产品意图信封的不可变标识；无 P 时明确 `NOT_APPLICABLE` |
+| `X ID` | 当前实现范围的不可变标识；C2/C3 明确 `NOT_CREATED` |
 | `Freeze Reference` | C2/C3 明确 `pending`；C6 及之后为 Scope、Architecture、Plan Freeze 的可复核引用 |
 | `Approved Scope X` | C2/C3 明确 `NOT_CREATED`；C6 及之后为已冻结的产品范围、非目标和退出条件 |
 | `Stage ID` / `Slice ID` | 当前阶段和切片；不适用时明确原因 |
 | `Role` | `WEB_A`、`WEB_B` 或 `WEB_C` |
 | `ChatGPT Project` | 与角色匹配的固定 Project |
+| `Expected Project` | 按 `Role` 计算出的精确 Project 名称 |
+| `Observed Project` | 页面实际显示的 Project 名称；必须与 `Expected Project` 完全相等 |
 | `Chat Title` | 按本文件的隔离命名 |
 | `Chat ID / Sanitized Reference` | 可复核会话标识；不得保存敏感完整 URL |
 | `Interface` | `Chat` |
+| `Work Mode` | `Not Selected` |
 | `Model Option` / `Expected Model` | `Pro` / 映射的 `GPT-5.6 Sol Pro`；完整标签可见时记录 |
 | `Project Memory` | `Project-only` |
 | `Prompt Type` | 设计、设计审核、代码审核、修复复审、验收或 Release Gate |
 | `Prompt SHA256` | 发送前计算的完整 Prompt 哈希 |
+| `GATED_CANDIDATE_SHA` | C9 为 `Review SHA`；C10 通过后为最新 `Fix SHA`；尚无时明确原因 |
 | `Started At` / `Retry Count` | 开始时间和当前重试次数 |
+| `Send Status` | `SEND_IN_FLIGHT`、`SENT_CONFIRMED` 或 `SEND_UNKNOWN` |
 | `RC Acceptance Contract Reference` | 仅 C12.5 及之后：不可变合同的脱敏引用，含 `rc_source_sha`、`rc_source_tree_sha`、目标分支、`target_base_sha` 和 `merge_strategy`。 |
 | `RC Artifact / APK Digest` | 仅 C12.5 及之后：不可变产物摘要与 Android RC 的 APK SHA-256；不得使用文件名、`latest` 或人工描述替代。 |
 | `Device Evidence Level / Reference` | 仅 C12.5 及之后：实际设备证据等级和脱敏引用；`NOT_RUN`、Host 或 ADB 自动化不得标为人工设备通过。 |
@@ -150,6 +200,9 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 `P`、`Approved Scope X` 或 Freeze reference 均不能由历史计划、未提交代码或网页建议推断；分支、基线 SHA、阶段、
 Freeze 契约、Review/Fix SHA 或 Reviewer 角色变化后，先重新确认本表再交接。
 
+Branch、Baseline SHA、Review SHA、Fix SHA、`GATED_CANDIDATE_SHA`、P/X、Freeze、Stage 或 Web Role 任一变化，
+都必须在对应 Project 内新建 Chat，并重新记录完整会话合同；不得在旧 Chat 混合新版本或复用旧审核结论。
+
 ## Chat 隔离、Prompt 与防重复
 
 每个正式任务使用新 Chat。推荐命名：
@@ -158,12 +211,21 @@ Freeze 契约、Review/Fix SHA 或 Reviewer 角色变化后，先重新确认本
 YYYYMMDD-<branch>-<sha8>-WEB-A-DESIGN
 YYYYMMDD-<branch>-<sha8>-WEB-B-DESIGN-REVIEW
 YYYYMMDD-<branch>-<sha8>-WEB-B-CODE-REVIEW
+YYYYMMDD-<branch>-<sha8>-WEB-B-FIX-REVIEW
 YYYYMMDD-<branch>-<sha8>-WEB-A-STAGE-ACCEPTANCE
 YYYYMMDD-<branch>-<sha8>-WEB-C-RELEASE-GATE
 ```
 
-发送 Prompt 前计算 `Prompt SHA256`，并记录 Chat ID、Prompt Hash、最后一条用户消息和发送状态。页面卡顿或恢复后，
-必须先核对该 Prompt 是否已经发送；不得重复发送同一 Prompt 形成两个并发技术结论。
+发送 Prompt 前计算 `Prompt SHA256`，记录 Chat ID、Prompt Hash、最后一条用户消息和发送状态，并按以下原子状态推进：
+
+```text
+PREFLIGHT_OK
+→ SEND_IN_FLIGHT（持久状态先写入，再输入和发送）
+→ SENT_CONFIRMED（页面确认用户消息可见）
+```
+
+发送前必须检查同一 Chat 是否已经存在相同 `Prompt SHA256`。已确认发送时不得重发；页面卡顿、进程或浏览器恢复后
+无法确认是否发送时写 `SEND_UNKNOWN`，只允许检查同一 Chat 的事实，不得猜测性重发或并发发送同一 Prompt。
 
 C2/C3 Prompt 必须携带会话合同中的基线、目标、`P`、`Freeze reference = pending`、角色、明确问题、非目标、
 所需裁决字段、证据边界与禁止操作，不得声称已有 `X`。C6 及之后的 Prompt 必须携带当前范围 `X`、Freeze reference、
@@ -213,11 +275,14 @@ Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致�
 6. 不存在网络错误。
 7. 不存在额度错误。
 8. 不存在模型切换提示。
-9. 固定裁决字段存在。
-10. 输出不是错误页或空白页。
+9. 当前 `Observed Project` 与 `Expected Project` 完全相等。
+10. 当前仍是 ChatGPT 网页版普通 Chat。
+11. 当前 `Model Option = Pro`，且无 fallback。
+12. 固定裁决字段存在。
+13. 输出不是错误页或空白页。
 
 输出不完整时，可在同一 Chat 请求一次补全。自动重试最多 2 次，并且每次都更新 `Retry Count`、状态和证据；
-仍不完整时输出：
+补全或重试不得更换模型、切换 Project 或并发重发 Prompt。仍不完整时输出：
 
 ```text
 【网页输出不完整】
@@ -261,16 +326,22 @@ Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致�
 最长 7 个自然日，到期必须删除。保留期间不得作为新任务的授权或证据替代；清理结果只记录是否成功，不记录敏感内容。
 
 `relay-state.json` 至少记录 Repository、Branch、Baseline SHA、`TASK_INTENT`、授权依据（`P` 或 `X`）、Review SHA、
-Fix SHA、Freeze reference、Scope X、已冻结阶段/Slice 集合、当前 Flow C 状态、Web Role、Project、Chat ID、Prompt SHA256、
-send status、retry count、observation budget、verdict、next action 和 last successful timestamp。C12.5 及之后还必须以
+Fix SHA、`GATED_CANDIDATE_SHA`、Freeze reference、Scope X、已冻结阶段/Slice 集合、当前 Flow C 状态、Web Role、
+Expected Project、Observed Project、Chat ID、Prompt SHA256、send status（`SEND_IN_FLIGHT`、`SENT_CONFIRMED` 或
+`SEND_UNKNOWN`）、retry count、observation budget、verdict、next action 和 last successful timestamp。C12.5 及之后还必须以
 脱敏引用记录 RC 合同 ID、`rc_source_sha`、`rc_source_tree_sha`、目标分支/`target_base_sha`、merge strategy、不可变
 产物摘要、APK SHA-256、实际设备证据等级/引用、`USER_PRODUCT_ACCEPTANCE`、`RELEASE_DISPOSITION`、
 `TARGET_BRANCH_DRIFT` 和 `FINAL_INTEGRATION_ATTESTATION`。中继状态机为：
 
 ```text
-NOT_STARTED → PREFLIGHT_OK → PROMPT_SENT → OUTPUT_VERIFYING
+NOT_STARTED → PREFLIGHT_OK → SEND_IN_FLIGHT
+→ SENT_CONFIRMED → OUTPUT_VERIFYING
 → OUTPUT_ACCEPTED | BLOCKED | HANDOFF_READY
+SEND_UNKNOWN → SAME_CHAT_RECONCILIATION → SENT_CONFIRMED | BLOCKED
 ```
+
+`SEND_UNKNOWN` 只能检查同一 Chat 的已显示消息和 Prompt Hash；无法完成 `SAME_CHAT_RECONCILIATION` 时必须停在
+`BLOCKED`，不得直接进入 `OUTPUT_VERIFYING`，不得猜测性重发。
 
 `relay-lock.json` 至少记录：
 
@@ -323,6 +394,7 @@ Reviewer 结论。
 | 状态 | 触发条件 | 允许恢复方式 |
 | --- | --- | --- |
 | `【网页交接条件阻断】` | 非普通 Chat、角色/Project/会话字段不完整或隔离无法确认 | 新建或重新核验正确 Chat，再重新执行预检。 |
+| `【网页项目阻断】` | Project 不存在且创建后仍无法确认精确名称、角色映射、Project-only memory 或设置传播 | 仅在同一角色的精确 Project 设置可复核后重新预检。 |
 | `【模型条件阻断】` | Pro、预期模型、账号、额度或 fallback 合同不满足 | 恢复同一合同后重新预检；不得降级模型。 |
 | `【网页输出不完整】` | 补全一次且自动重试至上限后仍无完整可裁决输出 | 保留证据，停止该网页环节，交由 Local Codex 报告阻断。 |
 | `【外部条件阻断】` | 所需账号、数据、设备、NAS、付费或外部环境不可用 | 仅在取得明确外部条件后继续；不得伪装为 PASS。 |

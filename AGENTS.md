@@ -1,5 +1,9 @@
 # Redroid NAS 播放器：Local Codex 执行入口
 
+**修订历史:**
+
+- V1 (2026-08-25): 固化无人值守主编排、普通 Chat/Project/Pro 网页合同入口及最终治理裁决字段。
+
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
 
@@ -13,6 +17,13 @@ git branch --show-current
 git rev-parse HEAD
 git remote -v
 git fetch origin
+```
+
+若当前分支存在 upstream，还必须读取其真实引用和 SHA：
+
+```powershell
+git rev-parse --abbrev-ref --symbolic-full-name '@{u}'
+git rev-parse '@{u}'
 ```
 
 ## 文档导航
@@ -57,6 +68,23 @@ Host/Native/APK/设备测试编排、发布候选与最终交付。
 PROJECT_DELIVERY_POLICY = CODEX_FULL_DELIVERY
 FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 ```
+
+## 无人值守主编排合同
+
+```text
+AUTOMATION_MODE = UNATTENDED_FULL_DELIVERY
+ORCHESTRATOR = LOCAL_CODEX
+WEB_INTERFACE = CHAT
+WEB_WORK_MODE = FORBIDDEN
+WEB_CODEX_MODE = FORBIDDEN
+WEB_DEEP_RESEARCH_MODE = FORBIDDEN
+WEB_TEMPORARY_CHAT = FORBIDDEN
+WEB_MODEL_OPTION = PRO
+WEB_MODEL_EXPECTED = GPT-5.6_SOL_PRO
+```
+
+网页模型合同中的 `GPT-5.6_SOL_PRO` 是 `Model Option = Pro` 的预期映射；
+界面、账号、额度、Project、Project-only memory 或模型 fallback 无法确认时必须 fail-closed。
 
 任务启动时按最终产品结果而非“审核”“计划”或“Bug”等单个关键词自动归类，优先级为
 `EXPLICIT_MODE_OVERRIDE > PRODUCT_DELIVERY_WITH_WRITE_OUTCOME > AUDIT_ONLY`：
@@ -138,6 +166,10 @@ PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核
 [浏览器中继合同](docs/AI-BROWSER-RELAY.md)：目标是 ChatGPT 网页版普通 Chat，可观察模型必须为 `Pro`，其映射为
 `GPT-5.6 Sol Pro`；若页面只显示 `Pro` 则记录映射后继续，界面、账号、额度或模型 fallback 不能确认时 fail-closed。
 
+正式网页节点必须按不可变顺序执行：Local Codex 打开 `chatgpt.com`，确认普通 Chat，搜索并打开角色完全匹配的
+Project，核对精确名称和 Project-only memory，在该 Project 内创建并核对新 Chat，选择 `Pro`，再发送 Prompt。
+Project 不存在时只允许自动创建精确名称的 Project 并重新验证设置；无法确认时输出 `【网页项目阻断】`，不得退回全局 Chat。
+
 用户只会因真实产品语义、密码/2FA/CAPTCHA、付费、私有材料、不可逆真实数据或高风险环境、项目硬门、
 范围 `X` 完成或最终产品验收而被中断。关键裁决或阻断码为 `【审核问题无效】`、`【架构冲突】`、
 `【计划冲突】`、`【外部条件阻断】`、`【网页交接条件阻断】`、`【模型条件阻断】` 与
@@ -210,3 +242,5 @@ history rewrite、自动 merge、绕过保护及破坏性设备/数据操作。�
 
 完成报告必须列出真实分支、基线 SHA、当前 HEAD、修改文件、治理或实现结果、验证结果、未运行项、
 外部阻断、剩余风险、`git status --short`，以及 commit/push 是否执行。
+流程 C 的无人值守治理任务还必须给出：`GATED_CANDIDATE_SHA`、RC/最终集成状态，以及
+`UNATTENDED_MULTI_ENDPOINT_DELIVERY: PASS | CHANGES_REQUIRED | BLOCKED`；只有 `PASS` 才允许进入该任务已授权的 Git 门。
