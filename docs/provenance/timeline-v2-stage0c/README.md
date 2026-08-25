@@ -15,6 +15,7 @@
 - V11 (2026-08-25): 增加便携证据包，提供 clean source、patch、patched tree、225 个 object、实际 link operand、D06、当前 JNI 和 release-check APK 原始字节；保留完整 NDK 未入仓、portable replay 未运行、`libplayer` 非同字节和治理门未闭合边界。
 - V12 (2026-08-25): 将远程 `5de7a060` 便携证据包交由精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro` 独立复核；网页可读文档与 manifest，但无法展开归档/ELF/APK 成员，Stage 0B seam 与全部治理门仍为 fail-closed。
 - V13 (2026-08-25): 归档 Web B 完整输出、Local 报告同步和 docs-only 提交 `ece4c25`；独立复核输入仍精确绑定 `5de7a060`，分支已快进到 `ece4c25`，不改变 `CHANGES REQUIRED` 裁决。
+- V14 (2026-08-25): 增加 Web B 可直接读取的 header、ELF、APK 条目和第一方 Native 调用面文本证据；仅提高静态可读性，不升级 ABI、运行时 settled seam 或治理门。
 
 ## 1. 范围与结论语义
 
@@ -193,3 +194,17 @@ libplayer/APK 成员及 headers/ELF 原始字节无法在网页侧展开，统�
 `portable/20260825T132610Z/README.md`
 
 清单 SHA-256：`4156A9009DA90A9E6389F67FCCE99B8AB01ACB29A9EF761651F5E7D60F5E5CD2`。
+
+本轮新增 Web B 可读静态证据 run：
+
+`runs/20260825T090101Z/web-readable-static-evidence.md`
+
+机器摘要文本：
+
+`runs/20260825T090101Z/web-readable-static-evidence.txt`
+
+该 run 将 `client.h`、`stream_cb.h` 的关键合同、当前 `libmpv.so` 导出、`libplayer.so` 的 `DT_NEEDED`/mpv `UND` 导入、
+Android.mk 的 prebuilt 边界、第一方 `mpv_wait_event`/stream read-close-cancel/thumbnail 调用面和 APK entry SHA-256
+绑定转成网页可读文本。其结论仍是 `CURRENT_SOURCE_TO_CURRENT_LIBPLAYER: NOT_PROVEN`、
+`NATIVE_SMB_SETTLED_SEAM: NOT_ESTABLISHED`、`LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`；原始归档/ELF/APK
+字节和运行时证据仍需独立复核，不能把该文本包当作 Architecture Freeze 或实施授权。

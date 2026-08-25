@@ -17,6 +17,7 @@
 - V50 (2026-08-25): 增加便携 libmpv provenance evidence envelope，提供 clean source/patch/patched tree、225 个 object、27 个实际 link operand、D06、当前 JNI 和 release-check APK 原始字节；独立复核入口仍需重新执行，`libplayer` 非同字节与完整 NDK/portable replay 边界保持 fail-closed。
 - V51 (2026-08-25): 将便携 evidence envelope 交由精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro` 独立复核并等待完成；Web B 确认文档和 manifest 可读但归档/ELF/APK 成员不能展开，Stage 0B settled seam 与全部治理门仍未闭合，正式裁决保持 `CHANGES REQUIRED`。
 - V52 (2026-08-25): 将本轮 Web B 完整输出和本地裁决同步提交后重锁真实 HEAD 为 `ece4c25`，并确认独立审计分支已快进到同一 SHA；不改变 Web B 输入 `5de7a060` 的裁决。
+- V53 (2026-08-25): 将本地 header、ELF、APK entry 和第一方 Native seam 转成 Web B 可直接读取的静态文本证据；仅降低网页不可展开的可读性缺口，不升级 provenance、settled seam 或开发门。
 
 > **审核裁决：** `LOCAL FEASIBILITY REVIEW: CHANGES REQUIRED`
 > **当前实现/运行时：** `NOT_IMPLEMENTED / NOT_RUN`
@@ -1511,6 +1512,46 @@ Bitmap/ThumbnailLease 和唯一 Frame Owner 仍缺 request-level settled 结果�
 
 因此便携 provenance 已纠正“远程 tree 完全没有原始工件”的绝对缺口，但没有关闭 Stage 0B settled seam、Frame Owner、
 quiescence、lease、Canvas A、Benchmark 或治理门；不得进入阶段 1、创建/冻结 TL-PERF-01 或实施产品代码。
+
+### 8.35 Web B 可读静态证据增量（待独立复核）
+
+为回应上一轮 Web B 的 `GITHUB_SOURCE_UNREADABLE`/`NOT_ESTABLISHED` 分类，本轮在当前根仓 HEAD
+`7452f152031fd12158023ab5a1af8fce3ae57a02` 下，只读提取 header、ELF、APK entry 和第一方 Native seam 的文本证据。
+新增文件为：
+
+- `docs/provenance/timeline-v2-stage0c/runs/20260825T090101Z/web-readable-static-evidence.md`
+- `docs/provenance/timeline-v2-stage0c/runs/20260825T090101Z/web-readable-static-evidence.txt`
+
+本地重新计算的关键身份为：
+
+| 项目 | 本地结果 |
+| --- | --- |
+| clean libmpv | commit `e5486b96d7d06dd148337899bfdc46bf25101663`，tree `0fc89b7685fea3e7cf492824c34fa707a045991c` |
+| `client.h` | 88169 bytes，SHA-256 `159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530` |
+| `stream_cb.h` | 9836 bytes，SHA-256 `7AE14573FEDD735B56B8A891D219CC51E6DEAB9AAF06255146DB1292176DB9F1` |
+| 当前 `libmpv.so` | 8224912 bytes，SHA-256 `D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D` |
+| 当前 `libplayer.so` | 2223984 bytes，SHA-256 `963C144B2F71F0247B07DCA3C087E479F8EDA5CCF125C2E5A52312D345B45202` |
+| release-check unsigned APK | 39778268 bytes，SHA-256 `3D9D49566E0E3D70183364D801929726DC9E1CA0E1BA965AB5411D333C99993C` |
+| APK entry | `lib/x86_64/libmpv.so`，8224912 bytes，SHA-256 与当前 JNI 输入一致，CRC32 `BD34FB4F` |
+
+静态文本确认：`libmpv.so` 导出 `mpv_wait_event`、`mpv_terminate_destroy`、`mpv_stream_cb_add_ro` 等符号；
+`libplayer.so` 通过 `DT_NEEDED: libmpv.so` 导入这些名称；Android.mk 将 `libmpv` 声明为
+`PREBUILT_SHARED_LIBRARY`，`libplayer` 才由第一方 Native 源构建。第一方源级调用面同时明确：
+`event.cpp:83` 阻塞等待事件，`main.cpp:651-656` 执行 wakeup/join/terminate，`smb_stream.cpp:883/979/1004`
+分别执行 read/close/cancel，`thumbnail_headless.cpp` 维护第二个 mpv 实例。
+
+这些文本降低了“网页无法展开 header/ELF/APK 成员”的可读性缺口，但没有改变证据上限：
+
+- `CLEAN_SOURCE_PATCH_TOOLCHAIN_TO_REPLAY_D06` 仍只带角色限定的 `HISTORICAL_CONTROLLED_REPLAY: PROVEN`；
+- `CURRENT_SOURCE_TO_CURRENT_LIBPLAYER` 仍为 `NOT_PROVEN`；
+- ELF 文本符号名不等于 ABI、结构体布局、调用约定或运行时适用性；
+- cancel→read return→close、SMB I/O/decode exit、callback/resource release、session owner handoff 仍没有
+  request-level settled 结果；
+- Pinch/Play resume quiescence、Bitmap/ThumbnailLease、唯一 Frame Owner、Canvas A、Benchmark 和治理门仍未闭合；
+- 设备、Redroid、SMB、人工 Pinch、Candidate、Final Release 均未运行。
+
+该增量需由精确 Project `redroid_player-Web-B` 的普通 Chat/`Pro` 独立只读复核；复核前不升级
+`ADVERSARIAL V2 REVIEW`、Local PASS 或开发入口。
 
 ## 9. 官方资料核验
 

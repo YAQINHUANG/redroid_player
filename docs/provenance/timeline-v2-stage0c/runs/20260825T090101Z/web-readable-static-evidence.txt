@@ -1,0 +1,71 @@
+STAGE 0B WEB-READABLE STATIC EVIDENCE
+run_id=20260825T090101Z
+audit_time=2026-08-25T17:01:01+08:00
+root_head=7452f152031fd12158023ab5a1af8fce3ae57a02
+libmpv_commit=e5486b96d7d06dd148337899bfdc46bf25101663
+libmpv_tree=0fc89b7685fea3e7cf492824c34fa707a045991c
+abi=x86_64
+api=23
+
+FILE_SHA256
+github/libmpv/include/mpv/client.h|88169|159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530
+github/libmpv/include/mpv/stream_cb.h|9836|7AE14573FEDD735B56B8A891D219CC51E6DEAB9AAF06255146DB1292176DB9F1
+github/mpv-android/app/src/main/jni/event.cpp|3777|E436623D94C59F68F50C51E91637CB06F9040F0B8CC78EB2A97E90CD040DF677
+github/mpv-android/app/src/main/jni/main.cpp|99455|97EAD8F2468FBE08D64DED52434E217AAE4EC5082FACC58A5FC46D624B7AFD86
+github/mpv-android/app/src/main/jni/smb_stream.cpp|153491|92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B
+github/mpv-android/app/src/main/jni/thumbnail_headless.cpp|14347|0B8679A5FE5BEDD44E195EFDA62434A458D9C928164CFDC18296908EB6E9AB47
+github/mpv-android/app/src/main/jniLibs/x86_64/libmpv.so|8224912|D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D
+github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so|2223984|963C144B2F71F0247B07DCA3C087E479F8EDA5CCF125C2E5A52312D345B45202
+app-default-universal-release-unsigned.apk|39778268|3D9D49566E0E3D70183364D801929726DC9E1CA0E1BA965AB5411D333C99993C
+
+HEADER_FACTS
+client.h:1689-1720=mpv_wait_event; only one thread may call it per mpv_handle; event pointer validity ends at next wait/destroy.
+stream_cb.h:52-86=stream valid until close callback; terminate destroys core and closes streams after return; cancellation/refcount semantics are required for outliving code.
+stream_cb.h:91-106=read callback may block; 0 is EOF but mpv may retry; -1 is error.
+stream_cb.h:143-164=close callback releases stream; cancel callback interrupts read/seek, runs on another thread and must not block.
+
+ELF_FACTS
+libmpv.so=ELF64,DYN,x86_64,exports:mpv_create,mpv_initialize,mpv_wait_event,mpv_terminate_destroy,mpv_command,mpv_command_async,mpv_command_node,mpv_command_string,mpv_stream_cb_add_ro
+libplayer.so=ELF64,DYN,x86_64,SONAME:libplayer.so
+libplayer.so DT_NEEDED includes libswscale.so,libavcodec.so,libmpv.so,libva.so,libva-drm.so,libdrm.so,libdrm_intel.so,libigdgmm.so,liblog.so,libjnigraphics.so,libc.so,libm.so,libc++_shared.so,libdl.so
+libplayer.so UND imports include mpv_create,mpv_initialize,mpv_terminate_destroy,mpv_command,mpv_get_property,mpv_set_property,mpv_wait_event,mpv_command_node,mpv_command_async,mpv_stream_cb_add_ro
+Android.mk:59-63=libmpv is PREBUILT_SHARED_LIBRARY from $(PREFIX)/lib/libmpv.so
+Android.mk:130-173=libplayer is BUILD_SHARED_LIBRARY from first-party sources and links shared mpv plus static libsmb2.
+
+NATIVE_SEAM_FACTS
+event.cpp:83=mpv_wait_event(g_mpv,-1.0)
+main.cpp:637=smb_stream_register(g_mpv)
+main.cpp:651-656=request exit; mpv_wakeup; pthread_join(event thread); mpv_terminate_destroy
+smb_stream.cpp:883=smb_read_cb calls fread or smb2_pread under mutex
+smb_stream.cpp:979=smb_close_cb closes local/SMB handle, disconnects/destroys context, destroys mutex and cookie
+smb_stream.cpp:1004=smb_cancel_cb sets cancelled and shutdowns active fd
+smb_stream.cpp:1302-1306=read_fn/seek_fn/size_fn/close_fn/cancel_fn assigned
+smb_stream.cpp:1313=mpv_stream_cb_add_ro(mpv,"nassmb",nullptr,smb_open_cb)
+thumbnail_headless.cpp:197=second mpv instance registers same stream protocol
+thumbnail_headless.cpp:203-218=thumbDestroy terminate; thumbCancel cancel state, async stop and wakeup
+
+APK_FACTS
+apk=app-default-universal-release-unsigned.apk
+role=RELEASE_CHECK_UNSIGNED; not Candidate; not Final Release
+entry=lib/x86_64/libmpv.so
+entry_length=8224912
+entry_sha256=D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D
+entry_crc32=BD34FB4F
+apk_sha256=3D9D49566E0E3D70183364D801929726DC9E1CA0E1BA965AB5411D333C99993C
+
+LOCAL_CLASSIFICATION
+CLEAN_SOURCE_PATCH_TOOLCHAIN_TO_REPLAY_D06=PROVEN (historical controlled replay)
+REPLAY_D06_TO_CURRENT_JNI=BYTE_IDENTITY_PROVEN
+CURRENT_HEAD_GRADLE_TO_RELEASE_CHECK_APK_ENTRY=LOCALLY_PROVEN
+SAME_GRADLE_INVOCATION_SOURCE_TO_LIBMPV=NOT_APPLICABLE
+CURRENT_SOURCE_TO_CURRENT_LIBPLAYER=NOT_PROVEN
+PACKAGED_LIBMPV_STATIC_CONTRACT_APPLICABILITY=INCONCLUSIVE
+NATIVE_SMB_SETTLED_SEAM=NOT_ESTABLISHED
+PINCH_PLAY_QUIESCENCE=NOT_IMPLEMENTED/NOT_PROVEN
+UNIQUE_FRAME_OWNER=NOT_ESTABLISHED
+LOCAL FEASIBILITY REVIEW=CHANGES REQUIRED
+ADVERSARIAL V2 REVIEW=CHANGES REQUIRED
+DEVELOPMENT ENTRY=BLOCKED
+
+LIMITS
+This is text extracted from Local read-only checks. It does not replace raw source/archive/ELF/APK bytes and does not claim Web B independently recomputed those bytes. It does not establish ABI, runtime callback/resource release, SMB/decode exit, Bitmap ownership, Pinch quiescence, Frame Owner, Candidate/Final Release, device, Redroid, SMB, or Stage 1 authorization.
