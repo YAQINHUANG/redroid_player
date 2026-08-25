@@ -18,6 +18,8 @@
   `GATED_CANDIDATE_SHA`、治理 Markdown 整改 Profile 与项目缺失阻断合同，不改变项目硬门。
 - V8 (2026-08-25): 增加最终候选、更新前证明、远端更新证明、失败回滚和默认业务分支激活的事务合同，
   不降低产品验收、设备、SMB/NAS、Native 或人工触控硬门。
+- V9 (2026-08-25): 修复 P 阶段首次 Project 初始化死锁，增加 `P_PROJECT_BOOTSTRAP` 及按当前角色拆分的
+  `BOOTSTRAP_PREFLIGHT` / `FULL_RELAY_PREFLIGHT`，不改变 X、Freeze 或项目硬门。
 
 ## 定位与文档职责
 
@@ -150,6 +152,44 @@ AUDIT_ONLY
 
 `P` 不允许修改代码、测试、配置、依赖或其他实现，不能创建 Issue、commit 或 push，也不能写入数据、设备、
 SMB/NAS。它不是范围 `X`，不得被网页意见、历史计划或未提交内容升级为实现授权。
+
+### P_PROJECT_BOOTSTRAP
+
+`P_PROJECT_BOOTSTRAP` 是 C2/C3 首次建立当前 Web 角色 Project 的网页技术委员会基础设施动作。它只在以下条件全部成立
+时可用：
+
+```text
+TASK_INTENT = PRODUCT_DELIVERY
+PRODUCT_DELIVERY_WITH_WRITE_OUTCOME = TRUE
+Flow C = C2 | C3
+P ID / Version = ESTABLISHED
+Freeze Reference = PENDING
+X = NOT_CREATED
+EXPLICIT_MODE_OVERRIDE = NONE
+CURRENT_ROLE_EXACT_PROJECT_COUNT = 0
+CURRENT_ACCOUNT = CONFIRMED
+INTERFACE = CHAT
+MODEL_OPTION = PRO
+FALLBACK = false
+```
+
+精确 Project 与角色固定映射如下：
+
+| Web 角色 | 精确 Project |
+| --- | --- |
+| Web A | `redroid_player-Web-A` |
+| Web B | `redroid_player-Web-B` |
+| Web C | `redroid_player-Web-C` |
+
+Bootstrap 只允许：搜索当前角色的精确 Project、确认数量为 0、创建精确名称 Project、设置 Project-only memory、写入最小
+项目说明和 `YAQINHUANG/redroid_player` 仓库边界、重新进入 Project 设置、验证名称、Project ID/URL、memory 和设置
+传播、更新脱敏 `project-map.json`，然后重新执行完整 `FULL_RELAY_PREFLIGHT`。当前角色数量为 1 时不得重复创建，直接进入
+Full Preflight；数量大于 1 时必须 fail-closed 并输出 `【网页项目阻断】`。当前角色首次创建不要求其他 Web 角色的 Project
+预先存在；其他角色在首次调用时分别执行自己的 Bootstrap。
+
+Bootstrap 禁止业务代码、Issue、任何 Git 操作、SMB/NAS、5555/5556、设备、第三方仓、全局 Chat、Work、Codex、Deep
+Research、Temporary Chat、Extra High 或任何非 Pro 模型。Project 创建只属于网页技术委员会基础设施，不构成 `X`、Freeze、
+实现授权或产品验收。
 
 ### Implementation Scope X
 
@@ -437,6 +477,10 @@ Web A 验收名称。
 | Web A | `redroid_player-Web-A` | 需求技术化、现状分析、A/B/C 方案、阶段计划、Slice、主审核和范围 `X` 的最终技术验收。 |
 | Web B | `redroid_player-Web-B` | 独立架构/计划/代码/Finding/Fix/测试对抗审核，主动尝试推翻 Web A 与 Local Codex 结论；不参加 Web A 的第一版方案设计。 |
 | Web C | `redroid_player-Web-C` | 仅处理 A/B 严重分歧、三级架构争议、数据/安全/隐私争议、高风险 Migration、正式 Release 或最终交付复核。 |
+
+三个 Project 必须最终相互独立并使用 Project-only memory，但它们不是 C2/C3 的全局启动前置条件。每次网页节点只核验当前
+`Web Role` 的精确 Project；当前角色缺失时先执行 `P_PROJECT_BOOTSTRAP`，其他角色缺失不得阻塞当前角色。当前角色存在多个
+同名 Project 时必须阻断，不能猜测或选择其中一个。
 
 Web B 必须重点攻击：用户媒体误删、canonical path/symlink/跨根访问、SMB session/lock/generation、stale
 callback、JNI 生命周期、ANR/死锁、播放队列与 mpv 状态竞态、删除当前媒体后的 successor、headless thumbnail

@@ -12,6 +12,8 @@
 - V5 (2026-08-25): 固化普通 Chat、精确 Project、项目内新 Chat、Pro 的不可变进入顺序，补充缺失 Project
   创建复核、版本隔离、发送状态、防重复和 `GATED_CANDIDATE_SHA` 会话字段，不改变项目硬门。
 - V6 (2026-08-25): 增加治理候选、更新前/远端证明和失败回滚的事务化中继边界，不把治理激活伪装成产品 Release。
+- V7 (2026-08-25): 修复首次 Project 初始化死锁，拆分 `BOOTSTRAP_PREFLIGHT` 与 `FULL_RELAY_PREFLIGHT`，按当前 Web
+  角色延迟创建精确 Project，不要求三个 Project 预先存在。
 
 ## 定位与非目标
 
@@ -38,8 +40,10 @@ Chat、Issue、分支、PR 或提交。`TASK_INTENT = PRODUCT_DELIVERY` 的 C2/C
 
 1. `TASK_INTENT = PRODUCT_DELIVERY` 且有效 `Product Intent Envelope P` 已在 C0 建立。
 2. `Freeze reference = pending` 被明确记录；不得把它伪装为范围 `X`。
-3. Relay Preflight 通过。
-4. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
+3. 当前角色精确 Project 数量为 0 时，`BOOTSTRAP_PREFLIGHT: PASS` 和 `P_PROJECT_BOOTSTRAP` 已完成；数量为 1 时记录
+   `BOOTSTRAP_PREFLIGHT: NOT_REQUIRED`；数量大于 1 时输出 `【网页项目阻断】`。
+4. `FULL_RELAY_PREFLIGHT: PASS`。
+5. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
 
 `P` 路径只允许 C2 Web A 设计和 C3 Web B 独立设计审核。它不允许修改实现、创建 Issue、commit、push、数据/设备/
 SMB/NAS 写入或任何 C6 之后的动作。
@@ -51,7 +55,7 @@ SMB/NAS 写入或任何 C6 之后的动作。
 
 1. C5 已完成并建立 `Implementation Scope X`，Freeze reference 可复核。
 2. 当前处于连续工作模式，且 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 对当前 `X` 内动作生效。
-3. Relay Preflight 通过。
+3. `FULL_RELAY_PREFLIGHT: PASS`。
 4. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
 
 任一条件不满足时必须 fail-closed。自动中继不可用但人工交接仍可安全完成时，记录 `MANUAL_WEB_HANDOFF`；人工交接
@@ -59,19 +63,95 @@ SMB/NAS 写入或任何 C6 之后的动作。
 
 ## Relay Preflight
 
-每次启动或恢复自动中继前必须同时确认：
+Relay Preflight 拆分为只服务当前 Web 角色的 `BOOTSTRAP_PREFLIGHT` 和 Project 已存在后的
+`FULL_RELAY_PREFLIGHT`，不得把三个 Web 角色的 Project 存在性合并成 C2/C3 的全局前置条件。当前角色精确 Project
+数量为 0 时先执行 Bootstrap；数量为 1 时跳过创建并直接执行 Full；数量大于 1 时必须 fail-closed。
 
-- ChatGPT Desktop 或 Codex 版本满足当前浏览器功能要求，Built-in Browser 或 Codex Chrome 扩展真实可调用。
-- `chatgpt.com` 已获允许，当前账号已登录且正确；Web A、Web B、Web C 的预期 Project 均已核验为精确名称、
-  Project-only memory 且设置已传播。缺失 Project 必须先执行“Project 缺失处理”并重新验证，不能把未完成创建的状态
-  当作 Preflight 通过。
-- 模型选择器可以选择 `Pro`，没有额度、fallback 或模型切换提示。
-- `.ai/` 已被 Git 忽略，本地 relay-state 可读写，且 `git`、`gh` 或 GitHub Connector/API 可用。
-- 当前分支和 Baseline SHA 可确认；C2/C3 必须确认 `P` 与 `Freeze reference = pending`，C6 及之后必须确认范围 `X`、
-  Freeze reference 以及需要时的 Review/Fix SHA。
+### BOOTSTRAP_PREFLIGHT
 
-Preflight 不通过时不得发送 Prompt。满足人工交接条件时记录 `MANUAL_WEB_HANDOFF`；否则输出
-`【网页交接条件阻断】`，并保留失败证据。
+`BOOTSTRAP_PREFLIGHT` 不要求 Project 已存在，只验证当前角色能否安全执行 `P_PROJECT_BOOTSTRAP`：
+
+- 浏览器可调用，`chatgpt.com` 已获允许，当前账号正确。
+- 当前页面是 ChatGPT 网页版普通 Chat。
+- 模型选择器可选择 `Pro`，没有额度、fallback 或模型切换提示。
+- C2/C3 的 `P ID / Version` 已建立，Expected Project 名称已按当前 Web Role 计算。
+- 当前角色的精确 Project 数量确实为 0；数量为 1 时记录 `NOT_REQUIRED` 并跳过 Bootstrap，数量大于 1 时输出
+  `【网页项目阻断】`。
+- Relay Lock、`.ai/` 脱敏状态和当前 Git/分支基线可确认。
+- 不存在 `EXPLICIT_MODE_OVERRIDE` 或显式网页禁止。
+
+`BOOTSTRAP_PREFLIGHT: PASS` 只允许下面的 Project 基础设施动作，不允许发送 C2/C3 Prompt。它不要求 Web A、Web B、Web C
+三个 Project 预先存在。
+
+### P_PROJECT_BOOTSTRAP 操作
+
+`P_PROJECT_BOOTSTRAP` 只有在以下条件全部成立时可用：
+
+```text
+TASK_INTENT = PRODUCT_DELIVERY
+PRODUCT_DELIVERY_WITH_WRITE_OUTCOME = TRUE
+Flow C = C2 | C3
+P ID / Version = ESTABLISHED
+Freeze Reference = PENDING
+X = NOT_CREATED
+EXPLICIT_MODE_OVERRIDE = NONE
+CURRENT_ROLE_EXACT_PROJECT_COUNT = 0
+CURRENT_ACCOUNT = CONFIRMED
+INTERFACE = CHAT
+MODEL_OPTION = PRO
+FALLBACK = false
+```
+
+它只允许：搜索当前角色的精确 Project、再次确认确实不存在、创建精确名称 Project、设置 Project-only memory、写最小
+项目说明和 `YAQINHUANG/redroid_player` 仓库边界、重新进入 Project 设置、验证名称、Project ID/URL、memory 和设置
+传播、更新脱敏 `project-map.json`，然后重新执行 `FULL_RELAY_PREFLIGHT`。
+
+Project 与 Web Role 的精确映射为：
+
+```text
+Web A → redroid_player-Web-A
+Web B → redroid_player-Web-B
+Web C → redroid_player-Web-C
+```
+
+`project-map.json` 只允许保存脱敏恢复字段：
+
+```json
+{
+  "role": "WEB_A | WEB_B | WEB_C",
+  "expected_project": "redroid_player-Web-A|redroid_player-Web-B|redroid_player-Web-C",
+  "observed_project": "exact-name",
+  "project_id_or_url": "REDACTED_REFERENCE",
+  "project_memory": "Project-only",
+  "settings_propagation": "PASS",
+  "verified_at": "timestamp"
+}
+```
+
+写入前必须有 `REDACTION_CHECK: PASS`，不得保存账号凭证、Cookie、Token、私有完整 URL 或其他敏感数据。Bootstrap 禁止
+业务代码、Issue、任何 Git 操作、SMB/NAS、5555/5556、设备、第三方仓、全局 Chat、Work、Codex、Deep Research、
+Temporary Chat、Extra High 或任何非 Pro 模型。Project 创建只属于网页技术委员会基础设施，不构成 `X`、Freeze、实现授权
+或产品验收。
+
+### FULL_RELAY_PREFLIGHT
+
+当前角色已有唯一精确 Project（刚完成 Bootstrap 或此前已存在）后，必须重新执行完整预检：
+
+- ChatGPT Desktop 或 Codex 版本满足当前浏览器功能要求，Built-in Browser 或 Codex Chrome 扩展真实可调用；
+  `chatgpt.com` 已获允许，当前账号正确。
+- `.ai/` 已被 Git 忽略，Relay Lock、脱敏 relay-state 和当前 Git/分支基线可确认。
+- `Expected Project = Observed Project`。
+- `Expected ID/URL = Observed ID/URL`，且 Project-only memory 已确认并完成设置传播。
+- 在该 Project 内创建新 Chat，并确认新 Chat 属于该 Project，不是全局 Chat。
+- `Interface = Chat`，`Work Mode = Not Selected`。
+- `Model Option = Pro`，`Fallback = false`，无额度或模型切换提示。
+- 会话合同完整，包含当前 Repository、Branch、Baseline SHA、P ID/Version、`P`、角色、Expected/Observed Project、
+  Project ID/URL、`Freeze reference = pending`、非目标、证据边界和禁止操作。
+- 同一 Chat 内不存在相同 `Prompt SHA256` 的已发送 Prompt。
+
+只有 `FULL_RELAY_PREFLIGHT: PASS` 才可以发送 C2/C3 Prompt。其他 Web 角色 Project 缺失不阻塞当前角色；当前角色多个同名
+Project、名称/ID/URL/memory/所属关系无法确认，或 Full Preflight 任一项失败时，必须输出
+`【网页项目阻断】` 或 `【网页交接条件阻断】`，不得退回全局 Chat、错误 Project 或旧 Chat。
 
 ## 固定网页目标
 
@@ -95,25 +175,17 @@ Project 名称、所属关系或 memory 设置无法确认时，必须输出 `�
 `【网页交接条件阻断】`；不得退回全局 Chat、错误 Project 或旧 Chat。自动化负责 Prompt 输入、发送、完整输出
 监控与固定裁决字段解析，用户不需要复制 Prompt 或持续监控网页。
 
-### Project 缺失处理
+### Project 缺失与重复处理
 
-未来无人值守运行中，若预期 Project 不存在，Standing Authorization 只允许自动创建以下精确名称的 Project，
-设置 `Project Memory = Project-only`、最小项目说明和 `YAQINHUANG/redroid_player` 仓库边界，然后重新进入 Project
-设置页验证名称、memory 和设置传播：
-
-```text
-Web A → redroid_player-Web-A
-Web B → redroid_player-Web-B
-Web C → redroid_player-Web-C
-```
-
-创建后仍无法确认精确名称、角色映射、Project-only memory 或设置传播时，输出：
+Project 缺失只允许在满足 `P_PROJECT_BOOTSTRAP` 的 C2/C3 当前角色路径中处理；Project 已存在时不得重复创建。精确名称
+数量为 0、1、多个时分别执行创建、直接 Full Preflight、阻断三种路径。创建或复核后仍无法确认精确名称、角色映射、ID/URL、
+Project-only memory 或设置传播时，输出：
 
 ```text
 【网页项目阻断】
 ```
 
-不得使用全局 Chat、错误 Project 或未完成设置传播的 Project 继续。
+不得使用全局 Chat、错误 Project、多个同名 Project 或未完成设置传播的 Project 继续。
 
 ### 普通 Chat 界面
 

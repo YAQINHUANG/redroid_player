@@ -4,6 +4,7 @@
 
 - V1 (2026-08-25): 固化无人值守主编排、普通 Chat/Project/Pro 网页合同入口及最终治理裁决字段。
 - V2 (2026-08-25): 补齐治理候选、更新前/远端证明、失败回滚和默认业务分支激活合同。
+- V3 (2026-08-25): 修复 P 阶段首次 Project 初始化死锁，拆分当前角色 Bootstrap 与完整 Relay Preflight。
 
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -170,6 +171,12 @@ PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核
 正式网页节点必须按不可变顺序执行：Local Codex 打开 `chatgpt.com`，确认普通 Chat，搜索并打开角色完全匹配的
 Project，核对精确名称和 Project-only memory，在该 Project 内创建并核对新 Chat，选择 `Pro`，再发送 Prompt。
 Project 不存在时只允许自动创建精确名称的 Project 并重新验证设置；无法确认时输出 `【网页项目阻断】`，不得退回全局 Chat。
+
+首次 C2/C3 不要求 Web A、Web B、Web C 三个 Project 已全部存在。当前角色的精确 Project 数量为 0 时，先按
+`P_PROJECT_BOOTSTRAP` 执行 Bootstrap Preflight、创建精确 Project、设置 Project-only memory、写最小项目说明和仓库边界，
+再重新验证并执行 `FULL_RELAY_PREFLIGHT`；数量为 1 时跳过创建并直接执行 Full Preflight；数量大于 1 时必须输出
+`【网页项目阻断】`。Bootstrap 只属于网页技术委员会基础设施，不建立 `X`、Freeze 或实现授权，也不获得业务代码、Git、
+SMB/NAS、5555/5556、设备或第三方仓权限。
 
 用户只会因真实产品语义、密码/2FA/CAPTCHA、付费、私有材料、不可逆真实数据或高风险环境、项目硬门、
 范围 `X` 完成或最终产品验收而被中断。关键裁决或阻断码为 `【审核问题无效】`、`【架构冲突】`、
