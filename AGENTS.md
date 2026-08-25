@@ -6,6 +6,7 @@
 - V2 (2026-08-25): 补齐治理候选、更新前/远端证明、失败回滚和默认业务分支激活合同。
 - V3 (2026-08-25): 修复 P 阶段首次 Project 初始化死锁，拆分当前角色 Bootstrap 与完整 Relay Preflight。
 - V4 (2026-08-25): 增加正式 Web A/B/C 的远端交接硬门，要求先 commit/push、核验 GitHub 可见性和网页输入 SHA。
+- V5 (2026-08-25): 将正式网页输出观察预算固定为 30 分钟，从 `SENT_CONFIRMED` 起计时，避免慢输出被过早判定超时。
 
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -192,6 +193,18 @@ commit，复用当前 tracking upstream SHA，但仍须核验远端可见性。�
 都会使旧网页结论失效，必须重新验证、push 并在对应 Project 新建 Chat。
 若确认 GitHub 可见性必须打开网页，只允许先进行普通 Chat 的只读探测；在 `WEB_REMOTE_VISIBILITY: PASS` 前不得进入
 正式 Project、创建审核 Chat 或发送 Prompt。
+
+正式网页输出观察统一采用：
+
+```text
+WEB_OUTPUT_TIMEOUT = 30_MINUTES
+OUTPUT_OBSERVATION_START = SENT_CONFIRMED
+OUTPUT_TIMEOUT_BEFORE_30_MINUTES = FORBIDDEN
+```
+
+从 `SENT_CONFIRMED` 起持续监控完成条件；满足条件可以提前完成，但 30 分钟内不得输出
+`【网页输出不完整】`。达到 30 分钟仍不完整时，才允许执行既有一次补全请求和最多两次自动恢复。该预算只适用于网页
+回复输出，不改变 GitHub 可见性探测的最多两次重试、`SEND_UNKNOWN` 对账或防重复发送规则。
 
 首次 C2/C3 不要求 Web A、Web B、Web C 三个 Project 已全部存在。当前角色的精确 Project 数量为 0 时，先按
 `P_PROJECT_BOOTSTRAP` 执行 `BOOTSTRAP_PREFLIGHT`、创建精确 Project、设置 Project-only memory、写最小项目说明和仓库边界，

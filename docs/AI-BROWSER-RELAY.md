@@ -15,6 +15,7 @@
 - V7 (2026-08-25): 修复首次 Project 初始化死锁，拆分 `BOOTSTRAP_PREFLIGHT` 与 `FULL_RELAY_PREFLIGHT`，按当前 Web
   角色延迟创建精确 Project，不要求三个 Project 预先存在。
 - V8 (2026-08-25): 增加正式节点的远端交接硬门，要求先 commit/push、确认 GitHub 可见性和网页输入 SHA，再进入审核。
+- V9 (2026-08-25): 将正式网页输出观察预算固定为 30 分钟，从 `SENT_CONFIRMED` 起计时，不提前判定慢输出超时。
 
 ## 定位与非目标
 
@@ -426,6 +427,9 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | `GATED_CANDIDATE_SHA` | C9 为 `Review SHA`；C10 通过后为最新 `Fix SHA`；尚无时明确原因 |
 | `Started At` / `Retry Count` | 开始时间和当前重试次数 |
 | `Send Status` | `SEND_IN_FLIGHT`、`SENT_CONFIRMED` 或 `SEND_UNKNOWN` |
+| `Output Observation Start` | 仅在 `SENT_CONFIRMED` 后记录；发送中或 `SEND_UNKNOWN` 不启动输出超时计时 |
+| `Output Observation Budget` | `30_MINUTES` |
+| `Output Observation Deadline` | `SENT_CONFIRMED` 时间加 30 分钟；到期前不得输出 `【网页输出不完整】` |
 | `RC Acceptance Contract Reference` | 仅 C12.5 及之后：不可变合同的脱敏引用，含 `rc_source_sha`、`rc_source_tree_sha`、目标分支、`target_base_sha` 和 `merge_strategy`。 |
 | `RC Artifact / APK Digest` | 仅 C12.5 及之后：不可变产物摘要与 Android RC 的 APK SHA-256；不得使用文件名、`latest` 或人工描述替代。 |
 | `Device Evidence Level / Reference` | 仅 C12.5 及之后：实际设备证据等级和脱敏引用；`NOT_RUN`、Host 或 ADB 自动化不得标为人工设备通过。 |
@@ -498,6 +502,24 @@ BLOCKED          → STOP
 Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致代码、配置、依赖或构建变化时，旧的 Fix Review 和
 后续阶段验收均失效，必须以新的当前 Fix SHA 重新审核。
 
+### 网页输出观察时限
+
+正式 Prompt 只有在页面确认用户消息可见并进入 `SENT_CONFIRMED` 后，才开始计算网页输出观察预算：
+
+```text
+WEB_OUTPUT_TIMEOUT = 30_MINUTES
+OUTPUT_OBSERVATION_START = SENT_CONFIRMED
+OUTPUT_OBSERVATION_BUDGET = 30_MINUTES
+OUTPUT_TIMEOUT_BEFORE_30_MINUTES = FORBIDDEN
+```
+
+30 分钟内必须持续监控完成条件；如果提前满足全部条件，可以提前结束观察。未达到
+`SENT_CONFIRMED + 30_MINUTES` 时，不得输出 `【网页输出不完整】`、触发超时恢复或把慢输出当作失败。达到 30 分钟仍
+未完成时，才允许在同一 Chat 请求一次补全，并继续沿用最多两次自动恢复的上限；恢复仍不完整才输出该阻断码。
+
+该预算只约束网页回复输出，不改变 GitHub 可见性探测最多两次、`SEND_UNKNOWN` 对账、Prompt 防重复、Project/模型
+隔离或最终集成门。
+
 ### 完成检测
 
 不得以固定 sleep 作为唯一判断。至少同时确认：
@@ -516,8 +538,8 @@ Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致�
 12. 固定裁决字段存在。
 13. 输出不是错误页或空白页。
 
-输出不完整时，可在同一 Chat 请求一次补全。自动重试最多 2 次，并且每次都更新 `Retry Count`、状态和证据；
-补全或重试不得更换模型、切换 Project 或并发重发 Prompt。仍不完整时输出：
+达到 `SENT_CONFIRMED + 30_MINUTES` 仍输出不完整时，可在同一 Chat 请求一次补全。自动重试最多 2 次，并且每次都更新
+`Retry Count`、状态和证据；补全或重试不得更换模型、切换 Project 或并发重发 Prompt。仍不完整时输出：
 
 ```text
 【网页输出不完整】
@@ -564,7 +586,8 @@ Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致�
 `WEB_HANDOFF_TREE_SHA`、Compare Base SHA、Handoff Scope/Files、`WEB_HANDOFF_STATUS`、`WEB_REMOTE_VISIBILITY`、
 `REMOTE_INPUT_IDENTITY`、Review SHA、Fix SHA、`GATED_CANDIDATE_SHA`、Freeze reference、Scope X、已冻结阶段/Slice 集合、
 当前 Flow C 状态、Web Role、Expected Project、Observed Project、Chat ID、Prompt SHA256、send status（`SEND_IN_FLIGHT`、`SENT_CONFIRMED` 或
-`SEND_UNKNOWN`）、retry count、observation budget、verdict、next action 和 last successful timestamp。C12.5 及之后还必须以
+`SEND_UNKNOWN`）、retry count、`output_observation_start_at`、`output_observation_budget`、`output_observation_deadline`、
+verdict、next action 和 last successful timestamp。C12.5 及之后还必须以
 脱敏引用记录 RC 合同 ID、`rc_source_sha`、`rc_source_tree_sha`、目标分支/`target_base_sha`、merge strategy、不可变
 产物摘要、APK SHA-256、实际设备证据等级/引用、`USER_PRODUCT_ACCEPTANCE`、`RELEASE_DISPOSITION`、
 `TARGET_BRANCH_DRIFT` 和 `FINAL_INTEGRATION_ATTESTATION`。中继状态机为：

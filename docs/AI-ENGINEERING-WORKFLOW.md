@@ -21,6 +21,7 @@
 - V9 (2026-08-25): 修复 P 阶段首次 Project 初始化死锁，增加 `P_PROJECT_BOOTSTRAP` 及按当前角色拆分的
   `BOOTSTRAP_PREFLIGHT` / `FULL_RELAY_PREFLIGHT`，不改变 X、Freeze 或项目硬门。
 - V10 (2026-08-25): 建立正式 Web A/B/C 的远端交接硬门，统一 commit/push、GitHub 可见性、网页输入身份和结论失效规则。
+- V11 (2026-08-25): 将正式网页输出观察预算固定为 30 分钟，从 `SENT_CONFIRMED` 起计时，不提前判定慢输出超时。
 
 ## 定位与文档职责
 
@@ -608,6 +609,24 @@ GitHub Source:
 artifact digest 变化、测试证据对应 SHA 变化、P/X/Freeze 变化或 Review/Fix SHA 变化。失效后必须重新本地验证、
 commit、push、远端核验、GitHub 可见性探测，并在对应 Project 新建 Chat。只有补全同一 SHA 的缺失字段、回复截断、
 同一 SHA 的一次澄清且没有仓库修改时，才可继续同一 Chat。
+
+### 网页输出观察时间合同
+
+正式 Prompt 进入 `SENT_CONFIRMED` 后，网页输出必须使用以下观察时限：
+
+```text
+WEB_OUTPUT_TIMEOUT = 30_MINUTES
+OUTPUT_OBSERVATION_START = SENT_CONFIRMED
+OUTPUT_OBSERVATION_BUDGET = 30_MINUTES
+OUTPUT_TIMEOUT_BEFORE_30_MINUTES = FORBIDDEN
+```
+
+Local Codex 必须持续执行完成检测；如果输出提前满足全部完成条件，可以提前进入裁决。未达到
+`SENT_CONFIRMED + 30_MINUTES` 时，不得输出 `【网页输出不完整】`、触发超时恢复或把慢输出当作失败。达到 30 分钟仍未
+完成时，才允许按浏览器中继合同请求一次同 Chat 补全，并最多自动恢复两次；恢复仍不完整才输出该阻断码。
+
+该 30 分钟预算只约束网页回复输出，不改变 `WEB_REMOTE_VISIBILITY` 的最多两次探测、`SEND_UNKNOWN` 对账、Prompt
+防重复、模型/Project 隔离或最终集成门。
 
 ## 多端技术委员会与网页交接
 
