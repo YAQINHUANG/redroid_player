@@ -320,12 +320,14 @@ class TimelineStripView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val resolution = renderMode.resolve()
+        val metrics = measurementMetrics
+        val trace = measurementTrace
         lastActualRenderer = resolution.actualRenderer
         if (resolution.actualRenderer == TimelineActualRenderer.RENDERNODE_B_UNAVAILABLE) {
-            measurementMetrics?.recordModeDrift()
+            metrics?.recordModeDrift()
         }
-        val frameStart = measurementMetrics?.beginFrame()
-        measurementTrace?.begin(TimelineTraceSection.FRAME)
+        val frameStart = if (metrics != null) metrics.beginFrame() else TimelineMetrics.NO_FRAME_START
+        trace?.begin(TimelineTraceSection.FRAME)
         try {
             super.onDraw(canvas)
             if (!resolution.drawContent) return
@@ -348,9 +350,9 @@ class TimelineStripView @JvmOverloads constructor(
             drawFilmstrip(canvas, m, filmTop, filmBottom)
             drawPlayhead(canvas, m, rulerH, filmBottom)
         } finally {
-            measurementTrace?.end()
-            if (frameStart != null) {
-                measurementMetrics?.endFrame(resolution.actualRenderer, frameStart)
+            trace?.end()
+            if (frameStart != TimelineMetrics.NO_FRAME_START) {
+                metrics?.endFrame(resolution.actualRenderer, frameStart)
             }
         }
     }

@@ -2,10 +2,17 @@ package `is`.xyz.mpv.timeline
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimelineRenderModeTest {
+
+    @Test
+    fun resolve_returnsStableCachedResolution() {
+        assertSame(TimelineRenderMode.CANVAS_A.resolve(), TimelineRenderMode.CANVAS_A.resolve())
+        assertSame(TimelineRenderMode.RENDERNODE_B.resolve(), TimelineRenderMode.RENDERNODE_B.resolve())
+    }
 
     @Test
     fun defaultCanvas_isTheSafeRenderer() {

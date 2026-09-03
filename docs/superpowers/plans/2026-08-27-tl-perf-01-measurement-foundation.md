@@ -5,6 +5,7 @@
 - V1 (2026-08-27): 基于 C5 Freeze、Scope X、C6 Issue #11 和当前仓库基线建立 TL-PERF-01 的 C7 实施计划。
 - V2 (2026-08-27): 增加 Host/Robolectric 结构隔离证据；明确其不能替代真实 SurfaceFlinger/目标设备 composition。
 - V3 (2026-09-03): 增加 Windows 源契约测试的换行归一化范围；该调整只消除 CRLF/LF 测试误报，不改变生产实现或验收标准。
+- V4 (2026-09-03): 记录 Stage 1R1 对 Web A `REQUIRED-01/02/03` 的整改接口、窗口并发边界和 Canvas 热路径缓存；HWC/Composer 与有效逐帧证据继续延期。
 
 ## 1. 切片身份与当前基线
 
@@ -119,7 +120,7 @@ class TimelineMetrics(
     private val nowNanos: () -> Long = System::nanoTime,
     private val frameBudgetNanos: Long = 16_666_667L,
 ) {
-    fun start(): Boolean
+    fun start(runContextIdentity: TimelineRunContext? = null): Boolean
     fun stop(): Boolean
     fun reset()
     fun recordOperation(origin: TimelineOperationOrigin)
@@ -128,16 +129,16 @@ class TimelineMetrics(
     fun endFrame(actualRenderer: TimelineActualRenderer, startNanos: Long)
     fun snapshot(
         identity: TimelineRunIdentity? = null,
-        requiredSetComplete: Boolean = false,
+        reconciliation: TimelineRegistryReconciliation? = null,
     ): TimelineMetricSnapshot
 }
 ```
 
-Metrics 至少包括 frame count、总 duration、固定边界 histogram、deadline miss count、每种 OperationOrigin count、每种 actual renderer count、mode drift count 和 structured availability。`start/stop/reset/snapshot` 的状态和并发语义必须确定；未启动或已停止窗口不接受新的样本；`snapshot` 是窗口结束后的一次性内存快照，当前切片不落盘。
+Metrics 至少包括 frame count、总 duration、固定边界 histogram、deadline miss count、每种 OperationOrigin count、每种 actual renderer count、mode drift count 和 structured availability。每次 `start(runContextIdentity)` 创建新的 generation 窗口；事件先准入同一窗口，`stop/reset` seal 后等待已准入 writer drain，已停止窗口不接受新的样本；`snapshot` 是窗口结束后的一次性内存快照，当前切片不落盘。
 
-`TimelineMetrics.snapshot()` 以 `TimelineMetricSnapshot.complete` 固定判断：窗口必须曾 `start`、已 `stop`、身份完整、`UNKNOWN` 来源计数为零、mode drift 为零，且调用方显式传入 `requiredSetComplete=true`；Stage 1 未提供的设备/Surface/provenance 字段仍会让对应正式 run 保持不可 complete。Registry 的 required case reconciliation 是独立输入，不能由 metrics 自动推断。
+`TimelineMetrics.snapshot()` 分开产生 `requiredCasesStructurallyComplete`、`localContractComplete`、`formalEvidenceComplete` 和 `complete`。结构完整只接受与当前窗口 `TimelineRunContext` 相等的 Registry reconciliation；本地完整还必须有非零 frame、histogram/renderer 总数与 frame count 相等、required metric 的 value/available 一致、`UNKNOWN=0` 和 mode drift 为零。调用方不能用裸 Boolean 填充 required set，也不能直接填写快照 complete；Stage 1 未提供的设备/Surface/provenance/HWC 字段仍会让正式 run 保持不可 complete。
 
-`TimelineMetricSnapshot.kt` 定义 `TimelineRunIdentity`、`TimelineMetricValue` 和快照结构。身份字段必须包含 `evidenceAuditGitHead`、`apkBuildGitHead`、`apkSourceTreeIdentity`、`apkRole`、`currentHeadApkBindingStatus`、盐化后的 `deviceIdHash` 和 `sampleIdHash`；缺失身份时 `complete=false`。不接受原始 SMB 路径、用户名、密码或媒体名作为字段。
+`TimelineMetricSnapshot.kt` 定义 `TimelineApkRole`、`TimelineRunIdentity`、`TimelineMetricValue` 和快照结构。身份绑定由 expected/observed repository、branch、compare base、scope、freeze、Review SHA、audit/APK Git Head、Source Tree、固定 typed role、盐化后的 `deviceIdHash`/`sampleIdHash` 和 `TimelineRunContext` 的字段关系推导；不接受 `currentHeadApkBindingStatus` 或其他 PASS 字符串。不接受原始 SMB 路径、用户名、密码或媒体名作为字段。快照和 Registry reconciliation 的构造函数不暴露给调用方，complete 只能由实现推导；`formalEvidenceComplete` 固定为 false。
 
 `available=false` 的指标必须使用 `value=null`；Stage 1 尚未实现的 Scene、RenderNode、active/quiescence、SMB、Native settled、JankStats、正式 FrameTiming 和 allocation profiler 指标保留 `available=false`/`NOT_IMPLEMENTED`，不能以数字零代替。`UNKNOWN` 来源、mode drift、缺失 run identity 和 required case 缺失均使快照不可 complete；观察到真实合同违例时保留 `FAIL_*`，不得改成 invalid 后过滤。
 
@@ -148,6 +149,8 @@ Metrics 至少包括 frame count、总 duration、固定边界 histogram、deadl
 ### 3.5 Registry
 
 `TimelineMetricRegistry.kt` 固定 `TL-PERF-01` schema version、Stage 1 expected required IDs 和每项的 `applicable/requiredForCase/available/source/confidence/unavailableReason`。当前 required test ID 至少覆盖 `MODE-01..MODE-10`、`MET-01..MET-11`；缺失、重复、未知或旧 run-context 的结果不能被聚合为 complete。正式 provenance 的 RFC 8785、manifest、expected-set reconciliation 和 benchmark runner 仍标为未实现，不在本切片伪造。
+
+Stage 1R1（Web A Review SHA `cb2d973b03b0708550a03928150d60d040ee0ccc` 的整改）只修改上述 Timeline 测量类、最小 View 接入和对应 JVM/Robolectric 测试：Registry 使用受约束的 `TimelineRunContext`；Metrics 使用 generation、writer admission、seal/drain 和线程局部 frame 绑定；每个 `TimelineRenderMode` 缓存 immutable resolution。HWC/Composer 实际呈现和有效逐帧采集链路保持 `DEFERRED / NOT_RUN`，这些本地测试不构成 `ZERO_STUTTER` 或设备播放验收。
 
 ## 4. TDD 执行顺序
 

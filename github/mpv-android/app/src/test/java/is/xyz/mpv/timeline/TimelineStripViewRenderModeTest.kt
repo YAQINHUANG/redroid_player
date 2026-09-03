@@ -86,11 +86,23 @@ class TimelineStripViewRenderModeTest {
         val view = TimelineStripView(ApplicationProvider.getApplicationContext())
         val metrics = TimelineMetrics()
         val identity = TimelineRunIdentity(
+            runContextIdentity = TimelineRunContext.from("run-a"),
+            expectedRepository = "YAQINHUANG/redroid_player",
+            observedRepository = "YAQINHUANG/redroid_player",
+            expectedBranch = "codex/tl-perf-01-stage1-20260903",
+            observedBranch = "codex/tl-perf-01-stage1-20260903",
+            expectedCompareBaseGitHead = "base",
+            observedCompareBaseGitHead = "base",
+            expectedScopeX = "scope-x",
+            observedScopeX = "scope-x",
+            expectedFreezeReference = "freeze",
+            observedFreezeReference = "freeze",
+            expectedReviewGitHead = "git-a",
             evidenceAuditGitHead = "git-a",
             apkBuildGitHead = "git-a",
+            expectedSourceTreeIdentity = "tree-a",
             apkSourceTreeIdentity = "tree-a",
-            apkRole = "TIMELINE_QA_SEAM",
-            currentHeadApkBindingStatus = "PASS",
+            apkRole = TimelineApkRole.TIMELINE_QA_SEAM,
             deviceIdHash = "device-a",
             sampleIdHash = "sample-a",
         )
@@ -104,7 +116,7 @@ class TimelineStripViewRenderModeTest {
         view.draw(canvas)
         assertTrue(metrics.stop())
 
-        val snapshot = metrics.snapshot(identity, requiredSetComplete = true)
+        val snapshot = metrics.snapshot(identity)
         assertTrue(snapshot.modeDriftCount > 0)
         assertFalse(snapshot.complete)
     }

@@ -1,9 +1,11 @@
 package `is`.xyz.mpv.timeline
 
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.fail
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -87,17 +89,9 @@ class TimelineMetricsTest {
 
     @Test
     fun unknownOrigin_makesSnapshotIncomplete() {
-        val identity = TimelineRunIdentity(
-            evidenceAuditGitHead = "git-a",
-            apkBuildGitHead = "git-a",
-            apkSourceTreeIdentity = "tree-a",
-            apkRole = "TIMELINE_QA_SEAM",
-            currentHeadApkBindingStatus = "PASS",
-            deviceIdHash = "device-a",
-            sampleIdHash = "sample-a",
-        )
+        val identity = validIdentity()
         val metrics = TimelineMetrics(nowNanos = { 1L })
-        metrics.start()
+        metrics.start(identity.runContextIdentity)
         metrics.recordOperation(TimelineOperationOrigin.UNKNOWN)
         metrics.stop()
 
@@ -117,4 +111,168 @@ class TimelineMetricsTest {
         assertNull(snapshot.identity)
         assertTrue(snapshot.metricValues.values.any { !it.available && it.value == null })
     }
+
+    @Test
+    fun mismatchedGitHeads_cannotCompleteIdentity() {
+        assertFalse(validIdentity().copy(apkBuildGitHead = "git-b").bindingComplete)
+    }
+
+    @Test
+    fun emptyRunContext_isRejected() {
+        try {
+            TimelineRunContext.from(" ")
+            fail("blank run context must be rejected")
+        } catch (_: IllegalArgumentException) {
+        }
+    }
+
+    @Test
+    fun zeroFrameWindow_isNotLocallyComplete() {
+        val metrics = TimelineMetrics()
+        val context = TimelineRunContext.from("run-a")
+        assertTrue(metrics.start(context))
+        assertTrue(metrics.stop())
+
+        val snapshot = metrics.snapshot(validIdentity(context), fullReconciliation(context))
+
+        assertFalse(snapshot.localContractComplete)
+        assertFalse(snapshot.complete)
+    }
+
+    @Test
+    fun completeRegistry_isStructuralOnly_andCannotBecomeFormalPass() {
+        var now = 0L
+        val metrics = TimelineMetrics(nowNanos = { now })
+        val context = TimelineRunContext.from("run-a")
+        assertTrue(metrics.start(context))
+        val start = metrics.beginFrame()
+        now = 1L
+        metrics.endFrame(TimelineActualRenderer.CANVAS_A, start)
+        assertTrue(metrics.stop())
+
+        val snapshot = metrics.snapshot(validIdentity(context), fullReconciliation(context))
+
+        assertTrue(snapshot.requiredCasesStructurallyComplete)
+        assertTrue(snapshot.localContractComplete)
+        assertFalse(snapshot.formalEvidenceComplete)
+        assertFalse(snapshot.complete)
+    }
+
+    @Test
+    fun reconciliationFromDifferentWindow_cannotCompleteRequiredCases() {
+        val metrics = TimelineMetrics()
+        val activeContext = TimelineRunContext.from("run-a")
+        val staleContext = TimelineRunContext.from("run-b")
+        assertTrue(metrics.start(activeContext))
+        assertTrue(metrics.stop())
+
+        val snapshot = metrics.snapshot(validIdentity(activeContext), fullReconciliation(staleContext))
+
+        assertFalse(snapshot.requiredCasesStructurallyComplete)
+    }
+
+    @Test
+    fun stop_waitsForAdmittedWriter_beforeReturning() {
+        val metrics = TimelineMetrics()
+        assertTrue(metrics.start())
+        val admitted = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val stopReturned = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(2)
+        try {
+            executor.submit {
+                metrics.withAdmittedWriterForTest {
+                    admitted.countDown()
+                    release.await(10, TimeUnit.SECONDS)
+                    metrics.recordOperation(TimelineOperationOrigin.PLAYER)
+                }
+            }
+            assertTrue(admitted.await(10, TimeUnit.SECONDS))
+            executor.submit {
+                assertTrue(metrics.stop())
+                stopReturned.countDown()
+            }
+            assertFalse(stopReturned.await(100, TimeUnit.MILLISECONDS))
+            release.countDown()
+            assertTrue(stopReturned.await(10, TimeUnit.SECONDS))
+            assertEquals(1L, metrics.snapshot().operationCounts[TimelineOperationOrigin.PLAYER])
+        } finally {
+            release.countDown()
+            executor.shutdownNow()
+        }
+    }
+
+    @Test
+    fun reset_waitsForAdmittedWriter_andDiscardsOldWindow() {
+        val metrics = TimelineMetrics()
+        assertTrue(metrics.start())
+        val admitted = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val resetReturned = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(2)
+        try {
+            executor.submit {
+                metrics.withAdmittedWriterForTest {
+                    admitted.countDown()
+                    release.await(10, TimeUnit.SECONDS)
+                    metrics.recordOperation(TimelineOperationOrigin.TIMELINE_RENDER)
+                }
+            }
+            assertTrue(admitted.await(10, TimeUnit.SECONDS))
+            executor.submit {
+                metrics.reset()
+                resetReturned.countDown()
+            }
+            assertFalse(resetReturned.await(100, TimeUnit.MILLISECONDS))
+            release.countDown()
+            assertTrue(resetReturned.await(10, TimeUnit.SECONDS))
+            assertEquals(0L, metrics.snapshot().operationCounts[TimelineOperationOrigin.TIMELINE_RENDER])
+        } finally {
+            release.countDown()
+            executor.shutdownNow()
+        }
+    }
+
+    @Test
+    fun samples_afterStop_areRejected_andRestartStartsEmptyWindow() {
+        val metrics = TimelineMetrics()
+        assertTrue(metrics.start())
+        metrics.recordOperation(TimelineOperationOrigin.PLAYER)
+        assertTrue(metrics.stop())
+        metrics.recordOperation(TimelineOperationOrigin.PLAYER)
+        assertTrue(metrics.start())
+        assertEquals(0L, metrics.snapshot().operationCounts[TimelineOperationOrigin.PLAYER])
+    }
+
+    private fun validIdentity(
+        context: TimelineRunContext = TimelineRunContext.from("run-a"),
+    ) = TimelineRunIdentity(
+        runContextIdentity = context,
+        expectedRepository = "YAQINHUANG/redroid_player",
+        observedRepository = "YAQINHUANG/redroid_player",
+        expectedBranch = "codex/tl-perf-01-stage1-20260903",
+        observedBranch = "codex/tl-perf-01-stage1-20260903",
+        expectedCompareBaseGitHead = "base",
+        observedCompareBaseGitHead = "base",
+        expectedScopeX = "scope-x",
+        observedScopeX = "scope-x",
+        expectedFreezeReference = "freeze",
+        observedFreezeReference = "freeze",
+        expectedReviewGitHead = "git-a",
+        evidenceAuditGitHead = "git-a",
+        apkBuildGitHead = "git-a",
+        expectedSourceTreeIdentity = "tree-a",
+        apkSourceTreeIdentity = "tree-a",
+        apkRole = TimelineApkRole.TIMELINE_QA_SEAM,
+        deviceIdHash = "device-a",
+        sampleIdHash = "sample-a",
+    )
+
+    private fun fullReconciliation(context: TimelineRunContext) =
+        TimelineMetricRegistry.reconcile(
+            TimelineMetricRegistry.expectedRequiredTestIds().map {
+                TimelineRegistryResult(it, context, TimelineCaseVerdict.PASS)
+            },
+            context,
+        )
 }

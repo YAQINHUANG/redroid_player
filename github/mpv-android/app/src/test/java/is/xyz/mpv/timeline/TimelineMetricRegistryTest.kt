@@ -22,12 +22,12 @@ class TimelineMetricRegistryTest {
     @Test
     fun missingDuplicateUnknownAndStaleResults_cannotCompleteRun() {
         val expected = TimelineMetricRegistry.expectedRequiredTestIds()
-        val context = "run-a"
+        val context = TimelineRunContext.from("run-a")
         val results = expected.drop(1).map {
             TimelineRegistryResult(it, context, TimelineCaseVerdict.PASS)
         } + TimelineRegistryResult(expected[1], context, TimelineCaseVerdict.PASS) +
             TimelineRegistryResult("UNKNOWN-ID", context, TimelineCaseVerdict.PASS) +
-            TimelineRegistryResult(expected[2], "old-run", TimelineCaseVerdict.PASS)
+            TimelineRegistryResult(expected[2], TimelineRunContext.from("old-run"), TimelineCaseVerdict.PASS)
 
         val reconciliation = TimelineMetricRegistry.reconcile(results, context)
 
@@ -36,6 +36,16 @@ class TimelineMetricRegistryTest {
         assertTrue(reconciliation.unknownIds.contains("UNKNOWN-ID"))
         assertTrue(reconciliation.staleRunContextIds.contains("old-run"))
         assertFalse(reconciliation.complete)
+        assertEquals(context, reconciliation.runContextIdentity)
+    }
+
+    @Test
+    fun blankRunContext_isRejectedBeforeRegistryResultCreation() {
+        try {
+            TimelineRunContext.from("")
+            throw AssertionError("blank run context must be rejected")
+        } catch (_: IllegalArgumentException) {
+        }
     }
 
     @Test

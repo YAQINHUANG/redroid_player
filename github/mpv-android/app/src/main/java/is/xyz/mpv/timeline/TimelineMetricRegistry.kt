@@ -10,6 +10,18 @@ enum class TimelineCaseVerdict {
     BLOCKED,
 }
 
+@JvmInline
+value class TimelineRunContext private constructor(val value: String) {
+    companion object {
+        private val validPattern = Regex("[A-Za-z0-9][A-Za-z0-9._-]{2,63}")
+
+        fun from(value: String): TimelineRunContext {
+            require(validPattern.matches(value)) { "invalid timeline run context" }
+            return TimelineRunContext(value)
+        }
+    }
+}
+
 data class TimelineMetricDefinition(
     val id: String,
     val applicable: Boolean,
@@ -22,18 +34,40 @@ data class TimelineMetricDefinition(
 
 data class TimelineRegistryResult(
     val testId: String,
-    val runContextIdentity: String,
+    val runContextIdentity: TimelineRunContext,
     val verdict: TimelineCaseVerdict,
 )
 
-data class TimelineRegistryReconciliation(
+class TimelineRegistryReconciliation private constructor(
     val missingIds: List<String>,
     val duplicateIds: List<String>,
     val unknownIds: List<String>,
     val staleRunContextIds: List<String>,
     val nonPassIds: List<String>,
-    val complete: Boolean,
-)
+    val runContextIdentity: TimelineRunContext,
+) {
+    val complete: Boolean
+        get() = missingIds.isEmpty() && duplicateIds.isEmpty() && unknownIds.isEmpty() &&
+            staleRunContextIds.isEmpty() && nonPassIds.isEmpty()
+
+    internal companion object {
+        fun create(
+            missingIds: List<String>,
+            duplicateIds: List<String>,
+            unknownIds: List<String>,
+            staleRunContextIds: List<String>,
+            nonPassIds: List<String>,
+            runContextIdentity: TimelineRunContext,
+        ) = TimelineRegistryReconciliation(
+            missingIds = missingIds,
+            duplicateIds = duplicateIds,
+            unknownIds = unknownIds,
+            staleRunContextIds = staleRunContextIds,
+            nonPassIds = nonPassIds,
+            runContextIdentity = runContextIdentity,
+        )
+    }
+}
 
 object TimelineMetricRegistry {
     const val SCHEMA_VERSION = "TL-PERF-01-METRICS-V1"
@@ -129,7 +163,7 @@ object TimelineMetricRegistry {
 
     fun reconcile(
         results: List<TimelineRegistryResult>,
-        runContextIdentity: String,
+        runContextIdentity: TimelineRunContext,
     ): TimelineRegistryReconciliation {
         val expected = expectedRequiredTestIds().toSet()
         val current = results.filter { it.runContextIdentity == runContextIdentity }
@@ -140,19 +174,19 @@ object TimelineMetricRegistry {
         val staleContexts = results.map { it.runContextIdentity }
             .filter { it != runContextIdentity }
             .distinct()
+            .map { it.value }
             .sorted()
         val nonPass = current.filter { it.verdict != TimelineCaseVerdict.PASS }
             .map { it.testId }
             .distinct()
             .sorted()
-        return TimelineRegistryReconciliation(
+        return TimelineRegistryReconciliation.create(
             missingIds = missing,
             duplicateIds = duplicate,
             unknownIds = unknown,
             staleRunContextIds = staleContexts,
             nonPassIds = nonPass,
-            complete = missing.isEmpty() && duplicate.isEmpty() && unknown.isEmpty() &&
-                staleContexts.isEmpty() && nonPass.isEmpty() && currentCounts.size == expected.size,
+            runContextIdentity = runContextIdentity,
         )
     }
 }
