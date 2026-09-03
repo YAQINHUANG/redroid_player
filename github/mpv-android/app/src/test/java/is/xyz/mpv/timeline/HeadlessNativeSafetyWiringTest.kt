@@ -10,7 +10,7 @@ class HeadlessNativeSafetyWiringTest {
     private fun source(path: String): String = sequenceOf(
         File(path),
         File("app/$path")
-    ).first { it.isFile }.readText()
+    ).first { it.isFile }.readText().replace("\r\n", "\n")
 
     @Test
     fun `无头实例初始化必须按native返回值确认成功`() {

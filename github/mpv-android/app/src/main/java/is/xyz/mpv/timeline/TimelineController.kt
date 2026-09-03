@@ -22,7 +22,9 @@ class TimelineController(
     seekDispatcher: PausedFillSeekDispatcher? = null,
     private val filmstripFrameSource: FilmstripFrameSource? = null,
     private val filmstripWorkerExecutor: java.util.concurrent.Executor? = null,
-    private val commandExecutor: (Array<String>) -> Unit = { command -> MPVLib.command(command) }
+    private val commandExecutor: (Array<String>) -> Unit = { command -> MPVLib.command(command) },
+    private val metrics: TimelineMetrics? = null,
+    private val trace: TimelineTrace? = null,
 ) {
     private val pausedFillSeekDispatcher: PausedFillSeekDispatcher =
         seekDispatcher ?: PausedFillSeekDispatcher { tSec ->
@@ -110,6 +112,7 @@ class TimelineController(
     private var playheadAnchorElapsedMs: Long = 0L
     private var playheadClock: () -> Long = { SystemClock.elapsedRealtime() }
     private var playheadFramePosted: Boolean = false
+    private var renderMode: TimelineRenderMode = TimelineRenderMode.CANVAS_A
     private var released = false
     private val fillScheduler = IdleCurrentFrameFillScheduler()
     private var lastObservedFillBucket: Long = Long.MIN_VALUE
@@ -134,11 +137,47 @@ class TimelineController(
         get() = idleFillGeneration
     internal val pausedFillActiveForTest: Boolean
         get() = pausedFillSession.active || cacheFillActive
+    internal val renderModeForTest: TimelineRenderMode
+        get() = renderMode
+    internal val playheadFramePostedForTest: Boolean
+        get() = playheadFramePosted
 
     private val isSeeking: Boolean
         get() = coordinator.scrubbingActive || exactInFlight
 
     fun isEnabled(): Boolean = enabled
+
+    fun setTimelineRenderMode(mode: TimelineRenderMode) {
+        val previousMode = renderMode
+        renderMode = mode
+        applyRenderMode()
+        if (previousMode == TimelineRenderMode.PRODUCT_OFF_GONE && mode != TimelineRenderMode.PRODUCT_OFF_GONE) {
+            setMiniStripVisibility(if (host.isDetailVisible()) View.GONE else View.VISIBLE)
+        }
+    }
+
+    private fun applyRenderMode() {
+        val mode = renderMode
+        host.miniStrip()?.apply {
+            attachMeasurement(metrics, trace)
+            setRenderMode(mode)
+        }
+        host.detailStrip()?.apply {
+            attachMeasurement(metrics, trace)
+            setRenderMode(mode)
+        }
+    }
+
+    /** Host 的 showDetail 可能直接改 mini strip；隐藏模式必须在该切换后继续保持 GONE。 */
+    private fun setMiniStripVisibility(visibility: Int) {
+        host.miniStrip()?.let { strip ->
+            if (renderMode == TimelineRenderMode.PRODUCT_OFF_GONE) {
+                strip.setRenderMode(TimelineRenderMode.PRODUCT_OFF_GONE)
+            } else {
+                strip.visibility = visibility
+            }
+        }
+    }
 
     fun onDurationOrViewport(duration: Double, viewportPx: Float) {
         val t = model.playheadT
@@ -158,6 +197,7 @@ class TimelineController(
     }
 
     fun onPlaybackTime(timePos: Double) {
+        metrics?.recordOperation(TimelineOperationOrigin.PLAYER)
         // 缩放期忽略播放进度；播放中只推进游标/刻度，禁止完整 rebind 与槽位扫描。
         if (isSeeking || densityGestureActive) return
         // 暂停邻槽 seek 填图：mpv time-pos 会跳到临时目标，UI 游标必须冻结在会话锚点。
@@ -183,7 +223,7 @@ class TimelineController(
             return
         }
         host.showDetail(true)
-        host.miniStrip()?.visibility = View.GONE
+        setMiniStripVisibility(View.GONE)
         scheduleUiRefresh()
         maybeScheduleIdleFill()
         main.post { maybeSchedulePausedAdjacentFill() }
@@ -196,7 +236,7 @@ class TimelineController(
         cancelIdleFill()
         cancelPausedAdjacentFill(dispatchRestore = true)
         host.showDetail(false)
-        host.miniStrip()?.visibility = View.VISIBLE
+        setMiniStripVisibility(View.VISIBLE)
         scheduleUiRefresh()
         // 关详情后迷你条承接补图（与 openDetail 对称）。
         maybeScheduleIdleFill()
@@ -232,12 +272,14 @@ class TimelineController(
             miniMode = false
             allowPinch = true
         }
+        applyRenderMode()
         scheduleUiRefresh()
     }
 
     private fun scheduleUiRefresh(refreshSlots: Boolean = true) {
         // 缩放期由详情条带自行 invalidate；避免播放/拖动回调在捏合中重绑或扫槽位。
         if (released || densityGestureActive) return
+        metrics?.recordOperation(TimelineOperationOrigin.TIMELINE_RENDER)
         refreshSlotsRequested = refreshSlotsRequested || refreshSlots
         uiCoalescer.schedule {
             rebindViews()
@@ -251,6 +293,7 @@ class TimelineController(
     /** 正常播放：只重绘当前可见条带；HUD 按整秒节流，避免 TextView 每帧 setText。 */
     private fun schedulePlayheadPaint() {
         if (released || densityGestureActive) return
+        metrics?.recordOperation(TimelineOperationOrigin.TIMELINE_RENDER)
         uiCoalescer.schedule {
             if (!isSeeking && !densityGestureActive && !host.isPaused()) {
                 model.playheadT = extrapolatedPlayhead()
@@ -302,7 +345,9 @@ class TimelineController(
 
     /** 有可见条带时按显示帧外推，避免属性稀疏导致游标时快时慢；无条带时不挂帧以免测试空转。 */
     private fun ensurePlayheadFrames() {
-        if (released || playheadFramePosted || host.isPaused() || isSeeking || densityGestureActive) return
+        if (released || playheadFramePosted || host.isPaused() || isSeeking || densityGestureActive ||
+            !renderMode.resolve().continuousFrameCallbackAllowed
+        ) return
         val strip = host.miniStrip() ?: host.detailStrip() ?: return
         playheadFramePosted = true
         strip.postOnAnimation {
@@ -344,6 +389,7 @@ class TimelineController(
         if (!gestureLock.tryAcquire(GestureLockOwner.TIMELINE) &&
             gestureLock.owner != GestureLockOwner.TIMELINE
         ) return
+        metrics?.recordOperation(TimelineOperationOrigin.USER_SCRUB)
         cancelIdleFill()
         // Scrub 接管前放弃填槽（不二次 restore）；锚点供 snapshot，避免 time-pos 停在邻帧。
         val fillAnchor = cancelPausedAdjacentFill(dispatchRestore = false)
@@ -765,6 +811,7 @@ class TimelineController(
      * @return true 表示已派发 grab 或因 cache/热路径/播放禁 grab 无需再观察该桶
      */
     private fun maybeScheduleIdleFill(treatAsPaused: Boolean = false): Boolean {
+        metrics?.recordOperation(TimelineOperationOrigin.TIMELINE_THUMBNAIL)
         if (densityGestureActive) {
             cancelIdleFill()
             return true
@@ -1413,6 +1460,8 @@ class TimelineController(
         model.playheadT = extrapolatedPlayhead()
         maybeScheduleIdleForPlayheadBucket()
     }
+
+    internal fun ensurePlayheadFramesForTest() = ensurePlayheadFrames()
 
     internal fun extrapolatedPlayheadForTest(): Double = extrapolatedPlayhead()
 }

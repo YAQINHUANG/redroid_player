@@ -7,12 +7,14 @@ import org.junit.Test
 
 class SmbNativeSafetyWiringTest {
 
+    private fun readSource(file: File): String = file.readText().replace("\r\n", "\n")
+
     private val source: String by lazy {
         sequenceOf(
             File("src/main/jni/smb_stream.cpp"),
             File("app/src/main/jni/smb_stream.cpp"),
             File("../src/main/jni/smb_stream.cpp")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     private val pathGuardSource: String by lazy {
@@ -20,14 +22,14 @@ class SmbNativeSafetyWiringTest {
             File("src/main/jni/smb_root_path_guard.cpp"),
             File("app/src/main/jni/smb_root_path_guard.cpp"),
             File("../src/main/jni/smb_root_path_guard.cpp")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     private val activitySource: String by lazy {
         sequenceOf(
             File("src/main/java/is/xyz/mpv/MPVActivity.kt"),
             File("app/src/main/java/is/xyz/mpv/MPVActivity.kt")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     private val mainSource: String by lazy {
@@ -35,7 +37,7 @@ class SmbNativeSafetyWiringTest {
             File("src/main/jni/main.cpp"),
             File("app/src/main/jni/main.cpp"),
             File("../src/main/jni/main.cpp")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     private val mappingSource: String by lazy {
@@ -43,7 +45,7 @@ class SmbNativeSafetyWiringTest {
             File("src/main/jni/smb_error_mapping.cpp"),
             File("app/src/main/jni/smb_error_mapping.cpp"),
             File("../src/main/jni/smb_error_mapping.cpp")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     @Test

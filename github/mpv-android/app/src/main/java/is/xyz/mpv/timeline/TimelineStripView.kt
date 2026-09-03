@@ -50,6 +50,58 @@ class TimelineStripView @JvmOverloads constructor(
     /** 迷你条：短点击开详视图；横滑进 Scrub */
     var miniMode: Boolean = true
 
+    var renderMode: TimelineRenderMode = TimelineRenderMode.CANVAS_A
+        private set
+
+    private var measurementMetrics: TimelineMetrics? = null
+    private var measurementTrace: TimelineTrace? = null
+    private var visibilityBeforeModeGone: Int? = null
+    private var contentDrawCount = 0
+    private var lastActualRenderer = TimelineActualRenderer.CANVAS_A
+
+    internal val layoutFingerprintForTest: TimelineLayoutFingerprint
+        get() = TimelineLayoutFingerprint(
+            left = left,
+            top = top,
+            right = right,
+            bottom = bottom,
+            measuredWidth = measuredWidth,
+            measuredHeight = measuredHeight,
+            visibility = visibility,
+            translationX = translationX,
+            translationY = translationY,
+            z = z,
+        )
+
+    internal val contentDrawCountForTest: Int
+        get() = contentDrawCount
+
+    internal val lastActualRendererForTest: TimelineActualRenderer
+        get() = lastActualRenderer
+
+    internal fun attachMeasurement(metrics: TimelineMetrics?, trace: TimelineTrace?) {
+        measurementMetrics = metrics
+        measurementTrace = trace
+    }
+
+    fun setRenderMode(mode: TimelineRenderMode) {
+        val previousMode = renderMode
+        renderMode = mode
+        if (mode == TimelineRenderMode.PRODUCT_OFF_GONE && previousMode != mode) {
+            visibilityBeforeModeGone = visibility.takeIf { it != View.GONE }
+            visibility = View.GONE
+        } else if (mode == TimelineRenderMode.PRODUCT_OFF_GONE) {
+            visibility = View.GONE
+        } else if (previousMode == TimelineRenderMode.PRODUCT_OFF_GONE) {
+            val previousVisibility = visibilityBeforeModeGone
+            visibilityBeforeModeGone = null
+            if (previousVisibility != null && visibility == View.GONE) {
+                visibility = previousVisibility
+            }
+        }
+        invalidate()
+    }
+
     private val bitmaps = HashMap<Long, Bitmap>()
     private val provisionalFrames = TimelineProvisionalFrameIndex<Bitmap>()
     private var provisionalFallbackEnabled = false
@@ -267,24 +319,40 @@ class TimelineStripView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        val m = model ?: return
-        if (width <= 0 || height <= 0) return
-        m.viewportWidthPx = width.toFloat()
-
-        val rulerH = if (miniMode) {
-            dp(FilmstripSlotGeometry.MINI_RULER_HEIGHT_DP)
-        } else {
-            dp(FilmstripSlotGeometry.DETAIL_RULER_HEIGHT_DP)
+        val resolution = renderMode.resolve()
+        lastActualRenderer = resolution.actualRenderer
+        if (resolution.actualRenderer == TimelineActualRenderer.RENDERNODE_B_UNAVAILABLE) {
+            measurementMetrics?.recordModeDrift()
         }
-        val filmTop = rulerH
-        val filmBottom = height.toFloat()
+        val frameStart = measurementMetrics?.beginFrame()
+        measurementTrace?.begin(TimelineTraceSection.FRAME)
+        try {
+            super.onDraw(canvas)
+            if (!resolution.drawContent) return
+            val m = model ?: return
+            if (width <= 0 || height <= 0) return
+            m.viewportWidthPx = width.toFloat()
+            contentDrawCount++
 
-        canvas.drawRect(0f, 0f, width.toFloat(), rulerH, rulerBgPaint)
-        drawRuler(canvas, m, rulerH, compact = miniMode)
-        canvas.drawRect(0f, filmTop, width.toFloat(), filmBottom, trackBgPaint)
-        drawFilmstrip(canvas, m, filmTop, filmBottom)
-        drawPlayhead(canvas, m, rulerH, filmBottom)
+            val rulerH = if (miniMode) {
+                dp(FilmstripSlotGeometry.MINI_RULER_HEIGHT_DP)
+            } else {
+                dp(FilmstripSlotGeometry.DETAIL_RULER_HEIGHT_DP)
+            }
+            val filmTop = rulerH
+            val filmBottom = height.toFloat()
+
+            canvas.drawRect(0f, 0f, width.toFloat(), rulerH, rulerBgPaint)
+            drawRuler(canvas, m, rulerH, compact = miniMode)
+            canvas.drawRect(0f, filmTop, width.toFloat(), filmBottom, trackBgPaint)
+            drawFilmstrip(canvas, m, filmTop, filmBottom)
+            drawPlayhead(canvas, m, rulerH, filmBottom)
+        } finally {
+            measurementTrace?.end()
+            if (frameStart != null) {
+                measurementMetrics?.endFrame(resolution.actualRenderer, frameStart)
+            }
+        }
     }
 
     private fun drawRuler(canvas: Canvas, m: TimelineCoordinateModel, rulerH: Float, compact: Boolean) {
