@@ -5,6 +5,8 @@
 
 **修订历史:**
 
+- V252 (2026-09-03): 按 Web A `REQUIRED-01/02/03` 完成 TL-PERF-01 Stage 1R1：类型化 run context 与 expected/observed 身份绑定、generation 窗口的 writer admission/seal/drain、计数不变量和 Canvas 热路径 resolution 缓存。当前分支以 `40c5113` 提交并已推送；新鲜 `:app:testDefaultQaUnitTest` 为 `1028` tests、`0` failures、`0` errors、`0` skipped，项目声明的 `:app:testDefaultDebugUnitTest` 别名和 `:app:assembleDefaultDebug` 均成功，当前 x86_64 Debug APK SHA-256=`21277156E77AAF72C9DCF5005D7326A03C62A69442DC7DF0AF5425E99D16D9CE`。新 SHA 的 Web A 复审未发送：本地浏览器预检及一次会话重置后仍返回 `failed to write kernel assets: 系统找不到指定的路径。 (os error 3)`，不能确认网页账号/Project/Pro，也不能使用旧 SHA 结论；Web A 节点为 `【网页交接条件阻断】`。HWC/Composer 和有效逐帧采集链路按用户决定保持 `DEFERRED / NOT_RUN`，`ZERO_STUTTER`、目标设备、NAS、候选和最终集成门禁不变。
+
 - V251 (2026-09-03): 修复 Windows 工作树 CRLF 导致的 4 项源契约测试误报：3 个测试读取器统一将 CRLF 归一化为 LF，
   不改变 C++/Native/播放器实现。新鲜 `:app:testDefaultQaUnitTest` 为 `1018` tests、`0` failures、`0` errors、
   `0` skipped；项目声明的 `:app:testDefaultDebugUnitTest` 别名和 `:app:assembleDefaultDebug` 均成功。Debug APK
