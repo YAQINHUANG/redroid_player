@@ -32,6 +32,21 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var drawerAdapter: DrawerAdapter
     private lateinit var drawerToggle: ActionBarDrawerToggle
 
+    // DEF-01：与 HomeFragment 相同的本地 picked 接回播放。
+    private val localPickLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val path = result.data?.getStringExtra("path")
+            if (!path.isNullOrBlank() && !path.contains('\u0000')) {
+                val intent = android.content.Intent(
+                    android.content.Intent.ACTION_VIEW, android.net.Uri.fromFile(java.io.File(path))).apply {
+                    setClass(this@HomeActivity, `is`.xyz.mpv.MPVActivity::class.java)
+                }
+                startActivity(intent)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
@@ -116,7 +131,7 @@ class HomeActivity : AppCompatActivity() {
                 // 已在首页
             }
             DrawerItemType.LOCAL -> {
-                startActivity(Intent(this, FilePickerActivity::class.java))
+                localPickLauncher.launch(Intent(this, FilePickerActivity::class.java))
             }
             DrawerItemType.RECYCLE_BIN -> {
                 startActivity(Intent(this, RecycleBinActivity::class.java))

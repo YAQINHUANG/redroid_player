@@ -1438,7 +1438,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private suspend fun resolveDeleteTarget(uri: String): CurrentDeleteTarget? = withContext(Dispatchers.IO) {
-        val parsed = when (val result = PlaybackOrigin.parse(uri)) {
+        // DEF-02：resolveUri 把 file:// 规范化为纯绝对路径，PlaybackOrigin 只识别带
+        // scheme 的 URI；本地路径先包回 file:// 再解析，否则删除按钮永远不可用。
+        val normalized = if (uri.startsWith("/")) Uri.fromFile(File(uri)).toString() else uri
+        val parsed = when (val result = PlaybackOrigin.parse(normalized)) {
             is PlaybackOrigin.ParseResult.Valid -> result.origin
             is PlaybackOrigin.ParseResult.Invalid -> return@withContext null
         }

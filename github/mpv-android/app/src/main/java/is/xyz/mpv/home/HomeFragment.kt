@@ -7,10 +7,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import java.io.File
 import `is`.xyz.mpv.MPVActivity
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.FilePickerActivity
@@ -38,6 +41,20 @@ class HomeFragment : Fragment() {
     private lateinit var recentAdapter: RecentAdapter
     private lateinit var recentEmptyState: View
 
+    // DEF-01：本地选择器是结果型入口，picked 路径必须接回播放，否则选完无反应。
+    private val localPickLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == AppCompatActivity.RESULT_OK) {
+            val path = result.data?.getStringExtra("path")
+            if (!path.isNullOrBlank() && !path.contains('\u0000')) {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.fromFile(File(path))).apply {
+                    setClass(requireContext(), MPVActivity::class.java)
+                }
+                startActivity(intent)
+            }
+        }
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         return inflater.inflate(R.layout.fragment_home, container, false)
     }
@@ -57,7 +74,7 @@ class HomeFragment : Fragment() {
         recentRecycler.adapter = recentAdapter
 
         view.findViewById<View>(R.id.btnBrowseLocal).setOnClickListener {
-            startActivity(Intent(requireContext(), FilePickerActivity::class.java))
+            localPickLauncher.launch(Intent(requireContext(), FilePickerActivity::class.java))
         }
         view.findViewById<View>(R.id.btnBrowseNas).setOnClickListener {
             startActivity(Intent(requireContext(), FileBrowserActivity::class.java))
