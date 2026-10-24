@@ -21186,8 +21186,8 @@
     },
     {
       "path": "docs/provenance/delivery-20261024/workspace-checkpoint/independent-checkpoint-review.json",
-      "bytes": 9530,
-      "sha256": "b2750fb7236f5caaffdbfdb3251f3fb608b9c3d0b5ef2b9a11898a75b2236be7",
+      "bytes": 10718,
+      "sha256": "b611de2a441725ef6e075407c557659f977f38047335df0bfd446945a959e715",
       "reason": "checkpoint-handoff-record"
     },
     {
@@ -24972,5 +24972,5 @@
     }
   ],
   "fileCount": 4161,
-  "totalBytes": 115854001
+  "totalBytes": 115855189
 }
