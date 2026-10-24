@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.DecodeModePanelTokenTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:26.015Z" hostname="PC-Qin" time="0.096">
+  <properties/>
+  <testcase name="productionSource_hasNoIndigoHardcode" classname="is.xyz.mpv.player.DecodeModePanelTokenTest" time="0.03"/>
+  <testcase name="selectedColor_matchesUiAccToken" classname="is.xyz.mpv.player.DecodeModePanelTokenTest" time="0.031"/>
+  <testcase name="unselectedColor_isSemiTransparentWhite" classname="is.xyz.mpv.player.DecodeModePanelTokenTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

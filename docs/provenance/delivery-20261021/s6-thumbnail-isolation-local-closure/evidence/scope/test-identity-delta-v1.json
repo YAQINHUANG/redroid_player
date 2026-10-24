@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "comparison": "actual testcase identity Counter, no baseline rerun or PASS reuse",
+  "runs": [
+    {
+      "prior": "timeline-jvm-02",
+      "current": "timeline-jvm-01",
+      "priorTests": 252,
+      "currentTests": 267,
+      "addedCount": 15,
+      "removedCount": 0,
+      "added": [
+        [
+          "is.xyz.mpv.timeline.ThumbnailMemoryCacheTest",
+          "is.xyz.mpv.timeline.ThumbnailMemoryCacheTest",
+          "removeNamespace_preservesForeignEntries_andCorrectByteBudget"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "idleRawAlreadyReturned_mediaSwitch_doesNotMutateNewIdleBatch"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "releaseTwice_withPostedIdleRaw_doesNotResurrectCacheOrView"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "releaseTwice_withPostedWorkerFrames_destroysOnce_andSetterCannotRevive"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "idleRawAlreadyReturned_globalGateGap_dropsApply_withoutRecycling"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "globalGateGap_blocksCachedReadsAndNewOldMediaRequests_thenBRefills"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "seekFreezeRawAlreadyReturned_mediaSwitch_doesNotShowOldFreezeOrSeek"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "seekSlotRawAlreadyReturned_gateGap_doesNotPutOrAdvance_thenNewBCompletesSlot"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "postedWorkerFrames_globalGateGap_rejectsWritesAndDoneSideEffects"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "uriChangeWithoutGateChange_retiresOldNamespace"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "sameController_AFill_switchB_realRefresh_noA_andBRefills"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "hundredMediaSwitches_retireOwnedReferences_preserveForeignNamespace"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "sameUri_reloadInvalidates_butRepeatedSetterPreservesFilledSlots"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "oldWorkerDone_doesNotClearNewBatchOrDuplicateItsRequests"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineThumbnailKeysTest",
+          "is.xyz.mpv.timeline.TimelineThumbnailKeysTest",
+          "namespaces_separateSameBucket_andKeepTimeAlignment"
+        ]
+      ],
+      "removed": [],
+      "duplicates": []
+    },
+    {
+      "prior": "full-jvm-02",
+      "current": "full-jvm-01",
+      "priorTests": 1208,
+      "currentTests": 1223,
+      "addedCount": 15,
+      "removedCount": 0,
+      "added": [
+        [
+          "is.xyz.mpv.timeline.ThumbnailMemoryCacheTest",
+          "is.xyz.mpv.timeline.ThumbnailMemoryCacheTest",
+          "removeNamespace_preservesForeignEntries_andCorrectByteBudget"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "idleRawAlreadyReturned_mediaSwitch_doesNotMutateNewIdleBatch"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "releaseTwice_withPostedIdleRaw_doesNotResurrectCacheOrView"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "releaseTwice_withPostedWorkerFrames_destroysOnce_andSetterCannotRevive"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "idleRawAlreadyReturned_globalGateGap_dropsApply_withoutRecycling"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "globalGateGap_blocksCachedReadsAndNewOldMediaRequests_thenBRefills"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "seekFreezeRawAlreadyReturned_mediaSwitch_doesNotShowOldFreezeOrSeek"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+          "seekSlotRawAlreadyReturned_gateGap_doesNotPutOrAdvance_thenNewBCompletesSlot"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "postedWorkerFrames_globalGateGap_rejectsWritesAndDoneSideEffects"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "uriChangeWithoutGateChange_retiresOldNamespace"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "sameController_AFill_switchB_realRefresh_noA_andBRefills"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "hundredMediaSwitches_retireOwnedReferences_preserveForeignNamespace"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "sameUri_reloadInvalidates_butRepeatedSetterPreservesFilledSlots"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+          "oldWorkerDone_doesNotClearNewBatchOrDuplicateItsRequests"
+        ],
+        [
+          "is.xyz.mpv.timeline.TimelineThumbnailKeysTest",
+          "is.xyz.mpv.timeline.TimelineThumbnailKeysTest",
+          "namespaces_separateSameBucket_andKeepTimeAlignment"
+        ]
+      ],
+      "removed": [],
+      "duplicates": []
+    }
+  ]
+}

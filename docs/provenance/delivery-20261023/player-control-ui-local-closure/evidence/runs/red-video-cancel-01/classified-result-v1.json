@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "REAL_VIDEO_LOCK_AND_PIP_CANCEL_RED",
+  "counts": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "gradleExit": 1,
+  "rawHelperExit": 1,
+  "terminalExit": 1,
+  "sourceBinding": {
+    "sourceFiles": 1933,
+    "sourceBytes": 166411505,
+    "manifestSha256": "8495fc086e3eb6f6dd7b1e81848bba65a66d09c35b46221d515df016bd95f29d",
+    "packageSha256": "a68bb47ff31082d33e32db888e36f26ee410a6bd7f92c855fdcc5791299beb37",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "originalSourceUnchanged": true,
+  "actualPath": "Original MPVActivity.initListeners player OnTouchListener -> real TouchGestures -> external observer. Actual Activity.scheduleLongPressCheck/longPressHandler/runnable and real root dispatch retained. No recorder player listener replacement.",
+  "positiveControls": [
+    "Normal actual VIDEO owner acquired",
+    "Normal500ms LongPressSpeed1.0 and UP0.0 observed for each scenario",
+    "Actual Activity OS PiP getter true before PiP branch"
+  ],
+  "observed": [
+    {
+      "mode": "lock",
+      "ownerAfterRepeatedHide": "VIDEO",
+      "speedAfter500ms": [
+        1.0
+      ]
+    },
+    {
+      "mode": "actual PiP",
+      "ownerAfterRepeatedHide": "VIDEO",
+      "speedAfter500ms": [
+        1.0
+      ]
+    }
+  ],
+  "cause": "Original player listener rejects lockedUI CANCEL before retiring accepted VIDEO or delivering cancellation to TouchGestures. UiGate remains foreground, so existing scheduled long press fires.",
+  "limit": "This input had metrics and long-press control but no syncSettings/MOVE proof; it does not close cancellation-coordinate behavior. A separate settings/MOVE-positive coordinate trace follows before implementation.",
+  "notRun": [
+    "GREEN after fix",
+    "related",
+    "QA",
+    "Debug",
+    "device",
+    "Native",
+    "Git"
+  ]
+}

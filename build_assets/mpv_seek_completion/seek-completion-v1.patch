@@ -1,0 +1,416 @@
+diff --git a/demux/demux.c b/demux/demux.c
+--- a/demux/demux.c
++++ b/demux/demux.c
+@@ -26,6 +26,12 @@
+ #include <string.h>
+ #include <sys/stat.h>
+ #include <sys/types.h>
++
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++#include <limits.h>
++#include <poll.h>
++#include <sys/socket.h>
++#endif
+ 
+ #include "cache.h"
+ #include "config.h"
+@@ -2518,6 +2524,48 @@
+     mp_mutex_lock(&in->lock);
+ }
+ 
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++// 只观察真实调用；测试门使用继承的 socket，不写文件或制造完成结果。
++static int seek_test_fd(void)
++{
++    const char *text = getenv("NASPLAYER_SEEK_TEST_DEMUX_FD");
++    if (!text || !text[0])
++        return -1;
++    char *end;
++    long value = strtol(text, &end, 10);
++    return !*end && value >= 3 && value <= INT_MAX ? value : -1;
++}
++
++void demux_seek_test_observe(char phase, double pts, int flags)
++{
++    int fd = seek_test_fd();
++    if (fd < 0)
++        return;
++    char message[96];
++    int length = snprintf(message, sizeof(message), "%c %.17g %d\n", phase, pts, flags);
++    if (length > 0 && (size_t)length < sizeof(message))
++        send(fd, message, length, MSG_DONTWAIT | MSG_NOSIGNAL);
++}
++
++static bool seek_test_gate(double pts, int flags)
++{
++    int fd = seek_test_fd();
++    char command;
++    // A 只在真正低层 seek 即将调用时消费；未 arm 时不阻塞。
++    if (fd < 0 || recv(fd, &command, 1, MSG_DONTWAIT) != 1 || command != 'A')
++        return false;
++    demux_seek_test_observe('D', pts, flags);
++    struct pollfd gate = {.fd = fd, .events = POLLIN};
++    int ready = poll(&gate, 1, 5000);
++    bool released = ready > 0 && (gate.revents & POLLIN) &&
++        recv(fd, &command, 1, MSG_DONTWAIT) == 1 && command == 'R';
++    // 超时/断链是夹具失败观察，仍执行原 seek，不能冒充任何完成。
++    if (!released)
++        demux_seek_test_observe('T', pts, flags);
++    return true;
++}
++#endif
++
+ static void execute_seek(struct demux_internal *in)
+ {
+     int flags = in->seek_flags;
+@@ -2542,8 +2590,16 @@
+ 
+     MP_VERBOSE(in, "execute seek (to %f flags %d)\n", pts, flags);
+ 
+-    if (in->d_thread->desc->seek)
++    if (in->d_thread->desc->seek) {
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        bool gated = seek_test_gate(pts, flags);
++#endif
+         in->d_thread->desc->seek(in->d_thread, pts, flags);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        if (gated)
++            demux_seek_test_observe('E', pts, flags);
++#endif
++    }
+ 
+     MP_VERBOSE(in, "seek done\n");
+ 
+diff --git a/demux/demux.h b/demux/demux.h
+--- a/demux/demux.h
++++ b/demux/demux.h
+@@ -125,6 +125,11 @@
+ };
+ 
+ struct demuxer;
++
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++// 准备夹具只记录实际队列/执行点；普通构建不导出测试入口。
++void demux_seek_test_observe(char phase, double pts, int flags);
++#endif
+ struct timeline;
+ 
+ /**
+diff --git a/player/playloop.c b/player/playloop.c
+--- a/player/playloop.c
++++ b/player/playloop.c
+@@ -456,6 +456,9 @@
+ {
+     struct seek_params *seek = &mpctx->seek;
+ 
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    demux_seek_test_observe('Q', amount, flags);
++#endif
+     mp_wakeup_core(mpctx);
+ 
+     if (type != MPSEEK_CHAPTER) {
+@@ -517,6 +520,9 @@
+                 mpctx->ao_chain && !mpctx->restart_complete)
+                 return;
+         }
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        demux_seek_test_observe('P', mpctx->seek.amount, mpctx->seek.flags);
++#endif
+         mp_seek(mpctx, mpctx->seek);
+         mpctx->seek = (struct seek_params){0};
+     }
+diff --git a/video/out/vo.c b/video/out/vo.c
+--- a/video/out/vo.c
++++ b/video/out/vo.c
+@@ -22,6 +22,13 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++#include <inttypes.h>
++#include <limits.h>
++#include <poll.h>
++#include <sys/socket.h>
++#endif
+ 
+ #include "mpv_talloc.h"
+ 
+@@ -171,12 +178,85 @@
+     struct vo_frame *frame_queued;  // should be drawn next
+     int req_frames;                 // VO's requested value of num_frames
+     uint64_t current_frame_id;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    // 仅夹具身份；reset cut 采自原有 frame ID，不是生产所有权或完成状态。
++    int seek_test_fd;
++    uint64_t seek_test_vo_id;
++    uint64_t seek_test_reset_cut;
++#endif
+ 
+     double display_fps;
+     double reported_display_fps;
+ 
+     struct stats_ctx *stats;
+ };
++
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++struct vo_seek_test_tuple {
++    uint64_t reset_cut;
++    uint64_t frame_id;
++};
++
++static int vo_seek_test_fd(void)
++{
++    const char *text = getenv("NASPLAYER_SEEK_TEST_VO_FD");
++    if (!text || !text[0])
++        return -1;
++    char *end;
++    long value = strtol(text, &end, 10);
++    return !*end && value >= 3 && value <= INT_MAX ? value : -1;
++}
++
++static uint64_t vo_seek_test_next_id(void)
++{
++    // 序号只标记真实 VO 分配事件；耗尽只使夹具失效，不改播放器计数。
++    static atomic_uint_fast64_t issued;
++    uint_fast64_t previous = atomic_load_explicit(&issued, memory_order_relaxed);
++    while (previous < UINT64_MAX) {
++        if (atomic_compare_exchange_weak_explicit(&issued, &previous, previous + 1,
++                memory_order_relaxed, memory_order_relaxed))
++            return previous + 1;
++    }
++    return 0;
++}
++
++static void vo_seek_test_observe(struct vo_internal *in, char phase,
++                                struct vo_seek_test_tuple tuple, unsigned flags)
++{
++    if (in->seek_test_fd < 0)
++        return;
++    char message[192];
++    int length = snprintf(message, sizeof(message),
++        "%c %"PRIu64" %"PRIu64" %"PRIu64" 0 0 %u\n",
++        phase, in->seek_test_vo_id, tuple.reset_cut, tuple.frame_id, flags);
++    if (length > 0 && (size_t)length < sizeof(message))
++        send(in->seek_test_fd, message, length, MSG_DONTWAIT | MSG_NOSIGNAL);
++}
++
++// 只能在原锁外调用。AF/AR 分别选择 frame/RESET，不消费另一种待用 arm。
++static void vo_seek_test_gate(struct vo_internal *in, char phase,
++                             struct vo_seek_test_tuple tuple, unsigned flags,
++                             bool eligible)
++{
++    if (in->seek_test_fd < 0)
++        return;
++    char command[2];
++    bool armed = eligible && recv(in->seek_test_fd, command, sizeof(command),
++        MSG_PEEK | MSG_DONTWAIT | MSG_TRUNC) == 2 && command[0] == 'A' && command[1] == phase;
++    if (armed)
++        armed = recv(in->seek_test_fd, command, sizeof(command), MSG_DONTWAIT) == 2;
++    vo_seek_test_observe(in, phase, tuple, flags | (armed ? 256 : 0));
++    if (!armed)
++        return;
++    struct pollfd gate = {.fd = in->seek_test_fd, .events = POLLIN};
++    int ready = poll(&gate, 1, 2000);
++    bool released = ready > 0 && (gate.revents & POLLIN) &&
++        recv(in->seek_test_fd, command, sizeof(command), MSG_DONTWAIT) == 1 && command[0] == 'R';
++    // T 是超时/断链/协议错误；仍走原 driver，不能冒充退役或完成。
++    if (!released)
++        vo_seek_test_observe(in, 'T', tuple, flags | 256);
++}
++#endif
+ 
+ extern const struct m_sub_options gl_video_conf;
+ 
+@@ -260,6 +340,9 @@
+ 
+     mp_mutex_destroy(&vo->in->lock);
+     mp_cond_destroy(&vo->in->wakeup);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    vo_seek_test_observe(vo->in, 'Z', (struct vo_seek_test_tuple){0}, 0);
++#endif
+     talloc_free(vo);
+ }
+ 
+@@ -296,6 +379,12 @@
+         .estimated_vsync_jitter = -1,
+         .stats = stats_ctx_create(vo, global, "vo"),
+     };
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    vo->in->seek_test_fd = vo_seek_test_fd();
++    vo->in->seek_test_vo_id = vo->in->seek_test_fd >= 0 ? vo_seek_test_next_id() : 0;
++    vo_seek_test_observe(vo->in, vo->in->seek_test_vo_id ? 'C' : 'T',
++                         (struct vo_seek_test_tuple){0}, 0);
++#endif
+     mp_dispatch_set_wakeup_fn(vo->in->dispatch, dispatch_wakeup_cb, vo);
+     mp_mutex_init(&vo->in->lock);
+     mp_cond_init(&vo->in->wakeup);
+@@ -698,8 +787,21 @@
+     in->hasframe_rendered = false;
+     in->drop_count = 0;
+     in->delayed_count = 0;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    bool test_deleted = in->frame_queued != NULL;
++    struct vo_seek_test_tuple test_removed = {0};
++    if (test_deleted) {
++        test_removed = (struct vo_seek_test_tuple){
++            in->frame_queued->seek_test_reset_cut, in->frame_queued->frame_id};
++        vo_seek_test_observe(in, 'X', test_removed, 0);
++    }
++#endif
+     talloc_free(in->frame_queued);
+     in->frame_queued = NULL;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    if (test_deleted)
++        vo_seek_test_observe(in, 'x', test_removed, 2);
++#endif
+     in->current_frame_id += VO_MAX_REQ_FRAMES + 1;
+     // don't unref current_frame; we always want to be able to redraw it
+     if (in->current_frame) {
+@@ -881,6 +983,11 @@
+     in->hasframe = true;
+     frame->frame_id = ++(in->current_frame_id);
+     in->frame_queued = frame;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    frame->seek_test_reset_cut = in->seek_test_reset_cut;
++    vo_seek_test_observe(in, 'Q', (struct vo_seek_test_tuple){
++        frame->seek_test_reset_cut, frame->frame_id}, 16);
++#endif
+     in->wakeup_pts = frame->display_synced
+                    ? 0 : frame->pts + MPMAX(frame->duration, 0);
+     wakeup_locked(vo);
+@@ -918,12 +1025,21 @@
+     struct vo_internal *in = vo->in;
+     struct vo_frame *frame = NULL;
+     bool more_frames = false;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    bool test_queued = false;
++    bool test_local = false;
++    struct vo_seek_test_tuple test_frame = {0};
++    unsigned test_flags = 0;
++#endif
+ 
+     update_display_fps(vo);
+ 
+     mp_mutex_lock(&in->lock);
+ 
+     if (in->frame_queued) {
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        test_queued = true;
++#endif
+         talloc_free(in->current_frame);
+         in->current_frame = in->frame_queued;
+         in->frame_queued = NULL;
+@@ -936,6 +1052,12 @@
+ 
+     frame = vo_frame_ref(in->current_frame);
+     mp_assert(frame);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    test_local = true;
++    test_frame = (struct vo_seek_test_tuple){frame->seek_test_reset_cut, frame->frame_id};
++    test_flags = test_queued ? 16 : 0;
++    vo_seek_test_observe(in, 'L', test_frame, test_flags);
++#endif
+ 
+     if (frame->display_synced) {
+         frame->pts = 0;
+@@ -1006,7 +1128,13 @@
+ 
+         stats_time_start(in->stats, "video-draw");
+ 
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        vo_seek_test_gate(in, 'F', test_frame, test_flags, test_queued);
++#endif
+         in->visible = vo->driver->draw_frame(vo, frame);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        vo_seek_test_observe(in, 'd', test_frame, test_flags);
++#endif
+ 
+         stats_time_end(in->stats, "video-draw");
+ 
+@@ -1014,7 +1142,13 @@
+ 
+         stats_time_start(in->stats, "video-flip");
+ 
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        vo_seek_test_observe(in, 'V', test_frame, test_flags);
++#endif
+         vo->driver->flip_page(vo);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        vo_seek_test_observe(in, 'v', test_frame, test_flags);
++#endif
+ 
+         struct vo_vsync_info vsync = {
+             .last_queue_display_time = -1,
+@@ -1064,8 +1198,19 @@
+     mp_cond_broadcast(&in->wakeup); // for vo_wait_frame()
+ 
+ done:
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    if (test_local) {
++        test_flags |= in->dropped_frame ? 1 : 0;
++        test_flags |= (!(vo->driver->caps & VO_CAP_FRAMEOWNER) || in->dropped_frame) ? 2 : 4;
++        vo_seek_test_observe(in, 'K', test_frame, test_flags);
++    }
++#endif
+     if (!(vo->driver->caps & VO_CAP_FRAMEOWNER) || in->dropped_frame)
+         talloc_free(frame);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    if (test_local)
++        vo_seek_test_observe(in, 'f', test_frame, test_flags);
++#endif
+     mp_mutex_unlock(&in->lock);
+ 
+     return more_frames;
+@@ -1172,13 +1317,25 @@
+         vo->want_redraw = false;
+         bool redraw = in->request_redraw;
+         bool send_reset = in->send_reset;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        struct vo_seek_test_tuple test_reset = {in->seek_test_reset_cut, 0};
++        if (send_reset)
++            vo_seek_test_observe(in, 'B', test_reset, 32);
++#endif
+         in->send_reset = false;
+         bool send_pause = in->paused != vo_paused;
+         vo_paused = in->paused;
+         mp_mutex_unlock(&in->lock);
+ 
+-        if (send_reset)
++        if (send_reset) {
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++            vo_seek_test_gate(in, 'R', test_reset, 32, true);
++#endif
+             vo->driver->control(vo, VOCTRL_RESET, NULL);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++            vo_seek_test_observe(in, 'r', test_reset, 32);
++#endif
++        }
+         if (send_pause)
+             vo->driver->control(vo, vo_paused ? VOCTRL_PAUSE : VOCTRL_RESUME, NULL);
+         if (wait_until > now && redraw) {
+@@ -1282,6 +1439,10 @@
+     forget_frames(vo);
+     reset_vsync_timings(vo);
+     in->send_reset = true;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    in->seek_test_reset_cut = in->current_frame_id;
++    vo_seek_test_observe(in, 'S', (struct vo_seek_test_tuple){in->seek_test_reset_cut, 0}, 32);
++#endif
+     wakeup_locked(vo);
+     mp_mutex_unlock(&in->lock);
+ }
+diff --git a/video/out/vo.h b/video/out/vo.h
+--- a/video/out/vo.h
++++ b/video/out/vo.h
+@@ -283,6 +283,10 @@
+     // drops or reconfigs will keep the guarantee.
+     // The ID is never 0 (unless num_frames==0). IDs are strictly monotonous.
+     uint64_t frame_id;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    // 原 queue 点捕获 reset cut；vo_frame_ref 按原结构复制，锁外不读最新帧。
++    uint64_t seek_test_reset_cut;
++#endif
+ };
+ 
+ // Presentation feedback. See get_vsync() for how backends should fill this

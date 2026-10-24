@@ -1,0 +1,43 @@
+{
+  "recordedAtUtc": "2026-10-19T10:56:19.9688743Z",
+  "authority": "Root orchestrator explicit C4 and C5 instruction in this task",
+  "sourceDraftSha256": "49A72FF63727E16424EABB72DEA545AA0FBC05E824EE193880EE38F04968FB89",
+  "independentReviewSha256": "D187CD76CD813C2A592CB3C1643AE6BD0F4FB64EBB3744BB213E4816E6DC0944",
+  "independentReviewVerdict": "PASS_PLAN_ONLY_LIMITED_DIAGNOSIS_SCOPE",
+  "criticalCount": 0,
+  "requiredCount": 0,
+  "localC4": "IMPLEMENTABLE_BOUNDED_READONLY_DIAGNOSIS",
+  "freezeReference": "C5-R1-RETAINED-READONLY-DIAG-20261019-32db9a04-V1",
+  "scopeX": "X-R1-RETAINED-READONLY-DIAG-20261019-32db9a04-V1",
+  "riskLevel": "L2_BOUNDED_TEST_INFRASTRUCTURE",
+  "onlyAuthorized": "Exact four authenticated marker reads at most 2 MiB each and validated temp metadata only, no-restart on existing PID 9073 and bound startTicks",
+  "backgroundOnly": "R0 and original delivery freezes do not authorize this scope",
+  "scopeAllowlist": [
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+    "github/mpv-android/app/src/androidTest/AndroidManifest.xml",
+    "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.h",
+    "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.cpp",
+    "github/mpv-android/app/src/test/cpp/r1_retained_readonly_test.cpp",
+    "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+    "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1"
+  ],
+  "implementation": "NOT_RUN",
+  "hostAndKotlinTests": "NOT_RUN",
+  "wrapperAndApkBuild": "NOT_RUN",
+  "namespaceAndAbiRuntime": "NOT_RUN",
+  "device": "NOT_RUN",
+  "r1": "CHANGES_REQUIRED",
+  "typedJniAndS2": "NOT_PASSED",
+  "gatedCandidateSha": "NOT_CREATED",
+  "rcAndFinal": "NOT_COMPLETED",
+  "t01OrderException": "NOT_ENABLED",
+  "prohibited": [
+    "recover or clear four records",
+    "production/native-core/third-party/Gradle changes",
+    "expanded reads or mutation",
+    "restart/reinstall target App",
+    "ordinary runner or library-load fallback"
+  ],
+  "requiredReturnToDesign": "Any production-core change, expanded reads, writes, or frozen-contract change"
+}

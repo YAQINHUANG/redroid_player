@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T13:01:26.781531+00:00",
+  "classification": "REVIEWER_COUNTER_SCRIPT_FIX_SUPPLEMENT",
+  "firstErrorPath": "tmp/data/delivery-20261021/root-directory-identity/reviewer-evidence-verifier-first-error-v1.json",
+  "firstErrorSha256": "A42E5D430A5611C26C4C7F4B3464FBDA4AAF33F8F1240C062F5759DC9671A2AF",
+  "correctedAlgorithm": "直接解析原XML构造(suite,classname,method)身份列表Counter；从source-before-01和当前两个测试文件的@Test fun声明生成同形列表Counter；expected=baseline.copy(); expected.subtract(oldSourceTargets); expected.update(currentSourceTargets); 精确比较expected==current。",
+  "metadataIdentityFilesUsedAsInput": false,
+  "source": [
+    {
+      "class": "is.xyz.mpv.smb.SmbRepositoryTest",
+      "beforeMethods": 21,
+      "currentMethods": 30,
+      "beforeSha256": "749CC16A9607F4A9951433E2CF5078A6B67D964C4BC2D3835CEC9990F8AB95B1",
+      "currentSha256": "991190E6B7DB356A1BBCD8EBCB3407C6FB0D00AF884118B161CDC033269FD20B"
+    },
+    {
+      "class": "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest",
+      "beforeMethods": 13,
+      "currentMethods": 15,
+      "beforeSha256": "C38DAEF7EAFCF80663A06040C7617F43F91ECF424355858B3B91C2DC5B42D88B",
+      "currentSha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98"
+    }
+  ],
+  "baseline": {
+    "path": "tmp/data/delivery-20261021/s3-compression/amendment-full-01/test-results",
+    "suites": 173,
+    "tests": 1173,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "full": {
+    "path": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results",
+    "suites": 173,
+    "tests": 1184,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "related": {
+    "path": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results",
+    "suites": 10,
+    "tests": 145,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "oldSourceTargets": 34,
+  "currentSourceTargets": 45,
+  "baselineSourceTargetsEachOnce": true,
+  "relatedAndFullCurrent45EachOnce": true,
+  "baselineMinusOldSourcePlusCurrentSourceEqualsFull": true,
+  "missing": 0,
+  "extra": 0,
+  "netNewMethods": 11,
+  "diagnosticRenameCount": 1,
+  "verdict": "PASS_INDEPENDENT_RAW_XML_AND_SOURCE_STRONG_IDENTITY_CHECK",
+  "testsBuildOrProductChanges": false,
+  "supersededReviewDraftSha256": "E022CC95CB5703805D5FCEEBFC25C9DE993554EFF77CED56DD6A426EAB65021B"
+}

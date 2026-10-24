@@ -1,0 +1,6 @@
+{
+  "oldPackageUntouched": true,
+  "classification": "FIXTURE_VARIABLE_VALIDATION_FAILURE",
+  "correction": "package-control-first-error.json中./推测错误；以实际复现异常为准",
+  "actualCause": "PowerShell变量不区分大小写；foreach的$name与ValidatePattern参数$Name重名，赋source-before.json触发验证。已改evidenceName"
+}

@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "status": "PARTIAL_AUTH_NULL_FIX_REACHED_NEW_SPLIT_ZIP_PRODUCT_FAILURE_STOPPED",
+  "freezeReference": "C5-ARCHIVE-MISSING-PASSWORD-FIX-20261023-32db9a04-V1",
+  "sourceAfter": [
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "bytes": 84245,
+      "sha256": "0da97520c1a990cc95121534a8765e6f6af138fbbf53ec554ef8742a023dbdbc"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "bytes": 140641,
+      "sha256": "a29dfde45201fd36fb7c1c0dce86aa3fa6040ecc567ccaf08ec09a881616cf60"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "bytes": 11285,
+      "sha256": "b3bdbfb0d2601e8d481d39676fcabaf86abcaaad172184afb0255823855dc289"
+    }
+  ],
+  "matrix32": [
+    {
+      "id": "F-Z01/positive",
+      "status": "PASS"
+    },
+    {
+      "id": "F-Z01/missing-password",
+      "status": "PASS"
+    },
+    {
+      "id": "F-Z01/wrong-password",
+      "status": "PASS"
+    },
+    {
+      "id": "F-Z01/cancel",
+      "status": "PASS"
+    },
+    {
+      "id": "F-Z01/conflict",
+      "status": "PASS"
+    },
+    {
+      "id": "F-Z01/foreign",
+      "status": "PASS"
+    },
+    {
+      "id": "F-Z02/positive",
+      "status": "FAIL"
+    },
+    {
+      "id": "F-Z02/missing-password",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-Z02/wrong-password",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-Z02/missing-volume",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-Z02/damaged-volume",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-Z02/cancel",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-Z02/conflict",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-Z02/foreign",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R01/positive",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R01/missing-volume",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R01/damaged-volume",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R01/cancel",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R01/conflict",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R01/foreign",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R02/positive",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R02/missing-volume",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R02/damaged-volume",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R02/cancel",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R02/conflict",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "F-R02/foreign",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "rar5-stored-control/positive",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "rar5-stored-control/missing-volume",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "rar5-stored-control/damaged-volume",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "rar5-stored-control/cancel",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "rar5-stored-control/conflict",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "rar5-stored-control/foreign",
+      "status": "NOT_RUN"
+    }
+  ],
+  "matrixCounts": {
+    "PASS": 6,
+    "FAIL": 1,
+    "NOT_RUN": 25
+  },
+  "focusedGreenOnly": [
+    {
+      "id": "null-password",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "empty-password",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "correct-chinese",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "wrong-chinese",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "plain-zip-null",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "invalid-structure",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "canceled-null",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "pending-cancel-null",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "remote-network-first",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "source-identity-first",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "foreign-storage-first",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    },
+    {
+      "id": "empty-active-null",
+      "status": "NOT_RUN",
+      "provenance": "GREEN_ONLY",
+      "reason": "原32先执行，在F-Z02阳性首错停止，未调用聚焦函数"
+    }
+  ],
+  "missingPasswordRuntime": {
+    "oldRun": "product-host-01",
+    "oldActual": 106,
+    "newRun": "product-host-02",
+    "newActual": 100,
+    "expected": 100,
+    "sameFrozenSingleArchive": true,
+    "correctChineseAll3Files163865Bytes": "PASS_ALL_BYTES_CRC_SHA_PATHS_DIRECTORIES",
+    "wrongPassword": 101,
+    "cancel": 12,
+    "conflict": 15,
+    "foreign": 4,
+    "fullSingleZipNegativeProtectionAssertions": "PASSED_THIS_RUN_INCLUDING_NEW_OBJECT_SETS_AND_HANDLES"
+  },
+  "nextFirstFailure": {
+    "id": "F-Z02/positive",
+    "phase": "real Bridge inspect with correct fixed Chinese password",
+    "actualCode": 103,
+    "actualName": "UNSUPPORTED_FORMAT",
+    "entries": 0,
+    "volumes": 0,
+    "expectedCode": 0,
+    "fixture": "已Root准入独立.NET+同jar完整解压过的精确EOCD派生原生3卷，不是旧0计数原件",
+    "rawLines": [
+      526,
+      533,
+      534
+    ],
+    "rootCause": "UNKNOWN_REQUIRES_ROOT_FINDING_REVIEW",
+    "sourceOriginalAndMemoryProtected": "format_inspect在返回错误码后已执行format_protected及无写断言",
+    "positiveAllOutputAssertions": "NOT_RUN_INSPECT_FAILED"
+  },
+  "oldInspect": {
+    "identityMatrix": "56 cases failures0",
+    "rawBoundaryPass": [
+      "RAW-READ",
+      "RAW-SEEK",
+      "RAW-INVALID",
+      "RAW-ERROR",
+      "RAW-CANCEL",
+      "RAW-IDENTITY",
+      "RAW-LIFETIME"
+    ],
+    "AExtractionPass": [
+      "A-H01",
+      "A-C01",
+      "A-C02",
+      "A-C04",
+      "A-C05",
+      "A-V01",
+      "A-V02",
+      "A-C03",
+      "A-C06",
+      "A-S01",
+      "A-S02"
+    ]
+  },
+  "after": {
+    "original": {
+      "status": "PASS_FIXED_HOST_SOURCE_AND_INPUT_LOCK",
+      "files": 1341,
+      "base": "/mnt/e/Qin/ai/redroid_player"
+    },
+    "mirror": {
+      "status": "PASS_FIXED_HOST_SOURCE_AND_INPUT_LOCK",
+      "files": 1341,
+      "base": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02/snapshot"
+    }
+  },
+  "fullRelatedHost": "NOT_RUN_FIRST_ERROR_STOP_NOT_REUSED_OLD_PASS",
+  "sourceHeavyLease": "CLOSED_NO_RUNNING_HOST;Root Core准备租约消息到达后立即检查，检查时Host已终态，无暂停或kill操作；不再启动heavy等待Root",
+  "furtherSourceEditsAfterFailure": false,
+  "productionFixByThisWriter": false,
+  "F-R03_F-R04": "NOT_READY",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

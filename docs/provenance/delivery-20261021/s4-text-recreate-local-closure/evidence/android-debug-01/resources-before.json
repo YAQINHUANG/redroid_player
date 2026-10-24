@@ -1,0 +1,14 @@
+{
+  "windowsFreeKiB": 4237924,
+  "windowsResourceCommand": [
+    "/mnt/d/Dev/PowerShell/7.6.4/pwsh.exe",
+    "-NoLogo",
+    "-NoProfile",
+    "-NonInteractive",
+    "-Command",
+    "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"
+  ],
+  "meminfo": "MemTotal:       16189516 kB\nMemFree:        15624912 kB\nMemAvailable:   15655716 kB\nBuffers:           27020 kB\nCached:           186756 kB\nSwapCached:            0 kB\nActive:            74228 kB\nInactive:         184636 kB\nActive(anon):       2652 kB\nInactive(anon):    45456 kB\nActive(file):      71576 kB\nInactive(file):   139180 kB\nUnevictable:           0 kB\nMlocked:               0 kB\nSwapTotal:       4194304 kB\nSwapFree:        4194304 kB\nDirty:               100 kB\nWriteback:             0 kB\nAnonPages:         45132 kB\nMapped:            90124 kB\nShmem:              3020 kB\nKReclaimable:      13180 kB\nSlab:              61000 kB\nSReclaimable:      13180 kB\nSUnreclaim:        47820 kB\nKernelStack:        4144 kB\nPageTables:         1508 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    12289060 kB\nCommitted_AS:     376152 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       27344 kB\nVmallocChunk:          0 kB\nPercpu:             4608 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:         0 kB\nFilePmdMapped:         0 kB\nUnaccepted:            0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:       27648 kB\nDirectMap2M:     5025792 kB\nDirectMap1G:    19922944 kB\n",
+  "diskFree": 956912009216,
+  "epoch": 1792656243.074548
+}

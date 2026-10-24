@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "reviewType": "AUTHOR_EXTERNAL_TIMELINE_PLAN_V2_REVIEW",
+  "reviewedAtUtc": "2026-10-22T08:05:09.5372475Z",
+  "reviewer": {
+    "agent": "/root/timeline_sequence_review_sol61_xhigh_1022",
+    "modelRequested": "Sol 6.1",
+    "reasoningEffortRequested": "xhigh",
+    "planAuthor": false,
+    "implementationAuthor": false,
+    "skill": "code-review-and-quality"
+  },
+  "target": {
+    "path": "tmp/data/delivery-20261021/timeline-local-software-sequence/plan-v2.json",
+    "planId": "TIMELINE-LOCAL-SOFTWARE-SEQUENCE-20261022-V2",
+    "sha256": "A2F40C9281E8E47C01304658270B1A141D4B887DF27A56D229A2140DEDDEB7F3",
+    "bytes": 62278,
+    "predecessorPlanSha256": "23C2401B05EC1E750250076DAC0FA81387A2DE34A8CA051263B3E8F20D1489A3",
+    "predecessorReviewSha256": "EFD989701D283A594C93975329738C8555A0D1EE485BCC2B6E1802B1FC06631E",
+    "predecessorIdentityVerified": true
+  },
+  "verdict": "TECHNICAL_PLAN_REVIEW_0C0R1O_C4_AND_NEW_FREEZE_PENDING",
+  "findingCounts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 1
+  },
+  "summary": "V1的R01/R02在计划层关闭。02A已成为真实Worker帧回调投递、撤回和完成通知的纵向小片，零新main文件，原Controller直接消费；RFC8785未证能力不再作为02A前提，完整公共哈希归首次消费它的02B且未闭合前不得准入。未发现新的技术Critical/Required。UI独立scope仍须审核与冻结，但premise.ui的当前交付后旧句已被最新用户重点覆盖，Root不得据此把UI再次推迟。本审核不授C4、Freeze、实现、设备或Git权。",
+  "reviewScope": {
+    "included": "V1两项Required闭合、V2首片和canonical边界、真实Worker与Controller调用、现有测试可控入口、旧冻结及新分账门、30项读绑定和UI顺序表述。",
+    "notIncluded": "未审核S4代码变更；未复做整仓安全/性能审核，未为02B/02C作完整独立设计审核；未观察运行时或设备。",
+    "method": "原生PowerShell 7、rg/rg --files、源码与合同只读、SHA-256核对。未使用CodeGraph。",
+    "currentGitIdentity": "本reviewer未运行Git；计划转述Root的32db9a0440f7a5ba237477dafdacb7399239a961仅为继承信息，不是本reviewer重锁的live HEAD/tree/候选。"
+  },
+  "closedFindings": [
+    {
+      "id": "R01",
+      "state": "CLOSED_AT_PLAN_LEVEL_ONLY",
+      "previousProblem": "首片七个main协议文件无现有消费者，真实post/cancel/consume竞态和接线整体推迟。",
+      "planEvidence": [
+        "plan-v2.json:205-223：02A改现Worker真实帧投递，02B/02C仍须各自独审Freeze。",
+        "plan-v2.json:275-325：仅Worker及原WorkerTest两文件，零新main/test路径；真实消费者、私有记录、取消目标冻结、唯一完成、锁外consumer和source调用明确。",
+        "plan-v2.json:327-386：W01-W08直接驱动真实Worker；旧正确代次/串行释放保留GREEN，完整Native/Play/Pinch/onDone归约未宣完成。"
+      ],
+      "sourceEvidence": [
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripThumbnailWorker.kt",
+          "lines": "17-34,69-96,126-133,176-182,210-255",
+          "fact": "构造器已有source、Executor、Handler注入；isBusy只看running/queue，帧Runnable捕获slot/bmp/cb；drain在source释放后可置running=false，取消非running时可直接通知。旧代次检查确会拒绝迟到帧，不能称原代码完全无取消。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+          "lines": "435-437,479-488,962-973,995-1036,1309-1315",
+          "fact": "Controller真实入队并将onFrame交给applyCacheFillFrame/cache；cancelCacheFill消费isBusy与cancelAndNotifyQuiesced，后台删除前消费cancelAndWait。因此两文件修复可以沿原公开入口影响真实调用链，无需先引入Controller适配层。"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/FilmstripThumbnailWorkerTest.kt",
+          "lines": "19-21,58-107,145-189,191-238,280-359,362-412",
+          "fact": "原Robolectric测试和source/Executor缝已有，覆盖旧迟到、在途decode、释放/销毁顺序及有界等待；新私有可控Executor、暂停Looper和相位屏障可放同一测试文件，不需新增协议fake框架。"
+        }
+      ],
+      "assessment": "W01的drain已停而帧未消费、W02的consumer内重入取消、W05的releaseSession抛错后旧成功通知均有具体静态旧行为反例；本轮未运行，不能说已取得RED。记录状态、取消冻结点、DELIVERING finally和跨新旧请求隔离足以指导本地实施，但正确实现与引用清空仍需未来代码独审和真实行为测试。首片只完成资源边界这一小部分，完整Stage2目标没有被删改成更容易的目标。"
+    },
+    {
+      "id": "R02",
+      "state": "CLOSED_AT_PLAN_LEVEL_ONLY",
+      "previousProblem": "未证的App/JVM RFC8785既有能力被当作首片实施依赖，没有路径、运行域或真实消费者。",
+      "planEvidence": [
+        "plan-v2.json:661-677：撤回已可复用断言并限定无命中范围；02A只用同进程私有身份，不产生公共ack/target-set/QuiesceResult/hash。",
+        "plan-v2.json:678-697：02B真实Native/source/Worker首次消费公共ack；具体codec、App/JVM运行域、字段/数字边界、独立符合性向量和来源仍PENDING，未闭合前不得发GO。",
+        "plan-v2.json:393-425,430-465：02B/02C独立L3计划、实际消费者、精确路径和Freeze均保留，原全协议/Gate终点未由02A替代。"
+      ],
+      "contractEvidence": [
+        "docs/timeline-realtime-rendering-architecture-v2.md:1008-1029：Native payload及完整公共envelope、按无符号ID排序target数组及完整ack数组的RFC8785要求保留。",
+        "docs/timeline-realtime-rendering-architecture-v2.md:1031-1067：request-level字段、失败粘性、callback/open归零、零目标空数组固定hash和Gate仅消费完整结果均保留。",
+        "docs/timeline-realtime-rendering-architecture-v2.md:1168-1170,1199-1212：大写SHA-256、唯一UTF8 canonical字节及外部provenance envelope/hash对未削弱。"
+      ],
+      "independentSearch": {
+        "scope": "app/src、gradle目录、根/app build.gradle及.ai中的kt/java/py/kts/gradle/toml",
+        "patterns": "RFC.?8785|JsonCanonicalizer|jsoncanonicalizer|\\bjcs\\b|rfc8785|canonicalize\\(",
+        "exitCode": 1,
+        "matches": 0,
+        "meaning": "本轮定向rg无命中，与V2的受限事实一致；不声称整个仓库或机器不存在其它工具。未浏览或下载RFC实现。"
+      },
+      "assessment": "能力归属和未准入状态已落实，符合V1允许的第二条闭合路径。此处关闭的是02A对未证能力的错误依赖，不是认定RFC8785实现或02B设计已经完成。有限schema codec只是候选，不能由本审核自动准入、自创数值表示或以同算法互验当符合性证明。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "O01",
+      "severity": "Optional",
+      "title": "UI的当前交付后旧排期需在Root新排期/Freeze中明确替代",
+      "evidence": [
+        "plan-v2.json:35仍写三项新UI在当前交付后；该句不涉及02A两文件技术方案。",
+        "Root本轮可信消息转述用户原话：时间线实时性优化和防止卡顿和控制、ui控制区透明化重绘、文件浏览、解压缩、视频播放 这些才是重点。用户此前要求先完成全部软件整改，再给全量真机/Redroid计划与提示词。",
+        "player-control-ui/plan-v2.json.executionBoundary.handoffOrder只要求S4收口、S5/S6交接、作者外计划审、Root C4与新C5；其independent-plan-review-v2.json为0C0R0O，未要求等全部Timeline交付后才接UI。"
+      ],
+      "recommendation": "Root在后续C4/新补充Freeze和主线排期中显式说明：S4→S5/T01→S6/T02后，时间线与透明紧凑UI均为当前软件交付重点；UI保持其独立scope、独审、单writer与新Freeze，不能借旧Timeline X编码。若另发计划版本，更新premise.ui旧句。无需为了本02A技术复审重开UI设计。",
+      "classificationReason": "最新用户指令已由Root明确覆盖旧句，Root还未冻结本计划，02A实际范围/验收没有据此排除UI；因此这是待统一的排期文字，不是阻断02A技术方案的Required，也不授权自动扩UI。"
+    }
+  ],
+  "bindingVerification": {
+    "inheritedReadBindings": 26,
+    "revisionReadBindings": 4,
+    "verifiedTotal": 30,
+    "currentMatches": 30,
+    "mismatches": 0,
+    "verifiedTwiceDuringReview": true,
+    "planAndPredecessorsUnchangedAsRead": true,
+    "meaning": "仅本审核时点的字节匹配；S4/S5/S6合法变化后、每片Freeze/实施前必须重锁源、WIP、工具和产物。30/30不构成执行锁或当前候选。"
+  },
+  "additionalReadBindings": [
+    {
+      "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+      "sha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1"
+    },
+    {
+      "path": "docs/PROJECT-AGENT-OVERLAY.md",
+      "sha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/execution-policy-override-v1.json",
+      "sha256": "641A90BC264FACD85248B832CCAC8A77D217EA380395A83258FEC10CBF5664FE"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineMetricSnapshot.kt",
+      "sha256": "9136A15C908D4183F6C0DA938F0D780250B17D9A4F0064B3A9F752E4129AF18C"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineMetricRegistry.kt",
+      "sha256": "BF632FC95BED8FC3ADB39B06DBF4180C2B64CD6E4F1D1CC6AA4625407D416FED"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/player-control-ui/plan-v2.json",
+      "sha256": "2AF4853FC33DBE0602AED55B067F36DA0E73EDA6ACEDA58661D0422C41A4B541"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/player-control-ui/independent-plan-review-v2.json",
+      "sha256": "EDED8ACDCC526CEAE860D2E4F9B0465E9E9F4DBF40E6402F5262E2F08F5BA7D7"
+    }
+  ],
+  "retainedGates": [
+    {
+      "subject": "AM01-AM06本地/目标分账",
+      "evidence": ".ai/handoffs/c5-requirements-architecture-plan-freeze.md:118-131；c5-implementation-scope-x.md:38-50,79-108；development-plan-v2.md:185-196",
+      "ruling": "可作为新补充Freeze候选；旧固定阶段顺序和六门并未自然失效。须Root C4及新的补充Freeze精确列明软件顺序与本地required-set，不能仅凭本审核解锁Stage2，不能删原目标required-set或把Native/正式出口改成LOCAL。"
+    },
+    {
+      "subject": "原正式保护",
+      "evidence": "PROJECT-PROGRESS.md:821-823；TimelineMetricSnapshot.kt:54-56,87-93；TimelineMetricRegistry.kt:130-155",
+      "ruling": "Stage1正式BLOCKED、Stage2未准入、formalEvidenceComplete恒false、scene/native/benchmark unavailable及80–100GB/HWC DEFERRED均保留；不能改true、填0、改not-applicable或复用历史40c5113/APK开门。"
+    },
+    {
+      "subject": "02B未闭合前置",
+      "evidence": "development-plan-v2.md:563-569；plan-v2.json:73-74,212-216,391-425,678-697",
+      "ruling": "实际packaged libmpv静态API/provenance、原manifest/envelope/hash对、Native唯一writer交接和RFC8785具体运行时能力仍为硬门。02B候选路径不完整已被明确标成未准入；独立L3精确计划、Host行为与后续QA/Candidate隔离不可跳过。"
+    },
+    {
+      "subject": "完整Play/Pinch仍在02C",
+      "evidence": "TimelineController.kt:411-496,962-973；MpvHeadlessFilmstripFrameSource.kt:47-79；plan-v2.json:321-325,428-465",
+      "ruling": "02A不解决source内部吞错、Native settle、onDone及其他callback归约、真实pause ack、所有play入口、browser handoff或首有效Pinch。它们是仍需真实消费者与单独Freeze的完整目标，不能据02A局部成功宣零卡顿、完整quiescence或设备通过。"
+    },
+    {
+      "subject": "S4/S5/S6与UI单writer",
+      "ruling": "S4当前源窗仅只读，不由本审核验收；S5/S6尚未实施的状态按Root另行锁定。它们及UI/02A/02C有共享源时串行交接，未来重读相交语义；本审核不调度后片或设备。"
+    }
+  ],
+  "counterchecksAndLimits": [
+    "小片不是纯协议GREEN：isBusy及取消API已被真实Controller消费，资源回调本身进入cache和发布路径；私有记录从真实Handler投递边界开始，不另造生产协议。",
+    "旧代次拒绝迟到帧和decode后串行release已经存在；新增测试必须照实保留这些GREEN，不把无新符号导致的编译失败当RED。",
+    "局部onQuiesced成功只表明本片可观察的source返回和帧记录结束；source内部吞错仍未被证明，因此不能当Native settled、canonical callback计数或PlayResumeGate结果。",
+    "锁只用于短状态、注册/代次/取消目标和记录领取；consumer、decode、source cancel/release及媒体I/O锁外执行，DELIVERING重入等待自身返回false。这些可在原两文件承载，未发现必须改Controller/新框架的事实。",
+    "W01-W08及回归清单是拟验收，不是已通过证据；真实引用清空、post拒绝、异常、重复cancel、新旧批次和释放竞态最终仍须代码独审及运行。",
+    "sourceFindings.SF13沿用候选七文件的旧导航表述；V2首片明确零新文件，02B又明确不预落七类型，因此不把该旧导航句当实施白名单。",
+    "本地提前实现Stage9/10需要AM05新补充明确；Stage6真实目标停止裁定、RenderNode7/8禁止、Release/RC/C14/C15均未由分账撤销。",
+    "没有运行测试、构建、设备、NAS或Native调用，没有证明产品卡顿已复现或已经优化。"
+  ],
+  "execution": {
+    "onlyNewFile": "tmp/data/delivery-20261021/timeline-local-software-sequence/independent-plan-review-v2.json",
+    "outputAbsentAtInitialAndFinalPrewriteChecks": true,
+    "writeMode": "CREATE_NEW_UTF8_NO_BOM_NO_OVERWRITE",
+    "sourceTestsFormalMdPlansOldFreezeModified": false,
+    "testsBuildNativeDeviceNasGitGraphBrowserDownloads": "NOT_RUN",
+    "subagentsSpawned": 0,
+    "freezeCreated": false,
+    "implementationApproved": false,
+    "window": "REVIEW_COMPLETE_RELEASE_SLOT"
+  },
+  "global": {
+    "stage1FormalExit": "BLOCKED_RETAINED",
+    "stage2Entry": "NOT_ADMITTED_BY_THIS_REVIEW",
+    "formalEvidenceComplete": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL": "BLOCKED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "nextStep": "交Root作Local C4、新补充Freeze和精确02A准入裁定；以最新用户重点修正UI排期解释。即使Root接受本技术计划审，仍须实际S4/S5/S6接纳、六门/Issue scope、单writer和live源重绑之后才可开始02A。"
+}

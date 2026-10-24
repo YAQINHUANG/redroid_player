@@ -1,0 +1,14 @@
+   255: 00000000001022a0   116 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuard7releaseEv
+   313: 00000000001021f0    19 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuardC2ERNS_20ArchiveRemoteFileOpsE
+   331: 00000000000ee930    28 FUNC    WEAK   DEFAULT    14 _ZNSt6__ndk120__shared_ptr_pointerIPN7archive23SmbDirectoryHandleGuardENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEED0Ev
+   618: 0000000000102540   841 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuard5splitERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE
+  1527: 0000000000102210   134 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuardD1Ev
+  1603: 0000000000102a30    11 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuard12failure_codeEib
+  1724: 0000000000102210   134 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuardD2Ev
+  1741: 00000000000e4d40    40 FUNC    GLOBAL DEFAULT    14 _Z27smb_create_archive_file_opsl
+  1789: 0000000000102320   197 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuard14safe_componentERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE
+  2191: 00000000001021f0    19 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuardC1ERNS_20ArchiveRemoteFileOpsE
+  2298: 0000000000102a40  2002 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuard7acquireERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_RKNS_28SmbDirectoryGuardExpectationEb
+  2299: 00000000001023f0   336 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuard10valid_pathERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE
+  2723: 000000000022dee8    56 OBJECT  WEAK   DEFAULT    16 _ZTVNSt6__ndk120__shared_ptr_pointerIPN7archive23SmbDirectoryHandleGuardENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEEE
+  3924: 0000000000102890   410 FUNC    GLOBAL DEFAULT    14 _ZN7archive23SmbDirectoryHandleGuard4joinERKNSt6__ndk112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEERKNS1_6vectorIS7_NS5_IS7_EEEEm

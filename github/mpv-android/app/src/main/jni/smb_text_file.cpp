@@ -270,6 +270,26 @@ SmbTextSaveResult SmbTextFile::save(
         result.code = ARCHIVE_REMOTE_PROTOCOL;
         return result;
     }
+    const SmbTextFingerprint& selected = request.force ? request.force_expected : request.expected;
+    if (request.force && selected.type != ARCHIVE_REMOTE_OTHER && selected.type != ARCHIVE_REMOTE_REGULAR_FILE) {
+        result.code = ARCHIVE_REMOTE_PROTOCOL;
+        return result;
+    }
+    const bool had_original = request.force
+        ? selected.type == ARCHIVE_REMOTE_REGULAR_FILE : request.expected_present;
+    if (had_original && selected.type != ARCHIVE_REMOTE_REGULAR_FILE) {
+        result.code = ARCHIVE_REMOTE_PROTOCOL;
+        return result;
+    }
+    const std::string& parent_storage = request.parent_storage_identity;
+    if ((!parent_storage.empty() && (parent_storage.size() != 64 ||
+            parent_storage.find_first_not_of("0123456789abcdef") != std::string::npos ||
+            parent_storage == std::string(64, '0'))) ||
+            (request.recovery_phase_writer && parent_storage.empty()) ||
+            (had_original && !parent_storage.empty() && selected.storage_identity != parent_storage)) {
+        result.code = ARCHIVE_REMOTE_RECOVERY_UNTRUSTED;
+        return result;
+    }
     SmbTextFingerprint current;
     std::vector<uint8_t> ignored;
     ArchiveRemoteStat stat;
@@ -286,24 +306,18 @@ SmbTextSaveResult SmbTextFile::save(
             result.code = current_status.code;
             return result;
         }
-        const bool expected_matches = request.expected_present && same_version(current, request.expected);
-        const bool force_matches = request.force && same_version(current, request.force_expected);
-        if (!expected_matches && !force_matches) {
+        if (!had_original || !same_version(current, selected)) {
             result.code = ARCHIVE_REMOTE_REMOTE_CHANGED;
             result.fingerprint = current;
             return result;
         }
-    } else if (request.expected_present ||
-            (request.force && request.force_expected.type != ARCHIVE_REMOTE_OTHER)) {
+    } else if (had_original) {
         result.code = ARCHIVE_REMOTE_REMOTE_CHANGED;
         return result;
     }
     ArchiveRemoteStat expected_stat;
     std::string expected_sha256;
-    if (exists) {
-        const SmbTextFingerprint& selected = request.force &&
-                same_version(current, request.force_expected)
-            ? request.force_expected : request.expected;
+    if (had_original) {
         expected_stat.exists = true;
         expected_stat.type = selected.type;
         expected_stat.is_directory = false;
@@ -321,8 +335,8 @@ SmbTextSaveResult SmbTextFile::save(
         ? std::to_string(static_cast<unsigned long long>(token)) : recovery_token;
     ArchiveSingleFileTransaction transaction(
         ops_, request.path, transaction_token,
-        exists ? ARCHIVE_COMMIT_OVERWRITE : ARCHIVE_COMMIT_CREATE,
-        nullptr, exists ? &expected_stat : nullptr, expected_sha256);
+        had_original ? ARCHIVE_COMMIT_OVERWRITE : ARCHIVE_COMMIT_CREATE,
+        nullptr, had_original ? &expected_stat : nullptr, expected_sha256);
     const ArchiveTransactionResult prepared = transaction.begin();
     if (!prepared.ok()) {
         result.code = prepared.code;
@@ -336,7 +350,7 @@ SmbTextSaveResult SmbTextFile::save(
         if (!temporary_status.ok() || temporary_stat.type != ARCHIVE_REMOTE_REGULAR_FILE ||
                 !temporary_stat.identity_available || temporary_stat.index_number == 0 ||
                 temporary_stat.storage_identity.empty() ||
-                temporary_stat.storage_identity != request.expected.storage_identity) {
+                temporary_stat.storage_identity != parent_storage) {
             const ArchiveTransactionResult aborted = transaction.abort(
                 temporary_status.ok() ? ARCHIVE_REMOTE_RECOVERY_UNTRUSTED : temporary_status.code);
             result.code = aborted.code;
@@ -348,19 +362,19 @@ SmbTextSaveResult SmbTextFile::save(
         recovery_mapping.backup_path = transaction.backup_path();
         recovery_mapping.wire_type = ARCHIVE_REMOTE_REGULAR_FILE;
         recovery_mapping.complete = false;
-        recovery_mapping.had_original = exists;
+        recovery_mapping.had_original = had_original;
         recovery_mapping.size = 0;
         recovery_mapping.mtime_ticks = 0;
         recovery_mapping.change_time_ticks = 0;
         recovery_mapping.index_number = temporary_stat.index_number;
         recovery_mapping.sha256 = std::string(64, '0');
-        recovery_mapping.original_size = exists ? expected_stat.size : 0;
-        recovery_mapping.original_mtime_ticks = exists && expected_stat.mtime_available
+        recovery_mapping.original_size = had_original ? expected_stat.size : 0;
+        recovery_mapping.original_mtime_ticks = had_original && expected_stat.mtime_available
             ? expected_stat.mtime_ticks_since_1601 : 0;
-        recovery_mapping.original_change_time_ticks = exists && expected_stat.change_time_available
+        recovery_mapping.original_change_time_ticks = had_original && expected_stat.change_time_available
             ? expected_stat.change_time_ticks_since_1601 : 0;
-        recovery_mapping.original_index_number = exists ? expected_stat.index_number : 0;
-        recovery_mapping.original_sha256 = exists ? expected_sha256 : std::string(64, '0');
+        recovery_mapping.original_index_number = had_original ? expected_stat.index_number : 0;
+        recovery_mapping.original_sha256 = had_original ? expected_sha256 : std::string(64, '0');
         const int writing_code = request.recovery_phase_writer(1, recovery_mapping);
         if (writing_code != ARCHIVE_REMOTE_OK) {
             const ArchiveTransactionResult aborted = transaction.abort(writing_code);
@@ -448,7 +462,7 @@ SmbTextSaveResult SmbTextFile::save(
             if (committed_code != ARCHIVE_REMOTE_OK) {
                 result.code = committed_code;
                 result.committed = true;
-                result.residual_paths.push_back(transaction.backup_path());
+                if (had_original) result.residual_paths.push_back(transaction.backup_path());
             } else {
                 const ArchiveTransactionResult backup_cleanup = transaction.cleanup_backup();
                 if (!backup_cleanup.ok()) {

@@ -1,0 +1,20 @@
+[
+  {
+    "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+    "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4",
+    "bytes": 70209,
+    "copy": "tmp\\data\\delivery-20261021\\sevenzip-split-stream\\source-before-01\\archive_7zip_bridge.cpp"
+  },
+  {
+    "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+    "sha256": "004585C6CBF793E19F5B4BB13F4D0DB12DE72770CD35FE851154C4473E36F6D6",
+    "bytes": 3111,
+    "copy": "tmp\\data\\delivery-20261021\\sevenzip-split-stream\\source-before-01\\archive_7zip_bridge.h"
+  },
+  {
+    "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+    "sha256": "7D304D64A6BA911B34044B7C33A9EEB2E08E975F00AFB742C7EAB6474381E8D4",
+    "bytes": 89486,
+    "copy": "tmp\\data\\delivery-20261021\\sevenzip-split-stream\\source-before-01\\archive_inspect_test.cpp"
+  }
+]

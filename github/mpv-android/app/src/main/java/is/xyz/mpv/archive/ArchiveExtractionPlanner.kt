@@ -36,8 +36,11 @@ object ArchiveExtractionPlanner {
             if (hasFileAncestor(path, existingFiles)) {
                 return ArchiveContractResult.Failure(ArchiveErrorCode.TYPE_CONFLICT)
             }
-            if (present == false && mode == null) {
+            if (present == false && (mode == null || mode == ArchiveConflictMode.CREATE)) {
                 return ArchiveContractResult.Failure(ArchiveErrorCode.CONFLICT_REQUIRED)
+            }
+            if (present == null && mode == ArchiveConflictMode.OVERWRITE) {
+                return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
             }
             result += ArchiveEntryPlan(
                 nativeIndex = entry.nativeIndex,

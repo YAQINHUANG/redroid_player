@@ -1,0 +1,11 @@
+{
+  "terminalExit": 1,
+  "python": "C:/Users/huang/AppData/Local/Programs/Python/Python313/python.exe",
+  "observedFrom": "原工具调用终态；无重跑",
+  "helper": "tools/prepare_zip_payload.py",
+  "argument": "zip1",
+  "flags": [
+    "-I",
+    "-B"
+  ]
+}

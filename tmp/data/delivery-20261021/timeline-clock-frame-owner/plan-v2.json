@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "planId": "TL-PERF-03-CLOCK-UNIQUE-FRAME-OWNER-20261022-V2",
+  "date": "2026-10-22",
+  "language": "zh-CN",
+  "status": "R01_REVISED_PENDING_AUTHOR_EXTERNAL_REVIEW_NO_C4_NO_FREEZE",
+  "executeNow": false,
+  "composition": {
+    "form": "IMMUTABLE_V1_PLUS_EXPLICIT_JSON_PATCH",
+    "basePath": "tmp/data/delivery-20261021/timeline-clock-frame-owner/plan-v1.json",
+    "baseSha256": "54B839AF4431BB895785A5888DDFD8A90A5314212E59B06B8352AC2C2BCBC799",
+    "baseBytes": 49445,
+    "reviewPath": "tmp/data/delivery-20261021/timeline-clock-frame-owner/independent-plan-review-v1.json",
+    "reviewSha256": "9CEE432A5D48D142FFCFF7B27A2E5F01DAF9FCC45244B5BB5335AA7C35CC722C",
+    "algorithm": "先逐字节核对不可变V1的SHA及长度；把其JSON作为逻辑基础，按operations顺序应用RFC6902的add/replace语义。replace整段替换该JSON Pointer值；add到数组/-仅追加该一个元素；其余V1字段完整继承。此组合只定义有效V2计划，不写回或重存V1，不创建第三份effective文件，也不通过叙述性合并推测权限。",
+    "scopeOfRevision": "只补R01原始时长观测/真实尾界/生命周期及03A行为验证；身份与作者状态字段随版本更新。原03B/03C、7项生产路径上限、单writer、模型分工、回归、target、Stage1和其他阶段门及完整阶段3终点全部保留。",
+    "reviewIsNotAuthority": "V1作者外审核0C1R0O、CHANGES_REQUIRED；V2仅作者回应，是否关闭R01由原作者外reviewer裁定。未取得C4/C5或上游API实施授权。"
+  },
+  "operations": [
+    {
+      "op": "replace",
+      "path": "/planId",
+      "value": "TL-PERF-03-CLOCK-UNIQUE-FRAME-OWNER-20261022-V2"
+    },
+    {
+      "op": "replace",
+      "path": "/status",
+      "value": "R01_REVISED_PENDING_AUTHOR_EXTERNAL_REVIEW_SOURCE_REBIND_C4_C5"
+    },
+    {
+      "op": "add",
+      "path": "/revisionHistory/-",
+      "value": {
+        "version": "V2",
+        "date": "2026-10-22",
+        "change": "回应作者外R01：原始duration/full同源观测、Clock真实尾界与布局跨度分离、未知/非法/迟到隔离及真实Controller行为验证；保留完整Stage3终点和全部原门。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/authorBoundary/writeAllowlistNow",
+      "value": [
+        "tmp/data/delivery-20261021/timeline-clock-frame-owner/plan-v2.json"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/authorBoundary/performed",
+      "value": "实际读取V1作者外审核和相关源码，核不可变V1/review及33项as-of源绑定；仅新建本V2 JSON。没有改源码/tests/helpers/MD/Freeze，没有运行测试/build/WSL/Git/设备/NAS/Graph/LSP/下载或自行delegate。"
+    },
+    {
+      "op": "add",
+      "path": "/executionPreconditions/-",
+      "value": "R01时长交界是明确硬前置：02C唯一producer必须在已有原始duration/full Double回调处发布同源DURATION observation，保留原始数值及unknown/invalid状态、player/load/media实例、request或binding、eventOrder、capturedElapsedNanos；其合同补充须先独审、实施、接纳并绑定实际API。相邻02C plan-v1目前没列duration/full，Stage3不能把本V2约定当成它已完成的能力。若缺失，Root先闭合02C精确补充，不新造actor/序号/Native接口或向用户抛技术选择。"
+    },
+    {
+      "op": "replace",
+      "path": "/design/clock/formula",
+      "value": "可信PLAYING、非cache-starved/seek/交互接管、当前media与lifecycle，并且位置锚点新鲜和当前rawDuration有效：P(frame)=clamp(Pa+((frameElapsedNs-Ta)/1e9)*Va,0,rawDurationSec)。rawDurationSec只来自本Clock已接受的同源duration/full Double记录，绝不是model.durationSec、Host.durationSec、psc整数/ceil/round结果或布局默认值。每帧从原可信anchor计算，不按UI tick积分，不查Native getter。"
+    },
+    {
+      "op": "replace",
+      "path": "/design/clock/initialState",
+      "value": "Clock初始及每个新的media/load/binding实例均durationUnknown且INVALID，无连续帧资格；旧媒体rawDuration/序号/资格清空。位置先到可保留新鲜同媒体anchor，时长先到可保留合法rawDuration；只有二者都有效、身份匹配且其他Clock条件通过才启用预测。未知/非法duration不能被0.1秒、10秒padding或上次媒体片长补成合法。占位显示可保同媒体最后安全值或新媒体0，但不是可信anchor。"
+    },
+    {
+      "op": "replace",
+      "path": "/design/clock/invalidInput",
+      "value": "位置、速度或duration非finite，负位置、duration<=0、speed<=0及无效时间/身份/order都不能进入合法Clock算式；新身份有效的invalid/unknown duration记录撤销当前真实时长有效资格并停止连续预测，不把非法数写成合法rawDuration或用旧值继续授权。duration状态为UNKNOWN_OR_INVALID，上一合法数至多诊断保存，不能被getter/旧事件复活。合法位置及投影按已验证的原始正Double尾界钳制。无效speed与其他失效原因保持V1；正向/反向边界不扩产品能力。"
+    },
+    {
+      "op": "add",
+      "path": "/design/clock/durationBoundary",
+      "value": {
+        "producer": "MPVView.kt现已观察duration/full为MPV_FORMAT_DOUBLE。02C唯一MainPlayerObservation producer在原始回调采集处、psc.update整数化和UI post以前捕获raw Double，携同一个真实player/load/media实例、request或binding上下文、eventOrder及elapsed。Stage3只消费该原记录，不能从psc/Host/布局读取后再贴新时间。DURATION只是同一共享Observation的有限kind候选，不引第二producer、AtomicLong、Native getter/API或计时器。",
+        "identity": "普通时长事件无需伪造quiescence/requestId：使用02C实际player/load/media及binding身份；若记录本有request归属，必须核其适用性。lifecycle恢复边界必须拒旧交付。具体字段名/类型按02C最终独审API重绑，本稿列语义必需值，不宣这些成员已存在。URI字符串相同绝不表示同一load。",
+        "ordering": "Controller在与其他Clock输入相同串行消费边界，先核media/load/binding/lifecycle，再核本kind已消费的producer eventOrder和elapsed有效性；lastDurationEventOrder只是消费者水位，不是第二事件序列源。eventOrder<=本kind水位、早于当前binding/lifecycle fence或时间倒退的记录拒绝，连unknown/invalid都不能撤销新实例资格。同一纳秒按原eventOrder决新旧。与position交错时按02C有序派发，不能仅因另一kind后来到达便丢失本媒体唯一合法duration；最终实现须明确全局顺序与per-kind水位，不重贴order。",
+        "knownValid": "只接受原始finite且>0的Double，保留3.2等小数精度，更新rawDurationSec与其来源记录并推进duration水位。这个值不经ceil/toLong/round，不执行coerceAtLeast(0.1/10)。原始duration变化只更新真实Clock边界和资格，不修改CoordinateModel算法、seek目标策略或布局风格。",
+        "shrinkOrGrow": "同身份较新合法duration变化时，立即用新边界重新计算显示上限；缩短到当前显示以下，下一次同owner必要paint最多rawDuration，不能再用旧较长尾界。若合法投影已达新尾界，连续POSITION请求停止，保一次必要静态paint；不把触边当播放器EOF或触发seek。变长只移除旧尾界限制，仍需当前位置anchor新鲜且其他状态有效，不能复活旧媒体/旧生命周期预测。",
+        "unknownOrInvalid": "同身份更新的unknown/0/负值/NaN/±Infinity记录推进duration水位并撤销durationKnownValid，保安全freeze且撤回连续frame；不可继续按旧rawDuration、Int或padding预测。显式unknown需来自同producer无可用值/原始属性失效记录，不能把缺事件猜成0。旧/错身份invalid记录只丢弃，不能污染当前合法Clock。后续更新的合法duration可与同binding仍新鲜的位置配合恢复；seek/speed/lifecycle等其他INVALID原因不得被duration单独清除。",
+        "layoutSeparation": "onDurationOrViewport继续仅处理viewport和原model布局最小跨度，现>=10秒范围保持；任何调用都不写Clock.rawDuration、不补Clock anchor、不恢复预测资格。其内部model.playheadT若因重建继续沿旧显示值，Controller显示步骤必须先取Clock认可的合法/冻结输出，再写坐标模型；布局值反向不得成为Clock尾界。MPVActivity原整数时长UI/seekbar显示不在本R01改动范围，其旧回调仍可更新布局，必须与独立原始duration观察消费分开。",
+        "visibleEligibility": "有效duration是continuous frame的必要条件；新invalid、媒体重置或尾界停止时通过唯一owner撤回待执行连续POSITION。允许有限的一次当前静态显示刷新，测试推进该帧后总pending归0；不能把稍后no-op当撤回，也不能让duration事件绕OFF/hidden/detach/stop/Pinch/Gate注册额外帧。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/design/observationBoundary/actualSignals",
+      "value": "复用MPVView已注册的time-pos/full、time-pos、duration/full、pause、paused-for-cache、speed和02C已接纳的media/seek/restart/resume事件。02C唯一producer对duration/full也必须保raw Double、unknown/invalid状态和同源identity/order/elapsed，在psc整数化以前封存。MPVActivity同一02C派发点把同一不可变记录交Controller/Clock；不在UI执行时读psc/player补真值，不把原始duration交给onDurationOrViewport再从model取回。02C未发布DURATION前此条件PENDING。"
+    },
+    {
+      "op": "replace",
+      "path": "/design/observationBoundary/controllerConsumption",
+      "value": "Controller单一串行入口消费02C记录，分别更新Clock原始位置、rawDuration/validity、pause/cache/speed及dirty；03A同片接入真实DURATION消费者。时长身份/顺序核验与媒体reset、连续帧资格按durationBoundary；onDurationOrViewport只布局，不回填Clock。旧onPlaybackTime/onHostPauseChanged/onMpvPlaybackRestart/onMpvTimePos薄委托或生产迁移仍保V1，不让新旧回调重复重锚。Gate/seek/fill/Native request所有权原样归02C及原Coordinator。"
+    },
+    {
+      "op": "replace",
+      "path": "/slices/0/RED",
+      "value": "保V1速度、cache-pause、恢复陈旧anchor的可编译真实业务RED，并增加R01真实duration观察→既有MPVActivity/PlaybackSync派发→Controller消费者→Clock/显示模型的行为RED。前置为02C DURATION合同和真实producer已补充独审/实施接纳；不能在本Stage3先创造一个测试专用假接口。利用当时已存在的生产观察入口及既有Controller时间/帧测试缝：rawDuration=3.2、位置3.0、1x后0.4秒，应输出3.2而旧padding路径可能3.4，若误用psc整数可能3.0；4x后0.1秒同样最多3.2。测试编译成功后以位置/资格/真实pending断言失败才算RED。纯Clock构造参数数学GREEN、新class/新API缺失编译失败、只调用fake consumer或直接篡改结果不算本业务RED。若02C已使其中行为正确则保GREEN，不回退造红，记录实际未闭合消费者边界。"
+    },
+    {
+      "op": "replace",
+      "path": "/slices/0/implementation",
+      "value": "保V1抽Clock并同片接真实Controller消费者；在原7项生产路径上限内由Activity/PlaybackSync转发02C同源DURATION记录，Controller维护rawDuration与其有效性/水位且媒体reset清除。Clock只用它钳制预测；onDurationOrViewport继续原viewport/布局>=10秒，禁止布局/psc/Host补真值。没有CoordinateModel/Utils/MPVView/Native/seek业务实现改动，没有新main类型或依赖。旧frame机制只留到03B迁移，不以03A当完整阶段3集成。"
+    },
+    {
+      "op": "replace",
+      "path": "/slices/0/positiveControls",
+      "value": "保V1全部正控，并通过实际生产观察派发及Controller驱动：同media rawDuration3.2/position3.0，1x+0.4s及4x+0.1s输出精确3.2；model布局仍>=10秒、密度/viewport策略不变。duration先→position后、position先→duration后两顺序都在二者有效且位置新鲜后启用；未知→合法、合法→更短/更长、invalid→更新的合法duration与新鲜位置恢复；每次恢复仍受pause/cache/seek/speed/lifecycle及02C Gate限制。不得通过只给Clock传3.2掩派发/consumer接线。"
+    },
+    {
+      "op": "replace",
+      "path": "/slices/0/negativeAndBoundary",
+      "value": "完整保V1同URI、旧gen/order/lifecycle、所有数字、时域、2秒保护、fallback及帧内零查询负控，并增加实际Controller矩阵：A load duration600与位置已发但排队→同URI B新load重置→B duration3.2/位置3.0接纳→迟到A duration600/invalid及旧lifecycle记录均不更改B尾界或continuous资格；B自己的较新合法记录正控可更新。重复duration、同timestamp逆eventOrder、错binding/request适用性、较新unknown/0/负值/NaN/±Infinity、invalid之后旧合法记录都必须正确拒绝或INVALID；不得旧长片/psc整数/10秒padding补值。合法→invalid时真实continuous pending撤回；有限静态paint推进后总pending=0。调用原onDurationOrViewport(600或>=10布局值)不许改变Clock真实3.2尾界；model写回也不能将invalid资格变valid。测试保真实layout/缩放/Gate回归，零Native/Host getter随frame增长。"
+    },
+    {
+      "op": "replace",
+      "path": "/slices/0/exit",
+      "value": "V1的03A当前业务RED/GREEN、Clock数学、Controller/seek/02C相关回归和作者外0C/0R全部保留；另需R01真实DURATION→Controller→Clock的精度/身份/未知无效/顺序/尾界与pending行为用例GREEN。没有该真实消费者证据，纯数学clamp通过仍不允许03A本地接纳，更不允许完整Stage3完成。"
+    },
+    {
+      "op": "add",
+      "path": "/verification/durationIntegrationRequired",
+      "value": {
+        "testFiles": "在原允许的TimelinePlaybackPerfTest.kt和TimelineControllerScrubTest.kt中驱动真实Controller/同源观察；需要真实View/pending时使用原已允许TimelineControllerFrameLoopTest.kt。ClockTest只补纯数学/validity边界。不给额外test、helper或生产路径写权。",
+        "driver": "复用02C已实施并被接纳的唯一producer/shared Observation与实际Activity/PlaybackSync派发入口；测试可注入捕获时值/队列/单调时间，但不能跳过身份核验、改成新测试专用record或mock Clock结果。按producer原顺序投递，迟到测试保旧原record而非以当前media重贴。Robolectric无需启动真实Native/播放器；生产dispatch实际消费者必须被调用。源接口尚未到位时记TEST_PREPARATION_PENDING，不能记RED/PASS。",
+        "specificOracles": "直接断言Controller实际输出model.playheadT=3.2（1e-9秒容差）、Clock资格/当前真实尾界、布局仍>=10秒和真实scheduler投递/撤回/执行；不只断言构造器参数、取值器或mock调用。若实现没有原资格只读seam，可在已允许Controller/Clock提供按需只读状态给实际owner诊断，不能测试专用放行或新增框架。",
+        "counterfactuals": "缺DURATION转发、转成psc整数、从model>=10取尾界、B沿用A长片、旧invalid撤销B新时长、invalid后仍注册continuous都必须由上述实际消费者测试抓到。此为未来必须验证的故障条件，本轮未运行，不宣已发现运行故障。",
+        "regression": "原targeted→完整timeline相关+02C/UiGate→同一最终输入无过滤fullQA→当前Debug→作者外代码/测试/工件审仍全部适用；不替换03B/03C测试或最终设备门，不恢复任何Deferred。"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/rollbackAndStops/stops/-",
+      "value": "02C同源producer仍不提供raw duration/full及身份/order/elapsed/unknown语义，或实施必须改Layout/CoordinateModel/Utils/Native/seek/新类型/7生产路径外内容：先停实现、修精确合同独审并由Root新Freeze，不在R01中暗扩。"
+    },
+    {
+      "op": "replace",
+      "path": "/completionContract/authorResult",
+      "value": "V2_PLAN_ONLY_R01_AUTHOR_RESPONSE_PENDING_EXTERNAL_REREVIEW；V1全部阶段3终点保留，不自称R01关闭。"
+    },
+    {
+      "op": "replace",
+      "path": "/completionContract/remainingDependencies",
+      "value": "保V1资源恢复/原会话终态、S5/S6/UI/L0和02A/B/C本地接纳、02C实际唯一观察API、作者外独审和Root新C4/C5/源锁；02C raw duration/full Double发布与unknown/invalid/identity/order/elapsed合同现也列明确硬前置，必须先独审实施接纳后重绑。"
+    }
+  ],
+  "R01AuthorResponse": {
+    "reviewFinding": "原始duration/full缺生产输入合同，psc Int/ceil和model>=10秒不能当Clock真实尾界。",
+    "authorDisposition": "REVISED_PENDING_AUTHOR_EXTERNAL_REVIEW",
+    "limitedChange": "时长producer前置、真实尾界/validity与布局分离、03A实际消费者正负行为矩阵；不改03B/03C、写路径上限或正式阶段门。",
+    "notClaimed": "没有实跑RED/GREEN，没有实现现成DURATION API，没有关闭R01、C4/C5、target、candidate或软件交付。"
+  },
+  "retainedStage3End": "03A原始观测/Clock真实消费者，03B Controller统一owner/dirty/token/物理撤回，03C实际View/Pinch/lifecycle接线，加全部相关回归/fullQA/currentDebug/作者外实现审完成，才允许LOCAL_SOFTWARE_VERIFIED_NO_TARGET_ACCEPTANCE；数学clamp不替代完整终点。",
+  "unchangedGates": {
+    "Stage1Formal": "BLOCKED",
+    "formalEvidenceComplete": false,
+    "Stage2_02A_02B_02C": "NOT_COMPLETED_NOT_ADMITTED_BY_V2",
+    "Stage4_5_6_9_10": "原独立门保留",
+    "Stage7_8": "NOT_ADMITTED",
+    "largeMedia80To100GB": "DEFERRED / NOT_RUN",
+    "HWCPerFrame": "DEFERRED / NOT_RUN",
+    "mainPlayer": "主cache/decoder/硬解/视频质量/Surface边界保留",
+    "targetAndManualPinch": "NOT_RUN",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "execution": {
+    "onlyNewFile": "tmp/data/delivery-20261021/timeline-clock-frame-owner/plan-v2.json",
+    "writeMode": "CREATE_NEW_UTF8_NO_BOM_NO_OVERWRITE",
+    "sourceTestsHelpersFormalMarkdownFreezeOldPlanReviewModified": false,
+    "tests": "NOT_RUN",
+    "buildQAOrDebug": "NOT_RUN",
+    "runtimeOrPerformance": "NOT_RUN",
+    "nativeWSLDeviceNasBrowserDownloads": "NOT_RUN",
+    "gitStatusDiffCommitPushPrMerge": "NOT_RUN",
+    "codeGraphInitSyncOrLsp": "NOT_RUN",
+    "subagentsSpawned": 0,
+    "C4": "NOT_SIGNED_BY_AUTHOR",
+    "C5": "NOT_FROZEN_BY_AUTHOR",
+    "implementation": "NOT_STARTED_BY_AUTHOR"
+  },
+  "sourceVerification": {
+    "changes": [],
+    "meaning": "来源保持as-of；合法上游变更需归属重绑，本作者未改源",
+    "rechecked": 33,
+    "newFileAbsent": true,
+    "noOverwrite": true,
+    "inheritedAsOfBindings": 33,
+    "currentMatches": 33
+  },
+  "currentEvidence": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt",
+      "fact": "已有duration/full Double观察源，复用；不改此文件",
+      "lines": "186-191"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt",
+      "fact": "现PSC时长经ceil毫秒和roundToInt秒，不能供真实Clock边界；不改通用缓存",
+      "lines": "333-334,373-376"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+      "fact": "布局最小跨度10秒保留；Clock真实尾界必须另存同源raw时长",
+      "lines": "182-196"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "fact": "原时长UI读取PSC整数；新Clock必须在同源原始记录路径消费",
+      "lines": "2956,3441-3449,3651-3660,3760-3769"
+    },
+    {
+      "sha256": "3F5A48F82F99FCEB52DEEF6DAF0F9150C8199FEE872BA6EAE231E4DA65DC1E56",
+      "path": "tmp/data/delivery-20261021/timeline-interaction-wiring/plan-v1.json",
+      "fact": "实际重读sharedValue未列duration；精确补充/独审/实施/rebind尚待，不假已有"
+    }
+  ],
+  "compositionValidation": {
+    "meaning": "只核JSON工件组成，不是业务测试或作者自审",
+    "allPointersHaveExistingParents": true,
+    "allReplaceTargetsExist": true,
+    "operationCount": 21,
+    "immutableBaseHashMatched": true,
+    "immutableReviewHashMatched": true
+  }
+}

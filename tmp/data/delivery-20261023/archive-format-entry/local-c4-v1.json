@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T12:48:59.244358+00:00",
+  "TASK_INTENT": "PRODUCT_DELIVERY",
+  "P": "P-ARCHIVE-FORMAT-COVERAGE-20261023-V1",
+  "baseline": {
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399239a961"
+  },
+  "plan": {
+    "path": "tmp/data/delivery-20261021/archive-format-coverage/plan-v2.json",
+    "bytes": 47504,
+    "sha256": "73d0a86af1f566ff0829671fcdf7fb1bef993992eb3a568dfd2f244c5b13350c"
+  },
+  "independentPlanReview": {
+    "path": "tmp/data/delivery-20261021/archive-format-coverage/independent-plan-review-v2.json",
+    "bytes": 10514,
+    "sha256": "1f755944960770866386002d500c7b1aac0f1646b24592bd30dcf1673fadb613"
+  },
+  "reviewVerdict": "PASS_PLAN_ONLY_0C_0R_0O",
+  "modelAndWebAuthority": "用户允许本地独立审核推进、网页用于大阶段/推送后；正式网页未运行且工具初始化仍阻断。",
+  "bindingsOnceRevalidated": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 15044,
+      "sha256": "a0b1fd16fd5686227cf37cb7c9e0985d436f022dc120d9737a5d0c644b1efc84"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-08-05-smb-multipart-archive-extraction.md",
+      "bytes": 31497,
+      "sha256": "6647e2f443fc4acf3430f7e7261ec02737641a95e4be0961e858c04185b050b8"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "bytes": 112972,
+      "sha256": "1d71c314ad5685c56237e0b73954f345c39ae76189ca2457d18969a5e1fbdb81"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "bytes": 9374,
+      "sha256": "93b4c0401e876a2ed1f94ba9a9c2aa4611d70300f0b3ab5f9564ab8b1cd8b331"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "bytes": 83928,
+      "sha256": "e6b7aebff6bc311b5c3fb23300b0f974691bea9a9847f42ad428c28c8b3cdcf8"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/Android.sources.mk",
+      "bytes": 2132,
+      "sha256": "7f9fb2c43409c08603ca742194ad37a22e4e25a5725253c89494c27ba73063b4"
+    },
+    {
+      "path": "D:/Dev/Tools/MicrosoftOpenJDK21/jdk-21.0.11+10/bin/java.exe",
+      "bytes": 50208,
+      "sha256": "e4c702ab4d11cc094144ff91c91371ed9b35a38a2e54ed1e032a628cc5bd40f3"
+    },
+    {
+      "path": "D:/Dev/Tools/7zip-extra/x64/7za.exe",
+      "bytes": 1335296,
+      "sha256": "5bea5af5215089d97749d438351d7288310d0b8a472616edbe1b34168ad1001c"
+    },
+    {
+      "path": "C:/Users/huang/AppData/Local/Programs/Python/Python313/python.exe",
+      "bytes": 105816,
+      "sha256": "d932e5e2f324d57f392e8fd063dcf6d0185be8a664c57c6d24e7762ed02c28ca"
+    }
+  ],
+  "kind": "LOCAL_IMPLEMENTABILITY_DECISION",
+  "LOCAL_TECHNICAL_DECISION": "IMPLEMENTABLE_FOR_FIXED_BATCHES_WITH_EXPLICIT_INPUT_ADMISSION",
+  "riskLevel": 2,
+  "decision": "当前6项源与3项既有工具全部与已审计划同；S4/Raw/A后续修改没有漂移这两个测试文件或Bridge。UI写窗不相交，但唯一测试/重任务窗口仍由UI占有，本范围先冻结等交接。",
+  "inputReadiness": {
+    "zip4jJar": "NOT_ACQUIRED_NOT_ADMITTED",
+    "fixedRarVolumes": "NOT_ACQUIRED_NOT_ADMITTED",
+    "rarReader": "NOT_ACQUIRED_NOT_ADMITTED",
+    "F-R03": "NOT_READY_NOT_RUN",
+    "F-R04": "NOT_READY_NOT_RUN"
+  },
+  "resourceAndOwnership": "仅一个Medium执行固定工具取得/制备/测试；生产/Native产品源只读。下载或源输入校验失败只停该取得链，不修系统/重试绕过。新测试写入在reference完整字节准入后；重任务须UI闭窗且Win/WSL各>=4GiB、D>=10GiB。",
+  "boundaries": [
+    "不改生产或第三方仓、系统/缓存、Gradle/签名/版本/设备/NAS/旧文档",
+    "不以尚缺中文RAR阻止其余已审独立ZIP/RAR批推进，也不将缺项写PASS",
+    "不改变UI或S4/S5/S6接纳事实；无stage/commit/push权限提前释放"
+  ]
+}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.PlayerControlLayoutTest" tests="2" skipped="0" failures="2" errors="0" timestamp="2026-10-23T12:26:44.269Z" hostname="PC-Qin" time="3.144">
+  <properties/>
+  <testcase name="normalTimeline_isLastActualRowBelowSeekContainer" classname="is.xyz.mpv.player.PlayerControlLayoutTest" time="2.95">
+    <failure message="java.lang.AssertionError: 普通时间线必须是最后一个实际控件行 expected:&lt;is.xyz.mpv.timeline.TimelineStripView{27457fa6 VFED..C.. ......ID 12,80-348,148 #7f0902e7 app:id/timelineMiniStrip}&gt; but was:&lt;android.widget.FrameLayout{29a9f5e4 V.E...... ......ID 12,152-348,176 #7f09026e app:id/seekContainer}&gt;" type="java.lang.AssertionError">java.lang.AssertionError: 普通时间线必须是最后一个实际控件行 expected:&lt;is.xyz.mpv.timeline.TimelineStripView{27457fa6 VFED..C.. ......ID 12,80-348,148 #7f0902e7 app:id/timelineMiniStrip}&gt; but was:&lt;android.widget.FrameLayout{29a9f5e4 V.E...... ......ID 12,152-348,176 #7f09026e app:id/seekContainer}&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at is.xyz.mpv.player.PlayerControlLayoutTest.normalTimeline_isLastActualRowBelowSeekContainer(PlayerControlLayoutTest.kt:33)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:588)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</failure>
+  </testcase>
+  <testcase name="normalControls_measuredHeightFitsCompactBudget" classname="is.xyz.mpv.player.PlayerControlLayoutTest" time="0.192">
+    <failure message="java.lang.AssertionError: 普通控制区实测高度不得超过 132dp 加实际 seek 高：actual=192 budget=156.0" type="java.lang.AssertionError">java.lang.AssertionError: 普通控制区实测高度不得超过 132dp 加实际 seek 高：actual=192 budget=156.0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at is.xyz.mpv.player.PlayerControlLayoutTest.normalControls_measuredHeightFitsCompactBudget(PlayerControlLayoutTest.kt:47)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:588)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:290)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</failure>
+  </testcase>
+  <system-out><![CDATA[UI_NORMAL_BOUNDS=bottomControls:0,608,360,800, botRow5:12,8,348,72, seekContainer:12,152,348,176, timelineMiniStrip:12,80,348,148
+UI_COMPACT_HEIGHT actual=192 seek=24 budget=156.0 density=1.0 fontScale=1.0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

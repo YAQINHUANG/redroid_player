@@ -1,0 +1,108 @@
+{
+  "reviewId": "R0-LOCAL-NATIVE-APK-INDEPENDENT-SOL61-XHIGH-20261019",
+  "reviewedAt": "2026-10-19T17:00:13.3938992+08:00",
+  "scope": "R0本地门与指定x86_64无seam Debug工件；供5556精确八笔R1有限准入，不是RC或最终交付",
+  "verdict": "PASS_R0_LOCAL_AND_DEBUG_ARTIFACT_LIMITED",
+  "criticalCount": 0,
+  "requiredCount": 0,
+  "findings": [],
+  "mainEvidence": {
+    "path": "tmp/data/delivery-20261018/recovery-startup/r0-native-build-1019-01/r0-local-native-build-result.json",
+    "sha256": "7318C37A6CA34288CB815CD4ACB286A843A98F85F89AD3B24BCDD15197D4B435",
+    "rawVerifiedCount": 42,
+    "rawSizeOrShaMismatches": 0
+  },
+  "priorImplementationJvmReview": {
+    "path": "tmp/data/delivery-20261018/recovery-startup/jvm-linux-ext4-map-01/independent-preparation-review-1019-01/r0-implementation-jvm-final-review.json",
+    "sha256": "19EB9FAE73F479638B83C0C832D1D81944D5847E3E6EB40791B6DC0832E36374",
+    "critical": 0,
+    "required": 0,
+    "linuxExecuted": [
+      21,
+      187,
+      1155
+    ],
+    "windowsFormerFailures": "旧3失败保留；本轮Linux同identity实际PASS，不冒称修好Windows环境"
+  },
+  "independentChecks": {
+    "nativeHostPass": 16,
+    "identityCases": 56,
+    "identityFailures": 0,
+    "sambaRunnerExit": 0,
+    "sambaRuntimeSnapshots": 167,
+    "nonLoopbackSnapshots": 0,
+    "unownedSocketSnapshots": 0,
+    "sambaFinalOwnedResiduals": 0,
+    "soInventoryVerifiedAgainstActualZipAndCurrentSource": 40,
+    "soInventoryMismatches": 0,
+    "currentNativeRecordsVerified": 1313,
+    "currentNativeRecordMismatches": 0,
+    "nativeDifferenceFromBefore": "仅已授权Samba runner两行，40CFCD6A...替代66936554...；其余1312不变",
+    "sourceInventoryCurrentChecked": 1914,
+    "sourceInventoryDifferences": [
+      "docs/PROJECT-PROGRESS.md正常进度归档，不是APK编译输入",
+      "jniLibs/x86_64/libplayer.so按冻结脚本发布本轮fresh无seam库",
+      "run_smb_real_host_fixture.sh已授权loopback两行"
+    ],
+    "r0FourHashesUnchanged": true,
+    "candidateNativeSentinel": false,
+    "qaNativeSentinel": true
+  },
+  "artifact": {
+    "kind": "无seam Debug开发包，非RC",
+    "path": "github/mpv-android/app/build/outputs/apk/default/debug/app-default-universal-debug.apk",
+    "sha256": "ABC6AA7C0A0921459D5DF5AF8F721BE764C385A616C2732F192644528463080D",
+    "bytes": 45380405,
+    "applicationId": "is.xyz.mpv",
+    "versionCode": 8046,
+    "signerSha256": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+    "signatureVerificationExit": 0,
+    "candidateNativeSha256": "8A2446D96F3F38B7A328034E96D3B0D60063BBE3DD62D3E45B4A5F25265A44B3",
+    "qaNativeSha256": "903D424D3828FED539D87A830CF75D40622107D8B3F250F4BEC3D9F065B81A35",
+    "freshPublishedPackagedHashEquality": true,
+    "qaApkSha256": "4640FD0971714B9C5E5465837B6425E64762B2910767041D7D35DFD048917DEE",
+    "qaTestApkSha256": "12A200C14BE5C926D34CD0E87ED9C48390FDE33CAB98978905E9BB01FDDDE069",
+    "abiScope": "完整player仅x86_64；其他3ABI只含Datastore辅助库，不代表播放器支持或验证"
+  },
+  "prebuiltProvenanceDecision": {
+    "freezeReference": "docs/superpowers/plans/2026-10-18-recovery-startup-remediation-plan.md:74-80",
+    "requirement": "当前实际源码/资源/配置/依赖/Native输入精确归属与摘要；未知工作不得混入；本轮不重建第三方，Candidate只是Debug开发工件。",
+    "linkInput": {
+      "path": "/home/huang/build/prefix-x86_64/lib/libmpv.so",
+      "sha256": "24B8C4F3408469C44F459172A0B814A0BB494A720F6EE06CEA4176817CE42E5C",
+      "bytes": 6768304,
+      "ownership": "冻结构建脚本显式使用的既有只读PREFIX_X64链接依赖，当前路径/size/SHA已绑定",
+      "historicalBuildRecord": "NOT_LOCATED，不声称源码历史或可重现性PASS"
+    },
+    "runtimeInput": {
+      "sha256": "D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D",
+      "bytes": 8224912,
+      "ownership": "既有app jniLibs运行库，构建前176项保全manifest与本轮包内字节一致；既有stage0b来源另留存，未用24B8替换运行库"
+    },
+    "staticCompatibility": "其余12个prefix/package库同字节，4公共头同字节API2.5，19个被用mpv动态符号全具备，非平台NEEDED闭合；只能算静态检查",
+    "r1Blocker": false,
+    "rationale": "当前二进制输入可精确归属和绑定，24B8历史构建记录缺失不等于本轮混入未知工作；冻结合同未要求在这次R1前重建全部既有第三方或重做历史可重现性。链接输入和实际运行库明确分别记录，因此不以此新增R1阻断，不以静态ABI推导设备加载、恢复或播放PASS。",
+    "formalSourceProvenance": "仍未闭合。正式来源声明/RC若要求第三方来源可重现，须定位24B8精确源commit、构建配置/工具链及产物记录，或经授权选择一致输入并完成对应重新验证；不能把本次有限准入当作该证明。"
+  },
+  "r1Admission": {
+    "localArtifactGate": "PASS_LIMITED",
+    "runtimeGate": "仍须同一部署前窗口独立确认5556/Android用户、旧APK、原配置、rootId、HMAC可信精确八笔1123B及无播放/活动任务",
+    "allowedNextStep": "上述实时门成立且post-only观察入口就绪时，依现有授权使用指定Candidate正常保留数据升级并一次冷启动；本审核不执行设备操作",
+    "notEquivalentTo": [
+      "安装成功",
+      "Application恢复链PASS",
+      "八笔可信清退PASS",
+      "原压缩业务成功",
+      "S2/RC/交付PASS"
+    ]
+  },
+  "retainedFailures": [
+    "原WSL 9p JVM零测试环境失败",
+    "Windows完整JVM旧3失败",
+    "Samba原E0777失败",
+    "长ext4 Unix socket路径失败"
+  ],
+  "reviewerActions": "只读证据、当前文件与ZIP字节核对及本JSON留证；未新建构建/测试/ADB/Git，未读设备秘密",
+  "gatedCandidateSha": "NOT_CREATED",
+  "rcAndFinalIntegration": "NOT_COMPLETED"
+}

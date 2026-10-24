@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "planId": "TL-PERF-02C-INTERACTION-WIRING-20261022-V2",
+  "date": "2026-10-22",
+  "status": "FINITE_REVISION_PENDING_EXTERNAL_REVIEW_R01_SOURCE_PROFILE_NOT_PROVEN_NO_C4_NO_FREEZE",
+  "executeNow": false,
+  "composition": {
+    "form": "IMMUTABLE_V1_PLUS_EXPLICIT_JSON_PATCH",
+    "basePath": "tmp/data/delivery-20261021/timeline-interaction-wiring/plan-v1.json",
+    "baseSha256": "3F5A48F82F99FCEB52DEEF6DAF0F9150C8199FEE872BA6EAE231E4DA65DC1E56",
+    "baseBytes": 58851,
+    "reviewPath": "tmp/data/delivery-20261021/timeline-interaction-wiring/independent-plan-review-v1.json",
+    "reviewSha256": "CB7D79C64C24AA1C351C9AAFA1EF16353BEC88CC2C318494110B018C9FA18AFD",
+    "algorithm": "逐字节核base/review SHA和base长度；逻辑读入V1后依次应用以下RFC6902 add/replace语义，replace整值替换、数组/-追加一个元素。其余V1全部继承；不重存V1、不另写effective文件、不叙述性猜合并。",
+    "revisionScope": "回应R02的SET→GET与原生未读旧值、R01有限单flight/来源与尚未证明项、O01测试分层，补Stage3所需raw duration/full唯一生产合同。完整02C终点、已暂停合法采样、正常Scrub/headless正控及全部原门不缩水。",
+    "author": "Sol6.1 xhigh作者，未自审；R01仍有明确source/profile关联证明缺口，本文不把有限候选或假事件GREEN写成可实施裁决。"
+  },
+  "operations": [
+    {
+      "op": "replace",
+      "path": "/planId",
+      "value": "TL-PERF-02C-INTERACTION-WIRING-20261022-V2"
+    },
+    {
+      "op": "replace",
+      "path": "/status",
+      "value": "FINITE_REVISION_PENDING_EXTERNAL_REVIEW_R01_SOURCE_PROFILE_NOT_PROVEN_NO_C4_NO_FREEZE"
+    },
+    {
+      "op": "replace",
+      "path": "/output",
+      "value": "tmp/data/delivery-20261021/timeline-interaction-wiring/plan-v2.json"
+    },
+    {
+      "op": "replace",
+      "path": "/playerObservationAndPause",
+      "value": {
+        "singleProducer": "原Native event_thread仍是同main handle唯一mpv_wait_event reader。窄适配在读取时复制eventId/error/reply_userdata/value、playerEpoch/loadGeneration/eventSeq/capturedElapsed；不持JNI临时指针越过下一次wait。普通property无q，绝不能在读取或Java交付时贴当前q成功。START_FILE即使同URI也新loadGeneration；所有已知load mutator在提交前另推进controlRevision，旧query不等URI比较放行。",
+        "requestRecord": "创建q时登记q/mediaInstance/playerEpoch/loadGeneration/closing fence、createdElapsed、controlRevision和唯一setSeq/querySeq关联表。记录先发布再调用async API，submit返回与reply分别保存，处理reply早于调用返回；非零seq不复用/不溢出回绕。旧q/epoch/load/控制revision的回复只退旧记录，不能产生新请求ack。",
+        "normalPauseAlgorithm": [
+          "PLAYING请求先在共同短状态边界关闭timeline准入，登记当前q及时间、取消原resume intent；发布SET记录后锁外调用mpv_set_property_async(pause=true,setSeq)。submit负值立即记录失败，零/正值仅提交成功，不能生成pause ack或GET。",
+          "唯一reader接到该setSeq的MPV_EVENT_SET_PROPERTY_REPLY，核原player/load/control revision及error>=0，并与submit结果一致后，才发布非零querySeq的GET记录，再调用mpv_get_property_async(pause,MPV_FORMAT_FLAG)。没有在SET reply以前预提交GET，也不把两次async提交顺序当完成顺序。SET reply不含pause真值，仍不生成ack。",
+          "GET的MPV_EVENT_GET_PROPERTY_REPLY必须匹配querySeq、原q/media/player/load/control revision、property/format及error。仅真实Boolean true可成为该q的PauseAcknowledgement(source=REQUEST_BOUND_PLAYER_QUERY)；false是该q真实失效观测，null/error/格式NONE/unknown是未确认。actual sample时间仅知在GET submit与reply接收间，保这一区间；不伪称Native读取时刻是core采样时刻。",
+          "同一q最多一个GET在途；第二次GET只能在前次reply/明确submit失败后发。Gate把query-in-flight/待revalidate视为未满足，不用旧已确认true跨过新核验。完成事件按原eventSeq投递同owner，不能因Java回调晚到重贴当前q。"
+        ],
+        "alreadyPaused": "在同一串行owner建立当前q后，新建非零querySeq直接GET真实pause，保source/q/media/owner epoch和时间区间；已有可信PAUSED只决定可省SET，不能把Host/psc Boolean本身当ack。若当前并非已确认暂停则走上面的SET成功reply→GET。已暂停fresh GET true是明确正常正控制，不额外制造pause/resume。",
+        "ordinaryPropertyRule": "现userdata=0的PROPERTY_CHANGE保为session/load范围的原始hint，不是带q的成功/false ack。旧true无论在Native队列未读还是Java队列未交付都不得生成q真确认。普通false同样不能被贴q撤销新true；它只触发当前session的重新采样需求，不修改已存ack的真值/原identity。不得从hint值推断core生成时间。",
+        "orderAlgorithm": [
+          "唯一reader为每条原始hint递增hintRevision；当前q保存已核GET的sampleRevision和qualifyingQuerySeq。hint只使当前可提交资格进入REVALIDATION_REQUIRED并推进snapshotVersion，已存true ack及历史不改成false。一个旧false最多引起额外fresh GET；它不能写成当前q的false，也不能清掉新q历史true。",
+          "GET记录保存submit时hintRevision；若提交到reply期间出现未覆盖hint/control变化，则该reply保历史但不作Gate放行依据，串行补一次新GET。多条hint合并为一个pending GET，不每条建线程/轮询；持续变化则保持未确认且由原deadline记录TIMEOUT，不用任意采样次数自动成功。",
+          "当前q后一次匹配GET false的sample order确实晚于此前已完成GET true（后一次只在前一次reply后提交），因此撤销当前有效true资格并撤销Pinch ACTIVE/过期Gate snapshot。后一次GET true可在原request未取消且完整Gate其余条件都满足时重新确认；旧q/旧load false永不影响新q。",
+          "已知播放/加载/停止/seek/配置控制在发Native前同步推进controlRevision并按语义撤token/关闭准入；其在途查询立即过期。未知外部pause=false只能从原始hint触发fresh query再形成当前false证据，hint到达时已先撤旧Gate可提交资格。不能声称未观察到的core变化已经被同步发现。",
+          "Gate提交核同snapshotVersion、最新controlRevision/hint资格和q未取消；Native读取后尚未送Main Handler的变更须在唯一producer资格记录中先发布，main不能只比较落后的UI字段。此短状态发布不等待I/O。"
+        ],
+        "sameUriLoad": "直接loadfile、playlist、恢复load都在提交前失效query控制revision；START_FILE再增真实load代次，FILE_LOADED关联新实例。qA的GET在B同URI加载后即使true也只能退qA。未经登记的内部START_FILE由reader先失效所有旧q再转发；不以相同字符串或position值贴成新实例。",
+        "durationAndSharedValue": "02C负责唯一共享MainPlayerObservation producer；现MPVView已observe duration/full DOUBLE，窄event→MPVLib原始Double入口在psc.update及postActivityUi以前发布DURATION，保原raw Double/unknown或invalid、player/load/media binding、原eventOrder和capturedElapsed。不得经psc.ceil/round整数或model>=10布局跨度再采样。普通duration事件不伪造q，consumer按适用binding/order核验。time-pos/full/整数fallback、pause/cache-pause/speed/seek/discontinuity/resume基线仍同producer；Stage3只消费同record，不增第二actor/seq。TimelinePlaybackSync可放共享不可变值类型，接口仍PENDING直到02C实施接纳。",
+        "nativePath": "使用V1已经允许的MainPlayerOperationAdapter、main.cpp/event.cpp/event.h及JNI缓存，不为pause再新增reader/框架。property.cpp仅因R01需覆盖所有真实mutator记录而增最小白名单，普通observe现行为不必改为多q observer。",
+        "limits": "REQUEST_BOUND_PLAYER_QUERY/资格屏障是待独审的具体合同补充；尚未实现/运行，不宣R02已关闭。普通无q false触发保守revalidation与当前q GET false撤销是不同事件，不能在报告把前者改称匹配pause=false。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/userScrub",
+      "value": {
+        "owner": "MainPlayerOperationAdapter内一个随playerEpoch存在的有限MainSeekLane；Native同源event/header维护lane记录，MpvCommandGate持用户请求队列和共同短enter/close。只允许一个实际main seek flight；后来的用户target仅合并在原Coordinator，不能先送第二条core seek。不是每seek重建player，也不改第三方。",
+        "record": "每flight保存不可变q/op/media/playerEpoch/loadGeneration/g/e/MAIN_PLAYER、commandSeq及source-profile identity；有界保存submit/reply状态、pre-submit reader fence、seenSeek/latestSeekSeq、restartSeq、post-SEEK query记录、mutationRevision、dirty理由和唯一terminal记录。事件序列只是读取顺序；无q事件不自动贴flight，只有下述已验证profile规则才允许关联。",
+        "fromCreationInvariant": "lane必须从真实MPVLib.create之前开始维护；初始化不收Scrub。main.cpp.command和property.cpp.common_set_property/setOptionString的第一方入口在调用前登记分类/序号与控制revision，调用后记checked结果；它们不是以Kotlin是否经router为依据。加载/playlist、seek/position/chapter、frame-step/back、track/edition/filter/decoder/VO/config/reload/input/script及影响discontinuity的操作分别记录。非mutating getter/volume等只有版本确认的明确白名单才不使lane失效；未知命令/option一律先失效证明，不猜成安全。",
+        "normalConsumer": "仍是Controller begin/move/end/cancel→主Surface真实seek→typed完成envelope→B2 tracker→完整PlayResumeGate。先结清旧thumbnail q，再开只允许USER_SCRUB的新q；等待pause/基线时仅保存最新用户target。正常成功必须可达，不以长期UNKNOWN/placeholder替交付；下面给可实现候选状态机和正轨迹，但其source-profile前门仍未证明。",
+        "states": [
+          {
+            "state": "NEW_EPOCH",
+            "input": "实际create/init",
+            "action": "记录新playerEpoch；无旧API/event引用；初始化命令全部登记，用户seek只排队不enter。",
+            "next": "LOAD_PENDING",
+            "reject": "重复create或旧epoch事件不重置新lane。"
+          },
+          {
+            "state": "LOAD_PENDING",
+            "input": "已登记load控制及START_FILE→FILE_LOADED→初始RESTART",
+            "action": "新loadGeneration；启动seek/恢复位置/track/filter基线均归load过渡，不作USER_SCRUB ack。pause按R02真实GET确认。",
+            "next": "BASELINE_DRAIN",
+            "reject": "只FILE_LOADED、URI相同、seeking=false或setter返回均不够。"
+          },
+          {
+            "state": "BASELINE_DRAIN",
+            "input": "全部登记mutator已reply/返回，当前pause GET true，reader处理到当前普通事件队列NONE",
+            "action": "在同reader发布fence并发带identity的baseline GET核当前load/pause/seeking/position；核原load最后SEEK已见后继RESTART、无overflow/未知mutator。NONE只证明客户端当前队列空，GET seeking=false不证明core queued清空；还必须满足已审核source-profile的startup/internal writer证明。",
+            "next": "READY仅当profile前门真实通过，否则BASELINE_UNPROVEN",
+            "reject": "不让调用方写isClean=true；时间静默/睡够毫秒/多读两次不能替证。"
+          },
+          {
+            "state": "READY",
+            "input": "真实用户最新target且q仍开放",
+            "action": "最终identity/admission检查与permit.enter同短事务；登记唯一flight和commandSeq，锁外调用mpv_command_async absolute+exact。",
+            "next": "SUBMIT_REPLY_PENDING",
+            "reject": "先到旧restart仅记无flight事件；已关门/未知profile/新mutation不发命令。"
+          },
+          {
+            "state": "SUBMIT_REPLY_PENDING",
+            "input": "submit结果及匹配COMMAND_REPLY",
+            "action": "分别存submit和reply；负submit无reply，失败若未进入core须按真实无副作用proof完成FAILED_SETTLED，不能报seek成功。成功reply只说明命令执行排入，不close。",
+            "next": "WAIT_SEEK",
+            "reject": "reply早于submit返回先暂存；wrong/duplicate/old seq不完成。成功reply前的SEEK/RESTART不按最新flight补因果。"
+          },
+          {
+            "state": "WAIT_SEEK",
+            "input": "成功reply后的SEEK",
+            "action": "只有profile证明该干净域内唯一可能起点为本flight时才取为其enter witness；立刻排post-SEEK异步query/pump fence，证明core已返回外部query调度点；仍不把该GET当queued空。",
+            "next": "SEEKING",
+            "reject": "reply前SEEK、先RESTART、无SEEK的time-pos命中/同位/timeout都不close。"
+          },
+          {
+            "state": "SEEKING",
+            "input": "该flight的SEEK/RESTART与post-SEEK query",
+            "action": "保latestSeekSeq，后来的SEEK使先前restart候选失效。只有profile已证明的同一seek引起EOF修正等有限内部follow-up可折入本flight；不能按SEEK次数假设一一匹配RESTART。",
+            "next": "VERIFY_AFTER_RESTART",
+            "reject": "未知额外SEEK、frameback/refresh/track/config等新来源先DIRTY，不静默归USER_SCRUB。"
+          },
+          {
+            "state": "VERIFY_AFTER_RESTART",
+            "input": "晚于latestSeekSeq的RESTART，post-SEEK pump已返回",
+            "action": "发串行fresh GET复核pause/seeking/position/raw duration及当前media；再次drain至NONE并核mutation/event revision未变化。独立位置容差只核用户目标结果，不是完成因果证明。profile还须证明该复核点不存在尚未执行/将执行的旧queued/内部refresh；未证明保持UNPROVEN。",
+            "next": "SETTLED_COMMIT仅当前门均通过",
+            "reject": "query error/newSEEK/newmutation/overflow/同URI新load撤候选，禁从seeking=false补queue证明。"
+          },
+          {
+            "state": "SETTLED_COMMIT",
+            "input": "同version完整proof",
+            "action": "同owner核q/op原identity，真实public payload/envelope封存一次、tracker唯一close一次；Controller清UI状态后按wasPlaying请求完整PlayResumeGate。保已消费事件fence再READY；close不是普通finally。",
+            "next": "READY或等待当前q关闭结果",
+            "reject": "duplicate reply/restart/回调只退旧记录，不能再次close/resume。"
+          },
+          {
+            "state": "DIRTY_OR_UNPROVEN",
+            "input": "未知输入/旧未决/overflow/来源或包不适用",
+            "action": "关新seek准入并保原operation pending/timeout/quarantine事实；不把timer或新seek当reset，不无限重试。已知新load按真实load完成基线重新建立；UNKNOWN丢事件的旧flight只有实际main session安全终止及引用退后才能退役，不假成功。",
+            "next": "LOAD_PENDING或正常退出NEW_EPOCH",
+            "reject": "不以此状态当正常Scrub功能已交付；本状态覆盖到常规用户路径则C4/产品出口失败。"
+          }
+        ],
+        "sourceProfileCandidate": "选择受控、真实PAUSED的单flight等价规则作为候选，而非宣公开API自带命令因果。profile必须由Root C4绑定实际包/source/API并证明：创建到基线的所有queued writer被登记或已完成；暂停域没有漏掉的内部writer；本flight成功reply后首次SEEK确为本命令或可证明属于其有限follow-up；最终复核点之后无旧queued。profile是审核证据前门，不是生产任意配置开关或另一套ack。",
+        "finitePositiveTrace": [
+          "实际新player/load已有全程ledger，初始RESTART及load恢复命令结清→R02 SET reply成功→GET pause true→BASELINE_DRAIN/profile成立→READY。这里profile成立尚待源码/包裁决，不由fake设置。",
+          "用户target20.0：enter(q200/op601/M12/g30/e40/MAIN_PLAYER)，commandSeq800成功submit→COMMAND_REPLY800成功(eventSeq101)→本命令SEEK(eventSeq102)。旧队列事件必须在基线fence之前已被真实消费，不能把它们放102后仍叫干净。",
+          "SEEK后提交pump query，core处理本execute_queued_seek返回后的查询，收到query回复103；RESTART104晚于latestSEEK，fresh pause/seeking/position复核105..108，读到20.0且无新控制/事件；profile保证无剩余queued→唯一封envelope/close601。事件数字仅轨迹示例，不是平台固定顺序。",
+          "Controller完成Exact且wasPlaying=true，关闭当前q及callback后完整PlayResumeGate恢复一次。wasPlaying=false保持暂停；同位合法seek只要仍实际产生本SEEK和完成轨迹亦成功，不用位置相等跳过完成。",
+          "RESTART可能早于pump query回复：只暂存候选，最后复核仍在两者都到后；COMMAND_REPLY晚于SEEK、submit失败、缺SEEK等不借该正轨迹放行。相应可能顺序须QA按实际版本核，不能改测试为唯一快乐顺序。"
+        ],
+        "boundaries": {
+          "oldQueue": "client NONE/fence加ledger只能处理可见旧事件，不能单独证明core queue；本V2明确撤销V1以drain/最新身份推 clean 的隐含前提。原反例旧SEEK→新reply→旧RESTART必须因baseline证明失败或先SEEK不属flight而不close，不能给旧事件新q。",
+          "frameBackAndDirect": "frame-step/frame-back-step、chapter越界、keep-open最后帧、option refresh均列明确来源。只有source-profile已证明是本seek之后的有限EOF follow-up才允许归同flight；未明确来源的额外SEEK不能靠后继RESTART洗掉。",
+          "samePositionEofShort": "同位不以time-pos确认；mp_seek无事件返回/seekable错误仍未完成成功。EOF/尾帧/短片/音视频稀疏状态不可按普通内点证明：需实际profile对应分支与真实QA正控。不得改目标到安全内点/禁EOF/排除短片以换0R，也不把raw duration四舍五入或>=10布局作目标证据。",
+          "overflow": "MPV_EVENT_QUEUE_OVERFLOW、unknown event gap或source/profile/hash/API漂移立即失效lane资格；保历史/拒新入，不等timer假恢复。正常播放器session退出只作物理退役，不追记原USER_SCRUB成功。",
+          "knownControls": "已知main seek/discontinuity控制均先关准入并推进mutationRevision；需要主控制的用户操作不能在原flight未settled时偷偷发第二条seek。普通播放/暂停按原router意图处理，加载/停止明确使旧q无效并按真实主生命周期退役。",
+          "unknownControls": "自定义input/script、外部client、自动配置及未覆盖core refresh不能由第一方ledger穷举保证。出现就记UNKNOWN且该能力门未过；正常产品范围涉及它们时必须补证明/最小适配，不能靠关闭功能宣完整软件。"
+        },
+        "remainingProof": "R01尚未充分解决：当前公开证据不能证明sourceProfileCandidate的全部queued/internal writer条件，尤其issue_refresh_seek可能复制current_seek或稍后排队，NONE/GET均不暴露queue。有限状态机和正轨迹比V1具体，但不可在profile未证时当可实施正常成功。下一步只对已列来源和现包适用性做有界技术裁决；若不足，再提出精确第一方等价适配独审，不能默认改第三方、每seek重建或无限扩大框架。",
+        "payload": "仍复用02B USER_SCRUB公共envelope/codec；新增有限lane证据字段先冻结精确schema/golden：原flight identity、sourceProfile identity、commandSeq/submit/reply、reader fence/latestSEEK/RESTART、post-SEEK及final query checked结果、mutationRevision/dirty及唯一terminal。字段完整不等因果已证，不为凑hash省掉unknown/失败。"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/allowlist/productionModify/-",
+      "value": "github/mpv-android/app/src/main/jni/property.cpp"
+    },
+    {
+      "op": "add",
+      "path": "/allowlist/revisionLimit",
+      "value": "唯一新增生产修改候选为property.cpp：只在common_set_property/setOptionString的实际第一方mutator提交前/后记录分类、revision与checked结果，调用V1已拟event.h/header内有限lane函数；不重写普通observe/getter/编码、不改播放器参数或SMB/第三方。不新增main/test/helper路径，现main.cpp.command同样登记，避免只依赖Kotlin router。Host原新target补property mutator薄入口行为；实际JNI另QA。"
+    },
+    {
+      "op": "replace",
+      "path": "/behaviorCases/1",
+      "value": {
+        "id": "C02",
+        "entry": "真实main SET/GET适配→原event reader→Gate/Controller",
+        "red": "现setter/普通property缺query归属；用旧生产可编译控制入口证实setter改Host但不是真确认。未来本片Native薄入口存在后，用受控外部mpv API与真实reader保事件，不以新符号缺失编译失败算RED。",
+        "cases": [
+          "Native队列内旧true未读→创建新q→SET尚无成功reply→放旧true：零GET前置跳过/零pause ack/零T3或resume。",
+          "SET提交成功但reply error/未到→绝不提交GET；只有匹配成功reply后才GET，受控API断言实际调用顺序而非字符串。",
+          "正常PLAYING→SET成功reply→GET true，完整quiescence后一次放行；already-paused fresh GET true可正常成功，省SET不省新采样。",
+          "旧普通false在Native队列未读→新GET true后放出：只触发revalidation，不能产生当前q false或清新ack历史；新GET仍true后保持正常资格。",
+          "当前q GET true→真实新false hint或已知播放控制→资格屏障先变化→串行GET false撤当前true/token；旧q/旧load GET false不伤新q。",
+          "GET在途遇hint：该true不跨未覆盖revision提交，合并fresh GET；query回复交Java顺序扰动仍按原seq/q水位；不制造第二reader。",
+          "A同URI GET未回→发B load并START_FILE→旧A true/false均不变B；B正常fresh query成功。query error/null/未知format/overflow和重复seq均不成功。"
+        ],
+        "evidence": "Host只证明真实firstparty适配与SET→GET控制顺序；实际libmpv get/set/query、普通事件交错、JNI与包版本在QA单列，假事件不冒Runtime。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/behaviorCases/4",
+      "value": {
+        "id": "C05",
+        "layers": [
+          {
+            "name": "generic factory/reducer conformance",
+            "entry": "生产B2 factory签真实typed identity，原tracker/codec消费混合origin fixture",
+            "oracle": "完整schema/hash/跨origin/owner核对、失败粘性及wrong/missing/duplicate拒绝；是符合性夹具，不冒Controller实际并发。"
+          },
+          {
+            "name": "合法单scope多target",
+            "entry": "获准生产策略下同一scope的两个真实已enter operation",
+            "oracle": "QUI-26–31乱序全成功只一次结果，一个失败不放行；不用强造两个origin同时做媒体工作。"
+          },
+          {
+            "name": "真实Controller跨scope",
+            "entry": "thumbnail旧q真实结清→Scrub新q→该q关闭→Play/Pinch",
+            "oracle": "原q ack不改贴新q；真实消费者正常恢复。P01原identity/close fence表仍为待独审C4/新Freeze的补充，不由fixture授权。"
+          }
+        ],
+        "redGreen": "上述三层分别绑生产输入和行为，不以generic fixture成功替真实Controller、Native或C4。snapshotVersion变化反控制仍保。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/behaviorCases/5",
+      "value": {
+        "id": "C06",
+        "entry": "真实main submit/process-event/property mutator函数→Adapter→Controller",
+        "hostMatrix": "逐状态驱动NEW_EPOCH至唯一close、正常重复flight；reply-before-submit-return、SEEK-before-reply、旧SEEK/RESTART backlog、新queued尚未消费、两SEEK/一个RESTART、post-query前后重排、timeout/overflow/同URIload/track/VO/decoder/配置/按键及source profile失效；断言实际调用/状态/完整envelope与close次数，不能手填isClean/settled。",
+        "realPositive": "在已锁定profile实际成立后，以当前包QA执行普通内点、同位、EOF尾帧/短片的真实USER_SCRUB→seek→完成→按wasPlaying恢复，另原本暂停保持暂停；每项必须取得实际事件/命令/媒体/payload/Native/APK绑定。失败或未知不得靠夹具补成功。",
+        "realNegative": "QA受控延迟旧事件/命令回复/close与重入，真实普通播放/内部refresh/通知或MediaSession seek冲突；原反例必须不误close，新source版本/overflow直接失效profile资格。Fake外部函数只验适配逻辑，不证明core queue因果。",
+        "remaining": "R01 sourceProfile证明尚未取得；因此此case TEST_PREPARATION_PENDING/NOT_RUN，正常成功不能宣已可由现API保证。"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/behaviorCases/-",
+      "value": {
+        "id": "C10-DURATION-SIGNAL",
+        "entry": "原Native DOUBLE duration/full→MPVLib原始入口→共享Observation→Stage3未来实际consumer",
+        "required": "3.2原值在psc整数化前保持Double与原media/order/elapsed；DURATION先/后position、同URI旧长片迟到、unknown/invalid及同timestamp逆序均保原record。不得读model>=10/psc整数重贴。02C验证生产发布/身份/转发，Stage3在其实际实施后验证Controller Clock=3.2和pending帧行为，两账分开。",
+        "status": "NOT_RUN；Stage3 plan-v2仅依赖合同，不是已实现API或本轮consumer PASS。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/mustResolveBeforeC4/1",
+      "value": {
+        "id": "P02",
+        "topic": "R01单flight来源证明仍未闭",
+        "required": "在锁定实际libmpv/编译输入/主适配下证明或修正candidate source-profile所有内部queued writer、干净基线和终态复核条件；普通内点/同位/EOF/短片正常成功路径必须成立。当前有明确证据说明命令reply/NONE/seeking=false不足，不能据有限状态表自授0R。完成有界源码裁决后若需替代第一方适配，先给精确路径/合同再独审，不改第三方默认、不每seek重建。"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/testMethod/revisionGate",
+      "value": "R02真实SET成功reply→GET调用链及原生未读旧值矩阵必测；R01状态逻辑Host、锁定mpv源码/profile适用性、实际QA JNI/包三层不可互替。Stage3 raw duration发布只为其未来真实consumer提供输入，不在02C用Clock数学测试代Stage3接线。V1 targeted/fullTimeline/fullJVM/Native/QA-Candidate及目标门全部继承，本轮全NOT_RUN。"
+    },
+    {
+      "op": "replace",
+      "path": "/nextStep",
+      "value": "交作者之外原审核视角复审R02/O01及R01有限整改；明确R01 source/profile证明仍未解决，Root不得据本V2开02C实现窗。其余P01/P03/P04及原C4/new Freeze/六门保持。"
+    }
+  ],
+  "reviewResponses": [
+    {
+      "id": "R02",
+      "authorResponse": "已给具体SET→GET、query单flight/关联表、普通hint与真实query sample分离算法，含原生未读旧true/false、sameURI及新false矩阵；待作者外复审，不自称关闭。"
+    },
+    {
+      "id": "R01",
+      "authorResponse": "已补有限状态机、正常轨迹、输入所有权、源码反例和唯一close；仍未证明profile能覆盖internal queued writer/干净基线。保留实质未解决项，不把PENDING当0R。"
+    },
+    {
+      "id": "O01",
+      "authorResponse": "C05明确factory/reducer混合fixture、合法scope两target及真实Controller跨scope三个证据层，保产品串行策略，不为测试造非法并发。"
+    },
+    {
+      "id": "STAGE3-R01-BOUNDARY",
+      "authorResponse": "纳raw duration/full Double唯一producer合同；已实读Stage3 V2，API未来依赖，保值/身份/order/elapsed/unknown，不经psc或布局。"
+    }
+  ],
+  "stage3Coordination": {
+    "path": "tmp/data/delivery-20261021/timeline-clock-frame-owner/plan-v2.json",
+    "sha256": "171C0F3E7952443893D1604BFBA7FDF7D1DA74B74CDF2FF1CDAA34C65E59E9E4",
+    "boundary": "该V2 composition只补原始duration/Clock真实尾界；02C唯一producer发布与Stage3 consumer责任一致。两稿均未实施，执行前实际接口/源重绑，不增加actor/序列源。"
+  },
+  "officialSourceCheck": {
+    "commit": "e5486b96d7d06dd148337899bfdc46bf25101663",
+    "method": "仅primary网页只读，无软件/依赖/源码文件下载或第三方写入；官方与本地行号/摘要分开，不把本地新树冒锁定包源码。",
+    "findings": [
+      {
+        "path": "player/command.c",
+        "officialLines": "5504-5559,1380-1386",
+        "fact": "seek排队；seeking只反映restart_complete，均不暴露queued为空。"
+      },
+      {
+        "path": "player/playloop.c",
+        "officialLines": "270,413,463-488,893-939,1076-1108,1176-1217",
+        "fact": "真实SEEK/RESTART无payload；execute_queued_seek与直接尾帧seek路径不同，restart可早于本轮queued执行。"
+      },
+      {
+        "path": "player/misc.c",
+        "officialLines": "149-162",
+        "fact": "issue_refresh_seek可保留queued或复制current_seek。仅覆盖mp_seek两个调用点不足。"
+      },
+      {
+        "path": "player/audio.c",
+        "officialLines": "100-115",
+        "fact": "音频filter重建可请求refresh。"
+      },
+      {
+        "path": "player/video.c",
+        "officialLines": "282-296",
+        "fact": "暂停等条件下视频refresh也会请求seek。"
+      },
+      {
+        "path": "player/loadfile.c",
+        "officialLines": "1497-1504,1856-1905",
+        "fact": "滤镜更新、加载起始位置也涉及seek，必须在基线和mutator审计内。"
+      }
+    ],
+    "urlPrefix": "https://raw.githubusercontent.com/mpv-player/mpv/e5486b96d7d06dd148337899bfdc46bf25101663/",
+    "scopeLimit": "这些事实解释缺口，不证明当前packaged D06的全部source/profile因果适用。V1已核54 exports及所需async API，只是静态符号；原manifest/envelope/source绑定/API/QA门全保，不能据本轮打开官方页自动通过。"
+  },
+  "readBindings": [
+    {
+      "path": "tmp/data/delivery-20261021/timeline-interaction-wiring/plan-v1.json",
+      "sha256": "3F5A48F82F99FCEB52DEEF6DAF0F9150C8199FEE872BA6EAE231E4DA65DC1E56",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/timeline-interaction-wiring/independent-plan-review-v1.json",
+      "sha256": "CB7D79C64C24AA1C351C9AAFA1EF16353BEC88CC2C318494110B018C9FA18AFD",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/timeline-clock-frame-owner/plan-v2.json",
+      "sha256": "171C0F3E7952443893D1604BFBA7FDF7D1DA74B74CDF2FF1CDAA34C65E59E9E4",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+      "sha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "sha256": "E38D9758AC086375C53DF65287A261FBA2CDDD218CE7062878AFB9B3177A6A2D",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt",
+      "sha256": "7C930C25362A3F086A18810F984E7475E0A91FF42475F5637C59E30D7F446902",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelinePlaybackSync.kt",
+      "sha256": "86FBD69AF651AE1DD0CF9245DEFC579EE53BAD64E74AA5D1232F5E1AF1F7AD98",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/property.cpp",
+      "sha256": "95E3EA862BF24EB608C6123ECE8E859B72B9A18B33EB93E39325383131674EA5",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/event.cpp",
+      "sha256": "E436623D94C59F68F50C51E91637CB06F9040F0B8CC78EB2A97E90CD040DF677",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/main.cpp",
+      "sha256": "C1FCAB17BCBA283C33DEBE11A598614D577635983B89A404BA51667777824683",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/libmpv/include/mpv/client.h",
+      "sha256": "159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/libmpv/player/command.c",
+      "sha256": "FDB0D4EFF8F93CCABA3FC8FA02E220865525D470716E590D0F744254022E73CD",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/libmpv/player/playloop.c",
+      "sha256": "4502A4B34E5DC05C8D1E20AC8CC6096B67A3C96F9B1A2179F2510277AA665D13",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/libmpv/player/client.c",
+      "sha256": "63E4A13485EBB991BD21E1E907133E157D2B08BD62C24CC1BBEB174D4A5B7E76",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/libmpv/player/misc.c",
+      "sha256": "5AD6ED2E01E0A883BA780D9CAB4800C136D903EFB4B58B8B024AFFBF4F13CD39",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/libmpv/player/audio.c",
+      "sha256": "962797AB673933EE29604079339D0446A40A582608684A1F50CBC2DC016BA415",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/libmpv/player/video.c",
+      "sha256": "A756219D60A0C10F3DBEF7D9BA33A95D57D9A7854BE56EB432CD970B942437B0",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    },
+    {
+      "path": "github/libmpv/player/loadfile.c",
+      "sha256": "E534E21DFD4FB43D460FB275BFAC92A409F9B18F58606033A6025E0D4150208B",
+      "role": "AS_OF_READ_ONLY_REBIND_BEFORE_FREEZE"
+    }
+  ],
+  "compositionValidation": {
+    "artifactOnly": true,
+    "operationsAppliedInMemory": 14,
+    "allParentsAndReplaceTargetsExist": true,
+    "inheritedV1BindingsRechecked": 40,
+    "bindingChanges": [],
+    "effectiveBehaviorCases": 10,
+    "effectiveNewProduction": 3,
+    "effectiveNewTest": 6,
+    "newProductionModifyOnly": [
+      "github/mpv-android/app/src/main/jni/property.cpp"
+    ],
+    "notBusinessTestOrC4": true
+  },
+  "execution": {
+    "onlyNewOutput": "tmp/data/delivery-20261021/timeline-interaction-wiring/plan-v2.json",
+    "oldPlanReviewSourceTestMdFreezeModified": false,
+    "testsBuildWslGitGraphDevicesNasHeavy": "NOT_RUN",
+    "softwareDependenciesOrRepositoriesDownloaded": false,
+    "newDelegation": 0,
+    "C4": "NOT_SIGNED_BY_AUTHOR",
+    "C5": "NOT_FROZEN_BY_AUTHOR",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_INTEGRATION": "BLOCKED"
+  },
+  "createdAtUtc": "2026-10-22T09:54:14.248038+00:00"
+}

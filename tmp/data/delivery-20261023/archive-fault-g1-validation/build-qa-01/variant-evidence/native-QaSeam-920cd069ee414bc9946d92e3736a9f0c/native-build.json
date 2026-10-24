@@ -1,0 +1,11 @@
+{
+  "mode": "QaSeam",
+  "includeSeam": true,
+  "nativeBuiltAbi": "x86_64",
+  "otherNativeAbiIdentity": "NOT_VERIFIED",
+  "exitCode": 1,
+  "inputWriteFailed": false,
+  "sourcePath": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261023\\archive-fault-g1-validation\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jni",
+  "destinationPath": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261023\\archive-fault-g1-validation\\build-qa-01\\snapshot\\github\\mpv-android\\app\\build\\generated\\archiveQaJniLibs\\qa\\x86_64\\libplayer.so",
+  "logPath": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261023\\archive-fault-g1-validation\\build-qa-01\\snapshot\\github\\mpv-android\\app\\build\\archive-variants\\native-QaSeam-920cd069ee414bc9946d92e3736a9f0c\\native-build.log"
+}

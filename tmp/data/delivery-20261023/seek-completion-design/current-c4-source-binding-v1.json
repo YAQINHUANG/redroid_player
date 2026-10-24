@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "kind": "C4_D05_READ_ONLY_BASE_BINDING",
+  "mpvRepositoryRoot": "E:\\Qin\\ai\\redroid_player\\github\\libmpv",
+  "head": "e5486b96d7d06dd148337899bfdc46bf25101663",
+  "statusShort": [],
+  "source12": [
+    {
+      "path": "github/libmpv/player/core.h",
+      "ownedSnapshotRelativePath": "player/core.h",
+      "bytes": 26138,
+      "sha256": "ef95abbcaf2e7795d6e8cd829f8aca589f78b4cded3bfcc07071372967510bcc"
+    },
+    {
+      "path": "github/libmpv/player/command.h",
+      "ownedSnapshotRelativePath": "player/command.h",
+      "bytes": 5072,
+      "sha256": "c4d72ed66699164da267213e15d371e00b432f1d94c282b32abf0617fb173a98"
+    },
+    {
+      "path": "github/libmpv/player/command.c",
+      "ownedSnapshotRelativePath": "player/command.c",
+      "bytes": 299769,
+      "sha256": "fdb0d4eff8f93ccaba3fc8fa02e220865525d470716e590d0f744254022e73cd"
+    },
+    {
+      "path": "github/libmpv/player/playloop.c",
+      "ownedSnapshotRelativePath": "player/playloop.c",
+      "bytes": 45891,
+      "sha256": "4502a4b34e5dc05c8d1e20ac8cc6096b67a3c96f9b1a2179f2510277aa665d13"
+    },
+    {
+      "path": "github/libmpv/player/misc.c",
+      "ownedSnapshotRelativePath": "player/misc.c",
+      "bytes": 14406,
+      "sha256": "5ad6ed2e01e0a883ba780d9cab4800c136d903efb4b58b8b024affbf4f13cd39"
+    },
+    {
+      "path": "github/libmpv/player/loadfile.c",
+      "ownedSnapshotRelativePath": "player/loadfile.c",
+      "bytes": 80323,
+      "sha256": "e534e21dfd4fb43d460fb275bfac92a409f9b18f58606033a6025e0d4150208b"
+    },
+    {
+      "path": "github/libmpv/demux/demux.h",
+      "ownedSnapshotRelativePath": "demux/demux.h",
+      "bytes": 14599,
+      "sha256": "c035f87003bbd3a3ce092ec137816ee3a19babfe2d77956625f402cbd7be316f"
+    },
+    {
+      "path": "github/libmpv/demux/demux.c",
+      "ownedSnapshotRelativePath": "demux/demux.c",
+      "bytes": 171582,
+      "sha256": "d301ca6e879c165b105c1de22318d026097a977b8778f1242e046773198c71b0"
+    },
+    {
+      "path": "github/libmpv/player/client.c",
+      "ownedSnapshotRelativePath": "player/client.c",
+      "bytes": 71296,
+      "sha256": "63e4a13485ebb991bd21e1e907133e157d2b08bd62c24cc1bbeb174d4a5b7e76"
+    },
+    {
+      "path": "github/libmpv/player/client.h",
+      "ownedSnapshotRelativePath": "player/client.h",
+      "bytes": 2124,
+      "sha256": "a41c8883adb61502c435dbfca6989853708ae057acd35b05e7c354c5fdba4f22"
+    },
+    {
+      "path": "github/libmpv/video/out/vo.c",
+      "ownedSnapshotRelativePath": "video/out/vo.c",
+      "bytes": 47884,
+      "sha256": "bb0ae9ff300b7842bd4c56a8ccdf99a00f57ee3ec70f80ecbb3d07862bac3ebf"
+    },
+    {
+      "path": "github/libmpv/video/out/vo.h",
+      "ownedSnapshotRelativePath": "video/out/vo.h",
+      "bytes": 22225,
+      "sha256": "bad4e2d14641468080b7a273a26e0e9897cfd662019f8f79898f4a87a75ed9c4"
+    }
+  ],
+  "existingProjectPatch": {
+    "path": "docs/provenance/timeline-v2-stage0b/mpv-vaapi-android.patch",
+    "bytes": 5739,
+    "sha256": "5395cb982c8f9941f74cd701bb0c849b59141aea560e1deb2ff4b5b5719d6480"
+  },
+  "scope": "只读实际12源与既有项目VAAPI patch；未copy/export/patch/build；第三方仓不写。",
+  "currentPublishedCandidate": "NOT_CREATED"
+}

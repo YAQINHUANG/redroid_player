@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-23",
+  "stage": "PREPARATION_NOT_BUSINESS_RED",
+  "freezeReference": "C5-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1",
+  "apiStatus": "STABLE_FOR_FIRST_REAL_HOST_RED_INPUT_LOCK",
+  "cppNamespace": "archive::qa",
+  "header": "github/mpv-android/app/src/qa/jni/qa_seam.h",
+  "binding": "MarkerTamperBinding { ArchiveRecoveryMarkerRequest expected; SmbDirectoryGuardExpectation directory; ArchiveRemoteStat marker; std::string marker_sha256; }",
+  "cppFunctions": [
+    "bool begin_session(const std::string& owner, const std::string& owned_directory, bool debug)",
+    "std::string arm_marker_tamper(const std::string& owner, const MarkerTamperBinding& binding, uint64_t ttl_ms)",
+    "bool is_armed(const std::string& owner, const std::string& capability)",
+    "void revoke(const std::string& owner, const std::string& capability)",
+    "void end_session(const std::string& owner)",
+    "int before_recover(ArchiveRemoteFileOps& ops, const SmbDirectoryHandleGuard& guard, const ArchiveRecoveryMarkerRequest& expected, const SmbDirectoryGuardExpectation& directory, const std::string& marker_sha256)"
+  ],
+  "kotlin": {
+    "class": "is.xyz.mpv.archive.ArchiveQaControl",
+    "sourceSet": "qa only",
+    "open": "fun openSession(ownedDirectory: String): Session",
+    "arm": "Session.armMarkerTamper(record: SmbRecoveryRecord, marker: SmbEntry, ttlMs: Long = 2000): String",
+    "other": "Session.isArmed(capability: String): Boolean / revoke(capability: String) / close()",
+    "trust": "arm重读同一App真实RecoveryRegistry，code=OK且输入record逐字段等于可信records之一；Native仍重核实际guard/marker，不依赖Java自报身份授权写"
+  },
+  "fixedFault": "G1 MARKER_TAMPER at BEFORE_RECOVER only; no public fault enum, free path, marker bytes or key input",
+  "bindingRules": {
+    "owner": "32 lowercase hex；Kotlin SecureRandom 16 bytes；新session清退旧能力；旧owner不能revoke新session",
+    "capability": "Native /dev/urandom 16 bytes转32 lowercase hex，只存在内存，不记录日志",
+    "task": "可信expected.token精确32hex，叠加session_epoch/generation/kind/marker phase",
+    "configAndRootRuling": "Root明确接纳复用现真实storageIdentity哈希的endpoint/port/share/subroot/fsid/rootinode，加可信token/epoch/generation、owner/ownedDir和当前实际held guard同身份复核；不新加smb_stream exporter或另一套generation快照",
+    "ownedDirectory": "root-relative、非空、非根、无空组件/dot/dotdot/backslash/NUL、UTF8不超过4095bytes；必须等于begin_session本轮owned_directory；实际设备夹具仍受授权codex-delivery-20261013和R1门约束",
+    "directory": "index_available/nonzero index_number、storage_identity与expected完全一致",
+    "marker": "exists、非目录REGULAR_FILE、identity_available/nonzero index_number、size1..2MiB、storage与expected/guard一致，Registry marker SHA64hex且非zero",
+    "ttl": "1..5000 milliseconds；全部Native begin/arm/isArmed/revoke/hook使用同一std::chrono::steady_clock，JNI没有now参数，不接受由调用方伪造当前时间",
+    "oneShot": "真实实现将先claim消费再做同handle复核与固定尾字节XOR，重放/错phase/过期/owner失效不写；revoke/新arm/session结束使旧claim失效"
+  },
+  "preparationActualBehavior": {
+    "implementedNow": "QA Kotlin/JNI类与真正Native begin/arm/isArmed/revoke/end；main宏内guard成功后before_recover调用",
+    "notImplementedYet": "before_recover明确返回ARCHIVE_REMOTE_OK，零mutation、零consume；smb_stream QA READ+WRITE窄例外尚未写",
+    "businessRed": "先独立合法真实Marker::write/recover0阳性；再合法arm且is_armed=true、actual held guard→真实before_recover→实际recover期望20/末字节变化/once；当前缺mutation导致真实recover仍0才算业务RED",
+    "notRed": "缺header/符号、编译/链接失败或0 tests只是PREPARATION失败",
+    "writerWindow": "生产准备完成后关闭，收到测试writer原源后校验/镜像锁释放及业务RED才继续实现"
+  },
+  "limits": "本轮不heavy/构建/Host/设备/NAS/Git/MD；不改G2-G5、普通权限、Registry密钥/摘要、恢复算法或其它生产路径",
+  "testResults": "NOT_RUN_BY_PRODUCTION_WRITER",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-21T07:07:29.038Z",
+  "scope": "S3 compression test-preparation and closed-run evidence; excludes live red-02 and product acceptance",
+  "base": "tmp/data/delivery-20261021/s3-compression",
+  "policy": {
+    "rawResultsModified": false,
+    "sourceZipCacheOrBinaryCopied": false,
+    "red02": "PENDING_NOT_CLASSIFIED; still running per root; excluded from this immutable index; add future evidence in a separate index",
+    "crossAgentWriteStdin": "Unknown process id is a control-plane limitation, not a test result; original run result/log/XML are authoritative",
+    "model": "No claim that Luna Fast was enabled"
+  },
+  "records": [
+    {
+      "id": "admission-01",
+      "classification": "PREPARATION_STOPPED_SIGTERM_NO_GRADLE",
+      "command": {"path": "admission-01/admission-01-stop-receipt.json", "sha256": "36555072D266BBB0BC02049391AA84D9DBF3FC318674A1C0393FD5696BEABEA0", "launcherSession": 6251, "launcherExitCode": 1, "ownedPid": 12, "signal": "SIGTERM", "exactArgvMatched": true},
+      "source": {"beforeCreated": false, "sourceFiles": null, "sourceUnchanged": null},
+      "result": {"path": "admission-01/stopped-result.json", "sha256": "C315D49DDC031B9D05085919DBEDC26F0B1C2F01F0340AE4EFA77A1510D0D17C", "gradleOrTestsRun": false, "exitCode": null, "counts": {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}},
+      "firstError": null,
+      "stopCause": "NDK obj build artifact was in scope and PROJECT-PROGRESS had an authorized document update during preparation",
+      "evidence": {"gradleLog": null, "trace": null},
+      "gates": {"zeroTests": true, "invalidRED": false, "productRedEligible": false, "narrowPass": false}
+    },
+    {
+      "id": "admission-02",
+      "classification": "ENVIRONMENT_PREPARATION_FAILURE_NOT_PRODUCT_RED",
+      "command": {"path": "admission-02/command.json", "sha256": "10F38D6C60A03274C638B5CEC0F35AE15E7711276064575FC4B0DB59C4640FC2", "task": ":app:testDefaultDebugUnitTest", "targets": ["is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest", "is.xyz.mpv.browser.FileBrowserArchiveConflictTest"]},
+      "source": {"manifestBefore": {"path": "admission-02/source-before.json", "sha256": "5CBE8098477ADE729F2C434F536D1B2CCFB9166E0E7DB1E3941092FBED63348F"}, "manifestAfter": {"path": "admission-02/source-after.json", "sha256": "5CBE8098477ADE729F2C434F536D1B2CCFB9166E0E7DB1E3941092FBED63348F"}, "sourceFiles": 1923, "copyVerified": {"path": "admission-02/source-copy-verified.json", "sha256": "BBBEF1DA4F7C3839E8E9396F68E631A4EEFB1CF6DF5BEFFDBBF7457467CB00CD"}},
+      "result": {"path": "admission-02/result.json", "sha256": "41952A47D9DAC18900E27A4EC3F187408926F1FC00BDED6CAC3DCADDBBAD853C", "rawStatus": "FAILED_REQUIRES_CLASSIFICATION", "exitCode": 1, "counts": {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}},
+      "firstError": {"path": "admission-02/gradle.log", "sha256": "928ECEB04BAB05AD2887F8A23FF260C487A4FB9EDE08842B76EA58EE854CAE6C", "line": 41, "text": "Immutable Gradle workspace contents were modified; Gradle failed in 2s"},
+      "diagnosis": {"path": "admission-02/preparation-failure-diagnosis.json", "sha256": "E3528E6F58BA55677AF1DA4593ED1D6ADAF76402C4B8DC35E6ADA28F4D0D0151", "classification": "ENVIRONMENT_PREPARATION_FAILURE_NOT_PRODUCT_RED", "cause": "Copied generated Gradle workspace omitted required empty directories; the old cache directory was not modified"},
+      "evidence": {"trace": null, "failures": {"path": "admission-02/failures.json", "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945", "empty": true}},
+      "gates": {"zeroTests": true, "invalidRED": false, "productRedEligible": false, "narrowPass": false}
+    },
+    {
+      "id": "admission-03",
+      "classification": "INVALID_GRADLE_ALIAS_INVOCATION_NOT_TEST",
+      "command": {"path": "admission-03/command.json", "sha256": "2460997C7975BCC7B2A08087F013BD1B73255A065069DA54CA45714B1C00F7CE", "task": ":app:testDefaultDebugUnitTest", "targets": ["is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest", "is.xyz.mpv.browser.FileBrowserArchiveConflictTest"]},
+      "source": {"manifestBefore": {"path": "admission-03/source-before.json", "sha256": "737BDF98C78CA191CCFDDD07DD4192A6C370C83844E0438487769E1B2DC4DC5AF"}, "manifestAfter": {"path": "admission-03/source-original-after.json", "sha256": "737BDF98C78CA191CCFDDD07DD4192A6C370C83844E0438487769E1B2DC4DC5AF"}, "sourceFiles": 1923, "packageBinding": {"path": "admission-03/package-binding.json", "sha256": "90F057932F87AA3A6468463F932A308FF4D912969E22E1FB2135536E799A832A", "packageSha256": "0c0d58d2f2208f47052c531dbccdb9362f8bf04cfb08b7ed184212c53156ea4e"}, "sourceValidation": {"path": "admission-03/original-source-validation.json", "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C", "sourceUnchanged": true}},
+      "result": {"path": "admission-03/result.json", "sha256": "C209669EF9F894D3522F91685C76EA68DC3195A1FF4B8551F8A7FDB1114B3FB2", "rawStatus": "FAILED_REQUIRES_CLASSIFICATION", "exitCode": 1, "counts": {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}},
+      "firstError": {"path": "admission-03/gradle.log", "sha256": "BFA41E30178EEA10F60147DD4DF5B588FFF3E750A9C433D5B86A45A0165AF5AC", "line": 2021, "text": "Unknown command-line option '--tests'; Gradle failed in 23s"},
+      "evidence": {"trace": null, "failures": {"path": "admission-03/failures.json", "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945", "empty": true}},
+      "gates": {"zeroTests": true, "invalidRED": false, "productRedEligible": false, "narrowPass": false}
+    },
+    {
+      "id": "admission-04",
+      "classification": "PASS_TARGETED_REGRESSION_ONLY",
+      "command": {"path": "admission-04/command.json", "sha256": "6B9F64880C49C82490310D0A658D967F1278A18812A6641FEA9183E68FE39897", "task": ":app:testDefaultQaUnitTest", "targets": ["is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest", "is.xyz.mpv.browser.FileBrowserArchiveConflictTest"]},
+      "source": {"manifestBefore": {"path": "admission-04/source-before.json", "sha256": "737BDF98C78CA191CCFDDD07DD4192A6C370C83844E0438487769E1B2DC4DC5AF"}, "manifestAfter": {"path": "admission-04/source-original-after.json", "sha256": "737BDF98C78CA191CCFDDD07DD4192A6C370C83844E0438487769E1B2DC4DC5AF"}, "sourceFiles": 1923, "sourceValidation": {"path": "admission-04/original-source-validation.json", "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C", "sourceUnchanged": true}, "packageBinding": {"path": "admission-04/package-binding.json", "sha256": "62378F4718847B1A0EBFF95B2E42C6E3879A5700929D0E65381243F59D8E3A98", "packageSha256": "9e3191d78d43f9e6b95f91c3014262f4e9297cf110375e7ee844ac848380d8c1"}},
+      "result": {"path": "admission-04/result.json", "sha256": "C2F9A0EBF4E18206BC5BC70D5463831245816261857844F0165B07C07B4EE39D", "rawStatus": "PASS_PENDING_ORIGINAL_VALIDATION", "exitCode": 0, "counts": {"tests": 40, "failures": 0, "errors": 0, "skipped": 0}, "gradleSummary": "BUILD SUCCESSFUL in 1m 47s"},
+      "firstError": null,
+      "testIdentityValidation": {"path": "admission-04/suite-identity-validation.json", "sha256": "7D7E856004F16EC68BC8B7D3F88F891FFE0FBAF3425465C2FAD0BD4A93F0B717", "managerXml": {"path": "admission-04/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml", "sha256": "82982BCBFB6152E9CBB713A0479228A980E988C98B52D96BE0C21030D4C878DE", "tests": 18, "failures": 0, "errors": 0, "skipped": 0}, "archiveConflictXml": {"path": "admission-04/test-results/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml", "sha256": "FA6FFDDF36F71F6BADDAE843DFF68E2EC1C8BB79F38F4B0845D536AF15F7FA7B", "tests": 22, "failures": 0, "errors": 0, "skipped": 0}},
+      "evidence": {"gradleLog": {"path": "admission-04/gradle.log", "sha256": "13A11DFBD83888ACD8CADB03A39BC9401ECB8785884510E4A20BB67DF128A722"}},
+      "gates": {"zeroTests": false, "invalidRED": false, "productRedEligible": false, "narrowPass": true, "scope": "40 exact tests across two suites only; not full test suite or F02 acceptance"}
+    },
+    {
+      "id": "red-01",
+      "classification": "INVALID_FIXTURE_FAILURE_NOT_PRODUCT_RED",
+      "command": {"path": "red-01/command.json", "sha256": "82557974AED1B67AB875C2A2E2B0ED160955A84FA59D5744D2AE214BF61D683A", "task": ":app:testDefaultQaUnitTest", "target": "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest"},
+      "source": {"manifestBefore": {"path": "red-01/source-before.json", "sha256": "D51F08712C2D526BC95573BDF6ED9CB5523024D91C5A09DFC752F86EEAD369C6"}, "manifestAfter": {"path": "red-01/source-original-after.json", "sha256": "D51F08712C2D526BC95573BDF6ED9CB5523024D91C5A09DFC752F86EEAD369C6"}, "sourceFiles": 1924, "sourceValidation": {"path": "red-01/original-source-validation.json", "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C", "sourceUnchanged": true}, "packageBinding": {"path": "red-01/package-binding.json", "sha256": "AB515E2B0943783E0B44422AA8674D091A93D4B3F4B605B467058F4C967A09E2", "packageSha256": "0a0b0909918de24d35c0bca7c59d9a317e194213d290045817786bb82bee2b73"}, "fixtureSource": {"path": "FileBrowserCompressionSubmissionTest.red.kt", "sha256": "9EEB6840FF5FE6AF697B286276F0C31F68E61DAF8E95E3D1114773F2A865AF6F"}},
+      "result": {"path": "red-01/result.json", "sha256": "4AC293A09BE04EC8406EF7E968970769B533E63A4750B128767C0959738FBBEE", "rawStatus": "FAILED_REQUIRES_CLASSIFICATION", "exitCode": 1, "counts": {"tests": 1, "failures": 1, "errors": 0, "skipped": 0}, "gradleSummary": "BUILD FAILED in 2m 44s"},
+      "firstError": {"path": "red-01/failures.json", "sha256": "B51A21CD0C4CAFC4D3324B423E8551678FE7C8BE105490C61734090AE329C36E", "message": "真实界面未在有界时间内就绪", "failureXml": {"path": "red-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml", "sha256": "E66FCBFB4CF9D0DB0E128F2AE287D58647173DFA1E13AD0D23A8BBDAD678406C", "tests": 1, "failures": 1, "errors": 0, "skipped": 0}},
+      "trace": {"path": "red-01/failures.json", "frames": ["Fixture.awaitCondition(FileBrowserCompressionSubmissionTest.kt:158)", "Fixture.awaitIdentityStarted(FileBrowserCompressionSubmissionTest.kt:149)", "test method FileBrowserCompressionSubmissionTest.kt:49"], "meaning": "Fixture timed out before password-length assertions at lines 50-51; not a valid product RED"},
+      "evidence": {"gradleLog": {"path": "red-01/gradle.log", "sha256": "CCF0CD0D0861A39B7383237FDBB6EE25DC07A0057349DD81E8D514F9495F06E6"}},
+      "gates": {"zeroTests": false, "invalidRED": true, "productRedEligible": false, "narrowPass": false, "F02ProductState": "NOT_ESTABLISHED"}
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-21T07:59:49.0466782Z",
+  "status": "ARCHIVED_BYTE_EXACT_ROLE_AUTHORIZATION_ONLY",
+  "rawEvidenceModified": false,
+  "sourcePath": "tmp/data/delivery-20261021/device-agent-assignment.json",
+  "archivePath": "device-agent-assignment.json",
+  "bytes": 1396,
+  "sha256": "D84E90DF2388D64DA3B5C778A405328977A5E1F1CFD98D1C2C2708B9A34A713C",
+  "byteEqual": true,
+  "scope": "User-authorized future test-agent assignment only; no device execution or acceptance evidence.",
+  "exclusions": [
+    "No test package, device result, or runtime evidence copied."
+  ]
+}

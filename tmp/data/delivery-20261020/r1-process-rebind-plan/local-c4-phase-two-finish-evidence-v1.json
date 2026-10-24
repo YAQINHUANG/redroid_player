@@ -1,0 +1,13 @@
+{
+  "authority": "LOCAL_CODEX_ROOT",
+  "decision": "FIXED_DIAGNOSTIC_CLOCK_EVIDENCE_WITHIN_EXISTING_FROZEN_SCOPE",
+  "freezeReference": "C5-R1-EXACT-FOUR-PROCESS-REBIND-20261020-32db9a04-V1",
+  "purpose": "Distinguish a late JNI from a timely completed diagnosis whose terminal takes part of the reserved finish grace to arrive",
+  "sourceScope": "Only already allowed Instrumentation/parser, controller and their existing tests; fixed numeric diagnostic clock output, not production API, Native or persisted format",
+  "completionEvidence": "After all target checks and cleanup succeed, record actual SystemClock.elapsedRealtime completion milliseconds and check that exact sample against the frozen diagnostic elapsed deadline and unchanged MONOTONIC check. Emit diagnosisCompletedElapsedRealtimeMs only on this successful checked path, before finish.",
+  "hostAdmission": "Require complete successful target terminal, matching nonce/bindings, and the actual numeric completion time strictly before the exact deadline sent to the target. Missing/invalid/late completion, UNKNOWN terminal, timeout or missing fields rejects without stage6; do not infer timely completion from host arrival alone.",
+  "finishGraceMeaning": "If target completion is proven timely, arrival during nativeBudget+5000 wait can enter the fixed stage6 checks while the original main-window postcheck budget remains available. NativeBudget+0.1 seconds host wait alone does not prove late Native execution.",
+  "tests": "Timely target completion plus <=5-second grace arrival allows stage6; reported late completion or UNKNOWN target terminal, missing numeric proof, am timeout or exhausted main/postcheck budget denies stage6; existing deadline and in-flight limits remain",
+  "unchanged": "Main180s, age60s, ordinary15s, native=min(120000,R-20000-5000)>0, am-w=native+5000<=R-20000, fixed four/PID/data/ABI/read-only protections; no retry, launch, recovery, clear or Native change",
+  "reviewGate": "Implementation/test/artifact independent 0C0R must cover this exact clock evidence before device GO; no device authorization from this clarification"
+}

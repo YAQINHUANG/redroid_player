@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.BrowserReturnWiringTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:13:35.824Z" hostname="PC-Qin" time="0.003">
+  <properties/>
+  <testcase name="删除成功只交付结果不再单独启动浏览器" classname="is.xyz.mpv.player.BrowserReturnWiringTest" time="0.001"/>
+  <testcase name="浏览器接收复用意图并把目标交给现有Fragment" classname="is.xyz.mpv.player.BrowserReturnWiringTest" time="0.001"/>
+  <testcase name="播放器统一出口使用返回策略并且只启动一次浏览器" classname="is.xyz.mpv.player.BrowserReturnWiringTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

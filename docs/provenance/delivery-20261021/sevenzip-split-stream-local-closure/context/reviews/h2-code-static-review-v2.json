@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 2,
+  "reviewedAtUtc": "2026-10-21T14:54:27.002863+00:00",
+  "reviewer": {
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "authorExternal": true
+  },
+  "scope": "H2_COM_REQUIRED_FIX_REVIEW_CPP_HEADER_ONLY",
+  "verdict": "PASS_LIMITED_H2_REVISED_CODE_STATIC_ONLY_0C_0R",
+  "countsForProductionCppHeader": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "bindings": {
+    "cpp": {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "sha256": "E6B7AEBFF6BC311B5C3FB23300B0F974691BEA9A9847F42AD428C28C8B3CDCF8"
+    },
+    "header": {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+      "sha256": "C8516980CD46B3B933AC2F2BC863C0A178030F1A7D8F507A95E3AE8684A911B3"
+    },
+    "historicalV1": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-code-static-review-v1.json",
+      "sha256": "9D2D3DECA8F0DAF965ACF923DEFCE043D17C03AE38746F0AD826E29BAB922419"
+    },
+    "correction": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-code-static-review-correction-v1.json",
+      "sha256": "8251B4AD59AC6F7EFEE56DC447520E4B62FF61008FC11267E5D9D2A89F5B39A5"
+    },
+    "failedRunClassification": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-01/classification.json",
+      "sha256": "67F27F7371E2270BF4E85B24A418F94D8F899B2810334BE26443AD119BABE7C6"
+    }
+  },
+  "priorRecordsPreserved": true,
+  "requiredClosure": {
+    "id": "H2-R01",
+    "status": "CLOSED_STATIC_NEW_SOURCE_RUNTIME_PENDING",
+    "cause": "旧CD2E通过CMyComPtr<CMultiStream>及具体类型调用private Read/Seek/AddRef/Release，真实h2-green-01编译exit1；原v1遗漏仍保留，不能回溯变成原0R正确或已编译。",
+    "actualFix": "combined_为CMyComPtr<IInStream>；构造期空引用。initialize在状态检查后new CMultiStream并立即赋到IInStream强引用；局部concrete指针只访问public Streams/Init。Read/Seek及引用计数均通过公开interface静态类型调用。",
+    "ownership": "赋入强引用立即AddRef；initialize尺寸/全零早退或后续异常由wrapper COM成员释放。局部concrete不逃逸、不拥有独立delete责任、不与COM引用形成双重释放。SDK类型不改、不绕过private访问权限。",
+    "minimalDelta": "从h2-green-01 source.zip读取已验CD2E原件，与当前文本按行规范化比较，仅接口持有类型、空构造、initialize局部对象/立即强持有及public配置调用5处最小变化，其余逻辑未变。",
+    "normalizedDiffSha256": "F931368AE24C1EB58B10383AC65F802A62F8DFA3E7F067C64798C76E700C5B11",
+    "sdkEvidence": [
+      "MyCom.h321/380/489/684宏链使具体override private",
+      "MyCom.h15/17由模板静态T调用AddRef/Release",
+      "MultiStream.h21之后public Streams/Init",
+      "SplitHandler.cpp332–341具体指针配置、公开接口COM持有的既有示例"
+    ]
+  },
+  "retainedStaticAssessments": "原v1中数值边界、raw选择、短读/早EOF、取消、局部首错、same-object/finalize及不改事务/其他格式的逐项只读分析可作为历史分析随修后复核使用；本v2不撤销correction中的真实编译失败，也不把静态关闭等同实际编译成功。",
+  "requestedTestExpectationCheck": {
+    "scope": "只核Root指定raw_invalid_boundaries kind8/9疑点，不作完整测试终态签署",
+    "testSha256AtRead": "055194DCEB344FB67E99A976788C40F40F498624B92E11F20B18E08D25B03050",
+    "oldGuard": "source-before-01 F55C原is_trusted_volume_stat即拒绝单卷size>INT64_MAX；same_volume_stat要求两侧trusted，open_volume发现false返回ARCHIVE_REMOTE_PROTOCOL。该旧链未因本修复改变。",
+    "kind9": "首卷UINT64_MAX不可信，在open_volume即PROTOCOL=8，未进入新initialize。",
+    "kind8": "每卷分别INT64_MAX与1均可信，新initialize安全累加发现总长超界，返回TOO_LARGE=14。",
+    "assessment": "现测试1816将kind8||kind9都精确要求TOO_LARGE，与冻结保留旧trusted-stat守卫冲突；若当前02真实停此断言，属于新增测试预期错误，不是放宽生产校验的理由。应保留原失败记录，并仅由授权writer将kind9精确期望设为PROTOCOL、kind8保持TOO_LARGE。",
+    "runtimeStatus": "本审核不运行/不终止当前02；实际终态待Root绑定",
+    "numericCorrection": "先前给Root短消息误写数字13/6，已立即查真实archive_smb_io.h并更正为PROTOCOL8/TOO_LARGE14；符号和控制链判断不变。"
+  },
+  "limits": {
+    "compile": "NOT_RUN_BY_REVIEWER；授权角色新输入重测在途/待真实终态",
+    "behaviorGreenFullHost": "NOT_ACCEPTED_BY_THIS_STATIC_REVIEW",
+    "completeTestReview": "PENDING_FINAL_SOURCE_AND_RAW_TERMINAL",
+    "qaDebugArtifacts": "NOT_ESTABLISHED",
+    "candidateRcFinal": "BLOCKED"
+  },
+  "reviewerActions": "只读修后cpp/h、失败ZIP中旧源码、SDK宏及Root指定测试疑点，唯一新增本v2。correction和v1原字节未改，未写源码/测试/SDK/MD，未heavy/Git/设备/Graph。"
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "plan_id": "LOCAL-COMPLETION-SEQUENCE-20261021-32db9a04-V2",
+  "status": "DRAFT_FOR_INDEPENDENT_PLAN_REVIEW",
+  "language": "zh-CN",
+  "author_role": "Sol6.1 xhigh 计划子代理",
+  "authorization": {
+    "source": "父任务转述的用户最新明确指令：先完成全部软件整改，需要真机测试时给用户测试 Agent 提示词；不要再因设备诊断停掉独立可完成的软件工作。",
+    "effect": "仅为当前交付整改增加本地完成顺序补充。保留原产品、安全、数据与最终验收合同；不改 AGENTS 或治理主规则，不授予 Git/设备动作。",
+    "parent_freeze": "C5-DELIVERY-REMEDIATION-20261011-32db9a04-V1",
+    "parent_scope": "X-DELIVERY-REMEDIATION-20261011-32db9a04-V1",
+    "recovery_freeze": "C5-RECOVERY-STARTUP-20261018-32db9a04-V1",
+    "host_mapping_freeze": "C5-JVM-HOST-EXT4-MAP-20261018-32db9a04-V1",
+    "proposed_supplement_freeze": "C5-DELIVERY-LOCAL-COMPLETION-20261021-32db9a04-V2",
+    "supplement_freeze_state": "PENDING_INDEPENDENT_REVIEW_AND_LOCAL_C4",
+    "risk": "沿用 F01/F03 已冻结文件安全三级风险及 F02 秘密所有权约束；T01/T02 为既有窄整改。没有新增产品语义或 Native 生命周期/并发模型。",
+    "permitted_now": ["写本计划 JSON","定向只读核实"],
+    "after_review_and_local_freeze": "允许原 F02/F03/T01/T02 按 S3→S4→S5→S6 串行完成本地 TDD、完整相关验证、独立代码审查和整改；不以设备 pending 阻断这些独立本地工作。"
+  },
+  "baseline": {
+    "evidence": "tmp/data/delivery-20261021/local-remediation-resume-01/baseline.json",
+    "recorded_utc": "2026-10-21T06:04:21.6244839Z",
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "upstream": "origin/codex/tl-perf-01-stage1-20260903",
+    "upstream_sha": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "fetch_exit": 0,
+    "staged_count": 0,
+    "tracked_wip_count": 40,
+    "protection": "父任务已锁清单并完成 CodeGraph status/sync。本子任务不重复 Git/fetch，不遍历未知 worktree/快照；保护全部既有 WIP、证据和用户文件。",
+    "relock": "每片执行前由主编排复核 HEAD/upstream、精确白名单的当前字节与片前快照；漂移先归属，不覆盖。"
+  },
+  "evidence": [
+    {"path":"AGENTS.md","finding":"当前执行入口；必需设备门、独立审查、冻结与 Git 红线保留。"},
+    {"path":"docs/AI-ENGINEERING-WORKFLOW.md","lines":"467-525","finding":"本补充保留作者外计划/代码审核与 C7；只改变当前任务独立本地软件工作的排程。"},
+    {"path":"docs/PROJECT-PROGRESS.md","version":"V317","finding":"R0/S1 已有有限本地事实；R1 恢复 UNKNOWN、S2 和 RC/Final 未完成。"},
+    {"path":"docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md","version":"V11","lines":"186-265","finding":"S3/F02、S4/F03、S5/T01、S6/T02 已在原 X；每片行为合同与文件范围沿用。"},
+    {"path":"docs/superpowers/reviews/2026-09-23-delivery-readiness-audit.md","lines":"70-118","finding":"四项问题触发与反例依据；旧报告行号仅历史，当前源码另核实。"},
+    {"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt","lines":"485-625","finding":"身份查询后才复制/清密码；先 dismiss 后 submitCompression，取消预检仍有迟到风险。"},
+    {"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt","lines":"154-265","finding":"acceptCompression 已同步返回接收确认；submitCompression 仍等待 firstPauseSignal。复用 S1，不重做队列或改等待契约。"},
+    {"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt","lines":"895-1038","finding":"prepareTextRecovery 仅接纳 PRESENT、hadOriginal 固定 true；F03 不能仅放宽 Native。"},
+    {"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt","lines":"69-104","finding":"仍同时传旧 expected 与 forceVersion，需互斥有效授权。"},
+    {"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt","lines":"321-357","finding":"drift 在 beginFrame 前独立记录。"},
+    {"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt","lines":"1243-1274","finding":"先覆盖 commandMediaGeneration，失效仍只比较 URI。"},
+    {"path":"github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/ArchiveFaultInjectionInstrumentedTest.kt","lines":"329-347","finding":"19 个 @Test @Ignore(REASON) = blocked() 仍是未实现软件，不只是待设备运行。"}
+  ],
+  "sequence": {
+    "previous": "R0→R1→S2→S3 F02→S4 F03→S5 T01→S6 T02→S7/S8",
+    "supplement": "保留 R0/S1 已有有限本地结论及 R1/S2 全部未过设备门；先串行完成 S3→S4→S5→S6 的本地软件闭环，再处理 S2 19 项测试软件缺口、S7 本地综合回归与 L3 复核及 S8 本地构建/来源准备。每片设备结果独立 pending。",
+    "next_action": "作者外审核此补充，主编排 Local C4 接纳并记录 supplement Freeze；随后直接启动 S3 真实行为测试 RED。",
+    "local_gate": "每片：精确片前字节→最小计划/作者外审核→新 RED→最小实现→定向 GREEN→本片要求的完整测试/构建→作者外代码审核→Required 整改重测→本地有限验收。不得用旧 PASS 跳过。",
+    "ordering": "S3 本地验收后才开始 S4；随后 S5、S6。设备失败只阻断设备/交付及实际依赖它的操作；本地失败按影响停住对应串行片，不再反复进入设备诊断。",
+    "reporting": "分别记录 softwareImplementation、targetedTests、fullTests、independentReview、deviceValidation；未过设备不得把片标为最终完成或交付通过。",
+    "local_gate_substitutions": [{"old_reference":"docs/PROJECT-PROGRESS.md V292（当前第52行）","old_gate":"R1真实恢复→fresh maintenance→typed JNI→S2终审→S3；S3只允许只读预检","new_local_gate":"本补充作者外审核+Local C4/Freeze后，R1/S2设备pending不再作为S3本地源码/测试修改前置；先对当前源跑ManagerArchive/解压相关准入回归，再做S3行为RED与局部实现。","retained_gate":"安装/运行typed JNI、恢复及S2设备验收继续按原R1/idle/可信Registry门；最终S2与Git不放宽。"},{"old_reference":"docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md §6/§7","old_gate":"S2完整片门后才S3，逐片计划/RED/GREEN/独审/验收","new_local_gate":"只将设备最终验收与后续独立本地实现拆开；S3→S4→S5→S6串行本地门原样执行，每片当前源定向+必要全量+独审闭合后才下一片。","retained_gate":"原F01/F02/F03/T01/T02产品与安全语义、源码白名单、最终设备/Runtime/交付门不变。"},{"old_reference":"2026-10-19历史T01提前例外曾被硬停否决","old_gate":"历史提案不构成前移授权","new_local_gate":"只按2026-10-21最新用户指令及本次补充审查/冻结前瞻生效；不以历史提案作授权。","retained_gate":"保留当时否决/未准入/未执行事实，不追溯改成PASS或已授权。"}]
+  },
+  "slices": [
+    {"id":"S3","finding":"F-02","priority":"NEXT","risk":"原冻结秘密所有权/取消安全合同","production_write_allowlist":["github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt","github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionSubmissionGate.kt","github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompression.kt"],"conditional_production_allowlist":[{"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt","condition":"仅真实新增 RED 证明现有 S1 接收所有权不足时使用；优先保持现有实现，禁止改变 submitCompression 等待契约、无界 Channel 或 Service。"}],"test_write_allowlist":["github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveCompressionSubmissionGateTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/fileoperation/FileOperationManagerArchiveTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveCompressionOptionsTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveCompressionManifestBuilderTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/fileoperation/FakeFileOperationRepo.kt"],"new_files":["github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionSubmissionGate.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveCompressionSubmissionGateTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt"],"minimal_design":["确认按钮校验成功时，先冻结 rootId、directory、sources 快照、options/outputPath 和独立可清零 CharArray，再立即清空两个密码框；异步身份查询不得重读 UI。","Gate 只管理未接收请求的 generation/有效性、快照和一次接收；复用 directoryActionGate 与既有 Fragment 窄 seam。取消、back、外部 dismiss、导航、onDestroyView 使未接收预检失效并清零。","身份返回后校验同 root/directory/request 且页面有效，再由冻结快照构造 payload。Gate 密码与 payload 各自复制；临时 CharArray 在 finally 清零，秘密不转 String、不进日志/Task/Bundle。","复用 operationManager()/startArchiveOperationService() 与 manager.acceptCompression。只在真实 accept=true 后 handedOff、退出选择并 dismiss；失败仍由 UI/Gate 关闭自己的 snapshot/payload。预检 Job 不等任务终态。","成功转交后 Gate 关闭自己的副本；普通 dismiss、导航或销毁不能关闭已归 Manager 的 payload。Manager 在真正任务终态清零；真实取消仍由执行层处理。"],"behavioral_acceptance":["Gate 纯 Kotlin：快照不受确认后输入/列表修改影响；取消/重复回调/接收失败/异常路径清零；最多一次接收。","真实 Fragment+真实压缩 dialog 按钮+Deferred captureDirectoryIdentity：输入确认后立即清空，身份迟到仍使用原密码/options；非加密空密码控制组有效。","cancel/back/dismiss/导航/destroy 各在身份 Deferred 未完成时发生，随后成功返回也零任务、零 Native 压缩；过期回调不关闭新请求。","真实 Manager 无界 Channel+阻塞 compressionHook：accept 后 UI destroy/dismiss 不影响执行密码；终态前密码有效、终态后清零；accept=false 仍由原 owner 清理；重复点击/回调不重复入队。","复跑解压 Fragment/Manager 已有 S1/S2 接收回归，证明共享 Fragment 修改未破坏已接入路径。"],"tests":{"targeted":["is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest","is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest","is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest"],"regression":["is.xyz.mpv.archive.ArchiveCompressionOptionsTest","is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest","is.xyz.mpv.browser.FileBrowserArchiveConflictTest"],"full":"同源 Linux ext4 全 JVM :app:testDefaultQaUnitTest；新测试计入身份清单；编译 app 源验证。SecureWindowLease 仅影响到它时加相应现有回归。","device":"PENDING_REQUIRED：真实压缩密码/分卷/取消和 UI 销毁运行场景，留在后续集中设备交接。"},"excluded":["FileOperationService","Gradle/依赖配置","JNI/Native压缩实现","UI三项视觉需求"],"prerequisites":["本补充作者外审核与Local C4/Freeze完成；S3片前源绑定见tmp/data/delivery-20261021/s3-compression/source-before.json（父任务提供，执行者复核）。","按当前FileOperationManagerArchiveTest及解压Fragment/相关源跑准入回归并留新XML；旧13项结果、旧SHA或旧计数不作当前接收边界PASS。","先让真实Fragment取消/迟到密码行为测试在现码上运行并按产品断言失败，不能只用Gate类缺失/编译失败作为F02产品RED；Gate新增编译准备与产品RED分开记录。"]},
+    {"id":"S4","finding":"F-03","production_write_allowlist":["github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt","github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt","github/mpv-android/app/src/main/jni/smb_text_file.cpp","github/mpv-android/app/src/main/jni/smb_text_file.h","github/mpv-android/app/src/main/jni/main.cpp"],"test_write_allowlist":["github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp","github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp","github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTextRecoveryTest.kt"],"minimal_design":["基于用户确认形成 CREATE_IF_ABSENT 或 UPDATE_EXISTING 的互斥有效授权，覆盖 Kotlin→JNI→Native；不借旧 PRESENT 获得创建后覆盖资格。","CREATE 的恢复 mapping hadOriginal=false、original 字段归零；UPDATE 保留验证过的 fingerprint/hadOriginal=true。storage 来自真实父守卫，保留 no-replace 和父 identity。","保留 Saved/CommittedWarning、dirty/保留编辑内容及当前 marker格式；TextNativeWire、EditorActivity/Session、Registry 生产代码默认不改。"],"behavioral_acceptance":["持续缺失可创建；目标重现（包括原对象）、父 index/storage变化、最终安装竞态拒绝且目标原字节不变。","temp写入/安装/恢复失败不删陌生对象；实际恢复器验证 CREATE marker；更新成功控制组保留旧安全语义。","真实 Registry+mockNative captured fields 产生合法 marker 摘要、实际授权与 wire；不得使用恒成功 mock 或源码字符串代替行为。","已 commit 后日志/清理/复读失败报告 Saved/CommittedWarning 与精确残留，不引导重复覆盖。"],"tests":{"targeted":["is.xyz.mpv.text.TextSaveCoordinatorTest","is.xyz.mpv.text.TextSaveOutcomeMapperTest","is.xyz.mpv.text.TextNativeWireTest","is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest"],"native":["smb_text_file_test.cpp","archive_recovery_marker_test.cpp"],"full":"完整 JVM、完整冻结 Native Host runner及受影响 Samba隔离fixture；fresh NDK与QA/无seam Debug构建和Native/APK来源绑定。串行运行。","device":"PENDING_REQUIRED：真实TXT删除→重建、第二客户端重现/竞态、恢复/故障及IME/dirty行为。"},"single_writer":"main.cpp、SmbRepository.kt 和恢复 fixture 由本片唯一 writer 修改；R1/S2或其他代理同时只读。"},
+    {"id":"S5","finding":"T-01","production_write_allowlist":["github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt"],"conditional_production_allowlist":[{"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineMetrics.kt","condition":"仅复用现有 frame/window binding 所需最小 seam；不新增每帧对象/第二 lease，不改变正式证据门。"}],"test_write_allowlist":["github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineMetricsTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineStripViewZoomHotPathTest.kt"],"minimal_design":["beginFrame成功后在同一个已准入 frame/window 记录 drift；beginFrame拒绝时该帧不独立记 drift；复用现有 frameWriterWindow 和 endFrame 结算。"],"behavioral_acceptance":["CountDownLatch确定性屏障覆盖 admit/draw/close/seal/drain及stop/reset/start epoch；正常 localContractComplete=true，异常窗口=false；被拒 frame 不计 drift。","缺 Surface/provenance/HWC 时 formalEvidenceComplete 仍 false；不能只断言综合 complete=false，不能称不卡顿。"],"tests":{"targeted":["is.xyz.mpv.timeline.TimelineMetricsTest","is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest"],"full":"Timeline相关回归及完整 JVM；无需设备即可关闭本地测量合同子门。","device":"正式HWC/性能证据仍 DEFERRED/NOT_RUN，保留项目既有硬门。"}},
+    {"id":"S6","finding":"T-02","production_write_allowlist":["github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt","github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineThumbnailKeys.kt"],"conditional_production_allowlist":[{"path":"github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/ThumbnailMemoryCache.kt","condition":"仅媒体代次隔离/引用回收确有必要时最小修改，保持现有缓存上限。"}],"test_write_allowlist":["github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePausedCacheFillTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineIdleThumbnailFillTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineThumbnailKeysTest.kt","github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/ThumbnailMemoryCacheTest.kt"],"minimal_design":["setter先保存/比较旧commandMediaGeneration、当前全局MpvCommandGate代次和URI；同URI新START_FILE也失效，同URI同代次重复setter保留缓存。","GET/PUT/cache-hit计数/迟到回调/View发布都核当前全局命令代次，封住setter未执行的空隙；保留现有worker/mediaAccessGeneration，不手动recycle共享Bitmap。"],"behavioral_acceptance":["同一Controller的A→B→刷新真实缓存行为：A迟到不能入B缓存/View，B再次请求只能命中B。","同URI reload无旧图；同URI同代次重复setter控制组保留缓存；destroy后迟到拒绝。","100次媒体切换后旧代次引用归零、缓存有界；只断言已有资源各释放一次，不假设未实现正式lease。"],"tests":{"targeted":["is.xyz.mpv.timeline.TimelinePausedCacheFillTest","is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest","is.xyz.mpv.timeline.TimelineThumbnailKeysTest","is.xyz.mpv.timeline.ThumbnailMemoryCacheTest"],"full":"全部Timeline相关测试及完整 JVM；验证共享Controller更新未破坏暂停/播放填图和手势保护。","device":"PENDING_REQUIRED：真实同Controller换片/同URI重新加载的缩略图验收，人工手势单列。"},"excluded":["MPVActivity.kt","正式Stage4 lease/Repository重构","UI三项视觉需求"]}
+  ],
+  "remaining_software_after_s6": {
+    "order": ["S2故障矩阵测试实现计划与作者外审核","范围内测试实现及本地编译/离线验证/代码审核","S7本地综合回归与L3复核","S8本地候选构建及来源准备"],
+    "s2_fault_matrix": {"state":"NOT_IMPLEMENTED_AND_NOT_RUN","existing_test_file":"github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/ArchiveFaultInjectionInstrumentedTest.kt","exact_stub_names":["authorizedMarkerMissingIsRejected","committedBeforeCleanupReady","directoryRebindBeforeMarkerIsRejected","firstVolumeBeforeCommitReady","guardAtBackupRenameRejectsCurrentAndAncestorRename","guardAtFinalRenameRejectsCurrentAndAncestorRename","guardAtFirstMarkerRejectsCurrentAndAncestorRename","guardAtRecoveryRejectsCurrentAndAncestorRename","guardAtTempCreateRejectsCurrentAndAncestorRename","markerCopyIsRejected","markerReplayIsRejected","markerTamperIsRejected","partialBackupReady","preparedForCandidateReady","registryUnavailableIsRejected","remoteCleanupBeforeRegistryRemovalReady","tailVolumesBeforeFirstReady","tempBeforeIdentityReady","tempPartialWriteReady"],"requirement":"先为19项逐一映射真实触发点、预期结果/原字节与零提交/精确残留断言、隔离夹具、可用seam及权限；作者外审查通过后再实施。不删Ignore即算通过，不用占位矩阵/fake compare关门。","freeze_boundary":"现V11明确保留19项未完成；本顺序补充不自行扩大其生产seam授权。若需新Native fault hook或修改冻结外路径，回到相应设计/独立审查/Local C4及新Freeze；其他独立本地工作继续。","completion_rule":"测试软件实现、测试APK编译、离线fixture和代码审查是本地结果；真实19项注入运行仍为独立必需设备门。提示词交接不等于软件实现完成。","prior_supplement":"docs/superpowers/plans/2026-10-19-s2-fault-matrix-supplement-plan.md §88-106","precise_gate":"原§102把R1+typed JNI通过设为首片能力实现前置；本V2不提前授权首片能力代码。四项本地整改后，先对19项分组计划提出独立的本地实现/设备运行拆分补充，经作者外审核与Local新Freeze后，才允许相应代码/测试接线。","grouping":"首片仅markerTamperIsRejected和原§90-98精确路径；其余18项仍须按INLINE→HANDSHAKE→KILL→CROSS逐组精确补审/冻结。新Native相位hook或权限必须独立设计/冻结，不借本补充或主X整批放开。"},
+    "s7": "使用原C5精确基础设施路径完成综合JVM/Native/ABI/安全回归、文档事实同步及独立审查；保留开放设备门和真实失败。",
+    "s8": "可完成本地Debug/QA/无seam构建与产物来源准备。全部必需门通过前只能叫本地构件，GATED_CANDIDATE_SHA保持NOT_CREATED；不建立RC/Final。",
+    "software_complete_claim": "仅四片完成不足以声称全部软件整改完成；19项及其他已冻结软件缺口未实现/编译/审查闭合时继续标CHANGES_REQUIRED。"
+  },
+  "execution": {
+    "one_writer": "主编排逐片指定唯一源码writer；FileBrowserFragment由S3接管时S2/R1禁止并写。SmbRepository/main.cpp/恢复fixture由S4单写，Timeline共享源码S5→S6串行。",
+    "resource_gate": {"minimum_available_physical_gib":4,"samples":[{"source":"父任务初始样本","available_gib":3.37,"effect":"仅静态读取/计划，未启动重型执行"},{"source":"父任务最新通知：用户已释放","available_gib":6.69,"effect":"不是开跑许可证；每次重型执行前重新采样"}],"before_each_heavy_run":"Windows/WSL可用内存、磁盘、已有Gradle/Native/Samba进程核实；可用物理内存低于4GiB不启动重型执行，继续不依赖它的静态工作，不主动杀用户进程。","concurrency":"只允许一个Gradle/NDK/Host或Samba重任务；Gradle --max-workers=1，不并行全量。","latest_parent_report_gib":13.39,"latest_parent_report_note":"父任务最新通知；运行前仍重新采样，4GiB门不变。"},
+    "linux_ext4": {"reference":"docs/superpowers/plans/2026-10-18-jvm-host-environment-mapping-plan.md V4","existing_entry":"tmp/data/delivery-20261018/recovery-startup/jvm-linux-ext4-map-01/environment.sh","use":"复用已审核ext4映射方法和原工具链/依赖；不直接运行旧environment.sh中的旧snapshot。为当前WIP建立新的项目内唯一run目录/同源镜像、精确manifest及源前后hash；不覆盖旧快照/日志。","stale_inputs":"S4将合法改变SmbRepository等旧8项绑定输入，因此重绑定当前源集合和测试增量，不能沿用1914文件/1155用例旧PASS或要求旧hash不变。新全量用例多重集=片前完整集合+本片审核通过新增/变更，缺失/Ignore不得隐去。","temp_paths":"HOME/Gradle/Robolectric/Android/XDG/TMP与JVM java.io.tmpdir/user.home全部在本次镜像项目tmp/data；禁止全局缓存清理、系统/tmp回退及未知worktree复制。","jvm_command_template":"bash ./gradlew :app:testDefaultQaUnitTest --offline --no-daemon --rerun-tasks --no-build-cache --max-workers=1","jvm_full_gate":"完整运行不加--tests/exclude/skip；记录Debug别名实际映射QA。定向阶段才增加所列精确--tests。要求任务实际executed、原始XML身份齐全及零failure/error/skipped；旧Ignore另按S2状态报告。","native_entry":"github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh","samba_entry":"github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh","build_entry":"github/mpv-android/app/src/test/scripts/build_archive_variants.ps1","build_commands":[":app:assembleDefaultQaAndroidTest（只在相关测试APK实现后）",":app:assembleDefaultDebug","既有runner的fresh NDK/QA/无seam Debug流程"],"native_limits":"项目tmp/data唯一目录，Native strict warnings/既定sanitizer按原矩阵执行；Samba仅owned短目录loopback fixture，不接NAS。旧prefix只读，禁止发布旧Native假冒fresh。","failures":"首错/exit/完整日志/环境与原始XML留档；环境失败与业务RED分开。不重复盲跑Windows/9p或网页工具/系统调查；缺精确依赖时保留首错后仅补原版本。"},
+    "evidence_root": "tmp/data/delivery-20261021/local-completion-plan/",
+    "per_slice_evidence": "每片独立run目录保存片前/后允许文件hash、测试源及新增用例清单、RED/GREEN日志和原始XML、全量身份比较、命令/exit/首错、构建/Native/APK SHA、作者外审查与Required闭合。不得借HEAD32db9a04证明含WIP构件是同提交产物。"
+  },
+  "device_handoff": {
+    "timing": "先完成可独立完成的原五项本地整改和测试软件缺口；真正需要设备运行时生成可复制的测试Agent提示词与证据包。不得继续无界诊断消耗软件整改时间。",
+    "stage_ledger": "每片本地闭环都登记待设备场景、已实现测试入口、APK/Native/source manifest及未实现项；集中交接时据最终构件重绑定，不能把早期包当最终包。",
+    "prompt_required_fields": ["当前Freeze/scope/精确允许路径与设备/NAS权限","基线HEAD与当前未提交源manifest，App/test APK大小/SHA/签名/version、包内Native与源绑定","目标serial、boot/package/进程身份及R1旧UNKNOWN和未重开预算","只读前验：无播放/活动任务、恢复Registry状态、SMB配置原样、NAS授权隔离目录且凭据脱敏","按R1→S2 typed JNI/真实19项故障矩阵→F02压缩→F03文本→T01/T02运行场景的分门步骤、精确预期和停止条件","每门exit/时间/日志/结果码/提交数/目标原字节及SHA/残留清单；BLOCKED/UNKNOWN/NOT_RUN不能升为PASS","真实双指/实体Android/80–100GB/HWC等级单列，自动化不能代人工","保留配置、媒体、Registry；禁止清数据/uninstall/重启预算回放/恢复注册表手工删除/门禁绕过"],
+    "safety": "本计划不执行设备动作，也不重开任何旧R1一次预算。5555参考机保持只读；5551/5556的任何新安装/启动/写入按当前任务精确权限和预验处理。NAS只限另有授权且本次新建的隔离目录。",
+    "product_acceptance": "用户测试Agent负责设备执行，不承担技术设计裁决；不把提示词/构建成功当设备PASS。"
+  },
+  "final_gates": {
+    "r1": "REQUIRED_PENDING/旧恢复终态UNKNOWN；仅设备层阻断，仍不得绕过恢复安全前置去装包/跑S2。",
+    "s2": "REQUIRED_PENDING；typed真实JNI、19项故障矩阵软件实现与真实运行、原字节/零提交/恢复/残留验收必须分别完成。",
+    "git": "BLOCKED。R1/S2及全部必需验收未完成前不stage/commit/push/PR；本计划无任何Git写授权。",
+    "candidate": "GATED_CANDIDATE_SHA=NOT_CREATED",
+    "rc_final": "NOT_COMPLETED/BLOCKED",
+    "delivery": "UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED",
+    "stop_boundary": "不改变新三级风险/冻结契约、数据/凭据/生产/第三方/安全硬门。范围外新问题走对应设计/审核，不静默扩项。"
+  },
+  "ui_followup": {
+    "requested": ["透明背景","时间线置底","控制区压低高度"],
+    "order": "原五项软件本地整改及其已冻结测试软件缺口完成后，单独进入UI需求设计/独立审查/Local可实施性与新Freeze；可与尚待集中执行的设备验收分别安排。",
+    "scope": "独立新scope，不属于本次C5五项或S3→S6白名单；不提前混入共享Timeline/Fragment修改。",
+    "current_authority": "仅记录顺序，不授权UI实现，不解除最终设备/交付门。"
+  },
+  "rollback": {
+    "preparation": "每片修改前仅对精确白名单保存独立字节副本/摘要与现有WIP diff归属；新文件单列。",
+    "method": "仅逆向本片可识别改动并核对与片前字节一致；共享文件有外来变化则先人工归属，禁止整文件覆盖或回退他人WIP。",
+    "prohibited": ["reset --hard","git clean","广泛checkout/restore","git add -A","删除未知临时/证据","杀用户进程/清全局缓存","设备清数据或NAS原地回滚"],
+    "artifacts": "只清理本片明确owned唯一临时目录，失败日志和原始证据保留；无设备/用户数据回滚承诺。"
+  },
+  "review_request": {
+    "required_decision": "作者外审核：顺序拆分是否仅作用当前task、原C5语义/设备Git门是否完整保留、S3能否立即实施、19项软件缺口是否诚实、UI是否独立；Critical/Required为零后主编排Local C4才冻结。",
+    "self_assessment": "可提交独立审核的方案，不是计划批准、源码修复、测试、设备或交付PASS。"
+  },
+  "previous_draft": {
+    "path": "tmp/data/delivery-20261021/local-completion-plan/plan-v1.json",
+    "sha256": "CC789C51A2575FC8C68D9AA14D10AF694EA2362C141434A385AAACCD567476BB",
+    "reason": "保留v1；v2补精确局部门替代及19项分组冻结边界，压缩机器JSON排版至200行内。"
+  }
+}

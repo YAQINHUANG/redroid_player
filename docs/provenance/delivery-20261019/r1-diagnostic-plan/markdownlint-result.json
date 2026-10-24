@@ -1,0 +1,23 @@
+{
+  "kind": "ACTUAL_MARKDOWNLINT_CLI_NOT_LIBRARY_NOOP",
+  "toolChunkId": "acee52",
+  "command": [
+    "npx",
+    "--no-install",
+    "--offline",
+    "markdownlint-cli2",
+    "--no-globs",
+    "docs/superpowers/plans/2026-10-19-r1-retained-readonly-diagnosis-plan.md"
+  ],
+  "exitCode": 0,
+  "filesActuallyLinted": 1,
+  "issues": 0,
+  "output": [
+    "markdownlint-cli2 v0.23.3 (markdownlint v0.41.1)",
+    "Finding: docs/superpowers/plans/2026-10-19-r1-retained-readonly-diagnosis-plan.md",
+    "Linting: 1 file",
+    "Summary: 0 issues in 0 files"
+  ],
+  "frozenDraftsModified": false,
+  "formalSha256": "7E6953A6C0FA5A8FD9F0B10FB12131CAA555E1D3415725B2B345A40905DF1DE4"
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.PlaybackHistoryWiringTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:47:23.924Z" hostname="PC-Qin" time="0.004">
+  <properties/>
+  <testcase name="自然连播切换不得取消上一媒体的完成写入" classname="is.xyz.mpv.player.PlaybackHistoryWiringTest" time="0.001"/>
+  <testcase name="END_FILE必须使用Native原因判定自然播完" classname="is.xyz.mpv.player.PlaybackHistoryWiringTest" time="0.001"/>
+  <testcase name="播放器历史写入不再使用旧的GlobalScope退出路径" classname="is.xyz.mpv.player.PlaybackHistoryWiringTest" time="0.0"/>
+  <testcase name="历史落盘日志必须可复核且不得记录媒体URI" classname="is.xyz.mpv.player.PlaybackHistoryWiringTest" time="0.001"/>
+  <testcase name="后台自然播完后的完成写入不得被销毁取消" classname="is.xyz.mpv.player.PlaybackHistoryWiringTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

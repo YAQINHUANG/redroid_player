@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "checkedDate": "2026-10-23",
+  "status": "PASS_ARCHIVE_INTEGRITY_AND_LINKS_ONLY",
+  "scope": "Copied evidence, manifest indexes, and README relative links only; this does not add test, build, device, or acceptance claims.",
+  "payload": {
+    "files": 429,
+    "bytes": 6434477,
+    "evidenceFiles": 428,
+    "sourceTestVariants": 10,
+    "preEntrySources": 4,
+    "junitXmlFiles": 282
+  },
+  "indexes": {
+    "sourceZipEntries": 11,
+    "indexOnlyLargeArtifacts": 36,
+    "sourceZipDigestsRecomputed": 0,
+    "apkCopied": false,
+    "apkDigestRecomputed": false
+  },
+  "checks": {
+    "listedFilesMatchSizeAndSha256": true,
+    "manifestCountsMatchFilesystem": true,
+    "readmeLinksResolved": true,
+    "readmeLinkCount": 9,
+    "sourceVariantOriginsPresent": true,
+    "largeBinaryAndLogCopiesAbsent": true
+  },
+  "manifestSha256": "10e366a8e8133dd418b30fbd6a09d3a6d497aad9e37c7134d961873d78416f2b",
+  "readmeSha256": "9daacdcfcdbfbc724775e052bf561c8719ca12402a05898dcd3e05f9044077a4",
+  "pending": [
+    "Final independent evidence review",
+    "Root limited local acceptance"
+  ]
+}

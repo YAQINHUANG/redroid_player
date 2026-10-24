@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "bash",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+    "--filter",
+    "archive_inspect"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/snapshot",
+  "environment": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/home",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/temp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/temp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/temp",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/xdg-data"
+  },
+  "startedEpoch": 1792589900.4826984,
+  "runnerSha256": "ae6d1219f393d8cfc4d836d0ac8eb3efd8491af2635514206f274a54b1ceca9b",
+  "sourceManifestSha256": "9a701c297e4b7c61bd7629881d15dbbd3a5d2670c0e926fd43c8e803e684bb04"
+}

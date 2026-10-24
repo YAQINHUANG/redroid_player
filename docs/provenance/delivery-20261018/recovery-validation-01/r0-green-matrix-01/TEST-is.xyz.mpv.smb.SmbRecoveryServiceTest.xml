@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbRecoveryServiceTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-10-18T07:59:59.893Z" time="7.256">
+  <properties/>
+  <testcase name="rs05DecryptionCancellationPropagatesDespiteValidFallback" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="3.667"/>
+  <testcase name="rs09EightSyntheticRecordsRunSeriallyAndRetainOnlyFailures" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.548"/>
+  <testcase name="rs01PreparesRootBeforeRecoveringAndRetiresTrustedRecord" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.149"/>
+  <testcase name="rs16UntrustedRegistryAtRemovalStopsBatchWithoutSuccessCount" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.181"/>
+  <testcase name="rs04PreparationFailuresNeverRecoverOrChangeConfiguration" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.339"/>
+  <testcase name="rs13CancellationDuringSynchronousRootRegistrationPreventsRecovery" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.133"/>
+  <testcase name="rs06NativeFailuresAndInvalidOrResidualResponsesRetainRecord" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.545"/>
+  <testcase name="rs15LateCancellationDoesNotRebuildConfirmedRetiredRecord" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.134"/>
+  <testcase name="rs11ConfigurationGateCoversLatestDaoRootAndRecoveryWithoutGap" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.11"/>
+  <testcase name="rs02MissingDaoRootRetainsRecordWithoutNativeRecovery" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.08"/>
+  <testcase name="rs08CurrentSessionIsSkippedWhileOldSessionIsRecovered" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.109"/>
+  <testcase name="rs10NormalizedDirectoryMutationBlocksPreparation" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.143"/>
+  <testcase name="rs13CancellationDuringSuspendingDaoPreparationPropagates" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.087"/>
+  <testcase name="rs16DiagnosticsUseFixedFieldsWithoutSensitiveSentinels" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.239"/>
+  <testcase name="rs07TamperedAndTruncatedRegistryNeverReachesNative" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.119"/>
+  <testcase name="rs14CancellationDuringSynchronousRecoveryRetainsRecordAfterOkResponse" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.114"/>
+  <testcase name="rs12CancellationWhileWaitingForConfigurationReleasesDirectory" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.142"/>
+  <testcase name="rs02RootRegistrationNotFoundCannotActAsMissingMarker" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.171"/>
+  <testcase name="rs04OrdinaryDecryptionFailureUsesValidSessionFallback" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.082"/>
+  <testcase name="rs12CancellationWhileWaitingForDirectoryReleasesAllLocks" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.08"/>
+  <testcase name="rs03MissingMarkerAfterPreparationAllowsTrustedRetirement" classname="is.xyz.mpv.smb.SmbRecoveryServiceTest" time="0.08"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

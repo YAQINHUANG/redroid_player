@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "command": "'C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\python.exe' -B 'E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\r1-system-activity-evidence-01\\read_system_activity_once.py'",
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "startedAtUtc": "2026-10-21T04:33:39.4540449+00:00",
+  "endedAtUtc": "2026-10-21T04:33:47.6566498+00:00",
+  "elapsedMs": 8199,
+  "exitCode": 1,
+  "status": "UNKNOWN",
+  "errorCode": "COMMAND_TIMEOUT",
+  "stdoutPath": "stdout.txt",
+  "stdoutBytes": 1047,
+  "stdoutSha256": "6a956394edddaded8deb7076280df32215718e574053962c7aa3e3c8cd9ac9c1",
+  "stderrPath": "stderr.txt",
+  "stderrBytes": 0,
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sanitizedFailure": {
+    "exitCode": 1,
+    "status": "UNKNOWN",
+    "errorCode": "COMMAND_TIMEOUT",
+    "stderrBytes": 0,
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

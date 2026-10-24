@@ -1,0 +1,133 @@
+{
+  "added": [
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.1.0/2af10f6e4d0ae8629b9e00151df3db2450e9d572/annotation-experimental-1.1.0.module",
+      "bytes": 2745,
+      "sha256": "0361d1526a4d7501255e19779e09e93cdbd07fee0e2f5c50b7a137432d510119",
+      "coordinate": "androidx.annotation:annotation-experimental:1.1.0",
+      "sha1": "2af10f6e4d0ae8629b9e00151df3db2450e9d572"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.1.0/390754e0425d3b182589223fcf7c4c02113dc1ca/annotation-experimental-1.1.0.pom",
+      "bytes": 1725,
+      "sha256": "550a6601e1af47cf99501cc6cc15d1ebe9cef17b51e5dd58b6ab6c23568ef7a9",
+      "coordinate": "androidx.annotation:annotation-experimental:1.1.0",
+      "sha1": "390754e0425d3b182589223fcf7c4c02113dc1ca"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/rules/1.5.0/91142d509b82c01be9e988577be45196e03ae146/rules-1.5.0.pom",
+      "bytes": 1380,
+      "sha256": "aa11334fba453ceaccc650ee5894aea940b61df088307384fcdd6473ad2874b0",
+      "coordinate": "androidx.test:rules:1.5.0",
+      "sha1": "91142d509b82c01be9e988577be45196e03ae146"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/rules/1.5.0/bfa5c2ad0757cc933842565e71ad79ed05b367d8/rules-1.5.0.aar",
+      "bytes": 47559,
+      "sha256": "dd645929c63e24f41be8e6f57bb06f305d3b02ed1b2a7d961647027ae1d9e17f",
+      "coordinate": "androidx.test:rules:1.5.0",
+      "sha1": "bfa5c2ad0757cc933842565e71ad79ed05b367d8"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/runner/1.5.2/17e6c4c27127373ee27da4c5981388188d8d3ec5/runner-1.5.2.pom",
+      "bytes": 2090,
+      "sha256": "505c188f187d91d76623b7898261ea0137d902aa1a4e143d88cc2c23742b4ac1",
+      "coordinate": "androidx.test:runner:1.5.2",
+      "sha1": "17e6c4c27127373ee27da4c5981388188d8d3ec5"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/runner/1.5.2/e49fcc24df6f63c20334b8c8a065b838bd6983cd/runner-1.5.2.aar",
+      "bytes": 284830,
+      "sha256": "36cd6bc876daa1f183ccd11f9898e094c71f06960fde85a373422959613a44d6",
+      "coordinate": "androidx.test:runner:1.5.2",
+      "sha1": "e49fcc24df6f63c20334b8c8a065b838bd6983cd"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/2.0.2/516c03b21d50a644d538de0f0369c620989cd8f0/jsr305-2.0.2.jar",
+      "bytes": 31866,
+      "sha256": "1e7f53fa5b8b5c807e986ba335665da03f18d660802d8bf061823089d1bee468",
+      "coordinate": "com.google.code.findbugs:jsr305:2.0.2",
+      "sha1": "516c03b21d50a644d538de0f0369c620989cd8f0"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-experimental/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+      "bytes": 958,
+      "sha256": "357f0bb7302b49d830127e63da5846733d96502c73365c07a8145d340ea5d18c"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/metadata-2.107/descriptors/androidx.test/rules/1.5.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+      "bytes": 269,
+      "sha256": "8e837d6872e6c53c1684de76084fb522e1c4c08ff87fce945eb92d268a292a09"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/metadata-2.107/descriptors/androidx.test/runner/1.5.2/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+      "bytes": 441,
+      "sha256": "115a411daeab7bedbbc3158075ca406570b5f9058f209cbd69b6edc733b8c1a3"
+    }
+  ],
+  "changed": [
+    {
+      "before": {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/module-artifact.bin",
+        "bytes": 148537,
+        "sha256": "ae4fbcc830a951c17cfe7c5206a608cc981f01d888b974ddc462400a52b53159"
+      },
+      "after": {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/module-artifact.bin",
+        "bytes": 148963,
+        "sha256": "acab9721f4cb564c3a2e27060d7de003b6b75b4eb7d1737195a45190028abfdf"
+      }
+    },
+    {
+      "before": {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/module-metadata.bin",
+        "bytes": 96858,
+        "sha256": "0770ae21625fbf4845f95f1b8b3c7f5902e19dae5bf129946ba5571f6f89bbab"
+      },
+      "after": {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/module-metadata.bin",
+        "bytes": 97017,
+        "sha256": "72aa63d1a859b0c6cb114fc4efc1d2ec7a0bd47208772d467b5b0333b1a50c32"
+      }
+    },
+    {
+      "before": {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/resource-at-url.bin",
+        "bytes": 600356,
+        "sha256": "333b2861b5d944f19d3a53c46a923458d941a166439df5ed2204d60702812d32"
+      },
+      "after": {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/resource-at-url.bin",
+        "bytes": 602479,
+        "sha256": "5e662f5c17192081cbcca757c9977bad868944851edcc563f68fd20a727a4d37"
+      }
+    },
+    {
+      "before": {
+        "path": "gradle-home/caches/modules-2/modules-2.lock",
+        "bytes": 17,
+        "sha256": "af419463df733d46ee104331ba33591ceb6b6fe9cb550412ca0a3a471f14dee2"
+      },
+      "after": {
+        "path": "gradle-home/caches/modules-2/modules-2.lock",
+        "bytes": 17,
+        "sha256": "7f72fd1c99e29cf40bead52bc6e9314c0f5b0bd6e882c44a8a4124cd712b18a5"
+      }
+    }
+  ],
+  "removed": [],
+  "newCoordinates": [
+    "androidx.annotation:annotation-experimental:1.1.0",
+    "androidx.test:rules:1.5.0",
+    "androidx.test:runner:1.5.2"
+  ],
+  "sourceLines": [
+    "Downloading https://dl.google.com/dl/android/maven2/androidx/test/runner/1.5.2/runner-1.5.2.pom to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download11354313705375383012bin",
+    "Downloading https://dl.google.com/dl/android/maven2/androidx/test/rules/1.5.0/rules-1.5.0.pom to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download4015026879355496332bin",
+    "Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.1.0/annotation-experimental-1.1.0.pom to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download18260581605237193388bin",
+    "Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.1.0/annotation-experimental-1.1.0.module to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download10707876085587810805bin",
+    "Downloading https://dl.google.com/dl/android/maven2/androidx/test/rules/1.5.0/rules-1.5.0.aar to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download14964198541592265846bin",
+    "Downloading https://dl.google.com/dl/android/maven2/androidx/test/runner/1.5.2/runner-1.5.2.aar to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download880890898120545590bin",
+    "Downloading https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/2.0.2/jsr305-2.0.2.jar to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download6701555420398262013bin"
+  ]
+}

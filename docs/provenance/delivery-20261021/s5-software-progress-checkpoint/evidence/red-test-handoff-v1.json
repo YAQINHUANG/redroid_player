@@ -1,0 +1,43 @@
+{
+  "status": "BUSINESS_RED_OBSERVED_TEST_SOURCE_WINDOW_CLOSED",
+  "rawHelperExit": 1,
+  "gradleExit": 1,
+  "counts": {
+    "tests": 1,
+    "errors": 0,
+    "skipped": 0,
+    "failures": 1
+  },
+  "case": "modeDriftAndDraw_followSameAdmittedWindow_acrossStopResetStart",
+  "firstFailure": "W1 drift expected0 actual1",
+  "observed": "真实View/Mockito/stop-reset-start及两个窗口frame/histogram/renderer/identity/reconciliation前置通过",
+  "maskedAssertions": [
+    "W1 localContractComplete=true",
+    "W2 modeDriftCount=1",
+    "W2 localContractComplete=false",
+    "formalEvidenceComplete=false"
+  ],
+  "controls": "NOT_WRITTEN_NOT_RUN",
+  "sourceFiles": 1928,
+  "originalSourceAfterGuard": true,
+  "productionWritten": false,
+  "testSourceWindow": "CLOSED",
+  "bindings": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+      "sha256": "3E93E36005A21E3248DC6B3D684BBFED145D47B13B2025763AEA2501EFC7FF56"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineMetrics.kt",
+      "sha256": "4049301BEA806A5D63A024A2B5DC7E81194BCBD08643E0B8EFA9ECADB1B239F0"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineMetricsTest.kt",
+      "sha256": "9357E25B67BF018F43483E27D859373B732DF77C6CA9E6D214AEEDB5161F0C7F"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineStripViewZoomHotPathTest.kt",
+      "sha256": "E74DCE6FDFDE695D6DA7F01801F2D0F144DF91C7F1BFDF86A7294E12FF99C9EE"
+    }
+  ]
+}

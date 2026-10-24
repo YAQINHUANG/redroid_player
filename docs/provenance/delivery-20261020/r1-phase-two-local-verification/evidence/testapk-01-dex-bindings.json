@@ -1,0 +1,27 @@
+[
+  {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-phase-two-01\\tests-build\\testapk-01\\dex\\classes.dex",
+    "bytes": 815976,
+    "sha256": "F6D4849A6C535936D7CE34BCD0ECCD86D8EE5B454F76F0F3FFB17442A6394AC0"
+  },
+  {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-phase-two-01\\tests-build\\testapk-01\\dex\\classes2.dex",
+    "bytes": 2428,
+    "sha256": "BEBF6662D5D9C981672B3B85EADF0B5389FAC357F1F36000144C80BF37F937B4"
+  },
+  {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-phase-two-01\\tests-build\\testapk-01\\dex\\classes3.dex",
+    "bytes": 1048,
+    "sha256": "9DA329FA6426444AC32B8E5348C201627830521E1F6271EFDC5A20442F67DAA0"
+  },
+  {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-phase-two-01\\tests-build\\testapk-01\\dex\\classes4.dex",
+    "bytes": 208120,
+    "sha256": "A7E07CC155B78BB842E30FE9141DEC57C771813B78D9AC2A0E51901BB658547B"
+  },
+  {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-phase-two-01\\tests-build\\testapk-01\\dex\\classes5.dex",
+    "bytes": 5784,
+    "sha256": "1FCB6CA6A5653430F430BE5CEBB64E8A559BAE33DB2A9ED65FF2BF4E38FF9D97"
+  }
+]

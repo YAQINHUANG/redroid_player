@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-22T12:33:06.374921+00:00",
+  "decision": "ADMITTED_S5_NEW_SERIAL_RUNTIME_VALIDATION_AFTER_STATIC_AND_DOCUMENT_GATES",
+  "authority": "Root既有S5冻结范围内测试准入，不改变生产或发布合同",
+  "helperReview": {
+    "path": "tmp/data/delivery-20261021/s5-timeline-window/independent-final-helper-binding-review-v1.json",
+    "bytes": 9189,
+    "sha256": "ED060019101AF076C27B02C89693FA5B90B34D9C7AA5A2A30A641E0318AEA393"
+  },
+  "reviewCounts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "inputs": [
+    {
+      "path": "tmp/data/delivery-20261021/s5-timeline-window/independent-document-archive-review-v2.json",
+      "bytes": 7734,
+      "sha256": "9577C3BC9C91D376E9FC03984F2B053F86B75F7ED24AED0AF676537765199C3D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s5-timeline-window/resume-recovery-admission-v1.json",
+      "bytes": 2984,
+      "sha256": "15D909A7033F65109B45EEBA10F2A24F00C6A0470B6D088C81AB3D84E73EE25D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s5-timeline-window/run_s5_jvm_v2.py",
+      "bytes": 8535,
+      "sha256": "5002BB8982C975632E54BF267C06F99E450EA7845D667C768008269AE123EEA4"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s5-timeline-window/launch_s5_jvm_v3.py",
+      "bytes": 2655,
+      "sha256": "F4B94CD65937E5F76114CDF9F1E4F56AE187244C87D046D1407D9A19D3045A69"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s5-timeline-window/run_s5_android_debug_v2.py",
+      "bytes": 18529,
+      "sha256": "898181BCC50C2EA5653EF20F1FA273B31C9AA982EB7BCB292E9839413A13029B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s5-timeline-window/green-target-02/source-before.json",
+      "bytes": 403866,
+      "sha256": "FBC76B2E5E2E9A570A1F9BCC33F1A8DCA492BBB9D37F13936E509345DE3EE978"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s5-timeline-window/green-target-02/source.zip",
+      "bytes": 166750366,
+      "sha256": "889D04E7A8E247C83359C904EA423227AF507EE5F5AC255DC719D2C065A3668D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s5-timeline-window/green-target-02/package-binding.json",
+      "bytes": 328,
+      "sha256": "6CABEA427FEF0582A5E348D54478EF2C2F33ABC678D03591BBCD80EC358480F4"
+    }
+  ],
+  "steps": [
+    {
+      "run": "green-target-02",
+      "selectors": [
+        "is.xyz.mpv.timeline.TimelineMetricsTest",
+        "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest"
+      ],
+      "expectedTests": 28
+    },
+    {
+      "run": "timeline-jvm-02",
+      "selectors": [
+        "is.xyz.mpv.timeline.*"
+      ]
+    },
+    {
+      "run": "full-jvm-02",
+      "selectors": [],
+      "expectedTests": 1208,
+      "requiredIdentityDelta": "相对S4完整1202方法多重集，仅新增本片2 Metrics+4 View方法；无删除、失败、错误或跳过"
+    },
+    {
+      "run": "android-debug-02",
+      "mode": "debug",
+      "priorGate": "本次full-jvm-02真实结果/后验和同manifest/package绑定"
+    }
+  ],
+  "perStepGates": [
+    "fresh Windows/WSL各至少4GiB、D至少10GiB、guest大于5GiB、无其它重任务",
+    "独立新owned目录，不复用旧run",
+    "实际退出/result/XML、运行后Windows源后验和源包/镜像/缓存/密钥保护",
+    "失败立即停当前链，保存首错与traceback；只根据已定位原因决定整改，不无据重试"
+  ],
+  "sourceWindow": "生产、tests和两MD保持冻结到链终态及Root交接；本次编排仅测试助手/本地证据可写",
+  "oldRun": "green-target-01保持UNKNOWN_NOT_PASS，不恢复或补造旧退出码",
+  "native": "精确carry S4闭合APK同哈希libplayer，1306源相同；不声称新NDK构建",
+  "continuousAuthorization": "每步真实通过且门槛满足后可直接推进下一步，不逐步等待用户或Root批准；报告并维护实际session，存在live进程时不得结束为已完成",
+  "forbidden": [
+    "生产或测试新修改",
+    "第三方仓修改",
+    "设备/NAS",
+    "Git写",
+    "CodeGraph自动同步",
+    "正式候选/RC/最终集成声明"
+  ],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

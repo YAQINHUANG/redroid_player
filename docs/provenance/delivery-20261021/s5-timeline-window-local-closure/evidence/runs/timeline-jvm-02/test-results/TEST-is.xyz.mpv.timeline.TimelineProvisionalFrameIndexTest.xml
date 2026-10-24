@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:38:17.561Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="clear_removesProvisionalFrames" classname="is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest" time="0.001"/>
+  <testcase name="nearestFrame_rejectsNonOverlappingSlotIntervals" classname="is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest" time="0.0"/>
+  <testcase name="nearestFrame_usesClosestCenterWithinOverlappingSlotIntervals" classname="is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

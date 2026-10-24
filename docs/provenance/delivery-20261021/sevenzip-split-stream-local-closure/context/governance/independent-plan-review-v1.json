@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-10-21T14:25:50.956365+00:00",
+  "reviewer": {
+    "role": "作者外独立风险三级方案审核",
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "planAuthor": false
+  },
+  "verdict": "PASS_PLAN_ONLY_0C_0R",
+  "counts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "plan": {
+    "path": "tmp/data/delivery-20261021/sevenzip-split-stream/plan-v1.json",
+    "sha256": "9259071E5EEC58561C8BDDAAFAFA6A8282F7B89A14E1A9446B824361F0840A6A"
+  },
+  "intent": {
+    "path": "tmp/data/delivery-20261021/sevenzip-split-stream/product-intent-v1.json",
+    "sha256": "8C98D6A8C0ECBA1B56A824A3B5D84999DD99FB57F12A0B9049513C68BFB69079",
+    "id": "P-7Z-SPLIT-STREAM-20261021-V1",
+    "risk": 3
+  },
+  "proposedScope": "X-7Z-SPLIT-STREAM-20261021-V1",
+  "proposedFreeze": "C5-7Z-SPLIT-STREAM-20261021-V1",
+  "binding": {
+    "planReadHashesIndependentlyChecked": 22,
+    "allMatch": true,
+    "aFindingReviewSha256": "68436C294F15F5F6A678927F61A358C66DA60F29C0B62EEE864527EF99F41D9F",
+    "findingMapping": "A-F01 -> A-7Z-01_MULTIVOLUME_7Z_STREAM_SIZE；不混历史覆盖授权F-01",
+    "productionBefore": [
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+        "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4",
+        "purpose": "唯一生产行为文件；include正确MultiStream.h、raw列表校验/SDK组合薄包装/错误传播/初始流选择；不改其他格式、事务或JNI参数。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+        "sha256": "004585C6CBF793E19F5B4BB13F4D0DB12DE72770CD35FE851154C4473E36F6D6",
+        "purpose": "仅NASPLAYER_HOST_TEST守卫下的窄COM流探针声明，供直接Read/Seek/GetSize边界行为测试；不增加Android导出/JNI/产品API。若集成测试足够且无需探针可保持未改，实施前独审确定。"
+      }
+    ],
+    "testBefore": [
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "sha256": "7D304D64A6BA911B34044B7C33A9EEB2E08E975F00AFB742C7EAB6474381E8D4",
+        "purpose": "保留run03 fake/原11A及56identity行为；追加raw logical-stream边界/错误/取消/身份/生命周期定向行为，复用现有对象fake与合法原卷。"
+      }
+    ],
+    "runnerBefore": {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "sha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331"
+    }
+  },
+  "assessment": [
+    {
+      "axis": "复用API及编译闭包",
+      "result": "PASS_STATIC",
+      "evidence": [
+        "正确文件为CPP/7zip/Archive/Common/MultiStream.h/.cpp，非重复Archive/Archive/Common目录",
+        "CSubStreamInfo仅默认构造，公开Stream/Size/GlobalOffset/LocalPos；Stream赋CMyComPtr后Streams.Add，Init返回HRESULT并设偏移/初始位置；SplitHandler.cpp332–342有真实同用法",
+        "Android.sources.mk及Host既有find都包含该Archive/Common目录，不需SDK或构建清单修改"
+      ]
+    },
+    {
+      "axis": "零长、跨卷及数值边界",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": [
+        "正长度子流引用原已持有对象，零长度卷保留快照/身份但略过SDK区间表；总长0不能伪造有效7z",
+        "SDK Init累加无检查，Seek CUR/END直接相加；计划先限总长<=INT64_MAX，再Init，安全计算绝对位置后只委托SET",
+        "CMultiStream Read一次可在卷边界短读；IStream.h允许短读且有剩余时要求至少1字节，wrapper提前EOF/超报检查成立",
+        "Seek允许超EOF、之后Read0；负下溢/INT64_MIN/正溢出不得改position；边界测试无需分配巨大buffer"
+      ]
+    },
+    {
+      "axis": "卷顺序与冻结授权",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": [
+        "Kotlin真实按numeric order排序并要求从1连续，Native可窄校验同目录/同basename/连续编号/source第一卷，不静默排序修正授权",
+        "保留原path+stat快照对应，原卷同对象预开且不惰性重开，冻结尺寸不随增长/截断刷新",
+        "普通.7z、ZIP/RAR保留原选择及callback；不启用SplitHandler或实验Z7_7Z_VOL"
+      ]
+    },
+    {
+      "axis": "稳定错误与取消",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": [
+        "原ArchiveRemoteInputStream以实际handle pread，检查bytes_read<=requested；新wrapper继续复用而非自己写远端读循环",
+        "局部共享首错CAS仅记第一个真实码，child Read/Seek/GetSize/校验错误及wrapper取消进入同链，必须在Open/枚举/Extract收尾优先于103/密码兜底",
+        "取消包含无IO的Seek/GetSize/EOF入口；不引入新全局槽或改变token登记/撤销。旧token/重复生命周期纳入定向测试"
+      ]
+    },
+    {
+      "axis": "COM及对象生命周期",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": [
+        "CMyComPtr复制AddRef、析构Release，CMultiStream各child及callback/logical各自保留引用可避免提前关闭",
+        "共享首错不持callback裸地址或栈引用，也不反向持callback形成环；原ops为调用期借用，不复制或重开",
+        "所有COM及子流必须在本次operation token/ops有效期内销毁；成功/早退/取消/异常handles0与sanitizer/leak纳入实际验证，当前不虚报已验证"
+      ]
+    },
+    {
+      "axis": "数据及事务保护",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": [
+        "保持same_volume_stat、expected_volumes、entries/nativeIndex、root/parent/target及首写前finalize_snapshots",
+        "同身份/时间的内容暗改不在现ArchiveVolumeSnapshot path+stat能力内；计划未虚增全卷hash承诺",
+        "保留no-replace、目录guard、rollback、partial-commit与密码清理；不增加解压末尾整体反悔回滚合同，不放宽原安全边界"
+      ]
+    },
+    {
+      "axis": "验证与工件身份",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": [
+        "原11A必须按原序完整运行，原始.001主测与独立reference隔离，C03/C06需真实inspect+extract完整内容；S01/S02必须对应正确正例先过",
+        "新增真实COM状态边界、尺寸/seek溢出、短读/EOF、取消/错误保留、非首卷变化及生命周期；旧56identity与完整Host/transaction矩阵保留",
+        "相关JVM只验证顺序/载荷等既有合同，不能代替Native；NDK QaSeam及无seam Debug均需最终源重编、源/strip/包/签名/ABI绑定",
+        "现build_archive_variants.ps1确有NDK -B及x86_64；其Universal仍不能宣称其它ABI接受。计划允许另行审核同源x86_64 split有限后验，不改版本/打包策略"
+      ]
+    }
+  ],
+  "acceptedClarificationsForRootFreeze": [
+    {
+      "id": "CL-HELD-VS-PATH",
+      "text": "GetSize/SeekEND只以持有handle复核该对象的类型、身份、初始尺寸和时间；path换成新对象而旧handle仍有效，须由既有finalize_snapshots对path+handle同时复核拒绝。计划boundaryCases中的路径换绑检查按此组合链理解，不宣称GetSize本身检测路径换绑，不为此加路径重开。",
+      "classification": "已有设计的精确边界澄清；不是新Required或范围扩张",
+      "rootAcknowledged": true
+    },
+    {
+      "id": "CL-HOST-PROBE",
+      "text": "可采用NASPLAYER_HOST_TEST守卫下Operation{kind,offset,origin,requested}/Observation{code,size,position,bytes}及单一archive_host_probe_raw_input(ops,真实request,operations,observations,cancellation)；仅驱动一次真实Callback initial_stream生命周期，固定Read/Seek/GetSize及必要Cancel观测，复用真实wrapper，不另造拼流算法、dispatcher、JNI或全局状态。具体英文标识/签名由Root C5锁定。",
+      "classification": "覆盖有状态CUR/失败位置/跨卷与取消所需的窄测试入口；无个人偏好重构要求",
+      "rootAcknowledged": true
+    }
+  ],
+  "findings": {
+    "critical": [],
+    "required": [],
+    "optional": []
+  },
+  "implementationBoundary": {
+    "productionBehaviorOnly": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+    "optionalHeaderOnly": "archive_7zip_bridge.h内NASPLAYER_HOST_TEST声明",
+    "testOnly": "archive_inspect_test.cpp",
+    "excluded": "SDK/第三方仓/Android.mk/Android.sources.mk/runner/SMB IO/transaction/JNI/Kotlin/UI/Gradle/S8版本签名策略/正式MD不写；若必需变更回Root补审Freeze",
+    "singleWriterAndHeavy": "唯一Nativewriter，受控测试交接，单heavy及4GiB门保留"
+  },
+  "remainingGates": {
+    "localC4": "PENDING_ROOT",
+    "C5": "NOT_ISSUED_BY_THIS_REVIEW",
+    "C6C7": "PENDING_ROOT_AS_APPLICABLE",
+    "implementation": "NOT_RUN",
+    "newTests": "NOT_RUN",
+    "fullHost": "NOT_RUN",
+    "relatedJVM": "NOT_RUN",
+    "ndkQaDebug": "NOT_RUN",
+    "independentCodeTestArtifactReview": "NOT_RUN",
+    "formalDocs": "NOT_RUN",
+    "deviceNasGit": "NOT_RUN",
+    "candidateRcFinal": "BLOCKED"
+  },
+  "reviewerActions": "只读新方案、真实SDK/Bridge/IO/Kotlin/构建脚本及22项输入hash，唯一新增本JSON；未运行测试/build/probe、未写生产/测试/SDK/MD/既有档案，未Git/设备/NAS/Graph/LSP/系统排查。方案通过不等于修复生效，也不自行授予生产写权。"
+}

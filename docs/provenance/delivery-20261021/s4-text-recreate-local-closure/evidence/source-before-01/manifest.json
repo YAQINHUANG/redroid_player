@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T15:25:47.9473335Z",
+  "classification": "READ_ONLY_NEXT_SLICE_PREPARATION_NOT_IMPLEMENTATION_ADMISSION",
+  "planSha256": "C247CEBE07F789D73993FF5072314CC57901D71A1FEE3C24E6508A4FB57A4EB1",
+  "reviewSha256": "57EEF461E72FBB157FE3DBC7FF96B4A82C8BAF093AF791A6098D0FAD2BB5A4DD",
+  "files": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "bytes": 72800,
+      "copy": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "D7E75C439DE25D9D65C229B9959D7F666CDBAC3CDD75C78F992DEFDC1A1F8E03",
+      "bytes": 3880,
+      "copy": "github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "F0540F4C8A2670535B94E708729766CA10D4B7993B7E585895952090F8EB1166",
+      "bytes": 22439,
+      "copy": "github/mpv-android/app/src/main/jni/smb_text_file.cpp"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.h",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "59055BB3C02718C1317E5DD8320D5932A4574C6B1712B54D6BDE99A6223F62C4",
+      "bytes": 2566,
+      "copy": "github/mpv-android/app/src/main/jni/smb_text_file.h"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/main.cpp",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "bytes": 117294,
+      "copy": "github/mpv-android/app/src/main/jni/main.cpp"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "7E622D47D1410AA22F113B79FA8BB8EC2F8AC59BBD7153D0CC49FBCFE7A7CB02",
+      "bytes": 15549,
+      "copy": "github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "0EDEF220BD8361ECCE915CF573FECC614E73DDB23B73621C9B150F96DA128504",
+      "bytes": 24677,
+      "copy": "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "E696D24AD1F40B964BAAAA0A56EE601B3302254F5EBDF706E0F2BCAD06D0DCFE",
+      "bytes": 3992,
+      "copy": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "6E51885C4FDBE1123DD77243A10BD12B5CC793DE60A91841D9459B7D6043CCC1",
+      "bytes": 2343,
+      "copy": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt",
+      "state": "EXISTS_PRESERVED",
+      "sha256": "6709C23D691BB366AAB9C3FED6447D2A66B304DABE0D56D25881794503F6046F",
+      "bytes": 7223,
+      "copy": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTextRecoveryTest.kt",
+      "state": "ABSENT_NEW_TEST_ALLOWED_BY_PLAN",
+      "sha256": null,
+      "bytes": 0,
+      "copy": null
+    }
+  ],
+  "effect": "Exact planned11 paths preserved; no production/test edit. Raw7z local closure still pending; S4 writer not opened.",
+  "knownRebind": "Only Repo changed since plan due accepted Root-directory stat parsing. High compared complete Text gateway/recovery functions against7487before: text exactly unchanged. Other4 prod files match original plan."
+}

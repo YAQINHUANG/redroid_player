@@ -1,0 +1,178 @@
+{
+  "reviewType": "INDEPENDENT_PLAN_REVIEW",
+  "reviewer": "inline_plan_independent_sol61_xhigh_1019（作者外独立上下文）",
+  "requestedReviewerConfiguration": "Sol6.1 xhigh",
+  "target": {
+    "path": "tmp/data/delivery-20261019/r1-retained-diagnosis/plan-draft-v2.md",
+    "sha256": "49A72FF63727E16424EABB72DEA545AA0FBC05E824EE193880EE38F04968FB89",
+    "sha256Recomputed": true
+  },
+  "verdict": "PASS_PLAN_ONLY_LIMITED_DIAGNOSIS_SCOPE",
+  "criticalCount": 0,
+  "requiredCount": 0,
+  "findings": [],
+  "conclusion": "未找到推翻V2的真实Critical/Required。受限test-only wrapper借用已加载factory，在保持原Native/root状态、同ABI/runtime、原guard语义及只读适配边界下具备可实施方向。此结论只供主编排Local C4及独立新诊断C5/X，不替代实现、加载或设备门。",
+  "priorRequired": {
+    "id": "R1-DIAG-PLAN-READ-TXT-FILTER",
+    "status": "DESIGN_CLOSED_ONLY_NOT_IMPLEMENTED",
+    "originalDraftSha256": "968E58100620C6E4116D97653C156EEEC93BB8A21FBE59EDCD7FF7BF6F2B77FE",
+    "originalReviewSha256": "2BE14CF0F359C97AF5526518C719833280896F14B2B79B59E6DF78256FBBB41F",
+    "originalsUnchanged": true,
+    "assessment": "V2不再用smbReadText读取非.txt对象；采用新test wrapper并补8条源码/测试/构建清单，没有放宽safe_text_path或改名绕过。原Required及V1保留，设计关闭不等于运行通过。"
+  },
+  "artifactVerification": {
+    "feasibilityPath": "tmp/data/delivery-20261019/r1-retained-diagnosis/factory-export-feasibility.json",
+    "feasibilitySha256": "9BB058E75D163F1625B44DF96EF312E9236CC7971D8B44F2000C664EA9AC1133",
+    "apkSha256": "ABC6AA7C0A0921459D5DF5AF8F721BE764C385A616C2732F192644528463080D",
+    "independentMethod": "直接读取当前APK ZIP内原条目并重算字节数/SHA，核对已存nm/readelf原始输出；未重跑构建或设备命令。",
+    "native": {
+      "entry": "lib/x86_64/libplayer.so",
+      "bytes": 2315104,
+      "sha256": "8A2446D96F3F38B7A328034E96D3B0D60063BBE3DD62D3E45B4A5F25265A44B3",
+      "factorySymbol": "_Z27smb_create_archive_file_opsl",
+      "visibility": "GLOBAL DEFAULT defined",
+      "dynamicSymbolEvidence": "factory-guard-readelf.txt",
+      "dynamicSymbolEvidenceSha256": "1BCF90671ACF2C8C792776F42C7911ADA7EF91CAC8374AB3D6EBBC4638A6C3B7"
+    },
+    "runtime": {
+      "entry": "lib/x86_64/libc++_shared.so",
+      "bytes": 9015544,
+      "sha256": "E28CB9E0F456CAF8498D0E8562B3AC3F73BF78C07555A52B5602396F240ABEC3"
+    },
+    "notProven": "namespace可见性、wrapper ABI/加载、vtable/删除入口及libc++实际解析归属仍未验证；导出存在不等于这些门通过。"
+  },
+  "checks": [
+    {
+      "topic": "仅复用现存Native实例及C++ ABI",
+      "planLines": "52–69",
+      "sourceEvidence": "smb_stream.h:67–72；smb_stream.cpp:4033–4039；archive_smb_io.h:38–139；Application.mk及Android.mk",
+      "assessment": "factory只构造保存rootId的SmbArchiveFileOps，未在构造时建立SMB连接，不需第二套root表。当前接口含std::string/virtual destructor，必须保持V2已写的同NDK/API23/x86_64/头文件与选项来源、同现存c++_shared；不得将纯C函数指针兼容性误套到整个C++对象。原样隐藏编译小型guard，且不编译smb_stream/恢复器/事务，是范围内可实施路线。只NOLOAD、factory/dladdr/vtable/删除入口归属及maps检查后才开始SMB；来源或namespace不符零SMB失败、不fallback。",
+      "verificationStatus": "PLAN_ACCEPTED_BUILD_AND_RUNTIME_NOT_RUN"
+    },
+    {
+      "topic": "只读facade和原guard权限",
+      "planLines": "75–89",
+      "sourceEvidence": "smb_directory_handle_guard.cpp:62–123；archive_smb_io.h:49–55,85–138；smb_stream.cpp:3517–3537",
+      "assessment": "facade可以完整实现原接口并仅转发open/pread/stat/stat_handle/close，所有mutation方法拒绝，文件flags精确限制READ、拒CREATE/TRUNCATE/DELETE/WRITE。guard的READ|WRITE|DIRECTORY必须保留：真实后端DIRECTORY分支申请LIST_DIRECTORY和READ_ATTRIBUTES，没有申请文件WRITE_DATA/DELETE，share语义也不变。未知flags不得转发，Host已有精确flags/零底层mutation验收要求。",
+      "verificationStatus": "PLAN_ACCEPTED_HOST_NOT_RUN"
+    },
+    {
+      "topic": "marker有界读取、TOCTOU与资源收尾",
+      "planLines": "79–90,95–96,108–109",
+      "sourceEvidence": "SmbArchiveFileOps::stat/open/pread/stat_handle/close；guard.release原逻辑",
+      "assessment": "预stat只作初筛；实际READ handle再核regular、size/index/storage/时间及2MiB上限后才分配/读取，所有块受同handle大小约束，末次fstat与关闭成功后才接纳。SHA/HMAC由已读bytes计算，不需第二次marker读。facade记录guard.release忽略的close错误，所有错误UNKNOWN，先收尾文件handle再guard再ops；资源顺序和close错误已有真实FakeOps要求。deadline保留同步调用已进入不可即时取消的限制，不用杀进程冒充取消。",
+      "verificationStatus": "PLAN_ACCEPTED_FAILURE_CLEANUP_AND_SANITIZERS_NOT_RUN"
+    },
+    {
+      "topic": "temp仅元数据及诊断结论边界",
+      "planLines": "26–31,87–90",
+      "sourceEvidence": "archive_recovery_marker.cpp:677–710,729–764；parse_marker:500–558",
+      "assessment": "先匹配marker授权SHA、HMAC和全部record字段/路径角色，才访问temp；temp只READ/open-stat_handle-close且零pread，不读final/backup或列目录。complete或非零index需要更多内容证据时保持UNKNOWN，不以元数据替代完整SHA。若实际证明未变的授权marker为incomplete/index0，可以按真实recover_writing分支解释既定保留；当前metadata仍仅表示现在，不能扩成所有历史对象零修改或历史unlink具体错误。",
+      "verificationStatus": "PLAN_ACCEPTED_MARKER_BYTES_AND_TEMP_METADATA_NOT_OBSERVED"
+    },
+    {
+      "topic": "原App生命周期、锁与本地数据",
+      "planLines": "73–77,103–109",
+      "sourceEvidence": "此前本轮已现读Android13 ActivityThread/Instrumentation/AMS的noRestart路径；MpvApp.kt；Registry.withFileLock；SmbMutationCoordinator和ConfigRuntimeGate",
+      "assessment": "继续使用纯Instrumentation与显式no-restart，原PID/startTicks准入和后验，生命周期异常固定码处理；不newApplication、不Service/Manager/recover、不Repo.ensure/decrypt/Keystore/addRoot。D→C、当前可信四条与唯一172根绑定、现存bin/key/lock前证和前后稳定均保留。fresh idle/批次完结/无未结束调用独立于之前snapshot。没有新增无必要的用户授权门。",
+      "verificationStatus": "PLAN_ACCEPTED_REAL_IMAGE_AND_LIFECYCLE_PROOF_NOT_RUN"
+    },
+    {
+      "topic": "Native日志及敏感数据",
+      "planLines": "79–90",
+      "sourceEvidence": "smb_stream.cpp:3696–3868,3996–4013；公开smb_stat:1739,1749",
+      "assessment": "本次ops.stat走SmbArchiveFileOps自己的with_context及libsmb2 stat，不调用会直接打印path/full的公开smb_stat；open/pread/stat_handle/close固定错误日志没有直接marker token/path。原共享连接错误仍可能包含库错误原文，不能把整个Native日志概括为无敏感信息。方案仅输出固定码/布尔/计数、不广采Native原文，raw/key/HMAC及JNI复制缓冲均须按计划清零。",
+      "verificationStatus": "PLAN_ACCEPTED_CODE_REVIEW_MUST_VERIFY_ACTUAL_OUTPUT_AND_WIPES"
+    },
+    {
+      "topic": "标准test APK构建及工件保护",
+      "planLines": "33–50,94–109",
+      "sourceEvidence": "app/build.gradle:testBuildType=qa及androidTest默认source set；build_archive_variants.ps1的QaSeam强制Native构建",
+      "assessment": "V2明确使用标准assembleDefaultQaAndroidTest dry-run后同入口构建，不调用强制Native rebuild的旧builder，不-x。若图有App packaging，只能实际UP-TO-DATE且原QA/APK/全部Native摘要不变才接纳，不能预先填通过。仅打包新wrapper，test APK不得带libplayer/mpv/libc++；未知输出不覆盖，原ABC6/QA/test来源先保全，仅安装test APK。8个新增源码/测试/脚本路径与生成二进制职责明确。",
+      "verificationStatus": "PLAN_ACCEPTED_ACTUAL_TASKGRAPH_AND_ARTIFACTS_NOT_RUN"
+    },
+    {
+      "topic": "真实验证而非字符串断言",
+      "planLines": "94–109",
+      "assessment": "Host FakeOps运行同一核心并覆盖flags/身份/超限/大temp零pread/读错/变化/close与清零，ASan/UBSan和严格告警；同一Kotlin parser实际执行SHA/HMAC、长度/字段、路径/角色阴阳例。独立代码复核绑定真实原始结果与ELF/APK后，才允许单次设备准入。这些门合理且与当前新C++边界匹配，不被本计划PASS替代。",
+      "verificationStatus": "NOT_RUN"
+    }
+  ],
+  "officialGuidance": {
+    "url": "https://developer.android.com/ndk/guides/cpp-support",
+    "usedFor": "复核多共享库应使用同一C++ runtime及尽量同NDK；std::string跨不同STL/ABI不可假定兼容。V2同runtime/同NDK且禁止第二份的约束正确。",
+    "notUsedAs": "设备namespace/加载成功证明"
+  },
+  "sourceBindings": [
+    {
+      "path": "tmp/data/delivery-20261019/r1-retained-diagnosis/plan-draft-v2.md",
+      "sha256": "49A72FF63727E16424EABB72DEA545AA0FBC05E824EE193880EE38F04968FB89",
+      "bytes": 10308
+    },
+    {
+      "path": "tmp/data/delivery-20261019/r1-retained-diagnosis/plan-draft-v1.md",
+      "sha256": "968E58100620C6E4116D97653C156EEEC93BB8A21FBE59EDCD7FF7BF6F2B77FE",
+      "bytes": 10411
+    },
+    {
+      "path": "tmp/data/delivery-20261019/r1-retained-diagnosis/independent-plan-review-sol61-xhigh-r1.json",
+      "sha256": "2BE14CF0F359C97AF5526518C719833280896F14B2B79B59E6DF78256FBBB41F",
+      "bytes": 11850
+    },
+    {
+      "path": "tmp/data/delivery-20261019/r1-retained-diagnosis/factory-export-feasibility.json",
+      "sha256": "9BB058E75D163F1625B44DF96EF312E9236CC7971D8B44F2000C664EA9AC1133",
+      "bytes": 1673
+    },
+    {
+      "path": "tmp/data/delivery-20261019/r1-retained-diagnosis/factory-guard-readelf.txt",
+      "sha256": "1BCF90671ACF2C8C792776F42C7911ADA7EF91CAC8374AB3D6EBBC4638A6C3B7",
+      "bytes": 2163
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_smb_io.h",
+      "sha256": "20118C0D4A0D24A162BC8C8B554608D61E31C4085BFCBF51E568AAAE35CD02FA",
+      "bytes": 6881
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_directory_handle_guard.cpp",
+      "sha256": "8C0BDCB45A87512394073D40D679BDDB05D4919BEB3F7760DF7FC3AA9631186E",
+      "bytes": 5299
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_directory_handle_guard.h",
+      "sha256": "30D94DD9D6D202EA4A79BD21E7779A6BE213EACFECA5BD7B70B46FBA94882747",
+      "bytes": 1848
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_utf8.h",
+      "sha256": "619995777E9527D51ADCC1243B0939428AB3DCC7DBA88ABBB87B339EF862EBAF",
+      "bytes": 1878
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_stream.cpp",
+      "sha256": "92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B",
+      "bytes": 153491
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Application.mk",
+      "sha256": "278EEBD3D5D4F5D16F33E03616531A60ED6861CA64B90BBD18C5D8CD7977AF88",
+      "bytes": 307
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Android.mk",
+      "sha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80",
+      "bytes": 5356
+    }
+  ],
+  "c4AndFreeze": "仅可交主编排继续Local C4并建立独立新诊断C5/X；本审核不自行冻结或授权实施。",
+  "retainedGateStatus": {
+    "r1": "CHANGES_REQUIRED",
+    "typedJni": "NOT_ACCEPTED_BY_THIS_REVIEW",
+    "s2": "BLOCKED_BY_R1",
+    "fourRetainedRecords": "PRESERVE_NO_REMOVE_OR_RECOVER",
+    "t01OrderException": "NOT_ENABLED",
+    "gatedCandidateRcFinal": "NOT_GRANTED"
+  },
+  "reviewerActions": "仅当前文档、源码、APK条目和已有符号证据只读核对，新增本JSON；未实现、未运行Host/Kotlin/构建/Gradle图、ADB/设备/NAS或Git。"
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineThumbnailKeysTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:48:44.932Z" hostname="PC-Qin" time="0.004">
+  <properties/>
+  <testcase name="bucketFor_matchesPlanCenters" classname="is.xyz.mpv.timeline.TimelineThumbnailKeysTest" time="0.001"/>
+  <testcase name="forTime_alignsWithPlannerBucket_soCacheHits" classname="is.xyz.mpv.timeline.TimelineThumbnailKeysTest" time="0.001"/>
+  <testcase name="namespaces_separateSameBucket_andKeepTimeAlignment" classname="is.xyz.mpv.timeline.TimelineThumbnailKeysTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

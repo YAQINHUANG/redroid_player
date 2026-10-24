@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "D:/Dev/PowerShell/7.6.4/pwsh.exe",
+    "-NoProfile",
+    "-NonInteractive",
+    "-File",
+    "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\s5-timeline-window\\package_s5_source_v1.ps1",
+    "-Name",
+    "full-jvm-02",
+    "-After"
+  ],
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}

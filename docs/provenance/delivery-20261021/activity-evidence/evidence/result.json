@@ -1,0 +1,53 @@
+{
+  "status": "UNKNOWN",
+  "originalResult": "UNKNOWN",
+  "identityVerified": false,
+  "receipts": [
+    {
+      "category": "identity_before",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "printf 'USER\\n' && am get-current-user && printf '\\nPID\\n' && pidof is.xyz.mpv && printf '\\nSTAT\\n' && cat /proc/5361/stat && printf '\\nUID\\n' && grep '^Uid:' /proc/5361/status && printf '\\nCMDLINE\\n' && cat /proc/5361/cmdline && printf '\\nBOOT_ID\\n' && cat /proc/sys/kernel/random/boot_id && printf '\\nEPOCH\\n' && date +%s.%N"
+      ],
+      "timeoutSeconds": 8,
+      "startOffset": 0.0014599999994970858,
+      "exitCode": 0,
+      "timedOut": false,
+      "stdoutBytes": 12,
+      "stdoutSha256": "84d423722cf4a683713ae828099c9955ba1782e19c98b32b4385d6de2a2f2140",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endOffset": 2.0871755000007397
+    }
+  ],
+  "errorCode": "IDENTITY_SCHEMA_OR_USER_PID",
+  "firstErrorCategory": "identity_before",
+  "errorType": "ScopeStopped",
+  "trace": [
+    {
+      "file": "read_activity_once.py",
+      "line": 164,
+      "function": "execute_once"
+    },
+    {
+      "file": "read_log_scope_once.py",
+      "line": 69,
+      "function": "_identity"
+    },
+    {
+      "file": "read_log_scope_once.py",
+      "line": 53,
+      "function": "_require"
+    }
+  ],
+  "elapsedSeconds": 2.0916212000011
+}

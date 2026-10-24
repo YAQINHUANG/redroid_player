@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "PLAYER-CONTROL-UI-INDEPENDENT-CODE-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "reviewer": {
+    "task": "s6_review_sol61_xhigh_1023_resume",
+    "modelRequested": "gpt-6.1-sol xhigh",
+    "role": "作者外代码及测试有限独审；不写生产/测试，不签新 Freeze"
+  },
+  "verdict": "CHANGES_REQUIRED_R01_WITH_VALIDATION_PENDING",
+  "counts": {
+    "Critical": 0,
+    "Required": 1,
+    "Optional": 0
+  },
+  "inputs": [
+    "tmp/data/delivery-20261023/player-control-ui-entry/local-c4-v1.json",
+    "tmp/data/delivery-20261023/player-control-ui-entry/local-c4-harness-clarification-v1.json",
+    "tmp/data/delivery-20261023/player-control-ui-entry/local-c5-freeze-v1.json",
+    "tmp/data/delivery-20261023/player-control-ui-entry/ui3-implementation-go-v1.json",
+    "tmp/data/delivery-20261021/player-control-ui/plan-v2.json",
+    "tmp/data/delivery-20261021/player-control-ui/independent-plan-review-v2.json"
+  ],
+  "scopeBinding": {
+    "freezeReference": "C5-PLAYER-CONTROL-UI-20261023-32db9a04-V1",
+    "baselineReportedByEntry": {
+      "branch": "codex/tl-perf-01-stage1-20260903",
+      "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+      "currentGitVerification": "NOT_RUN；本轮禁止 Git，不冒称重新核验当前分支/HEAD/status"
+    },
+    "diffMethod": "直接读取四生产与 entry/pre-entry 对应原字节，内存 difflib 比较；只审本片 owned hunks，不将既有 S4/S5/S6/WIP 计入本 UI。",
+    "existingProductionCompared": [
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+      "github/mpv-android/app/src/main/res/layout/player.xml",
+      "github/mpv-android/app/src/main/res/values/styles.xml"
+    ],
+    "newProductionRead": [
+      "github/mpv-android/app/src/main/res/drawable/player_control_button_bg.xml",
+      "github/mpv-android/app/src/main/res/drawable/player_control_info_bg.xml"
+    ],
+    "newTestsRead": [
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlLayoutTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineControlChromeDrawTest.kt"
+    ],
+    "reportedFinalPackage": "Root 报 1933 项、manifest f617f6e9...；本轮未重扫/重哈整包，也未将该转述当最终证据核验。修复后须由新输入链绑定 R01 delta 与真实重测。"
+  },
+  "staticReviewProgress": [
+    {
+      "requirement": "UI01",
+      "result": "已核 owned diff：父 chrome/Strip XML 改透明，局部按钮/info drawable；Strip 删除全幅 ruler/track 与空槽/gap 底，保有图槽 letterbox、fitCenter、tick/playhead 与局部 label 底。label Paint/Rect 复用，未见本片引入媒体命令、位图回收或新绘制框架。实际设备合成/可读性未运行。"
+    },
+    {
+      "requirement": "UI02/UI03",
+      "result": "已核 XML 顺序 botRow5→seekContainer→mini，直接子控件 id/映射保留；按钮目标 48dp，mini/detail 继续引用原 68/82dp，slot 算法和 S5 测量未在 diff 修改。styles 只增局部 style，原主题未改。新布局测试真实 measure/layout 覆盖横竖屏、320/360/800dp、font 1/1.3、bottom 偏好与外层 margins，并检查 bounds；本轮没有新 GREEN 或设备高度结论。"
+    },
+    {
+      "requirement": "UI04 呈现与按键",
+      "result": "已核 detailPanelSelected/controlsDisplayRequested 两呈现事实，统一 normal/detail/hidden；fade currentListener 身份先失效再解绑 cancel，并保 UiToken；DPAD 检查祖先 visibility/alpha，DOWN 保存 View、UP 复核同一合法目标，面板切换清 pressed/focus，空候选防取模零，状态 drawable 未被 setBackgroundColor 覆盖。Host 显隐不反向 open/close，Back 用保留详情选择，PRODUCT_OFF_GONE 在 Activity 恢复处继续约束。相关测试真实调用这些生产入口；完整 Window/Activity/JNI/PiP/系统生命周期证据仍不由该 Host 夹具替代。"
+    },
+    {
+      "requirement": "UI04 强制触摸收尾",
+      "result": "Strip 单指/双指经真实 root dispatch、真实 Controller/Gate 对照原 CANCEL，且有 repeated-hide 计数；但主视频 listener 被夹具替换，漏掉 R01。故不能签完整触摸取消闭环。"
+    },
+    {
+      "requirement": "边界与旧护栏",
+      "result": "四文件 diff 中 Activity 改动围绕呈现/输入，Strip 改动围绕背景和局部 label；未见本片 diff 改 S5 测量、S6 cache/media 身份、Controller/Native/Worker/视频 Surface。未重审已闭 S5/S6，也未执行全包不变哈希证明；旧测试不在本次写白名单。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R01",
+      "severity": "Required",
+      "title": "先置 lockedUI 再发 CANCEL，使真实主视频目标跳过原手势退役",
+      "locations": [
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+          "lines": "3056-3063,2614-2618",
+          "fact": "lockUI 与 PiP enter 都先 lockedUI=true，再调用新增 suspendControlPresentation。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+          "lines": "2209-2230",
+          "fact": "suspend 在 controlTouchActive 时通过 binding.root 发一次 ACTION_CANCEL；它随后将本地 active 清零，重复 hide 不再补发。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+          "lines": "486-497",
+          "fact": "实际 player OnTouch 在 lockedUI 直接返回 false，早于 ACTION_CANCEL 的 release(VIDEO) 和 gestures.onTouchEvent；新 root CANCEL 因而没有完成原消费者退役。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/TouchGestures.kt",
+          "lines": "205-212,258-281",
+          "fact": "DOWN 建立 Down/longPressScheduled；CANCEL 才会清长按并转 Up，已有 LongPressSpeed 才会发退出。未收到 CANCEL 时这些事实可保留。此文件只读，不建议扩写。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+          "lines": "288-290,4204-4208,4308-4330",
+          "fact": "长按 runnable 只核 UiGate 允许手势；前台 lock 不使该 gate 失效，onPropertyChange 也未以 lockedUI 拒绝长按。未收 CANCEL 的 pending long-press 因而可能在锁后 500ms 进入倍速；已有倍速也可能不按此 CANCEL 恢复。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineGestureLock.kt",
+          "lines": "14-36",
+          "fact": "VIDEO owner 若未 release，后续 timeline/seekbar tryAcquire 不获准；不能只清 Activity 的 controlTouchActive 代替真实 owner 退役。"
+        }
+      ],
+      "trigger": [
+        "前台真实主视频接收 DOWN，原 listener 接纳并取得 VIDEO owner，TouchGestures 开始等待长按或已处于长按倍速；Activity 新分发包装记 controlTouchActive=true。",
+        "该触摸未结束时进入 PiP（系统事件）或触发 lockUI；新增代码先设 lockedUI 再经真实 root 向现 target 发 CANCEL。",
+        "原 listener 因 lockedUI 早退，未 release VIDEO、未执行 gestures CANCEL。root 虽派发过 CANCEL，原消费者仍未退役；Activity 已清 active，不会在重复 hide 中补回。",
+        "前台锁定未经过 onPause 时，pending long-press 仍可被原 runnable 消费；即使后续 onPause 的 finishLongPressSpeed 另有补救，也不能证明此前锁/PiP 窗口已正确收束。"
+      ],
+      "whyInScope": "冻结 UI04/activeTouchForcedHide 明确要求锁/PiP 下真实已接纳触摸经原 View/Controller 协议取消一次，并保锁和播放控制语义。本片新增 CANCEL 路径必须到达原消费者；不是要求扩改 Native/Controller 或新建手势框架。",
+      "testGap": {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+        "lines": "229-289,474-483",
+        "fact": "现正反控制确实覆盖真实 Strip scrub/pinch，但 Harness 在 player 上另装 recorder listener，返回 true，覆盖了生产 initListeners 的 lockedUI 提前返回。因此看到 playerActions 收 CANCEL 也不能证明真实 VIDEO/TouchGestures 已退役。"
+      },
+      "minimumFix": "仅在已授权 MPVActivity.kt 同文件修原主视频触摸入口：对已经接纳序列的 ACTION_CANCEL，先允许沿原 VIDEO release 和 TouchGestures.onTouchEvent 完成收尾，再拒绝锁定后的新输入；或以等价最小顺序使原消费者在锁生效时仍能处理该 CANCEL。不能只清新 UI Boolean、强删 owner、只加长按 guard，或复制第二套手势收尾。保 root target CANCEL 唯一性，不改 Controller/TouchGestures/Native 源码。具体整改以真实 RED 和原 writer 最小 delta 为准。",
+      "minimumValidation": [
+        "新增真实生产 player listener + 真实 root dispatch 的 video DOWN→前台 lock/PiP 回归；用原正常 root CANCEL 作对照，断言 CANCEL 恰一次、VIDEO owner 真归 NONE、TouchGestures 原状态真实退役。不得再由仅录 action 的替代 listener 充当生产路径。",
+        "pending long-press 在锁前 DOWN、锁后跨 500ms 不得新进入倍速；已激活倍速的 CANCEL 对照须仅恢复一次，重复 hide/lock 不得重恢复。JNI 限制若实际存在，按已有夹具准入只对媒体外部边界设受控观察，不能绕过真实 listener/手势路径。",
+        "保已存在 Strip 单/双指 CANCEL、DPAD/fade/布局/draw 正控制；先取得新增业务 RED 再最小修复重测，不能先修后倒填失败。"
+      ],
+      "dynamicStatus": "PENDING_REAL_RED；本轮源码调用链已确定，未将静态反例冒称已运行失败。",
+      "notification": "已即时通知 Root 与 Medium；High 当时不在 live 列表，Root 已接手转交原生产 writer。"
+    }
+  ],
+  "validationStatus": {
+    "preImplementationRed": "已读 GO 记录的五个业务方法 RED 与 draw recorder 首轮夹具失败区分；本轮未重跑或重新审核其全部 raw。",
+    "greenTarget01": "PENDING；Medium 运行中的结果未核，不签 PASS",
+    "relatedTests": "PENDING",
+    "unfilteredQa": "PENDING",
+    "freshDebug": "PENDING",
+    "R01RegressionAndFix": "PENDING",
+    "deviceVisualAndPhysicalTouch": "NOT_RUN；本范围无设备/NAS授权",
+    "formalWeb": "NOT_RUN",
+    "finalEvidenceReview": "PENDING；同一 reviewer 后续仅核 R01 delta 与新增最终证据，不重审整个包/已闭旧片。"
+  },
+  "execution": {
+    "onlyNewFile": "tmp/data/delivery-20261023/player-control-ui-entry/independent-code-review-v1.json",
+    "productionTestMdOldEvidenceWrites": 0,
+    "gitBuildTestsDevicesNasDownload": "NOT_RUN",
+    "fullHashReplay": "NOT_RUN",
+    "subagentsSpawned": 0,
+    "jsonParse": "写入后一次解析核结构/计数，结果另报"
+  },
+  "newFreezeSigned": false,
+  "localUiAcceptance": "NOT_SIGNED",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "CHANGES_REQUIRED"
+}

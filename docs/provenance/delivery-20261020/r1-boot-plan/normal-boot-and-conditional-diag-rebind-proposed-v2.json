@@ -1,0 +1,192 @@
+{
+  "title": "R1 单次正常启动观察与条件式新进程诊断重绑定拟稿",
+  "revisions": [
+    {
+      "version": "V1",
+      "date": "2026-10-20",
+      "change": "条件式准备；纳入0条、可信1至3条有序子集和原4条分支，以及最小进程准入调整与同源行为测试"
+    },
+    {
+      "version": "V2",
+      "date": "2026-10-20",
+      "change": "按最新正常触发授权修订；拆分BOOT观察与后验新范围冻结，限定一次启动、旧四条来源、真实终态和计数0至4伴随判定，保留V1原字节"
+    }
+  ],
+  "recordedAtUtc": "2026-10-20T07:32:16.6541423Z",
+  "author": "r1_independent_sol61_xhigh_1020",
+  "authorIsIndependentReviewer": false,
+  "independentReviewer": "r1_boot_plan_review_sol61_xhigh_1020",
+  "documentStatus": "FINAL_PROPOSED_V2_PENDING_AUTHOR_EXTERNAL_REVIEW_NOT_FROZEN",
+  "predecessor": {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-process-rebind-plan\\conditional-process-rebind-draft-v1.json",
+    "bytes": 12070,
+    "sha256": "E5F6838EF5F98F7D9DF1B0D4FED7ADCDA11483841A4584FC02A247A92BA3FA21"
+  },
+  "productIntentEnvelope": "P_R1_BOUNDED_NORMAL_BOOT_OBSERVATION",
+  "freezeReference": "pending",
+  "scopeX": "NOT_ESTABLISHED",
+  "phaseTwoFreezeReference": "pending_after_fresh_post_snapshot",
+  "authorization": {
+    "latestUserQuote": "正常触发就触发，只是不能取消么",
+    "interpretationFromRoot": "允许最多一次原Launcher正常启动，接受原应用正常机制自然触发旧四条恢复；不是允许手工删除、标完成、强制取消、清空或重复恢复",
+    "authority": "root传达的最新直接人类授权",
+    "allowedProductOutcome": "继续当前软件验证；原记录仍由原安全恢复规则处理",
+    "snapshotIsNotAuthorization": true,
+    "formerSkipOldIsolationQaProposal": "WITHDRAWN_NOT_IMPLEMENTED",
+    "formerV1AuthorizationPending": "SUPERSEDED_FOR_NORMAL_BOOT_ONLY",
+    "technicalFreezeAndReviewStillRequired": true
+  },
+  "authorActionsThisTurn": "仅读取现有本地文件并写V2 JSON；没有设备、Git、实现、构建、测试或新C5",
+  "executeNow": false,
+  "productionImplementationAuthorized": false,
+  "deviceExecutionAuthorizedByThisDraft": false,
+  "executionCommands": "NONE_ISSUED",
+  "knownAuthorizedOldRecords": {
+    "perRecordSha256InOriginalOrder": [
+      "6b006a96d6bf709482383ab5ec46f080e85d2e94480744ff1ddaae9da02c5612",
+      "99b4ae83cade3f49bcae9ea7159c52de4088d0609a06e6b21d5e0d5a904fd8ca",
+      "c114edb614c4cd25d4d33d84f18a5a5a77789991ec0bb753a1c80a2334a8e81a",
+      "f35869eefbe51a52846140686eea84a0b1e95537c1fae090a7de150b55ce2ad7"
+    ],
+    "priorEightContext": "10/19原8条中第1及6–8条有cleanup_confirmed；第2–5条retained，构成当前固定四条。授权以本四条完整摘要为准，不以临时编号/非零marker摘要代替授权。",
+    "knownRegistrySha256": "4cc74259c6c4ba93ea3af5f5d91d51214248b62cd7b65dfe54cd3b1139e728f4",
+    "knownRegistryBytes": 583,
+    "knownSnapshot": {
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-device-preflight-01\\result.json",
+      "bytes": 7084,
+      "sha256": "6713301DD9376E4B299B8D5C71E7CD43468F35BEFA11AFEC8FDFFB98C4149A41"
+    },
+    "unchangedAppSha256": "ABC6AA7C0A0921459D5DF5AF8F721BE764C385A616C2732F192644528463080D",
+    "unchangedAppBytes": 45380405,
+    "unchangedSmbConfigSha256": "e484bb3362d021e7fb154c03f170ba71b3f3f209a3bcb530faa5b21d64584998",
+    "unchangedSmbConfigBytes": 939,
+    "rawKeyRegistryOrCredentials": "不得落盘或输出原始key/Registry/SMB配置/凭据；仅读到内存的缓冲按既有实现清零",
+    "fixedSetIsUpperBound": true,
+    "newRecordsChangedFieldsDuplicateOrReordered": "STOP_NOT_AUTO_AUTHORIZED"
+  },
+  "twoStageFreeze": {
+    "stageOne": {
+      "name": "BOOT_NORMAL_OBSERVATION",
+      "freezeReference": "pending_before_any_launcher_attempt",
+      "permittedAfterIndependentReviewAndLocalFreeze": "fresh只读重锁；无进程时最多一次正常Launcher；既有进程则仅观察；观察真实正常恢复及受限只读后验",
+      "implementationScope": "不改生产、Native、原诊断8文件、数据格式或恢复语义；只复用现有只读采集器和一次启动模板，在全新run目录存证",
+      "exactRunManifest": "固定设备/user0/包UID/ABC6路径大小hash/签名、原SMB配置、key/lock存在及身份、固定四摘要、launchBudget=1、唯一run目录及消费锁、日志PID和epoch准入规则、观察deadline；各缺项写未证，不伪造maps或NAS实测",
+      "mandatoryBeforeLaunch": [
+        "准确目标设备和Android user0、UID/安装包/ABC6/配置/文件来源与既有授权绑定；稳定key和HMAC/schema必须真实验证",
+        "fresh查询有无本应用进程；无PID只证明本应用无进程内活动，不证明全NAS空闲。无PID时不要求不存在的已加载maps",
+        "固定四条通过原collector的HMAC/schema和原字节稳定性，另对records.recordSha256精确比对已知四条完整有序摘要；snapshot可信本身不授予恢复权",
+        "key/config/lock或App身份不符、新记录、摘要变化、非唯一/重排、读取失败即停止；不旁路解密或追加SMB探测",
+        "若进程已由外部启动，不额外发送Launcher。其恢复若已经开始，仅在可证明的PID/startTicks和日志窗口内观察；窗口不全则UNKNOWN，不通过再启动补证",
+        "如preflight已显示0至3条，不能把原collector的count==4总状态当通过；先保存候选后验，停止在第二阶段新判定门，不再次启动制造同一四条"
+      ],
+      "normalLauncher": {
+        "applicationId": "is.xyz.mpv",
+        "className": "is.xyz.mpv.home.HomeActivity",
+        "maximumAttempts": 1,
+        "template": {
+          "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261019\\r1-install-recovery-5556-20261019-01\\install\\launch-home-once.py",
+          "bytes": 2271,
+          "sha256": "EAB5D0051E2F4BE797C20045261814BBCDA05302DBBA6B6253B0B53C03760882"
+        },
+        "templateTimeoutSeconds": 60,
+        "clonePolicy": "原模板逐字节复制到新且固定的run目录；原目录禁止重跑/覆盖；运行前核副本SHA。不得替换成普通runner、Activity别名、深链或其他fallback",
+        "oneShotBudget": "主执行入口在任何启动子进程创建前，以x独占创建attempt-consumed记录并固定唯一run目录；消费后永久有效。模板OUT/ERR xb和META x再防覆盖。即使非0、超时、异常、结果丢失或未知是否到达设备，也不能改目录/重试/补发",
+        "freshExistingProcess": "已有进程仅观察，launchBudget保持未使用但不为补日志而使用",
+        "flagsForbidden": [
+          "force-stop",
+          "clear",
+          "install",
+          "restart fallback",
+          "normal instrumentation runner fallback"
+        ],
+        "timeoutSemantics": "60秒只是launcher观测上限；退出0/Status ok不等恢复终态，超时终止本机等待不证明应用被停止或远端调用取消",
+        "testsBeforeRealAttempt": "离线验证消费锁重复拒绝、子进程前写入、非0/超时/丢META不重发；可拦截原模板subprocess.run作假执行，不接触设备"
+      },
+      "recoveryObservation": {
+        "source": "原MpvApp/Service/Repository/Native正常路径，保持原目录storage/index/marker/HMAC等安全保护",
+        "nasBinding": "configuredRootOrNas仍NOT_EVALUATED，不能称事前实测NAS正确；本次恢复授权来自用户+固定旧四摘要+稳定原配置，实际Native身份guard仍可拒绝并保留，不force",
+        "writes": "正常恢复可能实际读取/写入/重命名/删除NAS临时对象；据真实结果记录，不称零NAS写",
+        "deadlinePolicy": "BOOT Freeze必须在启动前给定有界观察deadline和有限日志大小；不得延长/重采直到出现PASS。deadline后未终态为UNKNOWN，不能杀App或补发启动/恢复；后续只读观察如需继续另记有界窗口，不重绑旧窗口结论",
+        "logs": "仅已校验的fresh PID及有限epoch范围的SmbRecovery标签；PID与epoch必须通过数值格式/范围校验后使用。epoch取可信设备时间边界或可验证进程起始窗口，不拼任意文本；不清logcat，不采其他标签或全日志",
+        "completeRequires": [
+          "明确batch开始/逐条结果和真实batch_complete终态；batch_complete code0/count本身不证明全部清退",
+          "逐条Native调用有call/return闭合，零未结束调用，没有越过终态的迟到调用或新批次；日志缺口/截断/错误不能视为无调用",
+          "可用既有只读证据确认本应用无活动用户任务/播放/恢复；证据不足为UNKNOWN，不把无日志或NAS未知写成idle",
+          "终态后的Registry/key/config/lock和包/进程身份复核完整；只允许正常机制清退的原记录子集变化，清退数量由真实日志与Registry共同限定"
+        ],
+        "lateOrUnknown": "任何未终态/迟到/不平衡/新PID/新记录/用户活动或超时均保留证据，结果UNKNOWN或BLOCKED；不停止应用、不强制取消、不重试恢复"
+      },
+      "collector": {
+        "template": {
+          "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-device-preflight-01\\verify_retained_snapshot.py",
+          "bytes": 17546,
+          "sha256": "C2C74F2BA6A78FFE795D1E85E65761916B7C421E537DC964C6179EDB893019D7"
+        },
+        "copyPolicy": "只byte-copy到新pre/post目录，保留原脚本与旧输出",
+        "actualCapability": "validate_retained_registry可解析含0至4条的结构并返回HMAC/schema/raw/key稳定等字段；原trustedRetainedSnapshot及main总PASS仍明确要求count==4",
+        "before": "在原四条不变时可使用既有count4结论；仍须另做固定四摘要比对，idle/root绑定未由此证明",
+        "afterCountZeroToThree": "旧总PASS不覆盖0至3，不改旧判定、不重绑旧PASS。仅记录真实HMAC/schema字段与候选计数/摘要，停止于第二阶段新伴随判定待开发/测试/独审；BOOT可完成有限观察但不宣正式恢复或新快照准入完成",
+        "afterCountFour": "仍须固定四摘要完全匹配及真实终态/调用闭合；count4可信不等于诊断或业务恢复通过"
+      },
+      "terminalProductStatus": "BOOT观察最多完成有范围真实观测，不自动关闭R1/S2，不建立新进程诊断授权"
+    },
+    "stageTwo": {
+      "name": "POST_CLASSIFICATION_AND_IF_NEEDED_DIAG_REBIND",
+      "freezeReference": "pending_after_actual_fresh_snapshot_and_author_external_review",
+      "automaticTransition": "FORBIDDEN_FROM_OLD_9073_FREEZE",
+      "scopeMustBind": "BOOT实际后验、固定旧四摘要上界、候选Registry SHA/字节数/count/有序摘要、稳定key/config/lock/ABC6、真实新PID/startTicks/boot/user/UID，以及本阶段精确源码/测试白名单",
+      "admissionCompanion": "优先复用原parser输出，新增最小纯伴随判定而不新写Registry parser：12命令均exit0且无timeout/输出超限、raw/key前后稳定、key有效、header/HMAC/schema有效、count==records.length、count0..4，records摘要是原四条唯一有序子序列；任一新记录/字段变化/重复/重排/不可信/采样漂移拒绝。这个新判定须实际同源Host测试与独审，不从旧总PASS推导",
+      "branches": [
+        {
+          "case": "VERIFIED_ZERO_AND_APP_IDLE",
+          "action": "新伴随判定及真实终态/idle门通过后，跳过保留记录诊断，返回原R1/typed JNI/S2准入门逐项核查；不自动记原R1或S2 PASS"
+        },
+        {
+          "case": "VERIFIED_ORDERED_SUBSET_1_TO_3_OR_SAME_FOUR",
+          "action": "仅为这个精确剩余集合和已存在的新PID/startTicks建立新的有限只读诊断Freeze，完成下面最小实现/测试/工件/独审后才可一次no-restart附加"
+        },
+        {
+          "case": "UNVERIFIED_NEW_CHANGED_REORDERED_UNTRUSTED_OR_UNKNOWN",
+          "action": "停止，不附加、不再启动、不强制清退"
+        }
+      ],
+      "minimumCodeProposal": {
+        "existingEightFileWhitelist": "以现有R1八文件为变更上界，生产、恢复器、Native协议和第三方不改；最终新Freeze列出真正需修改的精确子集",
+        "process": "旧9073字面准入继续拒绝新PID；只有新Freeze批准后，才将其改为严格expectedPid对真实Process.myPid及expectedStartTicks对/proc/self/stat，加入/保持boot/user0/精确UID、MpvApp实例/类型和classloader parent以及全hash、nonce、deadline。每个原身份检查点持续复核",
+        "immutableManifest": "新准入manifest钉已经存在的PID+startTicks和精确后验集合，并以SHA绑定作者外审核、实际参数与唯一nonce；不得手填任意新PID/修改manifest后沿用旧审。manifest回显只作审计，不能替代实际身份/字段比对",
+        "records": "原四摘要仍为源码固定授权上界；硬编码4/583/RegistrySHA按新Freeze改为manifest精确count/bytes/SHA及有序子集，真实完整列表须与之相等。count0不进入marker循环，不输出假四条结果",
+        "sharedPureCode": "在本片现有纯Kotlin源中加入小型internal准入/子集校验，Host和Instrumentation实际复用，不镜像算法或增通用框架",
+        "retainedGuards": "D→C、marker鉴权前零temp/final/backup访问、2MiB/256KiB、guard flags、NOLOAD/实例归属、temp零pread、close/wipe/期限和无重启fallback全部保持",
+        "evidence": "新代码及APK按新来源绑定。原Native核心/ELF若字节和依赖完全未变，可作为原范围未受影响证据保留，但不得改称新全流程PASS；任何相关变化必须重做对应真实门。新Kotlin/准入及APK门必须新执行"
+      },
+      "behaviorTestsBeforeGate": [
+        "新伴随判定对count0、全部14个非空真子集及原四有序集合实际执行；新摘要、字段变化摘要、重复、重排、count/list不符、命令失败、HMAC/schema/key/稳定性失败及采样漂移全部拒绝",
+        "实际共用process准入函数：准确PID/startTicks/boot/UID通过；PID复用、变化、负/0/越界/非规范PID、错误ticks/boot/UID/user均拒绝且零后续采样",
+        "新manifest摘要、来源、nonce/deadline错误或过期、真实Registry bytes/SHA/count/list不符及逐条期间变化均拒绝",
+        "保留marker parser43例和受影响Native只读边界；Host调用真实共用函数，不以源码字符串断言替代",
+        "实际子集循环count1/2/3/4只处理冻结记录，输出observedRecords精确；不访问已清退/未知记录；异常关闭与清零不削弱",
+        "RED→最小实现→GREEN、标准APK任务图/构建、Manifest/DEX/签名/唯一wrapper及来源后验、作者外0C0R后，再做fresh设备准入；原Host/APK结果不替代namespace/ABI/classloader/no-restart"
+      ],
+      "deviceAdmission": "仅在本阶段新Freeze与全部门通过且同一已存在进程身份稳定时，才有一次受限no-restart附加；目前NOT_GRANTED"
+    }
+  },
+  "absoluteStops": [
+    "新授权不等于删除旧记录、跳过空Registry断言或手动取消恢复",
+    "一次启动消费后任意错误/超时/丢结果不重试、不换目录规避锁",
+    "不绕过Native身份/marker guard，不旁路解密或新增SMB探测，不改配置/key，不删媒体",
+    "不把正常恢复写入冒称零NAS写，不把snapshot可信等同全NAS空闲或恢复授权",
+    "旧9073 Freeze不接受新PID参数替代；新后验/新子集必须重新审核冻结",
+    "无终态/不闭合/迟到/日志缺口/身份变化保留UNKNOWN，不杀进程、不force完成",
+    "未经新审核与Freeze，不执行任何新实现或设备诊断"
+  ],
+  "finalDraftStatus": {
+    "BOOT_FREEZE": "NOT_CREATED",
+    "DIAG_REBIND_FREEZE": "NOT_CREATED",
+    "implementation": "NOT_STARTED",
+    "tests": "NOT_RUN_BY_AUTHOR",
+    "device": "NOT_RUN_BY_AUTHOR",
+    "R1_TYPED_JNI_S2": "NOT_PASSED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_AND_FINAL_INTEGRATION": "NOT_COMPLETED"
+  }
+}

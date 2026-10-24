@@ -1,0 +1,57 @@
+[
+  {
+    "id": "A-H01",
+    "started": true,
+    "status": "PASS"
+  },
+  {
+    "id": "A-C01",
+    "started": true,
+    "status": "PASS"
+  },
+  {
+    "id": "A-C02",
+    "started": true,
+    "status": "PASS"
+  },
+  {
+    "id": "A-C04",
+    "started": true,
+    "status": "PASS"
+  },
+  {
+    "id": "A-C05",
+    "started": true,
+    "status": "PASS"
+  },
+  {
+    "id": "A-V01",
+    "started": true,
+    "status": "PASS"
+  },
+  {
+    "id": "A-V02",
+    "started": true,
+    "status": "PASS"
+  },
+  {
+    "id": "A-C03",
+    "started": true,
+    "status": "FAIL"
+  },
+  {
+    "id": "A-C06",
+    "started": false,
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "A-S01",
+    "started": false,
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "A-S02",
+    "started": false,
+    "status": "NOT_RUN"
+  }
+]

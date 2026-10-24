@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.trash.RecycleBinTransactionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:41:32.635Z" hostname="PC-Qin" time="0.036">
+  <properties/>
+  <testcase name="registry写入失败且恢复失败时保留精确pending路径" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.007"/>
+  <testcase name="重启后清理事务仅在trash精确路径消失时收敛registry" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.002"/>
+  <testcase name="协程取消不会被回收事务吞掉" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.002"/>
+  <testcase name="重启后只按pending中的orig和trash精确路径晋级registry" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.003"/>
+  <testcase name="重启后恢复事务按精确路径收敛registry" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.003"/>
+  <testcase name="恢复成功由管理器同时收敛远端与registry" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.003"/>
+  <testcase name="恢复事务registryId命中但路径不一致时不得删除错误条目" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.003"/>
+  <testcase name="清理成功由管理器同时收敛远端与registry" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.003"/>
+  <testcase name="同名文件使用不同权威trashPath并可分别恢复" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.005"/>
+  <testcase name="registry写入失败时不向UI报告成功并保留可恢复状态" classname="is.xyz.mpv.trash.RecycleBinTransactionTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

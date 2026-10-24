@@ -1,0 +1,226 @@
+{
+  "diagnosticRun": {
+    "name": "r0-jvm-io-diagnostic-01",
+    "status": "FULL_JVM_IO_FAILURE_REPRODUCED_DIAGNOSIS_ONLY",
+    "actualTask": ":app:testDefaultQaUnitTest",
+    "suites": 171,
+    "tests": 1155,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0,
+    "exitCode": 1,
+    "workerCapturedAllThreeEvents": true,
+    "eventTimesUtc": [
+      "2026-10-18T08:12:51.838492800Z",
+      "2026-10-18T08:12:53.384198300Z",
+      "2026-10-18T08:12:53.642439200Z"
+    ],
+    "capturedTests": [
+      "RS01",
+      "RS16",
+      "RS12"
+    ],
+    "exception": "java.nio.file.AccessDeniedException",
+    "operation": "Files.move ATOMIC_MOVE REPLACE_EXISTING",
+    "registryLine": 455,
+    "jfrMessageAtConstruction": null,
+    "excludedParentDirectoryFsync": 418,
+    "excludedKeyExistenceProbe": 44,
+    "sourceChanged": false,
+    "jfrCopied": false
+  },
+  "originalFullRun": {
+    "name": "r0-jvm-full-01",
+    "suites": 171,
+    "tests": 1155,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0,
+    "exitCode": 1,
+    "fixtureFailures": [
+      "RS16",
+      "RS08",
+      "RS10"
+    ],
+    "observed": "fixture appendRecord begin/authorize returned UNKNOWN=99 before Service execution",
+    "originalIOException": "not logged; exact operation and Windows cause UNKNOWN",
+    "directlyCapturedByDiagnosticJfr": false,
+    "evidence": [
+      {
+        "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/result.json",
+        "bytes": 589,
+        "sha256": "A191C737EF82355304D3AFE2E195738F8E4D0799B456F720F902EF7FB6C3E07B",
+        "category": "既有 full-01 证据"
+      },
+      {
+        "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/failures.json",
+        "bytes": 8987,
+        "sha256": "159FD30EDF9B9334DEF3838FBAEE1558FE6AC769C224BAFEF74285BF4B837826",
+        "category": "既有 full-01 证据"
+      },
+      {
+        "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/traceback.txt",
+        "bytes": 2827,
+        "sha256": "81C4124FDE9E695218591C69B85FF8726A5358127D4EC1060E34A9FCD6B6F466",
+        "category": "既有 full-01 证据"
+      }
+    ]
+  },
+  "jfrScope": "Three captured stacks belong to diagnostic-round RS01/RS16/RS12; they are not direct JFR evidence for original full-01 RS16/RS08/RS10 failures.",
+  "jdkMapping": "JDK21 WindowsFileCopy.move maps through MoveFileEx; ERROR_ACCESS_DENIED maps to AccessDeniedException. This does not identify the denying actor.",
+  "atomicIsolation": {
+    "gate": "WINDOWS_ATOMIC_REPLACE_STABILITY_GATE_BLOCKED",
+    "pureJavaNio": true,
+    "appRegistryServiceOrHmacUsed": false,
+    "rounds": 1,
+    "compileExit": 0,
+    "probeExit": 2,
+    "completedReplacements": 63,
+    "firstFailureIteration": 64,
+    "exception": "java.nio.file.AccessDeniedException",
+    "operation": "Files.move ATOMIC_MOVE REPLACE_EXISTING",
+    "temporaryFile": "data/.recovery-registry.tmp",
+    "targetFile": "data/recovery-registry.bin",
+    "reason": null,
+    "threadInterrupted": false,
+    "fileBytes": {
+      "temporary": 1123,
+      "target": 1123
+    },
+    "dosReadonlyBits": false,
+    "symlinks": false,
+    "retryCount": 0,
+    "fallback": false,
+    "retainedContents": "byte-checked: target iteration 63; temporary iteration 64",
+    "sourceFreezeInputsUnchanged": [
+      {
+        "input": "production-app",
+        "beforeSha256": "20B50B2C50CB6D9EE652C3866EF61C7BF9A77ECDFD13CF7E2D7C972A5DD15289",
+        "afterSha256": "20B50B2C50CB6D9EE652C3866EF61C7BF9A77ECDFD13CF7E2D7C972A5DD15289",
+        "unchanged": true
+      },
+      {
+        "input": "production-service",
+        "beforeSha256": "31683307AB59708E2054016F82167E901C81F0649670EF777C6031A36178098C",
+        "afterSha256": "31683307AB59708E2054016F82167E901C81F0649670EF777C6031A36178098C",
+        "unchanged": true
+      },
+      {
+        "input": "production-repository",
+        "beforeSha256": "7487FB165FA1223E1758667A625A6133565AFE25B8952A7DB20B698FE7A2EBF4",
+        "afterSha256": "7487FB165FA1223E1758667A625A6133565AFE25B8952A7DB20B698FE7A2EBF4",
+        "unchanged": true
+      },
+      {
+        "input": "component-tests",
+        "beforeSha256": "6A34D96D24A11C1B6D6C57186BF19318C194188CB6B11202D74D8558267B8E06",
+        "afterSha256": "6A34D96D24A11C1B6D6C57186BF19318C194188CB6B11202D74D8558267B8E06",
+        "unchanged": true
+      },
+      {
+        "input": "frozen-plan-v1",
+        "beforeSha256": "E174E4D73883E9C4051F81B41D70320A7836F9C5ED2A9C4F246700F3E2849261",
+        "afterSha256": "E174E4D73883E9C4051F81B41D70320A7836F9C5ED2A9C4F246700F3E2849261",
+        "unchanged": true
+      },
+      {
+        "input": "design-draft-v7",
+        "beforeSha256": "CDDB9A932C198EA897C2CD89B018742A5199A38A3833ECA2BB8BA8CD1FF75A60",
+        "afterSha256": "CDDB9A932C198EA897C2CD89B018742A5199A38A3833ECA2BB8BA8CD1FF75A60",
+        "unchanged": true
+      },
+      {
+        "input": "test-handoff-v5",
+        "beforeSha256": "530EBDEADE8615FC242861B092A2CF166F156A2CBA2FB8646E8C181A4444C59D",
+        "afterSha256": "530EBDEADE8615FC242861B092A2CF166F156A2CBA2FB8646E8C181A4444C59D",
+        "unchanged": true
+      }
+    ],
+    "probeInputHashes": [
+      {
+        "input": "probe-source-java",
+        "sha256": "46726EFAFE56E655207B24CE368B72B96B7CF0D05D411CF20AC5EFD3BBDD6BA0"
+      },
+      {
+        "input": "probe-class",
+        "sha256": "E90C049B0954BC251314E7356EF27F8A6B86D868C8556A0C46BDDC9D8DB62343"
+      }
+    ]
+  },
+  "defender": {
+    "windows": [
+      {
+        "label": "full-01",
+        "start": "2026-10-18T16:02:58.1550000+08:00",
+        "end": "2026-10-18T16:09:07.4970000+08:00",
+        "status": "NO_EVENTS",
+        "matchedEvents": 0
+      },
+      {
+        "label": "diagnostic-01",
+        "start": "2026-10-18T16:10:23.5750000+08:00",
+        "end": "2026-10-18T16:15:37.4940000+08:00",
+        "status": "NO_EVENTS",
+        "matchedEvents": 0
+      }
+    ],
+    "decision": "NO_ACTUAL_BLOCK_EVIDENCE_PROBE_ALLOWED",
+    "excludedAsCause": false
+  },
+  "laterAclObservation": {
+    "sampledAfterReview": true,
+    "visibleApplicableRulesOnlyAllow": true,
+    "tokenGroupFlagsKnown": false,
+    "effectiveAccessEvaluated": false,
+    "denyingActorKnown": false,
+    "limit": "read-only metadata only; does not establish normal ACLs or exclude an access-control cause"
+  },
+  "independentReview": {
+    "source": "root coordinator final summary, not raw reviewer transcript",
+    "model": "gpt-6.1-sol xhigh",
+    "LOCAL_CODE_TEST_GATE": "CHANGES_REQUIRED",
+    "critical": 0,
+    "required": 1,
+    "optional": 0,
+    "requiredReason": "full-01 verification remains open; UNKNOWN=99 does not prove a production recovery defect",
+    "WINDOWS_ATOMIC_REPLACE_STABILITY_GATE": "BLOCKED",
+    "artifactHashesChecked": 17,
+    "sourceFreezeInputsChecked": 7
+  },
+  "readonlyGit": {
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "upstreamSha": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "remoteSha": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "fetchExit": 0,
+    "remoteQueryExit": 0,
+    "statusEntries": 98,
+    "modifiedEntries": 40,
+    "untrackedGroups": 58,
+    "stagedCount": 0,
+    "diffCheckExit": 0,
+    "commitPerformed": false,
+    "pushPerformed": false,
+    "protectedFiles": 527,
+    "protectedDifferences": 0,
+    "unknownDirectoryTraversed": false,
+    "protectedPrdSha256": "90BB0694E92503102C94C405DDF007D22F438589C655B79F3FAD5F8C5AF571B2",
+    "rawStatusCopied": false
+  },
+  "devices": {
+    "oldEightRecoveryTasks": "UNKNOWN",
+    "5556And5551": "UNKNOWN_CAPTURE_ABORTED",
+    "5555": "get-state exit 1 not_found; no install",
+    "R1": "NOT_RUN",
+    "S2": "NOT_RUN",
+    "smbConfigChanged": false
+  },
+  "delivery": {
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "Final": "NOT_COMPLETED",
+    "userPaused": false,
+    "softwareDeliveryComplete": false
+  }
+}

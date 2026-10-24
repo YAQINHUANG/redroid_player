@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "SEEK-COMPLETION-CORE-S1-CONTRACT-INDEPENDENT-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "reviewer": {
+    "task": "s6_review_sol61_xhigh_1023_resume",
+    "modelRequested": "gpt-6.1-sol xhigh",
+    "independentOfAuthor": true,
+    "role": "S1 Freeze前窄合同作者外审核，不签Root C4/C5"
+  },
+  "input": {
+    "addendum": "tmp/data/delivery-20261023/seek-completion-design/core-s1-contract-addendum-v1.json",
+    "addendumId": "SEEK-COMPLETION-CORE-S1-CONTRACT-20261023-V1",
+    "rootSuppliedIdentity": {
+      "bytes": 23106,
+      "sha256": "12bbcbaea41383147180d9b261d5c20cee684a8420613e74c28fca9ece8cba61"
+    },
+    "identityQualification": "已读定稿实际文件；身份由Root交接，本轮不重复hash。",
+    "sourceBinding": "tmp/data/delivery-20261023/seek-completion-design/current-c4-source-binding-v1.json",
+    "hostReadiness": "tmp/data/delivery-20261023/seek-completion-design/host-core-build-input-readiness-v1.json",
+    "nonGitInputLock": "tmp/data/delivery-20261023/seek-completion-design/host-nongit-source-input-lock-v1.json"
+  },
+  "scope": {
+    "reviewed": "仅新增12字段、9 outcome、24 reason、canonical STRING/NONE、身份发行和耗尽、结果运输、D04既定串行点边界、D05六现有输入以及5第一方/12 owned路径。",
+    "retainedWithoutReplay": "D01/D03/O01及V3有限VO退役沿既有0R，不重开证明或重哈源；不审G1未定稿脚本。",
+    "onlyNewFile": "tmp/data/delivery-20261023/seek-completion-design/core-s1-contract-independent-review-v1.json"
+  },
+  "verdict": {
+    "status": "PASS_NARROW_S1_CONTRACT_DESIGN_ONLY",
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "findings": [],
+    "minimumRequiredChanges": [],
+    "meaning": "此新增合同在现有node API、计数域和有限Host输入内可表达，未发现确定设计反例。实际owned实现、构建兼容性和V02行为均待执行，不据此签C4/Freeze、02C或集成交付。"
+  },
+  "checks": [
+    {
+      "id": "S01_WIRE_TYPES_AND_CANONICAL_IDS",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["/wireResultContract/fields", "/wireResultContract/canonicalUnsignedString", "/wireResultContract/implementation"],
+      "facts": "实际JSON为12个唯一key；9个唯一outcome。真实mpv_node有STRING/NONE/FLAG/DOUBLE/MAP，整数成员只有int64_t；因此uint64 ID/revision用canonical十进制STRING可避免2^63以上误转负数或经double丢精度。generation另限制1..INT64_MAX，与前两域区分。",
+      "counterexamplesChecked": "零、空串、前导零、符号、指数/小数、超上限均不是有效身份；未接纳四身份为NONE。已接纳未执行的取消/覆盖仍保原operationId和接纳身份；原load不能换贴新load。21-byte buffer可容20位UINT64_MAX及NUL，node_map_add_string实际复制，不悬挂栈buffer。",
+      "apiEvidence": [
+        "github/libmpv/include/mpv/client.h:630-647,699-707,764-797",
+        "github/libmpv/misc/node.c:12-31,45-100"
+      ],
+      "implementationBoundary": "node_map_add不查重，合同要求恰好每key一次；NONE已有初始化，FLAG helper接bool。不需改公开client.h、node.c/.h或增加第13源路径。接收侧严格检查不等于本片已实现02C消费者。"
+    },
+    {
+      "id": "S02_ADMISSION_AND_COUNTER_EXHAUSTION",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["/identityAdmissionAndExhaustion", "/wireResultContract/crossFieldRules", "/s1Boundary/overflowTests"],
+      "assessment": "发行前checked、零为内部未发行态、上界仅发一次、耗尽粘性关闭新owned准入且不复用身份的规则完整。拒绝条件顺序已固定；BUSY/NOT_STARTED没有operationId也不消耗id/revision，只能按原reply_userdata关联自身。普通seek/load仍走原算法，不能用拒绝元数据路径拦普通控制。",
+      "operationMax": "合法持UINT64_MAX的active B不会仅因没有下一id而失去成功资格；下一次本来能接纳的请求在owned副作用前拒绝。operation域耗尽不被误列为既有B必然失败的原因。",
+      "revisionAndLoad": "revision按真实已接纳的queue/merge/replace/clear或直接seek推进，执行已标queued输入不二次推进；未知外部dispatch不伪造revision。真实START_FILE发行load代次，同URI也不能复用；INT64_MAX之后新能力current-generation失效，普通load继续。",
+      "activeOnExhaustion": "已接纳B遇revision/load/内部身份耗尽保持原身份并粘性非成功，关新的success/owned producer入口，不能清掉执行中的物理根。只有真退役才FAILED_SETTLED，否则沿原失败路径FAILED_UNSETTLED并保client-free tombstone；revision失鲜时terminal为NONE，不重复发饱和值冒充新事件。",
+      "privateIds": "对新incarnation/VO-generation/reset以及既有frame_id无法再作唯一witness的边界，合同要求先拒绝或失败，不改普通VO算法、不假退引用；实际边界检查及注入上界测试属于后续owned实现证据。",
+      "sourceEvidence": [
+        "github/libmpv/player/playloop.c:454-493 queue_seek的接纳/合并分支",
+        "github/libmpv/player/playloop.c:497-522 execute_queued_seek执行后直接清槽",
+        "github/libmpv/player/loadfile.c:1742-1767 真实START_FILE点"
+      ]
+    },
+    {
+      "id": "S03_REASONS_AND_CROSS_FIELD_STATES",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["/reasonContract", "/wireResultContract/crossFieldRules"],
+      "staticCounts": {"fields": 12, "outcomes": 9, "reasons": 24, "allReasonsUsedByMatrix": true, "duplicateKeysEnumsOrMatrixReasons": false},
+      "assessment": "9个outcome均有允许reason表，24个reason均被覆盖，无未定义的SUPERSEDED_UNSETTLED。成功只可NONE且executed/physical均真、terminal非空、有可归属actual和真实落点；拒绝请求physical=true仅指其自己没有工作，不释放另一active B。非成功不能升成功，supersede/interrupt根未退先pending，取消/故障/耗尽按真实physical选择已定义终态。",
+      "reasonPriority": "身份耗尽/核心错误、shutdown、load/end/stop、取消、执行故障、普通中断/替代的优先序已固定，同级保先观察者。CLIENT_DESTROYING只用已保护的closing事实，取消对象不足时用CANCEL_REQUESTED，不为了细分原因增加销毁API。",
+      "secondsAndLanding": "requested保有限原值且负请求可保拒绝值，非有限为NONE；actual必须有限且排除MP_NOPTS_VALUE、不得拿target或新load位置代填。MP_NOPTS_VALUE实际是有限-0x1p63，因此专门排除必要。-0归+0、不整数化或内移EOF目标；非成功landing不借其它操作补帧。",
+      "sourceEvidence": ["github/libmpv/common/common.h:39"]
+    },
+    {
+      "id": "S04_UNIQUE_REPLY_AND_TRANSPORT",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["/replyAndTransport", "/apiFeasibility"],
+      "actualApiEvidence": "command.h:55-61禁止在handler内complete；command.c:5772-5788要求核心串行权威，success=false会释放result，complete可同步执行continuation并释放ctx。client.c:1182-1198把result转移到COMMAND_REPLY、error独立取success，再用原userdata send_reply。",
+      "assessment": "可描述的协议终态以success=true/error0运输，不能据error0、format合法或位置相等判操作成功。handler只登记/唤醒，后续安全点先封存摘除、撤唤醒并释放VO/demux/client/abort锁，再complete；之后不读旧ctx。",
+      "rejectionAndOrphan": "真实同步API拒绝与已排异步负error/缺payload分开；后者不证明未执行或物理结清。reply-before-submit-return和事件节点复制约束保持。UNSETTLED只发一次reply释放ctx/client reservation，tombstone不持client/ctx，后续物理退役不二次reply；BUSY无权关闭他人的active。",
+      "qualification": "只核此次新增运输合同与真实API，不重复已闭D03注册/销毁握手证明；实际唯一reply/重入时序仍须真实clients测试。"
+    },
+    {
+      "id": "S05_D04_AND_INDEPENDENT_S1_BOUNDARY",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["/d04RootDirection", "/s1Boundary"],
+      "assessment": "Root已定本次核心串行执行点完成；封存后脚本/IPC等实际控制按core顺序作为新事件。合同没有承诺回复交付后原子restore，也不要求未知未来外部writer先全部静默，不禁用户配置、脚本或普通seek。",
+      "integrationLimit": "Core S1真实patch、Host V02及协议可独立冻结和验证；D06 q/op/media/generation/closeFence、唯一reader/JNI/恢复及02C消费者另门，不以02C未实现阻断Core启动，也不以Core通过提前通过02C。"
+    },
+    {
+      "id": "S06_FINITE_HOST_INPUTS_AND_ALLOWLIST",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["/finiteHostInputs", "/s1Boundary/fiveFirstPartyWriterPaths", "/s1Boundary/twelveInsideOwnedSnapshot"],
+      "gitSources": "FFmpeg/libplacebo/libass/FreeType的4个path+40位commit均与既有readiness相同。只读固定HEAD export是新Host输入，原dirty工作树/子模块/_build不动；不能冒App原二进制同源证明。",
+      "nonGitManifestCheck": [
+        {"name": "FriBidi", "files": 187, "fileBytes": 19935464, "entries": 187},
+        {"name": "HarfBuzz", "files": 3719, "fileBytes": 99139233, "entries": 3720, "symlink": "CLAUDE.md -> AGENTS.md，mode0777，目标在同manifest内"}
+      ],
+      "manifestQualification": "上述计数/文件字节合计/唯一相对path/type和唯一链接归属已核实际lock JSON，未重哈119MB源或复制目录。非Git来源明确为本机快照而非release包认证或父仓HEAD。唯一排除是各源顶层_build_x86_64；未来copy必须逐项校验，不允许扩大排除、解引用越界或改旧lock凑过。",
+      "toolsAndClosure": "沿readiness仅六依赖及现系统Meson1.10.1/Python/Jinja，私有prefix/lib和nofallback；不走缺Jinja的wrapper/venv、不装包/下载或修改系统。真实FFmpeg/libplacebo/libass及其有限字体依赖路线存在，但configure/ABI/pc版本/加载路径和链接兼容性仍未运行。",
+      "scopeBinding": "5第一方writer与原候选相同，12 owned源路径集合与current-c4-source-binding-v1.json的source12精确相等；没有公开头/node库/第13路径或Android集成实施授权。新ext4 host路径、runId和heavy资源窗仍由Root绑定。",
+      "runtimeBoundary": "实际V02必须这次真实libmpv的load/demux/seek/decode/queue/null VO调用，不能用假core/常量计数替代。Host裁去可选GUI/GPU/脚本构建闭包不等于改App配置或证明Android等价。"
+    }
+  ],
+  "pendingGatesNotRequiredFindings": [
+    "Root C4/C5精确冻结此次协议、6份输入、5第一方/12 owned路径及新run/ext4/资源窗。",
+    "实际实现和测试注入上界：2^63/UINT64_MAX无损STRING、signed generation边界、未接纳NONE、MAX仅发行一次、active耗尽不成功/不假退、普通seek/load继续、唯一reply及reply先于submit返回。",
+    "新owned导出/快照复制、真实配置编译链接和库身份/加载路径、V02 RED→最小实现→GREEN及独立代码/证据审核。",
+    "Android/JNI/02C/D06、正式网页、设备/人工、Release/RC等后续独立门；不得由本合同审核代签。"
+  ],
+  "execution": {
+    "performed": "只读定稿合同、必要真实node/command/reply/START_FILE/queue片段、既有readiness与source binding，以及非Git lock的内存结构/计数检查。",
+    "sourceHelperMdBuildToolCacheGitDeviceNasWrites": 0,
+    "exportCopyConfigureCompileTestsDownloadInstallHeavy": "NOT_RUN",
+    "oldDesignProofReplayAndSourceRehash": "NOT_RUN",
+    "reportJsonParse": "写后一次解析，真实结果随最终交接回报",
+    "c4Signed": false,
+    "freezeSigned": false,
+    "implementationAuthorized": false,
+    "D06IntegrationAdmission": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+    "deliveryQualification": "本次Core S1尚待准入及真实实施；不是G1、其它已闭批次或全项目的新增阻断判定。"
+  }
+}

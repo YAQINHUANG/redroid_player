@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "D:/Dev/PowerShell/7.6.4/pwsh.exe",
+    "-NoProfile",
+    "-File",
+    "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/verify_zip_aes_fixture.ps1",
+    "-Action",
+    "Kat",
+    "-Report",
+    "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/kat-report-v2.json"
+  ],
+  "stderr": "kat-v2-stderr.log",
+  "stdout": "kat-v2-stdout.log",
+  "exit": "kat-v2-exit.json",
+  "capturedAfterExecution": true
+}

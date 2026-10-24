@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.TrackPreferenceSessionGateTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:15.790Z" hostname="PC-Qin" time="0.0">
+  <properties/>
+  <testcase name="新会话立即使旧会话失效" classname="is.xyz.mpv.player.TrackPreferenceSessionGateTest" time="0.0"/>
+  <testcase name="销毁后所有已排队会话均失效" classname="is.xyz.mpv.player.TrackPreferenceSessionGateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -126,7 +126,11 @@ class FileBrowserRefreshWiringTest {
         assertTrue(fragmentSource.contains("private val directoryActionGate = BrowserDirectoryLoadGate()"))
         val loadStart = fragmentSource.indexOf("private fun loadCurrentDir()")
         val loadEnd = fragmentSource.indexOf("private fun onEntryClick", loadStart)
-        assertTrue(fragmentSource.substring(loadStart, loadEnd).contains("directoryActionGate.invalidate()"))
+        assertTrue(fragmentSource.substring(loadStart, loadEnd).contains("invalidateArchivePreflight()"))
+        val invalidateStart = fragmentSource.indexOf("private fun invalidateArchivePreflight()")
+        val invalidateEnd = fragmentSource.indexOf("private suspend fun chooseArchiveConflict(", invalidateStart)
+        assertTrue(fragmentSource.substring(invalidateStart, invalidateEnd)
+            .contains("directoryActionGate.invalidate()"))
 
         val bookmarkStart = fragmentSource.indexOf("private fun addBookmark")
         val bookmarkEnd = fragmentSource.indexOf("// 进入选择模式", bookmarkStart)

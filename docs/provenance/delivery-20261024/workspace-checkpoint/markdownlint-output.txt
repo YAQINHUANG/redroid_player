@@ -1,0 +1,13 @@
+Tool: markdownlint 0.41.1 sync API (cached local package)
+Config: .markdownlint-cli2.jsonc
+Preserved prior V1 baseline: 25/25 PASS, 0 issues (24 manifest entries plus V1 README).
+Preserved V2 single-file README review: 1/1 PASS, 0 issues.
+Current V3 scope: docs/provenance/delivery-20261024/workspace-checkpoint/README.md only
+Current V3 checked: 1/1
+Current V3 issues: 0
+Current V3 result: PASS
+Current V3 file bytes: 3855
+No historical Markdown files were linted in the V3 run.
+Earlier npx --offline --no-install probe was canceled because markdownlint-cli2 was not cached; no dependency was installed.
+Automatic log: D:/dev-cache/npm/_logs/2026-10-24T13_04_07_882Z-debug-0.log
+Exact-file PowerShell cleanup was rejected with “blocked by policy”; cleanup was not completed.

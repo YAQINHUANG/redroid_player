@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "scope": "NORMAL_REENTRY_HOST_ONLY_R01_R02",
+  "status": "GREEN",
+  "tests": 47,
+  "originalObserverRegressionTests": 16,
+  "newControllerTests": 31,
+  "elapsedSeconds": 25.433,
+  "exitCode": 0,
+  "command": "Python313/python.exe -B -m unittest discover -s . -p test_normal_reentry_once.py -v",
+  "greenLog": "tests/green-r01-r02.log",
+  "targeted": {
+    "tests": 4,
+    "exitCode": 0,
+    "command": "Python313/python.exe -B -m unittest discover -s . -p test_normal_reentry_once.py -k r0 -v",
+    "log": "tests/green-r01-r02-targeted.log",
+    "elapsedSeconds": 0.287
+  },
+  "controllerSha256": "4CC7F4761192473BF37903FD9F22DC2782CBF98195E92706DE2209A323C8BD53",
+  "testSha256": "F2E064AAF3385C7BB60A9445EFC5EEA0D9AD3A18631343DDC86AAE3946196149",
+  "interpreter": "C:/Users/huang/AppData/Local/Programs/Python/Python313/python.exe",
+  "interpreterVersion": "3.13.7",
+  "interpreterSha256": "D932E5E2F324D57F392E8FD063DCF6D0185BE8A664C57C6D24E7762ED02C28CA",
+  "previous43EvidencePreserved": "tests/final-test-result.json",
+  "requiredRed": {
+    "controllerSha256": "A967E0E8DE796425ED70EF20353C7A2AE227CA58A37DD4CE110032C84F7EB7EF",
+    "testSnapshot": "tests/r01-r02-red-test.py",
+    "R01": "40419-byte synthetic full package fixture twice hit COMMAND_OUTPUT_LIMIT at post_package",
+    "tests": 3,
+    "sourceSnapshot": "tests/r01-r02-red-controller.py",
+    "exitCode": 1,
+    "control": "correct retained records3/4 passed",
+    "R02": "cleared original records1/2 but valid HMAC ordered post subset incorrectly retained1/2: old controller reported complete",
+    "failures": 2,
+    "log": "tests/r01-r02-red.log"
+  },
+  "fixtureChanges": [
+    "strict expected argv changed from literal full dumpsys to exactly reviewed remote grep script",
+    "fake grep retains every matching complete line from full40419B background fixture; duplicates are not removed",
+    "no original assertions removed or relaxed; added3 Required/control cases and1 duplicate/missing/invalid field group"
+  ],
+  "evidenceLimits": [
+    "synthetic offline tests only",
+    "real subprocess hard rejected or explicitly mocked",
+    "no device/NAS/Gradle/Git",
+    "old budgets/admissions/results preserved",
+    "not device GO or recovery/product acceptance"
+  ]
+}

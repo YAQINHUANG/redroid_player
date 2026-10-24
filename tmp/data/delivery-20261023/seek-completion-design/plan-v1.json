@@ -1,0 +1,495 @@
+{
+  "schemaVersion": 1,
+  "planId": "P-SEEK-COMPLETION-CAPABILITY-20261023-V1",
+  "date": "2026-10-23",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-23",
+      "change": "新增独立产品意图与项目自有 seek 完成能力候选；列出核心、demux、命令生命周期、构建与验证门。"
+    }
+  ],
+  "status": "LOCAL_CANDIDATE_DESIGN_READY_FOR_INDEPENDENT_REVIEW_REQUIRED_PROOFS_OPEN_NO_C4_NO_C5",
+  "executeNow": false,
+  "author": {
+    "task": "timeline_seek_completion_plan_sol61_xhigh_1023",
+    "requestedModel": "gpt-6.1-sol",
+    "requestedReasoning": "xhigh",
+    "role": "重要方案作者；不兼任独立审核，不签 Root C4 或 Freeze",
+    "workflowSkill": "C:/Users/huang/.agents/skills/codex-engineering-workflows/SKILL.md",
+    "workflow": "feature-addition；本轮只执行规则、现有实现与可实施候选设计核验"
+  },
+  "authority": {
+    "currentWriteAllowlist": [
+      "tmp/data/delivery-20261023/seek-completion-design/plan-v1.json"
+    ],
+    "currentAllowed": "只读指定 JSON、项目现行规则、有限本地源码及锁定版本的官方源码；新增本 JSON 并做 JSON 解析自查。",
+    "currentForbidden": "实现、测试、重建、重放旧构建、设备、NAS、Git 操作、Markdown、第三方仓修改、旧证据修改、源码复制和子 Agent。",
+    "rootConcurrentWork": "Root 正在 S6 终态与 UI 顺序；本轮不修改 S6 八个文件、MPVActivity、TimelineStripView、MD 或其它 Agent 源。",
+    "authorizationConclusion": "自有 patch 与隔离快照只是拟议实现形态，不等于得到实施、第三方修改、设备或 Git 授权。"
+  },
+  "productIntentEnvelope": {
+    "id": "P-SEEK-COMPLETION-CAPABILITY-20261023-V1",
+    "taskIntent": "PRODUCT_DELIVERY_WITH_EXPLICIT_DESIGN_ONLY_DELEGATED_STEP",
+    "productGoal": "用户松开时间线后，本次实际跳转完成才能结束等待并按原播放意图恢复；旧跳转、脚本或其它客户端的同目标跳转不能冒充本次完成。正常内点、同位、片尾和短片应有有限成功路径。",
+    "freezeReference": "pending",
+    "implementationScopeX": "NOT_CREATED",
+    "risk": 3,
+    "riskReason": "新增 Native 核心请求所有权、完成终态与取消生命周期，改变实际 libmpv 构建输入。",
+    "relationshipTo02C": "新能力是 02C 唯一 Required R01 的候选依赖，不是 02C plan-v3，不沿用旧 Timeline Scope X；02C 原计划的 pause、q/op、close fence、codec、来源与真实消费者门仍分别保留。",
+    "productLimits": [
+      "保证一次请求在明确核心串行点真实完成，不保证外部控制在无限未来不再改变播放位置。终态之后的新控制是新事件，不能倒推本次从未完成。",
+      "不改用户配置、脚本或 IPC 权限。它们覆盖或打断当前请求时返回明确的非成功结果。",
+      "正常用户 Scrub 取消只撤销用户结果的采纳和恢复意图，等待已进入核心的工作自然结清；不会为了清 Boolean 强停主播放器。",
+      "真实网络、解码器或核心线程停止前进时不能承诺有限成功；必须保留失败或未知，不通过降缓存、降画质或关闭硬解制造 PASS。",
+      "seek 完成不等于暂停确认、所有媒体 I/O 静默、headless 资源释放、人工触控通过或软件交付完成。"
+    ],
+    "nonGoals": [
+      "通用任务框架、第二事件 reader、CLIENT_MESSAGE 权威回执、公开事件枚举扩展或替换 libmpv 的客户端模型。",
+      "重写 Timeline、播放队列、Stage 3 时钟、SMB、UI 布局或第三方仓。",
+      "暂停全部底层缓存、等待普通播放所有预读停止、为每次 seek 重建 player。"
+    ]
+  },
+  "inputs": [
+    {
+      "path": "tmp/data/delivery-20261021/timeline-interaction-wiring/r01-bounded-api-adjudication-20261023-v1.json",
+      "use": "R01 公开 API 同轨迹覆盖反例及核心 exec_async 候选；只读沿用，不宣布关闭。"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/timeline-interaction-wiring/plan-v2.json",
+      "use": "按 composition 声明理解 V1 加显式补丁；不修改、不重新生成 effective 文件。"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/timeline-interaction-wiring/plan-v1.json",
+      "use": "读取 V2 的被引用基础合同、真实 MAIN_PLAYER 消费者与未来 JNI 路径；不是沿用实施授权。"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/timeline-interaction-wiring/independent-plan-review-v2.json",
+      "use": "唯一 Required R01、正常内点/同位/EOF/短片、源包适用性及实际适配/核心/QA 三层不可互替要求。"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/timeline-interaction-wiring/pause-r01-analysis-20261023-v1.json",
+      "use": "限定既有来源与 API 调查边界，不重跑历史 hash/replay。"
+    },
+    {
+      "paths": [
+        "AGENTS.md",
+        "docs/AI-ENGINEERING-WORKFLOW.md",
+        "docs/PROJECT-AGENT-OVERLAY.md",
+        "docs/PROJECT-PROGRESS.md"
+      ],
+      "use": "新 P 到 C4/C5、三级风险、第三方与设备红线、Root 当前 S6 顺序；进度旧 SHA 仅当历史记录，不冒写当前基线。"
+    }
+  ],
+  "sourceFeasibility": {
+    "verdict": "PARTIAL_SOURCE_FEASIBLE_NEW_COMMAND_IDENTITY_PATH_EXISTS_FINITE_WORK_SEAL_REQUIRES_REVIEW_AND_BEHAVIOR_PROOF",
+    "meaning": "原 cmd_ctx 与异步回复链可直接复用。只在 player 层延迟回复的五文件版本尚不完整：本轮确认缓存命中仍可留 queued 低层 seek，必须覆盖它或获得经独审的更窄产品语义裁决。本 JSON 给出含该最小补充的候选，但不把拟议字段当已证明实现。",
+    "abc": [
+      {
+        "id": "A",
+        "form": "既有普通 seek reply 加无身份 SEEK/RESTART/GET/drain",
+        "decision": "REJECTED",
+        "reason": "B 排队后同目标 C 可覆盖 B；主 handle 的公开轨迹相同。位置、同位或多等一段时间不能恢复原请求身份。"
+      },
+      {
+        "id": "B",
+        "form": "仅 player seek_params 加 owner，restart 时完成原 cmd_ctx",
+        "decision": "INSUFFICIENT_AS_FINAL_DESIGN",
+        "reason": "restart 之后同轮还有 EOF/keep-open/loop/queued/filter/input/option 工作；并且 cache seek 可已供帧而 demux 的恢复 seek 尚排队。"
+      },
+      {
+        "id": "C",
+        "form": "项目自有构建 patch：新 exec_async 命令、单 active owned seek、player 有限后续传播、demux 有限 seek work 退役与原 COMMAND_REPLY",
+        "decision": "RECOMMENDED_CANDIDATE_PENDING_INDEPENDENT_REVIEW",
+        "reason": "在真正产生覆盖和完成的层保留身份；复用命令与核心串行循环，旧 seek 数据行为不改；新增内部状态仅服务这一种 seek 完成能力。"
+      }
+    ],
+    "facts": [
+      {
+        "path": "github/libmpv/player/command.h",
+        "lines": "35-66",
+        "fact": "cmd_ctx 已含原命令、success/result、abort 和完成回调；可延迟调用 mp_cmd_ctx_complete。"
+      },
+      {
+        "path": "github/libmpv/player/command.c",
+        "lines": "5692-5900",
+        "fact": "exec_async 示例、完成释放与 cmd_list 重入均已有；新命令不能在 handler 内完成后再访问 ctx。spawn_thread=false 的延迟命令不会自动增加 outstanding_async。"
+      },
+      {
+        "path": "github/libmpv/player/client.c",
+        "lines": "700-764,1074-1082,1175-1255",
+        "fact": "异步提交先预留 reply，再进入 dispatch；完成沿原 reply_ctx 与 userdata 发 COMMAND_REPLY。原回调和 reserved reply 可原样复用。"
+      },
+      {
+        "path": "github/libmpv/player/playloop.c",
+        "lines": "290-523,958-1007,1153-1227,1260-1324",
+        "fact": "mp_seek 可能在无 demux、无效目标或 demux 拒绝时直接返回；queued 覆盖/相对合并、直接尾帧 seek、restart 清 current_seek、同轮后续均要显式处理。"
+      },
+      {
+        "path": "github/libmpv/player/misc.c",
+        "lines": "161-175",
+        "fact": "refresh 的三分支分别保现 queued、复制 current_seek、另排当前位置；不能只在 queue_seek 标 token。"
+      },
+      {
+        "paths": [
+          "github/libmpv/player/audio.c:107-124,765-779,869-897",
+          "github/libmpv/player/video.c:74-88,303-318",
+          "github/libmpv/player/loadfile.c:1603-1610,2032-2034,2047-2077",
+          "github/libmpv/player/command.c:8241-8405"
+        ],
+        "fact": "filter、AO reload、时间戳重置、选项和 load 都有 seek 或 reset 来源。新能力必须在源点分类，不能假定第一方 JNI ledger 已覆盖脚本和内部来源。"
+      },
+      {
+        "path": "github/libmpv/demux/demux.c",
+        "lines": "2521-2553,3767-3775,3839-3885,3908-3992,4640-4656",
+        "fact": "缓存跳转可先改 reader_head，另排低层 resume seek。reader_state.seeking 仅为 seeking_in_progress；它不包含 queued in->seeking。单测只看该值也会漏掉底层工作。"
+      },
+      {
+        "path": "github/libmpv/player/client.c",
+        "lines": "392-456,543-575",
+        "fact": "client_destroy 触发 abort 后等待所有 reserved reply；shutdown 会进入等待/dispatch。新 cmd_ctx 若只等自然解码成功，可新增销毁挂死。"
+      },
+      {
+        "paths": [
+          "github/libmpv/player/loadfile.c:72-130",
+          "github/libmpv/misc/thread_tools.h:63-69",
+          "github/libmpv/misc/thread_tools.c:136-161,213-219"
+        ],
+        "fact": "abort/cancel 回调可能持有内部锁或 abort_lock，只能唤醒核心；不能在回调里完成命令、取得 core 锁或释放 operation。"
+      }
+    ],
+    "officialPrimarySourcesReopened": [
+      "https://raw.githubusercontent.com/mpv-player/mpv/e5486b96d7d06dd148337899bfdc46bf25101663/player/command.h",
+      "https://raw.githubusercontent.com/mpv-player/mpv/e5486b96d7d06dd148337899bfdc46bf25101663/player/playloop.c",
+      "https://raw.githubusercontent.com/mpv-player/mpv/e5486b96d7d06dd148337899bfdc46bf25101663/player/client.c"
+    ],
+    "officialSourceLimit": "锁定官方基底只作机制核对；本地 materialized 版本有已有项目 patch，行号以本地路径为准。本轮未重新证明当前 packaged libmpv 适用性。"
+  },
+  "newCommandContract": {
+    "nameCandidate": "nasplayer-seek-settled-v1",
+    "publicApi": "mpv_command_async 原入口，非零唯一 reply_userdata；命令参数仅为有限非负 seconds，固定 absolute+exact，无新公开 event 或 mpv/client.h ABI。",
+    "definitionCandidate": "exec_async=true、spawn_thread=false、can_abort=true、abort_on_playback_end=true；handler 设置 cmd->completed=false，只校验、登记或排拒绝结果、排 owned seek、wakeup，然后返回。所有路径都在 handler 返回后的核心安全点完成。",
+    "admission": [
+      "第一方仍先发布 commandSeq 到原 q/op/media/playerEpoch/loadGeneration/closeFence 映射，再调用异步 API；处理 reply 先于提交返回。userdata 不复用、不按当前 q 回填。",
+      "每个 MPContext 最多一个 active owned seek。第二个新命令收到 BUSY_NOT_STARTED，既有 operation 不被偷偷替换；Timeline 保留最新目标并按其既定串行策略在前一个真实结束后提交。",
+      "旧普通 seek、set time-pos、chapter、input/script/IPC 仍可运行。它们不获得当前 owner；覆盖或改变本次轨迹时当前 operation 记非成功原因。",
+      "内部 token 为该 MPContext 单调非零 64 位 operation ID，与 userdata 分离；不接收外部 token，不以 cmd sender 名字或 CLIENT_MESSAGE 决定身份。",
+      "请求不是在真实已初始化 load 上、目标非有限或负数、无可用 seek 域时，返回 NOT_STARTED；不会先排普通 seek 再尝试补身份。"
+    ],
+    "resultSchemaCandidate": {
+      "protocol": "nasplayer.seek-settled/1",
+      "outcome": "SUCCEEDED_SETTLED | SUPERSEDED_SETTLED | INTERRUPTED_SETTLED | CANCELLED_SETTLED | FAILED_SETTLED | NOT_STARTED | BUSY_NOT_STARTED | ABORTED_UNSETTLED | FAILED_UNSETTLED",
+      "operationId": "非零核心 64 位整数；只匹配该原请求，不替代外层 q/op",
+      "executed": "本请求的 mp_seek 是否真正通过 demux 接纳并建立自身 current_seek",
+      "physicalSettled": "仅在该请求所有 player 引用、有限 follow-up 与已标记 demux seek work 均退役后为 true",
+      "reason": "冻结后的英文稳定码，不含媒体路径或凭证",
+      "requestedSeconds": "原有限 Double，不整数化、不为片尾改成内点",
+      "actualSeconds": "终态点的有限实际位置；未知为 null，不能用 target 填",
+      "landing": "POINT | EOF_LAST_FRAME | EOF_WITHOUT_FRAME | NONE",
+      "acceptedSeekRevision": "命令接纳时的核心 seek 控制序号",
+      "terminalSeekRevision": "封存时的核心 seek 控制序号",
+      "coreLoadGeneration": "START_FILE/新 load 核心代次，不能以 URI 相同复用",
+      "schemaRule": "完整字段、整数范围和 enum 值由独审后冻结；JNI 不保留 mpv_node 指针越过下一次 wait_event"
+    },
+    "successRule": "只有 event.error>=0、完整版本化 result、原 userdata/身份匹配、outcome=SUCCEEDED_SETTLED、executed=true、physicalSettled=true，且真实落点符合独立目标规则，才是本次 seek 成功。",
+    "transportVsOperation": "为保留失败的结构化 result，已识别新命令的所有可描述终态均令 cmd->success=true，error=0 只表示成功交付协议结果。非成功 outcome 绝不据 error=0 放行。mp_cmd_ctx_complete 会丢弃 success=false 的 result，因此不得先令 success=false 再指望失败字段存在。",
+    "negativeReplyRule": "解析/未知命令/未初始化/预留队列失败或无法交付协议 result 的内部失败可返回普通负 error。它只证明命令失败，既不证明该操作未进入，也不证明物理结清；缺 payload 不 close、不 resume。明确异步 API 同步拒绝且尚未进核心时，才按真实无副作用证明记未开始。",
+    "oldCommandCompatibility": "旧 seek 的排队、合并、缓存、hr-seek、参数、事件和播放行为不变；patch 仅增加所有权元数据观察和新命令路径。若测试发现旧数据行为改变，方案未通过。"
+  },
+  "operationOwnership": {
+    "minimalState": "一个 active operation 记录加暂存完成列表。记录持原 cmd_ctx、coreLoadGeneration、ownerId、原目标、executed/restartObserved、粘性非成功原因和未退役物理引用。queued/current_seek/settle_candidate/lastframe 及有限 demux 工作只携带数值 ownerId，不让 demux 线程持 cmd_ctx 指针。不是通用 broker、任务池或跨播放器 owner registry。",
+    "states": [
+      "ADMITTED_QUEUED",
+      "EXECUTING",
+      "RESTARTED_AWAITING_FOLLOWUPS",
+      "RETIRING_NON_SUCCESS",
+      "SEALED",
+      "ORPHANED_UNSETTLED"
+    ],
+    "queued": [
+      "新命令通过专用窄 helper 排 absolute+exact 并写 ownerId。保留 MPSEEK_FLAG_DELAY 的既有语义，不靠移除延迟避开竞争。",
+      "普通 absolute/factor/frame/chapter 覆盖 owned queued：记录 SUPERSEDED，旧请求从未执行时可在安全点 physicalSettled=true；后来的 C 即使同目标也不能把其执行记为 B。",
+      "普通 relative 合并 owned queued：一旦 amount/precision/flags 实际改变，原 B 记 INTERRUPTED；合并后的参数不得仍以 B 成功。旧 queue_seek 数据规则仍保持。",
+      "普通 queue_seek NONE 或其它直接清槽必须走统一的引用退役 helper；不允许裸 memset 漏掉 owner。只有程序不变量用断言，合法取消走状态处理。"
+    ],
+    "executionAndCurrentSeek": [
+      "execute_queued_seek 先把实际 owned 参数取出保为局部执行引用，再按原算法执行。mp_seek 每个早退明确回传内部接纳/失败结果，不能从是否发出 SEEK 事后猜测。",
+      "demux 接纳、reset、current_seek 建立与 owner 转移属于同一次核心串行过程；reset 不能先把本次局部 owner 销毁。",
+      "新的普通或直接 mp_seek 真正 reset/替换旧 current 时，旧 owner 记录被打断；旧解码/输出引用按原 reset 真正退役后才能结清。替代 seek 失败且未 reset 时，旧 current 仍等自身真实结束。",
+      "restart 时先复制 current owner 到 settle_candidate 并记该 owner 的真实 restart，再清 current_seek；不在此处完成 ctx。没有属于本请求的执行与 restart，不能以位置相同直接成功。",
+      "音频时间戳 reset、edition/track/decoder/VO 等非本请求 reset 通过统一 helper 将 active 记 INTERRUPTED，并保未退后效；不会把 reset 当成功。"
+    ],
+    "refresh": [
+      "有 queued 的 refresh 保留原 queued 身份；无 queued 且有 current 的 refresh 拷贝同一 owner 和精度参数；current 已在本轮 restart 清掉但确有同一 owned maintenance 上下文时，用显式 settle_candidate owner。",
+      "不允许任何 refresh 仅凭 active operation 存在就认作用户请求。音视频/lavfi/config/输出重建的显式外部变化先记 INTERRUPTED，再让实际需要的 refresh 沿旧 owner 作为清理依赖运行；它可以结清失败，不能提高成成功。",
+      "来源不明的 refresh 走非成功路径并保留实际引用。正常 seek 本身不更改用户 filter/decoder 配置，普通无冲突内点和同位不得被永久 dirty。",
+      "本请求有限 refresh 的排入、执行、再次 restart 都增加/退役真实依赖；不是按 SEEK 次数匹配 RESTART，不循环 GET/clean-lane。"
+    ],
+    "keepOpenEofAndLoop": [
+      "handle_keep_open 从本请求导致的 EOF 进入尾帧修正时，向私有 seek_to_last_frame_owned 传明确 owner；外部 chapter 等原 seek_to_last_frame 入口传 owner=0 并使当前请求冲突。",
+      "尾帧修正后的 hrseek_lastframe、current_seek、真实 restart、有效尾帧及有限 demux 工作全部结束后，landing=EOF_LAST_FRAME 才可成功；不能看到第一次 restart 就完成。",
+      "同位请求仍真正执行新 seek 并观察本请求 restart；3.2 秒短片按原 Double 时长和真实尾帧验证，不把 model 的 10 秒下限当原时长。",
+      "keep-open=no 导致实际 unload，或没有可呈现帧：返回 ENDED/EOF_WITHOUT_FRAME 对应非成功终态；不把产品要求的尾帧悄悄改为不支持。实际 App/user config 是否允许尾帧成功应在当前包矩阵验证。",
+      "loop-file/AB loop/step-sec 是另一控制来源，不能无限继承本 owner。它们改变目标时本请求非成功；替代 seek 的真实 reset/退役可结束旧请求，后续循环属于正常播放器，不令旧请求永远 pending。",
+      "无法解码、输出转换失败、lavfi 失败、PT_ERROR、END_FILE 与 shutdown 都覆盖成功候选；遇到 run_playloop 早退仍须走非成功/teardown 退役路径。"
+    ]
+  },
+  "demuxFiniteWorkSupplement": {
+    "status": "REQUIRED_DESIGN_PROOF_D01_NOT_IMPLEMENTED",
+    "preciseCounterexample": "B 的缓存 seek 已令 reader_head 指向目标帧；execute_cache_seek 因切到另一 cached range 排 in->seeking=true 的恢复位置 seek。解码可从已有包完成 restart，但 demux 线程尚未 execute_seek。仅检查 player current/queued 或 demux_reader_state.seeking 的候选 B 版本可能提前完成。此为源码调度反例，未运行复现。",
+    "minimumCandidate": [
+      "只在内部 demux.h/.c 添加 owned seek 窄入口和 seal/snapshot；公开 client.h、旧 demux_seek 调用者合同不变。player 以同一 ownerId 标记本次实际主 demux 与本次已选中的外部 demux seek。",
+      "每个 demux_internal 在自身 lock 下登记 pending owner、running owner、确有延迟生产者时的 continuation owner。execute_seek 把 queued 身份移到 running，返回后退 running；缓存分支保留真实低层 resume work 身份。覆盖、flush、取消与 teardown 也真实退对应引用。",
+      "pending/running token 不指向 cmd_ctx。producer 要在将来再排属于 B 的工作，必须先持显式 continuation token；seal 与最后一个 token 退役在同一 demux lock 下裁决，不能 sample 解锁后再宣称 B 已无后续。",
+      "旧的普通缓存预读、range join、后续正常播放和反向播放维护不能无条件继承 B，否则会变成无限等待；它们若在封存前实际覆盖 B 的指定工作，记 interruption，封存后作为新背景活动。",
+      "在源码所有 in->seeking 写入、execute_cache_seek、range join、track refresh、backward queue 与 flush 分支逐点列 owner 传播/替代/退役表。若仅三个数值字段不足，应在独审指出具体 continuation，先修本计划，不能现场扩成通用引用框架。",
+      "完整成功只要求本次有限 seek work 退役；明确不要求正常主播放器整个 demux read loop、buffer/cache 或 SMB 连接停止。若 B2 的 MAIN_PLAYER 合同需要后者，本方案不满足，必须在 C4 明确架构冲突，不能改词签通过。"
+    ],
+    "errorQualification": "mp_seek 主 demux 返回 false 的当前 queue_seek 源码在校验失败处分支未改 reader 状态，可作为未开始候选；外部 demux 的返回值原来被忽略，新命令不能吞掉。任何已经接纳的部分 seek 都先等该 owner work 退役，再给 FAILED_SETTLED；无法证明时 FAILED_UNSETTLED。低层 demuxer seek 回调无统一成功返回值，不靠低层回调返回就宣目标正确，仍要真实落点/restart 与错误检测。",
+    "notYetProven": "本轮没有完整实现上述 token/seal，也没有证明每个缓存/track/backward 分支都可仅用这组窄状态覆盖。D01 必须先获作者外反例审核和 Root C4，实际核心行为测试再证明；当前不能据此关闭 R01。"
+  },
+  "serialCompletionPoint": {
+    "successPointCandidate": "run_playloop 本轮末尾，在已有 decode/output、handle_playback_restart、EOF/loop/keep-open/sstep、execute_queued_seek、filter graph、mp_wait_events dispatch、mp_process_input、handle_option_callbacks、handle_chapter_change、handle_force_window 均返回后，进入新增 seek_completion_poll_success。stop_play 的早退改走统一非成功处理，不能跳过持有 ctx。",
+    "conditions": [
+      "same coreLoadGeneration、executed=true、本 owner restartObserved=true、无粘性竞争/错误、restart_complete=true、hrseek_active=false，原目标与真实落点符合冻结规则。",
+      "不存在该 owner 的 queued/current/lastframe/refresh/待处理 filter 或 output maintenance 生产者；audio filter ao_needs_update、已产生的失败/重配、待执行 option/input 引发的实际引用必须已处理。不能只数 fixed passes 或等一段静默。",
+      "所有本次登记 demux 均以内部 seal 得到本 owner pending/running/continuation=0；不得使用现 public reader_state.seeking=false 代替。",
+      "这个点不执行外部等待、不调用 JNI、不持 abort_lock/client lock/demux lock 跨回调；只有 core 串行权威可封存。未来新控制可发生，但不能再以已 seal owner 建新 follow-up。"
+    ],
+    "scheduling": "新命令接纳、restart 候选、dependency 退役和 abort 都唤醒核心，避免暂停导致候选永远留在 sleep。物理工作未结束就回到原播放循环自然推进，不额外 pump 循环、不 sleep/poll GET、不改变解码与缓存参数。",
+    "pendingCallbackCaveat": "一次 tail 不能自行证明所有异步回调已结束。所有可以继续产生属于本请求 seek 的 delayed producer 必须进入 D01/owner 表。没有显式归属的延迟工作不得靠默认无变化假设；漏一条则本成功规则未通过 C4。",
+    "linearizationAndReentry": [
+      "先在 core 中验证条件，封不可变 result，标 SEALED，从 active/queued/current/continuation 与完成列表断开旧 operation；所有原 owner 已 seal。",
+      "再取出一次性的原 cmd_ctx，清记录中的 ctx 指针，撤掉 cancel wakeup callback，并完成该 ctx；完成后绝不读取 ctx/result 或旧 operation。",
+      "mp_cmd_ctx_complete 的 cmd_list continuation 可同步发新 seek/load/stop。它发生在已封终态之后，取得新的控制 revision/owner，不能改写已封 payload；迭代完成列表时不持跨回调 iterator，不借旧 success 条件批量通过新请求。",
+      "禁止在 command handler、queue_seek、mp_seek、issue_refresh_seek、abort callback 或 demux callback 中直接完成原 ctx。"
+    ],
+    "finiteSuccessExamples": [
+      "普通内点：ADMITTED→本请求 queued→实际 demux 接纳/reset/current→真实 restart→本轮所有有限后续退役→demux seal→tail 封结果→原 userdata reply；下次请求可正常再成功。",
+      "同位：路径与内点相同，没有 time-pos==target 的 shortcut；旧 restart 不带 owner，不能触发本请求完成。",
+      "片尾/短片：本请求实际 seek→EOF→keep-open 的 owned lastframe seek→最后帧真实形成/restart→所有 token 退役→EOF_LAST_FRAME；只运行必要的有限后续，不排除短片或 EOF。",
+      "B 排队被 C 同目标覆盖：B 未执行→SUPERSEDED_SETTLED；C 的 SEEK/RESTART 只能归 C 或背景。B 绝不成功，新正常请求不因此永久失效。"
+    ]
+  },
+  "failureCancellationAndDestruction": {
+    "ordinaryUserCancel": "第一方 UI cancel/gesture close 不默认调用 mpv_abort_async_command。它撤销 resume/目标结果采纳，保原 identity 和物理 active，等待原新命令真实结清；最终可按控制器取消事实记 CANCELLED_SETTLED，不能以用户松手或 finally close。尚未调用 API 且无副作用的请求可立即按 NOT_STARTED 处理。",
+    "explicitApiAbort": "can_abort 接收 mpv_abort_async_command。callback 只调用 mp_wakeup_core_cb，core 在 mp_wait_events 前后或明确 completion poll 中处理。queued owner 可真实撤回且无其它引用则 CANCELLED_SETTLED；已有物理 work 未退则 ABORTED_UNSETTLED，不冒物理安全。",
+    "whyUnsettledReplyExists": "client_destroy 的 abort 与显式 API abort 共享原机制，client_destroy 会等 reserved reply。不能让释放 reply_ctx 依赖任意长解码成功；在 core 可响应的下一安全点，封非成功且 physicalSettled=false 的 result，释放原 ctx/reserved reply。只保无 client 指针的物理 owner tombstone 至自然结清或真实 load teardown。",
+    "tombstoneRule": "ORPHANED_UNSETTLED 不持 cmd_ctx、reply_ctx、userdata callback 或 JNI 引用。它只保实际 queued/current/demux token 的退役事实；不得发第二 COMMAND_REPLY。新 owned 命令在这些物理引用仍活跃时一次 BUSY；不自动循环 retry。正常自然结清或 load teardown 后可重新接纳正常请求，不永久污染整条 lane。",
+    "b2Boundary": "ABORTED_UNSETTLED/FAILED_UNSETTLED/缺 payload/普通负 error 都不生成 settled ack、不减少 B2 active、不恢复播放。正常 UI cancel 之所以等待原命令，是为保留原请求的唯一可证明 settled reply；销毁 epoch 的原 target 只能依真实 session teardown 与其引用退役规则处理。若产品要求在显式 API abort 后不 teardown 还能收到第二物理结清通知，需要另冻一个精确 wait 能力；本最小方案不暗中新增。",
+    "timeout": "应用 deadline 只使结果资格失效并记录 TIMEOUT，不制造 completed/settled，不重建 player、不清 active。若 Root 决定发 API abort，应接受上述失败未结清语义。网络/核心不前进不能无限重试；保第一失败和 UNKNOWN。",
+    "loadStopAndEof": "loadfile terminate_playback 在真实 output/decoder/demux 释放后调用 owned work 退役，并以原 load 生成非成功 settled 终态；不能在 PT_STOP 标志刚写时冒清理完成。on_unload hook 之前就禁止新 owned 接纳，hook 中新命令 NOT_STARTED。",
+    "shutdown": "mp_wait_events 的通用 poll 只允许取消/失败交付与 queued no-op 完成，不能用于成功证明；使 idle/hook/shutdown 路径也能退 reserved reply。mp_shutdown_clients 进入等待前先停新 owned 接纳并排 shutdown 失败，command_uninit 最后校验无 ctx/abort/owned token。必要时 shutdown 源点通过同 helper，不能靠 outstanding_async 误以为已保护 exec_async。",
+    "lockOrder": "core→既有 clients/client 的顺序不变。cancel callback 在 cancel/abort lock 内仅唤醒；物理退役/结果封存只在 core；demux seal 短持其 lock 后释放；不跨锁调用 mp_cmd_ctx_complete。",
+    "limits": "核心线程本身被原有不响应 I/O 卡死时，不能承诺 client_destroy 的墙钟上限；本方案只保证不新增等待解码成功的销毁依赖。此边界要以受控可释放阻塞和固定超时测试，不能把 kill 进程算正常销毁 PASS。"
+  },
+  "firstPartyConsumerAndPriority": {
+    "mainReader": "保留 event.cpp 的 g_mpv 唯一 event_thread。新增 COMMAND_REPLY 分支仅处理已登记新命令的 userdata，复制 result/error/userdata/原身份后再跨 JNI；其它 event/property 继续原通道，不新增 reader 或把普通 restart 改成私有成功。",
+    "adapter": "复用 02C 拟议 MainPlayerOperationAdapter 和 main_player_operation_state.h 的窄 submit/process 函数；不发明第二 broker/codec。把 core reply 版本化证据接到 02B 原 typed envelope；P01 scope/close fence、P03 schema/64 位和 P04 输入顺序需原独审后新 Freeze。",
+    "pauseAndResume": "R02 继续真实 SET 成功 reply 后 fresh GET true 确认暂停。seek core reply 不代替 pause；wasPlaying 的恢复请求仍走完整 PlayResumeGate 和同 snapshot commit。终态之后的新控制必须按其真实控制事实撤销后续资格；本方案不以一次 settled reply 保证未来没有其它 writer。",
+    "postSealExternalRace": "仅本能力不能让客户端原子地禁止之后的脚本/IPC 新控制。若既定 PlayResumeGate 要求在无可见提示的 queued 外部控制存在时仍能原子校验/恢复，Root C4 必须补最窄 core revision 条件提交合同或裁决新控制的产品语义；不能用一次 GET 或假 event revision 填平。此项单列 D04，不在本轮自授新 API。",
+    "headless": "headless 有独立 mpv core/handle/reader；新状态按 MPContext 隔离，不改它的普通 seek/read/close/release。不能让 headless reply 命中 MAIN_PLAYER registry。主播放和用户交互优先，先取消或收尾获准 headless 工作，再按原 broker 准入；不为 headless 借用主 Surface、主 decoder、seek 或配置。",
+    "performance": "新增状态只在 seek/对应 follow-up/完成点更新；不在每帧做全表扫描、JSON/JNI 或全仓 hash。不降低主播放器 cache、硬解、画质或软件解码策略。"
+  },
+  "ownedPatchAndBuild": {
+    "thirdPartyRepositoriesModified": false,
+    "principle": "根项目自有 patch 为交付输入；github/libmpv 只读参考。未来只把锁定原件导出到任务 owned、无 .git 的构建快照后应用 patch，不在第三方 deps 或 root checkout 原地运行改源码脚本。",
+    "existingPrecedent": [
+      {
+        "paths": [
+          "github/mpv-android/buildscripts/scripts/mpv.sh:17-42",
+          "github/mpv-android/buildscripts/scripts/patch_vaapi_drm.py"
+        ],
+        "use": "已有项目 Python patch→Meson/ninja 的构建范式；该现脚本原地修改 deps/mpv，不可直接当本候选的隔离写入口。"
+      },
+      {
+        "paths": [
+          "docs/provenance/timeline-v2-stage0b/mpv-vaapi-android.patch",
+          "docs/provenance/timeline-v2-stage0b/mpv-patch-set.json",
+          "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/tool-sources/stage0c_rebuild.py:889-898,960-1055",
+          "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/mpv-source-materialization.json"
+        ],
+        "use": "证明项目已有锁定 e5486b96 基底、项目 patch、隔离 materialization 和来源映射的历史范式；只读复用思想，不修改/重跑历史工具或把历史产物当新能力 PASS。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/Android.mk",
+        "use": "libmpv 从 PREFIX 预编译库供 libplayer 链接；新 libmpv 与 JNI 都须在私有 prefix/output 重建后才打包，不能仅改 JVM。"
+      }
+    ],
+    "sourceLockCandidate": "先由 Root 绑定当前真实基底/已有项目 patch/有限改动输入。e5486b96d7d06dd148337899bfdc46bf25101663 是本轮核对的历史基底候选，不是新候选身份。新 source-lock 清楚分 base、既有 patch、新 patch、最终 8 个必要源文件与工具链；锁不匹配或锚点不唯一就停止。",
+    "materialization": "新 runner 在 tmp/data/seek-completion-build/<runId>/ 下新建 owned source、build、prefix、JNI snapshot、APK 和 logs；若使用既定 WSL ext4 映射，Root 先核映射和独占 heavy lease。官方 source 包/只读导出可复用现有依赖，下载与 clone 如确需发生仅 D:/Dev。当前轮不导出、不复制、不构建。",
+    "patchOrder": "锁定基底→已有获准 VAAPI/产品 patch→新增 seek completion patch→只校验本新 patch 的精确 source allowlist→隔离构建。不得反向改旧 patch/evidence 让锚点通过，禁止模糊正则整函数替换。",
+    "packaging": "新 libmpv 命令能力、内部实现来源、libplayer 实际链接、APK 各 ABI 条目与 Java adapter 版本逐层绑定。旧 jniLibs、历史 APK 或只见 command-list 字符串都不能证明能力已经实现。QA 与无 seam Candidate/Debug 各自绑定，APK 不进入 Git。",
+    "rollback": "先回退第一方新命令消费者和来源锁，再使用此前明确锁定产物；不把新消费者留在旧 libmpv 上。隔离输出按独占 runId 保留供核对，不删除旧证据/依赖/WIP，不改第三方仓，不调用 reset/clean。回退后 R01 与相关产品门重新 BLOCKED。"
+  },
+  "candidateExactWriteAllowlist": {
+    "status": "PROPOSED_NOT_AUTHORIZED_REQUIRES_REVIEW_C4_AND_NEW_C5",
+    "patchAndBuildSourceNew": [
+      "build_assets/mpv_seek_completion/seek-completion-v1.patch",
+      "build_assets/mpv_seek_completion/source-lock-v1.json",
+      "build_assets/mpv_seek_completion/materialize_and_build.py",
+      "build_assets/mpv_seek_completion/run_core_behavior_tests.py",
+      "github/mpv-android/app/src/test/cpp/mpv_seek_completion_core_test.c"
+    ],
+    "insideOwnedMpvSnapshotOnly": [
+      "player/core.h",
+      "player/command.h",
+      "player/command.c",
+      "player/playloop.c",
+      "player/misc.c",
+      "player/loadfile.c",
+      "demux/demux.h",
+      "demux/demux.c"
+    ],
+    "sourceAllowlistQualification": "8 路径为当前最窄候选：通用 reset/queue/refresh helper 承担分类，现 audio/video 调用点只读。若 D01/D02 审核证明还需给 producer 加字段或改 client shutdown 源点，必须写清精确新增路径和理由，先修 plan 再独审/C4；不默许改 audio/video/filter/client/main 或 meson。",
+    "future02CIntegrationNew": [
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/MainPlayerOperationAdapter.kt",
+      "github/mpv-android/app/src/main/jni/main_player_operation_state.h",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/MainPlayerOperationAdapterTest.kt",
+      "github/mpv-android/app/src/test/cpp/timeline_main_player_operation_test.cpp"
+    ],
+    "future02CIntegrationModifyCandidates": [
+      "github/mpv-android/app/src/main/jni/main.cpp",
+      "github/mpv-android/app/src/main/jni/event.cpp",
+      "github/mpv-android/app/src/main/jni/event.h",
+      "github/mpv-android/app/src/main/jni/jni_utils.cpp",
+      "github/mpv-android/app/src/main/jni/jni_utils.h",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+      "github/mpv-android/app/src/qa/java/is/xyz/mpv/timeline/TimelineNativeSettledQa.kt",
+      "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/timeline/TimelineNativeSettledInstrumentedTest.kt",
+      "github/mpv-android/app/src/test/scripts/run_timeline_native_contract_tests.ps1"
+    ],
+    "integrationQualification": "上述 B2/02C 候选路径部分尚未落地；新能力核心验证和来源关闭后，Root 必须重核实际文件与 02C 最终精确白名单。Controller/tracker/codec 的产品接线仍由新 02C 审核冻结负责，未在本独立能力里授权。MPVActivity/Strip/S6 不列入本能力实施写表。",
+    "outputsOnly": "新获准 runId 下面的 source/build/prefix/logs/test-output/APK 可由隔离 runner 生成；不得写现有 runId、历史 provenance 或默认 app/src/main/jniLibs。正式打包替换需后续候选 gate 单列精确产物路径。",
+    "singleWriter": "一个 implementation writer 独占共享 Native/JNI；plan/reviewer 只读，不与 02B、S6/UI 或其它 Agent 同写。"
+  },
+  "verificationPlan": {
+    "currentStatus": "NOT_RUN_ALL_BUSINESS_BUILD_RUNTIME_TESTS",
+    "redRule": "先以当前未补能力的真实核心/适配行为得到预期失败，不以新符号缺失的编译错误、手填 settled=true、字符串 grep 或假事件单测充当 RED。测试 seam 只控制调度/阻塞/故障，不伪造完成结果。",
+    "layers": [
+      {
+        "id": "V01_NATIVE_HOST_ADAPTER",
+        "scope": "生产 submit/process reply/64 位解析/原 identity registry；外部 mpv 边界可控，真实生产函数编译。",
+        "cases": [
+          "reply 先于提交返回、重复/旧/wrong userdata、空/错版本/负 error、64 位边界与 load 同 URI 新 generation；只有当前完整 SUCCEEDED_SETTLED 生成一次真实 envelope/close。",
+          "SUPERSEDED/FAILED_SETTLED 与 UNSETTLED 分开；error=0+非成功 outcome 零成功；普通 SEEK/RESTART/CLIENT_MESSAGE 和 headless handle 零冒认。",
+          "timeout/UI cancel 保 pending 和原 identity；新结果不跨 closeFence；SET 成功 reply 后 GET 的 R02 行为保持。"
+        ],
+        "limit": "只证明第一方适配，不证明核心物理归属。"
+      },
+      {
+        "id": "V02_REAL_MPV_CORE",
+        "scope": "同新 patch 编译的真实 libmpv 核心，两个真实 client，项目自有小媒体夹具与真实 pause/seek；受控 gate 暂停 dispatch、demux seek 回调或 completion 点。",
+        "cases": [
+          "当前普通 seek 的 B queued→C 同目标覆盖控制样例显示旧公开观测无法归属；新命令的 B 必须 SUPERSEDED_SETTLED/executed=false，C 不得关 B。",
+          "普通内点、同位、3.2 秒短片、EOF/keep-open 尾帧，各连续至少两个正常新请求；匹配本次执行/restart/最终落点，finite token 归零后才唯一 reply。",
+          "owned queued 被 absolute/factor/frame/chapter/NONE 覆盖、relative 合并、普通 property time-pos、脚本/IPC client、loop 与 step；旧数据行为保持，原新命令零误成功。",
+          "refresh 有 queued/有 current/刚 restart 三分支；尾帧直接 mp_seek；旧 restart backlog、当前新 seek 尚未执行、两次 seek 一个 restart；结束前均无提前 reply。",
+          "真实 cache-hit 供帧而低层 seek 仍 queued，再转 running 阻塞；只有 gate 真实释放且 finite token 退役才 reply。reader_state.seeking=false 不能通过该断言。",
+          "主及已选外部 demux 部分失败、无 seek 能力、解码/转换失败、无帧 EOF、load/stop/同 URI reload、unload hook、explicit abort/client_destroy/last strong handle/shutdown。",
+          "cmd_list 完成回调重入提交 seek/load/stop，旧 result 不变、新 revision 隔离；检测 double complete/UAF/abort list 残留/reserved reply 不退与 waiter 挂住。",
+          "保持正常 forward/reverse、cache/硬解选项；新命令 BUSY 不改 active 和普通 seek；异常解除或真实 teardown 后再次正常请求可成功。"
+        ],
+        "redAcceptance": "本次未实现能力的基底应在新命令不存在与旧机制覆盖反例的行为断言失败；随后用新核心跑完整反例及正例转 GREEN。不得把只有新 command 不认识的错误当覆盖因果的完整 RED。",
+        "quality": "在真实构建可用时启用 ASan/UBSan 等内存检查；固定超时与第一精确失败，停止后续门，不反复重跑扩大窗口。"
+      },
+      {
+        "id": "V03_NATIVE_JNI_QA",
+        "scope": "实际打包的当前 libmpv/libplayer、真实 main event reader、JNI、MPVLib、adapter 与真实 Controller 消费链；原 QA seam 控相位，不能制造 reply。",
+        "cases": [
+          "真实用户 Scrub 正常内点/同位/EOF/短片→当前原 q/op envelope→按 wasPlaying 恢复一次；原本暂停保持暂停。",
+          "未读旧事件、新 load、通知/MediaSession/其它 client seek 竞争、reply-before-return、回调重入、取消/overflow/错误与主/头部 handle 隔离。",
+          "主播放进行时 headless 只按原 broker 允许工作，暂停/播放/Pinch 完整门及 Browser thumbnail、read/close/release 已有 QA 都保持；人工双指仍独立 NOT_RUN。"
+        ],
+        "limit": "CONTROLLED_REDROID、实体 Android 和人工触控分账。无授权设备窗口则此层 BLOCKED，不以 Host 替代。"
+      },
+      {
+        "id": "V04_RELATED_QA_DEBUG_AND_BINDING",
+        "scope": "按最终精确输入锁先 targeted/fullTimeline/full JVM，再 Native/QA/Candidate/Debug 和来源绑定，执行顺序由 Root 冻结资源门裁定。",
+        "requirements": [
+          "相关/full JVM 真实执行，记录测试身份与 failure/error/skipped；不复用旧 Windows/旧 SHA XML。",
+          "Native/JNI 相关全门与 B2 QA 所有原必需用例不缩水；seam only QA，Candidate/ReleaseCheck 无 seam DEX/ELF/资源隔离检查。",
+          "当前新 libmpv 与 libplayer、实际 APK 条目和 build manifest 一致，命令版本/patch/source/toolchain 都有绑定；旧 libmpv 不得默默回退到普通 seek。",
+          "Debug 构建与目标 ABI 链接实际完成，不把 compile-only 当 link/运行。每个未构建 ABI 明确 NOT_RUN，不能宣布整个 App PASS。",
+          "候选/RC/最终集成仍依正式网页节点、目标与人工验收、Release Gate；本能力 Host 全绿也不直接创建 GATED_CANDIDATE_SHA。"
+        ]
+      }
+    ],
+    "sliceOrderAfterNewFreeze": [
+      "S1：核心真实行为 RED 与窄 patch/owned build 最小实现→V02 GREEN→作者外核心代码审核；尚不接产品消费者。",
+      "S2：真实第一方 adapter RED→最小 JNI/reader/schema 接线→V01 GREEN→实际 JNI/QA 正反例；不改 UI 布局。",
+      "S3：新 02C 审核范围内合并真实消费者，V03/V04、所有原门、独立代码审核、整改重测与阶段验收。"
+    ],
+    "resourceRule": "本方案作者不申请 heavy、不构建。未来 runner 必须获单 heavy lease，并保护 S6/UI 的现有工作、Gradle 缓存、旧测试证据与依赖；不能并行重建共享 Native。",
+    "markdownRule": "本轮不写 Markdown、不运行 markdownlint。若后续正式归档需 Markdown，按用户要求使用 luna max 作者或检查脚本。"
+  },
+  "requiredBeforeC4": [
+    {
+      "id": "D01",
+      "topic": "demux queued/running/continuation 的真正有限退役",
+      "required": "作者外逐条攻击 cache-hit/低层 queued、external demux、range join/track/backward/flush 与 snapshot-seal 竞态。必须证明 token producer 无遗漏且正常请求有限结束；不足就修精确 8 文件白名单和设计，不能把 reader_state 现值当空队列。"
+    },
+    {
+      "id": "D02",
+      "topic": "串行成功点与 delayed producer",
+      "required": "核 tail 在 early return、filter/AO/VO/reset、option/input、keep-open/loop 及下一轮回调之后的含义；属于本请求的未来 producer 必须持引用。无证明的地方保 Required，不用固定两轮/静默时长或 permanent dirty 代替。"
+    },
+    {
+      "id": "D03",
+      "topic": "abort/client_destroy 与唯一 reply",
+      "required": "核无 core lock 回调、cmd_list 重入、reserved reply 与无 outstanding_async 保护。ABORTED_UNSETTLED 不 close B2；正常 UI cancel 不发 API abort 的产品路线要由 02C 计划接纳，不能假定有第二 reply。"
+    },
+    {
+      "id": "D04",
+      "topic": "成功线性化点之后的外部控制与 PlayResumeGate",
+      "required": "区分本次真实完成与未来控制资格。若恢复 gate 需要与 queued 外部 writer 原子裁决，必须给最窄 revision 条件提交设计再独审；客户端 GET 不能替代。无该需求裁决前不宣整个 02C 可实施。"
+    },
+    {
+      "id": "D05",
+      "topic": "自有 patch/快照权限与真实输入",
+      "required": "Root 在当前用户授权、实际 source/packaged/toolchain 和 single writer 事实下决定 owned snapshot 构建范围。第三方 checkout 一律不改；当前历史 materialization 不直接证明新源/包适用。"
+    },
+    {
+      "id": "D06",
+      "topic": "02C 与相邻切片的新合同",
+      "required": "S6/UI/02A/02B 真实接纳后，02C P01 q/fence、P03 payload/64 位、P04 实际顺序与本新能力合成，作者外复审并由 Root C4；不得用本候选覆盖旧独审 Required。"
+    }
+  ],
+  "governanceAndExit": {
+    "localPreparation": "本 JSON 可进入独立 Local 对抗计划审核；该审核与作者上下文分离，当前作者不签自身 PASS。",
+    "formalWeb": "新三级能力与重大阶段按项目现行 C2 Web A 设计、C3 Web B 独审、必要 Web C 严重分歧/三级争议门执行。Root 已报告网页工具 os error 3；本轮未调用浏览器、未生成正式 Pro 结论，不以 Local Agent 冒代正式 Web 节点。",
+    "webBlock": "【网页交接条件阻断】由 Root 实际工具记录维护；待其恢复后按普通 Chat/精确 Project/Project-only memory/Pro 合同重新核验。当前可准备方案和 Local 独审，不能因此越过必需正式门。",
+    "c4": "Root 依据当前源码、独审反例、D01-D06 和精确新范围给可实施性裁决；本轮仅 SOURCE_FEASIBILITY，LOCAL_TECHNICAL_DECISION 未签。",
+    "c5": "D01-D06 及必需正式门满足后，重新冻结 Requirements/Architecture/Plan，创建新 Scope X，明确 S1-S3、原 02C 关系、source/build/JNI 白名单和退出条件；Freeze reference 仍 pending。",
+    "c6AndBeyond": "只有新 C5 与 C6 精确单 writer/资源/测试门准入后才进入 RED 实施。之后仍须独立代码审核、整改、真实验证、C9/C10 当前 SHA Web B、C11 阶段验收及后续 Release/RC/人工最终门；不自动 Git/merge。",
+    "r01Closure": "至少要作者外认可完整正常成功与拒错合同、Root C4/新 Freeze，并在实现后取得真实核心＋第一方适配＋JNI/当前包三层证据；本轮 R01 仍 OPEN_REQUIRED。",
+    "minimalAlternativeIfCRejected": "若 D01 的有限工作 seal 或 D04 的既定恢复语义无法用上述窄改动证明，保留精确失败轨迹，交 Root 作为新三级争议；最小替代是明确缩小能力为可证的 player seek completion，并公开仍不能签的资源/恢复门，或另冻最窄核心条件恢复 API。不得宣布产品完成、禁用户脚本、永久 dirty、清 lane 循环、每 seek 重建或修改旧证据来绕过。"
+  },
+  "execution": {
+    "jsonParseSelfCheck": "PASS；写入后 ConvertFrom-Json -Depth 100 解析成功；UTF-8 无 BOM。最终修订后再次解析。",
+    "businessTests": "NOT_RUN",
+    "nativeHost": "NOT_RUN",
+    "realCoreBehavior": "NOT_RUN",
+    "jniQa": "NOT_RUN",
+    "fullJvm": "NOT_RUN",
+    "debugBuild": "NOT_RUN",
+    "runtimeDeviceNas": "NOT_RUN",
+    "historicalReplayOrAllTreeHashes": "NOT_RUN",
+    "git": "NOT_RUN_BY_DELEGATED_AUTHOR",
+    "liveBranchHeadUpstream": "由 Root 当前基线负责；本任务明确禁止 Git，不从旧文档填成当前事实。",
+    "codeGraph": "根目录 .codegraph 已存在；本轮仅有限只读设计，不初始化、同步或覆盖已有数据。",
+    "markdownlint": "NOT_RUN_NO_MARKDOWN_EDIT",
+    "subagentsSpawned": 0,
+    "implementationFilesModified": false,
+    "thirdPartyRepositoriesModified": false,
+    "oldEvidenceModified": false
+  },
+  "implementationAdmission": false,
+  "c4Signed": false,
+  "freezeCreated": false,
+  "R01Closed": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "BLOCKED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "nextStep": "Root 指派作者外独立计划审核，优先推翻 D01-D04；本文件不启动实现、不建候选、不重跑历史构建。"
+}

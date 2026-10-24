@@ -1,0 +1,121 @@
+{
+  "schemaVersion":1,
+  "reviewType":"ARCHIVE_EXTRACTION_STAGE_A_INDEPENDENT_PLAN_REVIEW",
+  "reviewer":"Sol 6.1 xhigh，计划作者之外的独立上下文",
+  "reviewedAtUtc":"2026-10-21T12:58:21.2691461Z",
+  "status":"COMPLETED",
+  "verdict":"CHANGES_REQUIRED_PLAN_ONLY",
+  "summary":"阶段A目标和两文件tests-only范围正确，真实SDK/Crypto注册与Bridge/Transaction闭包可在白名单内补齐。发现2项需先修订的测试计划缺口：当前选定fake不支持7z必要的定位回写；三卷夹具有效性尚缺独立于产品多卷读取路径的判据，不能仅凭单卷健康/Creator返回OK就把失败定为解压Finding。未发现应直接改生产或第三方的依据。",
+  "target":{
+    "path":"tmp/data/delivery-20261021/archive-feature-coverage/plan-v2.json",
+    "expectedSha256":"F4239FD618F8AAB491EFA6ED779A92A4472F0507A559DDAB9C41F3BCCABE88E4",
+    "actualSha256":"F4239FD618F8AAB491EFA6ED779A92A4472F0507A559DDAB9C41F3BCCABE88E4",
+    "read":"已读计划全部顶层内容，重点完整审核testDesign、candidateFindings、allowlists、executionAndAcceptance、边界与当前绑定。",
+    "originalV1Path":"tmp/data/delivery-20261021/archive-feature-coverage/plan-v1.json",
+    "originalV1Sha256":"F05958B3BEFAB70896DD797150CCDB8DBD90A4B184E563F2B094A9C08754B5CA",
+    "intentPath":"tmp/data/delivery-20261021/archive-coverage-intent-v1.json",
+    "intentSha256":"74843D0BB250B20FA88F4BB1C68CA3840A0A045B9C1403DF90964D70478E07AD",
+    "latestClarification":"用户当前重点是解压多卷、解压中文密码；Creator只生成可信夹具并保留已有健康control，不新增压缩功能。"
+  },
+  "bindingCheck":{
+    "referenceCount":42,
+    "matchedCount":42,
+    "mismatches":[],
+    "meaning":"plan-v2中intent引用、40项currentReadHashes及保留v1引用均逐项读取当前SHA并匹配；intent在两处引用按两条计。计划本体也匹配任务指定SHA。",
+    "stageA":[
+      {"path":"github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp","bytes":66428,"sha256":"2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703"},
+      {"path":"github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh","bytes":8893,"sha256":"BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D"}
+    ],
+    "additionalEvidence":[
+      {"path":"github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/7z/7zOut.cpp","sha256":"398781AA44084797AEFE322BA21EC5C8D63B27FFEF3E35058B948952BF871341"},
+      {"path":"github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Crypto/7zAesRegister.cpp","sha256":"8B9A5F93E5E8C373FFA58011C16EA3432ACFD74EBBA22DE3EAEE345AF74B0D59"}
+    ],
+    "git":"未运行；分支/HEAD仅为父冻结记录，未将其冒称本轮live重锁。"
+  },
+  "findings":{
+    "critical":[],
+    "required":[
+      {
+        "id":"R01",
+        "title":"选定fake的追加写限制会使真实7z健康夹具先失败",
+        "planLocation":"plan-v2.json:419-423（testDesign.fixtureReuse）、526-528（A-C01/A-C02）",
+        "sourceEvidence":[
+          {"path":"github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp","lines":"366-387","fact":"ZipExtractRemoteFileOps.write在第383行对offset!=file.size直接返回PROTOCOL，只允许尾部追加。"},
+          {"path":"github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/7z/7zOut.cpp","lines":"114-118、981-984","fact":"SDK先写32字节初始头，输出结束后Seek回_signatureHeaderPos并WriteStartHeader；这是创建7z的正常行为。"},
+          {"path":"github/mpv-android/app/src/main/jni/archive_7zip_create.cpp","lines":"325-327、344-357","fact":"真实ArchiveSplitOutputStream按定位后的volume_offset调用ops.write，允许SeekSet/Cur/End，不能靠修改Creator避开回写。"},
+          {"path":"github/mpv-android/app/src/test/cpp/archive_compress_test.cpp","lines":"108-124","fact":"现创建专用fake已有offset定位覆盖/必要扩容语义，可借用最小实现思路；无需改它或抽公共框架。"}
+        ],
+        "impact":"计划称现选fake只需少量输入/进度接线，但该fake按当前语义不能制备正常7z。若不先补，A-C01/A-C02会发生测试准备假失败；后续多卷/密码证据均不可评价。",
+        "minimalRevision":"仍只在archive_inspect_test.cpp内把现有同对象handle write补为有界offset覆盖/必要扩容并同步stat.size；保留shared_ptr对象身份、权限/路径、原故障注入和no-replace保护。先加一个小控制证明append、向前seek回写不改变无关字节及同handle stat一致，再走真实Creator。为夹具目录准备真实身份和必要父链；生成结束handle清空后再独立reset测量计数，不能清掉产品extract时的guard违规记录。原ZIP/identity矩阵继续回归。",
+        "acceptance":"单卷COPY和LZMA2健康链确实完成Creator→inspect→extract、路径/nativeIndex/逐字节一致、源与陌生对象保持、handles=0；准备失败仍单列HARNESS_PREPARATION_FAILED，不能当产品RED。",
+        "scope":"只修订测试计划及同一测试文件的fake，生产/第三方写白名单仍为空。"
+      },
+      {
+        "id":"R02",
+        "title":"三卷夹具需独立有效性判据后才能裁决多卷解压Finding",
+        "planLocation":"plan-v2.json:393-406（候选C2）、529-536（A-C03/A-C06与failures）",
+        "sourceEvidence":[
+          {"path":"github/mpv-android/app/src/main/jni/archive_7zip_create.cpp","lines":"260-289、316-338、344-363","fact":"Creator切分并回写各卷；返回OK/卷数量不能独立证明这些卷组成合法且可解码的完整归档。"},
+          {"path":"github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp","lines":"557-580、783-808","fact":"Bridge初始流确实是首个单卷对象，但有真实GetStream和全卷预开；源码疑点只是待复现候选，不能单凭首卷流结构宣判。"},
+          {"path":"github/mpv-android/app/src/test/cpp/archive_compress_test.cpp","lines":"225-281","fact":"现有创建测试仅magic/进度/卷数量等，不提供同一三卷样本的完整解码证明。"}
+        ],
+        "impact":"A-C01/A-C02只证明单卷链。若A-C03 inspect失败，仍可能是夹具生成/分卷回写、列表/命名、Host注册或真实多卷Reader问题；目前计划从单卷健康后直接把解压失败交为产品Finding，根因与合法输入前提尚未充分分离。",
+        "minimalRevision":"为A-C03及A-C06在同一测试文件增加明确FIXTURE_VALIDATED步骤：逐卷固定名称/顺序、真实长度与字节摘要、首卷签名、至少3卷且编码后实际字节跨卷，并证明同批字节能解出完整期待内容。最小可选做法是在独立ops里建立只供夹具校验的逻辑单流副本，用已通过的真实单卷Bridge校验同一批卷的逻辑字节及正确密码；该参考结果仅证明夹具有效，绝不能计作产品多卷PASS。产品主测必须仍从原始.001和未拼接卷列表经真实Bridge inspect/extract，并逐字节核对。也可用已有独立可信fixture证明，但不为此新下载/新增格式或CLI。",
+        "requiredClarification":"将计划“不预拼卷”明确限定为产品多卷主测；若连独立fixture oracle也不采用，就必须给另一种同等可复核合法性证明。不能用手工填成功snapshot或mock解码满足该门。",
+        "failureLedger":"oracle失败归FIXTURE/HARNESS_PREPARATION_FAILED，不定解压Finding；oracle成功而原始多卷主测失败，才保全可复现产品RED供Root独立Finding审核。每例输出START及唯一终态；按父任务要求首个失败后本轮后续A用例均显式NOT_RUN，保留原始失败/exit，不因打印过case名冒称执行。",
+        "scope":"仍闭合在阶段A两文件，不新增生产、第三方、格式或通用压缩矩阵权限。"
+      }
+    ],
+    "optional":[
+      {
+        "id":"O01",
+        "title":"把断言、逐例终态与4GiB资源门写成阶段A执行清单",
+        "location":"plan-v2.json:safetyAndResources、executionAndAcceptance A1；run_archive_host_tests.sh:32-49",
+        "fact":"现runner固定cxxflags没有NDEBUG，当前assert有效，ASan/UBSan及detect_leaks=1已启用；计划继承localCompletion资源合同但本节未重写4GiB值。当前脚本只输出目标级HOST_PASS，遇set-e首错即退出，新A例需更细记录。",
+        "recommendation":"执行者保持assert启用，可在测试文件增加NDEBUG编译保护；A-C01..06/A-S01..02有不含密码的START/终态和expected/actual，失败后后续NOT_RUN；root每次heavy前重查>=4GiB及单heavy、单writer。该项落实已有父合同，不要求新资源探针框架或改更多文件。"
+      }
+    ]
+  },
+  "findingCounts":{"critical":0,"required":2,"optional":1},
+  "confirmedPlanStrengths":[
+    "用户重点已正确收敛为多卷解压、中文密码解压及组合；Creator仅生成可信输入，首批不是一般压缩新功能。",
+    "A-C01 COPY单卷→A-C02 LZMA2单卷→A-C03真实三卷→A-C04 ASCII/he=true→A-C05 BMP中文/he=true→A-C06中文三卷的递进有助分离闭包、密码与跨卷问题。A-S01/A-S02依赖对应合法正例，不能拿坏夹具负例关门。",
+    "阶段A只写archive_inspect_test.cpp和run_archive_host_tests.sh；B阶段密码容器/UI/JVM扩展、28组合、非BMP、RAR5及新ZIP/RAR格式样本均不自动准入。递延B中testQaSeamDebugUnitTest命令不属于本次执行结论，后续若准入应按当前真实testDefaultQaUnitTest映射重锁，不能照抄执行。",
+    "当前runner已编译Crypto目录，但静态库只显式拉取7z/Zip/Copy/Lzma/Lzma2注册，7zAES注册对象尚未强制进入链接。whole-archive SDK静态库并去掉重复显式exports/register对象，是白名单内合理的注册闭包补足；不能把未拉注册的失败说成产品不支持密码。",
+    "archive_inspect目标已有Bridge、ArchiveSingleFileTransaction、sha256、SMB IO和目录guard；只需在该目标补Creator并保留真实SDK整体链接。不能把archive_compress目标的生成控制误称已执行解压事务。",
+    "对象绑定fake已有shared_ptr handle、stat_handle、rename_handle_no_replace、unlink_handle及guard记录，可原位补能力，不必复制一个通用fake或改生产默认拒绝。",
+    "提取请求必须来自真实inspect返回的完整entries/nativeIndex/volume snapshots，再从实际ops取得root/父链/目标状态；保留卷顺序与路径对应，不能默认身份、漏skipped entry或把合成.z01四字节夹具当真实分卷成功。",
+    "密码分层正确：Host的uint16_t→SDK BSTR行为只证明本地Native层；不证明Java CharArray/JNI临时副本、SMB、UI中文输入或第三方工具互操作。源码对称既不能断言中文已通过，也不能断言不支持。",
+    "错/无密码前有正确密码控制；缺/截断/损卷要区分预检失败与解码后发现，核当前未提交temp回滚、源卷/陌生目标不变，不一概强迫所有损坏首写前零IO。",
+    "真实解压失败之后只交Finding/独审/新生产Freeze；tests-only范围不允许直接修改Native流、Reader、第三方handler或冻结身份/状态所有权合同。"
+  ],
+  "minimalRevisionChecklist":[
+    "修订fixtureReuse，明确同对象随机定位写和size一致性及小控制，不只写输入/进度接线。",
+    "补三卷及中文三卷的FIXTURE_VALIDATED判据、独立oracle与产品主测边界，区分夹具失败和产品RED。",
+    "落实逐case START/唯一终态、首错后其余NOT_RUN、断言有效与原始失败保全。",
+    "由root独立新Scope/Freeze更新A在Root闭环后/S4前的局部顺序；本审核仅指出所需修订，不作执行或实施准入裁决。"
+  ],
+  "boundariesAndCurrentState":{
+    "latestUserOverride":"root已转达新的AGENTS规则：默认Codex原生终端+rg/rg --files读取当前源码，不自动初始化/同步CodeGraph，保留.codegraph。此最新用户规则覆盖旧文档的自动sync条款；本审核未执行Graph/LSP操作，也不因未sync阻塞。",
+    "rootStatus":"依主编排最新通知：Root完整JVM和Debug已实际后验通过，最终代码review正在封，正式文档待同步。本审核未重新验证这些动态结果，也没有沿用计划中旧Debug失败叙述作当前阻断。",
+    "sourceOwnership":"Root新测试源B594/991不在本A两文件修改范围；本审核没有改任何app文件，不触root固定输入。未来A执行仍需root记录当前精确输入/WIP。",
+    "rollback":"未来测试修改只逆转本片可归属diff，不整文件覆盖既有WIP；项目tmp/data唯一run保留完整log/hash/fixture来源和首错，失败证据先保全再按owned manifest收尾。无NAS/设备/用户媒体或Registry回滚。",
+    "noOutcomeInflation":"本审核不代表任何业务测试、build、JNI、SMB/UI、设备、候选、RC/Final或交付PASS；RAR5和原始多卷流均仍是待合法样本实测的候选。"
+  },
+  "executionByReviewer":{
+    "tests":"NOT_RUN",
+    "build":"NOT_RUN",
+    "probes":"NOT_RUN",
+    "git":"NOT_RUN",
+    "devices":"NOT_RUN",
+    "codegraphSync":"NOT_RUN，且最新用户规则不要求自动运行",
+    "appChanges":false,
+    "formalMarkdownChanges":false,
+    "progressChanges":false,
+    "ownedOutputOnly":"tmp/data/delivery-20261021/archive-feature-coverage/independent-plan-review-v1.json"
+  },
+  "decisionScope":"作者外独立计划审核：2项Required修订后复审；不签实施准入，不授权生产修复。",
+  "gatedCandidateSha":"NOT_CREATED",
+  "rcFinal":"BLOCKED",
+  "unattendedMultiEndpointDelivery":"BLOCKED"
+}

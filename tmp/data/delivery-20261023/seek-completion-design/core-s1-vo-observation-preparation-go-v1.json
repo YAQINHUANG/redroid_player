@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "status": "GO_MINIMAL_REAL_VO_TEST_OBSERVATION_WITHIN_FROZEN_S1",
+  "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "basis": ["core-s1-preparation-independent-review-v2.json", "tmp/data/seek-completion-build/core-s1-test-preparation-01/test-interface-gaps-v1.json"],
+  "writer": "s6_code_sol61_high_1023_resume gpt-6.1-sol high",
+  "writeAllowlist": ["build_assets/mpv_seek_completion/seek-completion-v1.patch", "build_assets/mpv_seek_completion/source-lock-v1.json", "build_assets/mpv_seek_completion/materialize_and_build.py"],
+  "scope": "仍为已冻S1因果基底test-only观察准备；只在12允许源码内的vo.c/vo.h及必要原门接线补真实frame/reset trace与锁外有界gate。不能新第13路径/第六第一方文件、公开client API、普通命令、持久状态或生产完成机制。",
+  "design": "按Medium最窄需求核实际source，记录真实queued/局部frame生命周期、锁外draw+flip进入返回和RESET实际取批次/调用返回/局部清理点；frame/reset/VO身份来自实际对象和真实事件，不能在frame仍活跃时伪造retired。只在test宏下、真实锁外点允许独立socket有界arm/release；未配置门时保原行为。别在锁内等待/持有已释放对象、修改生产时序或制造成功。",
+  "counterBoundary": "计数起点只在后续真实新机制存在后落实冻结test-only控制；现在保持NOT_READY，不为无实现的counter编假响应或新公开setcounter命令。",
+  "execution": "先实现最小gate/trace并和Medium同步精确接口，闭窗给独立差分审查；当前不启动deps物化/configure/build/link/Host。V2已审的六依赖/21步骤构建入口保持原逻辑，不做无关改动。Root随后将真实构建交Sol6.1 medium执行。",
+  "priority": "另有真实ZIP无密码错误码Finding正作新计划独审，冻结后由同High先修该最小Native生产问题；Core test-only写窗可以先闭合，不能与受审/执行中的Core资产并行修改。",
+  "safety": "原库/原第三方源/默认jniLibs/app/MD/设备/NAS/旧任务/Git只读；旧Core01失败和新02未patch基底均保。完整因果业务RED前不实现新命令成功机制。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

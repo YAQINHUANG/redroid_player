@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:26.283Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="cancel_dropsAlreadyPostedAction" classname="is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest" time="0.0"/>
+  <testcase name="multipleSchedule_runsActionOncePerFlush" classname="is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "status": "ROUTING_REAL_RED_DRAW_FIXTURE_FAILURE",
+  "counts": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "gradleExit": 1,
+  "rawHelperExit": 1,
+  "terminalExit": 1,
+  "originalSourceUnchanged": true,
+  "routing": {
+    "state": "REAL_ORIGINAL_SOURCE_RED",
+    "test": "detailHeaderBlank_rootDispatchReachesRealPlayerExactlyOnce",
+    "point": [
+      2.0,
+      622.0
+    ],
+    "detailTop": 616,
+    "expectedPlayerActions": [
+      0,
+      1
+    ],
+    "actualPlayerActions": []
+  },
+  "draw": {
+    "state": "FIXTURE_FAILURE_NOT_BUSINESS_RED",
+    "firstError": "getStyle(...) must not be null",
+    "location": "RecordingCanvas.drawRect:47 from actual TimelineStripView.onDraw:349",
+    "cause": "Actual Robolectric 4.11.1 ShadowPaint default style field is null; getAlpha reads independent zero field while setColor only stores ARGB. This was verified from the exact run jar bytecode.",
+    "next": "Remove noncontractual style read; retain observed ARGB/raw alpha/bounds, positive-control nonzero ARGB, then new draw-only input. No source constants substituted."
+  },
+  "sourceBinding": {
+    "sourceFiles": 1931,
+    "sourceBytes": 166357894,
+    "manifestSha256": "1b52656ac2da84343bd714fcc0712f9618fb5184e7a2632d9f24ff33255a2126",
+    "packageSha256": "3327d2b17c047f68f4cb124a9ba3dfcd4e496ca0aa3edcdd3772e4d1da4e0f2c",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "stopped": true,
+  "productionChanges": 0,
+  "deviceNativeGit": "NOT_RUN"
+}

@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "bash",
+    "./gradlew",
+    ":app:testDefaultQaUnitTest",
+    "--offline",
+    "--no-daemon",
+    "--rerun-tasks",
+    "--no-build-cache",
+    "--no-configuration-cache",
+    "--max-workers=1",
+    "--info",
+    "--stacktrace",
+    "--tests",
+    "is.xyz.mpv.timeline.TimelineMetricsTest",
+    "--tests",
+    "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/snapshot/github/mpv-android",
+  "environment": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/home",
+    "GRADLE_USER_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/gradle-home",
+    "ANDROID_USER_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/android-user",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/xdg-data",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/tmp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/tmp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/tmp",
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-amd64",
+    "ANDROID_HOME": "/home/huang/android-sdk",
+    "ANDROID_SDK_ROOT": "/home/huang/android-sdk",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "JAVA_TOOL_OPTIONS": "-XX:+PerfDisableSharedMem -Djava.io.tmpdir=/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/tmp -Duser.home=/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/home -Drobolectric.offline=true -Drobolectric.dependency.dir=/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s5-timeline-window/green-target-02/robolectric-jars"
+  },
+  "startEpoch": 1792672420.0617893,
+  "runnerSha256": "5002bb8982c975632e54bf267c06f99e450ea7845d667c768008269ae123eea4"
+}

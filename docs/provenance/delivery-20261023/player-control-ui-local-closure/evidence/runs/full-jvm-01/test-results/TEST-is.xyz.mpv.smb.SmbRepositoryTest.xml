@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbRepositoryTest" tests="30" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:16:25.356Z" hostname="PC-Qin" time="0.668">
+  <properties/>
+  <testcase name="动态JSON空白格式的错误对象仍按错误码处理" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.02"/>
+  <testcase name="属性查询超时保留Native错误码" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.015"/>
+  <testcase name="verify_trash无权限时返回PERMISSION_DENIED" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.019"/>
+  <testcase name="文本根目标零metadata访问且非根空文件名只允许一次stat" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.02"/>
+  <testcase name="删除未播放文件正常调用smbUnlink" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.018"/>
+  <testcase name="目录查询保留Native稳定错误码" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.025"/>
+  <testcase name="新建文件夹成功返回OK" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.019"/>
+  <testcase name="非根空名及非法请求路径不能取得根身份例外" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.027"/>
+  <testcase name="根目录缺失身份不可用但不能伪造身份默认值" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.02"/>
+  <testcase name="Native同一次调用返回的目录错误对象优先于全局last-error" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.019"/>
+  <testcase name="移动到回收站成功返回OK" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.026"/>
+  <testcase name="移动正在播放文件到回收站返回FILE_IN_USE" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.025"/>
+  <testcase name="重命名和新建拒绝目录穿越" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.021"/>
+  <testcase name="所有破坏性操作在仓库层拒绝空路径和共享根" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.018"/>
+  <testcase name="根stat例外不能泄漏到根或非根目录列表" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.021"/>
+  <testcase name="持久化根子路径穿越时不得注入Native" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.017"/>
+  <testcase name="非空合法名称保留现有文件目录及类型兼容控制组" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.019"/>
+  <testcase name="重命名冲突返回ALREADY_EXISTS" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.016"/>
+  <testcase name="根空名只接纳原始整数目录类型且不能使用旧目录字段回退" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.037"/>
+  <testcase name="总大小计算拒绝不安全路径且不访问Native" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.022"/>
+  <testcase name="删除正在播放文件返回FILE_IN_USE" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.02"/>
+  <testcase name="根目录仍拒绝非法身份大小及时间戳" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.035"/>
+  <testcase name="根和非根空白非法名称及缺失名称仍拒绝" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.052"/>
+  <testcase name="正常属性JSON中的文本errorCode不得被误判" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.018"/>
+  <testcase name="Native同一次调用返回的属性错误对象优先于全局last-error" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.016"/>
+  <testcase name="合法配置根空名目录必须保留原始身份" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.018"/>
+  <testcase name="总大小计算空目录返回零" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.017"/>
+  <testcase name="删除非空目录返回NOT_EMPTY" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.02"/>
+  <testcase name="根注入在配置闸门内重新读取最新DAO快照" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.02"/>
+  <testcase name="verify_trash成功时返回OK" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

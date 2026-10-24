@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-24T13:09:12.4939865Z",
+  "kind": "INDEPENDENT_UNFINISHED_WORK_CHECKPOINT_REVIEW",
+  "reviewer": "checkpoint_review_sol61_xhigh_1024",
+  "scope": "仅复核用户明确授权的未完成工作检查点备份安全、必要输入和证据边界；不是功能代码终审、候选准入或Release验收",
+  "verdict": "APPROVE_LIMITED_WIP_SNAPSHOT_IF_FINAL_GUARDS_PASS",
+  "critical": 0,
+  "required": 0,
+  "approvalPrecondition": "最终重建manifest与实际暂存区必须排除已发现的原始Set-Cookie文件，并通过精确路径与新增报告核对；此前旧manifest不构成最终提交准入",
+  "baseline": {
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "upstream": "origin/codex/tl-perf-01-stage1-20260903",
+    "upstreamSha": "32db9a0440f7a5ba237477dafdacb7399239a961"
+  },
+  "authorizationBoundary": [
+    "当前用户明确commit和push授权只覆盖本次工作区检查点备份",
+    "不解除产品暂停，不授权继续整改、重测试、设备或NAS写入、第三方仓修改、发布或merge",
+    "原交付门保持BLOCKED；不得将检查点提交当候选或测试通过"
+  ],
+  "reviewedManifest": {
+    "path": "tmp/data/checkpoint-commit-20261024/candidate-manifest.json",
+    "initialFileCount": 4155,
+    "initialBytes": 115870616,
+    "initialStagePathCountIncludingManifest": 4156,
+    "duplicateStagePaths": 0,
+    "missingStagePaths": 0,
+    "note": "已检查旧候选清单及修订后的精确排除选择脚本；Root仍须在新增本报告与README后重建清单并核对最终暂存区"
+  },
+  "checks": [
+    {
+      "name": "范围与第三方边界",
+      "status": "PASS_LIMITED",
+      "detail": "65个已跟踪修改、新源码测试和四个owned Core资产均可归属当前未完成工作；清单没有github/libmpv、github/libsmb2、github/mpvKt或.git路径；未跟踪测试SO与独立旧timeline-v2-stage0c未纳入"
+    },
+    {
+      "name": "Core及R1必要小型输入",
+      "status": "PASS",
+      "detail": "18个未跟踪Core冻结输入、候选C测试源、四个Core资产与R1固定小型runner输入已覆盖；既有mpv-vaapi-android.patch由HEAD继承，不要求重复列入增量清单；不保证脱离原依赖和构建环境即可重建"
+    },
+    {
+      "name": "换行属性",
+      "status": "PASS_LIMITED",
+      "detail": ".gitattributes保留两个现有shell的LF规则；新增delivery provenance、tmp/data和Core资产的-text规则保留已冻结原始字节，不修改原第三方源码"
+    },
+    {
+      "name": "正式归档内二进制归属",
+      "status": "PASS_LIMITED",
+      "detail": "378个压缩分卷或bin文件共3232670字节，全部位于archive-extraction-coverage和sevenzip-split-stream-local-closure两个正式归档；manifest和fixture清单可归属合成测试夹具。它们不等于APK或用户媒体，不能声称所有二进制都被排除"
+    },
+    {
+      "name": "文本秘密检查",
+      "status": "PASS_AFTER_EXCLUSION_REQUIRED_BY_FINAL_GUARD",
+      "detail": "按清单实际读取文本，JWT与窄cookie赋值模式无命中；11个强格式命中为qa-task文件名或合成sentinel；18个凭据字段为16处授权或说明文本及2处公开fixture密码；扩展响应头模式发现一份文件含3处实际Set-Cookie，已要求精确排除且不得改写原件。未发现其他确认私有凭据，但这不是完整安全审计"
+    },
+    {
+      "name": "检查点说明",
+      "status": "PASS_LIMITED",
+      "detail": "README保留ZIP、Auth、Core的失败与未运行计数、缺Vulkan头文件、无候选和交付BLOCKED；保留正式小型fixture范围。最终README和Markdown检查由Root及文档审核结果再绑定"
+    }
+  ],
+  "correctedFindings": [
+    {
+      "id": "CP-SECRET-01",
+      "severity": "Required",
+      "path": "tmp/data/delivery-20261021/archive-format-coverage/runs/g0-g3-reference-01/acquire/tool-input-manifest.json",
+      "lines": [
+        21,
+        51,
+        87
+      ],
+      "issue": "存在原始Set-Cookie响应头；本报告不复述任何cookie内容",
+      "resolution": "已核对prepare_checkpoint.py对该精确路径执行continue排除；原件原位保留",
+      "closure": "仅在最终manifest与暂存区确认该路径不存在后生效"
+    },
+    {
+      "id": "CP-CLOSURE-01",
+      "severity": "Required",
+      "issue": "四个Core资产依赖未跟踪tmp输入和候选C源，不能仅提交四资产后宣称输入备份完整",
+      "resolution": "18个锁输入和候选C及R1固定输入已纳入；既有基线patch继承已核对"
+    },
+    {
+      "id": "CP-SCOPE-01",
+      "severity": "Required",
+      "issue": "正式证据目录包含必要小型二进制夹具，不能笼统声称全部fixtures或二进制都排除",
+      "resolution": "README已明确保留正式小型合成夹具并按manifest界定范围"
+    }
+  ],
+  "knownProductState": {
+    "source": "tmp/data/delivery-20261023/pause-20261023T154232Z/pause-checkpoint.json",
+    "zip": {
+      "pass": 6,
+      "fail": 1,
+      "notRun": 25
+    },
+    "auth": {
+      "notRun": 12
+    },
+    "core": {
+      "pass": 4,
+      "fail": 1,
+      "notRun": 16,
+      "failure": "缺少vulkan/vulkan.h，未自动重试"
+    },
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "finalGuards": [
+    "重建manifest并把本报告、最终README及相关检查报告纳入",
+    "精确确认Set-Cookie文件、测试SO、第三方原仓和旧timeline-v2-stage0c未暂存",
+    "确认暂存路径等于最终精确白名单；保留被排除文件原件",
+    "最终snapshot检查与diff检查只属于检查点备份，不得改写产品状态"
+  ],
+  "notRun": [
+    "业务Host/JVM测试",
+    "Gradle或APK构建",
+    "ADB、设备、NAS或SMB操作",
+    "功能及性能验收",
+    "Release与候选准入",
+    "commit、push或其他Git mutation"
+  ],
+  "ownWrites": [
+    "docs/provenance/delivery-20261024/workspace-checkpoint/independent-checkpoint-review.json"
+  ],
+  "stagedWhitespaceAddendum": {
+    "reviewedUtc": "2026-10-24T13:14:28.5448130Z",
+    "scope": "仅判断原始证据与补丁数据的空白检查属性；不审核产品功能，不修改证据原始字节",
+    "verdict": "APPROVE_MINIMAL_DATA_SEMANTIC_ATTRIBUTES_WITH_CURRENT_MARKDOWN_DEFAULT_GUARD",
+    "critical": 0,
+    "required": 0,
+    "precondition": "仅对两个原始证据树和单个seek-completion-v1.patch关闭空白告警；本轮新写正式README必须恢复默认空白检查；生产与测试源码、Core py/json维持原默认",
+    "firstFailure": {
+      "command": "git diff --cached --check",
+      "exitCode": 2,
+      "rawLog": "tmp/data/checkpoint-commit-20261024/staged-diff-check.txt",
+      "rawOutputBytes": 278751195,
+      "handling": "原位保留，未输出日志内容，未trim或改写原始证据"
+    },
+    "classification": {
+      "source": "tmp/data/checkpoint-commit-20261024/staged-whitespace-classification.json",
+      "basis": "已读取Root按错误位置汇总的分类JSON，未重新展开原日志",
+      "affectedFiles": 923,
+      "evidenceOccurrences": 1546819,
+      "singlePatchOccurrences": 34,
+      "productionOrTestSourceOccurrencesReportedByRoot": 0,
+      "independentPatchObservation": "只读统计seek-completion-v1.patch恰有34行仅含单个空格，符合统一diff的空白上下文行语法，与Root分类计数一致"
+    },
+    "rationale": [
+      "冻结历史证据和输入按原始字节保存，CRLF或原始尾空白属于记录数据，不应为使格式检查通过而改写摘要所绑定的原件",
+      "统一diff中只含前缀空格的上下文行表示原源文件的空行；对补丁文件自身进行源代码尾空白规则检查会产生语法性误报",
+      "精确路径属性仅改变Git对数据文件的告警，不改变diff内容或原始字节；不能扩展至生产源码或整个build_assets目录关闭检查",
+      "裸whitespace会开启Git所知所有潜在空白错误；恢复原默认应用!whitespace，不能误用裸set"
+    ],
+    "minimalAttributeProposal": [
+      "/docs/provenance/delivery-*/** -text -whitespace",
+      "/tmp/data/** -text -whitespace",
+      "/build_assets/mpv_seek_completion/** -text",
+      "/build_assets/mpv_seek_completion/seek-completion-v1.patch -whitespace",
+      "/docs/provenance/delivery-20261024/workspace-checkpoint/*.md !whitespace"
+    ],
+    "corePythonAndJson": "维持原默认空白检查；现有分类无其错误，不加cr-at-eol也不关闭whitespace",
+    "finalVerificationOwner": "Root负责修改attrs、重建manifest、精确重新暂存、核对代表路径属性并执行一次新的全量暂存diff--check；本Agent未执行这些Git mutation或重跑检查",
+    "reference": {
+      "url": "https://git-scm.com/docs/gitattributes",
+      "sections": [
+        "DESCRIPTION: !attribute restores Unspecified",
+        "Checking whitespace errors: Set/Unset/Unspecified semantics"
+      ]
+    },
+    "productStateUnchanged": "GATED_CANDIDATE_SHA=NOT_CREATED; RC/Final NOT_COMPLETED; UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED"
+  }
+}

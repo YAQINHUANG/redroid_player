@@ -1,0 +1,27 @@
+[
+  {
+    "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+    "sha256": "B765AB09C486D12E69BAA37666DA59E55E4E3CD5CDC532BCFA0345A3B9364D00",
+    "copySha256": "B765AB09C486D12E69BAA37666DA59E55E4E3CD5CDC532BCFA0345A3B9364D00"
+  },
+  {
+    "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompression.kt",
+    "sha256": "B26A2B710A7634BB3B47573320CEFABA6AF9C5BBA8E6A54BCF04DDF5DFE4C5BB",
+    "copySha256": "B26A2B710A7634BB3B47573320CEFABA6AF9C5BBA8E6A54BCF04DDF5DFE4C5BB"
+  },
+  {
+    "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt",
+    "sha256": "A8F98A23553D8FD3E9FE5B6846AD6F41EDD3654CB76C87F70E1212B255AEAA06",
+    "copySha256": "A8F98A23553D8FD3E9FE5B6846AD6F41EDD3654CB76C87F70E1212B255AEAA06"
+  },
+  {
+    "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserArchiveConflictTest.kt",
+    "sha256": "5DC47A4CCACC994A1D249CD2EF7009480371D04EB4306A0247FA6FA8D4B9B879",
+    "copySha256": "5DC47A4CCACC994A1D249CD2EF7009480371D04EB4306A0247FA6FA8D4B9B879"
+  },
+  {
+    "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/fileoperation/FileOperationManagerArchiveTest.kt",
+    "sha256": "25648C2221DB09B1E9ABB54C2933F356620C83844E0438487769E1B2DC4DC5AF",
+    "copySha256": "25648C2221DB09B1E9ABB54C2933F356620C83844E0438487769E1B2DC4DC5AF"
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T13:43:26.8955090Z",
+  "scope": "X-ARCHIVE-EXTRACTION-COVERAGE-20261021-V3",
+  "freeze": "C5-ARCHIVE-EXTRACTION-COVERAGE-20261021-V3",
+  "failedRun": "stage-a-run-02",
+  "exitCode": 1,
+  "classification": "HARNESS_C_CPP_Z7_ST_ABI_MISMATCH_NOT_PRODUCT_RED",
+  "actualCases": "legacy identity 56/0; A-H01 PASS; A-C01 COPY real roundtrip PASS; A-C02 ASan allocation-size-too-big FAIL_UNTERMINATED; remaining8 NOT_RUN",
+  "firstError": "ASan allocation-size-too-big 0x723394902080, MyAlloc/AlignOffsetAlloc/MtDec_ThreadFunc2/Lzma2DecMt_Decode/NLzma2::CDecoder::Code/Bridge.extract",
+  "confirmedCause": "Host g++ has Z7_ST but gcc does not; CLzma2DecMtProps layout and Init writes differ, causing C/C++ ABI mismatch. Production Android.mk C/C++ both already Z7_ST",
+  "evidence": [
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/C/Lzma2DecMt.h",
+      "sha256": "50FB480895F4EFEE2E985A4B6DCC497A481CF68A414F7D48ED40B3A8EE12C145"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/C/Lzma2DecMt.c",
+      "sha256": "0C5A64D98836A79A115371480D39B96ABF7412DE41888AC119D606AA5AC17A81"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Compress/Lzma2Decoder.cpp",
+      "sha256": "EA464B3402BFD552C7D8CE1E3B53ABC89FC692F348B7B88932C1FEE223501968"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Android.mk",
+      "sha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/host.log",
+      "sha256": "EBC081FDB814C45CCC99A258809213B01969FB7FDE98F61C27847D6C7057F68A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-02/classification.json",
+      "sha256": "42C00F8B2AE40B3174F9EBE2D4C2D64320ED7AA4B291D701BDFCE9D229C8BCD5"
+    }
+  ],
+  "testReviewRequired": "extract_fixture在inspect后调用reset_mutations会清本次inspect观察，必须移到inspect前handles0，整次产品链保持观测",
+  "fixtureEvidenceGap": "run02 fixture-manifest为空，单卷/早期reference未在decode前保存；原字节NOT_PRESERVED，不补造或把后续重新生成样本称原样",
+  "allowedExactRepairs": [
+    "runner gcc SDK command adds -DZ7_ST, aligning production; no SDK/production edit",
+    "extract_fixture reset only before first product inspect when handles=0, no reset during same inspect→extract",
+    "reuse fixture saving for every created fixture and independent reference before any real decode; CREATED_NOT_VALIDATED first, VALIDATED only after actual reference success; preserve source/volume bytes and identity/hash"
+  ],
+  "authorOutsideStaticReview": "Sol6.1 xhigh亲读确认三项静态可实施0C/0R，仅实施方案不冒称run03通过",
+  "scopeUnchanged": "Only the same two test files; no production or SDK change, sanitizer/assert/wholearchive intact",
+  "rerun": "New stage-a-run-03 after exact fixes, fresh source package/mirror and >=4GiB, singleheavy. Preserve raw runs01/02, posthash sidecars and failure work. Stop first new failure, no unchanged retries",
+  "sourceWindow": "CLOSED_FROM_RUN02_BEFORE_REPAIR",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

@@ -1,0 +1,707 @@
+{
+  "schemaVersion": 1,
+  "planId": "ARCHIVE-FEATURE-COVERAGE-20261021-V1",
+  "language": "zh-CN",
+  "status": "DRAFT_PENDING_AUTHOR_EXTERNAL_REVIEW_AND_LOCAL_FREEZE",
+  "authorRole": "Sol6.1 xhigh 只读覆盖审核与计划子代理",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-21",
+      "change": "核查真实能力与现有测试缺口，提出先两文件tests-only健康控制和真实往返，再按结果裁决的分阶段计划；RAR5/分卷流疑点均仅静态待复现，未实现、未运行。"
+    }
+  ],
+  "authorization": {
+    "intentPath": {
+      "path": "tmp/data/delivery-20261021/archive-coverage-intent-v1.json",
+      "sha256": "74843D0BB250B20FA88F4BB1C68CA3840A0A045B9C1403DF90964D70478E07AD",
+      "bytes": 1857
+    },
+    "userQuote": "压缩和解压缩、分卷、带密码、带中文密码的压缩功能，也要审核和测试",
+    "inheritedParentFreeze": "C5-DELIVERY-REMEDIATION-20261011-32db9a04-V1",
+    "inheritedSequenceFreeze": "C5-DELIVERY-LOCAL-COMPLETION-20261021-32db9a04-V2",
+    "proposedFreeze": "C5-ARCHIVE-FEATURE-COVERAGE-20261021-V1",
+    "freezeState": "PENDING_INDEPENDENT_REVIEW_AND_LOCAL_C4_C5",
+    "currentPermission": "仅只读核查及唯一新增本plan-v1.json；本轮不执行Git、测试、构建、探针、CodeGraph sync、设备或网络动作。",
+    "afterFreeze": "首批只准入阶段A两份tests-only白名单，先真实SDK/Bridge/Transaction/Crypto闭包→普通单卷健康control→分卷/ASCII/中文密码真实往返。其余测试修改由主编排逐阶段显式纳入Freeze。任何生产缺陷另建真实Finding、最小修复计划、独审和补充Freeze；不得借Root/TXT或测试scope修改生产Native。",
+    "scheduling": "先等待当前Root固定源码完整门闭合和writer交接；主编排可按新增用户必测范围单独独审/Freeze tests-only阶段A，不必等到S7才取得第一批真实反证。阶段A仅修改archive_inspect_test.cpp与现有Host runner，不与S4 Native写入或其他重任务并行；不改变S4→S5→S6既有顺序，若提前准入由主编排显式补充排程。其余综合覆盖留S7或另行独审准入，不能因本计划自动获权。",
+    "noNewFeatures": "不新增ZIP/RAR创建、格式、第三方依赖、CLI、账户、后台并发模型或UI头部加密开关。",
+    "models": {
+      "planReview": "gpt-6.1-sol xhigh",
+      "tests": "gpt-6.1-sol medium",
+      "productionRepair": "gpt-6.1-sol high，仅新Finding获独审及Freeze后",
+      "documents": "gpt-6-luna max"
+    }
+  },
+  "baseline": {
+    "git": "本子任务按显式限制未运行任何Git；分支/HEAD仅继承主编排现有基线，执行前由主编排重新绑定。",
+    "inheritedBranch": "codex/tl-perf-01-stage1-20260903",
+    "inheritedHead": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "currentReadHashes": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+        "bytes": 15044
+      },
+      {
+        "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+        "sha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1",
+        "bytes": 45170
+      },
+      {
+        "path": "docs/PROJECT-AGENT-OVERLAY.md",
+        "sha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0",
+        "bytes": 3386
+      },
+      {
+        "path": "docs/PROJECT-PROGRESS.md",
+        "sha256": "187FCAE084EB49FFBC897F2C1A9D80B0E615DD7EC5C282ABE8171A6989CB70D1",
+        "bytes": 263887
+      },
+      {
+        "path": "docs/design/06-产品需求规格PRD.md",
+        "sha256": "90BB0694E92503102C94C405DDF007D22F438589C655B79F3FAD5F8C5AF571B2",
+        "bytes": 11937
+      },
+      {
+        "path": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+        "sha256": "45A27A55D92642A9858EEB8B94144779BF304C80AA97555C6BDF942D9BC2EEA4",
+        "bytes": 63917
+      },
+      {
+        "path": "docs/superpowers/specs/2026-08-05-smb-7z-compress-text-editor-design.md",
+        "sha256": "AFFF992196F44B27BA4EEB3C60F272FA2B1190282AE5A140CAE761B51EF7AA69",
+        "bytes": 45110
+      },
+      {
+        "path": "docs/superpowers/plans/2026-08-05-smb-multipart-archive-extraction.md",
+        "sha256": "6647E2F443FC4ACF3430F7E7261EC02737641A95E4BE0961E858C04185B050B8",
+        "bytes": 31497
+      },
+      {
+        "path": "tmp/data/delivery-20261021/archive-coverage-intent-v1.json",
+        "sha256": "74843D0BB250B20FA88F4BB1C68CA3840A0A045B9C1403DF90964D70478E07AD",
+        "bytes": 1857
+      },
+      {
+        "path": "tmp/data/delivery-20261021/local-completion-plan/local-c4-c5-freeze-v2.json",
+        "sha256": "B908BF892E1A62C354D04C4AB9E31DC8350700F99A30AD9E579F22581FB22D35",
+        "bytes": 1392
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+        "sha256": "9111465529BF34E4CC91F1890BB177542AF7C490CDD343E96FFA7A43162937A3",
+        "bytes": 86812
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompression.kt",
+        "sha256": "B26A2B710A7634BB3B47573320CEFABA6AF9C5BBA8E6A54BCF04DDF5DFE4C5BB",
+        "bytes": 17260
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionExecutor.kt",
+        "sha256": "56CD21347443567040D2391C42D93A0643439288A1F00FE2632464F476EA9E1A",
+        "bytes": 7978
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionSubmissionGate.kt",
+        "sha256": "F80B12D1E73967F84B50DA1D7491E81A1498273A493E99D3318A37A57727A82A",
+        "bytes": 1433
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchivePasswordSecret.kt",
+        "sha256": "AD8B8C5C2A0EA803B5E02309C91938AE681C3CD76E3F6FCF1DDC5A04E45B40D1",
+        "bytes": 842
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveVolumeResolver.kt",
+        "sha256": "02B744D01B5BC7BE3B696F8DBDC522D645272559DCFD32520A0050FDB3AB9C59",
+        "bytes": 5593
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt",
+        "sha256": "A8F98A23553D8FD3E9FE5B6846AD6F41EDD3654CB76C87F70E1212B255AEAA06",
+        "bytes": 49616
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+        "sha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+        "bytes": 72800
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+        "sha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+        "bytes": 13677
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/main.cpp",
+        "sha256": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+        "bytes": 117294
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_create.cpp",
+        "sha256": "1E7EDFDFE539939105CDC84B58114D6F69A8FE81DD418645F2913CC667EFB6A2",
+        "bytes": 25312
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+        "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4",
+        "bytes": 70209
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_volume_transaction.cpp",
+        "sha256": "4AAC6695EEC873AB07056C327B9A0BE60844C269D4F4B516CCE27A91C4E5D3EF",
+        "bytes": 18868
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_transaction.cpp",
+        "sha256": "71546D072F4E5C36894F6C6ABBBB1079F1BF04B5F1EFFBA3E2D05D658F010C5C",
+        "bytes": 25437
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_extract.cpp",
+        "sha256": "F0F3B54D210A43BA21E5ED5A445FD2A908F70084C0A3798C2730D573699EE760",
+        "bytes": 769
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/Android.mk",
+        "sha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80",
+        "bytes": 5356
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/Android.sources.mk",
+        "sha256": "7F9FB2C43409C08603CA742194AD37A22E4E25A5725253C89494C27BA73063B4",
+        "bytes": 2132
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Rar/Rar5Handler.cpp",
+        "sha256": "B5EDD943D1A5D3E757FF8043CBC3A7D2ED1EA3D66805BA77981527977517EE50",
+        "bytes": 89458
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_compress_test.cpp",
+        "sha256": "49C762BBE24961AE543028C403028F7A2F9B9420FD86C47D215679B8ABF9E4F0",
+        "bytes": 12408
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "sha256": "2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703",
+        "bytes": 66428
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_password_security_test.cpp",
+        "sha256": "DA48D4F1C24C65ADF2DD388DFC6B96025ECB3D2F06AB8ED8C09B2470FDFAA785",
+        "bytes": 480
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "sha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D",
+        "bytes": 8893
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchivePasswordSecretTest.kt",
+        "sha256": "2A246E46BB91CCE5B2A4748DBE878BD5A8E4E6E22263BDD66A7628EE8A55C0EC",
+        "bytes": 1333
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveVolumeResolverTest.kt",
+        "sha256": "EB9CFC73DF1F2563E090EA896FBA0090A5DB36BFC84955FCD685005968DD7481",
+        "bytes": 4707
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+        "sha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98",
+        "bytes": 29762
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserArchiveConflictTest.kt",
+        "sha256": "5DC47A4CCACC994A1D249CD2EF7009480371D04EB4306A0247FA6FA8D4B9B879",
+        "bytes": 40269
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/fileoperation/FileOperationManagerArchiveTest.kt",
+        "sha256": "25648C2221DB09B1E9ABB54C2933F356620C83844E0438487769E1B2DC4DC5AF",
+        "bytes": 34730
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryArchiveTest.kt",
+        "sha256": "D21E26B9A8DE974BC8CF20E1D465F7D7318066462D508773D8E9E67E6382584D",
+        "bytes": 45425
+      },
+      {
+        "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/ArchiveFaultInjectionInstrumentedTest.kt",
+        "sha256": "97CCEA33F3FB737C65529B0FB5C4B1D6ECAFF151FFC3D1C38FB75326F113DA06",
+        "bytes": 29243
+      },
+      {
+        "path": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+        "sha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC",
+        "bytes": 18062
+      }
+    ],
+    "documentationState": {
+      "masterPlan": "V14",
+      "progress": "V320",
+      "note": "文档root未实现属于其归档历史时点；主编排本次已告知Root完整JVM173/1184与相关10/145通过，当前Debug环境独审未闭。该转述不作为归档功能通过。"
+    },
+    "driftGate": "测试开始前复核本表精确路径字节；S4/S5/S6若改变相关输入则生成新锁并交独审，禁止凭本表旧hash复用PASS。保护所有未知WIP，不覆盖、不清理。"
+  },
+  "requirementsAndSourceAudit": {
+    "prd": {
+      "path": "docs/design/06-产品需求规格PRD.md",
+      "lines": "29-76",
+      "conclusion": "通用播放器与SMB安全需求；本文件没有完整归档支持矩阵。归档细则由现行专项设计和用户本次明确覆盖要求补足，不伪称PRD已写中文密码实测。"
+    },
+    "compressionSpec": {
+      "path": "docs/superpowers/specs/2026-08-05-smb-7z-compress-text-editor-design.md",
+      "lines": "106-121,234-249,273-306",
+      "contract": "创建仅7z；COPY/LZMA2；可选分卷；非空密码启用AES及头部加密；最多1024个UTF-16码元；中文路径、空文件、空目录；密码不序列化且清零。"
+    },
+    "extractionSpec": {
+      "path": "docs/superpowers/plans/2026-08-05-smb-multipart-archive-extraction.md",
+      "lines": "16-25,43-52",
+      "contract": "解压ZIP/7z/RAR，.z01+.zip、.7z.NNN、.partN.rar、.rar+.rNN；包含密码及头部加密。文档支持意图不替代当前实现和真实样本。"
+    },
+    "actualCreation": {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_create.cpp",
+      "lines": "527-541,567-642",
+      "conclusion": "真实IOutArchive只选7z，支持COPY/LZMA2；ArchiveSplitOutputStream把同一7z字节流切成多卷；encrypt_headers传he。UI有密码时自动true，无独立开关。"
+    },
+    "actualExtraction": {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "lines": "109-147,735-810,1331-1448",
+      "conclusion": "路径识别ZIP/7z/RAR及相应卷名，注册匹配后inspect枚举完整entry和volume snapshot，再extract→逐文件transaction。源/卷/entry/目标/父目录身份复核须保留。RAR5与raw7z跨卷见候选反证，实际支持尚不能盖章。"
+    },
+    "passwordChain": [
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+        "lines": "563-596,703-760",
+        "fact": "直接逐Char比较确认；复制CharArray后清Editable；非空压缩密码使encryptHeaders=true，解压用ArchivePasswordSecret。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompression.kt",
+        "lines": "76-94",
+        "fact": "payload自有CharArray副本；close清零；toString不含值。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionExecutor.kt",
+        "lines": "70-104",
+        "fact": "从payload复制临时密码并调用现有Native创建；finally清临时副本。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+        "lines": "477-605,609-620,1187-1280",
+        "fact": "inspect/extract边界复制密码并finally清零；compress经现有executor。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt",
+        "lines": "438-448,497",
+        "fact": "任务执行复制密码，finally清临时副本；终态owned payload由Manager收回清理。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+        "lines": "82-123,187-212",
+        "fact": "JNI签名使用CharArray；不是Modified UTF8字符串。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/main.cpp",
+        "lines": "219-242",
+        "fact": "GetCharArrayElements复制uint16_t，覆盖Java/JNI临时副本并Release(...,0)，Native自有缓冲；1024码元限制。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_create.cpp",
+        "lines": "86-98,527-541",
+        "fact": "逐UTF16码元写wchar_t，再SysAllocStringLen；临时vector清零；非空设置passwordIsDefined=1。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+        "lines": "366-375,441-450,714-718,1114-1117",
+        "fact": "inspect/extract回调走同样UTF16→BSTR，不同平台wchar_t宽度需行为验证。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/7z/7zEncode.cpp",
+        "lines": "223-236",
+        "fact": "既有SDK将wchar_t每单元拆为两个低序字节交CryptoSetPassword；Decode425-452按相同机制。静态对称不替代外部工具兼容性证据。"
+      }
+    ],
+    "conclusion": "BMP中文及混合密码存在完整传递与AES实现路径，证据不足证明已实测通过，也不足断言不支持；新增真实往返必须以字节结果为准。"
+  },
+  "coverageAudit": [
+    {
+      "id": "EXISTING-COMPRESS",
+      "path": "github/mpv-android/app/src/test/cpp/archive_compress_test.cpp",
+      "lines": "225-281",
+      "existing": "真实SDK创建COPY和20KB伪随机LZMA2/8192字节分卷。",
+      "limit": "只断言7z magic、progress、卷数量/上限，未inspect/extract；不能证明分卷或密码往返。",
+      "action": "保留原控制；不重复造writer或仅加源码字符串断言。"
+    },
+    {
+      "id": "EXISTING-INSPECT",
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "lines": "795-807,832-861,1236-1253",
+      "existing": "真实stored ZIP→Bridge→transaction，断言x；对象身份绑定fake，含源/卷/entry/root/parent与no-replace/部分提交矩阵。",
+      "limit": "companion .z01是4字节p的身份夹具，非真实跨卷ZIP；tiny ZIP与ASCII密码不能覆盖中文加密/7z真实分卷。",
+      "action": "复用对象身份fake和identity_request模式；增加真实creator→inspect→extract及真实格式夹具，保留既有矩阵。"
+    },
+    {
+      "id": "EXISTING-SECRET",
+      "path": "github/mpv-android/app/src/test/cpp/archive_password_security_test.cpp",
+      "lines": "6-18",
+      "existing": "ASCII容器clear与1024/1025长度。",
+      "limit": "没有AES/中文/非BMP/native callback往返。",
+      "action": "最小增加码元保持/清零及长度边界，不用它替代真实加密测试。"
+    },
+    {
+      "id": "EXISTING-UI-MANAGER",
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+      "existing": "当前真实dialog+Deferred+Manager生命周期和快照已有行为覆盖，密码样本为secret。",
+      "limit": "现有转述完整JVM通过不证明中文密码/实际JNI。",
+      "action": "在既有fixture内增加中文/混合样本及options透传，复用生命周期控制，不重做Gate/队列。"
+    },
+    {
+      "id": "EXISTING-JNI",
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/ArchiveFaultInjectionInstrumentedTest.kt",
+      "lines": "178-216,227,436",
+      "existing": "tiny ASCII/COPY/single7z fixture，password=null。",
+      "limit": "本轮不变更、不执行；不能声称覆盖中文密码或分卷。",
+      "action": "软件完成后的真机/Redroid计划须纳入真实JNI密码副本清零与相同样本往返；如需新增instrumentation，再精确独审/Freeze。"
+    }
+  ],
+  "candidateFindings": [
+    {
+      "id": "ARCHIVE-COV-C1",
+      "status": "STATIC_CANDIDATE_NOT_RUNTIME_REPRODUCED",
+      "severityIfConfirmed": "Required，实际支持RAR5时的兼容失败",
+      "evidence": [
+        "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp:109-124,735-736,783-809",
+        "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Rar/Rar5Handler.cpp:3399-3400"
+      ],
+      "trigger": "合法RAR5文件路径.rar；当前format=rar仅匹配注册名Rar，失败后立即return，未匹配Rar5。",
+      "counterEvidence": "APK实际包含Rar5源码；源码存在不证明该Bridge选到它。尚无合法样本运行。",
+      "next": "先合法RAR旧格式成功控制，再同内容RAR5真实fixture；保存返回码/字节和注册身份。若失败单列Finding与修复Freeze，不修改第三方handler或扩称新格式。"
+    },
+    {
+      "id": "ARCHIVE-COV-C2",
+      "status": "STATIC_CANDIDATE_NOT_RUNTIME_REPRODUCED",
+      "severityIfConfirmed": "Required，当前7z分卷创建与解压无法往返",
+      "evidence": [
+        "github/mpv-android/app/src/main/jni/archive_7zip_create.cpp:ArchiveSplitOutputStream",
+        "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp:560-580,1262-1326",
+        "github/mpv-android/app/src/main/jni/third_party/7zip/Android.sources.mk:4-43"
+      ],
+      "trigger": "真实生成超过8192字节的.7z.001/.002/.003，再从.001 inspect/extract；当前initial_stream是单卷，read/SeekEND局限同handle，未见串联逻辑，构建未含SplitHandler。",
+      "counterEvidence": "当前会预开并持有全卷且有GetStream；需验证既有7z handler是否实际请求后续卷，不能单凭缺字符串宣判。",
+      "next": "首批真实RoundTrip强制3卷且内容/7z头跨卷；保留RED，不允许把多卷在测试里预拼为单流后称产品分卷通过。若需修改流/所有权/冻结快照契约，按三级补充设计审核和Freeze。"
+    },
+    {
+      "id": "ARCHIVE-COV-ENV1",
+      "status": "CONFIRMED_STATIC_TEST_LINKAGE_GAP",
+      "severity": "测试环境整改",
+      "evidence": [
+        "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh:143-190",
+        "github/mpv-android/app/src/main/jni/Android.mk:171"
+      ],
+      "fact": "Host只编7z/Zip，没有Rar；静态库只显式拉取7z/Zip/Copy/Lzma/Lzma2注册，未保证7zAES；APK用WHOLE_STATIC。compress目标也未链接Bridge/transaction。",
+      "next": "只修改现有runner的真实SDK编译/链接闭包，保证密码/RAR测试确实有handler/codec。先无密码成功控制及加密成功控制，区分runner缺注册和产品故障。"
+    }
+  ],
+  "testDesign": {
+    "principle": "先已有成功控制和真实行为结果，追加测试能在当前正确代码直接GREEN；没有生产故障不伪造RED。发现真实缺陷后以相同fixture在冻结旧实现得RED、最小修复后GREEN。编译/链接环境失败不冒充功能RED。",
+    "fixtureReuse": {
+      "choice": "优先在archive_inspect_test.cpp既有ZipExtractRemoteFileOps对象身份fake上运行Archive7zipCreator，再同一ops走Archive7zipBridge.inspect→extract→ArchiveSingleFileTransaction；复用identity_request的真实snapshot构造，禁止自造可绕过snapshot的默认身份。",
+      "neededTestOnlyChanges": "该fake已有CREATE/write/stat_handle/rename_handle_no_replace/unlink_handle与对象身份，不重建通用框架。只在现有类补最小creator输入数据/进度及错误同步点，不抽公共测试库。保持原ZIP控制。",
+      "rejectedShortcut": "archive_compress的MemoryArchiveOps handle只保存可变path，且缺rename_handle_no_replace/unlink_handle；普通静态生成仍有效，但不得直接拿它证明替换竞态。若选择其做静态往返，先补测试专用必要接口并独审，不能修改生产默认拒绝。",
+      "outputs": "每例新ops/唯一token/独立src+out；全文件内容与路径、empty文件和empty目录核对；源与归档卷前后字节不变；成功后handles清空，未授权覆盖零写，失败残留精确清单。"
+    },
+    "hostSevenZipMatrix": {
+      "caseIds": "H7-001..H7-028",
+      "methods": [
+        "COPY",
+        "LZMA2"
+      ],
+      "volumes": [
+        "single .7z",
+        "raw split .7z.001起至少3卷，8192字节/卷，源采用固定伪随机内容强制跨卷；禁止只用可高度压缩全零数据"
+      ],
+      "passwords": [
+        {
+          "kind": "none",
+          "headers": [
+            false
+          ],
+          "expectation": "无密码inspect/extract真实成功"
+        },
+        {
+          "kind": "ASCII",
+          "headers": [
+            false,
+            true
+          ],
+          "expectation": "正确密码成功；he=false无密码可列目录但数据解压需密码；he=true无密码不得列出条目"
+        },
+        {
+          "kind": "BMP中文",
+          "headers": [
+            false,
+            true
+          ],
+          "expectation": "明确含多个中文码元，原始CharArray→Native→SDK→解压字节一致"
+        },
+        {
+          "kind": "中文ASCII混合",
+          "headers": [
+            false,
+            true
+          ],
+          "expectation": "含中文、大小写数字、空格及符号，不trim、不转码"
+        }
+      ],
+      "caseCount": 28,
+      "countFormula": "2 methods × 2 volume layouts × (1 none + 2 ASCII header variants + 2 BMP header variants + 2 mixed header variants) = 28。定向边界单独逐例冻结，不计入该28例。",
+      "clarification": "he=false/true是现有Native参数验证；UI非空密码固定he=true，无新增产品开关。",
+      "fixtureContents": [
+        "非空二进制文件，尺寸超过3卷阈值",
+        "UTF-8中文多级文件名/目录名",
+        "空文件",
+        "空目录"
+      ],
+      "next": "补充非BMP有效代理对1组single+split、NUL/畸形代理对语义边界、1024/1025码元、空密码/不存在密码的定向行为；执行前逐例清单冻结，不能用仅计数覆盖替代路径。",
+      "phase": "B-DEFERRED_COMPREHENSIVE_AFTER_A_AND_EXPLICIT_ADMISSION"
+    },
+    "passwordNegativeAndBoundary": [
+      "每类加密归档先正确密码成功控制；错误密码与未提供密码分别检查稳定错误码，零提交/无明文残留，源/已存在目标字节不变。",
+      "he=true要求inspect无密码PASSWORD_REQUIRED、错密码WRONG_PASSWORD且不泄露条目；he=false允许无密码inspect，但extract必须阻断，不把可列目录误判未加密。",
+      "null与0长度Native缓冲应按既有is_present=false无密码；UI两框均空为无密码，两框不匹配零提交；不新增空密码加密语义。",
+      "BMP、混合和有效代理对原样保留；1024/1025按UTF16码元而非字符计数。NUL/孤立代理对目前没有产品契约，先特征化并评估SDK截断/互操作；发现不安全或歧义单列Finding/Freeze，不直接发明拒绝策略。",
+      "重复inspect/密码重试和任务失败/取消/成功后清零；只能核查本方持有的buffer与SDK已知wipe对象，不宣称堆中所有秘密零残留。"
+    ],
+    "volumeAndTransaction": [
+      "缺中卷、缺尾卷、截断/损坏卷；真实生成后仅改变一项，核对错误、没有成功终态、源归档与已有目标字节保留。字节损坏可能在解码时发现，不能一概要求所有错误在零写前发现；未提交当前临时文件应回滚。",
+      "卷列表乱序但path映射完整，与调换实际卷内容分开：完整路径列表重排未必非法；要求正确解压或稳定拒绝，禁止按“乱序”笼统新增拒绝。实际卷内容交换应不能成功产出错误字节。",
+      "inspect后替换任一卷的index/storage/size/mtime/ctime，首写前REMOTE_CHANGED且mkdir/openCREATE/rename/unlink=0；同大小保留时间的内容篡改不在现有身份契约全内容hash保证内，按CRC/解码结果检查，不伪称可预防全部篡改。",
+      "inspect后源entry path/type/size变化，完整nativeIndex映射原样核对；skip、rename、overwrite以及两条目部分提交复用既有真实ZIP矩阵；新增7z使用一个多条目选择控制，证明跳过首条后仍以真实nativeIndex提取正确后条。",
+      "取消在首写前零写；写中取消清当前临时对象并保留已提交前项；错密码/CRC错误在当前文件提交前阻断；同名CREATE抢占不能覆盖，OVERWRITE只允许冻结目标指纹，同对象rollback或精确残留。",
+      "UI确认前取消/back/导航/destroy与迟到回调零提交；Manager已接收后UI销毁保留快照密码直至真实终态。复用S3已有行为控制，只追加中文值及当前options透传，不重复整个状态机。"
+    ],
+    "otherFormatFixtures": {
+      "existingControl": "既有stored ZIP a.txt=x及two-entry ZIP直接保留，无需外部生成。",
+      "requiredMatrix": [
+        "当前阶段仅保留已有真实ZIP控制，不增加格式扫描。A阶段闭环后，主编排根据实际声明的解压矩阵精确选择缺少的ZIP/RAR单卷/真实分卷/密码样本并补Freeze。",
+        "RAR5候选先静态保留；仅在合法RAR旧版控制与合法RAR5样本可用、精确夹具manifest独审锁定后再行为验证，不由本计划直接扩大生产支持。"
+      ],
+      "sourcePolicy": "只使用可追溯、可再分发、不含私有内容的微小合法夹具；记录生成工具既有版本/完整命令/许可/源内容SHA/每卷SHA/预期密码码元类别和已知解压字节，不记录真实密码；测试使用非秘密合成码元。",
+      "currentState": "本轮在相关测试未找到真实加密ZIP/RAR和真实多卷ZIP/RAR fixture；没有下载、安装或生成。RAR不能用现SDK编码，也不能把任意bytes改.rar后当合法样本。",
+      "prerequisite": "可用的既有本机工具或合法既有fixture由主编排只读确认；来源/字节锁获独审后，才将一个确定测试header的初始hash与夹具manifest纳入补Freeze。没有来源时对应格式矩阵NOT_RUN/夹具条件阻断，不能降低断言或声称完整档案验证PASS。",
+      "optionalNewTestPath": "github/mpv-android/app/src/test/cpp/archive_format_fixtures.h",
+      "newPathState": "NOT_CREATED_CONDITIONAL_NOT_AUTHORIZED_BY_THIS_DRAFT",
+      "noImplementationExpansion": "仅添加测试数据和现有runner对现有SDK Rar读取注册闭包；不得加入RAR编码或改变第三方仓。",
+      "currentStage": "C-DEFERRED_FORMAT_AUDIT_ONLY_NOW_NOT_BLOCKING_A_HEALTH_CONTROL"
+    },
+    "firstExecutableStage": {
+      "id": "A-TESTS-ONLY",
+      "freezeState": "PENDING_ROOT_GATE_AND_AUTHOR_EXTERNAL_REVIEW_AND_LOCAL_FREEZE",
+      "writeAllowlist": [
+        {
+          "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+          "sha256": "2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703",
+          "bytes": 66428
+        },
+        {
+          "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+          "sha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D",
+          "bytes": 8893
+        }
+      ],
+      "executionOrder": [
+        "先补Host真实SDK/Bridge/Transaction/Crypto注册闭包，并保留现有真实ZIP健康控制；所有新增用例都使用真实产品Creator与Bridge，不预拼卷、不假解码。",
+        "A-C01：COPY无密码单卷create→inspect→extract，源/输出逐字节相等、nativeIndex正确、transaction真实提交且handle清空。",
+        "A-C02：LZMA2无密码单卷同控制，证明既有编解码与测试请求/snapshot构造健康。",
+        "A-C03：LZMA2无密码真实至少3卷，原样从.001 inspect→extract，byte相等；这是候选C2的直接裁决入口。",
+        "A-C04：LZMA2/单卷/ASCII密码/he=true创建→正确密码inspect→extract，附未提供与错误密码的零提交控制。",
+        "A-C05：同A-C04改BMP中文密码，正确、错误、未提供分别验证；不得只测容器或参数值。",
+        "A-C06：LZMA2/真实至少3卷/BMP中文/he=true真实往返，证明分卷与中文密码组合。"
+      ],
+      "failures": "先判断健康control和fixture是否有效；编译/注册/请求构造失败先修tests-only harness。健康control通过后产品真实失败原样保存为RED/候选Finding，不放宽断言，不补生产实现。错误码归属、写入/残留与源字节证据必须一起报告。",
+      "stopAndHandoff": "阶段A输出逐例结果、输入hash、runner差异和原始失败；发现C2或密码等真实产品失败交主编排独审Finding与新生产Freeze。阶段B/C未自动准入，不能用未执行项声称全部完成。",
+      "currentStatus": "NOT_RUN"
+    }
+  },
+  "allowlists": {
+    "currentWriteOnly": "tmp/data/delivery-20261021/archive-feature-coverage/plan-v1.json",
+    "productionWrite": [],
+    "proposedTestAndRunnerWrites": [
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "sha256": "2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703",
+        "bytes": 66428,
+        "admission": "A_PENDING_EXPLICIT_FREEZE"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_password_security_test.cpp",
+        "sha256": "DA48D4F1C24C65ADF2DD388DFC6B96025ECB3D2F06AB8ED8C09B2470FDFAA785",
+        "bytes": 480,
+        "admission": "B_PENDING_SEPARATE_ADMISSION_NOT_AUTOMATIC"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "sha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D",
+        "bytes": 8893,
+        "admission": "A_PENDING_EXPLICIT_FREEZE"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchivePasswordSecretTest.kt",
+        "sha256": "2A246E46BB91CCE5B2A4748DBE878BD5A8E4E6E22263BDD66A7628EE8A55C0EC",
+        "bytes": 1333,
+        "admission": "B_PENDING_SEPARATE_ADMISSION_NOT_AUTOMATIC"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+        "sha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98",
+        "bytes": 29762,
+        "admission": "B_PENDING_SEPARATE_ADMISSION_NOT_AUTOMATIC"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/fileoperation/FileOperationManagerArchiveTest.kt",
+        "sha256": "25648C2221DB09B1E9ABB54C2933F356620C83844E0438487769E1B2DC4DC5AF",
+        "bytes": 34730,
+        "admission": "B_PENDING_SEPARATE_ADMISSION_NOT_AUTOMATIC"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryArchiveTest.kt",
+        "sha256": "D21E26B9A8DE974BC8CF20E1D465F7D7318066462D508773D8E9E67E6382584D",
+        "bytes": 45425,
+        "admission": "B_PENDING_SEPARATE_ADMISSION_NOT_AUTOMATIC"
+      }
+    ],
+    "runnerChange": "阶段A只保证既有7z/Zip/Crypto闭包完整：两个真实archive目标用与APK一致的whole-archive链接已有SDK静态库（去掉此前重复显式exports/register对象，避免重定义），保留-fsanitize=address,undefined与detect_leaks=1；archive_inspect目标增archive_7zip_create.cpp，其余Bridge/Transaction已在该目标。阶段A不增加RAR fixture或RAR源码编译；如后续C阶段准入，才单独纳入现有Archive/Rar读取目录及合法样本。不新建runner，不更改SDK源码，不禁sanitizer。",
+    "readOnlyRerun": [
+      "github/mpv-android/app/src/test/cpp/archive_compress_test.cpp",
+      "github/mpv-android/app/src/test/cpp/archive_transaction_test.cpp",
+      "github/mpv-android/app/src/test/cpp/archive_volume_transaction_test.cpp",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveVolumeResolverTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveCompressionOptionsTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveCompressionSubmissionGateTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveExtractionPlannerTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveExecutionPayloadTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserArchiveConflictTest.kt"
+    ],
+    "forbidden": "生产代码、third_party任何文件、Gradle配置、依赖锁、正式MD、ADB/SMB数据、设备脚本和androidTest均不在本轮写白名单；真实Finding要另独审补Freeze。",
+    "stageAWriteOnly": [
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "sha256": "2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703",
+        "bytes": 66428
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "sha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D",
+        "bytes": 8893
+      }
+    ]
+  },
+  "executionAndAcceptance": [
+    {
+      "step": "A0",
+      "action": "当前Root完整固定源码门闭合及writer交接后，作者外审查本JSON阶段A两文件和六例，主编排Local C4/C5独立Freeze并写明绝对ext4映射/输出/资源锁；不要求等到S7，不与S4 Native或其他构建并行。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "A1",
+      "action": "仅阶段A：现有runner补齐真实SDK/Bridge/Transaction/Crypto注册闭包；普通单卷ZIP/COPY/LZMA2健康control通过后，按A-C01..A-C06依次获得真实分卷/ASCII/中文密码结果。",
+      "commands": [
+        "bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh --filter archive_compress",
+        "bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh --filter archive_inspect",
+        "bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh --filter archive_password_security"
+      ],
+      "cwd": "沿用已冻结Linux ext4工作区映射；执行前记录绝对路径/命令/输入树hash，不在本轮探测或新建环境。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "B1_DEFERRED",
+      "action": "阶段A交回独立结果，若无产品缺陷或相关Finding已单独闭合，再由主编排显式准入28组合及逐例定向边界；不由本草稿自动扩大执行。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "A_HANDOFF_OR_REPAIR_NEW_FREEZE",
+      "action": "作者外复查精确测试diff/fixture来源/失败断言；如真实生产缺陷存在，单独最小修复计划与三级契约审核，生产Sol6.1 high单writer，RED→GREEN后重测受影响项。未经新Freeze不可写生产代码。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "B2_DEFERRED",
+      "action": "在原Robolectric/Manager/Repo fixture内增加中文或混合密码快照/清零与options值断言；跑定向及全量QA JVM。测试失败不得改生产等待契约或忽略失败。",
+      "commands": [
+        "./gradlew.bat :app:testQaSeamDebugUnitTest --tests is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest --tests is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest --tests is.xyz.mpv.smb.SmbRepositoryArchiveTest --tests is.xyz.mpv.archive.ArchivePasswordSecretTest --rerun-tasks --console=plain",
+        "./gradlew.bat :app:testQaSeamDebugUnitTest --rerun-tasks --console=plain"
+      ],
+      "cwd": "github/mpv-android，沿用已冻结ext4/当前Gradle映射；不得与Root/其他重任务并发。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "S7_FULL_DEFERRED",
+      "action": "全量现有Host runner一次，保留ASan/UBSan与原SDK闭包，按输出逐目标记数，不写固定旧数量；必要NDK x86_64链接/QA app+androidTest构建，确认JNI CharArray签名未漂移。",
+      "commands": [
+        "bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "pwsh -NoProfile -File github/mpv-android/app/src/test/scripts/build_archive_variants.ps1 -Mode QaSeam"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "S7_S8_DEFERRED",
+      "action": "综合软件回归统一执行Debug unit+assemble及候选/ReleaseCheck构建门；只在需要的最终源码稳定后各执行一次。当前Root Debug失败由其现行环境独审处理，本计划不另跑Windows/网络诊断，不复用旧APK。",
+      "commands": [
+        "./gradlew.bat :app:testDefaultDebugUnitTest :app:assembleDefaultDebug --rerun-tasks --console=plain",
+        "pwsh -NoProfile -File github/mpv-android/app/src/test/scripts/build_archive_variants.ps1 -Mode Candidate",
+        "pwsh -NoProfile -File github/mpv-android/app/src/test/scripts/build_archive_variants.ps1 -Mode ReleaseCheck"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "FINAL_DEFERRED",
+      "action": "独立代码/测试/证据审核，无Critical/Required；主编排分配Luna max同步正式事实文档；软件完成后整理全量实体Android与Redroid/真实SMB计划及设备Agent提示词，再依正常Git精确白名单门推进用户已授权commit/push。设备最终验收、RC/Final不能由本地替代。",
+      "status": "NOT_RUN"
+    }
+  ],
+  "safetyAndResources": {
+    "singleWriter": "共享Native生产文件仅一个writer；本计划阶段首先只改测试/runner。Host/NDK/Gradle重任务串行；本子任务不联系待命设备Agent。",
+    "temporaryData": "全部输出、日志、fixture manifest及临时数据在项目tmp/data/delivery-20261021/archive-feature-coverage下按唯一run目录；遵既有ext4映射与项目内临时目录合同，不写系统临时或未知用户目录。",
+    "secrets": "只用非秘密合成密码；CharArray/uint16_t持有并finally/close清零；日志、用例失败消息、manifest、任务快照、Bundle和通知不得输出密码值；不toString密码，不导出带密码输入截图。",
+    "evidence": "记录工具版本、真实命令/cwd、起止UTC/exit、逐case expected/actual、跳过/未运行、源码/runner/fixture hash、源/输出内容SHA与Native/APK绑定；原始失败日志保留，不能覆盖或用重跑抹除首错。",
+    "rollback": "测试修改按精确文件前快照恢复自有改动；禁止reset/clean/restore未知WIP。内存fake每例析构关闭；本地生成物仅按本轮manifest精确清理，失败先留证。不接触NAS、用户媒体、SMB配置或应用恢复registry。",
+    "stop": "注册/合法fixture控制失败、sanitizer错误、真实安全回归、新生产契约风险、未归属输入漂移或需外部写入时先保存证据并回主编排；不得盲目反复重跑或关闭护栏。"
+  },
+  "remainingDeviceEvidence": {
+    "status": "NOT_RUN_PENDING_FULL_SOFTWARE_REMEDIATION",
+    "laterPlan": "同一已审核/绑定源码APK，在用户当前授权的实体Android与各可达Redroid端点上安装相同包后按设备合同验证；本轮不连、不探、不安装。当前设备地址与授权由主编排复锁，不从历史端口推断。",
+    "required": [
+      "真实中文键盘输入、二次确认/密码显示隐藏/secure-window/取消反馈",
+      "同一隔离SMB目录真实普通/分卷/ASCII密码/中文密码创建→解压，源/每卷/解压SHA闭环",
+      "错密码、缺卷、损卷、只读/权限/安全断网及精确残留；两客户端替换和rename guard能力",
+      ">4GiB/长视频并行压缩、进度、内存与本地非全量落盘；短小Host样本不替代",
+      "QA seam故障与Candidate无seam正常路径分别绑定同版本Native/APK；不能把Debug/Host/ADB自动化当实体人工验收"
+    ],
+    "boundaries": "真实NAS写入只限用户授权隔离目录；不清SMB配置，不删媒体，不清数据，不重置registry；既有严格只读端点按当前显式授权核对。"
+  },
+  "verdict": {
+    "staticAudit": "COMPLETED_LIMITED_TO_RECORDED_SOURCE",
+    "chinesePasswordSupport": "SOURCE_PATH_PRESENT_RUNTIME_EVIDENCE_INSUFFICIENT",
+    "splitRoundTrip": "NOT_RUN_STATIC_CANDIDATE_C2",
+    "formats": "7z创建；ZIP/7z/RAR路径与构建已核；真实分卷与RAR5兼容性未运行且有候选反证",
+    "tests": "NOT_RUN",
+    "builds": "NOT_RUN",
+    "devices": "NOT_RUN",
+    "git": "NOT_RUN",
+    "independentPlanReview": "PENDING",
+    "localFreeze": "PENDING",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "rcFinal": "BLOCKED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "memoryUse": [
+    {
+      "path": "MEMORY.md",
+      "lines": "1042-1042",
+      "purpose": "保留真实archive样本/设备验收与Host证据分层；当前结论均重查源码。",
+      "rolloutId": "019fcfef-6b2a-72d3-91e9-e487cecc0493"
+    }
+  ]
+}

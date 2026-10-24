@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "CORE-S1-PREPARATION-INDEPENDENT-REVIEW-20261023-V2",
+  "date": "2026-10-23",
+  "reviewer": {"task": "s6_review_sol61_xhigh_1023_resume", "modelRequested": "gpt-6.1-sol xhigh", "independentOfImplementationAuthor": true},
+  "scope": {
+    "authority": "tmp/data/delivery-20261023/seek-completion-design/core-s1-preparation-fix-and-build-entry-go-v1.json",
+    "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+    "previousReview": "core-s1-preparation-independent-review-v1.json",
+    "reviewed": "原R01/O01整改、新02实际prepare证据，以及新增materialize-deps/build受控入口；不审S1未实现新命令或重开旧D01/D03/VO证明。",
+    "assets": ["build_assets/mpv_seek_completion/seek-completion-v1.patch", "build_assets/mpv_seek_completion/source-lock-v1.json", "build_assets/mpv_seek_completion/materialize_and_build.py"],
+    "materializerIdentityActuallyChecked": {"bytes": 33934, "sha256": "8da7206b939bf4acc2b808da5ec4ed17c083d85747f18564595a335b6ae68a3b"},
+    "sourceLockBytes": 23360,
+    "patch": "沿3537-byte test-only patch，未加入新command/settlement机制。",
+    "actualPreparationEvidence": "tmp/data/seek-completion-build/core-s1-20261023-02/host/logs",
+    "onlyNewFile": "tmp/data/delivery-20261023/seek-completion-design/core-s1-preparation-independent-review-v2.json"
+  },
+  "verdict": {
+    "status": "PASS_PREPARATION_FIX_AND_STATIC_BUILD_ENTRY_ONLY",
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "findings": [],
+    "minimumRequiredChanges": [],
+    "meaning": "原准备R01/O01可关闭；新增入口在冻结六输入及owned范围内未发现确定静态实现反例。当前只证明Windows新02基底准备和静态入口，不证明WSL依赖物化/配置/编译/链接或Core行为通过，仍需Root实际重任务交接。"
+  },
+  "previousFindingsDisposition": [
+    {
+      "id": "R01",
+      "status": "CLOSED_BY_CODE_AND_ACTUAL_NEW02_PREPARATION",
+      "evidence": "git_archive_argv同次局部固定core.autocrlf=false、core.eol=lf、tar.umask=0022；source-lock明确相同policy。mpv-archive实际argv含三项配置、exit0/timedOut=false、stderr空；独审只读新02实际tar的12个member，逐项LF bytes/SHA与锁定blob一致，tar mode均0644。未再导出或改旧01。"
+    },
+    {
+      "id": "O01",
+      "status": "CLOSED_BY_EXPLICIT_TIMEOUT_AND_LOGGED_RESULT",
+      "evidence": "原无预算subprocess调用统一经run_step；新02 rev-parse预算30秒、实际0.029秒exit0，archive预算120秒、实际0.092秒exit0，command/result/stdout/stderr各自CreateNew保存。Linux重任务Popen创建新session，超时只killpg该自建PID组；Windows准备分支只kill该直接Git进程，不声称已测Linux超时/后代回收。"
+    }
+  ],
+  "checks": [
+    {
+      "id": "V2C01_MODE_RECEIPT_AND_SOURCE_ACCOUNTING",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["materialize_and_build.py:273-309", "host/logs/mpv-export-receipt-v1.json", "host/logs/mpv-export-mode-confirmation-v1.json"],
+      "assessment": "首份receipt把gitArchiveSource12.mode记成Windows lstat值0666，没有重写旧receipt。补充记录对12项分别列blob0644、实际tar0644、Windows0666，且bytes/SHA相同；本轮直接读tar复核了实际0644和LF身份。未来代码明确gitArchiveSource12使用tar_records，另记materializedFilesystemSource12。",
+      "protection": "新02 receipt的Windows原件before/after集合精确相等，状态BASE_EXPORT_ONLY_PATCH_NOT_APPLIED；旧01失败/诊断原样保留。当前Windows成功不能冒作WSL模式、patch应用或全部源码来源通过。",
+      "qualification": "只复核新增准备证据和12个小目标，不重哈整个16MB tar、SDK/依赖树或原Windows12源。"
+    },
+    {
+      "id": "V2C02_HEAVY_GO_AND_PROCESS_BOUNDARY",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["materialize_and_build.py:180-238,325-388"],
+      "assessment": "materialize-deps/build仅Linux系统Python，必须已有同freeze/commit基底receipt及Root GO_CORE_S1_HEAVY记录；go需位于项目/owned内，同ownedRoot、包含该action且带时区未到期。日志动作目录mkdir及每个命令/输出/result均新建，失败输出保留，不续写抹首错。",
+      "timeouts": "run_step以argv直接启动，无shell拼接；命令有固定预算，记录exit/timedOut/error/elapsed，失败即停止。Linuxstart_new_session和killpg仅该进程创建的组，无杀用户/外部进程的枚举或名称匹配。当前真实通过的仅Windows两Git命令，Linux超时分支尚未运行。",
+      "resourceBoundary": "代码检查owned卷>=4GiB，Root GO只启动时核有效期。Root仍须另做冻结的Win/WSL内存、D空间、单heavy租约和运行期协调；本地磁盘检查不代这些外部资源门，也不因当前无GO/未执行列Required。"
+    },
+    {
+      "id": "V2C03_SIX_SOURCE_MATERIALIZATION",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["materialize_and_build.py:391-497"],
+      "fixedGit": "FFmpeg/libplacebo/libass/FreeType按已锁path和commit只读rev-parse及archive，命令局部LF/tar0022，导出到root/src新目录。没有copy dirty工作树/递归dirty子模块或写原repo的checkout/reset/clean/apply。每份记录commit、实际archive SHA及owned entries，不冒App旧二进制同源。",
+      "nonGit": "FriBidi/HarfBuzz按已锁manifest；snapshot_state拒缺项/新增非目录对象、文件type/size/mode/SHA变化、symlink目标变化或链接链逃出源根。唯一顶层排除固定_build_x86_64，不扩隐藏或_build*过滤。copy仅rb原件/xb新目标，文件chmod按锁；链接最后创建，复制后复核目标及原source。",
+      "pathProtection": "owned_root核绑定anchor真实路径、绝对输出归属和逐层非链接；archive成员拒绝危险路径/特殊类型权限，普通文件与链接分阶段写。所有新src/日志均在root；非Git本机快照不改称官方release tar或父仓Git。",
+      "notRun": "六依赖物化未执行，本轮只读有限现有Meson选项片段核明确option名称/类型，没有重哈六树、导出或copy。"
+    },
+    {
+      "id": "V2C04_PATCH_ORDER_AND_IMMUTABILITY",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["materialize_and_build.py:78-110,482-497,537-542,579-587"],
+      "assessment": "输入计划/权威/patch按锁校验；owned mpv先与基底完整entries比较，再按既有VAAPI patch→当前test-only patch顺序。每个patch先--dry-run再--batch --forward --fuzz=0实际应用，仅cwd为新owned mpv，原仓无apply写入。",
+      "receiptBinding": "物化后保存完整sources/patches/entries；build前核freeze/patch表且逐源entries相同，build后再次核owned输入和原Windows C4保护。构建receipt仅在这些检查通过后生成，不用旧prefix或历史SO代替。",
+      "stageLimit": "当前patch仍仅3个已审观察门目标，属于12路径白名单；没有业务RED就没有owned新命令成功实现。实际patch兼容性与dry-run仍未运行，不代签。"
+    },
+    {
+      "id": "V2C05_FROZEN_21_COMMANDS",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["materialize_and_build.py:503-550", "source-lock-v1.json:/configureOptions"],
+      "staticShape": "固定顺序FFmpeg、libplacebo、FreeType、FriBidi、HarfBuzz、libass、mpv；各configure/compile/install，合21条，不含最后actual-libmpv-harness。configure预算600秒、compile7200秒、install600秒，编译-j2，所有cwd/build/prefix均在owned。",
+      "FFmpeg": "独立out-of-tree build、私有prefix/lib，保六真libav系库，disable-autodetect/programs/doc/network/avdevice和共享库PIC按已冻profile，不另下载裁库或改App配置。",
+      "meson": "固定/usr/bin/meson1.10.1和系统Python/Jinja；shared/libdir=lib、auto_features=disabled、wrap-mode=nofallback、私有rpath。libplacebo禁GPU/外部闭包；FreeType关反向HarfBuzz及外部压缩；HarfBuzz禁默认enabled的额外库/tests/utilities和ragel下载；libass保FT/FriBidi/HB且不强求系统font provider；mpv真实libmpv+null VO test宏、cplayer/GL/Lua关闭。",
+      "optionsRead": "本轮有限只读五份现有依赖Meson options，当前所列显式名称/boolean/feature值可表达，与此前source差异归属保持限定；没有配置或编译探针，不以静态options存在证明固定Git导出能编译兼容。",
+      "toolAndEnvironment": "版本探针有固定预期；清除用户编译/虚拟Python注入，PATH限系统，PKG_CONFIG_PATH优先私有prefix、系统搜索域明确，LD_LIBRARY_PATH只私有lib，TMP/cache都owned。GIT_CEILING防导出source误认父仓，禁止wrap自动fallback；无apt/pip/install系统入口。"
+    },
+    {
+      "id": "V2C06_LIBRARY_PROVENANCE_AND_PASS_LIMIT",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["materialize_and_build.py:551-587"],
+      "assessment": "真实安装后逐包查libdir必须等于私有prefix/lib并记pc版本，libmpv必须位于prefix、是Linux x86_64 ELF64并带私有RPATH/RUNPATH；ldd不得not found，已列六依赖相关库若出现必须解析到私有lib。最终保存真实libmpv SHA与sources receipt。",
+      "limit": "这些检查是未来构建来源门，当前无实际结果。build receipt明确BUILT_LINKED_BEHAVIOR_NOT_RUN、harness/businessRED/AndroidIntegration均NOT_RUN；没有把缺符号/未知命令或构建成功冒业务RED/settled，也不替02C/D06/JNI/设备。"
+    }
+  ],
+  "remainingExecutionGates": [
+    "Root按当前已审asset/source-lock身份另给同范围heavy GO及资源窗；当前任务未授六依赖/构建运行。",
+    "WSL需在已绑定ext4新02根独立prepare-mpv并取得真实Linux receipt；Windows准备或复制receipt不替该步。保持旧01和Windows02证据。",
+    "按物化→patch dry-run/apply→21条串行命令→实际pc/ELF/ldd与输入保护顺序执行；首错保全部日志及失败目录，不自动试参数、改系统、下载或抹掉重跑。",
+    "实际链接完成后才进入真实Core V02因果RED及后续最小owned新能力/GREEN和独审；Core业务、02C/D06、Android/JNI/包、设备/RC仍未通过。"
+  ],
+  "execution": {
+    "performed": "只读三assets、GO、新02命令/result/raw/receipt/模式补充及实际tar12项；AST解析未import执行；一次有限WSL只读Meson options查询。",
+    "newExportCopyMaterializePatchConfigureCompileInstallLinkHost": "NOT_RUN",
+    "sourceAssetsMdOldEvidenceGitMutationDeviceNasWrites": 0,
+    "oldFailureAndOriginalReceiptPreserved": true,
+    "reportJsonParse": "写后一次解析，真实结果随最终交接回报",
+    "heavyAdmissionSigned": false,
+    "coreBusinessAcceptance": false,
+    "physicalSettledProven": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

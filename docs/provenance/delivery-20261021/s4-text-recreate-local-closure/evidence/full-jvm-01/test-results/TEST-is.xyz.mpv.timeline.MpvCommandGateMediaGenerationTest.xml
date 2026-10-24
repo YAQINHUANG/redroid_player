@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:23.699Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="当前媒体代次的排队命令正常执行" classname="is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest" time="0.001"/>
+  <testcase name="排队媒体命令在代次变化后不得执行" classname="is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

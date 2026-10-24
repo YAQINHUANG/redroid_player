@@ -1,0 +1,11 @@
+--- run_android_build.py
++++ run_android_build_v2.py
+@@ -134,7 +134,7 @@
+     jars=[x for x in after_cache if x.get('coordinate')=='com.google.guava:listenablefuture:1.0' and x['path'].endswith('.jar')]
+     assert len(jars)==1 and jars[0]['bytes']==3149 and jars[0]['sha256']=='e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069'
+     tools=Path('/home/huang/android-sdk/build-tools/36.0.0');artifacts=[]
+-    native=[x for x in newrows if '/jniLibs/x86_64/' in x['path'] and x['path'].endswith('.so')];assert len(native)==17
++    native=[x for x in newrows if x['path'].startswith('github/mpv-android/app/src/main/jniLibs/x86_64/') and x['path'].endswith('.so')];assert len(native)==17
+     expected_so={'lib/x86_64/'+Path(x['path']).name:(sha(destination) if Path(x['path']).name=='libplayer.so' else x['sha256']) for x in native}
+     for apk in sorted((APP/'app/build/outputs/apk').rglob('*.apk')):
+         sign=subprocess.run([str(tools/'apksigner'),'verify','--verbose','--print-certs',str(apk)],env=process_env,capture_output=True,text=True)

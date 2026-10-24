@@ -1,0 +1,12 @@
+{
+  "scope": "OFFLINE_COMPARISON_ONLY_NO_DEVICE_READ",
+  "issuedUtc": "2026-10-21T04:35:37.827797+00:00",
+  "resultSha256": "de5e30d40d163ea5c1b5a79dd66907a1c9f463ccc5e57024dfeb90f83d9efa4f",
+  "observedBytes": 12,
+  "observedSha256": "84d423722cf4a683713ae828099c9955ba1782e19c98b32b4385d6de2a2f2140",
+  "fixedKnownPrefix": "USER\\n0\\n\\nPID\\n",
+  "fixedPrefixBytes": 12,
+  "fixedPrefixSha256": "84d423722cf4a683713ae828099c9955ba1782e19c98b32b4385d6de2a2f2140",
+  "exactMatch": true,
+  "conclusion": "The captured stdout contains only the user0/PID section prefix and no app PID value; cause of missing process remains unknown. No device health or business state conclusion."
+}

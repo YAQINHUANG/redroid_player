@@ -1,0 +1,28 @@
+{
+  "status": "IMPLEMENTED_AWAITING_GREEN_AND_INDEPENDENT_REVIEW",
+  "redEvidence": "tmp/data/delivery-20261021/s3-compression/red-02",
+  "redMethod": "真实压缩确认必须在身份查询完成前清空密码输入",
+  "redAssertion": "expected length 0 actual 6",
+  "redRunClosed": true,
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+      "sha256": "9111465529BF34E4CC91F1890BB177542AF7C490CDD343E96FFA7A43162937A3"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionSubmissionGate.kt",
+      "sha256": "F80B12D1E73967F84B50DA1D7491E81A1498273A493E99D3318A37A57727A82A"
+    }
+  ],
+  "changes": [
+    "确认按钮在身份查询前冻结密码并清空两输入",
+    "Gate单次同步接收并清理自身副本，失败和异常关闭未接收payload",
+    "Manager接收成功后才dismiss，不等待任务终态",
+    "取消返回dismiss导航销毁仅清理当前请求，迟到回调不重读输入",
+    "复用ArchiveUiSeam追加observeCompressionPayload默认观察钩子"
+  ],
+  "codegraphSyncExitCode": 0,
+  "heavyTestsRunByWriter": false,
+  "gitRunByWriter": false,
+  "deviceRunByWriter": false
+}

@@ -1,0 +1,115 @@
+{
+  "reviewId": "R1-RETAINED-COLLECTOR-INDEPENDENT-SOL61-XHIGH-20261019",
+  "reviewType": "READ_ONLY_COLLECTOR_REVIEW",
+  "reviewer": "inline_plan_independent_sol61_xhigh_1019（作者外独立上下文）",
+  "requestedReviewerConfiguration": "Sol6.1 xhigh",
+  "target": "tmp/data/delivery-20261019/r1-retained-snapshot-01/verify_retained_snapshot.py",
+  "targetSha256": "C2C74F2BA6A78FFE795D1E85E65761916B7C421E537DC964C6179EDB893019D7",
+  "targetSha256Recomputed": true,
+  "verdict": "PASS_LIMITED_RETAINED_COLLECTOR_REVIEW",
+  "criticalCount": 0,
+  "requiredCount": 0,
+  "findings": [],
+  "conclusion": "当前精确脚本可在既有只读授权内由Luna实际采集一次 retained snapshot；没有发现真实安全问题、可令最终确认假PASS的路径或生产记录格式解析错误。本审核只确认采集器，不确认设备当前事实或R1通过。",
+  "bindings": [
+    {
+      "path": "tmp/data/delivery-20261019/r1-readonly-prep-03/capture_r1_readonly.py",
+      "sha256": "69A0A353801F07C01F8D21D4EC3979AD77C1C304F387373A3BDD2C85B3282158"
+    },
+    {
+      "path": "tmp/data/delivery-20261019/r1-post-empty-verify-01/verify_post_empty.py",
+      "sha256": "E6330C2D42B05549349D00061462F42AC48371B173DE5E9D243B1C8110B1E02A"
+    },
+    {
+      "path": "tmp/data/delivery-20261019/r1-retained-snapshot-01/final-offline-checks.json",
+      "sha256": "58D7F94CE25F24ED1EA9BE17A9DCDA9DCF283828ED64A4894DB860EEBD2ED7F1"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryRegistry.kt",
+      "sha256": "89A8FBC60DCDA72D6EEDB672A3514C818F24870B12C06271260A7BC78012D3D4"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbPathPolicy.kt",
+      "sha256": "BDD57B36963A8F5CD0A60AA216719981289EBFE704449BB8543949892BF741CF"
+    }
+  ],
+  "collectorReuse": {
+    "independentMethod": "使用ast.parse/ast.dump比较函数节点；未import或执行目标模块。",
+    "comparedTo": [
+      "成熟03采集器",
+      "只读post helper"
+    ],
+    "identicalFunctions": [
+      "clear_buffer",
+      "adb",
+      "shell_capped",
+      "read_small_file",
+      "file_facts",
+      "as_text",
+      "successful"
+    ],
+    "allSevenAstIdenticalToBoth": true,
+    "assessment": "继承既有完整-c引用、真实退出码、15秒超时、输出上限及敏感缓冲处理；未借用empty Registry判据。"
+  },
+  "checks": [
+    {
+      "topic": "设备与数据边界",
+      "targetLines": "4–13,218–268",
+      "result": "PASS_STATIC_ONLY",
+      "evidence": "固定100.66.1.2:5556；仅get-state、am get-current-user、settings get、pm path、dumpsys package以及su0下stat/sha256sum/head。APK路径来自唯一base.apk并经shlex.quote；Registry/key/config为固定app-private读取路径。",
+      "assessment": "没有install、am start/stop、force-stop、pm clear、uninstall、rm、恢复JNI或SMB/NAS命令。采集不启动、停止或恢复应用。"
+    },
+    {
+      "topic": "生产Registry格式与字段边界",
+      "targetLines": "121–196",
+      "productionLines": "SmbRecoveryRegistry.kt:343–415,512–531,677–684；SmbRecoveryRecord:45–86；SmbPathPolicy.kt:15–28",
+      "result": "PASS_STATIC_ONLY",
+      "evidence": "SMR1/version1/9字节header/32字节HMAC、总量<=2MiB、payload长度精确相等、uint16 count<=256。按118字节固定记录读取signed root/epoch/generation、kind/phase、uint16 mappingCount、32-byte storage、8-byte index、16-byte token、32-byte marker摘要与uint16目录长度。",
+      "assessment": "signed long/正epoch与generation、非零target index、两kind的mapping上限、重复token、目录<=4095 bytes、strict UTF-8、路径/名称限制、完整消费payload均与当前生产校验相符。固定字段读取前检查118字节，目录读取前检查end，不会跨入HMAC；异常清空records并拒绝schema通过。固定宽度hex字段的格式有效不等于真实root/NAS绑定，脚本未作这一推断。"
+    },
+    {
+      "topic": "HMAC与稳定快照",
+      "targetLines": "123–140,178–196,262–275",
+      "result": "PASS_STATIC_ONLY",
+      "evidence": "只对header/长度合法且key为32字节非零时验证HMAC；仅HMAC通过才解析字段。两次raw必须逐字节相同，两次key为32字节且相同；count恰4才可能trustedRetainedSnapshot。",
+      "assessment": "最终newApkAndTrustedRetainedSnapshotConfirmed还要求12个采集命令成功、同历史AndroidId、user0、包元数据/8046与完整新APK SHA/45380405、939字节原配置摘要及前后稳定。任一命令非0/超时/cap或解析/身份不符都不能使最终确认与TRUSTED_RETAINED_SNAPSHOT成立。"
+    },
+    {
+      "topic": "排他执行与先存证再输出",
+      "targetLines": "199–216,293–321",
+      "result": "PASS_STATIC_ONLY",
+      "evidence": "meta.json以x模式在第一个设备命令前创建，meta/source读取或既有result导致的异常发生时不连接设备；result.json也以x模式创建，成功写入后才输出完整安全result。",
+      "assessment": "重复执行不覆盖先前证据；落盘失败只输出UNKNOWN/resultFileWritten=false。正常运行未提供任意参数或重复尝试入口；异常仅保存类型，不输出敏感异常消息。"
+    },
+    {
+      "topic": "输出保密和语义限制",
+      "targetLines": "151–177,185–196,278–290,300–321",
+      "result": "PASS_STATIC_ONLY",
+      "evidence": "每record仅输出原序列化record bytes的SHA、kind/phase/generation、mappingCount与字段格式/可用性布尔值；不输出rootId/token/epoch/path/storage值、key或marker正文。全raw/key仅驻内存，finally清理；HMAC临时缓冲也清理。",
+      "assessment": "authorized/authorizedRecordCount已由authorizedDefinition明确限定为非零marker摘要统计，不是恢复授权证明。subsetMembership=UNKNOWN、bindingToConfiguredRootOrNas=NOT_EVALUATED、idleEvaluated=false、r1BusinessOutcome/s2Outcome=NOT_EVALUATED均明确；没有空表或idle结论。"
+    }
+  ],
+  "offlineEvidence": {
+    "source": "final-offline-checks.json",
+    "boundToExactTargetSha256": true,
+    "reportedCaseCount": 24,
+    "reportedStatus": "OFFLINE_SYNTHETIC_CHECKS_PASSED",
+    "inspected": "已读该精确SHA的24项合成检查报告；独立执行的是源码AST比较与摘要计算，未重新运行目标模块或设备采集。",
+    "oldOfflineChecksUsed": false,
+    "deviceEvidence": false
+  },
+  "currentExecutionStateAtReview": {
+    "targetMetaJsonExists": false,
+    "targetResultJsonExists": false,
+    "deviceSnapshot": "NOT_COLLECTED_BY_REVIEWER",
+    "reviewerAdbExecuted": false
+  },
+  "limitations": [
+    "本次仅审核当前可信四条快照采集器。即使采集确认，也不能单独证明四条属于原冻结八条的子集；脚本已如实UNKNOWN。",
+    "keyStableBeforeAfter仅描述本次采样两次读取相同，不替代安装前后key连续性证据。",
+    "HMAC/schema/count4不证明root/NAS绑定、残留路径实际状态、拒绝根因、业务成功或idle。",
+    "R1仍为CHANGES_REQUIRED，原S2仍阻断；后续真实result须独立审核，不能复用本静态PASS作为设备事实。"
+  ],
+  "handoff": "可按现有授权对本精确SHA执行一次只读采集。先检查CreateNew输出目录状态，完整保留实际执行退出/session及先落盘安全result；失败保留UNKNOWN，不重跑刷结果。",
+  "mutations": "仅新增本目录independent-review-sol61-xhigh.json；未改目标脚本、生产/测试实现、正式文档或Git。"
+}

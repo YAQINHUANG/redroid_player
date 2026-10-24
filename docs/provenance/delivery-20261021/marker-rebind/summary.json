@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-10-21",
+  "status": "UNKNOWN_BUSINESS_GATE_PRE_BUSINESS",
+  "plan": {
+    "planSha256": "1052A7B18CA6D94DFAAA13959243E919FBF15274E7EBFBB1A6A72550F44CBCAB",
+    "reviewSha256": "A2EF55ADDE33633CC9B549BBA94C3861F904561552C0CED974E2541615BC770B",
+    "freezeSha256": "3E36522A4A9A5CA3A5FDF3E5926CDC0BD4E5514FA7DFAD3E8293749E881A4763",
+    "taskgraphReviewSha256": "3ACE7DE3F6685D68CC7350B0DCF458BB0AED3BF8DEEDA869461DFA65F31C3D6D",
+    "taskgraphDecision": "PASS_TASKGRAPH_FOR_STANDARD_TEST_APK_ONLY",
+    "taskgraphCritical": 0,
+    "taskgraphRequired": 0,
+    "implementationScope": "五个测试/runner文件；新固定PID 5361、startTicks 13219078和scope绑定。"
+  },
+  "tests": {
+    "kotlinRed": {
+      "parserChecks": 43,
+      "admissionCurrentIdentity": "EXPECTED_RED",
+      "exitCode": 1
+    },
+    "kotlinGreen": {
+      "parserChecks": 43,
+      "admissionChecks": 94,
+      "groupsAreIndependent": true,
+      "exitCode": 0
+    },
+    "python": {
+      "tests": 45,
+      "elapsedSeconds": 1.389,
+      "exitCode": 0,
+      "resultSha256": "135BF89A6CE1C027D25D650FC37C5C9B407A82A6AC8B3E3DD301165C9B2596F1"
+    }
+  },
+  "testApk": {
+    "command": ":app:assembleDefaultQaAndroidTest --offline --no-daemon --max-workers=1 --console=plain --stacktrace",
+    "elapsedSeconds": 58,
+    "actionableTasks": 58,
+    "executed": 4,
+    "upToDate": 54,
+    "apkSha256": "A6C3F93546DC84E8DB42E4E066440093CDD2409BFF7E9DC961DF8C7003C8FB28",
+    "bytes": 717159,
+    "productionApk": "ABC6 unchanged",
+    "productionNative": "unchanged",
+    "nonAndroidTestTasksUpToDate": 26,
+    "packageDefaultQa": "NOT_IN_TASK_GRAPH",
+    "device": "NOT_RUN"
+  },
+  "codeReview": {
+    "sha256": "7A30B4948B725DEE69D1B7E9798143A3B32C5CFE22D22C9411E2C902BFBC04E9",
+    "decision": "PASS_LOCAL_EXACT_IDENTITY_REBIND_CODE_HOST_AND_TEST_APK_ONLY",
+    "critical": 0,
+    "required": 0
+  },
+  "execution": {
+    "rootGoSha256": "D39BAA305DE15C139AF72E7C898077FEC55C1ACBD154AA2C9FA6C40C1C4B0BA9",
+    "admissionSha256": "B13D3FE8E224AEE06F329880ADA538DEDCF3C783032E5DFFE493557CC208C2BB",
+    "resultSha256": "F1B96A3DD53AA6341D5D50ADFD20B3E6F0633530E2467689EC76FF4A2BF37D36",
+    "elapsedSeconds": 12.528,
+    "exitCode": 2,
+    "status": "UNKNOWN",
+    "launchPerformed": false,
+    "firstError": "BUSINESS_ACTIVITY_ACTIVE",
+    "stage": "pre_business",
+    "preBusinessReads": 15,
+    "allPreReadsExit0": true,
+    "preRegistryBytes": 583,
+    "preRegistrySha256": "4CC74259C6C4BA93EA3AF5F5D91D51214248B62CD7B65DFE54CD3B1139E728F4",
+    "preHmacVerified": true,
+    "postRegistryVerified": false,
+    "historicalRecoveryTerminal": "UNKNOWN",
+    "globalNasIdle": "NOT_EVALUATED"
+  },
+  "activityGateEvidence": {
+    "traceInactiveActivityRecords": 305,
+    "componentRefBoundToSameActivityRecord": false,
+    "originalTraceText": "NOT_PRESERVED",
+    "exactCause": "UNKNOWN",
+    "establishesRealBusinessActivity": false
+  },
+  "limits": [
+    "未安装test APK、未attach JNI/instrumentation、未读marker、未清理配置或Registry。",
+    "pre HMAC核实不等于post Registry验证；原四条记录未被清退。",
+    "仅筹备最小Activity白名单只读定位，尚未实施或独立审核；不改guard、不重跑旧预算。",
+    "R1/S2/RC/Final均未完成，GATED_CANDIDATE_SHA=NOT_CREATED，整体交付BLOCKED；未执行Git。"
+  ]
+}

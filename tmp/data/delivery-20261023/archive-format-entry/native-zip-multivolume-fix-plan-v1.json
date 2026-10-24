@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "planId": "ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-V1",
+  "date": "2026-10-23",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-23",
+      "change": "绑定product-host-02真实F-Z02首错，核清自有卷回调缺少kpidName的源码链，提出两路径最小修复及同源回归候选；未实施、未独审、未冻结。"
+    }
+  ],
+  "author": "/root/s6_review_sol61_xhigh_1023_resume",
+  "modelRequested": "gpt-6.1-sol xhigh",
+  "status": "PLAN_ONLY_PENDING_AUTHOR_EXTERNAL_REVIEW_ROOT_C4_AND_NEW_C5",
+  "productIntent": {
+    "P": "P-ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-V1",
+    "goal": "已准入的原生ZIP三卷按既定规范末卷.zip进入真实Bridge/SDK，识别目录并从各原卷按磁盘相对位置解码；保持密码、取消、身份、权限及事务保护。",
+    "riskCandidate": 2,
+    "riskBasis": "补齐既有IArchiveOpenVolumeCallback的真实源文件名元数据，不新增格式、流模型、ABI、操作生命周期或事务所有权。该公共回调可能影响RAR/7z，必须真实回归。Root C4最终定级；若需要扩SDK、流拼接、卷发现策略、生命周期或权限，停止重新定级。",
+    "XCandidate": "X-ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-V1",
+    "freezeCandidate": "C5-ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-32db9a04-V1",
+    "freezeReference": "pending",
+    "authorizationBoundary": "原FORMAT tests-only V2及缺密码修复X均不授权本多卷生产变更。新范围须计划作者之外独审、Root C4、新C5及精确写窗；本计划不自签0R或实施许可。"
+  },
+  "realRed": {
+    "run": "tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02",
+    "readEvidence": [
+      "product-readback-and-finding-v1.json",
+      "command.json",
+      "execution-result.json",
+      "host.log:483-560",
+      "original-after-validation.json",
+      "mirror-after-validation.json"
+    ],
+    "command": "bash <本轮ext4 snapshot>/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh --filter archive_inspect",
+    "environment": "NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT指向同轮实际snapshot；原预算1800秒。",
+    "exitCode": 1,
+    "matrix32": {
+      "PASS": 6,
+      "FAIL": 1,
+      "NOT_RUN": 25
+    },
+    "singleZip": "F-Z01正确中文密码、缺密码100、错密码101、cancel12、conflict15、foreign4六例全部PASS，实际走完整bytes/CRC/SHA/目录和负例精确集合、旧对象及handle保护。缺密码旧106的原始RED仍保留，不能改写历史。",
+    "firstFailure": {
+      "id": "F-Z02/positive",
+      "location": "host.log:526,533-534",
+      "request": "正确固定中文密码，source=media/native.zip，完整冻结z01/z02/zip三卷。",
+      "actual": "inspect=103 UNSUPPORTED_FORMAT，entries=0、volumes=0；尚未进入extract或输出阳性断言。",
+      "expected": "inspect=0，继而真实解码三文件完整163865字节。",
+      "protection": "format_inspect在返回失败前已执行无写和format_protected；输入、旧对象及handle保护已运行。未执行的输出断言不得算PASS。"
+    },
+    "notRun": "剩余25格式项、矩阵后的全部12个Auth聚焦项和完整相关Host均因首错NOT_RUN。F-R03/F-R04仍NOT_READY。",
+    "inputLock": {
+      "files": 1341,
+      "manifestSha256": "ec6914ea264edbf9da391eb4fe7bd25076f3774acbde06e8163ae3cb8b32ad9d",
+      "packageSha256": "a0a9c94d40439389aae30d678d4526f1a9d2684d0050ddfc18f94dc03d13050c",
+      "after": "原源与ext4镜像均PASS_FIXED_HOST_SOURCE_AND_INPUT_LOCK；本轮只读摘要，不重哈1341项，不冒全App身份。"
+    }
+  },
+  "currentSourceBinding": [
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "bytes": 84245,
+      "sha256": "0da97520c1a990cc95121534a8765e6f6af138fbbf53ec554ef8742a023dbdbc",
+      "role": "product-host-02已锁源；候选唯一生产写路径，包含已做缺密码最小修复。"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "bytes": 140641,
+      "sha256": "a29dfde45201fd36fb7c1c0dce86aa3fa6040ecc567ccaf08ec09a881616cf60",
+      "role": "product-host-02已锁源；候选唯一测试写路径，保原32及现Auth12。"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "bytes": 11285,
+      "sha256": "b3bdbfb0d2601e8d481d39676fcabaf86abcaaad172184afb0255823855dc289",
+      "role": "只读复用，不改编译闭包/原矩阵排序。"
+    }
+  ],
+  "boundedCounterproof": [
+    {
+      "question": "是否非法请求或错误格式分发？",
+      "conclusion": "已排除这些现锁源码解释。",
+      "source": [
+        "archive_7zip_bridge.cpp:110-147,950-951,980-1007,1405-1423",
+        "archive_inspect_test.cpp:2068-2100,2379-2383"
+      ],
+      "reason": "测试从精确三个磁盘文件独立装入media同目录，source_last=true使source为末卷native.zip。valid_volume_request允许同根同格式的z01/z02/zip且包含source；结构非法会提前106，实际是103。格式为zip且handler_name_matches将真实ZIP注册名小写比较。F-Z01同SDK已真实成功，不能把103归咎ZIP handler完全未注册。"
+    },
+    {
+      "question": "是否仍在用旧EOCD计数0原件，或三卷边界/目录位置不合法？",
+      "conclusion": "没有发现该反证；本次失败输入是已准入派生件，不能替换原件刷绿。",
+      "source": [
+        "archive-format-entry/root-zip-source-admission-v2.json",
+        "archive-format-entry/runs/zip-reference-02/zip-reference/reference-admission-v1.json",
+        "archive_inspect_test.cpp:2379-2383"
+      ],
+      "finiteActualRead": {
+        "volumeLengths": [65512, 65536, 33279],
+        "firstBytes": "z01以PK0708后接PK0304开始；z02和zip从跨卷加密payload中段开始。",
+        "uniqueEOCDOffset": 33257,
+        "EOCD": {
+          "thisDisk": 2,
+          "centralDirectoryDisk": 2,
+          "entriesThisDisk": 3,
+          "entriesTotal": 3,
+          "centralDirectorySize": 200,
+          "centralDirectoryOffset": 33057,
+          "commentLength": 0
+        },
+        "centralDirectoryRecords": [
+          {"name": "中文.txt", "atLastDisk": 33057, "localHeaderDisk": 0, "localHeaderOffset": 4},
+          {"name": "empty.bin", "atLastDisk": 33124, "localHeaderDisk": 0, "localHeaderOffset": 108},
+          {"name": "binary.bin", "atLastDisk": 33190, "localHeaderDisk": 0, "localHeaderOffset": 186}
+        ],
+        "directoryEnd": 33257,
+        "operation": "仅用只读Python标准库读取三个小文件和固定结构，未执行参考工具、被测库或产品测试。"
+      },
+      "referenceQualification": "已有独立.NET全HMAC/明文bytes/CRC/SHA/路径及同jar完整回读分别准入；后者不是第二供应商。只有末卷EOCD+8的2字节字段0000→0300（实际一字节变动）的派生件在本次产品范围。旧zip4j原生三卷及其失败诊断永久保留，派生PASS不代表旧原件PASS，也不证明一般ZIP互操作。"
+    },
+    {
+      "question": "是否缺ZIP多卷编译文件或Z7_ST关闭多卷？",
+      "conclusion": "不是现有闭包的缺项。",
+      "source": [
+        "run_archive_host_tests.sh:178-231",
+        "third_party/7zip/Android.sources.mk:5-37",
+        "Android.mk:110-118",
+        "third_party/7zip/CPP/7zip/Archive/Zip/ZipIn.h:360-367",
+        "third_party/7zip/CPP/7zip/Archive/Zip/ZipHandler.cpp:768-778"
+      ],
+      "reason": "Host和Android清单均纳入Archive/Zip/*.cpp、通用流、UTFConvert及注册闭包；Host保whole-archive。ReadVols/ParseArcName在同ZipIn.cpp内，没有Z7_ST条件排除；CInArchive默认Disable_VolsRead=false，handler的禁用赋值仅注释。本次不需要改runner、Android.mk或第三方清单。"
+    },
+    {
+      "question": "确切自有缺口是什么？",
+      "conclusion": "ArchiveOpenCallback::GetProperty未实现kpidName，静态必然阻断本SDK的原生ZIP多卷识别入口。",
+      "source": [
+        "archive_7zip_bridge.cpp:752-791,889-894,1006-1007",
+        "third_party/7zip/CPP/7zip/Archive/Zip/ZipIn.cpp:2141-2170,2333-2355,2369-2385,2419-2454,3254-3273,3324-3341"
+      ],
+      "eventTrace": [
+        "Bridge先open_volume(source_path)，held_streams.front实际为media/native.zip；再预开z01/z02，初始流保持末卷独立IInStream。",
+        "ZIP Open经ReadVols查询IArchiveOpenVolumeCallback，ParseArcName调用GetProperty(kpidName)。",
+        "当前自有GetProperty忽略propID，只clear_prop返回S_OK，故属性为VT_EMPTY。",
+        "ParseArcName在非VT_BSTR时直接返回，StartIsZ/StartIsZip未建立；ReadVols随后因非StartIsZ/非StartIsExe退出。",
+        "SDK不能将初始末卷设为ZipStream、从其EOCD取得disk2及CDdisk2，也不能按native.z01/native.z02调用既有GetStream；保持单流解析不能覆盖本归档disk0的local headers。"
+      ],
+      "evidenceLimit": "这是实际源码中可确定的缺口及阻断路径。原host.log只直接证明inspect103，未trace内部HRESULT、GetProperty或ReadVols分支。本轮未运行新探针，不能声称已动态采集全部事件，也不预判补名后不存在下一处缺陷；同冻结F-Z02真实GREEN才验证修复闭合。"
+    }
+  ],
+  "minimalDesign": {
+    "production": "只在自有ArchiveOpenCallback保存与initial_stream真实来源一致的source basename，并实现GetProperty(kpidName)返回VT_BSTR。继续由SDK原生ReadVols/ReadVols2和既有GetStream访问各独立原卷；不拼接、不改offset、不换归档。",
+    "sourceBinding": "保存构造参数source_path的file_name_of(source_path)，不能取allowed_paths.front/back猜测。当前构造先open_volume(source_path)，故非raw ZIP的initial_stream为held_streams.front、二者同源；raw7z维持其现逻辑首源命名，不改逻辑流。不得把source强制重写成z01或根据SDK临时请求改名。",
+    "encodingAndOwnership": {
+      "conversion": "复用已编译SDK Common/UTFConvert.h 的Convert_UTF8_Buf_To_Unicode(source_name.data(), source_name.size(), UString, 0)，显式检查bool；不用ASCII AllocBstrFromAscii/PropVarEm_Set_Str处理UTF8，不新增手写转换器或依赖。",
+      "allocation": "保持现空输出指针检查和clear_prop；对已成功转换的UString使用现SysAllocStringLen(PTR, Len)分配，失败返回E_OUTOFMEMORY，不能S_OK加null/空名冒成功。转换失败返回E_INVALIDARG，输出保持可清理；不通过扩大Open错误映射掩盖。",
+      "lifetime": "BSTR为本次属性结果独立分配，成功后由调用者PROPVARIANT拥有并按现SDK CPropVariant析构/PropVariant_Clear释放；不能返回局部缓冲区、借用密码BSTR或在返回前释放。只在分配成功后设置VT_BSTR。",
+      "otherProperties": "除kpidName外继续clear后VT_EMPTY/S_OK，不顺便提供尺寸/目录/绝对路径或新增属性语义。",
+      "errorLimit": "不为本修复新建全局错误映射器、异常/配置框架。分配异常/COM包装按现工程模式处理，代码独审须核实际返回和所有权。"
+    },
+    "volumeBoundary": "GetStream仍仅resolve安全basename到原source父目录，再查path_positions返回预开held handle并AddRef；不对SDK请求动态open新卷，不允许EXE/SFX/未知目录或越界卷。不改allowed_paths、预开全集、expected volumeSnap、same_volume_stat、finalize_snapshots或首写前保护。",
+    "unchangedContracts": "保已实施缺密码严格分支/错误优先级、取消注册/关闭、源身份与Native no-replace、父guard、root storage、事务/恢复、secret清零、partial commit及残留报告。",
+    "stop": "若仅补kpidName后F-Z02仍失败，保存实际首错停止；不顺手修SDK、拼流、换原件/派生件、宽化命名/权限、改稳定码期待或继续修RAR。"
+  },
+  "candidateWriteAllowlist": [
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "boundary": "只加必要UTFConvert include、私有source basename保存及kpidName转换/BSTR返回；不扩头文件/public接口、GetStream权限或其它生产流程。"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "boundary": "保原32项、Auth12、原inspect/RAW/A类全部内容和顺序；仅加实际Bridge最小元数据/同源回归。无新生产test API，不改fixture/reference/runner。"
+    }
+  ],
+  "testPlan": [
+    {
+      "step": "绑定已有真实RED",
+      "requirement": "保product-host-02原命令、exit1、6P1F25NR、源包和1341项前后摘要。原F-Z02正确密码inspect103已是本缺陷合格RED，不为重复旧失败再跑整32。补充新断言如需旧源RED须Root单独新run，不能倒填旧历史。"
+    },
+    {
+      "step": "最小新增测试",
+      "requirement": "现F-Z02已保证volume_paths先z01/z02而source为末卷zip，真实inspect→extract全bytes正例能防把basename绑错到列表首卷。另用同固定磁盘bytes的内存名称副本，把basename改为中文同基名z01/z02/zip，仍source末卷，实际SDK完整解压并核精确三文件bytes/CRC/SHA/目录、源身份/handle及无越界写，验证UTF8转换，不生成新压缩格式或改磁盘原件。新增项置于原32及Auth12之后，独立命名，不扩大或重排原32。"
+    },
+    {
+      "step": "首次最小实现后同源32加12",
+      "requirement": "优先一次同源新owned ext4 run，沿现runner --filter archive_inspect和固定project root。先完整保留原F-Z01六阳阴控制，再F-Z02阳性及其缺/错密码、缺/损卷、取消/冲突/foreign，继而原RAR/7z相关项；原32全通过后实际调用现Auth12。所有输入/旧对象/父guard/identity/handle/新增对象/残留断言必须执行，首错停止并其余NOT_RUN。新代码可能影响RAR/7z，不能仅F-Z02单例绿就接纳。"
+    },
+    {
+      "step": "原安全闭包及关联Host",
+      "requirement": "同源原inspect56身份、RAW-H1及7边界组、11 A类、GetStream未枚举名零远端open与全部相关Host runner实际执行；保whole-archive、Z7_ST、ASAN/UBSAN与assert。原fixture及reference保持精确size/hash/identity和metadata。新SDK探卷不得突破预开清单；未知SDK请求如现guard拒绝应保拒绝，不为刷绿加卷。"
+    },
+    {
+      "step": "作者外代码及证据审核",
+      "requirement": "本计划作者之外审核计划；未来代码作者之外审核两源最小diff、source/initial_stream绑定、UTF/BSTR/其它属性、权限/错误护栏以及真实完整运行和前后源身份。Critical/Required闭合后Root才接纳。"
+    },
+    {
+      "step": "G1与Android同源门",
+      "requirement": "Root待Host/作者外审核后将本修复、Auth/FORMAT/G1/UI当前源一次锁为新最终包，按已审stage02序列fresh QaSeam Native、QA app/test、Candidate Debug、ReleaseCheck及所需JVM；不能拼接旧libplayer或旧包。当前Core由Medium持唯一heavy，不与其并行。Host不等于Android链接/ABI、typedJNI、真实G1后端、设备/NAS或最终软件PASS；未运行各自NOT_RUN。"
+    }
+  ],
+  "authFocusFallback": {
+    "preferred": "如果本窄修可迅速完成新Freeze，按现test_fixed_zip_rar_formats:2418在原32成功后一次调用Auth12，避免新增平行runner。",
+    "reason": "product-host-02中的Auth12确实全部未执行，不能凭F-Z01六项PASS追认其它聚焦项；若多卷仍阻断而Root要单独收Auth证据，可在新独立run限定调用既有函数。",
+    "exactExistingFunction": "int test_password_callback_controls(const FormatSpec& spec, const std::string& project)",
+    "translationUnitApproach": "仅后备新owned driver：先#define main archive_inspect_original_main，#include同次冻结snapshot的archive_inspect_test.cpp，再#undef main；同一translation unit可访问原匿名namespace函数和FormatSpec，不新增public/test API。新main严格读校验绝对NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT，用同冻结CPP:2376-2378的F-Z01完整initializer原样构造single_zip_spec，return test_password_callback_controls(single_zip_spec, project_root)。不能调用test_fixed_zip_rar_formats再吞其失败、替换原main文件或抽空原矩阵。",
+    "buildBinding": "需Root另给独立新run/源锁/heavy GO。只在新owned输出编译driver，复用同源现runner:45-52 flags及225-231全部Bridge/transaction/io/guard/create/guids源和同源libsevenzip-host.a whole-archive；不得链接旧源Bridge对象。若复用保留work的SDK静态库，核其锁定来源和SDK身份，仅因SDK未变才复用，不把旧Bridge二进制带入。ASAN/UBSAN、assert、真正exit、stdout/stderr及前后输入保护照常保留。",
+    "evidenceLabel": "结果只记独立Auth聚焦12的GREEN_ONLY新run，保product-host-02 6P1F25NR原结论；不能把跳过F-Z02写成原32、全Host、FORMAT或多卷PASS。",
+    "authorization": "只是后备精确调用建议，本轮不写driver/构建脚本、不运行；两个生产/测试路径之外的后备owned文件仍须Root明确新run写窗。"
+  },
+  "protectionAndRollback": {
+    "inputs": "冻结派生三卷及旧原生三卷、所有明文/oracle、reference helper、旧失败与metadata全部只读；不替换、重命名磁盘原件、改EOCD/压缩方式/卷长或改密码。测试内存副本改名不改变任何磁盘输入身份。",
+    "source": "写前保两源精确字节及WIP归属；Native单writer，CPP不得并行写同文件。只逆转本次最小owned diff，遇外来变化立即停止归属，不Git restore/reset/clean或整文件覆盖。",
+    "artifacts": "任何源回退使含该源的Native/APK/来源结果失效，按回退源重新构建；保旧RED，不拿旧产物冒当前同源。",
+    "scopeStop": "新SDK/流/权限/生命周期/错误合同变化或新格式/SFX需求均不在此X候选；保新Finding另审，不能借本修复自扩范围。"
+  },
+  "resourcesAndStop": "本轮无测试/构建/下载。未来资源前置、唯一heavy、4GiB可用内存及既有磁盘门按Root现规则；Core占heavy期间不启动Host/NDK/Gradle。新run不覆盖旧证据，命令预算及超时只停自有进程；首准备/编译/业务失败或源漂移立即停止，明确其余NOT_RUN，不盲重试或扩大修复。",
+  "queryQualification": "本轮只读定位曾用不存在的archive_volume_resolver.h/.cpp、CMakeLists.txt、裁剪SDK的UI/Common/OpenArchive.cpp以及PowerShell字面archive*.h/.cpp，rg返回os error2/3/123；这些仅检索前置错误，不是产品RED。随后用实际文件及rg目录--glob定位：Resolver就在archive_7zip_bridge.cpp，Android入口为Android.mk。未据缺失路径推断编译失败，未修改或运行产品。",
+  "governance": {
+    "independentReview": "PENDING_AUTHOR_EXTERNAL_REVIEW_NOT_SELF_SIGNED",
+    "rootC4": "pending",
+    "newC5": "pending；只有Root可建立X/Freeze及精确写窗",
+    "implementation": "NOT_PERFORMED_NOT_AUTHORIZED_BY_THIS_PLAN",
+    "testsBuildHeavy": "NOT_RUN_BY_PLAN_AUTHOR",
+    "gitDeviceNas": "NOT_RUN_NOT_AUTHORIZED",
+    "web": "正式网页/Pro门依当前工程流程独立处理；本地计划不能虚构网页意见或静默绕过必需门。"
+  },
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "finalBoundary": "仅新多卷Finding的有界反证与最小修复计划候选；不宣告多卷、Auth12、全Host/G1、Android或整体交付通过。"
+}

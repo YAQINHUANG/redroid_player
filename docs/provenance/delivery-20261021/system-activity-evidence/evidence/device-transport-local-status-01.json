@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+    "devices",
+    "-l"
+  ],
+  "startedUtc": "2026-10-21T04:34:46.318616+00:00",
+  "scope": "LOCAL_ADB_SERVER_INVENTORY_ONLY_NO_DEVICE_SHELL",
+  "exitCode": 0,
+  "stdoutBytes": 189,
+  "stderrBytes": 0,
+  "authorizedEndpointInventory": [
+    {
+      "endpoint": "100.66.1.2:5556",
+      "transportState": "offline"
+    },
+    {
+      "endpoint": "100.89.227.112:5556",
+      "transportState": "device"
+    }
+  ],
+  "endedUtc": "2026-10-21T04:34:46.346805+00:00"
+}

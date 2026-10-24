@@ -1,0 +1,107 @@
+[
+  {
+    "Name": "is.xyz.mpv.smb.SmbConfigWiringTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbEntryTypeClassifierTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbNativeSafetyWiringTest",
+    "Tests": 50,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbPathPolicyTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRecoveryRegistryTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+    "Tests": 21,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "Tests": 31,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRepositoryCopyTest",
+    "Tests": 13,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRepositorySha256Test",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRepositoryTest",
+    "Tests": 21,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbSafetySourceContractTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbStableErrorCodeContractTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbTotalSizeCalculatorTest",
+    "Tests": 9,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbUriBuilderTest",
+    "Tests": 9,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  }
+]

@@ -1,0 +1,291 @@
+{
+  "epoch": 1792673162.3272479,
+  "status": "LOCAL_RUNTIME_CHAIN_COMPLETED_PENDING_INDEPENDENT_REVIEW_AND_ROOT_ACCEPTANCE",
+  "runs": [
+    {
+      "name": "green-target-02",
+      "counts": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sourceUnchanged": true,
+      "identityMultisetMatches": true,
+      "cacheDependenciesUnchanged": true,
+      "evidence": [
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\launch-resource-before.json",
+          "bytes": 219,
+          "sha256": "6b4ec5c6361f18fc1060badc1acb2771c0b5bbedec68dd854860464ed6e67839"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\launch.json",
+          "bytes": 340,
+          "sha256": "85ded7d33cd4616bb5b193d5b511e79b864b28dd3f49010e378c355c995d468d"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\command.json",
+          "bytes": 2698,
+          "sha256": "f39f0bce4a6c41d61affdd1b1cc0c2fd42f4bee1dd58b39564b519a34f797fdd"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\result.json",
+          "bytes": 317,
+          "sha256": "313224ee05a4f9eb252fc8b3dd2b524b7da3dd8b78858223bd30d56dd80f512b"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\raw-helper-exit.json",
+          "bytes": 15,
+          "sha256": "47b8b6b49d4695fe6e036bd916538aff4f46773e212ca0d429db80f3963e2cfe"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\original-source-validation.json",
+          "bytes": 24,
+          "sha256": "a0cd59247e2f69c862e529c947551a658ce4c72bcfa9e70028a07b6f7d66254c"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\actual-xml-identity-validation.json",
+          "bytes": 3116,
+          "sha256": "1362fa6d2f5438783ce03ac53fef4e6f8c3bcd01845a432329d5018f44b6ab2b"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\test-identities.json",
+          "bytes": 4826,
+          "sha256": "cfceefe8a0a2007bfa1585cfe871facbf657376739a68e8bf54036fd578cf05d"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\green-target-02\\cache-after-observation.json",
+          "bytes": 444600,
+          "sha256": "e6856d752d63a288e21beb77bd9f4fed1f6d9e8ab242944172fd5de697e6f525"
+        }
+      ],
+      "xmlFiles": 2
+    },
+    {
+      "name": "timeline-jvm-02",
+      "counts": {
+        "tests": 252,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sourceUnchanged": true,
+      "identityMultisetMatches": true,
+      "cacheDependenciesUnchanged": true,
+      "evidence": [
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\launch-resource-before.json",
+          "bytes": 218,
+          "sha256": "2b9375eec60287dd015693eeb26b79ea7ce3cbcd32180c715286c0a73bdb1e46"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\launch.json",
+          "bytes": 263,
+          "sha256": "a549f660149a3a620b95eab7095af28931e51f0bba1b28b41e2356f1849f082c"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\command.json",
+          "bytes": 2605,
+          "sha256": "61af860ddad7794b9b7c9e5bf96747134a463edbe923907515c4a0da9391e13f"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\result.json",
+          "bytes": 319,
+          "sha256": "47b95e0a228444a9d67b6bb66ec5f38249709e8d868f41b8d30838ef67e7bfaa"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\raw-helper-exit.json",
+          "bytes": 15,
+          "sha256": "47b8b6b49d4695fe6e036bd916538aff4f46773e212ca0d429db80f3963e2cfe"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\original-source-validation.json",
+          "bytes": 24,
+          "sha256": "a0cd59247e2f69c862e529c947551a658ce4c72bcfa9e70028a07b6f7d66254c"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\actual-xml-identity-validation.json",
+          "bytes": 3120,
+          "sha256": "f12b77a64fbb57a5fda6f606e6b03eab42bab3bfcd0bf5eeb8ba23adf5e7621d"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\test-identities.json",
+          "bytes": 43045,
+          "sha256": "83a0e886a5c3cdcdf7f4e551723d8361a095a10b5101b3356326bdcdb8647502"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\timeline-jvm-02\\cache-after-observation.json",
+          "bytes": 444599,
+          "sha256": "6d94a3a319b6f72699a1fcae177f658a772f5c4075cd3877e4b13776d3b5b066"
+        }
+      ],
+      "xmlFiles": 45
+    },
+    {
+      "name": "full-jvm-02",
+      "counts": {
+        "tests": 1208,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sourceUnchanged": true,
+      "identityMultisetMatches": true,
+      "cacheDependenciesUnchanged": true,
+      "evidence": [
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\launch-resource-before.json",
+          "bytes": 217,
+          "sha256": "c529f29c4296e7f776437c8be98f7b73f575ca674961551a975c4e060b8ac12c"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\launch.json",
+          "bytes": 231,
+          "sha256": "8d15141e4169000e3c3ec920346797b48f97563826b3c2a0f855e9bf65445bd5"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\command.json",
+          "bytes": 2509,
+          "sha256": "cff0511bbfe2e51f700916c2b0b1df3890dcfbb9d2a926689b038b2f554e2cb8"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\result.json",
+          "bytes": 320,
+          "sha256": "ed53345855cef65345b186fed1ceec3776393a076e39d7d27c614c3320eac7c2"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\raw-helper-exit.json",
+          "bytes": 15,
+          "sha256": "47b8b6b49d4695fe6e036bd916538aff4f46773e212ca0d429db80f3963e2cfe"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\original-source-validation.json",
+          "bytes": 24,
+          "sha256": "a0cd59247e2f69c862e529c947551a658ce4c72bcfa9e70028a07b6f7d66254c"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\actual-xml-identity-validation.json",
+          "bytes": 3123,
+          "sha256": "e7f3e1981a6413e9a53cf027460ced285cd4b6855064366cf41690ef06424cf4"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\test-identities.json",
+          "bytes": 203155,
+          "sha256": "a03d972c5287ae895209192225e4790c6773320d7dcdcd836ccb26eb7d6ce016"
+        },
+        {
+          "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\full-jvm-02\\cache-after-observation.json",
+          "bytes": 444600,
+          "sha256": "798772c50e8e6a4c1e309f25f6dcfade4a38e2c8ca332355d00954e82778047e"
+        }
+      ],
+      "xmlFiles": 174
+    }
+  ],
+  "manifestSha256": "fbc76b2e5e2e9a570a1f9bcc33f1a8dca492bbb9d37f13936e509345de3ee978",
+  "packageSha256": "889d04e7a8e247c83359c904ea423227af507ee5f5ac255dc719d2c065a3668d",
+  "sourceFiles": 1928,
+  "debug": {
+    "rawHelperExit": 0,
+    "gradleExit": 0,
+    "sourceUnchanged": true,
+    "nativeFresh": false,
+    "nativeSource": "S4_CLOSED_APK_EXACT_CARRY",
+    "nativeInputCount": 1306,
+    "nativeEntryCount": 17,
+    "singleGeneratedNativeDelta": true,
+    "keyMetadataUnchanged": true,
+    "apk": {
+      "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\app-default-x86_64-debug.apk",
+      "bytes": 45380906,
+      "sha256": "939533eac19ac6f7e583f5b63e81070e34740bdf495b0965326c25a803c1d2ed",
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "native": {
+        "lib/x86_64/iHD_drv_video.so": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362",
+        "lib/x86_64/libavcodec.so": "557dac1b802b396bde39355a742e25bf17f05e7d2448f887c7bb41b6c97ee8c5",
+        "lib/x86_64/libavdevice.so": "34712337e697619f2aff874954ea432a99a9096b9c8335121d74683dcbfd4636",
+        "lib/x86_64/libavfilter.so": "2fa620ce443243d4e1868f0253fde1aa3b34086dc24a2e3f542ddb9742336cca",
+        "lib/x86_64/libavformat.so": "2ee4b63e612f1546eb69e9e8265511c55650c477a0a44fdc501c9df91131602f",
+        "lib/x86_64/libavutil.so": "fd38efa5a2094ed26db6ce8316a274164eaea65d2320a4797914b32a037878e2",
+        "lib/x86_64/libc++_shared.so": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3",
+        "lib/x86_64/libdatastore_shared_counter.so": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+        "lib/x86_64/libdrm.so": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe",
+        "lib/x86_64/libdrm_intel.so": "2a33235900a1dcf54513e2bbe4e66f971d7fda25f0560219404455956c3a9ff5",
+        "lib/x86_64/libigdgmm.so": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277",
+        "lib/x86_64/libmpv.so": "d06b50b33123e64c54f4190a97ef34e6b24be2e029383d4aa11595aacebab30d",
+        "lib/x86_64/libplayer.so": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2",
+        "lib/x86_64/libswresample.so": "9814682f72c6f4eff1ad3ed743059a302dfaeaf44d72d6fdb334e3b5e076c5b8",
+        "lib/x86_64/libswscale.so": "d863da77fa5eb88aa09532e67f32138cc330779428eee574b2b4752a9715216c",
+        "lib/x86_64/libva-drm.so": "fc115a9a6b40645849c6b111c0243eda6af9a4c9388f85602ff9f679b5372d82",
+        "lib/x86_64/libva.so": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f"
+      }
+    },
+    "evidence": [
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\result.json",
+        "bytes": 17295,
+        "sha256": "36253c85ca0802391f110b3a668519f92d40e17a54e4e50b2940efd2e0ebdf4a"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\raw-helper-exit.json",
+        "bytes": 14,
+        "sha256": "6041df3e9b345d68be886f995c452395674ea950cd3ca9992c13b64f3aa9cbd0"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\gradle-execution-result.json",
+        "bytes": 19,
+        "sha256": "7449fd72551048d79305cb6d97e56f952ddfa0d6c2dd76b4a30d8b7e85a0d337"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\original-source-validation.json",
+        "bytes": 24,
+        "sha256": "a0cd59247e2f69c862e529c947551a658ce4c72bcfa9e70028a07b6f7d66254c"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\native-source-binding.json",
+        "bytes": 284239,
+        "sha256": "1771aaafaa6de8fe06f6056aa21f12f51b5426ead6995c45345b85f1a7a1d36d"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\prior-full-jvm-binding.json",
+        "bytes": 1797,
+        "sha256": "68514f821534111a76c9890d4a65f83ca6040b27a8617d13d146e676666312be"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\build-input-delta.json",
+        "bytes": 423,
+        "sha256": "db7ddf06cc86f8faec149e56561c11acb506dcbea9ea196fc9617204aa4fd512"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\dependency-delta.json",
+        "bytes": 501,
+        "sha256": "8eba0979a27d9b1b09a7fc8daa73af8b017b67e2cf832bc4aed0a92abb824412"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\key-before.json",
+        "bytes": 109,
+        "sha256": "5340eb360b8cd24ae433110e64d8c17fc88f4649638132d2175d820a4b32f916"
+      },
+      {
+        "path": "tmp\\data\\delivery-20261021\\s5-timeline-window\\android-debug-02\\key-after.json",
+        "bytes": 109,
+        "sha256": "5340eb360b8cd24ae433110e64d8c17fc88f4649638132d2175d820a4b32f916"
+      }
+    ]
+  },
+  "postRunGuestHeavyProcesses": [],
+  "oldGreenTarget01": "UNKNOWN_NOT_PASS_PRESERVED",
+  "remainingGates": [
+    "作者外真实代码与本次运行证据审核",
+    "Root本地接纳与正式文档同步",
+    "R1/S2及原19项未实现/未运行独立门未由本片关闭",
+    "设备/长媒体/性能/HWC等父交付门",
+    "正式候选与RC/最终集成"
+  ],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "gitDeviceNasGraphNdkActions": "NONE"
+}

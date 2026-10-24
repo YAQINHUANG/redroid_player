@@ -1,0 +1,27 @@
+{
+  "sourceCopies": "tool-source/",
+  "javaTool": "D:/Dev/Tools/MicrosoftOpenJDK21/jdk-21.0.11+10/bin/java.exe",
+  "jar": {
+    "sha256": "fee9a941f286166d4a19719d818f20e9f3addb3cbd7291c08b67f0e0ce75a9fd",
+    "identitySource": "已准入冻结记录，本轮未重新下载或重复hash",
+    "bytes": 210027,
+    "path": "D:/Dev/redroid-player-fixture-tools/zip4j/2.11.5/zip4j-2.11.5.jar"
+  },
+  "helpers": [
+    {
+      "sha256": "5e4b6df58b6ca28267359306fdaa3682971c2d69ac420f35c4a0cff80e6d5c84",
+      "creationUtc": "2026-10-23T14:12:04.2462283Z",
+      "lastWriteUtc": "2026-10-23T14:12:04.2544222Z",
+      "bytes": 5242,
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\PrepareZipReference.java"
+    },
+    {
+      "sha256": "cb3b29c1412d9b449ae40d600cf0536d431bbde4175f80d58dc64f3630992e38",
+      "creationUtc": "2026-10-23T14:13:54.0983818Z",
+      "lastWriteUtc": "2026-10-23T14:14:15.8813422Z",
+      "bytes": 12101,
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\verify_zip_aes_fixture.ps1"
+    }
+  ],
+  "pwsh": "D:/Dev/PowerShell/7.6.4/pwsh.exe"
+}

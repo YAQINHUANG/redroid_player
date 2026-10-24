@@ -1,0 +1,9 @@
+java.nio.file.AccessDeniedException: <probe-root>\data\.recovery-registry.tmp -> <probe-root>\data\recovery-registry.bin
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:89)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+	at java.base/sun.nio.fs.WindowsFileCopy.move(WindowsFileCopy.java:328)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.move(WindowsFileSystemProvider.java:291)
+	at java.base/java.nio.file.Files.move(Files.java:1431)
+	at AtomicReplaceProbe.main(AtomicReplaceProbe.java:104)
+
+

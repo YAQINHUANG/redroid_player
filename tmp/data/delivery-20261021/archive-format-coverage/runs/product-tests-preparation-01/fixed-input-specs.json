@@ -1,0 +1,233 @@
+[
+  {
+    "id": "F-Z01",
+    "format": "ZIP",
+    "sourceLast": true,
+    "volumes": [
+      {
+        "disk": "tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/F-Z01/raw/single.zip",
+        "name": "single.zip",
+        "size": 164323,
+        "sha": "5c8fc8c7e6dff78368f35b36928d515e5a8b8c874c97d92cc646c23c171b4f49",
+        "crc": 0
+      }
+    ],
+    "payloads": [
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/中文.txt",
+        "name": "中文.txt",
+        "size": 25,
+        "sha": "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4",
+        "crc": 660096720
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/empty.bin",
+        "name": "empty.bin",
+        "size": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/binary.bin",
+        "name": "binary.bin",
+        "size": 163840,
+        "sha": "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea",
+        "crc": 863067159
+      }
+    ],
+    "directories": []
+  },
+  {
+    "id": "F-Z02",
+    "format": "ZIP",
+    "sourceLast": true,
+    "volumes": [
+      {
+        "disk": "tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/F-Z02/derived-raw/native.z01",
+        "name": "native.z01",
+        "size": 65512,
+        "sha": "7c4bd9bcbcccbe5a57cbe44abc88499d3581b03e5a1cf7b054e9b64c5f29feb5",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/F-Z02/derived-raw/native.z02",
+        "name": "native.z02",
+        "size": 65536,
+        "sha": "01a5412a81a9b0a12dac92916bd934ab1e4ae17c971acb81ff297fa3ddcb973b",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/F-Z02/derived-raw/native.zip",
+        "name": "native.zip",
+        "size": 33279,
+        "sha": "5d78954ed0deade955030df551527401a6b9796d4d457a690294380ac2b49084",
+        "crc": 0
+      }
+    ],
+    "payloads": [
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/中文.txt",
+        "name": "中文.txt",
+        "size": 25,
+        "sha": "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4",
+        "crc": 660096720
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/empty.bin",
+        "name": "empty.bin",
+        "size": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/binary.bin",
+        "name": "binary.bin",
+        "size": 163840,
+        "sha": "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea",
+        "crc": 863067159
+      }
+    ],
+    "directories": []
+  },
+  {
+    "id": "F-R01",
+    "format": "RAR",
+    "sourceLast": false,
+    "volumes": [
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R01/raw/rar3-vols.part1.rar",
+        "name": "rar3-vols.part1.rar",
+        "size": 102400,
+        "sha": "5a89fe55b4d9d32882544bd1d9b6f46134c80aa52939129b2b5de673dfbeb9c8",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R01/raw/rar3-vols.part2.rar",
+        "name": "rar3-vols.part2.rar",
+        "size": 102400,
+        "sha": "abbe9191d7a8e0b165b6af24784cd5541b0de4cfb9c252fbe6def46fb5a9619f",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R01/raw/rar3-vols.part3.rar",
+        "name": "rar3-vols.part3.rar",
+        "size": 2572,
+        "sha": "3ef3d6ba040b47d9f89210cb877fcf20166bf2b6299361459b5466248fb722be",
+        "crc": 0
+      }
+    ],
+    "payloads": [
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R01/oracle/vols/bigfile.txt",
+        "name": "vols/bigfile.txt",
+        "size": 205000,
+        "sha": "57613b4a0d18b31472c9abe90780dcaf834f4edf48e79008f027a99710cf3632",
+        "crc": 1352324940
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R01/oracle/vols/smallfile.txt",
+        "name": "vols/smallfile.txt",
+        "size": 2050,
+        "sha": "6805973b24128edda3148235c77a7f7b5a7a9be6272bc882a6e030871b2b18d1",
+        "crc": 3498712966
+      }
+    ],
+    "directories": [
+      "vols"
+    ]
+  },
+  {
+    "id": "F-R02",
+    "format": "RAR",
+    "sourceLast": false,
+    "volumes": [
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R02/raw/rar3-old.rar",
+        "name": "rar3-old.rar",
+        "size": 102400,
+        "sha": "57f57c2d61f4a6b437cbb38fbabecb42e6f826b5d3ce952d6e74cbbc7d5dcd71",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R02/raw/rar3-old.r00",
+        "name": "rar3-old.r00",
+        "size": 102400,
+        "sha": "f0741e5cba62f81280136d841318af1a448c1d446d931c34039d0b4c834dab42",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R02/raw/rar3-old.r01",
+        "name": "rar3-old.r01",
+        "size": 2572,
+        "sha": "c0bd5bf9d02916b2aa23661e1448833bab3e96cc244189ae3ffdba9909d6d9a5",
+        "crc": 0
+      }
+    ],
+    "payloads": [
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R02/oracle/vols/bigfile.txt",
+        "name": "vols/bigfile.txt",
+        "size": 205000,
+        "sha": "57613b4a0d18b31472c9abe90780dcaf834f4edf48e79008f027a99710cf3632",
+        "crc": 1352324940
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R02/oracle/vols/smallfile.txt",
+        "name": "vols/smallfile.txt",
+        "size": 2050,
+        "sha": "6805973b24128edda3148235c77a7f7b5a7a9be6272bc882a6e030871b2b18d1",
+        "crc": 3498712966
+      }
+    ],
+    "directories": [
+      "vols"
+    ]
+  },
+  {
+    "id": "rar5-stored-control",
+    "format": "RAR",
+    "sourceLast": false,
+    "volumes": [
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part1.rar",
+        "name": "rar5-vols.part1.rar",
+        "size": 102400,
+        "sha": "c997e965ad319646e3bead59b372a9bd87459aa471c8bc8ad02267d43e328c2f",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part2.rar",
+        "name": "rar5-vols.part2.rar",
+        "size": 102400,
+        "sha": "484343c1ca19e1eac8103946f1c0e7746d6df5d995f8f55395f03786ad34e709",
+        "crc": 0
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part3.rar",
+        "name": "rar5-vols.part3.rar",
+        "size": 11384,
+        "sha": "0b117cf1cb7b46877124d5f07ebc45580b4a5feadc24f5578196036a32c9eadc",
+        "crc": 0
+      }
+    ],
+    "payloads": [
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/oracle/vols/bigfile.txt",
+        "name": "vols/bigfile.txt",
+        "size": 205000,
+        "sha": "57613b4a0d18b31472c9abe90780dcaf834f4edf48e79008f027a99710cf3632",
+        "crc": 1352324940
+      },
+      {
+        "disk": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/oracle/vols/smallfile.txt",
+        "name": "vols/smallfile.txt",
+        "size": 2050,
+        "sha": "6805973b24128edda3148235c77a7f7b5a7a9be6272bc882a6e030871b2b18d1",
+        "crc": 3498712966
+      }
+    ],
+    "directories": [
+      "vols"
+    ]
+  }
+]

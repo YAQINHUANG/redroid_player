@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T13:03:09.651964+00:00",
+  "revisions": [
+    {
+      "version": "V1",
+      "path": "independent-code-test-review-v1.original-E022CC95.json",
+      "sha256": "E022CC95CB5703805D5FCEEBFC25C9DE993554EFF77CED56DD6A426EAB65021B",
+      "status": "原记录字节完整保留；其封存早于最终源码/原XML强比较成功，不能单独用作最终门。"
+    },
+    {
+      "version": "V2",
+      "path": "independent-code-test-review-v1.json",
+      "sha256": "D4DEE6539D288118D9F0AB44C266ABD4A4CF574CC02D84D3C8869687B2AD29C9",
+      "status": "强比较实际成功后重绑；原XML1173减旧源码34加当前源码45精确等于1184，related/full目标45方法各一次。",
+      "strongVerificationSupplement": "reviewer-evidence-verifier-script-fix-supplement-v1.json",
+      "strongVerificationSupplementSha256": "7D7ACCB003C513C5703A52744E75D34047B2CCDEE9AE6F486C8FD37D642FD0E7"
+    }
+  ],
+  "acceptanceTimeRule": "Root只能在强比较补充实际PASS后，结合当前V2和不可变补充接受有限本地结论。",
+  "originalRecovery": "原V1按全部字段恢复后完整SHA256精确等于原E022，原件副本与V2并存；没有覆盖首错记录。",
+  "productTestsBuildOrSourceChanges": false
+}

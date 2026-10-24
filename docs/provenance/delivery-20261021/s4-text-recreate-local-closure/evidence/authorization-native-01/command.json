@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "bash",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+    "--filter",
+    "smb_text_file"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/snapshot",
+  "environment": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/home",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/temp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/temp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/temp",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/authorization-native-01/xdg-data"
+  },
+  "startedEpoch": 1792603205.207502,
+  "runnerSha256": "257d7576d93ad16f0cfc40e07b02c33294b2a9ab68b80a4abc185a51f88cda5b",
+  "sourceManifestSha256": "da188da85224c7491917af64600d1e745b3d88f918915faae186ed931af3cc81"
+}

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Exact before-source excerpts for the real S6 RED and the five-target-01 idle-scheduler RED; full source ZIPs remain at original paths.",
+  "sourceSets": [
+    {
+      "run": "red-media-switch-03",
+      "sourceManifest": "tmp/data/delivery-20261021/s6-thumbnail-isolation/red-media-switch-03/source-before.json",
+      "sourceManifestSha256": "e4cdcb434b57f8778349724fd164cb4a10cd94eb690013d26da7ccb6c93e3f4b",
+      "sourceZip": "tmp/data/delivery-20261021/s6-thumbnail-isolation/red-media-switch-03/source.zip",
+      "sourceZipBytes": 166761157,
+      "sourcePackageSha256": "c04bc29e704066bdd0e03399a39b586bf7fd241d510f230edd68ff44daad5031",
+      "fullSourceVectorRehashed": false,
+      "selectedFiles": [
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/ThumbnailMemoryCache.kt",
+          "bytes": 1113,
+          "sha256": "64df50c5c757d498a78c4d7194d3335df4234f6cc4acf97c70e8624b5c8c3cfc",
+          "archivedPath": "evidence/reproduction/red-media-switch-03/github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/ThumbnailMemoryCache.kt",
+          "archivedSha256": "64df50c5c757d498a78c4d7194d3335df4234f6cc4acf97c70e8624b5c8c3cfc"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+          "bytes": 60889,
+          "sha256": "554d78fce8e23498cbd49ecc217968e5af39bc2b53749f3147c0a91b607eb9ed",
+          "archivedPath": "evidence/reproduction/red-media-switch-03/github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+          "archivedSha256": "554d78fce8e23498cbd49ecc217968e5af39bc2b53749f3147c0a91b607eb9ed"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineThumbnailKeys.kt",
+          "bytes": 954,
+          "sha256": "7e5e4591b70b2ee0fdcfd381db08d9b72b57cc2f0115718b9e1899882a188417",
+          "archivedPath": "evidence/reproduction/red-media-switch-03/github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineThumbnailKeys.kt",
+          "archivedSha256": "7e5e4591b70b2ee0fdcfd381db08d9b72b57cc2f0115718b9e1899882a188417"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePausedCacheFillTest.kt",
+          "bytes": 20414,
+          "sha256": "23ef2980498bf2891f39bc701b459f2cb5323ec55a10c7b2eef1f7c8884597e6",
+          "archivedPath": "evidence/reproduction/red-media-switch-03/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePausedCacheFillTest.kt",
+          "archivedSha256": "23ef2980498bf2891f39bc701b459f2cb5323ec55a10c7b2eef1f7c8884597e6"
+        }
+      ]
+    },
+    {
+      "run": "five-target-01",
+      "sourceManifest": "tmp/data/delivery-20261021/s6-thumbnail-isolation/five-target-01/source-before.json",
+      "sourceManifestSha256": "ba7b230968fac8e297cce9ed6332be4b40e924cf84b2bec861c3bd814c6dd451",
+      "sourceZip": "tmp/data/delivery-20261021/s6-thumbnail-isolation/five-target-01/source.zip",
+      "sourceZipBytes": 166795419,
+      "sourcePackageSha256": "a3cd425dd3c5af465bf97698b89fa8174b34a2e6edc488d2fa8305867942c20c",
+      "fullSourceVectorRehashed": false,
+      "selectedFiles": [
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/ThumbnailMemoryCache.kt",
+          "bytes": 1556,
+          "sha256": "2a1d1d58236d4d0b291be0b3847451c93790494c0992b60d0be6ecbd664c3190",
+          "archivedPath": "evidence/reproduction/five-target-01/github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/ThumbnailMemoryCache.kt",
+          "archivedSha256": "2a1d1d58236d4d0b291be0b3847451c93790494c0992b60d0be6ecbd664c3190"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+          "bytes": 66763,
+          "sha256": "1b015627da595520695340a3e654ba26d76485d4685441f32976c6a9bc9d59bb",
+          "archivedPath": "evidence/reproduction/five-target-01/github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+          "archivedSha256": "1b015627da595520695340a3e654ba26d76485d4685441f32976c6a9bc9d59bb"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineThumbnailKeys.kt",
+          "bytes": 1065,
+          "sha256": "eba4d11b6a565efaaf6628497685827f49f0ba7d854ddd8d3ba1b260d300d37b",
+          "archivedPath": "evidence/reproduction/five-target-01/github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineThumbnailKeys.kt",
+          "archivedSha256": "eba4d11b6a565efaaf6628497685827f49f0ba7d854ddd8d3ba1b260d300d37b"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/ThumbnailMemoryCacheTest.kt",
+          "bytes": 1985,
+          "sha256": "354059c85d39dacfa41bae91f4dceb303fb424e147ca1f1d58be6cb6d4be2cfc",
+          "archivedPath": "evidence/reproduction/five-target-01/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/ThumbnailMemoryCacheTest.kt",
+          "archivedSha256": "354059c85d39dacfa41bae91f4dceb303fb424e147ca1f1d58be6cb6d4be2cfc"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineIdleThumbnailFillTest.kt",
+          "bytes": 16389,
+          "sha256": "3ce4cbb8262050cc6b45290a726572b8b952e161176e639607b07f78f0481b91",
+          "archivedPath": "evidence/reproduction/five-target-01/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineIdleThumbnailFillTest.kt",
+          "archivedSha256": "3ce4cbb8262050cc6b45290a726572b8b952e161176e639607b07f78f0481b91"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePausedCacheFillTest.kt",
+          "bytes": 32832,
+          "sha256": "149726ea62cc465470c8766bab8a31d5fdb19f15631ead5d8b6b01ab148b8694",
+          "archivedPath": "evidence/reproduction/five-target-01/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePausedCacheFillTest.kt",
+          "archivedSha256": "149726ea62cc465470c8766bab8a31d5fdb19f15631ead5d8b6b01ab148b8694"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineReleaseSafetyWiringTest.kt",
+          "bytes": 4094,
+          "sha256": "642e6fa0a330f2f3e410e951f0de8f6965e34df4f2b2aabb3eeb3ccb60ba0236",
+          "archivedPath": "evidence/reproduction/five-target-01/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineReleaseSafetyWiringTest.kt",
+          "archivedSha256": "642e6fa0a330f2f3e410e951f0de8f6965e34df4f2b2aabb3eeb3ccb60ba0236"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineThumbnailKeysTest.kt",
+          "bytes": 2216,
+          "sha256": "801f616d732b3767db9a834834b1f277e5439b6626d24319499cae91fdd268d9",
+          "archivedPath": "evidence/reproduction/five-target-01/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineThumbnailKeysTest.kt",
+          "archivedSha256": "801f616d732b3767db9a834834b1f277e5439b6626d24319499cae91fdd268d9"
+        }
+      ]
+    }
+  ]
+}

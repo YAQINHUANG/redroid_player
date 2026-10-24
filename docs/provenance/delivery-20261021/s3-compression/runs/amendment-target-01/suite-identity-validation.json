@@ -1,0 +1,74 @@
+[
+  {
+    "suite": "is.xyz.mpv.browser.FileBrowserRefreshWiringTest",
+    "expected": 10,
+    "actual": 10,
+    "match": true,
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "suite": "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest",
+    "expected": 13,
+    "actual": 13,
+    "match": true,
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "suite": "is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest",
+    "expected": 5,
+    "actual": 5,
+    "match": true,
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "suite": "is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest",
+    "expected": 18,
+    "actual": 18,
+    "match": true,
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "suite": "is.xyz.mpv.browser.FileBrowserArchiveConflictTest",
+    "expected": 22,
+    "actual": 22,
+    "match": true,
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "suite": "is.xyz.mpv.archive.ArchiveCompressionOptionsTest",
+    "expected": 6,
+    "actual": 6,
+    "match": true,
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "suite": "is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest",
+    "expected": 2,
+    "actual": 2,
+    "match": true,
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "suite": "is.xyz.mpv.player.FavoriteControllerTest",
+    "expected": 6,
+    "actual": 6,
+    "match": true,
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  }
+]

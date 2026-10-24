@@ -1,0 +1,23 @@
+{
+  "status": "PASS_OFFLINE_PHASE_TWO_BEHAVIOR_ONLY",
+  "tests": 31,
+  "elapsedSeconds": 1.383,
+  "exitCode": 0,
+  "driverSha256": "E32D677B1E2A7BDBFA4A8130540EB7F0B3FF3A31C01ECD6405B2A91E547818B0",
+  "testSha256": "B4EA64D03678FB8364BFDE3A48C01FABA80BD1DFE72D87D87CEE2BA44BF85CA6",
+  "pythonSha256": "AE7E969410D751D010C2CA03394FE5C53230FBF48CA7D368B897E455ECA14FBA",
+  "pythonVersion": "3.11.15",
+  "kotlin": "43 marker + 85 admission checks, strict compile/run0 in kotlin-green-01",
+  "layers": {
+    "registry": "actual original parser via AST, synthetic legal/HMAC-bad/count0..3; top-level sentinel proves no collector main",
+    "nativeMaps": "actual _native_maps plus original sealed8A24/E28C ELF bytes for4/16k",
+    "controller": "fake transport, test-only synthetic Registry expected hashes and mocked native maps; no real device attestation"
+  },
+  "priorFailure": "python-full-green-01 actual defaultELF source mismatch903D vs8A; corrected sealed-source path by implementation author, original errors retained",
+  "clock": "C24 actual target completion stamp before deadline, fullterminal required; grace arrival allowed only timely completion; late/unknown/missing/noreserve no salvage postcheck",
+  "allTransportMocked": true,
+  "realDevice": "NOT_RUN",
+  "realBudgetConsumed": "NOT_RUN",
+  "productionNativeEdits": "NONE",
+  "R1_S2_RC": "NOT_PASSED"
+}

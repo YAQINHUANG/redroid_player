@@ -1,0 +1,13 @@
+{
+  "program": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\gradlew.bat",
+  "argv": [
+    ":app:assembleDefaultQaAndroidTest",
+    "--offline",
+    "--no-daemon",
+    "--max-workers=1",
+    "--console=plain",
+    "--stacktrace"
+  ],
+  "cwd": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android",
+  "utc": "2026-10-21T03:54:39.9352567Z"
+}

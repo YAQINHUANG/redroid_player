@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-22T16:49:07.4584186+08:00",
+  "step": "Root本地接纳元数据脚本",
+  "commandSession": 6227,
+  "ownedProcessId": 54248,
+  "ownedParentId": 24968,
+  "firstOutput": "WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 12.",
+  "cause": "git diff --check stderr的PowerShell ErrorRecord被直接放入JSON，序列化元对象失控；非产品或测试失败",
+  "action": "仅结束已逐项核对的本任务脚本进程，未结束用户进程；应用源/测试未修改",
+  "next": "把原生输出先转换纯字符串，使用Python生成简单JSON并续执行尚未生成的接纳记录"
+}

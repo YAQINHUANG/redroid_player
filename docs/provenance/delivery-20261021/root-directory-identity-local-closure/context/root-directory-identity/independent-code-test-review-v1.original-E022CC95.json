@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "ROOT-DIRECTORY-STAT-IDENTITY-CODE-TEST-REVIEW-20261021-V1",
+  "reviewedUtc": "2026-10-21T12:59:37.909224+00:00",
+  "reviewer": "gpt-6.1-sol xhigh 作者外独立审核",
+  "scope": "X-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1",
+  "freezeReference": "C5-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1",
+  "verdict": "PASS_LIMITED_ROOT_LOCAL_CODE_TEST_AND_DEBUG_X86_64_ONLY",
+  "counts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 1
+  },
+  "critical": [],
+  "required": [],
+  "summary": "固定源码的根stat最小修复、真实调用方正反例、相关与完整JVM，以及同次fresh DefaultDebug的x86_64包通过本地有限审核；正式文档、设备、候选和全局交付门保留。",
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "sha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt",
+      "sha256": "991190E6B7DB356A1BBCD8EBCB3407C6FB0D00AF884118B161CDC033269FD20B"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+      "sha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98"
+    },
+    {
+      "path": "docs/PROJECT-PROGRESS.md",
+      "sha256": "187FCAE084EB49FFBC897F2C1A9D80B0E615DD7EC5C282ABE8171A6989CB70D1"
+    }
+  ],
+  "productionChecks": [
+    "相对source-before-01仅SmbRepository.kt三处：stat传私有根上下文、默认false参数和窄空名例外；不扩大生产allowlist。",
+    "原始请求精确为空串或/且通过isSafePath；仅原始name为真正空String且raw type为Int2时豁免名称检查，不trim、不伪造name/index/storage。",
+    "其他parseEntry调用默认关闭；非根空名、目录列表空名、非法名称、错误类型/legacy回退、身份/大小/时间戳限制保留。",
+    "文本根目标与破坏性根路径仍拒绝；Native/JNI、锁/generation/取消、第三方、公共API和Gradle依赖声明未改，无新增I/O。",
+    "Native配置根路径拼接、basename及JSON空名来源已只读核实，不把Host结论当作真实NAS响应或设备修复。"
+  ],
+  "testChecks": {
+    "repository": "片前21方法正文逐项不变，新增9方法；当前30方法。复用既有Robolectric runner/sdk34解决JSON stub环境，无新增依赖。",
+    "fragment": "片前12个其他业务方法正文不变；1个根诊断按新合同改名和成功期望，新增2方法，当前15方法。",
+    "realRootCases": "成功方法内4个initialPath/subpath组合及取消方法内5个动作，不虚增方法数；真实Fragment确认/Repository/Gate/Manager路径，选项、秘密、index/storage、一次接收和终态断言完整保留。",
+    "fixtureCorrections": "Repo直接stat与capture各登记一次，精确2及逐项subpath。Fragment初始化列表登记与确认身份登记分开精确核对，不清列表、不宽松按实际数改断言。"
+  },
+  "jvmEvidence": {
+    "related02": {
+      "suites": 10,
+      "tests": 145,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "rawXmlIndependentlySummed": true,
+      "targetedMethods": 45,
+      "currentDeclarationsMatchActualIdentities": true
+    },
+    "full01": {
+      "suites": 173,
+      "tests": 1184,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "rawXmlIndependentlySummed": true,
+      "fullMethodMultiset": "EXACT_1173_BASELINE_PLUS_11_NEW_AND_ONE_DIAGNOSTIC_RENAME",
+      "baseline": "s3-compression/amendment-full-01",
+      "identityValidationSha256": "23692EEFAC09113826AD4F79AE082A65DDB287BC232F122D7440AA1725A91A18",
+      "noTestFiltersOrExclusions": true
+    }
+  },
+  "retainedFailures": [
+    {
+      "run": "red-01",
+      "classification": "原Repo普通JUnit JSONObject构造器不解析且opt/getString返回null，原RED有环境混杂；原Fragment真实Robolectric产品RED有效。"
+    },
+    {
+      "run": "green-first-01",
+      "classification": "Fragment通过、Repo受JSON stub影响仍PROTOCOL，整体失败。"
+    },
+    {
+      "run": "green-first-02",
+      "classification": "Fragment通过；Repo在业务OK/index/storage后single计数假设异常，原件仅证>1，不追认精确2或方法通过。"
+    },
+    {
+      "run": "green-first-03",
+      "classification": "exit0只执行Repo一个方法，Fragment filter误名；不是两方法GREEN。"
+    },
+    {
+      "run": "related-01",
+      "classification": "145/1，真实根UI在计数断言失败，后续秘密/终态未达；修正后的related02/full01另行成立，原件保持。"
+    },
+    {
+      "run": "full-01 identity verifier",
+      "classification": "首比较误选1171项旧S3/full-01；只将证据基线改为已接纳1173项amendment-full-01，不重跑Gradle，不改原XML。"
+    },
+    {
+      "run": "debug-01/debug-02",
+      "classification": "均真实exit1，离线依赖解析不可用；单artifact拷贝不足，缓存内部机制证据不足。"
+    },
+    {
+      "run": "debug-03 original runner",
+      "classification": "Gradle exit0/39执行；universal多3个依赖ABI库触发exact17后验，runner exit1保留。独立post-validation-01不重构建、不改APK，仅另行接受同次x86_64输出。"
+    }
+  ],
+  "dependencyEnvironment": {
+    "reviewSha256": "FF70F72E826D8223BE6B9CB105D74A60D5E249BF497EFD24C5D3745C9BA92FAD",
+    "fixedSourceConfigAndRepositoriesUnchanged": true,
+    "cliChange": "只移除--offline，使用新owned环境和原四项签名CLI；不新增仓库、升级、清共享缓存或手工补metadata。",
+    "addedArtifact": {
+      "coordinate": "com.google.guava:listenablefuture:1.0",
+      "bytes": 3149,
+      "sha1": "C949A840A6ACBC5268D088E47B04177BF90B3CAD",
+      "sha256": "E4AD7607E5C0477C6F890EF26A49CB8D1BB4DFFB650BAB4502AFEE64644E3069"
+    },
+    "newCoordinates": 0,
+    "existingArtifactsChanged": 0,
+    "removed": 0,
+    "otherChanges": "仅两个缓存metadata与一个lock文件变化；实际向量已独立重算与记录一致。"
+  },
+  "debugEvidence": {
+    "run": "debug-03",
+    "gradleExitCode": 0,
+    "executedTasks": 39,
+    "originalRunnerExitCode": 1,
+    "independentPostValidationExitCode": 0,
+    "postprocessorCalledGradle": false,
+    "freshOutputGuardVerified": true,
+    "artifactBindingSha256": "F9D621F3CEA3121D59B1249BAD1D9C6D89543F7426A5F45B624B78A2249B3E4E",
+    "selectedArtifact": "tmp/data/delivery-20261021/root-directory-identity/debug-03/post-validation-01/app-default-x86_64-debug.apk",
+    "apkSha256": "73393F178890A5F92018586440A5AD8BC6FB125052E95E64C36DF59AF46AB065",
+    "bytes": 45375099,
+    "package": "is.xyz.mpv",
+    "versionCode": 4046,
+    "versionName": "2026-04-25-release",
+    "debuggable": true,
+    "abi": "x86_64",
+    "signerCount": 1,
+    "signerCertificateSha256": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+    "nativeLibraries": [
+      {
+        "apkPath": "lib/x86_64/iHD_drv_video.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/iHD_drv_video.so",
+        "bytes": 41893520,
+        "sourceMirrorApkSha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362"
+      },
+      {
+        "apkPath": "lib/x86_64/libavcodec.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavcodec.so",
+        "bytes": 16564752,
+        "sourceMirrorApkSha256": "557dac1b802b396bde39355a742e25bf17f05e7d2448f887c7bb41b6c97ee8c5"
+      },
+      {
+        "apkPath": "lib/x86_64/libavdevice.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavdevice.so",
+        "bytes": 9080,
+        "sourceMirrorApkSha256": "34712337e697619f2aff874954ea432a99a9096b9c8335121d74683dcbfd4636"
+      },
+      {
+        "apkPath": "lib/x86_64/libavfilter.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavfilter.so",
+        "bytes": 5433104,
+        "sourceMirrorApkSha256": "2fa620ce443243d4e1868f0253fde1aa3b34086dc24a2e3f542ddb9742336cca"
+      },
+      {
+        "apkPath": "lib/x86_64/libavformat.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavformat.so",
+        "bytes": 3441248,
+        "sourceMirrorApkSha256": "2ee4b63e612f1546eb69e9e8265511c55650c477a0a44fdc501c9df91131602f"
+      },
+      {
+        "apkPath": "lib/x86_64/libavutil.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavutil.so",
+        "bytes": 918888,
+        "sourceMirrorApkSha256": "fd38efa5a2094ed26db6ce8316a274164eaea65d2320a4797914b32a037878e2"
+      },
+      {
+        "apkPath": "lib/x86_64/libc++_shared.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libc++_shared.so",
+        "bytes": 9015544,
+        "sourceMirrorApkSha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3"
+      },
+      {
+        "apkPath": "lib/x86_64/libdatastore_shared_counter.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdatastore_shared_counter.so",
+        "bytes": 6224,
+        "sourceMirrorApkSha256": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105"
+      },
+      {
+        "apkPath": "lib/x86_64/libdrm_intel.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdrm_intel.so",
+        "bytes": 145912,
+        "sourceMirrorApkSha256": "2a33235900a1dcf54513e2bbe4e66f971d7fda25f0560219404455956c3a9ff5"
+      },
+      {
+        "apkPath": "lib/x86_64/libdrm.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdrm.so",
+        "bytes": 90768,
+        "sourceMirrorApkSha256": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe"
+      },
+      {
+        "apkPath": "lib/x86_64/libigdgmm.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libigdgmm.so",
+        "bytes": 683928,
+        "sourceMirrorApkSha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277"
+      },
+      {
+        "apkPath": "lib/x86_64/libmpv.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libmpv.so",
+        "bytes": 8224912,
+        "sourceMirrorApkSha256": "d06b50b33123e64c54f4190a97ef34e6b24be2e029383d4aa11595aacebab30d"
+      },
+      {
+        "apkPath": "lib/x86_64/libplayer.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+        "bytes": 2315104,
+        "sourceMirrorApkSha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3"
+      },
+      {
+        "apkPath": "lib/x86_64/libswresample.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libswresample.so",
+        "bytes": 138256,
+        "sourceMirrorApkSha256": "9814682f72c6f4eff1ad3ed743059a302dfaeaf44d72d6fdb334e3b5e076c5b8"
+      },
+      {
+        "apkPath": "lib/x86_64/libswscale.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libswscale.so",
+        "bytes": 1662992,
+        "sourceMirrorApkSha256": "d863da77fa5eb88aa09532e67f32138cc330779428eee574b2b4752a9715216c"
+      },
+      {
+        "apkPath": "lib/x86_64/libva-drm.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libva-drm.so",
+        "bytes": 7144,
+        "sourceMirrorApkSha256": "fc115a9a6b40645849c6b111c0243eda6af9a4c9388f85602ff9f679b5372d82"
+      },
+      {
+        "apkPath": "lib/x86_64/libva.so",
+        "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libva.so",
+        "bytes": 237128,
+        "sourceMirrorApkSha256": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f"
+      }
+    ],
+    "independentActualApkNativeNameAndContentComparison": "EXACT_17_CURRENT_WINDOWS_SOURCE_MANIFEST_POST_BINDING_AND_APK",
+    "nativeRecompiled": false,
+    "universal": {
+      "status": "UNIVERSAL_NOT_ACCEPTED",
+      "sha256": "60576A0B45226797FAF099016C10EA3ABB49E034CC55A8FD502657C04BAF0DA6",
+      "versionCode": 8046,
+      "extraDependencyAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86"
+      ],
+      "noOtherAbiSupportClaim": true
+    },
+    "releaseLimitation": "旧versionName包含release不改变DefaultDebug事实；不是Release或正式候选。"
+  },
+  "provenance": {
+    "sourceManifestSha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944",
+    "sourcePackageSha256": "C9BBD38875D8C8044A779EC63A8DD6D9B9E1CD616FD2E3D90BD39CE7D3600C3D",
+    "packageBindingFileSha256": "56B3ACC08AB8DE612DF83B408298A559697CE797A223412837B2142087EFF38A",
+    "sourceFiles": 1926,
+    "currentWindows1926IndependentlyHashed": true,
+    "windowsZipMirrorBeforeAfterMatch": true,
+    "keyMetadataBeforeAfterAndCurrentMatch": true,
+    "apkBeforeAfterUnchanged": true,
+    "sourceWindowClosed": true,
+    "activeHeavyFromTerminal": false
+  },
+  "optional": [
+    {
+      "id": "OPT-01",
+      "title": "场景参数标注",
+      "suggestion": "后续维护可在四组根场景的断言消息附initialPath/subpath，方便定位；不强改本次已PASS的固定源码。"
+    }
+  ],
+  "remainingGates": {
+    "rootFormalDocumentSync": "PENDING_LUNA_SYNC_AND_INDEPENDENT_DOCUMENT_REVIEW",
+    "rootWholeScopeAcceptance": "PENDING_DOCUMENT_GATE_AND_ROOT_DECISION",
+    "deviceNasRuntime": "NOT_RUN_PENDING_REQUIRED",
+    "preserveDataUpgrade": "NOT_VERIFIED；4046相对旧universal8046不构成已验证升级。",
+    "versionAndAbiCandidateStrategy": "S8_NOT_COMPLETED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+    "GLOBAL_GATE": "BLOCKED",
+    "git": "NO_STAGE_COMMIT_PUSH_PR_MERGE_BY_THIS_REVIEW"
+  },
+  "policyAndActions": {
+    "currentUserOverride": "默认终端/rg/源码核对；更新后无新CodeGraph/sync/LSP，不改实体AGENTS。此前sync日志仅保留历史事实。",
+    "baselineIdentityEvidence": "C7入口记录branch codex/tl-perf-01-stage1-20260903、HEAD32db9a0440f7a5ba237477dafdacb7399239a961；审核员未运行Git或独立声称live身份重读。",
+    "reviewerTestsBuildNetworkDeviceNasGit": "NOT_RUN",
+    "productionTestsFormalMdProgressKeyEdited": false,
+    "newFileOnly": "tmp/data/delivery-20261021/root-directory-identity/independent-code-test-review-v1.json",
+    "reviewWriterAttempt": "首个记录准备脚本自身的方法Counter映射断言失败，无文件写出、无产品执行；使用已独立核实的原XML/方法集合/实体APK事实封存本记录。"
+  },
+  "evidenceBindings": [
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/plan-v1.json",
+      "sha256": "D415DD06BAD4F9ABA0C5734C83D1DF86491CDA5BEEF9B24DE5FA0FDB2DFF3417"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/independent-plan-review-v1.json",
+      "sha256": "3DAA11CCFA023E2912357B667CC63073612DE9033AAE9546D8665F6D126CCED1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/local-c4-c5-freeze-v1.json",
+      "sha256": "AD7F31D35603591F920396EE847D96AB8535D84425797E3B2C7646FA7F3A151A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/c7-execution-entry-v1.json",
+      "sha256": "059FDF19D38F45A578F5E2F57BAB02E4C40C2D4E47A41D3B3699A722743185F1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-signing-mapping-review-v1.json",
+      "sha256": "6CB6C0ED5EB57CD3F703C65D8D4B9936AB42D35A71B56B17A06C1C4C55C188A7"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-dependency-environment-review-v1.json",
+      "sha256": "FF70F72E826D8223BE6B9CB105D74A60D5E249BF497EFD24C5D3745C9BA92FAD"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/related-02/identity-validation.json",
+      "sha256": "D714207FC5B7211740905EC566C8BF02411E9712208702BCEB95961CB5EA6FDB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/full-01/identity-validation.json",
+      "sha256": "23692EEFAC09113826AD4F79AE082A65DDB287BC232F122D7440AA1725A91A18"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/full-01/identity-baseline-supplement.json",
+      "sha256": "03A6BE401B6B1D3A9D7F049A0B9A8358CBD112E4FA28C37A2B39BE34F0A8E59F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/jvm-resume-terminal-v1.json",
+      "sha256": "C996CAB6E8BF353332D21664503FE1DF1117E77BF5075FF319DC3099CBDE773F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-resume-terminal-v1.json",
+      "sha256": "4F7D73398C60997DF4E607DAF497CD419305C9E9EAD04BFDDD8676765C2E960A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-03/classification.json",
+      "sha256": "A89116B576AEAD3EC8F5042B0D41D6640850C666F0B1F2D6198FBCA18E5DA436"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-03/first-error.json",
+      "sha256": "3DF918915F8798666445AF0A4EF9C5D108AD96608F874F7E10E58E448619690D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-03/dependency-resolution-delta.json",
+      "sha256": "7C71FD09213394001BA88CB0C2A3AE062F129F7F0CB21CCA3F5907AC0BEF9E53"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-03/post-validation-01/artifact-binding.json",
+      "sha256": "F9D621F3CEA3121D59B1249BAD1D9C6D89543F7426A5F45B624B78A2249B3E4E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-03/post-validation-01/source-after-validation.json",
+      "sha256": "618BAF5975723372CD8E80B8406EEC57AB203AF3DC1A717B01CA285886D81A12"
+    }
+  ]
+}

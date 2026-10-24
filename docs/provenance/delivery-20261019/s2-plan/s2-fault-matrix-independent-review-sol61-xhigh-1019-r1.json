@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "S2-PLAN-INDEPENDENT-SOL61-XHIGH-20261019-R1",
+  "reviewer": "作者外独立 Sol6.1 xhigh",
+  "reviewedAt": "2026-10-19T16:43:14.5103599+08:00",
+  "target": {
+    "path": "tmp/data/delivery-20261019/s2-plan/s2-fault-matrix-supplement-draft.md",
+    "sha256": "99233932AD55833D7D846CBD2C60EE9C840B9793508971428F0C2C7E957FC6CB",
+    "lines": 113
+  },
+  "verdict": "CHANGES_REQUIRED",
+  "criticalCount": 0,
+  "requiredCount": 1,
+  "implementationAdmission": "NOT_GRANTED",
+  "scope": "首片 marker tamper 可实施性及原19项承接的有限静态计划审核；不是实现、构建、设备或整S2验收",
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "Required",
+      "title": "同一 READ/WRITE handle 的原摘要读取在真实 SMB 后端不可执行",
+      "draftLines": [
+        48,
+        49,
+        87,
+        88
+      ],
+      "evidence": [
+        {
+          "path": "github/mpv-android/app/src/main/jni/smb_stream.cpp",
+          "lines": [
+            3517,
+            3518,
+            3519,
+            3520,
+            3521,
+            3522,
+            3523
+          ],
+          "fact": "archive_open_with_share 看到 WRITE 标志后只申请 WRITE_DATA、WRITE_EA、WRITE_ATTRIBUTES、READ_ATTRIBUTES；即使还传 READ 标志，也不会申请 READ_DATA。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/jni/smb_stream.cpp",
+          "lines": [
+            3716,
+            3717,
+            3733,
+            3760,
+            3773,
+            3774
+          ],
+          "fact": "真实 SmbArchiveFileOps::open 使用上述访问掩码；pread 与 pwrite 分别使用同一 SMB handle。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/jni/archive_sha256.h",
+          "lines": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "fact": "handle SHA 需要对该 handle 读取数据。"
+        }
+      ],
+      "consequence": "按草案不改后端、同一 handle 先核原 SHA 再改尾字节的方案，真实服务器会在数据读取阶段拒绝，无法形成有效 tamper 行为 RED/GREEN；宽松 Host fake 可能漏掉这一问题。",
+      "minimumRemediation": "修订草案并显式补审 smb_stream.cpp:3507-3525：仅在 NASPLAYER_TEST_SEAMS 且 flags 同时包含 READ/WRITE 时追加 READ_DATA/READ_EA，保持普通 Candidate/Release 编译路径逻辑不变；不新增生产 API、不删除同handle保护、不以双handle回避共享权限和内容竞态。须明确变更原禁止修改该文件的范围限制并新增精确allowlist，经Local C4/C5后才可实施；任何生产路径改动另回设计。",
+      "requiredFutureValidation": "实现阶段验证真实后端的组合权限读/hash、单字节偏移写、复核及关闭；保留仅写权限路径、未 arm/错配零动作与 Candidate/Release 无 seam 检查。本审核不运行这些验证。"
+    }
+  ],
+  "acceptedPoints": [
+    "ArchiveRecoveryMarker::phase_path_for 在 archive_recovery_marker.h:63-84 为 public；不构成问题。",
+    "ArchiveRemoteFileOps::write 在 archive_smb_io.h:99-104 支持 uint64_t offset；真实 smb_stream.cpp:3760-3774 调用 smb2_pwrite；不构成缺失偏移API。",
+    "Registry.begin/prepareMarker/authorize 为现有公开入口，可用真实本轮记录、Native生成marker和相同摘要形成WRITING夹具，无需伪造key或摘要。",
+    "SmbRepository.recoverRecord 位于 SmbRepository.kt:103-153，内部持 C 并准备同一 Native 根；草案要求外层 D、不重复持C，与实际代码一致。",
+    "main.cpp:1632-1646 的真实 guard 后、expected 完成后、recover 前是可定位首片 hook；不得移到 guard 前。",
+    "阳性恢复由 ArchiveRecoveryMarker::recover 实际执行；阴性sha不匹配在 archive_recovery_marker.cpp:935-936 先返回20，未进入对象恢复。",
+    "本轮记录显式清理与真实恢复成功分开，remove成功后load可信确认、失败保全且停轮，与新R0清退合同一致。",
+    "19个injector及8个verifier方法名与8/5固定表一致；首片只解tamper，其余继续Ignore/BLOCKED，后组要补精确hook审核。",
+    "QA类放src/qa，QA头和实现在隔离NDK临时目录复制，main hook由专用宏包围；现Android.mk:159-162已按宏接线qa_seam.cpp，现qa build type/source set可承接；Candidate/Release类/JNI/字符串隔离仍须实现后实测。",
+    "短期随机能力、绑定token/root/session/generation/phase/markerSHA及目录身份、原子一次消费、finally/终态/超时/revoke撤销、不跨栈保存ops/guard，是可接纳的计划边界；本轮未验证未实现的生命周期代码。",
+    "设备前置R1精确八笔闭合、可信空Registry、idle及原配置保持，夹具仅新owned子目录；无第二SMB客户端的6项保持BLOCKED，没有额外授予外部操作。",
+    "行为RED不接受编译错误/Ignore/没有JNI调用，GREEN要求真实阴阳断言、Host回归和fresh工件；首片后仍需逐组审核、原S2验收及Candidate非注入产品矩阵。"
+  ],
+  "contractAdjudication": {
+    "missingMarkerOldContract": "8/5测试计划349-350将missing/tamper均写20",
+    "liveCode": "archive_recovery_marker.cpp:911-912真实stat NOT_FOUND返回3；935-936摘要不匹配返回20",
+    "newerFrozenContract": "10/18恢复计划54-55真实Native 0/3且合法空残留，再remove成功+load可信且token缺失才计清退",
+    "conclusion": "接受草案第4/18项显式采用较新R0语义的方向；需作者外审核记录和Local C4/C5补充冻结后正式落文。NF清退不证明压缩业务成功，不修改生产错误码迎合旧断言。"
+  },
+  "sourceSha256": {
+    "github/mpv-android/app/src/main/jni/smb_stream.cpp": "92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B",
+    "github/mpv-android/app/src/main/jni/archive_smb_io.h": "20118C0D4A0D24A162BC8C8B554608D61E31C4085BFCBF51E568AAAE35CD02FA",
+    "github/mpv-android/app/src/main/jni/archive_recovery_marker.h": "2EAA742693D7D41C06315986D6384266EADA7182558CEBB8461F786A66FB71BA",
+    "github/mpv-android/app/src/main/jni/archive_recovery_marker.cpp": "2EA2A3E46E56AE325212D20152D274BA8154FB3431EBE06A52E6E2A757126EEA",
+    "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt": "7487FB165FA1223E1758667A625A6133565AFE25B8952A7DB20B698FE7A2EBF4",
+    "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryRegistry.kt": "89A8FBC60DCDA72D6EEDB672A3514C818F24870B12C06271260A7BC78012D3D4"
+  },
+  "notRun": [
+    "测试",
+    "构建",
+    "ADB或设备操作",
+    "Git操作",
+    "实现或正式freeze文档修改"
+  ],
+  "codegraph": "status可用；本子任务未改代码，未重复执行主编排已负责的sync",
+  "memoryUse": "仅复用MEMORY.md:444-445的快照不可复用与边界；旧测试阻断不作为本轮状态",
+  "nextGate": "作者仅修订R1计划路径后复审；0C0R后首片才可Local C4补精确allowlist/C5，再按指定角色实施。后组不预授PASS。",
+  "parallelMainlineAffected": false
+}

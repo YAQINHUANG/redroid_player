@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineDensityQuiescenceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:36.193Z" hostname="PC-Qin" time="0.142">
+  <properties/>
+  <testcase name="pinchEndsBeforeQuiescence_doesNotResumeFillUntilAcknowledged" classname="is.xyz.mpv.timeline.TimelineDensityQuiescenceTest" time="0.142"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

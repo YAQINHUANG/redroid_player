@@ -1,0 +1,26 @@
+{
+  "recordedAtUtc": "2026-10-21T00:46:03.4553052Z",
+  "authority": "LOCAL_CODEX_ROOT",
+  "decision": "IMPLEMENTABLE_FROZEN_HOST_ONLY",
+  "freezeReference": "C5-R1-BUSINESS-ACTIVITY-HOST-GATE-20261021-32db9a04-V1",
+  "implementationScopeX": "X-R1-BUSINESS-ACTIVITY-HOST-GATE-20261021-32db9a04-V1",
+  "risk": "L2_HOST_TEST_INFRASTRUCTURE_ONLY",
+  "branch": "codex/tl-perf-01-stage1-20260903",
+  "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "planPath": "tmp/data/delivery-20261021/activity-gate-plan/plan-v1.json",
+  "planSha256": "946E80A86B3C16D078A66C4381796BCF4818B314563CF4C4D23A700F823E0C40",
+  "reviewPath": "tmp/data/delivery-20261021/activity-gate-plan/review-v1.json",
+  "reviewSha256": "CBC0C5468CC34AF06AD6B8724A768AA5316A4EE89A567614C2896E7BE2C7DC7D",
+  "allowlist": [
+    "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py",
+    "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py"
+  ],
+  "precondition": "Preserve immutable old source copies and evidence; actual lightweight behavior RED must precede production gate modification",
+  "verification": "Targeted and all original offline tests, no real transport; independent code review; unchanged APK/Native/source binding reuse only",
+  "deviceExecution": "PAUSED_NOT_AUTHORIZED_BY_THIS_FREEZE",
+  "oldAttempt": "Permanently consumed; admission/result/launch budget unchanged, no new attempt authorized",
+  "runtime": "Use an already installed functioning interpreter only, record actual executable/hash/version; no new install or system repair",
+  "scopeLimits": "No PID/count/CAMPAIGN/budget or transport changes; no App/Native/SMB/Gradle/third-party edit; current screenshot proves display only, not recovery or product PASS",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

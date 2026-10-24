@@ -1,0 +1,213 @@
+{
+  "status": "PASS_SOURCE_MATERIALIZATION_ONLY",
+  "prepare": {
+    "exitCode": 0,
+    "endedUtc": "2026-10-23T15:23:00.6755014+00:00"
+  },
+  "materialize": {
+    "exitCode": 0,
+    "endedUtc": "2026-10-23T15:23:25.3886630+00:00"
+  },
+  "ownedRoot": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host",
+  "receipts": [
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/mpv-export-receipt-v1.json",
+      "bytes": 200101,
+      "sha256": "e1d41fc3c7a05d22dd82736abe373b14c9dd038bf6b1071d6834eb1ebe1df678"
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialized-sources-v1.json",
+      "bytes": 3933232,
+      "sha256": "d05f4121bbe488a726eb0bf9574defb64cbf0e0c3fb6e0e8b6f52f6a672ba8dd"
+    }
+  ],
+  "sourceEntries": {
+    "ffmpeg": {
+      "entries": 10476,
+      "provenance": "FIXED_GIT_COMMIT_ARCHIVE_NOT_WORKTREE_COPY",
+      "commit": "90436de5e10ebeac98a3c5e1fb8b2f509e3f96e5"
+    },
+    "libplacebo": {
+      "entries": 242,
+      "provenance": "FIXED_GIT_COMMIT_ARCHIVE_NOT_WORKTREE_COPY",
+      "commit": "a7a18af88ff0a17c04840dcb3246047bb6b46df3"
+    },
+    "libass": {
+      "entries": 136,
+      "provenance": "FIXED_GIT_COMMIT_ARCHIVE_NOT_WORKTREE_COPY",
+      "commit": "f9fd3d20dff1cd84b7c74c8ae7f79711ad7736fa"
+    },
+    "freetype": {
+      "entries": 744,
+      "provenance": "FIXED_GIT_COMMIT_ARCHIVE_NOT_WORKTREE_COPY",
+      "commit": "0a0221a1347e2f1e07c395263540026e9a0aa7c7"
+    },
+    "fribidi": {
+      "entries": 187,
+      "provenance": "LOCAL_SOURCE_SNAPSHOT_NOT_AUTHENTICATED_UPSTREAM_RELEASE",
+      "commit": null
+    },
+    "harfbuzz": {
+      "entries": 3720,
+      "provenance": "LOCAL_SOURCE_SNAPSHOT_NOT_AUTHENTICATED_UPSTREAM_RELEASE",
+      "commit": null
+    },
+    "mpv": {
+      "entries": 941,
+      "provenance": "PATCHED_FIXED_MPV",
+      "commit": "e5486b96d7d06dd148337899bfdc46bf25101663"
+    }
+  },
+  "patches": [
+    {
+      "path": "docs/provenance/timeline-v2-stage0b/mpv-vaapi-android.patch",
+      "bytes": 5739,
+      "sha256": "5395cb982c8f9941f74cd701bb0c849b59141aea560e1deb2ff4b5b5719d6480"
+    },
+    {
+      "path": "build_assets/mpv_seek_completion/seek-completion-v1.patch",
+      "bytes": 13718,
+      "sha256": "4eb6a1e1760d9f1d63713c43d61b355810863b1578a64cd51625056d0c7abf14"
+    }
+  ],
+  "originalSourceUnchanged": true,
+  "stepCount": 20,
+  "steps": [
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/mpv-archive-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/mpv-rev-parse-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/ffmpeg-archive-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/ffmpeg-rev-parse-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/freetype-archive-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/freetype-rev-parse-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/libass-archive-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/libass-rev-parse-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/libplacebo-archive-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/libplacebo-rev-parse-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/patch-0-apply-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/patch-0-check-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/patch-1-apply-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/patch-1-check-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/tool-cc-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/tool-cxx-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/tool-meson-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/tool-ninja-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/tool-python-modules-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/materialize-deps-v1/tool-python-result.json",
+      "exitCode": 0,
+      "timedOut": false,
+      "error": null
+    }
+  ],
+  "firstErrorFiles": [],
+  "heavyAtFinalSample": [],
+  "lease": "RELEASED_TO_FORMAT_AFTER_TERMINAL",
+  "notRun": [
+    "configure",
+    "compile",
+    "link",
+    "Core business test",
+    "Gradle",
+    "NDK",
+    "Samba",
+    "G1 package",
+    "device",
+    "NAS",
+    "Git task"
+  ]
+}

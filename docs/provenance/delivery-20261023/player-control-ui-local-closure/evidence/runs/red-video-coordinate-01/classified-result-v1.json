@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "status": "REAL_VIDEO_CANCEL_COORDINATE_RED",
+  "counts": {
+    "errors": 0,
+    "failures": 1,
+    "tests": 1,
+    "skipped": 0
+  },
+  "gradleExit": 1,
+  "rawHelperExit": 1,
+  "terminalExit": 1,
+  "sourceBinding": {
+    "sourceFiles": 1933,
+    "sourceBytes": 166412986,
+    "manifestSha256": "91f929e63254916499de8ee18f1414ad90aa964b3c40cfbe005776f483418aac",
+    "packageSha256": "d729e2923e2f468f6f03c57b28a7bd2cf43132847aee2c6bcac063c9d7d4a87a",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "originalSourceUnchanged": true,
+  "mirrorUnchanged": true,
+  "packageUnchanged": true,
+  "positiveControls": [
+    "实际syncSettings与360x800 metrics已初始化",
+    "真实root DOWN与两次MOVE产生正向Seek",
+    "原末触点CANCEL释放VIDEO且仅Finalize"
+  ],
+  "lastPoint": [
+    260,
+    400
+  ],
+  "lastPointCancel": [
+    "Finalize:0.0"
+  ],
+  "productionCancel": [
+    "Seek:-75.0",
+    "Finalize:0.0"
+  ],
+  "cause": "原cancelActiveControlTouch把取消坐标固定为0,0，真实TouchGestures在CANCEL处理movement，导致新增Seek",
+  "limit": "证明真实命令/属性动作差异，不声称像素或设备验收",
+  "next": "High仅同Activity修复已接纳VIDEO取消优先退役及末触点保留",
+  "notRun": [
+    "修复后GREEN",
+    "related",
+    "QA",
+    "Debug",
+    "device",
+    "Native",
+    "Git"
+  ]
+}

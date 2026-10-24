@@ -1,0 +1,7 @@
+{
+  "trace": "at Need, E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\verify_zip_aes_fixture.ps1: line 12\r\nat Verify, E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\verify_zip_aes_fixture.ps1: line 60\r\nat <ScriptBlock>, E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\verify_zip_aes_fixture.ps1: line 87\r\nat <ScriptBlock>, <No file>: line 1",
+  "status": "REJECTED_FIRST_ERROR",
+  "stage": "中央目录",
+  "fullError": "中央目录 : CD名称全集/顺序/原UTF8bytes",
+  "message": "中央目录 : CD名称全集/顺序/原UTF8bytes"
+}

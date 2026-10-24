@@ -1,0 +1,19 @@
+{
+  "status": "PASS_LOCAL_RELATED_JVM_PENDING_INDEPENDENT_REVIEW",
+  "exitCode": 0,
+  "suites": 5,
+  "tests": 89,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "selectorSetExact": true,
+  "gradleTasksExecuted": 32,
+  "sourceFiles": 1926,
+  "windowsOriginalUnchanged": true,
+  "mirrorUnchanged": true,
+  "zipUnchanged": true,
+  "sourceWindow": "CLOSED",
+  "task": ":app:testDefaultQaUnitTest",
+  "whole1184": "NOT_RERUN_NOT_REQUIRED_BY_FREEZE",
+  "devices": "NOT_RUN"
+}

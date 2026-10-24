@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.TrackPreferenceStoreTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:41:20.111Z" hostname="PC-Qin" time="0.669">
+  <properties/>
+  <testcase name="旧目录偏好的正数ID不会跨文件复用" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.035"/>
+  <testcase name="单字段保存sid不污染aid" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.043"/>
+  <testcase name="目录级偏好对新文件生效" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.052"/>
+  <testcase name="影片级覆盖目录级覆盖全局级" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.065"/>
+  <testcase name="granularityExposed暴露当前粒度" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.032"/>
+  <testcase name="粒度为dir时saveForFile降级写目录级" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.033"/>
+  <testcase name="全局粒度读取不受旧影片和目录级键遮蔽" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.037"/>
+  <testcase name="saveForFile后get返回同一文件级偏好" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.027"/>
+  <testcase name="字幕选择替换时清除旧外挂文件身份且保留音轨偏好" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.034"/>
+  <testcase name="单字段保存aid不污染sid" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.032"/>
+  <testcase name="影片粒度记录选择时保留ID和外挂文件身份" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.02"/>
+  <testcase name="hash稳定且不同URI不同" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.019"/>
+  <testcase name="目录粒度记录选择时只保留可跨文件复用的语言" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.018"/>
+  <testcase name="sid负一表示关闭字幕" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.03"/>
+  <testcase name="粒度为global时saveForFile和saveForDir均降级写全局且只保留稳定身份" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.04"/>
+  <testcase name="JSON解析失败时删除key并返回默认偏好" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.058"/>
+  <testcase name="目录粒度读取不受旧影片级键遮蔽" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.033"/>
+  <testcase name="目录粒度关闭字幕仍可跨文件复用" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.021"/>
+  <testcase name="空存储返回默认TrackPreference" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.019"/>
+  <testcase name="JSON往返保留稳定轨道身份字段" classname="is.xyz.mpv.player.TrackPreferenceStoreTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

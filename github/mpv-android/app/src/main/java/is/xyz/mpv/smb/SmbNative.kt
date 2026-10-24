@@ -2,6 +2,10 @@ package `is`.xyz.mpv.smb
 
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.MpvApp
+import `is`.xyz.mpv.archive.ArchiveInspection
+import `is`.xyz.mpv.archive.ArchiveEntryPlan
+import `is`.xyz.mpv.archive.ArchiveExecutionPayload
+import `is`.xyz.mpv.archive.ArchiveTargetScope
 
 // SMB Native 调用抽象层，便于单元测试注入 FakeNative
 interface SmbNative {
@@ -31,16 +35,13 @@ interface SmbNative {
     fun smbGetCopyTotal(): Long
 
     /** V1.8 归档预检；默认实现返回 null，兼容未编入归档 JNI 的旧 APK。 */
-    fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String? = null
+    fun smbInspectArchive(rootId: Long, archivePath: String, volumePaths: Array<String>, password: CharArray?, token: Long): String? = null
 
-    /** V1.8 单次批量解压；请求数组长度由 Repository 校验。 */
+    /** 解压只接纳冻结身份；Default 到 JNI 的边界才展开数组。 */
     fun smbExtractArchive(
-        rootId: Long,
-        archivePath: String,
-        dstDirectory: String,
-        entryIndices: IntArray,
-        outputPaths: Array<String>,
-        conflictModes: IntArray,
+        inspection: ArchiveInspection,
+        plans: List<ArchiveEntryPlan>,
+        scope: ArchiveTargetScope,
         password: CharArray?,
         token: Long
     ): String? = null
@@ -185,27 +186,62 @@ interface SmbNative {
         override fun smbCancelCopy(copyToken: Long) = MPVLib.smbCancelCopy(copyToken)
         override fun smbGetCopyProgress(): Long = MPVLib.smbGetCopyProgress()
         override fun smbGetCopyTotal(): Long = MPVLib.smbGetCopyTotal()
-        override fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String? =
-            MPVLib.smbInspectArchive(rootId, archivePath, password, token)
+        override fun smbInspectArchive(rootId: Long, archivePath: String, volumePaths: Array<String>, password: CharArray?, token: Long): String? =
+            MPVLib.smbInspectArchive(rootId, archivePath, volumePaths, password, token)
         override fun smbExtractArchive(
-            rootId: Long,
-            archivePath: String,
-            dstDirectory: String,
-            entryIndices: IntArray,
-            outputPaths: Array<String>,
-            conflictModes: IntArray,
+            inspection: ArchiveInspection,
+            plans: List<ArchiveEntryPlan>,
+            scope: ArchiveTargetScope,
             password: CharArray?,
             token: Long
-        ): String? = MPVLib.smbExtractArchive(
-            rootId,
-            archivePath,
-            dstDirectory,
-            entryIndices,
-            outputPaths,
-            conflictModes,
-            password,
-            token
-        )
+        ): String? {
+            val frozen = ArchiveExecutionPayload(inspection, plans, scope, null)
+            val source = frozen.inspection.entries
+            val volumes = frozen.inspection.volumeSnapshots
+            val directories = listOf(frozen.targetScope.root) + frozen.targetScope.parents
+            val targets = frozen.targetScope.targets
+            val plansByIndex = frozen.plans.associateBy { it.nativeIndex }
+            return MPVLib.smbExtractArchive(
+                rootId = frozen.targetScope.rootId,
+                archivePath = frozen.inspection.canonicalArchivePath,
+                dstDirectory = frozen.targetScope.destinationDirectory,
+                sourceIndices = source.map { it.nativeIndex }.toIntArray(),
+                sourceRawPaths = source.map { it.rawPath }.toTypedArray(),
+                sourceRelativePaths = source.map { it.relativePath }.toTypedArray(),
+                sourceTypes = source.map { if (it.isDirectory) 2 else 1 }.toIntArray(),
+                sourceEncryptedFlags = source.map { if (it.encrypted) 1 else 0 }.toIntArray(),
+                sourceUnpackedSizes = source.map { it.unpackedBytes }.toLongArray(),
+                sourcePackedSizes = source.map { it.packedBytes }.toLongArray(),
+                volumePaths = volumes.map { it.path }.toTypedArray(),
+                volumeTypes = volumes.map { it.wireType.wireValue }.toIntArray(),
+                volumeSizes = volumes.map { it.size }.toLongArray(),
+                volumeFileIdentities = volumes.map { it.fileIdentity.indexHex }.toTypedArray(),
+                volumeStorageIdentities = volumes.map { it.storageIdentity }.toTypedArray(),
+                volumeMtimeFlags = volumes.map { if (it.mtime.available) 1 else 0 }.toIntArray(),
+                volumeMtimeTicks = volumes.map { it.mtime.ticksSince1601 }.toLongArray(),
+                volumeChangeTimeFlags = volumes.map { if (it.changeTime.available) 1 else 0 }.toIntArray(),
+                volumeChangeTimeTicks = volumes.map { it.changeTime.ticksSince1601 }.toLongArray(),
+                directoryPaths = directories.map { it.path }.toTypedArray(),
+                directoryPresences = directories.map { it.presence.nativeValue }.toIntArray(),
+                directoryTypes = directories.map { it.entry?.wireType?.wireValue ?: 0 }.toIntArray(),
+                directoryFileIdentities = directories.map { it.entry?.fileIdentity?.indexHex.orEmpty() }.toTypedArray(),
+                directoryStorageIdentities = directories.map { it.entry?.storageIdentity.orEmpty() }.toTypedArray(),
+                targetIndices = targets.map { it.nativeIndex }.toIntArray(),
+                targetPaths = targets.map { it.outputPath }.toTypedArray(),
+                targetModes = targets.map { plansByIndex.getValue(it.nativeIndex).conflictMode.nativeValue }.toIntArray(),
+                targetPresences = targets.map { it.expected.presence.nativeValue }.toIntArray(),
+                targetTypes = targets.map { it.expected.entry?.wireType?.wireValue ?: 0 }.toIntArray(),
+                targetSizes = targets.map { it.expected.entry?.size ?: 0L }.toLongArray(),
+                targetFileIdentities = targets.map { it.expected.entry?.fileIdentity?.indexHex.orEmpty() }.toTypedArray(),
+                targetStorageIdentities = targets.map { it.expected.entry?.storageIdentity.orEmpty() }.toTypedArray(),
+                targetMtimeFlags = targets.map { if (it.expected.entry?.mtimeTicks?.available == true) 1 else 0 }.toIntArray(),
+                targetMtimeTicks = targets.map { it.expected.entry?.mtimeTicks?.ticksSince1601 ?: 0L }.toLongArray(),
+                targetChangeTimeFlags = targets.map { if (it.expected.entry?.changeTimeTicks?.available == true) 1 else 0 }.toIntArray(),
+                targetChangeTimeTicks = targets.map { it.expected.entry?.changeTimeTicks?.ticksSince1601 ?: 0L }.toLongArray(),
+                password = password,
+                token = token
+            )
+        }
         override fun smbCancelArchive(token: Long) = MPVLib.smbCancelArchive(token)
         override fun smbGetArchiveProgress(): Long = MPVLib.smbGetArchiveProgress()
         override fun smbGetArchiveTotal(): Long = MPVLib.smbGetArchiveTotal()

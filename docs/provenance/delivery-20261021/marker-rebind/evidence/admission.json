@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "freezeReference": "C5-R1-MARKER-EXACT-FOUR-REBIND-20261021-32db9a04-V1",
+  "rootExecutionApproved": true,
+  "offlineTestsPassed": true,
+  "independentReviewSha256": "7a30b4948b725dee69d1b7e9798143a3b32c5cfe22d22c9411e2c902bfbc04e9",
+  "sourceSha256": {
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt": "0b98baa3400228ff16ac943be2584d30bb1b0098b24162f954d21419fa8c1baa",
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt": "72202ebf41a192b49a6a563b996ecadd498d41fbfba5cb8c6867f001ba0554fd",
+    "github/mpv-android/app/src/androidTest/AndroidManifest.xml": "05b91bf61de3e77ba6104e16fbacd9b899699f34ff18d2679d87ce96eb74fb6f",
+    "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.h": "7fbf6dadf1bfe1200685fc0059a99dcda38711e0835673aef5bc40e70ee411a0",
+    "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.cpp": "785a18b5fd49735b0cdd099abce63fed528571f0d34b9679fb0bc251610cf203",
+    "github/mpv-android/app/src/test/cpp/r1_retained_readonly_test.cpp": "e3acc8a0e8846e3cf0d2ebbc2b5e5bda0248c828949df8cde23b1f166d234e03",
+    "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt": "6c8421b000ed0a03ab965b2bbfc8d04ec001b8efd1e7d7692c52390ed0d78f14",
+    "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1": "43b4eacf80026523201e0d4c99663993f146a1f6a0a5447c2f26a71716cebf26",
+    "tmp/data/delivery-20261021/r1-marker-rebind-01/phase_two_once.py": "28de6fe2741d7c93238c2d6f043c3ee2c41e0c32e8951705d83baff4a6eaec22",
+    "tmp/data/delivery-20261021/r1-marker-rebind-01/test_phase_two_once.py": "d6d142b39d8c321beec082304093b4c19f1c7898290eba3498589dc0eef949e7",
+    "tmp/data/delivery-20261018/resume-02/capture-terminal-device-summary.ps1": "5c88cfb3ded5cf8952e44b93b55fc73c6d805b7e269d9bce8f7e92a06b9269ab"
+  },
+  "testApkSha256": "a6c3f93546dc84e8db42e4e066440093cdd2409bff7e9dc961df8c7003c8fb28",
+  "nonce": "e0e4ed05b1623d109064ec4b4635e570"
+}

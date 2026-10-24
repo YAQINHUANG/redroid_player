@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "scope": "X-7Z-SPLIT-STREAM-20261021-V1",
+  "hashAlgorithm": "SHA-256",
+  "entries": [
+    {
+      "archivePath": "evidence/local-acceptance-v1.json",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/local-acceptance-v1.json",
+      "bytes": 3327,
+      "sha256": "DD576E156755F059F99AFDA573D6FC2B55A7521EE9D600640F5E76D366D53609",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Root final limited local software-and-documents acceptance"
+    },
+    {
+      "archivePath": "evidence/independent-document-review-v1.json",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/independent-document-review-v1.json",
+      "bytes": 10209,
+      "sha256": "1718D7488AF9EE026809E4AC699F24451C6E3ADDD6DE514591E5F23441863842",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Independent final document and closure review"
+    },
+    {
+      "archivePath": "context/.markdownlint-cli2.jsonc",
+      "sourcePath": ".markdownlint-cli2.jsonc",
+      "bytes": 119,
+      "sha256": "AF0A45DEBED29561415C33DC9AF1CE273667B1544AAFBEC2BEF8A7341C39A1A0",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Exact repository markdownlint rule configuration used by final-v3"
+    },
+    {
+      "archivePath": "snapshots/PROJECT-PROGRESS-V322.md",
+      "sourcePath": "docs/PROJECT-PROGRESS.md",
+      "bytes": 271047,
+      "sha256": "1F7EA0961D1D227D00D434DFEFCB1810AE138F85B1A2078BDC5DE81140056770",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Exact formal document snapshot V322"
+    },
+    {
+      "archivePath": "snapshots/delivery-remediation-plan-V16.md",
+      "sourcePath": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+      "bytes": 76547,
+      "sha256": "773FF61BC13D1940B530086FD5E326A1502BEC797BDCEDBB5AEFFA2FEB54B49A",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Exact formal document snapshot V16"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/archive-verification.json",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/archive-verification.json",
+      "bytes": 333,
+      "sha256": "4FCEB6A064E78E8312CA9046DEAF0774883A17FE4640BFD6BCC74412963A3BFD",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Verification result for unchanged 767-payload Raw closure"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/document-sync-final.json",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/document-sync-final.json",
+      "bytes": 6092,
+      "sha256": "CDAC479214C2F7A51CC961D7BF58FA487B6CBA8F2193319E2754E768D7DD4547",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Earlier final sync record retained as history"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/document-sync-final-v3.json",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/document-sync-final-v3.json",
+      "bytes": 7794,
+      "sha256": "3B53FA996E61CD6DA7918A80E2E2F1AD044216C4E5C347E203C7A5A8DC20C449",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Final-v3 record binding V322/V16 and accepted per-file lint"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/git-diff-check-final.log",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/git-diff-check-final.log",
+      "bytes": 300,
+      "sha256": "03D88AB2328A4BBC69D276F715B3F5DBC470B0EC9467484604B2C3586A2547FC",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Earlier scoped diff-check output retained as history"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/git-diff-check-final-v2.log",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/git-diff-check-final-v2.log",
+      "bytes": 118,
+      "sha256": "CDF0340B1DAB88B31E6D3E67B2C919800E7C2CC028FAC96416DE657B8E2CD797",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Final-v2 scoped diff-check output retained as history"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/git-diff-check-final-v3.log",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/git-diff-check-final-v3.log",
+      "bytes": 118,
+      "sha256": "CDF0340B1DAB88B31E6D3E67B2C919800E7C2CC028FAC96416DE657B8E2CD797",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Final-v3 scoped diff-check output"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/markdownlint-command.txt",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/markdownlint-command.txt",
+      "bytes": 480,
+      "sha256": "D6E9B2E7CD4C07A07FF97D6522E9D5EE2FF796336602977C52DBBAA20E441F48",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Original lint command and no-install attempt record"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/markdownlint-exact-files-v3.json",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/markdownlint-exact-files-v3.json",
+      "bytes": 1077,
+      "sha256": "181B65405BC9F705E9A488F94C6A94606AC7F644BB984C2981108EF095676F3F",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Final-v3 explicit two-file API results and source hashes"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/markdownlint-exact-files-v3.mjs",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/markdownlint-exact-files-v3.mjs",
+      "bytes": 2118,
+      "sha256": "35D6BBD8DFA2DA1EA3AFE0D1A5B997752031D5D7C8222BA3B296EA275F1B65D3",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Final-v3 per-file markdownlint API helper"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/markdownlint-final-v2.log",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/markdownlint-final-v2.log",
+      "bytes": 196,
+      "sha256": "149B465B196AB7F71D54EB005AB06060E9A8409F38DFB88012A35C08E319F5EF",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Historical CLI2 output not accepted as per-file evidence"
+    },
+    {
+      "archivePath": "validation/doc-sync-final/markdownlint-final.log",
+      "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/doc-sync-final/markdownlint-final.log",
+      "bytes": 537,
+      "sha256": "210CD476F3C2599BC64E68309A18C6DAA0956531C7975282436652B36C5DB300",
+      "byteExact": true,
+      "captureMethod": "COPY",
+      "role": "Earlier CLI2 output retained as history"
+    }
+  ]
+}

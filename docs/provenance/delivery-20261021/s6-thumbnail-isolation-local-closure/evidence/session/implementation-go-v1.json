@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-23T11:28:37.127905+00:00",
+  "status": "RESUMED_PRODUCTION_GO_AFTER_REAL_RED",
+  "userInstruction": "继续交付完整的软件",
+  "baseline": "baseline-before-fetch.json",
+  "fetchExit": 0,
+  "statusDeltaFromShutdown": {
+    "added": [],
+    "removed": []
+  },
+  "staged": [],
+  "eightSourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+      "bytes": 60889,
+      "sha256": "554d78fce8e23498cbd49ecc217968e5af39bc2b53749f3147c0a91b607eb9ed"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineThumbnailKeys.kt",
+      "bytes": 954,
+      "sha256": "7e5e4591b70b2ee0fdcfd381db08d9b72b57cc2f0115718b9e1899882a188417"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/ThumbnailMemoryCache.kt",
+      "bytes": 1113,
+      "sha256": "64df50c5c757d498a78c4d7194d3335df4234f6cc4acf97c70e8624b5c8c3cfc"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePausedCacheFillTest.kt",
+      "bytes": 20414,
+      "sha256": "23ef2980498bf2891f39bc701b459f2cb5323ec55a10c7b2eef1f7c8884597e6"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineIdleThumbnailFillTest.kt",
+      "bytes": 8406,
+      "sha256": "97cdf3c75119747d3d784312396bc4b8208fb95dec68242c36442594197f2e2d"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineThumbnailKeysTest.kt",
+      "bytes": 1476,
+      "sha256": "28764031e3c4d10f041ed3d0b5db88d382b209a8b17774db325b6df1a121d7b7"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/ThumbnailMemoryCacheTest.kt",
+      "bytes": 931,
+      "sha256": "589572265741f2371b50211a45e7569d6a9f53c9d27895a4dd5705a57ce90280"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineReleaseSafetyWiringTest.kt",
+      "bytes": 3874,
+      "sha256": "b70ba754883b754123364e02f2e3bf25a0a6a1011512b8628cd648764072d9dd"
+    }
+  ],
+  "actualEightCurrentFilesMatchRed": true,
+  "sourceCheck": "Root本轮实际逐项核八文件与03源清单一致；不重跑同输入RED/S5已闭门。",
+  "inheritedEntry": "tmp/data/delivery-20261021/s6-thumbnail-isolation/local-c4-c7-entry-v1.json",
+  "realRed": "tmp/data/delivery-20261021/s6-thumbnail-isolation/red-media-switch-03/classified-result-v1.json",
+  "realRedCounts": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "rootRuling": "用户继续解除上次暂停；同一既有Freeze内，High可最小修改三生产，Medium可并行五测试；路径互斥。Luna仅两MD同步已证实S5接纳/S6RED，最终验证包前完成写者交接。",
+  "firstCheck": "生产与测试写者稳定后先原主例GREEN，再完整五类→完整timeline→完整QA→freshDebug→独立作者外审核→整改重测/文档/本地接纳。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "gitWrites": "尚未执行，适用Git门后按用户授权正常提交推送。"
+}

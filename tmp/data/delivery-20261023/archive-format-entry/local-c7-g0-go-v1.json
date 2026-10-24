@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-23",
+  "kind": "LOCAL_EXECUTION_HANDOFF",
+  "freezeReference": "C5-ARCHIVE-FORMAT-COVERAGE-20261023-32db9a04-V1",
+  "issue": "https://github.com/YAQINHUANG/redroid_player/issues/26",
+  "status": "GO_FIXED_TOOL_AND_REFERENCE_PREPARATION_ONLY",
+  "owner": "/root/s6_tests_sol61_medium_1023_resume",
+  "uiHandoff": "UI target24/related550/full1244/Debug全部真实终态且最终独审0C0R0O，UI唯一重任务与实现写窗已释放。UI正式文档门和Root最终接纳仍pending；本次只在独立格式scope的工具/输入目录准备，不提前修改app或借此接纳UI。",
+  "admitted": [
+    "G0固定zip4j单jar与官方checksum/POM/许可、固定commit reader最小包及9原始RAR卷精确取得和来源核验",
+    "既有Python/JDK/7za与三份已审owned helpers的最小实现、受控自有明文及F-Z01/F-Z02生成/真实参考核对",
+    "F-R01/F-R02及RAR5无密码stored控制的真实DirectReader全bytes独立oracle导出"
+  ],
+  "notAdmitted": [
+    "两仓内test/runner写入、任何生产/第三方/Gradle/版本/签名修改",
+    "F-R03/F-R04中文RAR新来源、RARLAB试用工具或360工具执行",
+    "Native/Gradle重构建、任何设备/NAS/真实配置或媒体操作、Git stage/commit/push/PR"
+  ],
+  "rules": "沿C5 exactFutureLocalWrites CreateNew/精确同身份复用，未知cache不覆盖；下载只入D:/Dev、tmp/应用/测试输出在项目owned目录。校验/准备首错停对应链保命令/退出码/首错/trace，不改镜像/安装依赖/盲重试。工具与fixture阳性、原卷实际格式和完整明文齐备后由Root做来源准入，再开放两test文件。任何未具备项NOT_RUN，不把参考当App结果。",
+  "heavyLease": "当前UI lease已结束；本owner是唯一可启动本批工具准备者，按Win/WSL>=4GiB及D>=10GiB等资源门实核；不启动尚未授予的Host/Native/Gradle测试。",
+  "global": "GATED_CANDIDATE_SHA=NOT_CREATED; RC/FINAL_INTEGRATION未完成; UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED"
+}

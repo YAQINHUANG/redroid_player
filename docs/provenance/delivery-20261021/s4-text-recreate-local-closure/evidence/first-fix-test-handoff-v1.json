@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T16:57:52.8371676Z",
+  "slice": "S4/F03",
+  "production": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "sha256": "BDD705B0A8C56DF078E26CDA64DBA59C19B2760CDAE6B618298D1FE7BE4B9FF7"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt",
+      "sha256": "F01DE8E20A4E53DB287BD815E305CEA433669544DF175E4EF9CEE42FF89599C6"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+      "sha256": "713509B27C98ECD503DA7E762E8F6A4DF13C0C8D8F5CDE80891A27E1895C53C7"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.h",
+      "sha256": "BAB53415B4EA6BB6C2DFD54C3928903D48350264A7C2693E36EDB4A16EA386A8"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/main.cpp",
+      "sha256": "C1FCAB17BCBA283C33DEBE11A598614D577635983B89A404BA51667777824683"
+    }
+  ],
+  "tests": [
+    {
+      "path": "github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp",
+      "sha256": "C1C740882E52C04CE0BA36BA009EAB1568F2A759387AA3FB7515ADCB92FD017C"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+      "sha256": "0EDEF220BD8361ECCE915CF573FECC614E73DDB23B73621C9B150F96DA128504"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt",
+      "sha256": "AB3EB891CF173DEEFBA3655EABB3808F892AA6EF0D0DCA14244ACD934F80A4CB"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt",
+      "sha256": "6E51885C4FDBE1123DD77243A10BD12B5CC793DE60A91841D9459B7D6043CCC1"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt",
+      "sha256": "6709C23D691BB366AAB9C3FED6447D2A66B304DABE0D56D25881794503F6046F"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTextRecoveryTest.kt",
+      "sha256": "F9963331945535AC9B50A8566BC734DA0F71AFCED07AF49100B2B07E2B677A12"
+    }
+  ],
+  "productionWindow": "CLOSED",
+  "testWindow": "OPEN_MEDIUM_ONLY",
+  "heavyPolicy": "ONE_STEP_AFTER_WINDOWS_WSL_4GIB_RESOURCE_CHECK",
+  "acceptedFixtureDelta": "Host recovery requests may set new parent_storage_identity from real owned directory/guard only; no assertions weakened",
+  "next": [
+    "targeted Coordinator/Repository/Native GREEN",
+    "remaining N/M/W matrices",
+    "separate R03 real cleanup-warning business RED; stop before its production fix"
+  ],
+  "noDeviceGitGraph": true
+}

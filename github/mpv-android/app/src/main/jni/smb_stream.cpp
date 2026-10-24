@@ -3521,6 +3521,14 @@ static int archive_open_with_share(
         : ((flags & archive::ARCHIVE_REMOTE_OPEN_DIRECTORY) != 0
             ? SMB2_FILE_LIST_DIRECTORY | SMB2_FILE_READ_ATTRIBUTES
             : SMB2_FILE_READ_DATA | SMB2_FILE_READ_EA | SMB2_FILE_READ_ATTRIBUTES);
+#ifdef NASPLAYER_TEST_SEAMS
+    if ((flags & (archive::ARCHIVE_REMOTE_OPEN_READ | archive::ARCHIVE_REMOTE_OPEN_WRITE)) ==
+            (archive::ARCHIVE_REMOTE_OPEN_READ | archive::ARCHIVE_REMOTE_OPEN_WRITE) &&
+            (flags & (archive::ARCHIVE_REMOTE_OPEN_DIRECTORY | archive::ARCHIVE_REMOTE_OPEN_CREATE_EXCLUSIVE |
+                archive::ARCHIVE_REMOTE_OPEN_TRUNCATE)) == 0) {
+        request.desired_access |= SMB2_FILE_READ_DATA | SMB2_FILE_READ_EA;
+    }
+#endif
     if ((flags & archive::ARCHIVE_REMOTE_OPEN_DELETE) != 0)
         request.desired_access |= SMB2_DELETE;
     request.file_attributes = 0;

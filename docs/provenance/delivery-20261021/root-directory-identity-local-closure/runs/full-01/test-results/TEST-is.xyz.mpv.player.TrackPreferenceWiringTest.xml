@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.TrackPreferenceWiringTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:28:16.713Z" hostname="PC-Qin" time="0.02">
+  <properties/>
+  <testcase name="mpv内建外挂自动加载关闭并由应用统一调度" classname="is.xyz.mpv.player.TrackPreferenceWiringTest" time="0.001"/>
+  <testcase name="新Intent不提前覆盖当前播放路径" classname="is.xyz.mpv.player.TrackPreferenceWiringTest" time="0.011"/>
+  <testcase name="外挂扫描绑定生命周期并传播取消" classname="is.xyz.mpv.player.TrackPreferenceWiringTest" time="0.001"/>
+  <testcase name="START_FILE从mpv路径绑定当前会话" classname="is.xyz.mpv.player.TrackPreferenceWiringTest" time="0.001"/>
+  <testcase name="事件接线使用会话代次和销毁门禁" classname="is.xyz.mpv.player.TrackPreferenceWiringTest" time="0.002"/>
+  <testcase name="人工添加外挂轨道进入pending状态" classname="is.xyz.mpv.player.TrackPreferenceWiringTest" time="0.001"/>
+  <testcase name="后台trackList仍驱动偏好恢复" classname="is.xyz.mpv.player.TrackPreferenceWiringTest" time="0.001"/>
+  <testcase name="关闭自动加载时不恢复首选外挂字幕" classname="is.xyz.mpv.player.TrackPreferenceWiringTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

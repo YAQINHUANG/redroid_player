@@ -1,0 +1,15 @@
+{
+  "mapping_scope": "独立Native Host环境补项，不引用JVM映射授权或缓存",
+  "run": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01",
+  "project": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/project",
+  "filesystem": "ext4",
+  "files": 166,
+  "bytes": 2089584,
+  "runner_sha256": "40CFCD6AA6B18DE43C4BB918CDBB17DCB2D7A7502587F73B8AC0ED704B53E491",
+  "source_before_after_identical": true,
+  "mapped_bytes_identical": true,
+  "mapped_file_set_exact": true,
+  "third_party_modified": false,
+  "jvm_snapshot_or_cache_touched": false,
+  "tests_run": false
+}

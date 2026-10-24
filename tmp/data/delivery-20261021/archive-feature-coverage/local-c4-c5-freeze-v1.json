@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T13:13:10.9849236Z",
+  "scope": "X-ARCHIVE-EXTRACTION-COVERAGE-20261021-V3",
+  "freezeReference": "C5-ARCHIVE-EXTRACTION-COVERAGE-20261021-V3",
+  "productIntent": "多卷归档解压、中文密码解压及二者组合的真实行为验证",
+  "risk": 2,
+  "localC4": "IMPLEMENTABLE_TESTS_ONLY_0C_0R",
+  "localC5": "FROZEN_EXECUTION_PREREQUISITES_PENDING",
+  "planPath": "tmp/data/delivery-20261021/archive-feature-coverage/plan-v3.json",
+  "planSha256": "C04650CF9D40ACED2197DF78FB53440D49A8E2CB8FDE715338F25DFFBE233AB8",
+  "reviewPath": "tmp/data/delivery-20261021/archive-feature-coverage/independent-plan-review-v2.json",
+  "reviewSha256": "0C5D1A46AFFDDD09B22F836C32CD704799BF254B2D8C1A68C3CC916BE8724851",
+  "sourceBeforeManifest": "tmp/data/delivery-20261021/archive-feature-coverage/source-before-01/manifest.json",
+  "sourceBeforeManifestSha256": "835889D6351D05196482DCEC489C3E1E886DFA84C1A84F3D396A1A23EE023860",
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "beforeCopy": "tmp\\data\\delivery-20261021\\archive-feature-coverage\\source-before-01\\archive_inspect_test.cpp",
+      "bytes": 66428,
+      "sha256": "2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "beforeCopy": "tmp\\data\\delivery-20261021\\archive-feature-coverage\\source-before-01\\run_archive_host_tests.sh",
+      "bytes": 8893,
+      "sha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D"
+    }
+  ],
+  "allPlanBaselineBindings": [
+    {
+      "path": "AGENTS.md",
+      "expectedSha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+      "actualSha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+      "match": true
+    },
+    {
+      "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+      "expectedSha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1",
+      "actualSha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1",
+      "match": true
+    },
+    {
+      "path": "docs/PROJECT-AGENT-OVERLAY.md",
+      "expectedSha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0",
+      "actualSha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0",
+      "match": true
+    },
+    {
+      "path": "docs/PROJECT-PROGRESS.md",
+      "expectedSha256": "187FCAE084EB49FFBC897F2C1A9D80B0E615DD7EC5C282ABE8171A6989CB70D1",
+      "actualSha256": "187FCAE084EB49FFBC897F2C1A9D80B0E615DD7EC5C282ABE8171A6989CB70D1",
+      "match": true
+    },
+    {
+      "path": "docs/design/06-产品需求规格PRD.md",
+      "expectedSha256": "90BB0694E92503102C94C405DDF007D22F438589C655B79F3FAD5F8C5AF571B2",
+      "actualSha256": "90BB0694E92503102C94C405DDF007D22F438589C655B79F3FAD5F8C5AF571B2",
+      "match": true
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+      "expectedSha256": "45A27A55D92642A9858EEB8B94144779BF304C80AA97555C6BDF942D9BC2EEA4",
+      "actualSha256": "45A27A55D92642A9858EEB8B94144779BF304C80AA97555C6BDF942D9BC2EEA4",
+      "match": true
+    },
+    {
+      "path": "docs/superpowers/specs/2026-08-05-smb-7z-compress-text-editor-design.md",
+      "expectedSha256": "AFFF992196F44B27BA4EEB3C60F272FA2B1190282AE5A140CAE761B51EF7AA69",
+      "actualSha256": "AFFF992196F44B27BA4EEB3C60F272FA2B1190282AE5A140CAE761B51EF7AA69",
+      "match": true
+    },
+    {
+      "path": "docs/superpowers/plans/2026-08-05-smb-multipart-archive-extraction.md",
+      "expectedSha256": "6647E2F443FC4ACF3430F7E7261EC02737641A95E4BE0961E858C04185B050B8",
+      "actualSha256": "6647E2F443FC4ACF3430F7E7261EC02737641A95E4BE0961E858C04185B050B8",
+      "match": true
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-coverage-intent-v1.json",
+      "expectedSha256": "74843D0BB250B20FA88F4BB1C68CA3840A0A045B9C1403DF90964D70478E07AD",
+      "actualSha256": "74843D0BB250B20FA88F4BB1C68CA3840A0A045B9C1403DF90964D70478E07AD",
+      "match": true
+    },
+    {
+      "path": "tmp/data/delivery-20261021/local-completion-plan/local-c4-c5-freeze-v2.json",
+      "expectedSha256": "B908BF892E1A62C354D04C4AB9E31DC8350700F99A30AD9E579F22581FB22D35",
+      "actualSha256": "B908BF892E1A62C354D04C4AB9E31DC8350700F99A30AD9E579F22581FB22D35",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+      "expectedSha256": "9111465529BF34E4CC91F1890BB177542AF7C490CDD343E96FFA7A43162937A3",
+      "actualSha256": "9111465529BF34E4CC91F1890BB177542AF7C490CDD343E96FFA7A43162937A3",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompression.kt",
+      "expectedSha256": "B26A2B710A7634BB3B47573320CEFABA6AF9C5BBA8E6A54BCF04DDF5DFE4C5BB",
+      "actualSha256": "B26A2B710A7634BB3B47573320CEFABA6AF9C5BBA8E6A54BCF04DDF5DFE4C5BB",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionExecutor.kt",
+      "expectedSha256": "56CD21347443567040D2391C42D93A0643439288A1F00FE2632464F476EA9E1A",
+      "actualSha256": "56CD21347443567040D2391C42D93A0643439288A1F00FE2632464F476EA9E1A",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionSubmissionGate.kt",
+      "expectedSha256": "F80B12D1E73967F84B50DA1D7491E81A1498273A493E99D3318A37A57727A82A",
+      "actualSha256": "F80B12D1E73967F84B50DA1D7491E81A1498273A493E99D3318A37A57727A82A",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchivePasswordSecret.kt",
+      "expectedSha256": "AD8B8C5C2A0EA803B5E02309C91938AE681C3CD76E3F6FCF1DDC5A04E45B40D1",
+      "actualSha256": "AD8B8C5C2A0EA803B5E02309C91938AE681C3CD76E3F6FCF1DDC5A04E45B40D1",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveVolumeResolver.kt",
+      "expectedSha256": "02B744D01B5BC7BE3B696F8DBDC522D645272559DCFD32520A0050FDB3AB9C59",
+      "actualSha256": "02B744D01B5BC7BE3B696F8DBDC522D645272559DCFD32520A0050FDB3AB9C59",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt",
+      "expectedSha256": "A8F98A23553D8FD3E9FE5B6846AD6F41EDD3654CB76C87F70E1212B255AEAA06",
+      "actualSha256": "A8F98A23553D8FD3E9FE5B6846AD6F41EDD3654CB76C87F70E1212B255AEAA06",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "expectedSha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "actualSha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+      "expectedSha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+      "actualSha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/main.cpp",
+      "expectedSha256": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "actualSha256": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_create.cpp",
+      "expectedSha256": "1E7EDFDFE539939105CDC84B58114D6F69A8FE81DD418645F2913CC667EFB6A2",
+      "actualSha256": "1E7EDFDFE539939105CDC84B58114D6F69A8FE81DD418645F2913CC667EFB6A2",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "expectedSha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4",
+      "actualSha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_volume_transaction.cpp",
+      "expectedSha256": "4AAC6695EEC873AB07056C327B9A0BE60844C269D4F4B516CCE27A91C4E5D3EF",
+      "actualSha256": "4AAC6695EEC873AB07056C327B9A0BE60844C269D4F4B516CCE27A91C4E5D3EF",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_transaction.cpp",
+      "expectedSha256": "71546D072F4E5C36894F6C6ABBBB1079F1BF04B5F1EFFBA3E2D05D658F010C5C",
+      "actualSha256": "71546D072F4E5C36894F6C6ABBBB1079F1BF04B5F1EFFBA3E2D05D658F010C5C",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_extract.cpp",
+      "expectedSha256": "F0F3B54D210A43BA21E5ED5A445FD2A908F70084C0A3798C2730D573699EE760",
+      "actualSha256": "F0F3B54D210A43BA21E5ED5A445FD2A908F70084C0A3798C2730D573699EE760",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Android.mk",
+      "expectedSha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80",
+      "actualSha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/Android.sources.mk",
+      "expectedSha256": "7F9FB2C43409C08603CA742194AD37A22E4E25A5725253C89494C27BA73063B4",
+      "actualSha256": "7F9FB2C43409C08603CA742194AD37A22E4E25A5725253C89494C27BA73063B4",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Rar/Rar5Handler.cpp",
+      "expectedSha256": "B5EDD943D1A5D3E757FF8043CBC3A7D2ED1EA3D66805BA77981527977517EE50",
+      "actualSha256": "B5EDD943D1A5D3E757FF8043CBC3A7D2ED1EA3D66805BA77981527977517EE50",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_compress_test.cpp",
+      "expectedSha256": "49C762BBE24961AE543028C403028F7A2F9B9420FD86C47D215679B8ABF9E4F0",
+      "actualSha256": "49C762BBE24961AE543028C403028F7A2F9B9420FD86C47D215679B8ABF9E4F0",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "expectedSha256": "2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703",
+      "actualSha256": "2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_password_security_test.cpp",
+      "expectedSha256": "DA48D4F1C24C65ADF2DD388DFC6B96025ECB3D2F06AB8ED8C09B2470FDFAA785",
+      "actualSha256": "DA48D4F1C24C65ADF2DD388DFC6B96025ECB3D2F06AB8ED8C09B2470FDFAA785",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "expectedSha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D",
+      "actualSha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchivePasswordSecretTest.kt",
+      "expectedSha256": "2A246E46BB91CCE5B2A4748DBE878BD5A8E4E6E22263BDD66A7628EE8A55C0EC",
+      "actualSha256": "2A246E46BB91CCE5B2A4748DBE878BD5A8E4E6E22263BDD66A7628EE8A55C0EC",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveVolumeResolverTest.kt",
+      "expectedSha256": "EB9CFC73DF1F2563E090EA896FBA0090A5DB36BFC84955FCD685005968DD7481",
+      "actualSha256": "EB9CFC73DF1F2563E090EA896FBA0090A5DB36BFC84955FCD685005968DD7481",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+      "expectedSha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98",
+      "actualSha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserArchiveConflictTest.kt",
+      "expectedSha256": "5DC47A4CCACC994A1D249CD2EF7009480371D04EB4306A0247FA6FA8D4B9B879",
+      "actualSha256": "5DC47A4CCACC994A1D249CD2EF7009480371D04EB4306A0247FA6FA8D4B9B879",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/fileoperation/FileOperationManagerArchiveTest.kt",
+      "expectedSha256": "25648C2221DB09B1E9ABB54C2933F356620C83844E0438487769E1B2DC4DC5AF",
+      "actualSha256": "25648C2221DB09B1E9ABB54C2933F356620C83844E0438487769E1B2DC4DC5AF",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryArchiveTest.kt",
+      "expectedSha256": "D21E26B9A8DE974BC8CF20E1D465F7D7318066462D508773D8E9E67E6382584D",
+      "actualSha256": "D21E26B9A8DE974BC8CF20E1D465F7D7318066462D508773D8E9E67E6382584D",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/ArchiveFaultInjectionInstrumentedTest.kt",
+      "expectedSha256": "97CCEA33F3FB737C65529B0FB5C4B1D6ECAFF151FFC3D1C38FB75326F113DA06",
+      "actualSha256": "97CCEA33F3FB737C65529B0FB5C4B1D6ECAFF151FFC3D1C38FB75326F113DA06",
+      "match": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+      "expectedSha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC",
+      "actualSha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC",
+      "match": true
+    }
+  ],
+  "localSequence": "Root代码、JVM、Debug、独立代码复审和正式文档门全部闭合后，先本A tests-only真实解压验证，再按结果/新生产Freeze推进，随后恢复S4→S5→S6。该局部顺序不授权跨产品阶段。",
+  "executionPrerequisites": [
+    "Root正式文档同步及作者外复审0C/0R，Root发布本地验收",
+    "Root重核工作区/两测试文件前像及C6 Slice，显式交接唯一测试writer",
+    "每次heavy前物理可用内存>=4GiB；单heavy，固定Linux ext4源码锁与项目内输出"
+  ],
+  "writeAllowlist": [
+    "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+    "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh"
+  ],
+  "productionWrite": [],
+  "stageBAndRar": "NOT_ADMITTED",
+  "sdkRule": "只完整链接既有SDK/Crypto/Creator/Bridge/Transaction闭包，不改SDK/依赖/注册源码，保留ASan/UBSan及leak检查",
+  "caseOrder": [
+    "A-H01",
+    "既有ZIP/identity矩阵",
+    "A-C01",
+    "A-C02",
+    "A-C04",
+    "A-C05",
+    "A-V01-NO_PASSWORD",
+    "A-V02-CHINESE_PASSWORD",
+    "A-C03",
+    "A-C06",
+    "A-S01",
+    "A-S02"
+  ],
+  "fixtureOracle": "Creator原始返回卷顺序深拷到独立reference.7z，单卷真实Bridge往返证明有效；产品主测始终原始.001及独立卷，reference成功不算多卷通过",
+  "stopRule": "首个实际失败停止并保存命令/退出码/首错/traceback/原始卷和日志，后续NOT_RUN。准备错误不得称产品RED；有效fixture产品失败须新Finding、方案、作者外独审与新生产Freeze后，才能唯一Sol6.1 high写生产",
+  "cppFakeClarification": "WRITE标志原先并未显式检查，原位补最小真实权限检查、offset加法溢出/微小夹具上限，保持同对象handle、故障注入和身份；不清除产品运行中的观察记录",
+  "runnerClarification": "保留原始失败退出码及拥有的失败工作目录/fixture，不能让原EXIT清理删掉唯一失败样本；仅清自己明确owned路径，不触未知工作",
+  "models": {
+    "tests": "gpt-6.1-sol medium",
+    "production": "gpt-6.1-sol high，须新生产Freeze",
+    "planReview": "gpt-6.1-sol xhigh",
+    "documents": "gpt-6-luna max"
+  },
+  "codeReading": "原生终端和rg/rg --files；用户最新AGENTS覆盖旧自动同步条款，不初始化/同步CodeGraph，保留.codegraph",
+  "devices": "NOT_AUTHORIZED_BY_THIS_SCOPE；保持既有SMB配置/Registry/媒体，用户后续全量真机计划单列",
+  "gitDelivery": "正常commit/push已有用户授权，但C8相应门未通过前不暂存/提交/推送；本覆盖Slice不是已验证Finding，不提前创建Bug Issue",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

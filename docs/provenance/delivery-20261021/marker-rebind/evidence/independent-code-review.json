@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "R1-MARKER-REBIND-CODE-ARTIFACT-INDEPENDENT-20261021-V1",
+  "decision": "PASS_LOCAL_EXACT_IDENTITY_REBIND_CODE_HOST_AND_TEST_APK_ONLY",
+  "criticalCount": 0,
+  "requiredCount": 0,
+  "findings": [],
+  "freezeReference": "C5-R1-MARKER-EXACT-FOUR-REBIND-20261021-32db9a04-V1",
+  "freezeSha256": "3e36522a4a9a5ca3a5fdf3e5926cdc0bd4e5514fa7dfad3e8293749e881a4763",
+  "sourceSha256": {
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt": "0b98baa3400228ff16ac943be2584d30bb1b0098b24162f954d21419fa8c1baa",
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt": "72202ebf41a192b49a6a563b996ecadd498d41fbfba5cb8c6867f001ba0554fd",
+    "github/mpv-android/app/src/androidTest/AndroidManifest.xml": "05b91bf61de3e77ba6104e16fbacd9b899699f34ff18d2679d87ce96eb74fb6f",
+    "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.h": "7fbf6dadf1bfe1200685fc0059a99dcda38711e0835673aef5bc40e70ee411a0",
+    "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.cpp": "785a18b5fd49735b0cdd099abce63fed528571f0d34b9679fb0bc251610cf203",
+    "github/mpv-android/app/src/test/cpp/r1_retained_readonly_test.cpp": "e3acc8a0e8846e3cf0d2ebbc2b5e5bda0248c828949df8cde23b1f166d234e03",
+    "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt": "6c8421b000ed0a03ab965b2bbfc8d04ec001b8efd1e7d7692c52390ed0d78f14",
+    "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1": "43b4eacf80026523201e0d4c99663993f146a1f6a0a5447c2f26a71716cebf26",
+    "tmp/data/delivery-20261021/r1-marker-rebind-01/phase_two_once.py": "28de6fe2741d7c93238c2d6f043c3ee2c41e0c32e8951705d83baff4a6eaec22",
+    "tmp/data/delivery-20261021/r1-marker-rebind-01/test_phase_two_once.py": "d6d142b39d8c321beec082304093b4c19f1c7898290eba3498589dc0eef949e7",
+    "tmp/data/delivery-20261018/resume-02/capture-terminal-device-summary.ps1": "5c88cfb3ded5cf8952e44b93b55fc73c6d805b7e269d9bce8f7e92a06b9269ab"
+  },
+  "testApkSha256": "a6c3f93546dc84e8db42e4e066440093cdd2409bff7e9dc961df8c7003c8fb28",
+  "sourceReview": [
+    "五文件逐字节比较使用Freeze.sourceBefore实际旧副本，未用git diff推断；五份旧副本摘要均匹配冻结。",
+    "Parser只改PID/ticks两个literal，actual==frozen且expected==frozen不变；HostTest保留全部原断言并新增旧身份/混合身份拒绝。",
+    "runner只改新scope路径和冻结/执行源绑定；controller只改新campaign、固定端点/PID/ticks、四处proc路径及来源/Freeze绑定。原business修复和执行函数体完整保留。",
+    "Python原43项测试保留，新增2项固定新argv/参数及旧/混合身份在安装前拒绝；真实字节SHA取read_bytes，不使用换行归一化摘要。",
+    "原exact4/HMAC/双读稳定性/原有序摘要、App/Native/maps/业务/身份前验在安装/JNI前；attach全快照必须与before一致后才唯一instrument。180秒、60秒最老事实、Native/wait/post预算及首错停止不变。",
+    "旧正常启动、旧phaseTwo及日志补充源/预算/结果不改；无启动或恢复重试，原upper和旧UNKNOWN不回填。"
+  ],
+  "testEvidence": {
+    "kotlinRed": {
+      "path": "tmp/data/delivery-20261021/r1-marker-rebind-01/tests-build/kotlin-red-01/kotlin-run.log",
+      "sha256": "79eb85acd94ca2b7567e1bd98e249b6d82a5fcdee61c850ed0aee305791d0ab5",
+      "result": "原Parser47669对新exact身份真实拒绝；parser43仍通过，admission_exact_current_process触发预期RED，exit1。"
+    },
+    "kotlinGreen": {
+      "path": "tmp/data/delivery-20261021/r1-marker-rebind-01/tests-build/kotlin-green-01/kotlin-run.log",
+      "sha256": "656524e49da2b31f957280a9fdfbb5e6caa311bfac20819d15463f3dd33b987d",
+      "result": "parser43 + admission94，exit0。"
+    },
+    "pythonGreen": {
+      "resultPath": "tmp/data/delivery-20261021/r1-marker-rebind-01/tests/python-green-01/result.json",
+      "resultSha256": "135bf89a6ce1c027d25d650fc37c5c9b407a82a6ac8b3e3dd301165c9b2596f1",
+      "logSha256": "cf4709768a56b7ae88c11fa7c206c14a17e4b346cc683f18e36dc2fc9a86583b",
+      "tests": 45,
+      "elapsedSeconds": 1.389,
+      "exitCode": 0,
+      "realTransport": "HARD_REJECTED"
+    },
+    "reviewerRerun": false,
+    "unaffectedNormal47AndNativeHost": "未重跑；本次没有相关实现变更。"
+  },
+  "buildEvidence": {
+    "taskgraphReview": "tmp/data/delivery-20261021/r1-marker-rebind-plan/taskgraph-review-v1.json",
+    "taskgraphReviewSha256": "3ace7de3f6685d68cc7350b0dcf458bb0aed3bf8deeda869461dfa65f31c3d6d",
+    "directory": "tmp/data/delivery-20261021/r1-marker-rebind-01/tests-build/test-apk-01",
+    "gradleLogSha256": "d8811e9876e03c176910d14ae541f31111e987aa4bcf1f1ab31b11b73c819376",
+    "resultSha256": "9d7c7a8627ef9eee4ee703048167ad1f6de8f9ee950669f048c3723dfcff5abe",
+    "command": ":app:assembleDefaultQaAndroidTest --offline --no-daemon --max-workers=1 --console=plain --stacktrace",
+    "result": "BUILD SUCCESSFUL58s，58 actionable tasks:4 executed/54 up-to-date；runner最终PASS_STAGE_ONLY/exit0。",
+    "productionTasks": "实际26项非AndroidTest依赖（含通用preBuild，25项DefaultQa依赖）均最终UP-TO-DATE。packageDefaultQa未出现在图/实际日志，不虚称该节点执行；无生产Native编译。",
+    "protectedEvidenceSha256": "8520996fc313153c340c011d5b31f163aa69d28de1c38e323768015db9ecf6fb",
+    "protectedCheck": "2207项before/after JSON字节一致，并独立重算全部2207项当前文件长度/SHA，0不符。",
+    "codegraph": "本轮codegraph-sync-result.json记root同步exit0，2026-10-21T03:52:18.4262604+00:00。"
+  },
+  "artifactReview": {
+    "bytes": 717159,
+    "actualApkAndTwoArchiveCopiesMatched": true,
+    "manifestLogSha256": "166bbd01f43696a763a1c31f77adb41ff3b6586b5afe2fa42a929fbabe1a18d2",
+    "manifest": "精确两instrumentation：AndroidJUnitRunner与R1RetainedReadOnlyInstrumentation，均target=is.xyz.mpv。",
+    "signatureLogSha256": "e2bdf0b4b59657521eff78d28cee359281545534b7e31302c89f0a47f137f1ed",
+    "certificateSha256": "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+    "wrapperSha256": "d69fbcea7c123771fd5a5bc55e03f7e346eb64d9a67bb8332eb65a7c3d389448",
+    "wrapperCheck": "独立读取APK，唯一Native条目lib/x86_64/libr1_retained_readonly.so；与当前源wrapper和标准stripped输入三处摘要一致。",
+    "dexCheck": "独立核APK五份DEX与解包文件逐字节摘要一致；对classes4.dex实际执行本地dexdump -d，R1RetainedAdmission.process构造5361/13219078/10100/user0/固定boot/cmdline，并保留actual与expected两次areEqual及失败分支。",
+    "inspectedDexSha256": "224f8cb99cda4743548fd3cf96003b936ff09772bddc3359368306328721608f",
+    "originalProductionApkSha256": "abc6aa7c0a0921459d5df5af8f721be764c385a616c2732f192644528463080d",
+    "originalProductionLibplayerSha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3",
+    "originalProductionLibcxxSha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3",
+    "originalProductionCheck": "独立重算ABC6当前APK及其x86_64 libplayer/libc++ ZIP条目，与冻结身份一致。"
+  },
+  "cliBindings": {
+    "interpreter": "C:/Users/huang/AppData/Local/Programs/Python/Python313/python.exe",
+    "interpreterSha256": "d932e5e2f324d57f392e8fd063dcf6d0185be8a664c57c6d24e7762ed02c28ca",
+    "adb": "D:/Dev/Android/sdk/platform-tools/adb.exe",
+    "adbSha256": "957e46b8615f7af5b7292a2ddabe98d2e61940c3fb2b0545756507f080613e71"
+  },
+  "conclusion": "最终本地代码/离线测试/新测试APK窄门0C0R。root可原字节复制本审核为campaign/independent-code-review.json，并按既定严格8字段admission和最终CLI绑定执行一次组合窗口；无需变更代码或新增审批层。",
+  "limits": {
+    "reviewerDeviceCommands": 0,
+    "reviewerBuilds": 0,
+    "reviewerGitOperations": 0,
+    "reviewerActions": "只读源差异、实际测试/构建证据、当前文件与ZIP摘要及本地DEX反汇编；只新增指定审核JSON。",
+    "deviceObservation": "尚未执行。任何fresh exact4/HMAC/身份/业务漂移都必须在既有门停止，不得重试或追加启动。",
+    "decisionScope": "测试工件和本地门通过不等于恢复成功、NAS空闲、R1/S2/RC或产品通过。",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

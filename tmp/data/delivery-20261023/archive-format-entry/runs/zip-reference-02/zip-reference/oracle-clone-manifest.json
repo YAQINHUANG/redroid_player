@@ -1,0 +1,74 @@
+[
+  {
+    "mutationOffset": 69,
+    "beforeByte": 43,
+    "expectedStage": "认证:中文.txt",
+    "sha256": "1a4dd75aec7bb70ad727dbed99c171dc0077cac23e1540ea2b50352e4efbd600",
+    "expectedMessage": "完整密文HMAC错误",
+    "bytes": 164323,
+    "control": "cipher-bit",
+    "afterByte": 42,
+    "path": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/cipher-bit/single.zip",
+    "skipIdentityEarlyReject": true
+  },
+  {
+    "mutationOffset": 94,
+    "beforeByte": 15,
+    "expectedStage": "认证:中文.txt",
+    "sha256": "fdd67be46a0372042e830734c029398563c95f22e153c38281bfcb6bfc591689",
+    "expectedMessage": "完整密文HMAC错误",
+    "bytes": 164323,
+    "control": "mac-bit",
+    "afterByte": 14,
+    "path": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/mac-bit/single.zip",
+    "skipIdentityEarlyReject": true
+  },
+  {
+    "mutationOffset": 30,
+    "beforeByte": 228,
+    "expectedStage": "本地目录",
+    "sha256": "e35b9213996b17acc8d930ad0ed7cf3aca52355d4af2947d18556cba3828a9b8",
+    "expectedMessage": "local与CD元数据不一致",
+    "bytes": 164323,
+    "control": "local-name",
+    "afterByte": 229,
+    "path": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/local-name/single.zip",
+    "skipIdentityEarlyReject": true
+  },
+  {
+    "mutationOffset": 164147,
+    "beforeByte": 228,
+    "expectedStage": "中央目录",
+    "sha256": "0317d0bfb1c6839f5168572eb8594e95eff243a24912a71dbaf0a3c03f6f0163",
+    "expectedMessage": "CD名称全集/顺序/原UTF8bytes",
+    "bytes": 164323,
+    "control": "cd-name",
+    "afterByte": 229,
+    "path": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/cd-name/single.zip",
+    "skipIdentityEarlyReject": true
+  },
+  {
+    "mutationOffset": 164143,
+    "beforeByte": 0,
+    "expectedStage": "本地目录",
+    "sha256": "d0fa5cc846ba535b629b93c7d0e7514a7b7df94f7f264d9135ee2209074048df",
+    "expectedMessage": "local offset/覆盖/漏字节/签名",
+    "bytes": 164323,
+    "control": "local-offset",
+    "afterByte": 1,
+    "path": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/local-offset/single.zip",
+    "skipIdentityEarlyReject": true
+  },
+  {
+    "mutationOffset": 164309,
+    "beforeByte": 3,
+    "expectedStage": "中央目录",
+    "sha256": "e32c189b667e165df00aeaa7ea95e1af3307d3feef5547811cb0928ff9312f62",
+    "expectedMessage": "EOCD本盘目录条数与实际CD记录矛盾",
+    "bytes": 164323,
+    "control": "disk-count",
+    "afterByte": 2,
+    "path": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/disk-count/single.zip",
+    "skipIdentityEarlyReject": true
+  }
+]

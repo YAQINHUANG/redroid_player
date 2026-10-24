@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:40:07.861Z" hostname="PC-Qin" time="3.445">
+  <properties/>
+  <testcase name="sameController_AFill_switchB_realRefresh_noA_andBRefills" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="3.443"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

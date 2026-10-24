@@ -1,0 +1,13 @@
+{
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "timeoutSeconds": 60,
+  "expectedStage": "卷拓扑",
+  "expectedMessage": "三卷固定尺寸/offset",
+  "argv": [
+    "D:/Dev/PowerShell/7.6.4/pwsh.exe",
+    "-NoProfile",
+    "-Command",
+    "& 'E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/verify_zip_aes_fixture.ps1' -Action Verify -Volumes @('E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/swapped/native.z01','E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/swapped/native.z02','E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/oracle-clones/swapped/native.zip') -PlainRoot 'E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload' -Oracle 'E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/payload-oracle-utf8.json' -Report 'E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/control-swapped-volumes-report.json' -Password '测试密码甲'"
+  ],
+  "expectedExit": 1
+}

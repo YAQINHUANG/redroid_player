@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.PlayerDeleteWiringTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:13.665Z" hostname="PC-Qin" time="0.027">
+  <properties/>
+  <testcase name="播放器SMB删除必须冻结DeletePlan并复用统一策略执行" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.002"/>
+  <testcase name="播放器销毁必须终止删除状态机以拒绝晚到回调" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.0"/>
+  <testcase name="删除确认优先复用当前媒体已验证的删除能力" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.0"/>
+  <testcase name="恢复命令和收尾必须绑定恢复媒体代次" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.0"/>
+  <testcase name="删除停止前必须保持播放器存活并等待时间线媒体访问退出" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除历史前必须等待已有历史写入完成" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除接线必须经过协调器和现有删除管线" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除必须读回Native活动路径确认释放" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除期间必须禁用时间线交互且恢复后还原idle" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除恢复FILE_LOADED必须匹配当前媒体" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除会话期间END_FILE不得清空删除目标" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.0"/>
+  <testcase name="播放器顶栏使用删除图标且底部五列仍存在" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.0"/>
+  <testcase name="END_FILE清除Native保护后必须唤醒等待释放的删除会话" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.0"/>
+  <testcase name="删除准备必须先封锁输入再在后台等待媒体释放" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="可删除视频解析成功后必须展示顶栏以便触发删除" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除失败恢复完成精确定位前不得重启时间线媒体访问" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="END_FILE必须先读回活动路径再清除Native保护" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除失败恢复成功后必须重新启用历史检查点" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="恢复错配后必须保留当前媒体的历史查询" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.007"/>
+  <testcase name="删除成功必须使用已固定的返回目标且不得再次异步清理历史" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="确认删除时必须重新校验目标仍是当前媒体" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除成功后的媒体与历史提交必须不可被Activity销毁打断" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <testcase name="删除静默期必须拦截时间线遥控和媒体会话命令" classname="is.xyz.mpv.player.PlayerDeleteWiringTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

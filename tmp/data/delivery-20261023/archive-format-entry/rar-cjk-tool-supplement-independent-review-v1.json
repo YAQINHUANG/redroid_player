@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "ARCHIVE-RAR-CJK-TOOL-SUPPLEMENT-INDEPENDENT-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "reviewer": {
+    "task": "s6_review_sol61_xhigh_1023_resume",
+    "modelRequested": "gpt-6.1-sol xhigh",
+    "role": "补充计划作者外有限审核；不代 Root 签工具/许可准入或新 C4/C5"
+  },
+  "target": "tmp/data/delivery-20261023/archive-format-entry/rar-cjk-tool-supplement-plan-v1.json",
+  "verdict": "PASS_PLAN_ONLY_0C0R0O",
+  "counts": {
+    "Critical": 0,
+    "Required": 0,
+    "Optional": 0
+  },
+  "inputsRead": [
+    "tmp/data/delivery-20261023/archive-format-entry/rar-cjk-tool-supplement-plan-v1.json",
+    "tmp/data/delivery-20261021/archive-format-coverage/plan-v2.json",
+    "tmp/data/delivery-20261021/archive-format-coverage/independent-plan-review-v2.json",
+    "tmp/data/delivery-20261023/archive-format-entry/local-c5-freeze-v1.json"
+  ],
+  "scope": "只审已有 F-R03/F-R04 的精确工具/中文原卷输入补充；不重审旧 9 卷、整个 Archive 实现或新格式矩阵。旧计划、Freeze、测试和证据不改。",
+  "officialTextReadThisReview": [
+    {
+      "url": "https://www.rarlab.com/download.htm",
+      "observed": "官方 release 区列 RAR for Linux x64 7.23、command line、Trial、729 KB；7.30 beta 在另一区。与计划选择稳定版一致。",
+      "limit": "只读网页文本，未打开/取得 binary 链接；精确 rarlinux-x64-723.tar.gz 的实际响应、最终 URL、bytes/hash 和完整包内容仍是未来准入事实。未声称官方全站无 checksum。"
+    },
+    {
+      "url": "https://www.win-rar.com/winrarlicense.html?L=0",
+      "observed": "EULA 第 2 项规定免费测试最长 40 天，之后继续用须许可；第 3 项对试用包完整性、拆分与捆绑分发设限制。",
+      "limit": "这里只核候选条款前提，不证明本用户当前许可或期限；包内实际条款和既有使用起点仍需核，不把下载/新副本/新目录视为新试用。"
+    }
+  ],
+  "acceptedPlanPoints": [
+    {
+      "id": "A01_SCOPE_AND_AUTHORITY",
+      "evidence": "补充 scope；原 V2 authorization.sourceInputRights；Issue26 C5 exclusions",
+      "conclusion": "旧 Freeze 明确排除来源未锁的 F-R03/R04，补充也未借其自动执行；只有原两项从未知来源改为自有明文经固定官方工具生成。两测试文件及原阴阳矩阵保持，仍须作者外审核后 Root 精确 C4/新输入补充 C5。不向用户抛普通技术选择。"
+    },
+    {
+      "id": "A02_TOOL_SOURCE_AND_IDENTITY",
+      "evidence": "officialSource、futureExactAllowlist、acquireAndMaterialize",
+      "conclusion": "固定官方 7.23 完整 Linux x64 tar 包，不换 beta/镜像/动态最新版；D:/Dev 缓存、项目唯一 owned run、CreateNew 或已准 receipt 精确复用。实际 HTTPS 元数据和 SHA 锁本次字节，不冒发行方签名；官方 checksum 若有则核，固定页未列则由 Root 显式接纳有限 HTTPS+实际 hash 依据。未取得 hash/包内文档是执行门，不是新增 Required。"
+    },
+    {
+      "id": "A03_LICENSE_NO_RESET",
+      "evidence": "licenseAdmission.beforeUse/stop/privateTestOnly",
+      "conclusion": "执行前只用已掌握的真实许可/历史测试起点核合法期限和包内许可，未知或已过期不得运行；明确禁止换副本续期、付费/激活/破解/改钟，不因当前网页 Trial 标签自授 40 天。完整包保留、私有测试，不进入 App/SDK/仓内资源或发布物；未来夹具分发权另核，未夸大为必须现在购买或逐作者证明的硬门。"
+    },
+    {
+      "id": "A04_MATERIALIZATION_AND_CLEANUP",
+      "evidence": "futureExactAllowlist、acquireAndMaterialize、resourcesAndRollback",
+      "conclusion": "先枚举全 tar、限展开量、拒跳转/绝对或歧义路径/重复折叠/链接/特殊成员，整包不合即停，不过滤后冒完整包。核 cache 和 run 每级归属、未知同名不覆盖；逐项新建，不运行 install/make/script、不改 PATH、不装 runtime。清理只限 Root 核过的登记绝对 owned 路径，保首错/原卷/未知对象，不广删 cache 或运行树。"
+    },
+    {
+      "id": "A05_ORIGINAL_PAYLOAD_ORACLE",
+      "evidence": "补充 payloadAndPassword；原 V2 sharedSelfOwnedZipPayload；C5 sharedPayload",
+      "conclusion": "三项配方一致：中文.txt 为原 UTF-8 无 BOM 文本及一个真实 LF，empty.bin 为空，binary.bin 为 163840 个 i%251 字节。原目录只读，rar 前先核所有路径/type/完整 bytes/size/CRC32/SHA；expected 不由 generator、RAR 解出物或被测 SDK 产生。中文密码码点与原 UTF-8 hex 一致，不以 ASCII/规范化替代。"
+    },
+    {
+      "id": "A06_REAL_MULTIVOLUME_AND_ENCRYPTION",
+      "evidence": "generation、payloadAndPassword.argvLocale、referenceAndIndependence.encryptionProof",
+      "conclusion": "STORE payload 大于两个 65536-byte 卷容量，候选目标合理；仍须由真实原生格式/非末卷大小/完整卷清单确认至少三卷，不能从静态算式签实际卷数。F-R03 数据加密与 F-R04 头部/数据加密各由真实技术列表、无/错密码和完整参考提取区分。名称/卷数与候选不符保实际结果未准入并绑定完整集合，不截前三卷或改名切片。"
+    },
+    {
+      "id": "A07_COMMAND_AND_UTF8_BOUNDARY",
+      "evidence": "generation.manualBeforeExecution、cases、cwd；payloadAndPassword.argvLocale",
+      "conclusion": "a/-cfg-/-m0/-v64k/-p/-hp 是待固定包 rar.txt 核准的候选，未假称已运行。WSL helper 使用真实 argv、shell=false、明确 UTF-8 bytes 和 C.UTF-8；不把列表编码开关当密码编码证明。输出全新 owned 路径、stdin DEVNULL、捕获真实 exit，无交互补密码/卷，不改只读 payload。参数、WSL 依赖或执行性不合只停本工具批，不自动换参数/工具/位置。"
+    },
+    {
+      "id": "A08_REFERENCE_INDEPENDENCE",
+      "evidence": "referenceAndIndependence.decision/futureReference/separateLedgers",
+      "conclusion": "生成前自有 plaintext 是独立全 bytes expected；同一 RARLAB 工具 a 与 t/x 不是两个独立实现，但它们独立于被测 7zip SDK/Bridge，角色分账准确。t/x 须真实 exit=0，x 的路径/type/全部 bytes 与原 oracle 一致且无额外项/链接。无需仅为同供应商再装另一个 reader；listing/CRC/参考成功都不能替代产品 inspect→extract。"
+    },
+    {
+      "id": "A09_PRODUCT_AND_NEGATIVES",
+      "evidence": "executionAndAcceptanceGates；原 V2 behavioralAcceptance",
+      "conclusion": "先工具/fixture/reference 准入，再当前真实 Bridge 正确中文密码全 bytes 阳性；失败来源分为工具输入与产品，tests-only 不改生产或稳定错误码。阳性后只复用无/错密码、缺中卷与一个损坏 clone 代表，核真实阶段、既有目标/foreign/source 身份字节保护和 handles=0，不强造全归档回滚或笛卡尔矩阵。未准入的中文批不阻其它独立获准批。"
+    },
+    {
+      "id": "A10_RESOURCE_AND_RESULT_LIMITS",
+      "evidence": "resourcesAndRollback、executionAndAcceptanceGates、currentExecution",
+      "conclusion": "主 UI/播放优先、单 heavy 与原 writer 交窗；命令/响应/展开量/owned run 预算有界，首错/超时保全后停，不杀无关进程、不降产品配置。不安装 App 依赖、不动第三方/设备/NAS。Host、JNI/QA/Debug、设备/人工/RC 各保实际门，未用旧 PASS 替本次中文输入。"
+    }
+  ],
+  "findings": [],
+  "remainingExecutionGates": [
+    "Root 对有限官方 HTTPS 来源身份依据、既有许可期限事实及精确工具/helper/runId/输入路径作 C4 与新输入补充 C5；本报告不授执行权。",
+    "实际官方完整包、许可/rar.txt/acknowledgments、安全成员清单、既有 WSL 可执行条件和候选参数逐项核准后才可运行。缺少当前真实包 hash 或包内许可不在本报告重复列 Required。",
+    "两组全部原卷、原 plaintext oracle、RARLAB t/x、真实产品中文密码阳性及原最小阴性/保护回归均实际完成并绑定来源后，才能谈该两项产品接纳。",
+    "试用结束即不得继续运行；保留缓存本身不构成续用许可。未来是否发布夹具或工具不由本候选默认授权。"
+  ],
+  "execution": {
+    "onlyNewFile": "tmp/data/delivery-20261023/archive-format-entry/rar-cjk-tool-supplement-independent-review-v1.json",
+    "officialHtmlReadOnly": true,
+    "binaryOrSourcePackageDownload": "NOT_RUN",
+    "toolFixtureTestsBuildHeavy": "NOT_RUN",
+    "sourceTestsMdOldEvidenceGitFreezeDeviceNasWrites": 0,
+    "subagentsSpawned": 0,
+    "jsonParse": "写入后一次解析核结构/计数；结果另报"
+  },
+  "licenseCurrentlyAdmitted": false,
+  "toolCurrentlyAdmitted": false,
+  "F-R03": "NOT_READY_NOT_RUN",
+  "F-R04": "NOT_READY_NOT_RUN",
+  "c4Signed": false,
+  "newFreezeCreated": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

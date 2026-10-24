@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1",
+  "name": "smb-recovery-logcat-01",
+  "command": [
+    "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+    "-s",
+    "100.66.1.2:5556",
+    "logcat",
+    "-d",
+    "-v",
+    "epoch",
+    "-T",
+    "1792482821.000",
+    "--pid=55760",
+    "SmbRecovery:I",
+    "*:S"
+  ],
+  "startedAtUtc": "2026-10-20T08:36:00.275550Z",
+  "endedAtUtc": "2026-10-20T08:36:00.989606Z",
+  "timeoutSeconds": 15,
+  "timedOut": false,
+  "exitCode": 0,
+  "firstError": null,
+  "stdout": {
+    "path": "smb-recovery-logcat-01.stdout.bin",
+    "observedBytes": 0,
+    "storedBytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "truncatedAtOutputLimit": false
+  },
+  "stderr": {
+    "path": "smb-recovery-logcat-01.stderr.bin",
+    "observedBytes": 0,
+    "storedBytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "truncatedAtOutputLimit": false
+  },
+  "combinedStoredOutputBytesTotal": 605
+}

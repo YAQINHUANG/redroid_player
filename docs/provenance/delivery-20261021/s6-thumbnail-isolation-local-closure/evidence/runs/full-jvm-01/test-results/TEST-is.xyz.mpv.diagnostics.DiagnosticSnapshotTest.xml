@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.diagnostics.DiagnosticSnapshotTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:23.346Z" hostname="PC-Qin" time="0.38">
+  <properties/>
+  <testcase name="smbStatusFromPath_local" classname="is.xyz.mpv.diagnostics.DiagnosticSnapshotTest" time="0.124"/>
+  <testcase name="toHudLines_orderAndLabels" classname="is.xyz.mpv.diagnostics.DiagnosticSnapshotTest" time="0.055"/>
+  <testcase name="toHudLines_withFallbackNote" classname="is.xyz.mpv.diagnostics.DiagnosticSnapshotTest" time="0.051"/>
+  <testcase name="formatSpeed_mbps" classname="is.xyz.mpv.diagnostics.DiagnosticSnapshotTest" time="0.046"/>
+  <testcase name="toHudLines_exposesFpsAndSeparateDropCounters" classname="is.xyz.mpv.diagnostics.DiagnosticSnapshotTest" time="0.055"/>
+  <testcase name="smbStatusFromPath_stripsSecrets" classname="is.xyz.mpv.diagnostics.DiagnosticSnapshotTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T13:26:18.741713+00:00",
+  "kind": "ROOT_LIMITED_SOURCE_PREACCEPTANCE",
+  "status": "UI_CODE_JVM_DEBUG_CHECKED_FORMAL_DOCUMENT_GATE_PENDING",
+  "baselineHead": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "source": {
+    "sourceFiles": 1933,
+    "sourceBytes": 166413567,
+    "manifestSha256": "ca5c482c484722d9071c0e16e6461aee0f86250cff5bff135507ff62ea4fa4e0",
+    "packageSha256": "273d7fc06468384d496aee8c80bb28fcb634bf800ab8f0bb33aa70678b0adc99",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "ninePaths": [
+    {
+      "path": "github/mpv-android/app/src/main/res/layout/player.xml",
+      "bytes": 14075,
+      "sha256": "5f2905721039be28839d2febc0fbb60a18a5474cc848fb6b9f678a93ae1a7bad",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    },
+    {
+      "path": "github/mpv-android/app/src/main/res/values/styles.xml",
+      "bytes": 6560,
+      "sha256": "e9b6435148caecdac7047b629836e225085c01bb10a5fd4abec317f624223481",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "bytes": 185824,
+      "sha256": "0acf315e23f4e136a6a3138171d87c67057e0cb2dced8bbd13af582dfd419385",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+      "bytes": 26432,
+      "sha256": "7d75ba676912c070d7392aa56e1137c59a2856353ffcaa2c5cd46bb8333152f3",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    },
+    {
+      "path": "github/mpv-android/app/src/main/res/drawable/player_control_button_bg.xml",
+      "bytes": 871,
+      "sha256": "8d064d3bfbcb810e462cda2f9cbebaddad31885191236e9c0e8549b22d89b809",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    },
+    {
+      "path": "github/mpv-android/app/src/main/res/drawable/player_control_info_bg.xml",
+      "bytes": 210,
+      "sha256": "0f81cb515e82903e2e316556b1b984ca736f2f8ea7d68236589cfefb662eec89",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlLayoutTest.kt",
+      "bytes": 9544,
+      "sha256": "a4dfb5e11da8830288cd2d39893a25b156b7fbc23c94bb883d6257ba35792613",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+      "bytes": 35533,
+      "sha256": "7fb700a42f889a9af940ee080fa7253930dc1417ff7c2fb139a4009b017b0307",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineControlChromeDrawTest.kt",
+      "bytes": 7733,
+      "sha256": "1a3c971d312d2ed43f58813c7d874b33238cf42416fe8eaf03f7049fe16be93c",
+      "sameAsCanonicalPackage": true,
+      "utf8": true,
+      "trailingWhitespaceLines": []
+    }
+  ],
+  "diffCheck": {
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "github/mpv-android/app/src/main/res/layout/player.xml",
+      "github/mpv-android/app/src/main/res/values/styles.xml",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+      "github/mpv-android/app/src/main/res/drawable/player_control_button_bg.xml",
+      "github/mpv-android/app/src/main/res/drawable/player_control_info_bg.xml",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlLayoutTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineControlChromeDrawTest.kt"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/main/res/layout/player.xml', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/main/res/values/styles.xml', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  "independentFinalReview": {
+    "path": "tmp/data/delivery-20261023/player-control-ui-entry/independent-final-evidence-review-v1.json",
+    "verdict": "PASS_UI_LOCAL_CODE_JVM_AND_DEBUG_ONLY",
+    "counts": {
+      "Critical": 0,
+      "Required": 0,
+      "Optional": 0
+    }
+  },
+  "graphCheck": "tmp/data/delivery-20261023/player-control-ui-entry/codegraph-check-v1.json",
+  "limits": [
+    "正式文档及薄档自检未过前不签最终Root接纳",
+    "非设备/透明合成/实体人工/Release/RC/最终集成/Git通过",
+    "不重hash全部源码ZIP/SDK/既闭Native大向量；仅9实际修改文件和原始终态关键数据核对"
+  ]
+}

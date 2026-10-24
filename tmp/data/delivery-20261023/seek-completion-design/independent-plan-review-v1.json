@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "SEEK-COMPLETION-INDEPENDENT-PLAN-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "reviewer": "作者外 Sol6.1 xhigh",
+  "plan": "tmp/data/delivery-20261023/seek-completion-design/plan-v1.json",
+  "verdict": "CHANGES_REQUIRED_LOCAL_PLAN_REVIEW_ONLY",
+  "criticalCount": 0,
+  "requiredCount": 1,
+  "optionalCount": 0,
+  "findings": [
+    {
+      "id": "R01",
+      "severity": "Required",
+      "decisionArea": "D03；同时影响D05精确源码范围",
+      "title": "异步预留后、abort注册前销毁会漏掉本请求取消",
+      "planLocations": [
+        "newCommandContract.definitionCandidate",
+        "failureCancellationAndDestruction.explicitApiAbort",
+        "failureCancellationAndDestruction.whyUnsettledReplyExists",
+        "failureCancellationAndDestruction.limits",
+        "candidateExactWriteAllowlist.insideOwnedMpvSnapshotOnly"
+      ],
+      "sourceEvidence": [
+        {
+          "path": "github/libmpv/player/client.c",
+          "lines": "1074-1082,1233-1245",
+          "fact": "mpv_command_async先reserve_reply，再把async_cmd_fn排入core dispatch；成功返回时cmd_ctx及其abort entry可以尚未创建。"
+        },
+        {
+          "path": "github/libmpv/player/client.c",
+          "lines": "403-421,424-456",
+          "fact": "mp_destroy_client先设置ctx->destroying，再只扫描当前abort_list，随后mpv_wait_async_requests等待reserved reply。指定client的abort_async不会设置abort_all。"
+        },
+        {
+          "path": "github/libmpv/player/client.c",
+          "lines": "1201-1219",
+          "fact": "迟到的async_cmd_fn才分配带原reply_ctx/userdata的abort并调用run_command；该处不检查reply_ctx是否已进入destroying。"
+        },
+        {
+          "path": "github/libmpv/player/command.c",
+          "lines": "5827-5849,5894-5898",
+          "fact": "run_command在core执行时注册abort，再调用handler；exec_async且不spawn_thread的命令不会自动增加outstanding_async。"
+        },
+        {
+          "path": "github/libmpv/player/loadfile.c",
+          "lines": "88-95,117-124",
+          "fact": "mp_abort_add的补查只看playback_abort与abort_all，不补查该client先前的destroying。"
+        }
+      ],
+      "eventTrace": [
+        "真实已初始化load仍在播放，另一个client可维持core；暂缓core执行本次async dispatch。",
+        "client A直接调用mpv_command_async(A, U, 新命令)，reserve_reply成功并enqueue，API返回0。无需cmd_list、假事件或非法并发使用已销毁handle。",
+        "调用者随后调用mpv_destroy(A)。它设置destroying，扫描abort_list；本请求尚未注册，所以没有被触发。destroy随后等待仍为1的reserved reply。",
+        "放行core dispatch。async_cmd_fn才登记原client-bound abort；playback_abort和abort_all均未触发，现有补查不识别A已destroying。拟议handler因此仍可接纳并排owned seek。",
+        "该seek的demux工作在可控、可释放的后台阻塞处等待，core线程仍能处理事件。因为本请求cancel未被触发，方案只在自然完成或load teardown后交reply，mpv_destroy也随之等待。",
+        "这违反计划下一安全点交ABORTED_UNSETTLED、避免销毁依赖任意长解码成功的承诺；不是核心线程自身停止前进，也不是要求所有未来writer静默。"
+      ],
+      "impact": "只安装cancel wakeup callback并在core poll取消不够：取消信号本身可能在注册前丢失。直接API abort在同一窗口也可能漏扫；本Finding以顺序合法的async成功返回后destroy为确定入口。",
+      "minimalPlanRevision": [
+        "在client可见层明确预留、dispatch、abort注册与destroy之间的生命周期握手：destroy先发生时，迟到请求必须在任何owned seek副作用前被拒绝或带已触发取消进入统一终态；注册先发生时，destroy必须命中它。不得只在注册前无锁检查一次destroying，再留下同样窗口。",
+        "结果沿原reply_ctx/userdata只完成一次，退reserved reply；ctx/abort移除与物理owner退役仍分账。已开始者可按既定ABORTED_UNSETTLED保tombstone；真正未开始者不得新建后续seek。不得发第二reply或改旧seek/用户配置。",
+        "当前八文件候选未包含拥有私有client destroying状态的player/client.c。V2必须给出可靠既有机制的源码证明，或最小新增owned快照内player/client.c及实际必要的内部声明路径并修精确白名单，再交独审/C4。此处不授权修改github/libmpv或现场扩范围。"
+      ],
+      "minimalFutureValidation": "在V02真实core测试中固定gate：async返回0→core handler尚未运行→同一client开始destroy并完成abort扫描→放行dispatch。另一真实client保持core可响应，seek/decode gate仍受控未释放。断言销毁无需等待新seek成功、原reply至多一次、无丢失reserved reply/abort、未开始者零seek副作用；并对注册先于destroy的对照轨迹及之后正常请求验证。此为未来验证要求，本轮未运行，不要求设计阶段已有runtime PASS。",
+      "status": "OPEN_REQUIRED_PLAN_REVISION_NEEDED"
+    }
+  ],
+  "boundedDecisions": [
+    {
+      "id": "D01",
+      "state": "OPEN_BEFORE_C4_NO_ADDITIONAL_CONFIRMED_REQUIRED",
+      "source": "demux/demux.c:3767-3775,3839-3885,3908-3992,2521-2553,2623-2655",
+      "traceAndAssessment": "缓存分支先把reader_head指向目标，再排低层resume seek；execute_seek又把queued改为running并解锁调用底层seek。因此restart及reader_state现值不能证明退役。V1已明确引入pending/running/continuation、同demux lock下seal及取消/覆盖退役，没有再用旧seeking=false假装完成。",
+      "requiredC4Evidence": "仍须给出本次有限producer/覆盖/退役表和正常请求有限结束的源码论证，特别是cache resume、外部demux、range join、backward与flush；区分本请求依赖和普通后续预读。当前只声明三个owner字段及原则，不足以把八路径签成完整可实施。未因尚未实现或未运行本身新增Required。"
+    },
+    {
+      "id": "D02",
+      "state": "OPEN_BEFORE_C4_NO_ADDITIONAL_CONFIRMED_REQUIRED",
+      "source": "player/playloop.c:1153-1227,1260-1324；filters/f_output_chain.c:468-487；player/audio.c:887-897；player/misc.c:161-175",
+      "traceAndAssessment": "restart会先清current_seek，同轮后面仍有filter graph、dispatch、input及option；filter graph可置ao_needs_update并唤醒，下一轮audio才处理它。V1已经保settle_candidate、明确检查该标志及持有延迟producer引用，尾部位置和两轮静默均未被单独当证明。",
+      "requiredC4Evidence": "在具体producer表中落实先持引用、以后排follow-up、最后退役的来源，不能仅凭active存在认领refresh。若真实来源需要audio/video/filter或其它文件改动，先修路径表再审；当前八路径充分性未证明。此处未确认V1之外的新反例，不把缺runtime当Required。"
+    },
+    {
+      "id": "D03",
+      "state": "CHANGES_REQUIRED_R01",
+      "assessment": "原ctx先封不可变结果、断引用/撤cancel callback后complete，以及complete可同步重入cmd_list的顺序原则符合源码。真正未覆盖的是原请求入dispatch前后与client_destroy扫描的注册竞态，见R01。UNSETTLED唯一reply不等于物理退役；该区分保留，不要求虚构第二通知。"
+    },
+    {
+      "id": "D04",
+      "state": "EXPLICIT_ROOT_C4_DECISION_STILL_OPEN",
+      "source": "misc/dispatch.c:282-317；player/playloop.c:1303-1324；player/command.c:5772-5788；plan firstPartyConsumerAndPriority.postSealExternalRace",
+      "traceAndAssessment": "B已在core点真实seal/reply后，普通脚本或IPC可以排C；在B回复被第一方消费、再发resume之间，客户端旧snapshot/一次GET并不原子排除该C。C是新的控制事件，不倒推B从未完成。V1已把这种恢复资格问题显式留给C4，没有把新seek completion冒充原子resume。",
+      "minimalDecision": "Root必须对照02C既定PlayResumeGate明确新控制如何撤销恢复资格；若要求与queued外部控制原子裁决，另做最窄revision条件恢复合同并独审。当前不擅自新增API，也不要求无限未来无writer，不据此签整个02C可实施。"
+    }
+  ],
+  "withdrawnPreliminaryObservation": {
+    "topic": "曾预报的async cmd_list父reserved reply反例",
+    "correction": "不能把普通mpv_command_async/node_async直接当分号cmd_list入口：input/cmd.c:292-310,512-525仅解析node数组/map，分号包装在454-495字符串入口。先前该具体入口表述已向Root撤回，不计Finding。",
+    "remainingFactOnly": "command.c:5720-5770的list子命令确实传abort=NULL并可重入，但未据此虚构可达的父async reserved reply轨迹。新命令非顶层入口的接纳资格可在C4明确，不以该未证轨迹追加Required。"
+  },
+  "ownershipAndScope": {
+    "patch": "计划的项目自有patch＋owned无.git快照边界合理，未授第三方仓写权；既有历史patch范式不替代新source-lock或来源证明。",
+    "eightFileSufficiency": "NOT_PROVEN_AND_R01_REQUIRES_REVISED_SCOPE_OR_SOURCE_PROOF",
+    "mainPlaybackAndConfig": "保持旧seek数据行为、用户脚本/IPC/config、主视频优先、缓存及画质约束；不建议停用用户配置或降级主播放以获得PASS。",
+    "R01Dependency": "原02C公开API归属R01仍OPEN，本次只审新增能力候选，不关闭旧合同、typedJNI、消费者或设备门。"
+  },
+  "governance": {
+    "reviewKind": "LOCAL_INDEPENDENT_PLAN_REVIEW",
+    "sourceFeasibility": "PARTIAL",
+    "web": "NOT_RUN",
+    "implementationAdmission": false,
+    "c4Signed": false,
+    "freezeCreated": false,
+    "R01Closed": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_INTEGRATION": "BLOCKED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+    "nextStep": "作者一次V2有限修订R01及精确范围，保留D01/D02/D04等C4决策；复审通过也不替代必需网页、新C4/C5或实施后真实验证。"
+  },
+  "actions": {
+    "onlyNewFile": "tmp/data/delivery-20261023/seek-completion-design/independent-plan-review-v1.json",
+    "sourceApplicationThirdPartyMdOrOldEvidenceEdits": 0,
+    "testsBuildDownloadDeviceNasGitCommands": 0,
+    "sourceCopiesOrHistoricalReplayOrAllTreeHashes": 0,
+    "subagentsSpawned": 0,
+    "runtimeVerification": "NOT_RUN_NOT_A_DESIGN_REVIEW_PREREQUISITE"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "status": "PASS_PRIMITIVE_KAT_ONLY",
+  "PBKDF2_SHA1": true,
+  "CRC32": true,
+  "AES256": true,
+  "HMAC_SHA1": true
+}

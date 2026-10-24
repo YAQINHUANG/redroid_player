@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-10-21T14:50:23.503292+00:00",
+  "reviewer": {
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "implementationAuthor": false
+  },
+  "verdict": "PASS_LIMITED_H2_CODE_STATIC_ONLY_0C_0R",
+  "counts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "scope": "X-7Z-SPLIT-STREAM-20261021-V1；H2已关闭生产写窗后的cpp/h作者外完整静态审核，测试终态及工件另审",
+  "bindings": {
+    "cpp": {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "sha256": "CD2E904BAEBCD4D527EB2F5689E647BEF87C32594764F78319882B9952B6EC37"
+    },
+    "header": {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+      "sha256": "C8516980CD46B3B933AC2F2BC863C0A178030F1A7D8F507A95E3AE8684A911B3"
+    },
+    "sourceBeforeCpp": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/source-before-01/archive_7zip_bridge.cpp",
+      "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4"
+    },
+    "sourceBeforeHeader": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/source-before-01/archive_7zip_bridge.h",
+      "sha256": "004585C6CBF793E19F5B4BB13F4D0DB12DE72770CD35FE851154C4473E36F6D6"
+    },
+    "beforeManifest": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/source-before-01/manifest.json",
+      "sha256": "B2788A546E3D14BABA4A333AA39E7E7D3E7BBA8998B8D2C678F731BE594F5120"
+    },
+    "plan": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/plan-v1.json",
+      "sha256": "9259071E5EEC58561C8BDDAAFAFA6A8282F7B89A14E1A9446B824361F0840A6A"
+    },
+    "freeze": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/local-c4-c5-freeze-v1.json",
+      "sha256": "C4C23D5B1A4DF0AC9A2F04D4E971C6797453B03CAF80BC1D3DFDEA4610810097"
+    },
+    "c7": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/c7-execution-entry-v1.json",
+      "sha256": "B0EC5A9FBE04AA322A968E50637BDE976EF5424B78A684C860351D5155CEFBA6"
+    },
+    "h1Review": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h1-probe-independent-review-v1.json",
+      "sha256": "6DFA003D317E748DA62DA9F4CDDE6B1FDB469CB35B12BA11B883C6226E59D457"
+    }
+  },
+  "assessments": [
+    {
+      "axis": "raw选择及连续族",
+      "result": "PASS_STATIC",
+      "lines": [
+        149,
+        180,
+        760,
+        765
+      ],
+      "evidence": "仅.7z.+ASCII数字后缀创建input_error及logical；source必须列表第一项，basename非空、原大小写base精确相同，编号从1连续，uint64十进制转换先查溢出。原valid_volume_request已检查安全路径、同目录resolver映射、格式和重复path；不内部排序或补卷。普通.7z/ZIP/RAR input_error为空，走原物理source。"
+    },
+    {
+      "axis": "SDK组合与零卷",
+      "result": "PASS_STATIC",
+      "lines": [
+        598,
+        639,
+        655,
+        779,
+        783
+      ],
+      "evidence": "正确Archive/Common/CMultiStream；CSubStreamInfo默认构造后赋Stream/Size、Add、Init。Size来自已验证同handle initial_stats；每次先检查size<=INT64_MAX-total再累加。零卷仍在held refs/objects/stats/finalize中，仅略过正区间表；全零拒绝。SDK Init无检查加法被前置安全总长门包住。无全量buffer/落盘拼卷。"
+    },
+    {
+      "axis": "Read短读、提前EOF与失败状态",
+      "result": "PASS_STATIC",
+      "lines": [
+        545,
+        562,
+        661,
+        679
+      ],
+      "evidence": "保留SDK一次当前卷短读，下一次按逻辑pos继续；size0/逻辑EOF可成功0bytes，但先查取消/首错。非EOF非零请求读0锁存PROTOCOL。processed检查不超过请求或总剩余后推进wrapper。raw child在真实失败时先记录原码，并仅把合法实际bytes_read交SDK，SDK与wrapper据同processed推进；错误后的共享首错阻止任何后续继续使用可能部分推进的底层状态。child原Archive7zipInputStream错误时自身位置不推进，但错误后流终止，不把该状态当可恢复流。"
+    },
+    {
+      "axis": "checkedSeek及非sticky调用错误",
+      "result": "PASS_STATIC",
+      "lines": [
+        682,
+        713
+      ],
+      "evidence": "state_code先查取消/既有首错；SET/CUR/END选择base且END先复核held对象。未知origin、INT64_MIN、负下溢或INT64正溢出在委托SDK前返回E_INVALIDARG，不改position、不写共享首错。只向SDK传非负<=INT64_MAX绝对SET；成功后才改wrapper position。允许seek超EOF并Read0。base始终<=INT64_MAX，maximum-base不下溢。失败位置的动态证据仍须实际后续Read，不能用观测默认0。"
+    },
+    {
+      "axis": "GetSize与same-object身份边界",
+      "result": "PASS_STATIC",
+      "lines": [
+        613,
+        624,
+        716,
+        722,
+        839,
+        869
+      ],
+      "evidence": "GetSize/SeekEND逐持有原handle取stat，与initial type/index/storage/size/可用时间用same_volume_stat比较；extract阶段变化REMOTE_CHANGED，inspect阶段PROTOCOL，冻结total不刷新。raw wrapper以CMyComPtr保留所有原卷并无path reopen。GetSize不声称检测路径换绑；既有finalize_snapshots仍同时查path与held handle，并对extract expected_volumes复核。"
+    },
+    {
+      "axis": "首错及上层错误映射",
+      "result": "PASS_STATIC_PENDING_INJECTED_RUNTIME",
+      "lines": [
+        502,
+        512,
+        608,
+        610,
+        792,
+        794,
+        942,
+        945,
+        1012,
+        1019,
+        1667,
+        1677
+      ],
+      "evidence": "局部shared_ptr<ArchiveInputError> atomic CAS只记首次非OK；raw子流Read/Seek/GetSize及wrapper held校验/取消共用。wrapper后续PROTOCOL不覆盖已记录远端错误。callback.volume_error_code和finalize优先取该状态，open_context/open_archive在密码/103之前查；Extract收尾现有record_failure接入同volume_error_code。已读实际7zExtract：Decode正常HRESULT失败直接返回，保留到Bridge收尾。真实注入网络/权限/取消及提取回滚结果需后续原始终态验证，不以静态推理替代。"
+    },
+    {
+      "axis": "取消与生命周期",
+      "result": "PASS_STATIC",
+      "lines": [
+        598,
+        606,
+        608,
+        610,
+        628,
+        637,
+        737,
+        747,
+        779,
+        783
+      ],
+      "evidence": "Read/Seek/GetSize含无子IO的EOF/零读路径均查state_code，取消锁存真实CANCELED。wrapper持combined COM、所有child COM、局部首错；raw对象指针由自身held COM保活，不指向callback。callback持logical但logical不反向持callback，无环。CMyComPtr AddRef/Release已实读。生产operation shared_ptr先于context声明，context/SDK/流引用先销毁，再销毁operation；ops借用不逃出同步调用。H1 registration同理。原token注册/撤销/全局行为未改。"
+    },
+    {
+      "axis": "原事务和其他格式保护",
+      "result": "PASS_STATIC",
+      "evidence": "强文本对账确认existing Archive7zipInputStream及Bridge inspect/extract整个公开操作链、ArchiveExtractCallback/事务回调块、open handler选择及原错误映射块均与before精确相同。新子流变化仅error_非空的raw分支；普通格式空error_保留旧Read/Seek/GetSize返回行为。原entry/nativeIndex、root/parent/target、首写前finalize、no-replace、partial commit、rollback/guard及密码传递保持。没有新增完成后推翻已提交项的事务合同。"
+    }
+  ],
+  "unchangedInputsVerified": [
+    "archive_extract.h",
+    "archive_smb_io.cpp",
+    "archive_transaction.cpp",
+    "Android.mk",
+    "third_party/7zip/Android.sources.mk",
+    "third_party/7zip/CPP/7zip/Archive/Common/MultiStream.h",
+    "third_party/7zip/CPP/7zip/Archive/Common/MultiStream.cpp",
+    "third_party/7zip/CPP/7zip/Archive/SplitHandler.cpp",
+    "third_party/7zip/CPP/7zip/Archive/7z/7zHandler.cpp",
+    "third_party/7zip/CPP/7zip/Archive/7z/7zIn.cpp",
+    "third_party/7zip/CPP/7zip/IStream.h",
+    "app/src/test/cpp/run_archive_host_tests.sh",
+    "app/src/main/java/is/xyz/mpv/archive/ArchiveVolumeResolver.kt"
+  ],
+  "findings": {
+    "critical": [],
+    "required": [],
+    "optional": []
+  },
+  "limits": {
+    "testSource": "medium仍在合法写窗，本审核不绑定中间态test hash，不宣称其断言覆盖已完成",
+    "dynamic": "未运行任何测试/build/probe。H1真实RED由Root另行绑定；本次没有重新执行或改变原件",
+    "pending": "最终锁定test/source后，原11A+边界定向、完整NativeHost、相关JVM、同源NDK QA/Debug及身份门、作者外完整code/test/工件审查",
+    "dataIntegrity": "仍为原path+stat及既有内容/CRC能力，不承诺同身份/同时间内容篡改都能识别；GetSize不承担路径换绑检测",
+    "candidateRcFinal": "NOT_ESTABLISHED；整体交付仍BLOCKED"
+  },
+  "reviewerActions": "只读源码/SDK/冻结材料并轻量hash/文本对账；唯一新增本JSON。未改源码/测试/runner/SDK/正式MD/既有档案，未heavy/Git/ADB/Graph。0R仅静态门，不是动态PASS。"
+}

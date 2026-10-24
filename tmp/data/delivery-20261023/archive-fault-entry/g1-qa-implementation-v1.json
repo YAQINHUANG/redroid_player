@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-23",
+  "freezeReference": "C5-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1",
+  "status": "MINIMAL_IMPLEMENTATION_READY_FOR_TEST_WRITER_GREEN_NOT_VALIDATED",
+  "interfaceRecordPreserved": "tmp/data/delivery-20261023/archive-fault-entry/g1-qa-interface-v1.json",
+  "businessRed": {
+    "directory": "tmp/data/delivery-20261023/archive-fault-g1-validation/red-host-01",
+    "result": "原编译/链接成功，独立合法marker恢复阳性PASS；合法arm+真实held guard后hook=0/recovery=0/changed=0/armed=1，真实恢复应20却0，assert终止134",
+    "rawEvidence": "原result/case-ledger/首assert/完整log及源包均保持，不回填PASS；原source After/mirror/zip由测试writer完成独立记录"
+  },
+  "implementation": {
+    "api": "与接口V1一致，不改函数参数、TTL或clock；G1固定MARKER_TAMPER/BEFORE_RECOVER",
+    "hook": "main.cpp宏内实际guard成功后、原ArchiveRecoveryMarker::recover前；hook无能力或身份不匹配返回0且不触marker",
+    "authorization": "expected root/directory/token/sessionEpoch/generation/kind/phase/storage、目录index/storage和Registry markerSHA逐字段匹配；当前held guard最后handle再次stat核真实目录类型/index/storage，不把调用方自报字符串当实际guard",
+    "claim": "匹配且guard已复核后原子消费一次；revoke/新arm/session结束递增revision，使已消费但尚未写的旧claim失效；过期在claim和写前复核",
+    "marker": "phase_path_for固定路径；open仅READ|WRITE，无CREATE/TRUNCATE/DELETE；同handle核REGULAR_FILE/index/storage/size及完整SHA，读尾字节、再次stat后仅offset=size-1/requested=1/XOR1；实际count须1，回读尾字节并stat保身份/大小，所有已打开handle路径close，保第一错误码",
+    "concurrency": "远端guard/stat/SHA/读取均不持QA mutex；最终一次write与revoke/new-session短串行，无相位等待或新线程/服务。已发出的远端写不谎称可撤回；revoke返回后旧claim不能再开始写",
+    "registry": "不调用authorize、不改可信Registry/key或expected markerSHA；真实recover自行返回20",
+    "configRuling": "沿Root已接纳的真实storageIdentity配置/存储哈希+可信代次/owner/ownedDir/实际guard；未新增config exporter或另一套generation",
+    "accessMask": "smb_stream archive_open_with_share仅NASPLAYER_TEST_SEAMS、显式READ且WRITE、非目录且无CREATE_EXCLUSIVE/TRUNCATE时追加READ_DATA|READ_EA；WRITE-only、CREATE temp、普通工件原权限及share/create语义不变"
+  },
+  "writeWindow": "CLOSED_AFTER_THIS_RECORD",
+  "validation": {
+    "productionWriterStatic": "本次两文件UTF8读取及无尾空格核对；未自行编译或运行测试",
+    "firstGreen": "PENDING_TEST_WRITER_REAL_HOST",
+    "negativeCasesFullHostLoopbackRunnerJvmBuildNoSeamReview": "NOT_RUN_OR_NOT_COMPLETED_FOR_THIS_IMPLEMENTATION",
+    "deviceNas": "NOT_RUN",
+    "gitMdThirdPartyOtherScopes": "NOT_TOUCHED"
+  },
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

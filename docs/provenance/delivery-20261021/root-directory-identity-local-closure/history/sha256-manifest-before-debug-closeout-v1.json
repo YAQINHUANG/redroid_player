@@ -1,0 +1,2323 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "SHA-256",
+  "entries": [
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/c7-execution-entry-v1.json",
+      "archivePath": "context/root-directory-identity/c7-execution-entry-v1.json",
+      "bytes": 1918,
+      "sha256": "059FDF19D38F45A578F5E2F57BAB02E4C40C2D4E47A41D3B3699A722743185F1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/codegraph-sync-final-tests-01.log",
+      "archivePath": "context/root-directory-identity/codegraph-sync-final-tests-01.log",
+      "bytes": 1583,
+      "sha256": "3174365A41C9C3B356BC18305811BF5AED744CDCDDA4DCD722E0FE023C677385",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/codegraph-sync-json-fixture-01.log",
+      "archivePath": "context/root-directory-identity/codegraph-sync-json-fixture-01.log",
+      "bytes": 38041,
+      "sha256": "B64977C0CF17AA81BE0C5389FF4D247163DE4B212F903603C104776899192F93",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/codegraph-sync-red-01.log",
+      "archivePath": "context/root-directory-identity/codegraph-sync-red-01.log",
+      "bytes": 77,
+      "sha256": "3CA87D487CD04F956BCB137BD8E41F8E5356CB02E29BA7C6BA90F290C3C62CF3",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/codegraph-sync-related-02.log",
+      "archivePath": "context/root-directory-identity/codegraph-sync-related-02.log",
+      "bytes": 39649,
+      "sha256": "E476E32AB1B033A3EE48E4C14A9F59678B7B414D8DDADD88C1F513D0D06DE502",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/codegraph-sync-resume-03.log",
+      "archivePath": "context/root-directory-identity/codegraph-sync-resume-03.log",
+      "bytes": 24149,
+      "sha256": "15B8966E870249484A623384FECEB1DC200C9B0C5DA36244B7B0B0250B0A15DA",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/debug-signing-mapping-review-v1.json",
+      "archivePath": "context/root-directory-identity/debug-signing-mapping-review-v1.json",
+      "bytes": 8416,
+      "sha256": "6CB6C0ED5EB57CD3F703C65D8D4B9936AB42D35A71B56B17A06C1C4C55C188A7",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/entry-preparation-failure-01.json",
+      "archivePath": "context/root-directory-identity/entry-preparation-failure-01.json",
+      "bytes": 729,
+      "sha256": "3474FC1139E1D0CA8506E61EE31CAB72427B749990D9A7C996FA57020EBD99F4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/final-test-source-pre-green.json",
+      "archivePath": "context/root-directory-identity/final-test-source-pre-green.json",
+      "bytes": 1526,
+      "sha256": "25E5EFDF2CBA8F19EBF9D71B3CBE363C09EE558760B650842C13BD436CDCCC9D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/jvm-resume-terminal-v1.json",
+      "archivePath": "context/root-directory-identity/jvm-resume-terminal-v1.json",
+      "bytes": 1873,
+      "sha256": "C996CAB6E8BF353332D21664503FE1DF1117E77BF5075FF319DC3099CBDE773F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/package_source.ps1",
+      "archivePath": "context/root-directory-identity/package_source.ps1",
+      "bytes": 3066,
+      "sha256": "27FF9C1C45C7C6A7C623F388F39E62344F27930CC7EDD2870562567E7A8BBC96",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/pause-checkpoint-tests.json",
+      "archivePath": "context/root-directory-identity/pause-checkpoint-tests.json",
+      "bytes": 4137,
+      "sha256": "0F41A03BA2CE028C52478BEA8963EA8D32CD08E1980D6DCAB0A63C4E22538120",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/run_debug_fixed.py",
+      "archivePath": "context/root-directory-identity/run_debug_fixed.py",
+      "bytes": 6781,
+      "sha256": "B472052A5D657C60A86BBE0C5A6810D8750358D79E1C569608A6ABF1B92DE848",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/run_debug02_fixed.py",
+      "archivePath": "context/root-directory-identity/run_debug02_fixed.py",
+      "bytes": 9049,
+      "sha256": "C69A918CC0D115C881619BB8A1D0E0CDC7CC0B120841FF568DCE9580D3ABD342",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/run_existing_jvm_related02.py",
+      "archivePath": "context/root-directory-identity/run_existing_jvm_related02.py",
+      "bytes": 5130,
+      "sha256": "176BCDA52EC7D97B248AF78A678F12A7D002964756D7482AFC74F73A133DF239",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/run_existing_jvm_resume.py",
+      "archivePath": "context/root-directory-identity/run_existing_jvm_resume.py",
+      "bytes": 5138,
+      "sha256": "7C29CC33384C11D3A876EE03B039911BAD99C71D4424D97C96188C8E0C328626",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/run_existing_jvm.py",
+      "archivePath": "context/root-directory-identity/run_existing_jvm.py",
+      "bytes": 5138,
+      "sha256": "84517C2A719715E483170722E27DCCCFA5EDEDAAF02008A564DB5885C73D6C58",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/run_jvm.py",
+      "archivePath": "context/root-directory-identity/run_jvm.py",
+      "bytes": 7563,
+      "sha256": "303A85473E1F5BC8BB1FB2810AF010946FA135D58EC066DD778669DDD6BBE0D2",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/verify_resume_identities_v2.py",
+      "archivePath": "context/root-directory-identity/verify_resume_identities_v2.py",
+      "bytes": 2966,
+      "sha256": "708DC88C0CB47CEF6E9E9A74E578C1C04B0099FA25888FF4CE7CF564C3A2409E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/verify_resume_identities.py",
+      "archivePath": "context/root-directory-identity/verify_resume_identities.py",
+      "bytes": 2956,
+      "sha256": "433C1F4276A9B2D94E0BD1B839B771F50BCEA022E5BD2894292C04717C5182C4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-debug-01.json",
+      "archivePath": "context/root-directory-identity/windows-resource-debug-01.json",
+      "bytes": 75,
+      "sha256": "EE0F3B6CB17D9F6305420F96E0A4AF31D0DAE1215304AD88813E2D3AA6077039",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-debug-02.json",
+      "archivePath": "context/root-directory-identity/windows-resource-debug-02.json",
+      "bytes": 75,
+      "sha256": "D8C8C8F20259DC778F8E802CC155B23925769B36892975AA8627EC88243B9D9B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-full-01.json",
+      "archivePath": "context/root-directory-identity/windows-resource-full-01.json",
+      "bytes": 75,
+      "sha256": "1EBDD599237D5AA70CDC5136083241C1B9342447D9FD17A239E51F8787EA47C9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-green-first-01.json",
+      "archivePath": "context/root-directory-identity/windows-resource-green-first-01.json",
+      "bytes": 39,
+      "sha256": "5AE04D284AAC46993B971F3AF3D14EEE5A5A2C8971C7C4D69BC8593C13726E15",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-green-first-02.json",
+      "archivePath": "context/root-directory-identity/windows-resource-green-first-02.json",
+      "bytes": 39,
+      "sha256": "A18575C4F7C991E4C72C284C0D9875BE534AACD61C3AED48BDCBA9E510A1A1B8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-green-first-03.json",
+      "archivePath": "context/root-directory-identity/windows-resource-green-first-03.json",
+      "bytes": 75,
+      "sha256": "B705EA0F22B18D899EC9F5715B365A66BF9D73A234630EA17AC1D77AB65A9E08",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-red-01.json",
+      "archivePath": "context/root-directory-identity/windows-resource-red-01.json",
+      "bytes": 39,
+      "sha256": "449A75127449FE6F561251903ABAC8A3964934D6CF7D4DD83A9E586DC533E322",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-related-01-launch.json",
+      "archivePath": "context/root-directory-identity/windows-resource-related-01-launch.json",
+      "bytes": 75,
+      "sha256": "466FA26D4927F45D35BBC19B6F3DE89F9D3BEDB2FF8082C31DB7C46AA847DBA9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-related-01.json",
+      "archivePath": "context/root-directory-identity/windows-resource-related-01.json",
+      "bytes": 75,
+      "sha256": "0FD4E5468C1917FDD3E01DEC1B331A8FC6A0685AA98F7393484822CCEBFBAE40",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/windows-resource-related-02.json",
+      "archivePath": "context/root-directory-identity/windows-resource-related-02.json",
+      "bytes": 75,
+      "sha256": "CC62A0FC630491BB1F809BEE1E5257A2DE41021B0EBD5EDE124B4AAD0E67C508",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/source-before-01/manifest.json",
+      "archivePath": "sources/before-01/manifest.json",
+      "bytes": 1229,
+      "sha256": "286011E7FFF33D06BB604968D62596EF27061EB50BEC870E6F09E95880DA486C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/source-before-01/github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "archivePath": "sources/before-01/github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "bytes": 72408,
+      "sha256": "7487FB165FA1223E1758667A625A6133565AFE25B8952A7DB20B698FE7A2EBF4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/source-before-01/github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+      "archivePath": "sources/before-01/github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+      "bytes": 25933,
+      "sha256": "C38DAEF7EAFCF80663A06040C7617F43F91ECF424355858B3B91C2DC5B42D88B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/source-before-01/github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt",
+      "archivePath": "sources/before-01/github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt",
+      "bytes": 11810,
+      "sha256": "749CC16A9607F4A9951433E2CF5078A6B67D964C4BC2D3835CEC9990F8AB95B1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/classification.json",
+      "archivePath": "runs/red-01/classification.json",
+      "bytes": 2027,
+      "sha256": "11288B79B279DC6B6677A5ADD804C46EFD6455AF1B4AF88DBF5E4039A187F478",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/command.json",
+      "archivePath": "runs/red-01/command.json",
+      "bytes": 2715,
+      "sha256": "E171D55E2A0B91D5D99A7A622375B48782A3D29794DBE8267AFF021BFBD82265",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/failures.json",
+      "archivePath": "runs/red-01/failures.json",
+      "bytes": 7635,
+      "sha256": "51C05D4DABF80CDFC3F5296BB50AD2E5A35D5ED5630DBF1D2E0FA63F849E679D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/gradle.log",
+      "archivePath": "runs/red-01/gradle.log",
+      "bytes": 1954579,
+      "sha256": "40ADE120B71A4CAE1C98916FCE9387AAD9C7019309A42D5011F117A88B33B3E1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/mirror-after.json",
+      "archivePath": "runs/red-01/mirror-after.json",
+      "bytes": 393826,
+      "sha256": "57FE910934449DCEE4FEFC4558D2855260529F1CF48A8B315993A15D1EEEDDC0",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/original-source-validation.json",
+      "archivePath": "runs/red-01/original-source-validation.json",
+      "bytes": 24,
+      "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/package-binding.json",
+      "archivePath": "runs/red-01/package-binding.json",
+      "bytes": 328,
+      "sha256": "6005050839DDB647A3AE79B1814FEED3E97F3CCC33C9E932B968A0F4211C5E1D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/repo-red-environment-supplement.json",
+      "archivePath": "runs/red-01/repo-red-environment-supplement.json",
+      "bytes": 1101,
+      "sha256": "83D6B7DAD436545A7CB35D69AC0D49D01D212D7BC53EDDBAE84DBD4414B38445",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/resource-before.json",
+      "archivePath": "runs/red-01/resource-before.json",
+      "bytes": 1609,
+      "sha256": "47234679B8C99968220CD23D2C68FB78CD3EE2F20ACF8F1A29874274C178EC8B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/result.json",
+      "archivePath": "runs/red-01/result.json",
+      "bytes": 315,
+      "sha256": "0FEB222B89555EB1ED499A7D9771C325E606AAC3DEF043DC4FB459D5C2CAB195",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/runner.py",
+      "archivePath": "runs/red-01/runner.py",
+      "bytes": 7563,
+      "sha256": "303A85473E1F5BC8BB1FB2810AF010946FA135D58EC066DD778669DDD6BBE0D2",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/source-before.json",
+      "archivePath": "runs/red-01/source-before.json",
+      "bytes": 403457,
+      "sha256": "9D13A20DD8FAC204C6AD0163C1FF9A53221C6450FAA2414F2D43D78047011E2A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/source-copy-verified.json",
+      "archivePath": "runs/red-01/source-copy-verified.json",
+      "bytes": 79,
+      "sha256": "AC86493B2405D5F2822400F7A4B1C1585709CA781545136C2F330F72A473D84B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/source-original-after.json",
+      "archivePath": "runs/red-01/source-original-after.json",
+      "bytes": 403457,
+      "sha256": "9D13A20DD8FAC204C6AD0163C1FF9A53221C6450FAA2414F2D43D78047011E2A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/test-identities.json",
+      "archivePath": "runs/red-01/test-identities.json",
+      "bytes": 343,
+      "sha256": "59F65D60752FEBB0BE45C0356894F132B40F61A79E1E1E670127D39359D2BCB5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "archivePath": "runs/red-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "bytes": 2452,
+      "sha256": "731F2E7673CA6AE71F63F2F9AB4E85E27B81C6A0E9430AA4BDB50EBD2A9A1278",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "archivePath": "runs/red-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 5814,
+      "sha256": "F0790CF290B2D502E3339EEDFDACEC9EB4D444AF24C31CC19869C88725200B2C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/command.json",
+      "archivePath": "runs/green-first-01/command.json",
+      "bytes": 2818,
+      "sha256": "21D97B1C48A351EE712715ECF7021E9E5F224A23BF74F7EDCC067C7B3DDC62B5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/failure-classification.json",
+      "archivePath": "runs/green-first-01/failure-classification.json",
+      "bytes": 1101,
+      "sha256": "83D6B7DAD436545A7CB35D69AC0D49D01D212D7BC53EDDBAE84DBD4414B38445",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/failures.json",
+      "archivePath": "runs/green-first-01/failures.json",
+      "bytes": 5550,
+      "sha256": "4BD0DC9566ED08DFE3D3B9D5E0B90142C0F55F48E2EBC52E1046606DD167E7D0",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/gradle.log",
+      "archivePath": "runs/green-first-01/gradle.log",
+      "bytes": 2005882,
+      "sha256": "F086BFF00B5A6618A9EEE12BB46A2C5BE14A534DED74BFE7E45F43873606BF8B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/json-mockable-bytecode.txt",
+      "archivePath": "runs/green-first-01/json-mockable-bytecode.txt",
+      "bytes": 6171,
+      "sha256": "4041EF5A34B6FEEA3435E438A47CCB6BC72C4A2C5CD0CC4336B2BEAF8B6A2887",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/mirror-after.json",
+      "archivePath": "runs/green-first-01/mirror-after.json",
+      "bytes": 393826,
+      "sha256": "3B80390C8984E99AC8BC817986945F716A283BA5DE776D670356715AF4D8B015",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/original-source-validation.json",
+      "archivePath": "runs/green-first-01/original-source-validation.json",
+      "bytes": 24,
+      "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/package-binding.json",
+      "archivePath": "runs/green-first-01/package-binding.json",
+      "bytes": 328,
+      "sha256": "6ECD98E29A0AB64B4B3CBB18D883D692A8F11E0832D8D514C21D0FB416026F33",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/resource-before.json",
+      "archivePath": "runs/green-first-01/resource-before.json",
+      "bytes": 1608,
+      "sha256": "7E1309E2514F06AF6F893EB877E492240E83CD6C55372048A952C3E78E3BDF0E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/result.json",
+      "archivePath": "runs/green-first-01/result.json",
+      "bytes": 315,
+      "sha256": "7154B265EBBE5DCCED40D880AD9C0789731BECF9DFE782D102CA4EBB8D927570",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/source-before.json",
+      "archivePath": "runs/green-first-01/source-before.json",
+      "bytes": 403457,
+      "sha256": "F72D3E8E511F9D770B7A4BA35D38713E8FFD5D3BDFC845B7CF25BBF4ED6D13DA",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/source-copy-verified.json",
+      "archivePath": "runs/green-first-01/source-copy-verified.json",
+      "bytes": 79,
+      "sha256": "8A7DACEB3324C810570D9DE50C61413BEEAD55114C096BEA2489BCAB613BA457",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/source-original-after.json",
+      "archivePath": "runs/green-first-01/source-original-after.json",
+      "bytes": 403457,
+      "sha256": "F72D3E8E511F9D770B7A4BA35D38713E8FFD5D3BDFC845B7CF25BBF4ED6D13DA",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/test-identities.json",
+      "archivePath": "runs/green-first-01/test-identities.json",
+      "bytes": 343,
+      "sha256": "59F65D60752FEBB0BE45C0356894F132B40F61A79E1E1E670127D39359D2BCB5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "archivePath": "runs/green-first-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "bytes": 492,
+      "sha256": "BF68287DC32DD56DBE1692AE250AD14FBF737EA9B689F2510401D39140002D4C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "archivePath": "runs/green-first-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 5812,
+      "sha256": "25910F79C04E046CB5DC5DD80ECF741393DAA87AF572BC77AD663E7A471BE5D1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/command.json",
+      "archivePath": "runs/green-first-02/command.json",
+      "bytes": 2818,
+      "sha256": "599137473D8FC2F136D38818580F8982EC216D2AD15BE29F055D3209C5D048CC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/failures.json",
+      "archivePath": "runs/green-first-02/failures.json",
+      "bytes": 2650,
+      "sha256": "2B1AD132781613CA28C95F7777AF18B677622AFC462D4F1D45E5DA6656E7DB8E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/gradle.log",
+      "archivePath": "runs/green-first-02/gradle.log",
+      "bytes": 2005658,
+      "sha256": "70799B541ACA9B26CF6A0411DC3673D22994D1287FEF748C929F1F1993777F34",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/mirror-after.json",
+      "archivePath": "runs/green-first-02/mirror-after.json",
+      "bytes": 393826,
+      "sha256": "9299F097ABFA8D47FDED85C92A3F4A696B134F8FAA7ECB1B745CFB50C8026773",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/original-source-validation.json",
+      "archivePath": "runs/green-first-02/original-source-validation.json",
+      "bytes": 24,
+      "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/package-binding.json",
+      "archivePath": "runs/green-first-02/package-binding.json",
+      "bytes": 328,
+      "sha256": "0B637717081B6C663F99667050BA0F4E824B921A857624FB56FB06728B02F6A5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/resource-before.json",
+      "archivePath": "runs/green-first-02/resource-before.json",
+      "bytes": 1609,
+      "sha256": "6F5506ADE889B1883D4E80159B5743E40EBE6E7EB48F104AFCC20EE64EC213AF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/result.json",
+      "archivePath": "runs/green-first-02/result.json",
+      "bytes": 315,
+      "sha256": "491255BC55090518144379FD05C8088C9F5621994275E17C29BD58CA7D1953EB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/source-before.json",
+      "archivePath": "runs/green-first-02/source-before.json",
+      "bytes": 403457,
+      "sha256": "9437C1379D53951338C2E1BB7E37AD0C94223B77B1CFC62DB2744869B65ADEBF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/source-copy-verified.json",
+      "archivePath": "runs/green-first-02/source-copy-verified.json",
+      "bytes": 79,
+      "sha256": "0061E60A60C2D333423556D0568192CC3A22F76CE2983DF4EAE49CCECC0067BE",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/source-original-after.json",
+      "archivePath": "runs/green-first-02/source-original-after.json",
+      "bytes": 403457,
+      "sha256": "9437C1379D53951338C2E1BB7E37AD0C94223B77B1CFC62DB2744869B65ADEBF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/test-identities.json",
+      "archivePath": "runs/green-first-02/test-identities.json",
+      "bytes": 343,
+      "sha256": "59F65D60752FEBB0BE45C0356894F132B40F61A79E1E1E670127D39359D2BCB5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "archivePath": "runs/green-first-02/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "bytes": 491,
+      "sha256": "A5647EF273C067302B371E4309D09158BA9D1AE6C6D4D2DF2948F096B8AFBA8D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "archivePath": "runs/green-first-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 2964,
+      "sha256": "9242137EC0E70534621052330DF1142FE24A22035B7426C0217762D666197D77",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/command-filter-supplement.json",
+      "archivePath": "runs/green-first-03/command-filter-supplement.json",
+      "bytes": 629,
+      "sha256": "62C4CAA436CCF32F3AF337038A87F28F7048348653218A5CCC1A7E126AB463BA",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/command.json",
+      "archivePath": "runs/green-first-03/command.json",
+      "bytes": 2837,
+      "sha256": "2A41288F6BB347B28A8BFEFC80F16D43BEEAA296606D92C299F4FC5E7C15D02B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/failures.json",
+      "archivePath": "runs/green-first-03/failures.json",
+      "bytes": 2,
+      "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/gradle.log",
+      "archivePath": "runs/green-first-03/gradle.log",
+      "bytes": 1986682,
+      "sha256": "17623394335B8BA73E5FBAA65910E80B0E247D902D794B6A9617637AEE0D6772",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/mirror-after.json",
+      "archivePath": "runs/green-first-03/mirror-after.json",
+      "bytes": 393826,
+      "sha256": "6F048AD4742F117A1D5E515138AD6AC8773A3B15B68B39D7C0E9C9E49CCF6AE4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/original-source-validation.json",
+      "archivePath": "runs/green-first-03/original-source-validation.json",
+      "bytes": 24,
+      "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/package-binding.json",
+      "archivePath": "runs/green-first-03/package-binding.json",
+      "bytes": 328,
+      "sha256": "9DCEC325F59AD6281310445B25463B5C4E031FC05220178D2ECC134A21BA6D4C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/resource-before.json",
+      "archivePath": "runs/green-first-03/resource-before.json",
+      "bytes": 1609,
+      "sha256": "1A5DF941BF426C522392474BD86CA3CD3F6C1C14F18FEC719858B4B42C2CC128",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/result.json",
+      "archivePath": "runs/green-first-03/result.json",
+      "bytes": 317,
+      "sha256": "75D7084D812DD821D81B00492E87B197D10FC7B0579283E9004B8BB48A7CB8F3",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/source-before.json",
+      "archivePath": "runs/green-first-03/source-before.json",
+      "bytes": 403457,
+      "sha256": "9EDC4D9C2C0890D2DB299C323BE00FC57602751E055C93A3E7846FDF2679F02A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/source-copy-verified.json",
+      "archivePath": "runs/green-first-03/source-copy-verified.json",
+      "bytes": 79,
+      "sha256": "FC02B47F76038D9EAA3C9485517C5BE1D904D216EE806A42B10773AC4D03ECE4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/source-original-after.json",
+      "archivePath": "runs/green-first-03/source-original-after.json",
+      "bytes": 403457,
+      "sha256": "9EDC4D9C2C0890D2DB299C323BE00FC57602751E055C93A3E7846FDF2679F02A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/terminal-classification.json",
+      "archivePath": "runs/green-first-03/terminal-classification.json",
+      "bytes": 432,
+      "sha256": "26938968E14D5A4035A8848F1E021E7BAC9B8E008FAFDE12221B5592B9A45761",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/test-identities.json",
+      "archivePath": "runs/green-first-03/test-identities.json",
+      "bytes": 149,
+      "sha256": "AD4D68F1816FD044D59FD38E811BFF07FECC0187446ED74AC75F4EC298780668",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "archivePath": "runs/green-first-03/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 444,
+      "sha256": "F4A68094DE1CEBAA5B3B01E9FBFF6D80496EF160C495420E2EF72EFB877CC7B8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/classification.json",
+      "archivePath": "runs/related-01/classification.json",
+      "bytes": 1449,
+      "sha256": "90A52056414EB14958320BFDA4023F9EEEBF895DBE6269C308CDC9A4D2504FF1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/command.json",
+      "archivePath": "runs/related-01/command.json",
+      "bytes": 3732,
+      "sha256": "B74198C480F7E9792E8BF19F3713AA1F5D99068851D04F46E17828886A422AE5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/failures.json",
+      "archivePath": "runs/related-01/failures.json",
+      "bytes": 2106,
+      "sha256": "45C08B22D565EFBDA07C0F961ABB9A3DBE7505AA34AE3FEFC2FFE2E19B2B7CA5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/gradle.log",
+      "archivePath": "runs/related-01/gradle.log",
+      "bytes": 968981,
+      "sha256": "F0C2A9781E17ABE3E8C965708BAEFADFE34117F39A8AF5B478894F547E4ED232",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/mirror-after.json",
+      "archivePath": "runs/related-01/mirror-after.json",
+      "bytes": 393826,
+      "sha256": "6F048AD4742F117A1D5E515138AD6AC8773A3B15B68B39D7C0E9C9E49CCF6AE4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/original-source-validation.json",
+      "archivePath": "runs/related-01/original-source-validation.json",
+      "bytes": 24,
+      "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/package-binding.json",
+      "archivePath": "runs/related-01/package-binding.json",
+      "bytes": 328,
+      "sha256": "9DCEC325F59AD6281310445B25463B5C4E031FC05220178D2ECC134A21BA6D4C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/resources-before.json",
+      "archivePath": "runs/related-01/resources-before.json",
+      "bytes": 1580,
+      "sha256": "9F25907D23AB66E6DF4757A5B9F9030719555E7E90863976AB875B40E756B89A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/result.json",
+      "archivePath": "runs/related-01/result.json",
+      "bytes": 424,
+      "sha256": "85E2A6B53B5DA2EC6CFBB9F64696922F57D159A005F24A86CC3836E4087842B9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/source-before.json",
+      "archivePath": "runs/related-01/source-before.json",
+      "bytes": 403457,
+      "sha256": "9EDC4D9C2C0890D2DB299C323BE00FC57602751E055C93A3E7846FDF2679F02A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/source-original-after.json",
+      "archivePath": "runs/related-01/source-original-after.json",
+      "bytes": 403457,
+      "sha256": "9EDC4D9C2C0890D2DB299C323BE00FC57602751E055C93A3E7846FDF2679F02A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-identities.json",
+      "archivePath": "runs/related-01/test-identities.json",
+      "bytes": 26045,
+      "sha256": "107C088A3F958111EAA1D4CA888F41FFD0FC565B471B7377B0852520C183E8D9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "bytes": 685,
+      "sha256": "FBC26AE3C8E2A2BD8EDA1073FCFF802A6A8DA21EF7CCCD735ACD7E7B10FC4873",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "bytes": 1290,
+      "sha256": "099C4C53E7E28D32417F7EF350D34712642078D7828656A835435F075AC50088",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "bytes": 1119,
+      "sha256": "61A368062114CFDAC2591B71D1742C080C3CE37309970E72719908136772EE58",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "bytes": 6535,
+      "sha256": "0F4505A8CE756F6532CDA7146AF96A4A35160A20F99F749BB1435923143008FD",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "bytes": 7310,
+      "sha256": "D0A2FDEFC297FB5D1B6C0C868B39CC5849E8C664B71BFF2E9146C57DF5C7B7E9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "bytes": 3488,
+      "sha256": "964E6246F39857116023CBC2A18498B6D8A3C65C54F64245B96D367BEB72D04D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "bytes": 5112,
+      "sha256": "CDE44A5401B86015EF1004F464348BA5C3E14F47DC34030DC35DA946C520B26A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "bytes": 2022,
+      "sha256": "854D5A6CC78D5BADA7E7A4A00F2AF5F04669DF6C12F226C29B6D6430CE7C2AED",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "bytes": 723,
+      "sha256": "30659CCEA21870D3FBFCE488C832874BA526E637987648AC3DF926EFF87BF259",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "archivePath": "runs/related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 4216,
+      "sha256": "8CFBBE13F5319A887E4F6F3190A9BEB4219607CEFBC6DAF56641CFA81228283F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/command.json",
+      "archivePath": "runs/related-02/command.json",
+      "bytes": 3223,
+      "sha256": "6807C6B0EE750C51769571A1247FB5FE216A39B10D6C57D55298DACE4BDF65C3",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/failures.json",
+      "archivePath": "runs/related-02/failures.json",
+      "bytes": 2,
+      "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/gradle.log",
+      "archivePath": "runs/related-02/gradle.log",
+      "bytes": 1971223,
+      "sha256": "342BB7FA7A3B277144DC2FFEBFB247EBB980F8403871BF74CBDED7FE04A6FA5D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/identity-validation.json",
+      "archivePath": "runs/related-02/identity-validation.json",
+      "bytes": 187,
+      "sha256": "D714207FC5B7211740905EC566C8BF02411E9712208702BCEB95961CB5EA6FDB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/mirror-after.json",
+      "archivePath": "runs/related-02/mirror-after.json",
+      "bytes": 393826,
+      "sha256": "1810D9A3715819AF87343ECBFB8403AC3B83A6A6EE8E91AC53504E70A36C2345",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/original-source-validation.json",
+      "archivePath": "runs/related-02/original-source-validation.json",
+      "bytes": 24,
+      "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/package-binding.json",
+      "archivePath": "runs/related-02/package-binding.json",
+      "bytes": 328,
+      "sha256": "56B3ACC08AB8DE612DF83B408298A559697CE797A223412837B2142087EFF38A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/resource-before.json",
+      "archivePath": "runs/related-02/resource-before.json",
+      "bytes": 1609,
+      "sha256": "ED9381634D6366E3A400F12631461223E580AEAD4252FAE4276F940263CA8114",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/result.json",
+      "archivePath": "runs/related-02/result.json",
+      "bytes": 319,
+      "sha256": "513E3834D8F579770A568426F9DB66D1365EACCD8346C2CCB929FDCFCA11C640",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/source-before.json",
+      "archivePath": "runs/related-02/source-before.json",
+      "bytes": 403457,
+      "sha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/source-copy-verified.json",
+      "archivePath": "runs/related-02/source-copy-verified.json",
+      "bytes": 79,
+      "sha256": "EEC5EBD54D63FF4088BBFC020F9062E8B76F88AAD6052D1D754BD88C16B83BC8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/source-original-after.json",
+      "archivePath": "runs/related-02/source-original-after.json",
+      "bytes": 403457,
+      "sha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-identities.json",
+      "archivePath": "runs/related-02/test-identities.json",
+      "bytes": 26045,
+      "sha256": "107C088A3F958111EAA1D4CA888F41FFD0FC565B471B7377B0852520C183E8D9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "bytes": 685,
+      "sha256": "56A83A892A7BA3969BB954E24FFF1CA2A276ED21F288290ED2C9072609DDA0EB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "bytes": 1292,
+      "sha256": "60F0453D6383F3A90C8917FF21203A22FC43B4A051B6A96471E601895BBF63B6",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "bytes": 1118,
+      "sha256": "1533074568C396F8EF1FE613D8257B86E362059C911BF6583592C57AF5A25BB2",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "bytes": 6535,
+      "sha256": "928AC8A799A1C16F1CBE22D49ED6E8B822AA6AA96F173C76EBFB2F3EF5371299",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "bytes": 5626,
+      "sha256": "EA1EA0CC3693C87C168D7678918BF068BD131D77A6988A7A13068AD140D427AC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "bytes": 3486,
+      "sha256": "72C4087DDE91ADADE28D511E51ED5D3DA3E04CA388F63EDE8DBD193BDBF414FF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "bytes": 5112,
+      "sha256": "434D404292118FC90652FDC20E4F6C3EB93102BEA66558DE22F900FA17B07698",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "bytes": 2022,
+      "sha256": "7FE460551AA11E5DCAA896C385A4B0CF3B5DEF2ECAEE8E3D7122DE9C6E285BDC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "bytes": 723,
+      "sha256": "51B6FEE1E1CB0B66A48D559F891652CA04365908CF61F10AD05A0D128E89E27D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "archivePath": "runs/related-02/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 4213,
+      "sha256": "5F5E96DEB8D2092DC9965C0F7263CF8F05058EA46A5E241357ED186E8F914EE8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/command.json",
+      "archivePath": "runs/full-01/command.json",
+      "bytes": 2977,
+      "sha256": "E274E2B4B4705FAD3F1916BA07E7A920CB2D3D8FE51A7D94981A7D1422C5721F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/failures.json",
+      "archivePath": "runs/full-01/failures.json",
+      "bytes": 2,
+      "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/gradle.log",
+      "archivePath": "runs/full-01/gradle.log",
+      "bytes": 938959,
+      "sha256": "22E1C885A1DA83F40C3846F79D7E8F2A9E743B91F39A529292BADAF79DBB095D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/identity-baseline-supplement.json",
+      "archivePath": "runs/full-01/identity-baseline-supplement.json",
+      "bytes": 596,
+      "sha256": "03A6BE401B6B1D3A9D7F049A0B9A8358CBD112E4FA28C37A2B39BE34F0A8E59F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/identity-validation.json",
+      "archivePath": "runs/full-01/identity-validation.json",
+      "bytes": 2696,
+      "sha256": "23692EEFAC09113826AD4F79AE082A65DDB287BC232F122D7440AA1725A91A18",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/mirror-after.json",
+      "archivePath": "runs/full-01/mirror-after.json",
+      "bytes": 393826,
+      "sha256": "1810D9A3715819AF87343ECBFB8403AC3B83A6A6EE8E91AC53504E70A36C2345",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/original-source-validation.json",
+      "archivePath": "runs/full-01/original-source-validation.json",
+      "bytes": 24,
+      "sha256": "A0CD59247E2F69C862E529C947551A658CE4C72BCFA9E70028A07B6F7D66254C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/package-binding.json",
+      "archivePath": "runs/full-01/package-binding.json",
+      "bytes": 328,
+      "sha256": "56B3ACC08AB8DE612DF83B408298A559697CE797A223412837B2142087EFF38A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/resources-before.json",
+      "archivePath": "runs/full-01/resources-before.json",
+      "bytes": 1580,
+      "sha256": "B6C0ED814C38C32A29F80B644DD9F2A8BBF2342DAA5EE1E558D0BC85C5234750",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/result.json",
+      "archivePath": "runs/full-01/result.json",
+      "bytes": 421,
+      "sha256": "2DA095885E1301F505364AB3472BC98A76BA8AC87F8F155F10196F541C3BE3D5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/source-before.json",
+      "archivePath": "runs/full-01/source-before.json",
+      "bytes": 403457,
+      "sha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/source-original-after.json",
+      "archivePath": "runs/full-01/source-original-after.json",
+      "bytes": 403457,
+      "sha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-identities.json",
+      "archivePath": "runs/full-01/test-identities.json",
+      "bytes": 199122,
+      "sha256": "E3ABDF7EE8C6D0862E0B4EB10CCD7C62E7A8E1DDC36DE0CCA8F45CB25B90B4C9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "bytes": 685,
+      "sha256": "F0BACFD030F5A63FC9B021E47039CE01F76D2BE43C41B3FD4E52EA4837BE5F36",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "bytes": 1294,
+      "sha256": "A3FA65B4106C50E0A4AC3D1A9416C90D2886AEA1CF2920C23658966B08E00E51",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "bytes": 1115,
+      "sha256": "87BB0709302B034CB4F5253F0129CCA82D1642F3B5A8BA9FDD4E2F4F6482AB5A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveExecutionPayloadTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveExecutionPayloadTest.xml",
+      "bytes": 6287,
+      "sha256": "586CE1220362C818A4EB79D2EED71A5D544B3B5A0308FB127DD2BF79D39E3643",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveExtractionPlannerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveExtractionPlannerTest.xml",
+      "bytes": 1269,
+      "sha256": "1B5D6FCF1F1A34660DB5053FF63B9938D39118E207118C826A09A910163897E8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveManifestParserTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveManifestParserTest.xml",
+      "bytes": 1216,
+      "sha256": "377D9BEB1B7A6C8D798C9A60EC48A1665EF014D4B01B78097F21C4CF626DA97E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchivePasswordSecretTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchivePasswordSecretTest.xml",
+      "bytes": 743,
+      "sha256": "6E926B6754B8B80FDF7D13A47EE7104832EE6B0280527309415761D5BD7C8A20",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchivePathPolicyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchivePathPolicyTest.xml",
+      "bytes": 719,
+      "sha256": "318309E71FE1CD0848B68BAF0929EC24E105E47B9F49FDF42845286D9814B668",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchivePreflightControllerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchivePreflightControllerTest.xml",
+      "bytes": 637,
+      "sha256": "74CE041F2AC6AD00164B00F78C8E3FC658285A0DEC392880C7B83C9C68226FA7",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveSafetyLimitsTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveSafetyLimitsTest.xml",
+      "bytes": 594,
+      "sha256": "64C06D3CB60CB41C0D68F59BD5170BB1146E0D2865AF4804406C239E41EA7A10",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveVolumeResolverTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.ArchiveVolumeResolverTest.xml",
+      "bytes": 1024,
+      "sha256": "BB5B75BD1E37CC904B94A135EC3D9727913CDE19550B97E39EACF4A642F8359B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.archive.SevenZipSupplyChainContractTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.archive.SevenZipSupplyChainContractTest.xml",
+      "bytes": 1071,
+      "sha256": "6DE288995BAA815FDEF079C673BDEDD4DCFAE74F3F8DB6EB058149FAA37B5C39",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.BaseMPVViewSurfaceWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.BaseMPVViewSurfaceWiringTest.xml",
+      "bytes": 475,
+      "sha256": "C68EF50D1C82206D3354B0BA54E77EEC6F8C38A28A97C4A479F8360DFB33C91F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BatchDeleteExecutorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BatchDeleteExecutorTest.xml",
+      "bytes": 759,
+      "sha256": "6B4B6D53B9FD6932A5F959005B18C93175EBB8B4DD8A7FDC3656D9305F0D67D0",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserBackNavigationTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserBackNavigationTest.xml",
+      "bytes": 853,
+      "sha256": "1BD25137CA1575671A91598B560FD1744B9B3C808E4E85E1E6CDBD739D6AAF1F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserDeletionRefreshGateTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserDeletionRefreshGateTest.xml",
+      "bytes": 600,
+      "sha256": "BDF40B3599A92C89ACA42D939E8AC002060A0D9543E4E3477256DAFD17E88EF9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserDirectoryLoadGateTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserDirectoryLoadGateTest.xml",
+      "bytes": 591,
+      "sha256": "6D1D460F68D6AEA16D7123CA49275C37ED3E5E37DC15486B348F0A14CF4A8D8E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryIconPolicyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryIconPolicyTest.xml",
+      "bytes": 462,
+      "sha256": "50AD4C9AAD9C39174D54F8E37D669104B5D93237FBDE2F7DF3E2328839CD5DD4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryMetadataTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryMetadataTest.xml",
+      "bytes": 754,
+      "sha256": "FB37621554D1C7F3A89823FAF1D84CB18C6F317594865F9E75BB8694CCFF0434",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryMetadataWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryMetadataWiringTest.xml",
+      "bytes": 636,
+      "sha256": "0E4AF2DA52866A85FA2B4F15EF137B42F2B511BEE770607057E9920AEC2B3235",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserFolderCountLoaderTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserFolderCountLoaderTest.xml",
+      "bytes": 1297,
+      "sha256": "099ADDE1983045EB891AFE478977813849F2E556EAB52D1F560581BD01872B49",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserFolderCountRequestTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserFolderCountRequestTest.xml",
+      "bytes": 763,
+      "sha256": "2A516ED0E6BF1A0952CDE2BB971439E9BE5CFE5B293708EDB552CF031D8EB3B6",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest.xml",
+      "bytes": 636,
+      "sha256": "F7F9A7A53F15E8E0E9A33E3E9029883CF5D93A465B1730327E2A33712B839D2F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackPlannerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackPlannerTest.xml",
+      "bytes": 1064,
+      "sha256": "38DD88960DE69E6ADC3046899AC2AF231250D2E233C39B43FB9D13DC696A8F82",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackWiringTest.xml",
+      "bytes": 627,
+      "sha256": "8E22DF85D8E391C54390C786D82C34619AC911657DE5BE563EDF352F3BB0030A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserScrollMemoryTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserScrollMemoryTest.xml",
+      "bytes": 874,
+      "sha256": "8A0962A4C7714B4DE66DF59F699E896AEB7B6067FA440749DE140FC9426A366D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserScrollRestoreWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserScrollRestoreWiringTest.xml",
+      "bytes": 795,
+      "sha256": "5DB79B769F83CA2CDFFCF760C72E83D7B0A085FCFEEBA4A1D83122C2075FF182",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserThumbnailRequestTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserThumbnailRequestTest.xml",
+      "bytes": 900,
+      "sha256": "A21CC7FD1833C7B53AD4A5EB55DB3041CE339F43C7BB75D90ED317B223592642",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest.xml",
+      "bytes": 1379,
+      "sha256": "F1C091AC66C08D18F8B9FC2BDE0488D36A1F7C33F3B14E4E9A4500D419A410ED",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserVideoThumbnailLoaderTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.BrowserVideoThumbnailLoaderTest.xml",
+      "bytes": 1038,
+      "sha256": "26BAA2CB857C031153C7020A259EAC938978490AE73772EF1ED4544F35C8C73E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "bytes": 6538,
+      "sha256": "95A51BF998AD08C6CFCE0996AD7EF89A3CD2753044B93DBCDDBC684504A433B0",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "bytes": 5629,
+      "sha256": "EA3A38BFB9A1F5932C589DC107A9261FE046B0A1A89C50793FC8B7B7C753DAE3",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest.xml",
+      "bytes": 764,
+      "sha256": "37B87A37621BB75F149A6D8F5F15C3247C76924B656B06C81565C323D49FB5CC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserFolderCountWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserFolderCountWiringTest.xml",
+      "bytes": 643,
+      "sha256": "06DF3887F9851C3257A5522FA92D595A862419AD54D4DD0A7A1D4B09B7C842BA",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserRefreshWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserRefreshWiringTest.xml",
+      "bytes": 1859,
+      "sha256": "DEEC6475805B22C3E6FDB4F45B3E4084C769A1782FC11AF4DC13BA8B629D2C02",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserSha256WiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserSha256WiringTest.xml",
+      "bytes": 613,
+      "sha256": "6F281801138C2E8558914B59BE2E90E49047E2CEC0ACCFC1C1A431374918CEAA",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.SearchFilterTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.SearchFilterTest.xml",
+      "bytes": 829,
+      "sha256": "283F8456F1797943CDA75DBA26284AB05F3BE6D09C551E4E19F9D8028071EE84",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.SelectionTrackerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.SelectionTrackerTest.xml",
+      "bytes": 1003,
+      "sha256": "9D55D2C6857EF7F9BEB48337D083407DC4174CE5006BD3C6D9EC418C1F7010CC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.browser.SortManagerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.browser.SortManagerTest.xml",
+      "bytes": 818,
+      "sha256": "99634FA44439A40A48A3C494CFFD823D362F7E5CC7A53638D628DBE7DBF69AF8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.data.CredentialMigrationTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.data.CredentialMigrationTest.xml",
+      "bytes": 742,
+      "sha256": "CF319799F990B79D25350B762D5187288287B283699DE268FE4670517699EAC8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.data.dao.ManualRecentDaoTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.data.dao.ManualRecentDaoTest.xml",
+      "bytes": 1118,
+      "sha256": "7157302B68996C80619BD5E59A887FE3FF3933FA2791C6638EAD136959F93DA7",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.data.RecentPlaybackRecorderTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.data.RecentPlaybackRecorderTest.xml",
+      "bytes": 1218,
+      "sha256": "83F0380F5150F831690B10A13A9407BD42A7B9EE0D5BE709592F009453D5796E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest.xml",
+      "bytes": 3200,
+      "sha256": "278ECDC3B6EF30185B1DB882C496E651D304B7ADF0179C067E8D13D8CFF97A6E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest.xml",
+      "bytes": 606,
+      "sha256": "18DA13736B4A93B3D671A59186A342313DD516D1DC54B92D30BEA6A35C6CC97E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticSnapshotTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticSnapshotTest.xml",
+      "bytes": 1050,
+      "sha256": "F07D183406F1162A60C5E248B98C55A2745DDB0E8BC9FEADF7E1DF2358BDAF60",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.diagnostics.MediaInfoSectionBuilderTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.diagnostics.MediaInfoSectionBuilderTest.xml",
+      "bytes": 1194,
+      "sha256": "EDAB1D990F6D958B6D89E40EDAB1AEF95969627B76C6BE18E5B48B8BB9090BCB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.ConflictResolverTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.ConflictResolverTest.xml",
+      "bytes": 2347,
+      "sha256": "32B4B209C26F919071A7BE22934AD5F8C0995D949A80D375CB6C9054860364A4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileCopyResultTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileCopyResultTest.xml",
+      "bytes": 601,
+      "sha256": "E0482E45C1482CAAF423AD400493FBB10804F2D2AF7B738CD5C3AFCD3A3680D0",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "bytes": 3491,
+      "sha256": "9D894585832C8B1BDB4106D578496D83C73F4EE3B07F3CF420007E1A36FE9CAD",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerTest.xml",
+      "bytes": 5938,
+      "sha256": "EEB5AEF94670456057E1BAA4C63F0BDB1939008110AC8B447A0C650594EC5DF4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationServiceWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationServiceWiringTest.xml",
+      "bytes": 647,
+      "sha256": "7AB26946891B4425A18EE6CDE8C15244FF625E71A03AC8D8AFB6AF7396110A14",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationTaskTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationTaskTest.xml",
+      "bytes": 2422,
+      "sha256": "A9AD9963149A2D80C418734CC6A88E1B9CBDDD498FDA45C9F2E34B8127406643",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferListAdapterTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferListAdapterTest.xml",
+      "bytes": 4964,
+      "sha256": "D95F2EC50A5DE312DAAC09F2BCDD045C585B25A7E595769A2043ED702EC1F9AB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferRefreshGateTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferRefreshGateTest.xml",
+      "bytes": 918,
+      "sha256": "0A57B3CA94412C5413908FE1D8718E48469038722AB26450B66A034B8FA9B4EC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferRefreshWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferRefreshWiringTest.xml",
+      "bytes": 498,
+      "sha256": "8FCECF0A782997E1384812866A5D8D2ED29EBC85BD2901AD5EC6EE2BBD5936F1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.MPVActivityCustomIntentIngressTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.MPVActivityCustomIntentIngressTest.xml",
+      "bytes": 897,
+      "sha256": "2EA925F33A01122257D2F21AF8E3D579C5729E99F59FEEC3AE27A2D8A888671B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.NotificationButtonReceiverWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.NotificationButtonReceiverWiringTest.xml",
+      "bytes": 493,
+      "sha256": "9E784496F84AA6CC362059B3E0C997EA2A2E1F4A51F878F3E6034AB5883F2CCB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.ActivityUiGateTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.ActivityUiGateTest.xml",
+      "bytes": 1085,
+      "sha256": "5355C2BAD7BB850EF8BF08A397B971043DDCDB426D33122773370DC4CBE020E7",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.ActivityUiWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.ActivityUiWiringTest.xml",
+      "bytes": 3071,
+      "sha256": "6BCFEE9C4B037A7EB0591D7CE661FA87EE19E4D2DB532EFE9B729EB6D58E82A6",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.AspectOptionsTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.AspectOptionsTest.xml",
+      "bytes": 955,
+      "sha256": "11AEB4522EAA024CE5AE3357CCFF0FBFE626A133D64B770DE2ED641DE803E435",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.AudioTrackPanelPrototypeTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.AudioTrackPanelPrototypeTest.xml",
+      "bytes": 1218,
+      "sha256": "B2967B6B0372335D0BC55F02365E95CCDAC07F74763AED4BCFE190884172F1C6",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.BrowserPlaybackIntentWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.BrowserPlaybackIntentWiringTest.xml",
+      "bytes": 1318,
+      "sha256": "4EC6F17DB0FB696981C3C6AA85D00E1EF0271967319C98BA70AB213996C4A54A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.BrowserReturnPolicyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.BrowserReturnPolicyTest.xml",
+      "bytes": 724,
+      "sha256": "A408453545F060E577B7F4EEAA2FD1CF80D5B84766D51A65B26B8B499E69938B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.BrowserReturnWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.BrowserReturnWiringTest.xml",
+      "bytes": 772,
+      "sha256": "54EBA889F3AA4D8F65E840AF0DB2CB7F91A6D6A2ABB74A621ACFB88C49DB7DA5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml",
+      "bytes": 2112,
+      "sha256": "0C3560E3F6194C7CF14779CF3C60B240322E76C0A3E98B6A525F0F18946D27E9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml",
+      "bytes": 800,
+      "sha256": "961BAE1AD5A25F98BB601796A18966272F3A3D200DF554EA7DFC50EEAD83CA51",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest.xml",
+      "bytes": 765,
+      "sha256": "C8B31109E84FCBB12D452B891C9DFDFB9364DB2BF5D4E4366B69E61B56D37BEC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.DecodeModePanelTokenTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.DecodeModePanelTokenTest.xml",
+      "bytes": 698,
+      "sha256": "476C077E4F1415E8E61C2DA472A4511BCCCBDEE404C4DADAF35F4B0A910F4648",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.ExternalSubtitleMatcherTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.ExternalSubtitleMatcherTest.xml",
+      "bytes": 2668,
+      "sha256": "EFBD0F4B403A84665AE1E2199D94B939D20534F531642E4CB517A37CC0B03CE9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.FavoriteControllerConcurrencyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.FavoriteControllerConcurrencyTest.xml",
+      "bytes": 471,
+      "sha256": "15E5E49C714E0614087A6DAC358115B88F0145E01392D874BC726FDB9179CA60",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.FavoriteControllerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.FavoriteControllerTest.xml",
+      "bytes": 1071,
+      "sha256": "0CFEA0F4B0471D68E86E58AD463DFD8770F7E73545397478070E4D684D237F70",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.GestureZoneTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.GestureZoneTest.xml",
+      "bytes": 403,
+      "sha256": "F7201782824FCF39940818E457ADFB1339E0154252DA62F971588CF2C36F1D93",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PendingPlaylistStartControllerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PendingPlaylistStartControllerTest.xml",
+      "bytes": 1390,
+      "sha256": "F5351BBA247D2C278099649BD5733160D69B70216A206C6B9B5F537908AAB7C6",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PendingTrackPreferenceAddTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PendingTrackPreferenceAddTest.xml",
+      "bytes": 749,
+      "sha256": "E851E2F1034E2BF80B3382473DECF8C1DACEB57EB55013B6CE0D0A44EB9E7511",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml",
+      "bytes": 1155,
+      "sha256": "AFBBB7003E0FE8625FF566852F140FF547D5A39CA9B169BE9018F3E8B6C1732B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml",
+      "bytes": 1061,
+      "sha256": "A8D080922C1D31BAFAB6CBB5C7B8741151B59DCE565AA562B349B2BD8DFFAD68",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackOriginTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackOriginTest.xml",
+      "bytes": 1314,
+      "sha256": "44643F29AE242DDC35E42D77B23D9753D6FC585A28F9A22C8C1F43A972905A39",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackResumePolicyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackResumePolicyTest.xml",
+      "bytes": 930,
+      "sha256": "CAC697311B58E94E793F1CD6CEE144E75D069B3C8EC9319B4B9983E57A3A2FD4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackTimingPolicyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackTimingPolicyTest.xml",
+      "bytes": 1946,
+      "sha256": "01D8184A373D29E18B423EA860774F3D638239A2712EABF824508039A4777314",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackTimingWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlaybackTimingWiringTest.xml",
+      "bytes": 471,
+      "sha256": "5AF9A6B432D03C5E4091E1A202AE7BB55640FAF1A75411300350252B4DCCFB9E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+      "bytes": 3744,
+      "sha256": "BDAEF2B5130EF4AA3B0DAD42DEFB50CDE3EBDE64006B9D4FF3BBBC19A0F8D5DC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlayerPanelIndigoTokenTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlayerPanelIndigoTokenTest.xml",
+      "bytes": 719,
+      "sha256": "090CE948ACB8C77162B016A150B100066836DEE632CFC865E04F3C7FA937E7AF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlaylistDialogIsolationWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlaylistDialogIsolationWiringTest.xml",
+      "bytes": 482,
+      "sha256": "17451602155468AA17F1C246AF8D8D64F7737D919557285435C914D1A1616F7B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.PlaylistNavigationControllerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.PlaylistNavigationControllerTest.xml",
+      "bytes": 630,
+      "sha256": "D7C2993D8619CFDC381CB4D88EBACDC7344391CD7039F7B16DB0CA92E7E02693",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.SeekControllerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.SeekControllerTest.xml",
+      "bytes": 809,
+      "sha256": "1364443BE259155A4B55ED997B5424D764C27EE5F1FA37C283CCF4168ADF2D35",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.SpeedPresetsTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.SpeedPresetsTest.xml",
+      "bytes": 744,
+      "sha256": "67053C53FC7E53660476774640DCAEBA775BFC3B9F6BF96A6ED96DFA53136EC7",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.SubtitleOptionsTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.SubtitleOptionsTest.xml",
+      "bytes": 509,
+      "sha256": "DBF58A3521A4AE1F72B9EF7A0F9DE6A3E40AA1903779106E00D8730760CDDBCB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.SubtitlePanelPrototypeTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.SubtitlePanelPrototypeTest.xml",
+      "bytes": 934,
+      "sha256": "B81646A10FD31575A0CB049A9D7E591DEAFE2CAA25E83A6CE817FAA79167CB2C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.TouchGesturesTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.TouchGesturesTest.xml",
+      "bytes": 2109,
+      "sha256": "16DA034DCEDB9086E9A5C6DC9B8F319C44E0C3D6C17E362E5CC49E59B9771831",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceApplierTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceApplierTest.xml",
+      "bytes": 3290,
+      "sha256": "F0DCEAF110BF7B4B7D5D0A226906F6BABDC65E69D2B25D694721B475FF58FA1E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceFlowTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceFlowTest.xml",
+      "bytes": 476,
+      "sha256": "614406E47E317A1EF1AC493D65AD771CBE9E3FA299D19D3CAA108A483A293C5B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceSessionGateTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceSessionGateTest.xml",
+      "bytes": 588,
+      "sha256": "6F88BF4C6C7A3ADD6D3633C64B5AE7ECE80591C01D220951F93B267FE5E23BA2",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceStoreTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceStoreTest.xml",
+      "bytes": 3022,
+      "sha256": "153D2C9D633C33CB24639B61014265ECCEBEBACE8AC775F6B14899A593848A55",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceWiringTest.xml",
+      "bytes": 1408,
+      "sha256": "ECEA7980EB2545D17A3D42A5E7C2B7FB77F0D1EC8DC68DAA2B6E86B364D0D308",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.player.TrackRowExternalTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.player.TrackRowExternalTest.xml",
+      "bytes": 533,
+      "sha256": "495C551B3C9A9E5E0D1A39C012890A41F60A66389172D5565EFDE53CA5D71B55",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.PlayerBackNavigationTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.PlayerBackNavigationTest.xml",
+      "bytes": 781,
+      "sha256": "0871E44BD3A9AA8D0DD241A6CD2F27E8303A9D5EA2E9DD9AF0E7DE680FACF169",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.security.SecureWindowLeaseTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.security.SecureWindowLeaseTest.xml",
+      "bytes": 599,
+      "sha256": "34BCC15995F08AC692A9CB622136C6E4A9B0721C0CC6183CC9674FF06AA3B6C3",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest.xml",
+      "bytes": 737,
+      "sha256": "FB250EDBFDBEE446F49F29F64EA305B3D5D73FC8F40DEBAAC589018285D64662",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.settings.DecodeModeTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.settings.DecodeModeTest.xml",
+      "bytes": 1021,
+      "sha256": "6B9E5F875585374EF758846FFFC32464DD9A51D16473C6541FCE2FCD71D96C5B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.settings.PathRedactorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.settings.PathRedactorTest.xml",
+      "bytes": 849,
+      "sha256": "CDCEF97764C11C1D4CFB2209DF57397B6575798D8D9B3939B3F2B2EC1C39FD99",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.settings.SmbRootOrderTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.settings.SmbRootOrderTest.xml",
+      "bytes": 412,
+      "sha256": "F8FCD9EBF869FC344214455D5D54E01A920FF1AB1384B9418837134D03E70FA3",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbConfigWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbConfigWiringTest.xml",
+      "bytes": 762,
+      "sha256": "79C6A3774C65C5FCD67E26BDF0EA9EC96F332633674AEAB5E1DFB902C84C83F7",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest.xml",
+      "bytes": 770,
+      "sha256": "1BE0120C219A55F90165C2CB8722AC0F870D5A52876323CA7F24E1D83D161AF4",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbEntryTypeClassifierTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbEntryTypeClassifierTest.xml",
+      "bytes": 973,
+      "sha256": "C55F9D48436B49B6D79CB7E400DC4C34F0310C6945DE91E22D067D2630EE7D1C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbNativeSafetyWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbNativeSafetyWiringTest.xml",
+      "bytes": 7602,
+      "sha256": "A5C49C2DD5D03039B8DFB2B69FAE568C5823069A582818B1FB54B7609D1C1184",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbPathPolicyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbPathPolicyTest.xml",
+      "bytes": 1173,
+      "sha256": "BF66378D628F1098173D91E000667BBD3D673988421124A327DFF4F221CCE750",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryRegistryTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryRegistryTest.xml",
+      "bytes": 904,
+      "sha256": "22930802DC3776F77D09E29AF8C61ADEB134E696EB48BF0DC7B669A51F781FE5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "bytes": 3285,
+      "sha256": "E8DFFA4C6381790FA0CD068F7236AFB0CD2495BF445C655C29E2E99883FB2D81",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "bytes": 5113,
+      "sha256": "20CA3CEC9B4FC5A504555C5EF719CCDA7B5497A09DA5FB1ECCB217742BD29B14",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "bytes": 2022,
+      "sha256": "F6C2DA509E849AAD9B20B22DB35623407305D420734E2DAFC4B5EE0D2DBE4C69",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "bytes": 723,
+      "sha256": "CA2724A3A9D61E7644FA29B59CF7F70F14B5F40618DAD3090FE674F83E8C62BF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 4213,
+      "sha256": "7CD058C93E1FB5B4CFD8148A1DD4B14B771C6D1AB156832883444F059EC1E926",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbSafetySourceContractTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbSafetySourceContractTest.xml",
+      "bytes": 1405,
+      "sha256": "7BC1D65631D22A9CD0DF62A3A254B44D83A78C9AAFD7568690C60A24212D1205",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbStableErrorCodeContractTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbStableErrorCodeContractTest.xml",
+      "bytes": 464,
+      "sha256": "D73FAF88434251DF6EB898BEA2ACA9608517F07BBA21E880F27B0B643B37338C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbTotalSizeCalculatorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbTotalSizeCalculatorTest.xml",
+      "bytes": 1511,
+      "sha256": "A9AE36B2FB4955AA7B5FF244FA1DA70B2C7A97C8C1EE0DD5EF4530445F033F8A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.smb.SmbUriBuilderTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.smb.SmbUriBuilderTest.xml",
+      "bytes": 1352,
+      "sha256": "7CD091E314FD7A1D22DE01E4867CDB04240E2A1D7F5F41E630C7E1079CE5679F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.SmokeTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.SmokeTest.xml",
+      "bytes": 393,
+      "sha256": "2E7232EB28F6CE01D0EAD99B447F63E3DCB51A6D46DA56A926C818024556B9CA",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.SurfaceLifecycleCoordinatorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.SurfaceLifecycleCoordinatorTest.xml",
+      "bytes": 1899,
+      "sha256": "28305B79B4EAA30A3DC1CCA687FC12F3E846ED87AD173C8688C5345EC7F9F2E9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.text.TextCodecTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.text.TextCodecTest.xml",
+      "bytes": 1206,
+      "sha256": "2A4DB84111342749573986D1D8AB4140B41CFBC8DE6C12739A9873D6BB212D7B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.text.TextEditorWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.text.TextEditorWiringTest.xml",
+      "bytes": 597,
+      "sha256": "67BDB8C45A6B3DB7A7B8E599905CF0DD2203A4DCA8090EE4FF05FC524329C176",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.text.TextFilePolicyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.text.TextFilePolicyTest.xml",
+      "bytes": 690,
+      "sha256": "B785F1266AEB1AB8982F9E9E11DF290FE987E3C2EF521DE8AAD60DAE7E644CA6",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.text.TextNativeWireTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.text.TextNativeWireTest.xml",
+      "bytes": 1431,
+      "sha256": "C5BE1044F8523263BF82D553A5F9741C7ED2D7E28C36D85D302645D5DA03F905",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.text.TextReadOnlyChunkerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.text.TextReadOnlyChunkerTest.xml",
+      "bytes": 586,
+      "sha256": "A2F7D561569C4C55CE2139F4913DEBD38B0E5A759A39A357F5153A17A51ED2F8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.text.TextSaveCoordinatorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.text.TextSaveCoordinatorTest.xml",
+      "bytes": 903,
+      "sha256": "986D72C0E4B05B8CB43225F36D6FC8BD7E73AE7C538F0DCE9D5332FE4A7C8686",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.text.TextSaveOutcomeMapperTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.text.TextSaveOutcomeMapperTest.xml",
+      "bytes": 752,
+      "sha256": "5F1E3B885421B87020511206FE690D89D8FB16D123ADCCE9009D00C554FC5D64",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripBitmapFitTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripBitmapFitTest.xml",
+      "bytes": 1371,
+      "sha256": "E1F8E4157D5018E21A87DA4487EF95ED617FCFB76EF3F2A68C043338E226EDBF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripDrawPlanTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripDrawPlanTest.xml",
+      "bytes": 585,
+      "sha256": "864DB8B1A17653847995FB0A6389314ECEE3D4A9934290A91FAE96E395E103A8",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripSlotGeometryTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripSlotGeometryTest.xml",
+      "bytes": 1655,
+      "sha256": "0982CB70F3B548C72CFD54B217F1632CB91194735A382F6248DDCE7696F99451",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest.xml",
+      "bytes": 1724,
+      "sha256": "C5D3A95DF1DA72795CA6A05B6C12DEB6F3BA5E1FCD0712B2651FEC9C80F26462",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest.xml",
+      "bytes": 1839,
+      "sha256": "462428650C52FF5B92AF725664A324E3AAF83431E2874B0B3501D75F23513864",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.IdleCurrentFrameFillSchedulerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.IdleCurrentFrameFillSchedulerTest.xml",
+      "bytes": 1408,
+      "sha256": "FF7401AAB164E75E3BECFA4DA96932182B9312E36E279BE0CD4CAEA8F231D61B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.MainGrabThumbnailProviderRemovedTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.MainGrabThumbnailProviderRemovedTest.xml",
+      "bytes": 486,
+      "sha256": "4F1342F66DE1847A0A5ED1228A1022C2924037F6804728AD2878B306E10D238C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.MpvCommandGateGestureEpochTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.MpvCommandGateGestureEpochTest.xml",
+      "bytes": 926,
+      "sha256": "A9DC48CF419B4D498121F7C5529BA6718CBF4E76FA8D4B1A4C83AC31A530EB2A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest.xml",
+      "bytes": 628,
+      "sha256": "CE001E62CF8B2ABF22C3CDC3F10D05C29EBE4139319B70CD04F71C6039340BD7",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest.xml",
+      "bytes": 968,
+      "sha256": "6817AB924057A88BA4D14584B4E9A80B93384C066F8E0D7727B5A007857213FB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.PausedAdjacentFillSessionTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.PausedAdjacentFillSessionTest.xml",
+      "bytes": 1111,
+      "sha256": "E948A685648011890A47A7602AAA3ABF74275C11A2CB311EA5AB0AFDC089BB75",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.PlaybackPositionCacheTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.PlaybackPositionCacheTest.xml",
+      "bytes": 599,
+      "sha256": "763856108648DA24F130B6C6749AE45180BED4D7C63558679025ED801FD50FE3",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.ScrubStateMachineTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.ScrubStateMachineTest.xml",
+      "bytes": 889,
+      "sha256": "B7F9FBD94A3F422824F37B68ACDADDABFECF4FE63D1F51E0B72E18E991BD77BC",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailCacheKeyTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailCacheKeyTest.xml",
+      "bytes": 820,
+      "sha256": "DC240DC0420C6C2CB88E25A9DDB8A998FECFFCC3A9DAE85B790193E3612E073B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailDiskCacheTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailDiskCacheTest.xml",
+      "bytes": 559,
+      "sha256": "2C4BF4D5425EEE1A49FAB006C72C31DE58CB4429E72243ACA1C9152BB76566BE",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailMemoryCacheTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailMemoryCacheTest.xml",
+      "bytes": 548,
+      "sha256": "BEAA502C2877463ADE6156A278C56725FF5528CB30309B854087C7031F613BEB",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailSlotPlannerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailSlotPlannerTest.xml",
+      "bytes": 714,
+      "sha256": "ED99FD3E41DA4E29333590B71B857B8707B7FAB177FDF7E34D9B1F8135EE9F0E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineControllerRenderModeTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineControllerRenderModeTest.xml",
+      "bytes": 801,
+      "sha256": "F59FBBC7FBCB068AE39F7EF7C954C384F978E9BD6D2ADE0536BB509140FC39EE",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineControllerScrubTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineControllerScrubTest.xml",
+      "bytes": 3083,
+      "sha256": "C9B00E509C4014EED4A438AA826D2A6329693FED3EEECED7BAADC05447087CF1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineCoordinateModelTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineCoordinateModelTest.xml",
+      "bytes": 2178,
+      "sha256": "E6B0B347516A0A881133CD49CBFC804019F8CB50E21A5B8ECD22DF97BF492C5C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDegradeTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDegradeTest.xml",
+      "bytes": 706,
+      "sha256": "E1A04F5F0679DB3B7F008AD1FD5ACA161C613FD61AB7BD6783DFA6F3DE234443",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDensityQuiescenceTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDensityQuiescenceTest.xml",
+      "bytes": 488,
+      "sha256": "B229BD9E75E3C04223A0BDBEDE7DD239C1D540A9A875C5400DF99817E22A52E9",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDetailLayoutTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDetailLayoutTest.xml",
+      "bytes": 483,
+      "sha256": "26857321CE9DABBC4A43340337A0B0D50684ACB8F5D4A0B51A5535B366DEB22C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineGestureLockTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineGestureLockTest.xml",
+      "bytes": 663,
+      "sha256": "E71A0E1081E4831C71F8F88CCA1211593DBBE71285FCD7F753D12E32ED27A8BE",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest.xml",
+      "bytes": 1179,
+      "sha256": "99A32D71FC7E3EBBD2AA08E99784A77E189D8BA83A3F75FC24778EEA66887DC1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineMetricRegistryTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineMetricRegistryTest.xml",
+      "bytes": 886,
+      "sha256": "A371CE5D90FDB53ECF1EF692A0A4740DB948A4AADBEEADC9CB78F8AB807DD982",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineMetricsTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineMetricsTest.xml",
+      "bytes": 2181,
+      "sha256": "A0FD386E97456468656B44E9752A6667C337E71BF47E04D599F51AA11B18FFCF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest.xml",
+      "bytes": 1815,
+      "sha256": "575B17103B6A1C05ADB196F0557C7277C78F8611FD4F9AB5C15ED941F1244A19",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePausedCacheFillTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePausedCacheFillTest.xml",
+      "bytes": 1431,
+      "sha256": "2CA10BEA9996800D32ECC4DAF68FBE18D3932C3280C9ECF3DFEED07F2B44D724",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest.xml",
+      "bytes": 1445,
+      "sha256": "7115D4EEA7215B69B70EA9B1CAAC5A89825C35B30EBC1A5CF617D503EC460424",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlaybackPerfTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlaybackPerfTest.xml",
+      "bytes": 1281,
+      "sha256": "A48DE0E3ED0FE9D5C6DCC4C16278B9798ED08FC38049F55AB79AC2397188421E",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlayingLookaheadFillTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlayingLookaheadFillTest.xml",
+      "bytes": 1392,
+      "sha256": "B5B589A34B5BE1C70DC02424A0DB5FFDCB474B499063E573E2BD884BF2C60920",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlayingPathZeroSideEffectTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlayingPathZeroSideEffectTest.xml",
+      "bytes": 478,
+      "sha256": "D096CB2515474BFF88C39A5BF41A7F85AC26E800E7E60F1B29950D30678EC271",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest.xml",
+      "bytes": 771,
+      "sha256": "F2A568E6A3831B3B45957882C4552ECF7333FB9E8171CF989B4BD699F80ECB00",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineReleaseSafetyWiringTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineReleaseSafetyWiringTest.xml",
+      "bytes": 909,
+      "sha256": "5A15AB6F1397761E56226ED42F6979610C7C11CBC91C39FE09C45F7F0080951C",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineRenderModeTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineRenderModeTest.xml",
+      "bytes": 991,
+      "sha256": "3800821292BE4B319B3BBFC408C50ED9CC4AEBBE7276A66420C4F6FF20F0D74D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineSeekCoordinatorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineSeekCoordinatorTest.xml",
+      "bytes": 2191,
+      "sha256": "513CEE29D90A6C8CD6673EB1A99900440996269494F22CE93F1FDD45B39EB207",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineStripViewRenderModeTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineStripViewRenderModeTest.xml",
+      "bytes": 1233,
+      "sha256": "08D73EE7BCEA60CFD344FC15D8748260936F3DF1D604917D45C2195086E2AAE7",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest.xml",
+      "bytes": 1580,
+      "sha256": "7987B79E8C26DD73592ABF0358D7B00F06C9F51A4959A1F08656967B68F095F6",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineSurfaceIsolationTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineSurfaceIsolationTest.xml",
+      "bytes": 1561,
+      "sha256": "35CA766BC4D00E1CBCEB6949EE0CC390B0C0BC49FA07FF8FB59E727F94CFC977",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineThumbnailKeysTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineThumbnailKeysTest.xml",
+      "bytes": 582,
+      "sha256": "5DC6CAAA377592A9FD6D14AD51C6E34D7024C3B62C89B8B68771DA1AD466C6A1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineThumbSafeFillGateTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineThumbSafeFillGateTest.xml",
+      "bytes": 902,
+      "sha256": "86AFBFACA7887C373C020374FC36CC09815E863B6B84AC48BE0D4AC405696631",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineTraceTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineTraceTest.xml",
+      "bytes": 442,
+      "sha256": "0098F4EDBDCEDA2B3040A361D62B0A7EF09713CFCEC362B395FF61A01D971EE6",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest.xml",
+      "bytes": 590,
+      "sha256": "5272358E2BA0652DA7200E8B159D22594B729600E783201EA6A8F990F6191629",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest.xml",
+      "bytes": 729,
+      "sha256": "FD3FEEAEF4C7007F5F5E050B507F13C4F80CC57244654A114E6FC82C17C2A2D5",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinManagerTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinManagerTest.xml",
+      "bytes": 1303,
+      "sha256": "878E38033E7E21E9FABC652BC0A65DBF90C635948622A123E3168CC131833A0D",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest.xml",
+      "bytes": 842,
+      "sha256": "91C21886718B990425EF67B0504FEA2CB9CE3FFB9E4A42A12DAEBFC86AE0D047",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinTransactionTest.xml",
+      "archivePath": "runs/full-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinTransactionTest.xml",
+      "bytes": 1813,
+      "sha256": "FF3A5C24CE18F906209818DB858ADFEF809EFFAC931E128D6CF8FFC1B40967CF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/pause-root-directory-20261021-01.json",
+      "archivePath": "context/pause-root-directory-20261021-01.json",
+      "bytes": 15815,
+      "sha256": "9FC06D32DC5C0CF18CC3025BBA219E25683696CCE058ED69A025D650D684370F",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "archivePath": "sources/tested/github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "bytes": 72800,
+      "sha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt",
+      "archivePath": "sources/tested/github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt",
+      "bytes": 20685,
+      "sha256": "991190E6B7DB356A1BBCD8EBCB3407C6FB0D00AF884118B161CDC033269FD20B",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+      "archivePath": "sources/tested/github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+      "bytes": 29762,
+      "sha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98",
+      "byteEqual": true
+    }
+  ]
+}

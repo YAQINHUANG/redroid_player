@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "reviewType": "ARCHIVE_EXTRACTION_A_INDEPENDENT_ARCHIVE_REVIEW_V2_DELTA",
+  "reviewer": "Sol6.1 xhigh；A归档作者之外",
+  "previousReview": {
+    "path": "tmp/data/delivery-20261021/archive-feature-coverage/independent-archive-review-v1.json",
+    "sha256": "FAC61AD95B568A1C7E678AF7986EDE83A6BD3EAB03C6EA86E8A687C97397C6DC",
+    "verdict": "CHANGES_REQUIRED_ARCHIVE_COMPLETENESS_ONLY；0C/1R/1O",
+    "preserved": true
+  },
+  "target": {
+    "directory": "docs/provenance/delivery-20261021/archive-extraction-coverage",
+    "revision": "V2",
+    "manifestSha256": "4DB7DEB0AB2F0CD7342D341371272BEE2C11DD82DCEBEABB794215FE105AA8F4",
+    "payloadIndexSha256": "F6FB43ACFCBEA2CC4EE40B54207E944552D2D4B008F43FD319B001DED022EBAE",
+    "requestedHashesMatched": true
+  },
+  "verdict": "PASS_ARCHIVE_V2_DELTA_0C_0R_0O",
+  "archiveState": "READY_FOR_LATER_FORMAL_DOCUMENT_INTEGRATION",
+  "findingCounts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "findings": {
+    "critical": [],
+    "required": [],
+    "optional": []
+  },
+  "closures": [
+    {
+      "id": "ARCH-R01",
+      "status": "CLOSED",
+      "evidence": "三轮execution producer各4924字节已逐字节纳入context/execution，归档SHA、manifest字段和各原command.runnerSha256完全一致。必要执行生成链不再只存在外部tmp；没有执行脚本。",
+      "records": [
+        {
+          "run": "stage-a-run-01",
+          "path": "context/execution/run_stage_a_01.py",
+          "bytes": 4924,
+          "sha256": "AA460100C461BE4BBC8E2D99A1C936078720B377435D1E8A9F80B964D4B79D9E",
+          "commandMatch": true,
+          "manifestMatch": true
+        },
+        {
+          "run": "stage-a-run-02",
+          "path": "context/execution/run_stage_a_02.py",
+          "bytes": 4924,
+          "sha256": "AE6D1219F393D8CFC4D836D0AC8EB3EFD8491AF2635514206F274A54B1CECA9B",
+          "commandMatch": true,
+          "manifestMatch": true
+        },
+        {
+          "run": "stage-a-run-03",
+          "path": "context/execution/run_stage_a_03.py",
+          "bytes": 4924,
+          "sha256": "2ADE1DD92A70F5C269DA23CCC4441CCEEB2E225DF9F27C2EBADED0BBC165FA9F",
+          "commandMatch": true,
+          "manifestMatch": true
+        }
+      ]
+    },
+    {
+      "id": "ARCH-O01",
+      "status": "CLOSED",
+      "evidence": "三条harnessClosure.record已改为context/harness完整相对路径，从manifest目录可直接解析且各自hash匹配。",
+      "records": [
+        {
+          "path": "context/harness/harness-preflight-closure-c4-v1.json",
+          "exists": true,
+          "hashMatch": true
+        },
+        {
+          "path": "context/harness/harness-link-closure-c4-v1.json",
+          "exists": true,
+          "hashMatch": true
+        },
+        {
+          "path": "context/harness/harness-abi-and-measurement-c4-v1.json",
+          "exists": true,
+          "hashMatch": true
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "fullIndex": {
+      "payloadCount": 133,
+      "payloadBytes": 3685592,
+      "totalFiles": 135,
+      "indexedHashesAndSizesMatched": 133,
+      "bad": [],
+      "duplicates": [],
+      "unindexed": [],
+      "outsideArchivePaths": [],
+      "manifestCountSizeHashMatch": true
+    },
+    "delta": {
+      "oldPayloadCount": 128,
+      "oldPayloadChanged": [],
+      "addedPaths": [
+        "context/execution/run_stage_a_01.py",
+        "context/execution/run_stage_a_02.py",
+        "context/execution/run_stage_a_03.py",
+        "history/manifest-v1.json",
+        "history/payload-index-v1.json"
+      ],
+      "meaning": "原128份payload字节/hash/路径全不变，仅新增3runner和2份旧根快照。131/3632872是V1审核仅增加3runner时的条件估算；实际133/3685592包含Root要求的52720字节history，不应凑旧估算。"
+    },
+    "historicalRoots": {
+      "manifest": {
+        "path": "history/manifest-v1.json",
+        "bytes": 5193,
+        "sha256": "77D6B79EAF9F0C237FE0474A0A084006666D8A794DD00978AB8A59A5DBCE16FE"
+      },
+      "payloadIndex": {
+        "path": "history/payload-index-v1.json",
+        "bytes": 47527,
+        "sha256": "59F21E90CF53E7D0BF8AEACF528CC12CD9C8D752AFCF39EF3CBFECCA4944B0EA"
+      },
+      "meaning": "history根快照分别精确等于原冻结77D6...16FE与59F2...B0EA；V2 historicalSnapshot路径/大小/hash映射一致，旧Root绑定可继续解析原身份。"
+    },
+    "revision": "V2修订记录准确说明执行helper补入、V1根快照和harness路径修订；没有改写V1 raw payload或历史测试结果。",
+    "relativeReferences": "133个archivePath均在归档根内且唯一，无未索引文件；executionProducers的commandPath/archivePath、history路径、harness与独审路径均可定位。来源sourcePath/历史tmp路径保留作provenance，不要求改写原日志。"
+  },
+  "retainedConclusions": {
+    "runs": "三轮原失败归属保持：run01链接准备失败11NOT_RUN；run02宏/ABI准备失败，H01/C01 PASS、C02 FAIL_UNTERMINATED、后8NOT_RUN；run03 7PASS/C03FAIL/C06S01S02NOT_RUN。",
+    "fixtures": "56个原始fixture/evidence共476526字节、空run01/02 fixture-manifest均属原128未变payload；无run02补造。V1已核原卷/reference逐字节关系，本次只确认其原hash保持，不重跑解码。",
+    "sourceWindow": "三轮1926项source-before/source-original-after与对应历史test/runner均未变；不读取当前raw7z生产/测试/头文件，不拿后续合法改动污染旧输入窗。",
+    "review": "正式A独审68436C294F15F5F6A678927F61A358C66DA60F29C0B62EEE864527EF99F41D9F保持；harness0R与产品Required A-F01分离。reference PASS没有冒作原始多卷PASS。",
+    "productStatus": "manifest仍FAILED_STOPPED_PRODUCT_RED，当前归档闭合不等于raw7z产品已修复或新生产Scope通过；A-F01新范围修复由Root另行闭环。",
+    "rootContext": "Root closure只限代码/JVM/Debug x86_64及文档；设备、NAS、Candidate、RC/Final和整体门未获本报告放行。"
+  },
+  "reviewerActions": {
+    "performed": "只读V2 manifest/index、history旧根、133份payload轻量大小/SHA和集合/路径及producer command映射对账；仅新增本V2审核JSON。",
+    "testsBuildHeavy": "NOT_RUN",
+    "producerScripts": "NOT_EXECUTED",
+    "git": "NOT_RUN",
+    "devicesNas": "NOT_RUN",
+    "graph": "NOT_RUN_USER_OVERRIDE",
+    "originalArchiveChanged": false,
+    "currentSourceChanged": false,
+    "formalMdChanged": false,
+    "onlyNewOutput": "tmp/data/delivery-20261021/archive-feature-coverage/independent-archive-review-v2.json"
+  },
+  "handoff": "A归档现无Required，可封存READY；等待raw7z修复闭环后由Luna合并正式文档。此次不再新增非必需项，不要求重跑原三失败，不影响raw7z主修复。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "rcFinal": "BLOCKED_PENDING_EXISTING_GATES",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

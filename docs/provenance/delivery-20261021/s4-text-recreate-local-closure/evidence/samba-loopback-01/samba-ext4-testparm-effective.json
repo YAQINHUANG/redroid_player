@@ -1,0 +1,16 @@
+{
+  "conf": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/project/tmp/data/v19-smb-real-host.XRj2dt/smb.conf",
+  "sha256": "CDCBBB0A1ABA6ECC8FBA72A68D0A84116138928ED35B0AC27BCB707EEC4FECB0",
+  "values": {
+    "interfaces": {
+      "exit_code": 0,
+      "value": "127.0.0.1",
+      "stderr": "Load smb config files from /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/project/tmp/data/v19-smb-real-host.XRj2dt/smb.conf\nLoaded services file OK.\nWeak crypto is allowed by GnuTLS (e.g. NTLM as a compatibility fallback)\n\n"
+    },
+    "bind interfaces only": {
+      "exit_code": 0,
+      "value": "Yes",
+      "stderr": "Load smb config files from /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/project/tmp/data/v19-smb-real-host.XRj2dt/smb.conf\nLoaded services file OK.\nWeak crypto is allowed by GnuTLS (e.g. NTLM as a compatibility fallback)\n\n"
+    }
+  }
+}

@@ -1,0 +1,560 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "TL-PERF-02B-NATIVE-SETTLED-INDEPENDENT-PLAN-REVIEW-20261022-V1",
+  "date": "2026-10-22",
+  "reviewKind": "AUTHOR_EXTERNAL_ADVERSARIAL_PLAN_REVIEW_ONLY",
+  "reviewer": {
+    "agent": "/root/timeline_native_plan_review_sol61_xhigh_1022",
+    "requestedModel": "Sol 6.1",
+    "requestedReasoningEffort": "xhigh",
+    "independentOfPlanAuthor": true,
+    "delegatedFurther": false,
+    "skill": "C:/Users/huang/.agents/skills/code-review-and-quality/SKILL.md"
+  },
+  "subject": {
+    "path": "tmp/data/delivery-20261021/timeline-native-settled/plan-v1.json",
+    "sha256": "26C76DA8106926E09E7FFBADE7C48BB93FA09F74B881400AAD6E595F5994239C",
+    "planId": "TL-PERF-02B-NATIVE-SETTLED-20261022-V1",
+    "parentPlanPath": "tmp/data/delivery-20261021/timeline-local-software-sequence/plan-v2.json",
+    "parentPlanSha256": "A2F40C9281E8E47C01304658270B1A141D4B887DF27A56D229A2140DEDDEB7F3",
+    "parentReviewSha256": "5E08637F03AD76555C0EC01FC0B46390AA2310A6359144DB0AC9403B659C5BC8",
+    "parentReview": "0C0R1O_PLAN_ONLY_NOT_02B_ADMISSION",
+    "asOf": "S5/S6/02A尚未实施；02B没有获得Native写窗或实施准入。S4的文档同步由Root另行收口，本审核不取代S4接纳。"
+  },
+  "verdict": "CHANGES_REQUIRED_PLAN_ONLY_0C1R1O",
+  "findingCounts": {
+    "critical": 0,
+    "required": 1,
+    "optional": 1
+  },
+  "summary": "两片纵向拆分方向可成立，02B1也确有真实source/Worker链；但当前B1白名单与02A合同不足以保证新Native释放失败经过所有现有局部分支后仍保持失败，不能按现文案视作安全失败消费者已闭合。完整公共ack、JCS、request归约和Play/Pinch目标保留，没有必要降门或一次放开整个架构。",
+  "findings": [
+    {
+      "id": "R01",
+      "severity": "Required",
+      "title": "B1的Native失败消费遗漏普通收尾、空目标及已release分支",
+      "planLocations": [
+        "plan-v1.json:254-267：B1把现source→Native→02A Worker失败消费者作为纵向目标，但生产修改白名单不含Worker。",
+        "plan-v1.json:322-325：承诺source释放失败令Worker零onQuiesced、cancelAndWait=false；同时将Worker/Controller生产文件设为只读。",
+        "timeline-local-software-sequence/plan-v2.json:315-319：02A只扩running/queue/帧记录的isBusy及本次cancel目标；异常对本地请求粘性，空目标仍沿原路径完成，releaseDone不升级。",
+        "plan-v1.json:545-547：N10只明确失败→Worker和尺寸/迟到/串行保护，未要求先普通收尾失败后再进行空目标取消、Controller空闲分支或released分支的反例。"
+      ],
+      "sourceEvidence": [
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripThumbnailWorker.kt",
+          "lines": "33-34,79-96,99-114,126-133,210-239",
+          "fact": "现Worker自然收尾先post onDone，再调用releaseSession并吞异常，最终running=false；空闲cancel直接回调；release吞release/destroy异常后在finally设置releaseDone；released后的cancelAndWait只等该latch。02A计划没有把普通收尾Native失败定义为可被后继局部请求观察的未结安全状态。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+          "lines": "435-437,479-488,962-973,1015-1018,1309-1315",
+          "fact": "onDone清cacheFillActive；当cacheFillActive=false且w.isBusy=false时，cancelCacheFill直接调用onQuiesced，完全不进入source/Worker失败检查；随后可置densityMediaQuiesced=true并安排fill。删除前另有真实cancelAndWait消费者，不能仅改名称或报告声明。"
+        }
+      ],
+      "staticCounterexamples": [
+        "普通一批decode结束→帧已消费或撤回→releaseSession发现checked stop/close失败并抛错→旧onDone在main清cacheFillActive→Worker不再running/无帧记录。此时再beginDensityGesture，Controller可从962-971空闲分支直接ack。02A只保本次取消目标异常并不能推导旧Native owner已安全或旧失败已被记入这次局部结果。",
+        "一次cancel已因release异常失败，随后帧/队列归零；第二次cancel若把空目标当作无适用source/owner，仍可成功。必须区分无在途帧与仍存在失败/隔离Native owner。",
+        "Worker.release执行releaseSession或destroy失败后releaseDone仍在finally倒数；后续cancelAndWait因released=true只返回latch结果。这是物理调用链返回屏障，不能自动等同本片承诺的checked释放成功。"
+      ],
+      "impact": "B1虽然不输出公共ack，现有局部通知仍有真实控制流消费者。仅source抛异常加计划文字不足以保证新失败不被后继空闲分支变成成功；Native registry能阻止第二owner，但它不能替代上层失败结果。这里不宣称已复现设备误恢复或数据损失。",
+      "minimumRevision": [
+        "先给B1明确同一private lease/epoch的未结失败/隔离如何从普通收尾保留到后继局部cancel和released分支；无适用owner的空目标与失败owner尚存在不能共用成功条件。物理destroy完成与checked释放成功应分开，不为保Boolean而无限假busy或伪造公共settled。",
+        "若02A最终接口没有这条能力，按B1既有scopeStop先修精确生产/测试白名单并独审。可最小纳入现FilmstripThumbnailWorker.kt与其真实测试，让其失败状态影响现isBusy/取消边界；若仍需Controller适配，必须明确精确修改点和测试文件后再审。不得隐写只读文件。",
+        "增加确定性真实链测试：普通收尾释放失败后Controller空闲取消；失败后重复/空目标取消；release失败或destroy失败后的released cancelAndWait；安全实际destroy完成和新合法lifecycle的正常反证。至少由真实Worker/Controller消费source/adapter故障，不以fake reducer或字符串wiring替代。",
+        "保持本修订只关闭B1局部失败消费：不要求完整PlayResumeGate/首有效Pinch提前到B1，不将isBusy或私有失败状态叫完整QuiesceResult。完整play/pinch和跨域覆盖仍由02C独审Freeze。若无法形成安全局部消费者，则把相关接线并入B2后重审，不能强行把B1写成已可准入。"
+      ],
+      "requiredBefore": "B1独审0R、Root C4与新Freeze；本审核不修改02A旧计划或冻结合同",
+      "validationState": "STATIC_COUNTEREXAMPLE_ONLY_NOT_RUN_RED_OR_RUNTIME"
+    },
+    {
+      "id": "O01",
+      "severity": "Optional",
+      "title": "把stop回执的唯一读取者和跨load/seek路由规则写清楚",
+      "planLocations": [
+        "plan-v1.json:204-209,213-218,515-517"
+      ],
+      "sourceEvidence": [
+        "thumbnail_headless.cpp:38-45的drain_events直接丢弃非SHUTDOWN事件。",
+        "thumbnail_headless.cpp:59-75在cancel后先返回，只识别当前request_id；现load/seek共用该事件队列。"
+      ],
+      "recommendation": "计划已要求唯一reply_userdata和checked结果，原则足以支持新实现。建议进一步写明owner线程是唯一mpv_wait_event读取者，所有drain/wait都先按record路由stop/load/seek回执，cancel dispatcher只提交不抢读；取消不能让释放专用waiter也立刻退出而永远收不到stop reply。N04补stop reply在旧decode退出前/事件drain中到达的确定性交错。",
+      "whyOptional": "B1已允许修改这些真实Native函数并要求匹配回执及迟到测试，实施者可以在既定范围内完成；这里是减少实现歧义，不要求新线程、依赖或扩大协议。"
+    }
+  ],
+  "acceptedDesignAndCounterchecks": [
+    {
+      "area": "实际消费者与分片",
+      "result": "B1真实source→adapter/JNI→owned stream→checked释放链不是七个孤立协议文件；B2的Worker active close、broker release和证据输出也是真实消费者。R01修正前不能把这点进一步写成失败消费已闭合。B1局部私有LongArray版本被B2显式拒绝，不能填0冒完整identity。"
+    },
+    {
+      "area": "真实Native完成点",
+      "result": "open-enter/return/read-enter/return/seek/size/close/API borrow/transport borrow/checked stop/destroy分开记账合理。open成功后libmpv才接管cookie，失败清理由第一方记录；session跨decode保留原load identity，不能以单decode返回消掉session或重贴身份。N01-N09覆盖了这些关键区别，但均尚未执行。",
+      "sources": [
+        "smb_stream.cpp:840-880,883-1008,1125-1145,1201-1318",
+        "github/libmpv/stream/stream_cb.c:54-99",
+        "github/libmpv/include/mpv/stream_cb.h:53-86,150-164,193-213"
+      ]
+    },
+    {
+      "area": "生命周期与跨线程取消",
+      "result": "短JNI取消先封lease/epoch，再由独立合并dispatcher持API借用发async stop+wakeup，避免UI做无界API；destroy关新borrow、等旧borrow退、唯一物理owner锁外执行，与本地锁定头文件合同相容。回调禁同instance libmpv、I/O不持状态锁、registration直到terminate_destroy真实返回才释放均正确。现有线程/Host事实不能证明实现已安全。",
+      "sources": [
+        "thumbnail_headless.cpp:203-219,222-297",
+        "github/libmpv/include/mpv/client.h:99-139,518-542,975-996",
+        "plan-v1.json:198-218"
+      ]
+    },
+    {
+      "area": "失败与隔离",
+      "result": "shutdown或async submit只表请求；250ms仅TIMEOUT_STILL_ACTIVE/QUARANTINED_ACTIVE，不能重建owner或第二destroy；read/close/stop错误保RELEASE_FAILED/STUCK粘性，迟到destroy不能洗旧错误。dup socket加受控借用是可实施候选，必须测旧cancel与fd复用；不能为取得GREEN把shutdown后的任意ENOTCONN当成功。"
+    },
+    {
+      "area": "主player/browser隔离",
+      "result": "headless专用owned registration与原主player nullptr分支分开，主handle不入registry/broker；B1原Browser loader虽吞错，Native registry仍可拒绝旧owner未退时的新owner。B2再使loader消费typed失败；完整Fragment异步handoff留02C。N07必须证明main配置/handle/计数不变，不能因主player共享smb_stream.cpp就把其计数纳入Timeline。",
+      "sources": [
+        "smb_stream.cpp:1312-1318",
+        "BrowserVideoThumbnailLoader.kt:135-174,190-205",
+        "FileBrowserFragment.kt:1267-1271,1804-1807",
+        "MPVActivity.kt:599-615,3012-3018"
+      ]
+    },
+    {
+      "area": "B2完整公共证据",
+      "result": "完整13字段envelope、5项Native payload、18字段QuiesceResult、7稳定码、无符号target排序及完整ack数组hash均保留；permit enter与close冻结target在同一broker边界，未enter不加减，单ack不能放完整Gate。batch scope是明确新候选，不能冒成跨Scrub/local IO/Repository的全局结果。02C跨域关联仍待独审，未删最终目标。",
+      "sources": [
+        "docs/timeline-realtime-rendering-architecture-v2.md:956-1067,1077-1108",
+        "plan-v1.json:370-384"
+      ]
+    },
+    {
+      "area": "QA与包隔离",
+      "result": "Host编译真实first-party函数并控制外部mpv/libsmb2，实际注册open_fn后执行真实open/read/close，比手造cookie证明更强；旧Host当前只覆盖局部取消且含sleep，不能顶新相位矩阵。两现Native源内NASPLAYER_TEST_SEAMS hook、qa Kotlin桥和androidTest均须未来真实实现，sentinel现仅5行。无seam Candidate/ReleaseCheck要查实际ELF字符串/符号和DEX/资源，只有构建成功不足。",
+      "sources": [
+        "thumbnail_headless_native_cancel_test.cpp:51-96,111-159",
+        "app/src/qa/jni/qa_seam.cpp:1-5",
+        "Android.mk:159-163",
+        "plan-v1.json:550-559"
+      ]
+    }
+  ],
+  "canonicalReview": {
+    "decision": "FINITE_TYPED_SCHEMA_CANDIDATE_IS_TECHNICALLY_PLAUSIBLE_NOT_IMPLEMENTED_NOT_FROZEN",
+    "authority": "64位十进制JSON字符串、PhaseObservation/CheckedResult内部类型与batch scope关联是新技术补充。独审不等于Root C4/新Freeze；原合同不能被静默改写。",
+    "completeSchema": "核过envelope/payload/result逐字段名单与canonical架构一致；hash完整ack而非成功子集。mediaId仍是字符串HMAC身份，不能因idsAndTime的统称被当作数值ID截断；Freeze宜逐字段列清表示和域。",
+    "codecFeasibility": "只生成已定义typed对象、数组、Boolean、null、精确Int与字符串，可以做有限域JCS；不需要接受任意Map或浮点。UTF16原始key递归排序、字符串合法性及转义、禁止NFC、数组业务排序先行和UTF8无额外字节应由固定向量验证。64位字符串能无损表达，但其schema合法性属于新Freeze裁决。",
+    "independentEvidence": "本轮只读查证RFC8785与Java11官方String合同；RFC七key顺序、Unicode/转义及独立expected支持计划路线。未来向量必须锁来源/bytes/SHA，不能被测算法自造expected；未锁master小向量和缺失Python wheel不能称已取得跨实现PASS。",
+    "primarySources": [
+      {
+        "url": "https://www.rfc-editor.org/rfc/rfc8785.html",
+        "sections": "3.1,3.2.2.1-3.2.2.3,3.2.3,3.2.4,Appendix B/D/E",
+        "readOnly": true
+      },
+      {
+        "url": "https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/String.html#compareTo(java.lang.String)",
+        "sections": "String UTF16与compareTo",
+        "readOnly": true
+      }
+    ],
+    "notRun": [
+      "新App/JVM codec",
+      "RFC符合性向量",
+      "独立跨实现复算",
+      "真实snapshot→adapter→codec→归约器同字节链"
+    ],
+    "forbiddenSubstitutes": [
+      "sortKeys/JSONObject普通排序冒JCS",
+      "Long/uint64转Double",
+      "为无损改类型却不新Freeze",
+      "删schema字段",
+      "用外部脚本存在冒App/JVM能力",
+      "用相同自制算法互验冒独立向量"
+    ]
+  },
+  "packagedApiIndependentCheck": {
+    "method": "本机原生终端Python -B仅内存读取APK ZIP条目并解析ELF64 section/dynsym；未提取或加载库、未构建、未调用Native API。头文件及历史JSON分别读原文/复算raw SHA。",
+    "currentInput": {
+      "bytes": 8224912,
+      "sha256": "D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D"
+    },
+    "s4DebugApk": {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-x86_64-debug.apk",
+      "bytes": 45380934,
+      "sha256": "8F4AC7CA12DB92EF2B677F675942656C0E80CAC8E45A02EFE36D3BF15433AB86",
+      "entryBytes": 8224912,
+      "entrySha256": "D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D",
+      "inputEqualsEntry": true
+    },
+    "elf": {
+      "classBits": 64,
+      "littleEndian": true,
+      "machine": 62,
+      "definedMpvSymbols": 54,
+      "requiredSymbolsPresent": 10,
+      "requiredSymbolsMissing": 0
+    },
+    "headers": {
+      "clientSha256": "159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530",
+      "streamCbSha256": "7AE14573FEDD735B56B8A891D219CC51E6DEAB9AAF06255146DB1292176DB9F1",
+      "tenDeclarationsLocated": true,
+      "runtimeVersion": "NOT_CALLED"
+    },
+    "historicalRawHashes": {
+      "manifest": "6E3EEB56A070F21F03BF7901C01D975F6C252A371235EDA54F20EF11695CD9C8",
+      "runContext": "9D1B59F2EAB9CFE103671C66F4CDF772C8426E6E5FBECB5B2BB7EE40E5FA5A79",
+      "evidenceEnvelope": "ED641C5CF5663058D66EB702FE210F3CA238AD40496F856595553EE56CCD1733",
+      "machineReport": "4D38FCC4ED96C52C4C10AABB5AE9BC43ED9CDD97A226621BBB96FC3CF8EF7EC0",
+      "envelopeReferenceHashesMatch": true,
+      "historicalApkSha256": "2FCA6ADFC08FD14993CE596ACD0CDE9743B0DDAC5BAF7360690DB6274E236533"
+    },
+    "ruling": "今日输入/entry身份与API导出静态子项独立核实，可继续静态设计及新的Root C4适用性裁决。历史完整重放未重跑，旧manifest/envelope仍绑定历史APK；不能把历史run上下文搬给S4。历史machine report API/provenance INCONCLUSIVE与静态条件支持均保原记录；既不升整体PASS，也不推断永久无法实施。",
+    "remainingAdmissionEvidence": "Root须在C4独立核清当前静态合同映射及原manifest/envelope/hash对的当前适用性，并新Freeze。未来02B first-party JNI→libplayer真实Native重编→APK entry/ABI/strip→JNI Runtime分别后取；不以未来最终APK摘要尚不存在阻断设计，也不以S4旧APK替代新02B工件。",
+    "runtimeAndRelease": "NOT_RUN_NOT_CANDIDATE_NOT_RC_NOT_FINAL"
+  },
+  "remainingGates": [
+    "R01修订和作者之外再审0C0R；本计划原件保留，不覆盖旧Freeze。",
+    "S4/S5/S6/02A真实本地接纳后重新绑定实际接口、所有相交源和WIP，Native单writer串行交接。",
+    "原Native API/provenance前门、新wire/B1私有迁移/B2 scope补充的Root C4、独立审核、精确C5 Freeze和C6 Issue/scope；本审核不发GO。",
+    "N01-N10真实行为RED/GREEN、相关及完整Host/JVM回归、QA与无seam实际工件检查、作者外代码审及真实文档同步。",
+    "当前包JNI Runtime/目标4K SMB与故障/长窗口、全部play/pinch/USER_SCRUB、后续阶段/Release/C14/C15仍另门；80–100GB/HWC保DEFERRED，不引Stage7/8。"
+  ],
+  "additionalReadBindings": [
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineDensityQuiescenceTest.kt",
+      "sha256": "29B7D0F52DEC694A90E598AA9CDD0BCCFD93A9E40FBB706CBEEDB9C01BF7B8DE",
+      "role": "READ_ONLY_REAL_CONTROLLER_CONSUMER_TEST_NAVIGATION"
+    }
+  ],
+  "execution": {
+    "onlyNewOutput": "tmp/data/delivery-20261021/timeline-native-settled/independent-plan-review-v1.json",
+    "initialOutputAbsent": true,
+    "sourceTestsFormalMdOldFreezeChanged": false,
+    "nativeCalls": "NOT_RUN",
+    "testsAndBuilds": "NOT_RUN",
+    "gitCommandsAndWrites": "NOT_RUN",
+    "devicesNasSmb": "NOT_RUN_NOT_AUTHORIZED",
+    "downloadsOrLibraryExecution": "NOT_RUN",
+    "graphLsp": "NOT_RUN",
+    "proChat": "NOT_OPERATED",
+    "subagents": 0,
+    "freezeCreated": false,
+    "reviewGrantsImplementation": false,
+    "branchHeadWipAuthority": "由Root主线任务重锁；本子任务未运行Git，不借旧HEAD证明当前候选"
+  },
+  "global": {
+    "stage1FormalExit": "BLOCKED_RETAINED",
+    "stage2Entry": "NOT_ADMITTED",
+    "formalEvidenceComplete": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL": "BLOCKED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "readBindingVerification": {
+    "total": 50,
+    "matches": 50,
+    "mismatches": 0,
+    "meaning": "当前as-of50输入逐文件raw SHA复核，非candidate或Runtime绑定",
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "expectedSha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+        "actualSha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+        "match": true
+      },
+      {
+        "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+        "expectedSha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1",
+        "actualSha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1",
+        "match": true
+      },
+      {
+        "path": "docs/PROJECT-AGENT-OVERLAY.md",
+        "expectedSha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0",
+        "actualSha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0",
+        "match": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/execution-policy-override-v1.json",
+        "expectedSha256": "641A90BC264FACD85248B832CCAC8A77D217EA380395A83258FEC10CBF5664FE",
+        "actualSha256": "641A90BC264FACD85248B832CCAC8A77D217EA380395A83258FEC10CBF5664FE",
+        "match": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/resume-20261022/product-priority-update-v1.json",
+        "expectedSha256": "FBD38EE7FB839131E76E115F4DF670CF2B2BC4BA25B772549431A0C09E2159C0",
+        "actualSha256": "FBD38EE7FB839131E76E115F4DF670CF2B2BC4BA25B772549431A0C09E2159C0",
+        "match": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/timeline-local-software-sequence/plan-v2.json",
+        "expectedSha256": "A2F40C9281E8E47C01304658270B1A141D4B887DF27A56D229A2140DEDDEB7F3",
+        "actualSha256": "A2F40C9281E8E47C01304658270B1A141D4B887DF27A56D229A2140DEDDEB7F3",
+        "match": true
+      },
+      {
+        "path": "docs/timeline-realtime-rendering-architecture-v2.md",
+        "expectedSha256": "19816DD29987462CEF6A43E3C506885E4DB1B254AF0479F2366A63A760745318",
+        "actualSha256": "19816DD29987462CEF6A43E3C506885E4DB1B254AF0479F2366A63A760745318",
+        "match": true
+      },
+      {
+        "path": "docs/timeline-realtime-rendering-development-plan-v2.md",
+        "expectedSha256": "E7C5AAB2A58C636192E10724417259E270892BEB8A95A4B52063BB43FCA3C44C",
+        "actualSha256": "E7C5AAB2A58C636192E10724417259E270892BEB8A95A4B52063BB43FCA3C44C",
+        "match": true
+      },
+      {
+        "path": "docs/timeline-realtime-rendering-test-plan-v2.md",
+        "expectedSha256": "51FD65BB8703B09EC9C292E4C1A9A3E9DA09BDB07059F2FDD456110A2A1A7CB7",
+        "actualSha256": "51FD65BB8703B09EC9C292E4C1A9A3E9DA09BDB07059F2FDD456110A2A1A7CB7",
+        "match": true
+      },
+      {
+        "path": ".ai/handoffs/c3-executable-design-contract-v5.md",
+        "expectedSha256": "954536FA7E934B37ED909A0E95DE061A47956914A0B58EBB38F500EC604D6A14",
+        "actualSha256": "954536FA7E934B37ED909A0E95DE061A47956914A0B58EBB38F500EC604D6A14",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+        "expectedSha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+        "actualSha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "expectedSha256": "E38D9758AC086375C53DF65287A261FBA2CDDD218CE7062878AFB9B3177A6A2D",
+        "actualSha256": "E38D9758AC086375C53DF65287A261FBA2CDDD218CE7062878AFB9B3177A6A2D",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/MpvHeadlessFilmstripFrameSource.kt",
+        "expectedSha256": "C3D23F0A3C3A53BC6F676E7BA1288E451C7BD381FA423DDE6064643523A27995",
+        "actualSha256": "C3D23F0A3C3A53BC6F676E7BA1288E451C7BD381FA423DDE6064643523A27995",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripFrameSource.kt",
+        "expectedSha256": "D5F7EEEED5842700F56A8F6C82E3BE81E90AFFBBE837DD46BE44F1DE609B6CF0",
+        "actualSha256": "D5F7EEEED5842700F56A8F6C82E3BE81E90AFFBBE837DD46BE44F1DE609B6CF0",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripThumbnailWorker.kt",
+        "expectedSha256": "D74181741783CF5AB06E7AED794C17F8AB05AAFE441662C6A340A016F91D7061",
+        "actualSha256": "D74181741783CF5AB06E7AED794C17F8AB05AAFE441662C6A340A016F91D7061",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "expectedSha256": "554D78FCE8E23498CBD49ECC217968E5AF39BC2B53749F3147C0A91B607EB9ED",
+        "actualSha256": "554D78FCE8E23498CBD49ECC217968E5AF39BC2B53749F3147C0A91B607EB9ED",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineOperationOrigin.kt",
+        "expectedSha256": "1B44B86199411482BACD2F1308FE3D1207D39EE7FABA1B90FBB376107CB962D7",
+        "actualSha256": "1B44B86199411482BACD2F1308FE3D1207D39EE7FABA1B90FBB376107CB962D7",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/BrowserVideoThumbnailLoader.kt",
+        "expectedSha256": "BA5235461FD304D307AF02D70D51C3483BB4EFA6316616E7D225CC2E7401FCB8",
+        "actualSha256": "BA5235461FD304D307AF02D70D51C3483BB4EFA6316616E7D225CC2E7401FCB8",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+        "expectedSha256": "9111465529BF34E4CC91F1890BB177542AF7C490CDD343E96FFA7A43162937A3",
+        "actualSha256": "9111465529BF34E4CC91F1890BB177542AF7C490CDD343E96FFA7A43162937A3",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/thumbnail_headless.cpp",
+        "expectedSha256": "0B8679A5FE5BEDD44E195EFDA62434A458D9C928164CFDC18296908EB6E9AB47",
+        "actualSha256": "0B8679A5FE5BEDD44E195EFDA62434A458D9C928164CFDC18296908EB6E9AB47",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/thumbnail_cancel_state.h",
+        "expectedSha256": "E2FD050B44C9A259C0F80EAE402E859467A9F53B0AE58A6E0B68C5C62C8C4F63",
+        "actualSha256": "E2FD050B44C9A259C0F80EAE402E859467A9F53B0AE58A6E0B68C5C62C8C4F63",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/smb_stream.cpp",
+        "expectedSha256": "92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B",
+        "actualSha256": "92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/smb_stream.h",
+        "expectedSha256": "281067D501E4A1C0FCF122B6E5D85988CFE59BEA7B80E9B8FD2896B6124441BF",
+        "actualSha256": "281067D501E4A1C0FCF122B6E5D85988CFE59BEA7B80E9B8FD2896B6124441BF",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/smb2/include/smb2/libsmb2.h",
+        "expectedSha256": "C11236334D8BC2721A8DB2F41DC969A76B53B2F0A8BC5C3870089C6D66B71451",
+        "actualSha256": "C11236334D8BC2721A8DB2F41DC969A76B53B2F0A8BC5C3870089C6D66B71451",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/Android.mk",
+        "expectedSha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80",
+        "actualSha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/qa/jni/qa_seam.cpp",
+        "expectedSha256": "656F2C538BA12FCE36258A18FCB25A2B2936C398B107DC5F5901BD6E844E172F",
+        "actualSha256": "656F2C538BA12FCE36258A18FCB25A2B2936C398B107DC5F5901BD6E844E172F",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/build.gradle",
+        "expectedSha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03",
+        "actualSha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/build.gradle",
+        "expectedSha256": "FF55E816DEBE60773794BBDC8B2A0AAA91DEF97DA5C60A594457ACF078C5B8DF",
+        "actualSha256": "FF55E816DEBE60773794BBDC8B2A0AAA91DEF97DA5C60A594457ACF078C5B8DF",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/thumbnail_headless_native_cancel_test.cpp",
+        "expectedSha256": "0CCB2B4E59C8C4407014ED9B6FB1E37A2C6C5217997A35F10D9D03833A8A9CDF",
+        "actualSha256": "0CCB2B4E59C8C4407014ED9B6FB1E37A2C6C5217997A35F10D9D03833A8A9CDF",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "expectedSha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331",
+        "actualSha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/FilmstripThumbnailWorkerTest.kt",
+        "expectedSha256": "E9F62405E34BB6ED2B678ABEE2505DA1B87476EF8929E5726599790322659AB0",
+        "actualSha256": "E9F62405E34BB6ED2B678ABEE2505DA1B87476EF8929E5726599790322659AB0",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/HeadlessNativeSafetyWiringTest.kt",
+        "expectedSha256": "3D594F3B8BAAF1378D0556E48C90D74A02A8080D6F5B093E2AA64B645F69D062",
+        "actualSha256": "3D594F3B8BAAF1378D0556E48C90D74A02A8080D6F5B093E2AA64B645F69D062",
+        "match": true
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineReleaseSafetyWiringTest.kt",
+        "expectedSha256": "B70BA754883B754123364E02F2E3BF25A0A6A1011512B8628CD648764072D9DD",
+        "actualSha256": "B70BA754883B754123364E02F2E3BF25A0A6A1011512B8628CD648764072D9DD",
+        "match": true
+      },
+      {
+        "path": "github/libmpv/include/mpv/client.h",
+        "expectedSha256": "159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530",
+        "actualSha256": "159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530",
+        "match": true
+      },
+      {
+        "path": "github/libmpv/include/mpv/stream_cb.h",
+        "expectedSha256": "7AE14573FEDD735B56B8A891D219CC51E6DEAB9AAF06255146DB1292176DB9F1",
+        "actualSha256": "7AE14573FEDD735B56B8A891D219CC51E6DEAB9AAF06255146DB1292176DB9F1",
+        "match": true
+      },
+      {
+        "path": "github/libmpv/stream/stream_cb.c",
+        "expectedSha256": "F4AC10B24A940F8AF7F59B536FD47AE3B523DFAFB92C569D595A8883852B21B3",
+        "actualSha256": "F4AC10B24A940F8AF7F59B536FD47AE3B523DFAFB92C569D595A8883852B21B3",
+        "match": true
+      },
+      {
+        "path": "github/libmpv/stream/stream_file.c",
+        "expectedSha256": "B12610B676DD849D8C5ED1DF3E695BD3D2A5C833E4BA7AE70F018F8BF04229FE",
+        "actualSha256": "B12610B676DD849D8C5ED1DF3E695BD3D2A5C833E4BA7AE70F018F8BF04229FE",
+        "match": true
+      },
+      {
+        "path": "github/libmpv/player/client.c",
+        "expectedSha256": "63E4A13485EBB991BD21E1E907133E157D2B08BD62C24CC1BBEB174D4A5B7E76",
+        "actualSha256": "63E4A13485EBB991BD21E1E907133E157D2B08BD62C24CC1BBEB174D4A5B7E76",
+        "match": true
+      },
+      {
+        "path": "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/mpv-provenance-manifest.json",
+        "expectedSha256": "6E3EEB56A070F21F03BF7901C01D975F6C252A371235EDA54F20EF11695CD9C8",
+        "actualSha256": "6E3EEB56A070F21F03BF7901C01D975F6C252A371235EDA54F20EF11695CD9C8",
+        "match": true
+      },
+      {
+        "path": "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/provenance-evidence-envelope.json",
+        "expectedSha256": "ED641C5CF5663058D66EB702FE210F3CA238AD40496F856595553EE56CCD1733",
+        "actualSha256": "ED641C5CF5663058D66EB702FE210F3CA238AD40496F856595553EE56CCD1733",
+        "match": true
+      },
+      {
+        "path": "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/run-context-identity.json",
+        "expectedSha256": "9D1B59F2EAB9CFE103671C66F4CDF772C8426E6E5FBECB5B2BB7EE40E5FA5A79",
+        "actualSha256": "9D1B59F2EAB9CFE103671C66F4CDF772C8426E6E5FBECB5B2BB7EE40E5FA5A79",
+        "match": true
+      },
+      {
+        "path": "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/mpv-provenance-machine-verification.json",
+        "expectedSha256": "4D38FCC4ED96C52C4C10AABB5AE9BC43ED9CDD97A226621BBB96FC3CF8EF7EC0",
+        "actualSha256": "4D38FCC4ED96C52C4C10AABB5AE9BC43ED9CDD97A226621BBB96FC3CF8EF7EC0",
+        "match": true
+      },
+      {
+        "path": "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/packaged-libplayer-mpv-static-applicability.md",
+        "expectedSha256": "20059FCC2B28215D61F5023705DDC355A12426622CE64CAE3828A5C3966A6830",
+        "actualSha256": "20059FCC2B28215D61F5023705DDC355A12426622CE64CAE3828A5C3966A6830",
+        "match": true
+      },
+      {
+        "path": "docs/provenance/timeline-v2-stage0c/runs/20260825T111629Z/packaged-libmpv-static-contract.md",
+        "expectedSha256": "91738B76EAC0C6BCA519871FE3F547ECC1F8C8931FDE33E4067F03DE30EAF674",
+        "actualSha256": "91738B76EAC0C6BCA519871FE3F547ECC1F8C8931FDE33E4067F03DE30EAF674",
+        "match": true
+      },
+      {
+        "path": "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/current-head-libmpv-chain-binding.md",
+        "expectedSha256": "4BA5CB938D906315321FCAF7BFAB8F05D7268BAB96C7BCA4DB3354269E2CA1EF",
+        "actualSha256": "4BA5CB938D906315321FCAF7BFAB8F05D7268BAB96C7BCA4DB3354269E2CA1EF",
+        "match": true
+      },
+      {
+        "path": "docs/provenance/timeline-v2-stage0c/runs/20260825T132610Z/tool-sources/stage0c_common.py",
+        "expectedSha256": "D50E3478C52038BC05F0C2404CBC65BAC16BFFBCFB95ADAD7EF2F4601E5DBE0D",
+        "actualSha256": "D50E3478C52038BC05F0C2404CBC65BAC16BFFBCFB95ADAD7EF2F4601E5DBE0D",
+        "match": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/native-original.sh",
+        "expectedSha256": "97E2881A717BB68929EDD88C7572DBA7721E9ADB4431FE68224A984CEA8A4674",
+        "actualSha256": "97E2881A717BB68929EDD88C7572DBA7721E9ADB4431FE68224A984CEA8A4674",
+        "match": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/native-identity.json",
+        "expectedSha256": "734D7A1C38598A891F0BEB9ED34B428B8CD96D47BB20499ACA05ECA6A37AF3AE",
+        "actualSha256": "734D7A1C38598A891F0BEB9ED34B428B8CD96D47BB20499ACA05ECA6A37AF3AE",
+        "match": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/gradle-execution-result.json",
+        "expectedSha256": "7449FD72551048D79305CB6D97E56F952DDFA0D6C2DD76B4A30D8B7E85A0D337",
+        "actualSha256": "7449FD72551048D79305CB6D97E56F952DDFA0D6C2DD76B4A30D8B7E85A0D337",
+        "match": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/artifacts.json",
+        "expectedSha256": "9309AFFD5F39C1F38D50A993FA281481A7A1173F7D96822ACF8F6D7C52756F2B",
+        "actualSha256": "9309AFFD5F39C1F38D50A993FA281481A7A1173F7D96822ACF8F6D7C52756F2B",
+        "match": true
+      }
+    ]
+  },
+  "createdAtUtc": "2026-10-22T08:47:56.8800759Z"
+}

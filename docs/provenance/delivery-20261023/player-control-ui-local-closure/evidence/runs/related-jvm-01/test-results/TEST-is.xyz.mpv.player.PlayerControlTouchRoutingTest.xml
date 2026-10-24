@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.PlayerControlTouchRoutingTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:13:40.230Z" hostname="PC-Qin" time="1.708">
+  <properties/>
+  <testcase name="postedWorkerFrames_hideDoesNotCancelExistingWorkOrReopenMedia" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.142"/>
+  <testcase name="presentation_normalDetailHideShowFade_keepsRealDispatchAndMediaBoundary" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.134"/>
+  <testcase name="pipPauseResumeAndStoppedExit_actualPresentationNeverLeaksControls" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.08"/>
+  <testcase name="actualRootPinchCancel_forcedHideMatchesOriginalCancel_andRepeatHideIsIdle" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.197"/>
+  <testcase name="oldFadeEndAndCancel_sameForeground_cannotHideNewPanelOrClearNewRun" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.068"/>
+  <testcase name="enterDownAcrossHideLockOrPanelSwitch_cannotActivateOldOrNewButton" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.105"/>
+  <testcase name="actualRootScrubCancel_forcedHideMatchesOriginalRestore_andIsNotRepeated" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.164"/>
+  <testcase name="detailVisible_realHideControlsHidesAllPanels" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.057"/>
+  <testcase name="realVideoListener_pipCancelsVideoOwnerAndPendingLongPress_once" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.111"/>
+  <testcase name="detailHeaderBlank_rootDispatchReachesRealPlayerExactlyOnce" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.054"/>
+  <testcase name="pausedGateAndDestroyedGate_rejectActualOldFadeCallbacksAndShowRequests" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.093"/>
+  <testcase name="lockAndRepeatedUnlock_hideImmediately_restoreSelectedDetailWithoutReopen" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.087"/>
+  <testcase name="visibleControlsAndStrip_consumeRealRootTouchWithoutFallingThroughToPlayer" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.084"/>
+  <testcase name="realVideoListener_lockCancelsVideoOwnerAndPendingLongPress_once" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.128"/>
+  <testcase name="visibleAndHiddenBack_closeRealControllerOnce_preserveIntentAndProductOff" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.083"/>
+  <testcase name="actualProductionCancel_preservesLastVideoPoint_withoutAddingSeekMovement" classname="is.xyz.mpv.player.PlayerControlTouchRoutingTest" time="0.121"/>
+  <system-out><![CDATA[UI_VIDEO_CANCEL pip=true ownerAfterHide=NONE speedEvents=[]
+UI_BLANK_DISPATCH point=2.0,626.0 detailTop=620 playerActions=[0, 1]
+UI_VIDEO_CANCEL pip=false ownerAfterHide=NONE speedEvents=[]
+UI_VIDEO_CANCEL_COORD production=false lastPoint=260,400 suffix=[(Finalize, 0.0)]
+UI_VIDEO_CANCEL_COORD production=true lastPoint=260,400 suffix=[(Finalize, 0.0)]
+]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

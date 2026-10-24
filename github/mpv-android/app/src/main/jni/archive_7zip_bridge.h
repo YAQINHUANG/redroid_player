@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace archive {
 
@@ -39,13 +40,13 @@ public:
             const ArchiveCancellationToken* cancellation = nullptr);
 
     ArchiveRemoteStatus open();
+    ArchiveRemoteStatus stat_open_handle(ArchiveRemoteStat* stat) const;
     ArchiveReadResult read(uint8_t* bytes, size_t requested);
     int seek(int64_t offset, int origin, uint64_t* new_position);
     ArchiveRemoteStatus close();
 
 private:
     ArchiveRemoteFileOps& ops_;
-    std::string path_;
     const ArchiveCancellationToken* cancellation_;
     ArchiveRemoteInputStream input_;
     uint64_t position_;
@@ -84,6 +85,56 @@ public:
 private:
     ArchiveRemoteFileOps& ops_;
 };
+
+#ifdef NASPLAYER_HOST_TEST
+enum ArchiveHostInputOperationKind {
+    ARCHIVE_HOST_INPUT_READ,
+    ARCHIVE_HOST_INPUT_SEEK,
+    ARCHIVE_HOST_INPUT_GET_SIZE,
+    ARCHIVE_HOST_INPUT_CANCEL,
+};
+
+struct ArchiveHostInputOperation {
+    ArchiveHostInputOperation()
+        : kind(ARCHIVE_HOST_INPUT_GET_SIZE), offset(0), origin(0), requested(0) {}
+    ArchiveHostInputOperationKind kind;
+    int64_t offset;
+    uint32_t origin;
+    uint32_t requested;
+};
+
+struct ArchiveHostInputObservation {
+    ArchiveHostInputObservation()
+        : code(ARCHIVE_EXTRACT_OK), com_result_available(false), com_result(0),
+          size_available(false), size(0), position_available(false), position(0),
+          bytes_available(false), bytes() {}
+    int code;
+    bool com_result_available;
+    int64_t com_result;
+    bool size_available;
+    uint64_t size;
+    bool position_available;
+    uint64_t position;
+    bool bytes_available;
+    std::vector<uint8_t> bytes;
+};
+
+// 返回探针准备状态；逐步结果只在对应 available 为真时可作为实测值。
+// READ 保留 COM 短读，SEEK 仅在成功时报告位置，CANCEL 使用现有操作令牌。
+// 每次至多 256 步，READ 请求合计至多 4 MiB。
+int archive_host_probe_raw_input(
+        ArchiveRemoteFileOps& ops, const ArchiveInspectRequest& request,
+        const std::vector<ArchiveHostInputOperation>& operations,
+        std::vector<ArchiveHostInputObservation>* observations);
+
+// Host 夹具只观察真实 COM 包装器；Android 产物不导出测试入口。
+int archive_host_probe_input_size(
+        ArchiveRemoteFileOps& ops, const std::string& path, uint64_t* size);
+int archive_host_probe_unlisted_volume(
+        ArchiveRemoteFileOps& ops, const ArchiveInspectRequest& request,
+        const std::string& requested_basename, const std::string& allowed_basename,
+        const ArchivePassword* password);
+#endif
 
 }  // namespace archive
 

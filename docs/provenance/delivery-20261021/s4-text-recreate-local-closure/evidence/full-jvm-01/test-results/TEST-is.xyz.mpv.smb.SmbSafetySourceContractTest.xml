@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbSafetySourceContractTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:22.615Z" hostname="PC-Qin" time="0.013">
+  <properties/>
+  <testcase name="storage identity keeps the SMB share root as an empty relative path" classname="is.xyz.mpv.smb.SmbSafetySourceContractTest" time="0.005"/>
+  <testcase name="SMB archive write handles request read attributes for transaction stat" classname="is.xyz.mpv.smb.SmbSafetySourceContractTest" time="0.002"/>
+  <testcase name="7zip input seek accepts an omitted output position" classname="is.xyz.mpv.smb.SmbSafetySourceContractTest" time="0.002"/>
+  <testcase name="native SMB path policy rejects reserved characters and unsafe components" classname="is.xyz.mpv.smb.SmbSafetySourceContractTest" time="0.001"/>
+  <testcase name="archive JNI declaration keeps the change time array in C linkage" classname="is.xyz.mpv.smb.SmbSafetySourceContractTest" time="0.001"/>
+  <testcase name="browser native operations initialize the local recovery directory" classname="is.xyz.mpv.smb.SmbSafetySourceContractTest" time="0.001"/>
+  <testcase name="native password bridge wipes the JNI input and its mutable copy" classname="is.xyz.mpv.smb.SmbSafetySourceContractTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

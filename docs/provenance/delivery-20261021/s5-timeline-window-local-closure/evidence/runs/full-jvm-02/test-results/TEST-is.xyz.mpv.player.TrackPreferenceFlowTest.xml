@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.TrackPreferenceFlowTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:41:20.068Z" hostname="PC-Qin" time="0.034">
+  <properties/>
+  <testcase name="人工外挂在当前会话出现后保存并在下一会话恢复" classname="is.xyz.mpv.player.TrackPreferenceFlowTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

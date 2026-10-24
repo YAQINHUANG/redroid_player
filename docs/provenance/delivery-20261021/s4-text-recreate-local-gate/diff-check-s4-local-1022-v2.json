@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--check",
+    "--",
+    "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+    "github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt",
+    "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+    "github/mpv-android/app/src/main/jni/smb_text_file.h",
+    "github/mpv-android/app/src/main/jni/main.cpp",
+    "github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp",
+    "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+    "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt",
+    "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt",
+    "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt",
+    "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTextRecoveryTest.kt"
+  ],
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "warning: in the working copy of 'github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/main/jni/main.cpp', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/main/jni/smb_text_file.cpp', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/main/jni/smb_text_file.h', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt', LF will be replaced by CRLF the next time Git touches it\n",
+  "allElevenPathsTrailingWhitespace": [],
+  "previousMetadataAttempt": "local-gate-helper-error-1022.json"
+}

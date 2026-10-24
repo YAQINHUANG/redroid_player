@@ -1,0 +1,432 @@
+{
+  "freezeReference": "C5-R1-NORMAL-REENTRY-20261021-32db9a04-V1",
+  "attemptSha256": "76c9b9aef4052166d3e0a3edfad696cba9544b2c7efafa4f0db5501a209c3ba0",
+  "receipts": [
+    {
+      "category": "pre_state",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "get-state"
+      ],
+      "startedMonotonicOffsetSeconds": 3.5999999454361387e-05,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 8,
+      "stdoutSha256": "5a49c5eb1807bf1dd12637504e6a6e49f1c9c4bce601ae34c9984843074b129c",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 0.03501059999962308
+    },
+    {
+      "category": "pre_user",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "shell",
+        "am",
+        "get-current-user"
+      ],
+      "startedMonotonicOffsetSeconds": 0.03502299999945535,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 3,
+      "stdoutSha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 0.5778504999998404
+    },
+    {
+      "category": "pre_android_id",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "shell",
+        "settings",
+        "--user",
+        "0",
+        "get",
+        "secure",
+        "android_id"
+      ],
+      "startedMonotonicOffsetSeconds": 0.5778613000002224,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 18,
+      "stdoutSha256": "ba79dfb1ac723078d31a78632d6263e2086505235c04bf53efac14559ddccf34",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 1.14733410000008
+    },
+    {
+      "category": "pre_boot",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "shell",
+        "cat",
+        "/proc/sys/kernel/random/boot_id"
+      ],
+      "startedMonotonicOffsetSeconds": 1.147430500000155,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 38,
+      "stdoutSha256": "6bd0adb79020045c9528b7e1fb33345c6c712776970f4f639b8aaa9646258573",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 2.394015500000023
+    },
+    {
+      "category": "pre_package_path",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "shell",
+        "pm",
+        "path",
+        "--user",
+        "0",
+        "is.xyz.mpv"
+      ],
+      "startedMonotonicOffsetSeconds": 2.3940254999997705,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 91,
+      "stdoutSha256": "2bd32977ce31cb5bfdad22603a5ca3970b27db0596b61370525aeeb50c249f30",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 3.2553594000000885
+    },
+    {
+      "category": "pre_package",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "dumpsys package is.xyz.mpv | grep -E '^[[:space:]]*(userId=|codePath=|versionCode=)'"
+      ],
+      "startedMonotonicOffsetSeconds": 3.2555936999997357,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 147,
+      "stdoutSha256": "be09f316ef2d7a6b84244a7ff893c2b8924b4edd1df6052d5e03f19517bd888f",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 4.69574349999948
+    },
+    {
+      "category": "pre_apk",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "stat -c '%d %i %s %Y %Z %f' '/data/app/~~6yJE5Dt6ML4GKiREhi5oKg==/is.xyz.mpv-if50g4udVf1WVhrzSlhceA==/base.apk' && sha256sum '/data/app/~~6yJE5Dt6ML4GKiREhi5oKg==/is.xyz.mpv-if50g4udVf1WVhrzSlhceA==/base.apk'"
+      ],
+      "startedMonotonicOffsetSeconds": 4.696163499999784,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 197,
+      "stdoutSha256": "3af6da85d6c903e6ab1e29e4a4201dd577c996cacc7c74261f2949338293ad5d",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 14.940682700000252
+    },
+    {
+      "category": "pre_local_meta",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "stat -c '%d %i %s %Y %Z %f' /data/user/0/is.xyz.mpv/no_backup/recovery-registry.bin && sha256sum /data/user/0/is.xyz.mpv/no_backup/recovery-registry.bin && stat -c '%d %i %s %Y %Z %f' /data/user/0/is.xyz.mpv/no_backup/recovery-registry.key && sha256sum /data/user/0/is.xyz.mpv/no_backup/recovery-registry.key && stat -c '%d %i %s %Y %Z %f' /data/user/0/is.xyz.mpv/no_backup/recovery-registry.lock && sha256sum /data/user/0/is.xyz.mpv/no_backup/recovery-registry.lock && stat -c '%d %i %s %Y %Z %f' /data/user/0/is.xyz.mpv/shared_prefs/smb_roots_manual.xml && sha256sum /data/user/0/is.xyz.mpv/shared_prefs/smb_roots_manual.xml"
+      ],
+      "startedMonotonicOffsetSeconds": 14.941006600000037,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 664,
+      "stdoutSha256": "142fef980c7a9783d660ad473ada9fbdf9b8e85892ffdc015c3ae55826608d30",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 16.034579699999995
+    },
+    {
+      "category": "pre_registry_a",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "head -c 584 /data/user/0/is.xyz.mpv/no_backup/recovery-registry.bin"
+      ],
+      "startedMonotonicOffsetSeconds": 16.034697799999776,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 583,
+      "stdoutSha256": "4cc74259c6c4ba93ea3af5f5d91d51214248b62cd7b65dfe54cd3b1139e728f4",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 16.70157240000026
+    },
+    {
+      "category": "pre_key_a",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "head -c 33 /data/user/0/is.xyz.mpv/no_backup/recovery-registry.key"
+      ],
+      "startedMonotonicOffsetSeconds": 16.701588599999923,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 32,
+      "stdoutSha256": "0023ecae865dedf0cb57974a2c8300b3ef60ef58a9d0903a9225de1780f4bfc4",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 17.328839199999493
+    },
+    {
+      "category": "pre_registry_b",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "head -c 584 /data/user/0/is.xyz.mpv/no_backup/recovery-registry.bin"
+      ],
+      "startedMonotonicOffsetSeconds": 17.328853600000002,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 583,
+      "stdoutSha256": "4cc74259c6c4ba93ea3af5f5d91d51214248b62cd7b65dfe54cd3b1139e728f4",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 17.857111899999836
+    },
+    {
+      "category": "pre_key_b",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "head -c 33 /data/user/0/is.xyz.mpv/no_backup/recovery-registry.key"
+      ],
+      "startedMonotonicOffsetSeconds": 17.85712390000026,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 32,
+      "stdoutSha256": "0023ecae865dedf0cb57974a2c8300b3ef60ef58a9d0903a9225de1780f4bfc4",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 18.521740600000157
+    },
+    {
+      "category": "pre_local_meta_after",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "stat -c '%d %i %s %Y %Z %f' /data/user/0/is.xyz.mpv/no_backup/recovery-registry.bin && sha256sum /data/user/0/is.xyz.mpv/no_backup/recovery-registry.bin && stat -c '%d %i %s %Y %Z %f' /data/user/0/is.xyz.mpv/no_backup/recovery-registry.key && sha256sum /data/user/0/is.xyz.mpv/no_backup/recovery-registry.key && stat -c '%d %i %s %Y %Z %f' /data/user/0/is.xyz.mpv/no_backup/recovery-registry.lock && sha256sum /data/user/0/is.xyz.mpv/no_backup/recovery-registry.lock && stat -c '%d %i %s %Y %Z %f' /data/user/0/is.xyz.mpv/shared_prefs/smb_roots_manual.xml && sha256sum /data/user/0/is.xyz.mpv/shared_prefs/smb_roots_manual.xml"
+      ],
+      "startedMonotonicOffsetSeconds": 18.521953599999506,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 664,
+      "stdoutSha256": "142fef980c7a9783d660ad473ada9fbdf9b8e85892ffdc015c3ae55826608d30",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 19.134896200000185
+    },
+    {
+      "category": "pre_epoch",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "shell",
+        "date",
+        "+%s.%N"
+      ],
+      "startedMonotonicOffsetSeconds": 19.1350096999995,
+      "timeoutSeconds": 15,
+      "exitCode": 0,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 22,
+      "stdoutSha256": "386126fa4587a2a37b763139c5722d8a9f95117d1add3a6736d386d00a186f61",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 19.61101729999973
+    },
+    {
+      "category": "pre_pid",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "shell",
+        "pidof",
+        "is.xyz.mpv"
+      ],
+      "startedMonotonicOffsetSeconds": 19.61115770000015,
+      "timeoutSeconds": 15,
+      "exitCode": 1,
+      "timedOut": false,
+      "factsValidated": true,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 19.999368499999946
+    }
+  ],
+  "apk": {
+    "identity": [
+      64768,
+      737043,
+      45380405,
+      1792403502,
+      1792403502
+    ],
+    "sha256": "abc6aa7c0a0921459d5df5af8f721be764c385a616c2732f192644528463080d",
+    "packagePathSha256": "4e935192420c84d34bc51f1a528c7f60c391babd98068f734b3d06078e4b3831"
+  },
+  "local": {
+    "metadata": [
+      {
+        "identity": [
+          64768,
+          707801,
+          583,
+          1792403687,
+          1792403687
+        ],
+        "sha256": "4cc74259c6c4ba93ea3af5f5d91d51214248b62cd7b65dfe54cd3b1139e728f4"
+      },
+      {
+        "identity": [
+          64768,
+          700051,
+          32,
+          1785983954,
+          1785983954
+        ],
+        "sha256": "0023ecae865dedf0cb57974a2c8300b3ef60ef58a9d0903a9225de1780f4bfc4"
+      },
+      {
+        "identity": [
+          64768,
+          700205,
+          0,
+          1785979809,
+          1785979809
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "identity": [
+          64768,
+          625809,
+          939,
+          1791867895,
+          1791867895
+        ],
+        "sha256": "e484bb3362d021e7fb154c03f170ba71b3f3f209a3bcb530faa5b21d64584998"
+      }
+    ],
+    "recordSha256": [
+      "6b006a96d6bf709482383ab5ec46f080e85d2e94480744ff1ddaae9da02c5612",
+      "99b4ae83cade3f49bcae9ea7159c52de4088d0609a06e6b21d5e0d5a904fd8ca",
+      "c114edb614c4cd25d4d33d84f18a5a5a77789991ec0bb753a1c80a2334a8e81a",
+      "f35869eefbe51a52846140686eea84a0b1e95537c1fae090a7de150b55ce2ad7"
+    ],
+    "registryRecordCount": 4,
+    "trustedRetainedSnapshot": true,
+    "hmacSchemaStable": true,
+    "orderedSubsetCandidate": true
+  },
+  "lowerEpoch": "1792550046.746829949"
+}

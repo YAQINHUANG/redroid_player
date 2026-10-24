@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T14:28:48.6727782Z",
+  "stage": "C6",
+  "scope": "X-7Z-SPLIT-STREAM-20261021-V1",
+  "freezeReference": "C5-7Z-SPLIT-STREAM-20261021-V1",
+  "freezeSha256": "C4C23D5B1A4DF0AC9A2F04D4E971C6797453B03CAF80BC1D3DFDEA4610810097",
+  "number": 24,
+  "url": "https://github.com/YAQINHUANG/redroid_player/issues/24",
+  "title": "[P2][7Z-SPLIT] 原始分卷仅按首卷读取，合法多卷解压失败",
+  "state": "OPEN",
+  "createExit": 0,
+  "readBackExit": 0,
+  "bodyEqualsSubmittedAfterLineEndingNormalization": true,
+  "submittedBodyPath": "tmp/data/delivery-20261021/sevenzip-split-stream/c6-issue-body.txt",
+  "submittedBodySha256": "F0193139A9CEF8A51A15C60A6C02743EDA6520BA60CD788EA26304327B6DBB34",
+  "closure": "Only C15, not closed by fix/push",
+  "c7": "PENDING_EXPLICIT_WRITER_HANDOFF",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

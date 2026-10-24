@@ -1,0 +1,117 @@
+{
+  "exitCode": 0,
+  "mode": "debug",
+  "nativeFresh": false,
+  "nativeSource": "S4_CLOSED_BUILD",
+  "originalSourceManifestPreserved": false,
+  "authorizedGeneratedDelta": [
+    {
+      "before": {
+        "path": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+        "bytes": 2315104,
+        "sha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3"
+      },
+      "after": {
+        "path": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+        "bytes": 2326048,
+        "sha256": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2"
+      }
+    }
+  ],
+  "zipUnchanged": true,
+  "buildInputsUnchangedAfterGradle": true,
+  "artifacts": [
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s6-thumbnail-isolation/android-debug-01/snapshot/github/mpv-android/app/build/outputs/apk/default/debug/app-default-universal-debug.apk",
+      "sha256": "749ee7c796cca191a5eb8967711cbbaf09f0451f709376760de709cc26fd5ad9",
+      "bytes": 45392228,
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "metadata": {
+        "variant": "defaultDebug",
+        "element": {
+          "type": "UNIVERSAL",
+          "filters": [],
+          "attributes": [],
+          "versionCode": 8046,
+          "versionName": "2026-04-25-release",
+          "outputFile": "app-default-universal-debug.apk"
+        }
+      },
+      "badgingVersionCode": "8046",
+      "badgingVersionName": "2026-04-25-release",
+      "native": {
+        "lib/arm64-v8a/libdatastore_shared_counter.so": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+        "lib/armeabi-v7a/libdatastore_shared_counter.so": "716c5d8d2cac8ca0edf65da8f139c7886b726ac79d542a14edeb94994ba6d3dc",
+        "lib/x86/libdatastore_shared_counter.so": "cd4a1649e2c8350703146f94a6ee2bf4c3c8c9f172159f805b61a4a2abdf0659",
+        "lib/x86_64/iHD_drv_video.so": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362",
+        "lib/x86_64/libavcodec.so": "557dac1b802b396bde39355a742e25bf17f05e7d2448f887c7bb41b6c97ee8c5",
+        "lib/x86_64/libavdevice.so": "34712337e697619f2aff874954ea432a99a9096b9c8335121d74683dcbfd4636",
+        "lib/x86_64/libavfilter.so": "2fa620ce443243d4e1868f0253fde1aa3b34086dc24a2e3f542ddb9742336cca",
+        "lib/x86_64/libavformat.so": "2ee4b63e612f1546eb69e9e8265511c55650c477a0a44fdc501c9df91131602f",
+        "lib/x86_64/libavutil.so": "fd38efa5a2094ed26db6ce8316a274164eaea65d2320a4797914b32a037878e2",
+        "lib/x86_64/libc++_shared.so": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3",
+        "lib/x86_64/libdatastore_shared_counter.so": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+        "lib/x86_64/libdrm.so": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe",
+        "lib/x86_64/libdrm_intel.so": "2a33235900a1dcf54513e2bbe4e66f971d7fda25f0560219404455956c3a9ff5",
+        "lib/x86_64/libigdgmm.so": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277",
+        "lib/x86_64/libmpv.so": "d06b50b33123e64c54f4190a97ef34e6b24be2e029383d4aa11595aacebab30d",
+        "lib/x86_64/libplayer.so": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2",
+        "lib/x86_64/libswresample.so": "9814682f72c6f4eff1ad3ed743059a302dfaeaf44d72d6fdb334e3b5e076c5b8",
+        "lib/x86_64/libswscale.so": "d863da77fa5eb88aa09532e67f32138cc330779428eee574b2b4752a9715216c",
+        "lib/x86_64/libva-drm.so": "fc115a9a6b40645849c6b111c0243eda6af9a4c9388f85602ff9f679b5372d82",
+        "lib/x86_64/libva.so": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f"
+      },
+      "accepted": false,
+      "reason": "UNIVERSAL_NOT_ACCEPTED",
+      "badging": "package: name='is.xyz.mpv' versionCode='8046' versionName='2026-04-25-release' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'\ninstall-location:'auto'\nsdkVersion:'23'\ntargetSdkVersion:'35'\nuses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='32'\nuses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='32'\nuses-permission: name='android.permission.READ_MEDIA_AUDIO'\nuses-permission: name='android.permission.READ_MEDIA_IMAGES'\nuses-permission: name='android.permission.READ_MEDIA_VIDEO'\nuses-permission: name='android.permission.INTERNET'\nuses-permission: name='android.permission.FOREGROUND_SERVICE'\nuses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'\nuses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'\nuses-permission: name='android.permission.POST_NOTIFICATIONS'\nuses-permission: name='is.xyz.mpv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'\napplication-label:'mpv'\napplication-label-af:'mpv'\napplication-label-am:'mpv'\napplication-label-ar:'mpv'\napplication-label-as:'mpv'\napplication-label-az:'mpv'\napplication-label-be:'mpv'\napplication-label-bg:'mpv'\napplication-label-bn:'mpv'\napplication-label-bs:'mpv'\napplication-label-ca:'mpv'\napplication-label-cs:'mpv'\napplication-label-da:'mpv'\napplication-label-de:'mpv'\napplication-label-el:'mpv'\napplication-label-en-AU:'mpv'\napplication-label-en-CA:'mpv'\napplication-label-en-GB:'mpv'\napplication-label-en-IN:'mpv'\napplication-label-en-XC:'mpv'\napplication-label-es:'mpv'\napplication-label-es-419:'mpv'\napplication-label-es-US:'mpv'\napplication-label-et:'mpv'\napplication-label-eu:'mpv'\napplication-label-fa:'ام‌پی‌وی'\napplication-label-fi:'mpv'\napplication-label-fr:'mpv'\napplication-label-fr-CA:'mpv'\napplication-label-gl:'mpv'\napplication-label-gu:'mpv'\napplication-label-hi:'mpv'\napplication-label-hr:'mpv'\napplication-label-hu:'mpv'\napplication-label-hy:'mpv'\napplication-label-in:'mpv'\napplication-label-is:'mpv'\napplication-label-it:'mpv'\napplication-label-iw:'mpv'\napplication-label-ja:'mpv'\napplication-label-ka:'mpv'\napplication-label-kk:'mpv'\napplication-label-km:'mpv'\napplication-label-kn:'mpv'\napplication-label-ko:'mpv'\napplication-label-ky:'mpv'\napplication-label-lo:'mpv'\napplication-label-lt:'mpv'\napplication-label-lv:'mpv'\napplication-label-mk:'mpv'\napplication-label-ml:'mpv'\napplication-label-mn:'mpv'\napplication-label-mr:'mpv'\napplication-label-ms:'mpv'\napplication-label-my:'mpv'\napplication-label-nb:'mpv'\napplication-label-nb-NO:'mpv'\napplication-label-ne:'mpv'\napplication-label-nl:'mpv'\napplication-label-or:'mpv'\napplication-label-pa:'mpv'\napplication-label-pl:'mpv'\napplication-label-pt:'mpv'\napplication-label-pt-BR:'mpv'\napplication-label-pt-PT:'mpv'\napplication-label-ro:'mpv'\napplication-label-ru:'mpv'\napplication-label-si:'mpv'\napplication-label-sk:'mpv'\napplication-label-sl:'mpv'\napplication-label-sq:'mpv'\napplication-label-sr:'mpv'\napplication-label-sr-Latn:'mpv'\napplication-label-sv:'mpv'\napplication-label-sw:'mpv'\napplication-label-ta:'mpv'\napplication-label-te:'mpv'\napplication-label-th:'mpv'\napplication-label-tl:'mpv'\napplication-label-tr:'mpv'\napplication-label-uk:'mpv'\napplication-label-ur:'mpv'\napplication-label-uz:'mpv'\napplication-label-vi:'mpv'\napplication-label-zh-CN:'mpv'\napplication-label-zh-HK:'mpv'\napplication-label-zh-TW:'mpv'\napplication-label-zu:'mpv'\napplication-icon-160:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-240:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-320:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-480:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-640:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-65534:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication: label='mpv' icon='res/mipmap-anydpi-v26/mpv_launcher_icon.xml' banner='res/mipmap-xhdpi-v4/ic_banner.png'\napplication-debuggable\nlaunchable-activity: name='is.xyz.mpv.home.HomeActivity'  label='文件' icon=''\nleanback-launchable-activity: name='is.xyz.mpv.home.HomeActivity'  label='文件' icon='' banner=''\nuses-library-not-required:'androidx.window.extensions'\nuses-library-not-required:'androidx.window.sidecar'\nfeature-group: label=''\n  uses-gl-es: '0x20000'\n  uses-feature-not-required: name='android.hardware.touchscreen'\n  uses-feature-not-required: name='android.software.leanback'\nmain\nother-activities\nother-receivers\nother-services\nsupports-screens: 'small' 'normal' 'large' 'xlarge'\nsupports-any-density: 'true'\nlocales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IN' 'en-XC' 'es' 'es-419' 'es-US' 'et' 'eu' 'fa' 'fi' 'fr' 'fr-CA' 'gl' 'gu' 'hi' 'hr' 'hu' 'hy' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mr' 'ms' 'my' 'nb' 'nb-NO' 'ne' 'nl' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'\ndensities: '160' '240' '320' '480' '640' '65534'\nnative-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'\n"
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s6-thumbnail-isolation/android-debug-01/snapshot/github/mpv-android/app/build/outputs/apk/default/debug/app-default-x86_64-debug.apk",
+      "sha256": "86d6b3cce87a7229e32c6cf563d4a29c26afa74171f200797dfd47a36fc41af9",
+      "bytes": 45384084,
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "metadata": {
+        "variant": "defaultDebug",
+        "element": {
+          "type": "ONE_OF_MANY",
+          "filters": [
+            {
+              "filterType": "ABI",
+              "value": "x86_64"
+            }
+          ],
+          "attributes": [],
+          "versionCode": 4046,
+          "versionName": "2026-04-25-release",
+          "outputFile": "app-default-x86_64-debug.apk"
+        }
+      },
+      "badgingVersionCode": "4046",
+      "badgingVersionName": "2026-04-25-release",
+      "native": {
+        "lib/x86_64/iHD_drv_video.so": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362",
+        "lib/x86_64/libavcodec.so": "557dac1b802b396bde39355a742e25bf17f05e7d2448f887c7bb41b6c97ee8c5",
+        "lib/x86_64/libavdevice.so": "34712337e697619f2aff874954ea432a99a9096b9c8335121d74683dcbfd4636",
+        "lib/x86_64/libavfilter.so": "2fa620ce443243d4e1868f0253fde1aa3b34086dc24a2e3f542ddb9742336cca",
+        "lib/x86_64/libavformat.so": "2ee4b63e612f1546eb69e9e8265511c55650c477a0a44fdc501c9df91131602f",
+        "lib/x86_64/libavutil.so": "fd38efa5a2094ed26db6ce8316a274164eaea65d2320a4797914b32a037878e2",
+        "lib/x86_64/libc++_shared.so": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3",
+        "lib/x86_64/libdatastore_shared_counter.so": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+        "lib/x86_64/libdrm.so": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe",
+        "lib/x86_64/libdrm_intel.so": "2a33235900a1dcf54513e2bbe4e66f971d7fda25f0560219404455956c3a9ff5",
+        "lib/x86_64/libigdgmm.so": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277",
+        "lib/x86_64/libmpv.so": "d06b50b33123e64c54f4190a97ef34e6b24be2e029383d4aa11595aacebab30d",
+        "lib/x86_64/libplayer.so": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2",
+        "lib/x86_64/libswresample.so": "9814682f72c6f4eff1ad3ed743059a302dfaeaf44d72d6fdb334e3b5e076c5b8",
+        "lib/x86_64/libswscale.so": "d863da77fa5eb88aa09532e67f32138cc330779428eee574b2b4752a9715216c",
+        "lib/x86_64/libva-drm.so": "fc115a9a6b40645849c6b111c0243eda6af9a4c9388f85602ff9f679b5372d82",
+        "lib/x86_64/libva.so": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f"
+      },
+      "accepted": true,
+      "reason": "X86_64_ONLY",
+      "badging": "package: name='is.xyz.mpv' versionCode='4046' versionName='2026-04-25-release' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'\ninstall-location:'auto'\nsdkVersion:'23'\ntargetSdkVersion:'35'\nuses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='32'\nuses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='32'\nuses-permission: name='android.permission.READ_MEDIA_AUDIO'\nuses-permission: name='android.permission.READ_MEDIA_IMAGES'\nuses-permission: name='android.permission.READ_MEDIA_VIDEO'\nuses-permission: name='android.permission.INTERNET'\nuses-permission: name='android.permission.FOREGROUND_SERVICE'\nuses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'\nuses-permission: name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'\nuses-permission: name='android.permission.POST_NOTIFICATIONS'\nuses-permission: name='is.xyz.mpv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'\napplication-label:'mpv'\napplication-label-af:'mpv'\napplication-label-am:'mpv'\napplication-label-ar:'mpv'\napplication-label-as:'mpv'\napplication-label-az:'mpv'\napplication-label-be:'mpv'\napplication-label-bg:'mpv'\napplication-label-bn:'mpv'\napplication-label-bs:'mpv'\napplication-label-ca:'mpv'\napplication-label-cs:'mpv'\napplication-label-da:'mpv'\napplication-label-de:'mpv'\napplication-label-el:'mpv'\napplication-label-en-AU:'mpv'\napplication-label-en-CA:'mpv'\napplication-label-en-GB:'mpv'\napplication-label-en-IN:'mpv'\napplication-label-en-XC:'mpv'\napplication-label-es:'mpv'\napplication-label-es-419:'mpv'\napplication-label-es-US:'mpv'\napplication-label-et:'mpv'\napplication-label-eu:'mpv'\napplication-label-fa:'ام‌پی‌وی'\napplication-label-fi:'mpv'\napplication-label-fr:'mpv'\napplication-label-fr-CA:'mpv'\napplication-label-gl:'mpv'\napplication-label-gu:'mpv'\napplication-label-hi:'mpv'\napplication-label-hr:'mpv'\napplication-label-hu:'mpv'\napplication-label-hy:'mpv'\napplication-label-in:'mpv'\napplication-label-is:'mpv'\napplication-label-it:'mpv'\napplication-label-iw:'mpv'\napplication-label-ja:'mpv'\napplication-label-ka:'mpv'\napplication-label-kk:'mpv'\napplication-label-km:'mpv'\napplication-label-kn:'mpv'\napplication-label-ko:'mpv'\napplication-label-ky:'mpv'\napplication-label-lo:'mpv'\napplication-label-lt:'mpv'\napplication-label-lv:'mpv'\napplication-label-mk:'mpv'\napplication-label-ml:'mpv'\napplication-label-mn:'mpv'\napplication-label-mr:'mpv'\napplication-label-ms:'mpv'\napplication-label-my:'mpv'\napplication-label-nb:'mpv'\napplication-label-nb-NO:'mpv'\napplication-label-ne:'mpv'\napplication-label-nl:'mpv'\napplication-label-or:'mpv'\napplication-label-pa:'mpv'\napplication-label-pl:'mpv'\napplication-label-pt:'mpv'\napplication-label-pt-BR:'mpv'\napplication-label-pt-PT:'mpv'\napplication-label-ro:'mpv'\napplication-label-ru:'mpv'\napplication-label-si:'mpv'\napplication-label-sk:'mpv'\napplication-label-sl:'mpv'\napplication-label-sq:'mpv'\napplication-label-sr:'mpv'\napplication-label-sr-Latn:'mpv'\napplication-label-sv:'mpv'\napplication-label-sw:'mpv'\napplication-label-ta:'mpv'\napplication-label-te:'mpv'\napplication-label-th:'mpv'\napplication-label-tl:'mpv'\napplication-label-tr:'mpv'\napplication-label-uk:'mpv'\napplication-label-ur:'mpv'\napplication-label-uz:'mpv'\napplication-label-vi:'mpv'\napplication-label-zh-CN:'mpv'\napplication-label-zh-HK:'mpv'\napplication-label-zh-TW:'mpv'\napplication-label-zu:'mpv'\napplication-icon-160:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-240:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-320:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-480:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-640:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication-icon-65534:'res/mipmap-anydpi-v26/mpv_launcher_icon.xml'\napplication: label='mpv' icon='res/mipmap-anydpi-v26/mpv_launcher_icon.xml' banner='res/mipmap-xhdpi-v4/ic_banner.png'\napplication-debuggable\nlaunchable-activity: name='is.xyz.mpv.home.HomeActivity'  label='文件' icon=''\nleanback-launchable-activity: name='is.xyz.mpv.home.HomeActivity'  label='文件' icon='' banner=''\nuses-library-not-required:'androidx.window.extensions'\nuses-library-not-required:'androidx.window.sidecar'\nfeature-group: label=''\n  uses-gl-es: '0x20000'\n  uses-feature-not-required: name='android.hardware.touchscreen'\n  uses-feature-not-required: name='android.software.leanback'\nmain\nother-activities\nother-receivers\nother-services\nsupports-screens: 'small' 'normal' 'large' 'xlarge'\nsupports-any-density: 'true'\nlocales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IN' 'en-XC' 'es' 'es-419' 'es-US' 'et' 'eu' 'fa' 'fi' 'fr' 'fr-CA' 'gl' 'gu' 'hi' 'hr' 'hu' 'hy' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mr' 'ms' 'my' 'nb' 'nb-NO' 'ne' 'nl' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'\ndensities: '160' '240' '320' '480' '640' '65534'\nnative-code: 'x86_64'\n"
+    }
+  ],
+  "devices": "NOT_RUN",
+  "releaseCandidate": "NOT_CREATED"
+}

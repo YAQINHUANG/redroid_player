@@ -1,0 +1,15 @@
+{
+  "gradle": "NOT_RUN",
+  "status": "PREPARATION_FAILED_STOPPED",
+  "candidate": "NOT_RUN",
+  "buildExitCode": 1,
+  "loopback": "NOT_RUN",
+  "ndkCompile": "NOT_RUN",
+  "cause": "Resolve-Path UNC .Path为provider-qualified路径，Convert-ToWslPath按drive路径误转换；需要.ProviderPath",
+  "fullQa": "NOT_RUN",
+  "nativeExitCode": 1,
+  "sourceWindow": "LOCKED_UNTIL_AFTER",
+  "releaseCheck": "NOT_RUN",
+  "firstError": "mktemp project_tmp含PowerShell provider前缀，错误映射到/mnt/e当前目录",
+  "successManifestCount": 0
+}

@@ -1,0 +1,127 @@
+{
+  "recordedAtUtc": "2026-10-20T07:07:38.0515645Z",
+  "status": "PASS_CONTRACT_AND_FINAL_TASK_OUTCOMES_ONLY",
+  "frozenContract": "C5第5节门3仅对目标App packaging附加UP-TO-DATE且QA/APK/全部Native原摘要不变要求，不等于每个日志行必须带UP-TO-DATE",
+  "initialGate": {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-tests-build\\testapk-green-01\\qa-task-gate.json",
+    "bytes": 1868,
+    "sha256": "8FB82112DF5CCBADAE17F0436225BFC1434DC026F92591C7F7D5F5CA8D2B5E64"
+  },
+  "originalGatePreserved": true,
+  "error": "把任务日志开始标题当成执行终态；同一任务后续终态明确UP-TO-DATE",
+  "processResourcesLines": [
+    "> Task :app:processDefaultQaResources",
+    "> Task :app:processDefaultQaResources UP-TO-DATE"
+  ],
+  "finalQaTasks": [
+    {
+      "task": ":app:bundleDefaultQaClassesToCompileJar",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:checkDefaultQaAarMetadata",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:compileDefaultQaJavaWithJavac",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:compileDefaultQaKotlin",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:compileDefaultQaNavigationResources",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:createDefaultQaCompatibleScreenManifests",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:dataBindingGenBaseClassesDefaultQa",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:dataBindingMergeDependencyArtifactsDefaultQa",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:extractDeepLinksDefaultQa",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:generateDefaultQaBuildConfig",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:generateDefaultQaResources",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:generateDefaultQaRFile",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:javaPreCompileDefaultQa",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:mapDefaultQaSourceSetPaths",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:mergeDefaultQaJniLibFolders",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:mergeDefaultQaNativeLibs",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:mergeDefaultQaResources",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:packageDefaultQaResources",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:parseDefaultQaLocalResources",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:preDefaultQaBuild",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:processDefaultQaMainManifest",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:processDefaultQaManifest",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:processDefaultQaManifestForPackage",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:processDefaultQaNavigationResources",
+      "finalOutcome": "UP-TO-DATE"
+    },
+    {
+      "task": ":app:processDefaultQaResources",
+      "finalOutcome": "UP-TO-DATE"
+    }
+  ],
+  "targetAppPackaging": "ABSENT_IN_GRAPH_AND_RUN",
+  "productionNativeRebuild": "ABSENT_IN_GRAPH_AND_RUN",
+  "protectedBindingsUnchanged": 2207,
+  "rerunForPassing": "NOT_RUN",
+  "taskLog": {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-tests-build\\testapk-green-01\\gradle.log",
+    "bytes": 4781,
+    "sha256": "94B28FDB3E6FEFA6DA8C34169D43D8CB1A61DD2FEE939A806F5DB3CD11D6D461"
+  }
+}

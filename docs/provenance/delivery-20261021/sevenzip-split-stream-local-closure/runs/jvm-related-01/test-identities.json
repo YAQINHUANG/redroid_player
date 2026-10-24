@@ -1,0 +1,447 @@
+[
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "target native index cannot be negative"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "普通文件输出不能成为另一个输出的父目录"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present path requires an entry"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope accepts existing directory target for directory merge"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "完整源索引不能重复或为负数"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "有效输出不可重复但跳过输出可重复且完整源元数据保留"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "有效计划必须与目标索引和路径一一对应"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope cannot contain duplicate parent paths"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope root must be a directory"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "directory parent cannot also be a regular file target with same identity"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present path requires valid storage identity"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present path requires available file identity"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "目录新建不能绑定现存普通文件也不能使用覆盖模式"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "所有计划包括跳过计划都须属于完整源索引并匹配目录类型"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present path rejects unknown file type"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "目录新建允许不存在或合并现存目录并保留完整父身份"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "directory parent and target at same path cannot have different storage identities"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present parent must belong to root storage"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope retains existing file target full version"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope cannot contain duplicate target native indices"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "目标目录及全部父前缀和显式目录本身必须有身份"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present target must belong to root storage"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present parent cannot also be an absent target at same path"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "重命名输出不能继承原文件覆盖授权"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "directory parent and target at same path cannot have different file identities"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "absent parent cannot also be a present target at same path"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "directory parent and target may have different size and timestamps for same identity"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "缺失时间戳能力仍合法并保留零刻度"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "absent path cannot carry an entry"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope accepts absent parents and a new target"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope root must be present"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "target path must match expected snapshot path"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope cannot contain duplicate target paths"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present regular file rejects negative size"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "载荷复制父目录和目标列表且禁止外部修改"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present parent must be a directory"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "close clears password and string does not contain secret"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "普通文件新建必须不存在而覆盖必须绑定现存普通文件"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "scope root must use root relative slash"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "空计划允许保留完整源条目而不携带目标授权"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "present path rejects symbolic link file type"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "planner rejects CREATE for an existing file without overwrite authorization"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "planner keeps SKIP after target disappears"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "planner creates safe paths and applies explicit conflict modes"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "planner rejects stale OVERWRITE after target disappears"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "planner rejects file directory type conflict and path outside destination"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "planner rejects duplicate paths and file ancestors inside the archive"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "缺少全分卷身份快照的清单必须拒绝"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "分卷身份错位多余未知类型和非法版本字段必须拒绝"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "严格清单只接受安全的字段类型和唯一 native index"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "畸形 JSON 重复索引负数和错误字段类型拒绝"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "清单字段失败提供不含路径内容的诊断"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "双卷快照必须完整且与卷顺序一一对应"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "任意 ZIP 分卷按 z01 排序并以 zip 入口"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "任意新旧 RAR 分卷定位首卷"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "跨根跨目录混合 basename 和未知扩展拒绝"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "同目录其他归档和隐藏临时卷不会进入所选族"
+  ],
+  [
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "任意 7z 分卷支持补零编号并定位 001"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "extractArchive cancelled while awaiting configuration gate never starts JNI"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "extractArchive keeps configuration stable until JNI returns and cancellation bypasses gate"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture accepts empty root name and queries every nested parent once"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "extractArchive forwards complete typed input and preserves native result"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "extractArchive releases configuration gate when JNI throws"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture cancellation during synchronous stat stops before next stat"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture cancellation while waiting for gate has no native side effects"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "inspectArchive forwards every enumerated volume in original order"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture rejects file parent and untrusted or cross storage directory identities"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "inspectArchive preserves invalid volume name error"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture rejects directory target parent identity change"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture releases configuration gate after invalid native response"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "typed extract rejects missing active authorization before native and leaves caller password"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "typed extract preserves real stat capture full source and transient password cleanup"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture preserves frozen overwrite file version without querying target"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture checks directory target used as parent by identity while preserving frozen version"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "inspectArchive parses manifest and keeps password out of task data"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture excludes skipped outputs from parent queries"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "extractArchive reloads latest configuration after waiting for writer gate"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "inspectArchive preserves invalid request error"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture rejects malformed stat JSON without interpreting not found fragments"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture still queries child prefixes after an absent ancestor"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "inspectArchive rejects unsafe path before JNI"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture rejects missing null or non string root name"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture uses same call error instead of stale global not found"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture rejects missing or coerced type and name fields"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture recognizes same call not found despite stale global network error"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture rejects explicit root not found without consulting global error"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture holds configuration gate across native stat and releases on success"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture checks standalone explicit directory target without child plan"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "capture waiting for configuration writer injects latest configuration"
+  ]
+]

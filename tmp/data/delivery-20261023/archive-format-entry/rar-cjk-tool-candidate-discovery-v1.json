@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-10-23",
+  "status": "READ_ONLY_NEW_PRECISE_SOURCE_CANDIDATE_NOT_FROZEN_NOT_DOWNLOADED",
+  "reason": "现有固定上游样本未提供已证明的中文密码RAR。完整交付仍需该项，不能把NOT_READY永久当作不可推进。此文件仅提出独立补充计划的精确工具候选，不扩大Issue26现Freeze。",
+  "officialDownloadPage": "https://www.rarlab.com/download.htm",
+  "observedStableEntry": "RAR for Linux x64 7.23, Command line only, Trial, 729 KB",
+  "exactCandidateUrl": "https://www.rarlab.com/rar/rarlinux-x64-723.tar.gz",
+  "webBinaryFetch": "网页click返回Unsupported content-type: application/x-gzip，已显示精确官方目标URL；没有下载到磁盘、取得SHA或运行二进制。",
+  "officialEula": "https://www.win-rar.com/winrarlicense.html?L=0",
+  "boundedLicenseFacts": [
+    "官方许可描述最长40天无收费测试期，之后继续使用须购买。当前未购买、未安装、未启动新试用。",
+    "不得拆件或把试用程序打入App/其它软件包；未来若准入，只保完整原包于D:/Dev工具缓存，自有受控目录运行，App不依赖它。",
+    "不重置试用、不寻找密钥/破解、不创建续期任务；如既有使用期限不允许则停止该工具链，不能私自付费。"
+  ],
+  "candidateUse": "受控官方原包在owned Linux目录免安装运行，仅用公开合成密码和自有明文创建RAR5多卷数据密码及头部密码夹具；expected始终来自创建前自有完整bytes。生成器外reference和实际Bridge结果分别记账。",
+  "requiredBeforeAnyAcquisitionOrUse": [
+    "Sol6.1 xhigh精确补充计划及作者外独审、Root新C4/C5；旧V2的付费RAR/未知工具限制不被本文件静默豁免。",
+    "固定工具版本/官方HTTPS来源和真实原包身份、包内许可/调用参数/Unicode编码、目录安全及准入检查；不伪填未取得的官方checksum。",
+    "精确工具缓存与owned运行/输出白名单、单重任务资源门、错密码/缺卷/取消/冲突/foreign字节保护；无新生产压缩算法或App依赖。"
+  ],
+  "execution": {
+    "toolDownload": "NOT_RUN",
+    "toolExecution": "NOT_RUN",
+    "fixtureGeneration": "NOT_RUN",
+    "productTests": "NOT_RUN",
+    "sourceModification": "NONE",
+    "deviceNasGit": "NOT_RUN"
+  }
+}

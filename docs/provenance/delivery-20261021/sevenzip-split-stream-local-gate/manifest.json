@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-22",
+      "change": "归档Root已接纳的Raw7z本地总门、作者外文档复审、V322/V16精确快照及同步验证证据；与既有767项Raw closure分开。"
+    }
+  ],
+  "scope": "X-7Z-SPLIT-STREAM-20261021-V1",
+  "freezeReference": "C5-7Z-SPLIT-STREAM-20261021-V1",
+  "purpose": "补充本地门证据与文档审查材料；不替换或修改产品证据closure。",
+  "status": "ROOT_LIMITED_LOCAL_SCOPE_COMPLETE_DEVICE_AND_GLOBAL_BLOCKED",
+  "rootAcceptance": {
+    "sourceWindow": "CLOSED_WRITER_RELEASED",
+    "sha256": "DD576E156755F059F99AFDA573D6FC2B55A7521EE9D600640F5E76D366D53609",
+    "verdict": "PASS_LIMITED_7Z_SPLIT_STREAM_LOCAL_SOFTWARE_AND_DOCUMENTS",
+    "scopeLocalSoftwareComplete": true,
+    "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/local-acceptance-v1.json",
+    "path": "evidence/local-acceptance-v1.json"
+  },
+  "independentDocumentReview": {
+    "sha256": "1718D7488AF9EE026809E4AC699F24451C6E3ADDD6DE514591E5F23441863842",
+    "verdict": "PASS_LIMITED_RAW7Z_FINAL_DOCUMENTS_AND_LOCAL_CLOSURE_0C_0R_0O",
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "sourcePath": "tmp/data/delivery-20261021/sevenzip-split-stream/independent-document-review-v1.json",
+    "path": "evidence/independent-document-review-v1.json"
+  },
+  "finalDocumentSnapshots": [
+    {
+      "version": "V322",
+      "archivePath": "snapshots/PROJECT-PROGRESS-V322.md",
+      "sha256": "1F7EA0961D1D227D00D434DFEFCB1810AE138F85B1A2078BDC5DE81140056770",
+      "sourcePath": "docs/PROJECT-PROGRESS.md"
+    },
+    {
+      "version": "V16",
+      "archivePath": "snapshots/delivery-remediation-plan-V16.md",
+      "sha256": "773FF61BC13D1940B530086FD5E326A1502BEC797BDCEDBB5AEFFA2FEB54B49A",
+      "sourcePath": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md"
+    }
+  ],
+  "upstreamRawClosure": {
+    "payloadIndexSha256": "ECFCAA36FD8448F5990EC00F062C8951556028758565D75C3E6A8BFBCCAA2FE2",
+    "manifestSha256": "CA0D397E1584790DF8A5BFC402E66CBD2319E4734870AC7E007DA543FBD89380",
+    "path": "docs/provenance/delivery-20261021/sevenzip-split-stream-local-closure",
+    "modifiedByThisArchive": false
+  },
+  "payloadIndex": {
+    "sha256": "DB6780155A0943C8F49DECA48741CAB42511FAD2C8CF82A9A195D4BC27866031",
+    "path": "payload-index.json",
+    "payloadCount": 16,
+    "payloadBytes": 380412.0
+  },
+  "copyVerification": {
+    "method": "Each source copied after destination-existence check; source and destination length and SHA-256 compared.",
+    "checkedFiles": 16,
+    "missing": 0,
+    "duplicateArchivePaths": false,
+    "unindexedFiles": 0,
+    "hashOrSizeMismatches": 0
+  },
+  "archivePreparation": {
+    "sourceDataChanged": false,
+    "recovery": "Inspected the new target: 0 files, no manifest or index. Repeated copies with an explicit destination-exists guard, then byte-verified all payloads.",
+    "initialAttempt": "Copy-Item was passed unsupported -NoClobber; PowerShell rejected it before the first payload copy."
+  },
+  "boundaries": {
+    "deviceTests": "NOT_RUN",
+    "zipRarSmb": "NOT_ESTABLISHED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "globalDelivery": "BLOCKED",
+    "deviceAcceptance": "BLOCKED",
+    "FINAL": "NOT_COMPLETED",
+    "RC": "NOT_COMPLETED"
+  },
+  "copiedPayloadExclusions": [
+    "APK",
+    "SO",
+    "JAR",
+    "ZIP",
+    "SDK/Gradle caches",
+    "build caches",
+    "private data"
+  ],
+  "actions": {
+    "NAS": "NOT_RUN",
+    "devices": "NOT_RUN",
+    "CodeGraph": "NOT_RUN",
+    "formalMarkdownModified": false,
+    "Git": "NOT_RUN",
+    "appOrTestsModified": false,
+    "testsOrBuildRun": false,
+    "existingRawClosureModified": false
+  }
+}

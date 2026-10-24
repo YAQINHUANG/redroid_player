@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.browser.BrowserEntryMetadataWiringTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:15:52.143Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="文件夹和文件的大小或数量与更新时间分列显示" classname="is.xyz.mpv.browser.BrowserEntryMetadataWiringTest" time="0.001"/>
+  <testcase name="目录行接入计数请求并在回收时取消" classname="is.xyz.mpv.browser.BrowserEntryMetadataWiringTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

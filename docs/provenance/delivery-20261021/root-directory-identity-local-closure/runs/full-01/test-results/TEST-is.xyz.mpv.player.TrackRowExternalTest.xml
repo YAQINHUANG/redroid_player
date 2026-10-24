@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.TrackRowExternalTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:28:16.734Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="external可设为true" classname="is.xyz.mpv.player.TrackRowExternalTest" time="0.001"/>
+  <testcase name="external默认为false" classname="is.xyz.mpv.player.TrackRowExternalTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

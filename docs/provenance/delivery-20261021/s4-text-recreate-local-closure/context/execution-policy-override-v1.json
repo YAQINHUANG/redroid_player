@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T12:56:46.9790723Z",
+  "source": "用户本轮提供的新AGENTS.md instructions，明确替换此前AGENTS指令",
+  "rule": "默认使用Codex原生终端配合rg、rg --files检索代码，并阅读源码核对调用关系；不自动初始化或同步CodeGraph，保留已有.codegraph数据",
+  "effective": "即刻生效；覆盖历史计划/冻结中自动CodeGraph步骤，但不改变产品/数据/测试/设备/Git门",
+  "previousActions": "此前按旧指令完成的CodeGraph检查/同步保留历史证据，不回改、不删除索引",
+  "currentFile": "AGENTS.md未获本条消息的文件编辑要求，不擅改实体文件或当前测试源码身份",
+  "future": "所有writer/test/doc/reviewer使用原生终端和rg，不再自动Graph/sync，不修LSP；其余模型分工/常规Git授权及安全边界保留"
+}

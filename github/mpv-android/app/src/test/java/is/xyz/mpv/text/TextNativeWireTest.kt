@@ -15,6 +15,22 @@ import java.nio.ByteOrder
 
 class TextNativeWireTest {
     @Test
+    fun absentVersionEncodingIsExactlyTheEmpty163ByteAuthorization() {
+        org.junit.Assert.assertArrayEquals(
+            ByteArray(163), TextNativeWire.encodeVersion(TextVersion(TextPresence.ABSENT, null))
+        )
+        val present = TextNativeWire.encodeVersion(TextVersion(TextPresence.PRESENT, fingerprint()))
+        assertEquals(163, present.size)
+        assertEquals(1.toByte(), present[0])
+        assertEquals(SmbWireFileType.REGULAR_FILE.wireValue.toByte(), present[1])
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun absentAuthorizationCannotCarryAnOldPresentFingerprint() {
+        TextNativeWire.encodeVersion(TextVersion(TextPresence.ABSENT, fingerprint()))
+    }
+
+    @Test
     fun `valid read wire preserves stable fingerprint and bytes`() {
         val version = TextVersion(TextPresence.PRESENT, fingerprint())
         val raw = ByteArray(171 + 3)

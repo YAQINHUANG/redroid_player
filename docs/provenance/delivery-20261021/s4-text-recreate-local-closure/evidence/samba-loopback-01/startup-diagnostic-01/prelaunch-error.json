@@ -1,0 +1,13 @@
+{
+  "classification": "DIAGNOSTIC_HELPER_PRE_LAUNCH_ENV_DIRECTORY_CREATION_ERROR",
+  "outerExit": 1,
+  "error": "FileExistsError: [Errno 17] File exists: startup-diagnostic-01/temp",
+  "source": "diagnose_s4_samba_v2.py:28 q=D/n;q.mkdir();env[k]=str(q)",
+  "reason": "TMPDIR/TMP/TEMP share same owned directory; repeated mkdir without exist_ok",
+  "daemonPopenReached": false,
+  "diagnosticDaemonLaunches": 0,
+  "productTestsRun": false,
+  "configModified": false,
+  "originalLogsModified": false,
+  "partialOwnedOutput": "PRESERVED_NO_OVERWRITE"
+}

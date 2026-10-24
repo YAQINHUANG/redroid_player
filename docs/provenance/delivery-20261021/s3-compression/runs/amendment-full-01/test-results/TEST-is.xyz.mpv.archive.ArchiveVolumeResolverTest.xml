@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.archive.ArchiveVolumeResolverTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:46:54.204Z" hostname="PC-Qin" time="0.004">
+  <properties/>
+  <testcase name="任意 ZIP 分卷按 z01 排序并以 zip 入口" classname="is.xyz.mpv.archive.ArchiveVolumeResolverTest" time="0.002"/>
+  <testcase name="任意新旧 RAR 分卷定位首卷" classname="is.xyz.mpv.archive.ArchiveVolumeResolverTest" time="0.001"/>
+  <testcase name="跨根跨目录混合 basename 和未知扩展拒绝" classname="is.xyz.mpv.archive.ArchiveVolumeResolverTest" time="0.0"/>
+  <testcase name="同目录其他归档和隐藏临时卷不会进入所选族" classname="is.xyz.mpv.archive.ArchiveVolumeResolverTest" time="0.001"/>
+  <testcase name="任意 7z 分卷支持补零编号并定位 001" classname="is.xyz.mpv.archive.ArchiveVolumeResolverTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

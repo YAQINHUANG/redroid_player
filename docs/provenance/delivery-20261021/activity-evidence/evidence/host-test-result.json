@@ -1,0 +1,22 @@
+{
+  "status": "PURE_HOST_GREEN",
+  "tests": 4,
+  "elapsedSeconds": 0.083,
+  "exitCode": 0,
+  "command": "C:/Users/huang/AppData/Local/Programs/Python/Python313/python.exe -B -m unittest discover -s . -p test_read_activity_once.py -v",
+  "scriptSha256": "5097D45BE18E20CBA3D04E3BE25E5F1DE31FD1653841CE014280210F7DD35415",
+  "testSha256": "A7D5192AE4FA1FE4069E48E75F51855CE4C6C07A3E2FD28EB2FA28E7A56B2722",
+  "log": "tests/host-green.log",
+  "coverage": [
+    "Intent URI path credential and unknown state sentinel not in JSON",
+    "unknown component only UNKNOWN+SHA; declared component visible",
+    "Hist fields not borrowed; conflicting aliases remain UNKNOWN",
+    "unwrapped reference reports gate305 only; no business verdict"
+  ],
+  "limits": [
+    "4 pure excerpt groups only",
+    "execute_once fake-transport integration not run",
+    "real subprocess.run/Popen hard rejected",
+    "no old45/47 rerun, no Gradle/device/Git"
+  ]
+}

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" tests="41" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:38:50.001Z" hostname="PC-Qin" time="0.022">
+  <properties/>
+  <testcase name="target native index cannot be negative" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="普通文件输出不能成为另一个输出的父目录" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.002"/>
+  <testcase name="present path requires an entry" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="scope accepts existing directory target for directory merge" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="完整源索引不能重复或为负数" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="有效输出不可重复但跳过输出可重复且完整源元数据保留" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="有效计划必须与目标索引和路径一一对应" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.002"/>
+  <testcase name="scope cannot contain duplicate parent paths" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="scope root must be a directory" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="directory parent cannot also be a regular file target with same identity" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="present path requires valid storage identity" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="present path requires available file identity" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="目录新建不能绑定现存普通文件也不能使用覆盖模式" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="所有计划包括跳过计划都须属于完整源索引并匹配目录类型" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="present path rejects unknown file type" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="目录新建允许不存在或合并现存目录并保留完整父身份" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="directory parent and target at same path cannot have different storage identities" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="present parent must belong to root storage" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="scope retains existing file target full version" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="scope cannot contain duplicate target native indices" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="目标目录及全部父前缀和显式目录本身必须有身份" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="present target must belong to root storage" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="present parent cannot also be an absent target at same path" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="重命名输出不能继承原文件覆盖授权" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="directory parent and target at same path cannot have different file identities" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="absent parent cannot also be a present target at same path" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="directory parent and target may have different size and timestamps for same identity" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="缺失时间戳能力仍合法并保留零刻度" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="absent path cannot carry an entry" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="scope accepts absent parents and a new target" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="scope root must be present" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="target path must match expected snapshot path" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="scope cannot contain duplicate target paths" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="present regular file rejects negative size" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="载荷复制父目录和目标列表且禁止外部修改" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="present parent must be a directory" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="close clears password and string does not contain secret" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="普通文件新建必须不存在而覆盖必须绑定现存普通文件" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.001"/>
+  <testcase name="scope root must use root relative slash" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="空计划允许保留完整源条目而不携带目标授权" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <testcase name="present path rejects symbolic link file type" classname="is.xyz.mpv.archive.ArchiveExecutionPayloadTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

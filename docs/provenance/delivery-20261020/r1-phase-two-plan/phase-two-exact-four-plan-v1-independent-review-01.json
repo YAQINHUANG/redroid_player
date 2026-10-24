@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-10-20T08:41:34.0282393+00:00",
+  "reviewer": "/root/r1_independent_sol61_xhigh_1020",
+  "authorOfReviewedV1": "/root/r1_skip_old_plan_sol61_xhigh_1020",
+  "authorExternal": true,
+  "planPath": "tmp/data/delivery-20261020/r1-process-rebind-plan/phase-two-exact-four-current-process-proposed-v1.json",
+  "planSha256": "80AC8E3F4B9885C3E2663CB2B3B926D0FB885A6AB5E97EC6AD9C5F726B5DAE65",
+  "decision": "CHANGES_REQUIRED_PLAN_ONLY_TWO_TIME_CONTRACT_REQUIRED",
+  "criticalCount": 0,
+  "requiredCount": 2,
+  "implementationAuthorizedByThisReview": false,
+  "deviceExecutionAuthorizedByThisReview": false,
+  "localSafetyMode": {
+    "decision": "IMPLEMENTABLE_IN_PRINCIPLE_AS_NEW_BOUNDED_LOCAL_READ_ONLY_SCOPE_AFTER_REQUIRED_REVISIONS_AND_NEW_FREEZE",
+    "terminalMissing": "可信历史batch终态缺失本身不必成为此新局部只读观察的永久硬阻断；但不能把terminal/idle改写为PASS，也不能借旧9073冻结运行",
+    "sourceBasis": [
+      "SmbMutationCoordinator.kt14–16：withDirectory使用rootId+规范化directory的共享Mutex；Service.kt39–57把recoverOne及其Registry清退整体放在对应D内",
+      "SmbRepository.kt103–148：recoverRecord在C内完成ensureNativeRootLocked及同步smbRecoverRecovery调用；故取得对应D再C后，该条原恢复与其Native段不能同时运行",
+      "原诊断逐条D→C后复核四记录/本地事实，marker精确路径只读、同handle前后身份/大小检查、SHA/HMAC鉴权后才查temp元数据，Native mutator不转发。允许每条当前事实，不能承诺四条全局原子快照",
+      "普通delete/rename/mkdir不持D且Native操作不一直持C；V1已如实承认。managerInstance只读快照+activeTaskId是局部排除已知业务的辅助，不能当持久禁入或全业务锁",
+      "其他目录恢复可能在C外完成Registry清退，导致本片前后/逐条摘要变化而拒绝；本片不得阻止、恢复、重建或清空该状态"
+    ],
+    "managerNonInitialization": "FileOperationService.managerInstance是现存可空Volatile静态字段；仅反射读取与现有manager.snapshot()/activeTaskId，不调用getManager/start/构造Repo/Manager/Service。null只能表示此进程尚无该manager，不能扩成全App/NAS无活动",
+    "cancellationCounterexample": "FileOperationManager.cancel先markCanceled，activeTaskId在executeTask返回后的finally才清空；V1同时要求状态列表无活动且activeTaskId为null，并测试CANCELED但仍active反例，是必要且正确的补充",
+    "concurrencyLimit": "manager首末快照不能阻止新任务或ABA，外部客户端更不受D/C约束；以新Freeze明确接受局部只读事实/变更即拒绝，不以该模式宣称全局idle/历史清退终态或未观测路径零变化",
+    "riskLevel": "可保持L2_BOUNDED_READONLY_TEST_INFRASTRUCTURE：仅测试适配和固定执行辅助，生产/Native核心/锁所有权/数据格式/恢复语义/写权限均不改。若整改需改生产锁或Native时钟/生命周期，必须重新审范围，不能在此L2文字下默许"
+  },
+  "findings": [
+    {
+      "id": "R1_EXPLICIT_BUDGET_CLAMP_HOST_WAIT_AND_POST_RESERVE",
+      "severity": "Required",
+      "locations": [
+        "budgetAndFreshness.deadlineClockConversion",
+        "budgetAndFreshness.perStep",
+        "budgetAndFreshness.instrumentationMaxMs",
+        "budgetAndFreshness.reservedPostcheckSeconds",
+        "singleEntrySequence.steps4–6"
+      ],
+      "problem": "V1写外部以剩余总预算生成deadlineElapsedRealtimeMs，目标又要求remaining<=120000，但未给出min(120000,remainingHost-20000)及正数门。快前验时剩余可能170秒，按字面目标会因>120秒拒绝；慢前验时若把全部剩余交给诊断会吃掉声明预留的20秒后验。同时所有命令<=15秒与同步am instrument -w可运行120秒的等待/首错逻辑未明确，容易让主机先超时而目标仍工作。",
+      "minimalRevision": "在V2写清一个实际使用的公式和阶段关系：诊断预算必须先扣20秒后验预留、再与120000上限取min且>0；device BOOTTIME/uptime映射使用这个预算并保守扣传输/处理耗时。明确am instrument -w是单独有界等待例外，或保持15秒并相应缩短目标诊断预算；二者任选技术可行的一套，主机等待/目标截止/总180秒/后验预留不得互相矛盾。既有15秒只读命令、最旧receipt<=60秒和首错停止保持。",
+      "requiredTests": [
+        "很快前验仍有>120秒总剩余时不会产生超120秒参数或错误延长",
+        "临近剩余<=20秒拒绝且零附加；边界20秒以上保留实际后验预算",
+        "显式主机等待与目标预算组合的成功/超时例，证明超时不重发、不假称同步JNI被取消",
+        "本机时钟回拨/旧receipt改summary、安装与重验耗时均不能重置或增加剩余预算"
+      ],
+      "newProductionOrNativeChangesRequired": false
+    },
+    {
+      "id": "R2_SCOPE_ELAPSED_DEADLINE_TO_ENTRY_NOT_INFLIGHT_NATIVE_INTERNAL_IO",
+      "severity": "Required",
+      "locations": [
+        "budgetAndFreshness.suspendCounterexample",
+        "budgetAndFreshness.endOfWindow",
+        "budgetAndFreshness.deadlineClockConversion",
+        "testsRequired.deadline转换"
+      ],
+      "problem": "现Native now_ms/ReadOnlyOps.expired只读steady_clock/MONOTONIC。V1虽承认已进入同步JNI不保证取消，但同时说elapsed到期不得下一Native I/O、并要求elapsed过期而uptime未到的零新I/O测试。若suspend发生在已进入JNI内，BOOTTIME会越界而MONOTONIC尚未到期；未改Native的pread/stat循环仍可能开始后续底层只读ops。Kotlin返回后才发现elapsed过期，不能倒推内部I/O已按BOOTTIME停止。",
+      "minimalRevision": "保持Native四文件不改的最小方案：明确新elapsed/host门只保证不再启动下一条设备步骤或下一次JNI；进入中的同步JNI按原MONOTONIC截止继续/清理，可能超过BOOTTIME绝对deadline，晚返回整体UNKNOWN，不能宣传绝对180秒内已无底层调用。Native已开handle必要close/wipe仍必须执行。若坚持对在途JNI内部ops也提供BOOTTIME硬截止，当前“不改Native”白名单无法证明，须另审范围而不能靠Kotlin检查补成PASS。",
+      "requiredTests": [
+        "suspend发生在JNI前：elapsed过期且uptime未过仍拒绝进入JNI",
+        "suspend发生在模拟已进入的同步JNI内：允许描述其原MONOTONIC行为，返回后必须UNKNOWN且零后续JNI/采样",
+        "原Native MONOTONIC截止/清理既有有限结果保留，不把新Kotlin测试冒称修改了Native内部时钟",
+        "返回晚或主机等待超时后不重试/不强杀App，不把未拿到后验写成完成"
+      ],
+      "newProductionOrNativeChangesRequired": false
+    }
+  ],
+  "acceptedPlanElements": [
+    "新PID55760/startTicks6527092/UID10100/user0/boot/cmdline同时绑定源码冻结值、真实值和参数值；不开放任意PID，不选新PID继续",
+    "现存四条/583/原Registry SHA/四摘要和配置939/ABC6保持固定；0–3及任何新/变更/重排条目均停止，不建通用子集平台",
+    "old08:01:58/window02/window03/mtime/summary生成时刻均不得转成fresh；同一新控制入口直接持有actual receipts并核最旧事实60秒限制",
+    "单个固定组合入口+离线fake transport，设备前x消费，重复/并发/损坏锁保守拒绝；安装只限新test APK，原App不重装、不启动，安装前后同进程漂移即停",
+    "摘要锁定原collector并AST只抽取clear_buffer/validate_retained_registry纯函数，测试不执行module顶层main，可复用原parser且不信旧总PASS作业务准入；key/raw只在内存受控处理，不落敏感正文",
+    "原MpvApp/Registry/borrowed DAO/classloader、NOLOAD/唯一已加载libplayer/libc++、D→C、只读flags、2MiB/256KiB/零temp pread/鉴权前零映射路径访问和close/wipe不得删",
+    "共用Kotlin实际行为测试、原43 parser例、受影响构建/标准APK/源工件/作者外复审、新fresh设备准入均未运行，不能从旧有限Host/ELF/APK结果提前记设备PASS"
+  ],
+  "window03Use": "仅只读其已封存summary并核SHA D8D4E416...39C905：小数秒-T仍零日志，terminal继续UNKNOWN；本轮没有扩展调查或再取日志",
+  "requiredNext": "作者修订V2逐条关闭R1/R2→作者外复审→root C4及单独phaseTwo C5，再实施；本V1不能直接Freeze或运行",
+  "originalBootAndOtherGates": "原BOOT fresh未证/终态UNKNOWN维持；marker未读，incomplete/index0根因UNKNOWN；R1/typedJNI/S2/RC/最终交付均未通过",
+  "reviewerActions": "只读指定方案/实际源/03summary，写本机器JSON；无ADB/实现/构建/测试/Git/正式文档编辑",
+  "evidenceBindings": [
+    {
+      "path": "tmp/data/delivery-20261020/r1-process-rebind-plan/phase-two-exact-four-current-process-proposed-v1.json",
+      "bytes": 22795,
+      "sha256": "80AC8E3F4B9885C3E2663CB2B3B926D0FB885A6AB5E97EC6AD9C5F726B5DAE65"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbMutationCoordinator.kt",
+      "bytes": 815,
+      "sha256": "FA86B55B51D780EDFAA70D659BC81DD5C9EC7C60859069D8C2752AD9C06157F9"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbConfigRuntimeGate.kt",
+      "bytes": 607,
+      "sha256": "3765ECDA8777582C0780801EB18664BE81A668DD0AE7849562E8FA63EF3E8E03"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt",
+      "bytes": 5814,
+      "sha256": "31683307AB59708E2054016F82167E901C81F0649670EF777C6031A36178098C"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "bytes": 72408,
+      "sha256": "7487FB165FA1223E1758667A625A6133565AFE25B8952A7DB20B698FE7A2EBF4"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationService.kt",
+      "bytes": 6178,
+      "sha256": "5EE35A544613CCB02B9387FB396A4B481C8C1DD88D50EC50832EE64282DCF5F6"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt",
+      "bytes": 49616,
+      "sha256": "A8F98A23553D8FD3E9FE5B6846AD6F41EDD3654CB76C87F70E1212B255AEAA06"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt",
+      "bytes": 3023,
+      "sha256": "20B50B2C50CB6D9EE652C3866EF61C7BF9A77ECDFD13CF7E2D7C972A5DD15289"
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+      "bytes": 17414,
+      "sha256": "C9EFEFD97324B70B89A5655D611E84B11513DAF0218AD2A5999B4008B6E2907C"
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+      "bytes": 6869,
+      "sha256": "0FB4F34AA4022C41DB041B805B23CCD33AB142F4A2D8F74E9F11886BAF8F872F"
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.cpp",
+      "bytes": 23181,
+      "sha256": "785A18B5FD49735B0CDD099ABCE63FED528571F0D34B9679FB0BC251610CF203"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-device-preflight-01/verify_retained_snapshot.py",
+      "bytes": 17546,
+      "sha256": "C2C74F2BA6A78FFE795D1E85E65761916B7C421E537DC964C6179EDB893019D7"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-19-r1-retained-readonly-diagnosis-plan.md",
+      "bytes": 12209,
+      "sha256": "7E6953A6C0FA5A8FD9F0B10FB12131CAA555E1D3415725B2B345A40905DF1DE4"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-process-rebind-plan/normal-boot-and-conditional-diag-rebind-proposed-v2.json",
+      "bytes": 16559,
+      "sha256": "5B8E3E104D201E38FB675F86D0575B08010A60E5964BBF7437B60D8791562800"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-03/readonly-window-summary-01.json",
+      "bytes": 2131,
+      "sha256": "D8D4E41666165A57706E4984FDC5D8C7251B80D9B54AA4A55E3DF1838C39C905"
+    }
+  ]
+}

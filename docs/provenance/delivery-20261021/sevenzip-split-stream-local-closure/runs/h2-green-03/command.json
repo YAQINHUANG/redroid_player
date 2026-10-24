@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "bash",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+    "--filter",
+    "archive_inspect"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/snapshot",
+  "environment": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/home",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/temp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/temp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/temp",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-03/xdg-data"
+  },
+  "startedEpoch": 1792594481.7186658,
+  "runnerSha256": "a6d496da91926f4e99c0cfd3bbde143980ed99cbc159ad42f434b3fdc428ddf9",
+  "sourceManifestSha256": "c6c30d9d221e14529b853f305b2789f99acf325d1676f1052cb4e8108b687360"
+}

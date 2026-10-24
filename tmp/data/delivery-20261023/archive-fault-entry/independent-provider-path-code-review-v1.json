@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "G1-PROVIDER-PATH-INDEPENDENT-CODE-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "revisionHistory": [{"version": "V1", "date": "2026-10-23", "change": "只核 QA01 具体准备故障的 ProviderPath、精确 stage02 与必要实际路径控制差分。"}],
+  "reviewer": "/root/timeline_seek_completion_plan_sol61_xhigh_1023",
+  "modelRequested": "gpt-6.1-sol xhigh",
+  "independence": "未实施本次三路径修复；沿此前作者外代码审核身份，只新增此报告。",
+  "authority": "tmp/data/delivery-20261023/archive-fault-entry/qa01-provider-path-fix-go-v1.json",
+  "freezeReference": "C5-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1",
+  "sourceLock": "tmp/data/delivery-20261023/archive-fault-g1-validation/provider-path-fix-01/source-lock-v1.json",
+  "diff": "tmp/data/delivery-20261023/archive-fault-g1-validation/provider-path-fix-01/diff.patch",
+  "verdict": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "status": "PASS_LIMITED_PROVIDER_PATH_AND_EXACT_STAGE02_DELTA",
+    "qualification": "只关闭本次具体路径准备问题的代码/入口控制审核；原五R沿 independent-prebuild-code-review-v2.json 已关闭，不重开。不是 Native、APK、loopback 或设备 PASS，也不签新 Freeze/C4。"
+  },
+  "identityAndScope": {
+    "currentThreeFilesMatchLock": true,
+    "method": "一次核对三项当前字节数/SHA与新锁一致；未重哈希原生产/Host/JVM向量、SDK或全仓。",
+    "files": [
+      "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+      "github/mpv-android/app/src/test/scripts/archive_fault_runner_selftest.ps1",
+      "tmp/data/delivery-20261023/archive-fault-g1-validation/run_g1_native_v1.py"
+    ],
+    "unchangedRunnerSection": "将当前与 provider-path-fix-01/before/archive_fault_runner_selftest.ps1 的 Test-BuildContracts 函数范围排除后，剩余文本逐字符相等；36安装/runner用例段未改。未重新运行这36例。",
+    "excluded": "package/JVM helper 后续精确新包绑定、FORMAT两路径、High5、HostCPP/AndroidTest/SH/loopback均不在本次三源差分内，未扩审/改写。"
+  },
+  "checks": [
+    {
+      "id": "P01",
+      "status": "CLOSED",
+      "subject": "实际 filesystem ProviderPath 进入 UNC/WSL 转换",
+      "source": "build_archive_variants.ps1:42、50、128；Convert-ToWslPath 原实现保留",
+      "analysis": "根仓定位、UNC项目根定位和实际APK元素路径三处 Resolve-Path 结果改取 ProviderPath，避免将 Microsoft.PowerShell.Core/FileSystem:: 前缀传给 System.IO.Path/GetFullPath 和原 UNC 转换。转换器仍按既有 UNC/drive 规则处理，不通过删除未知前缀或放宽路径规则逃过错误。ProviderPath 可能保留 ../..，原 Convert-ToWslPath 的 GetFullPath 会正规化，真实路径控制覆盖这一组合。",
+      "evidence": "g1-provider-contracts-12 的 actualUncSourceProviderPath 使用实际存在的 QA01 ext4 UNC 目录，断言旧 Path 有 FileSystem::、ProviderPath 无该前缀，调用当前 Convert-ToWslPath 后等于原 ext4 snapshot。actualApkMetadataProviderPath 读取旧UI实际 output-metadata.json 的唯一 UNIVERSAL 元素，再调用当前 Get-ElementPath/Convert-ToWslPath 验证真实APK路径。两例不是仅搜索源码或自造字符串映射。",
+      "boundary": "旧UI APK 只用作路径控制对象，不算本轮新工件或当前Native来源。"
+    },
+    {
+      "id": "P02",
+      "status": "CLOSED",
+      "subject": "精确新 stage02 一致且守卫没有放宽",
+      "source": "build_archive_variants.ps1:12、53；run_g1_native_v1.py:54；selftest Test-BuildContracts 的 stage fixture",
+      "analysis": "三处生产/准备映射一致固定 QaSeam→build-qa-02、Candidate→build-candidate-02、ReleaseCheck→build-release-02。原 Mode/stage/snapshot、环境文件目录、14项环境、source/package/hash、签名副本、最终source/SO守卫和不覆盖发布条件未变；未改成可任意提供run名或回用失败01。旧01失败证据原目录保留。",
+      "evidence": "原39入口行为门在新02 fixture重跑；三Mode合法组各通过，crossStage/wrongSnapshot/源包不等/越界或缺环境/签名错误/失败postguard等仍拒绝。结果41项中，仅两个真实路径阳性、允许的Candidate变化和三个Mode合法组被准入，无意外阳性。",
+      "boundary": "新02源包仍待Root协调FORMAT写窗后最终锁定；本报告不是准许在并发源码写窗中打包或启动heavy。"
+    },
+    {
+      "id": "P03",
+      "status": "CLOSED",
+      "subject": "实际控制复用当前函数，历史权限与失败分账",
+      "analysis": "selftest仍从当前build脚本AST提取真实函数，本次仅把 Convert-ToWslPath/Get-ElementPath 加入该既有列表、增加两真实UNC控制并替换02 fixture；36安装段未改。四个符号checker控制的函数SHA仍为 A6AE0AACE6E9DD12C670BC063F7478D5BE00326CCF12F9A15FC78476A63575E9，属于原工具控制，未借此重签产品Native。",
+      "authorityBoundary": "Root GO 明确记录第一次漏列selftest写窗、精确恢复、随后重新授权接入并新run；本次只接纳新授权后的 g1-provider-contracts-12，不倒签首次越窄窗41控制或改变原五R0R身份。"
+    }
+  ],
+  "readOnlyEvidence": {
+    "newRun": {
+      "summary": "github/mpv-android/app/build/archive-fault-selftest/g1-provider-contracts-12/result.json",
+      "cases": "github/mpv-android/app/build/archive-fault-selftest/g1-provider-contracts-12/build-contracts/result.json",
+      "status": "PASS_BUILD_CONTRACTS_ONLY",
+      "buildContractCases": 41,
+      "realAdbCalls": 0,
+      "symbolControl": "github/mpv-android/app/build/archive-fault-selftest/g1-provider-contracts-12/build-contracts/symbol-controls.json",
+      "symbolControlExitCode": 0,
+      "symbolControls": 4,
+      "actualNative": "NOT_RUN"
+    },
+    "qa01Failure": {
+      "classification": "tmp/data/delivery-20261023/archive-fault-g1-validation/build-qa-01/classified-result-v1.json",
+      "after": "tmp/data/delivery-20261023/archive-fault-g1-validation/build-qa-01/mirror-after-failure-validation.json",
+      "originalSource": "tmp/data/delivery-20261023/archive-fault-g1-validation/build-qa-01/original-source-validation.json",
+      "status": "PREPARATION_FAILED_STOPPED",
+      "outerExit": 1,
+      "nativeExit": 1,
+      "ndkCompile": "NOT_RUN",
+      "gradle": "NOT_RUN",
+      "successManifests": 0,
+      "sourceFiles": 2157,
+      "sourceMirrorAndPackageUnchanged": true,
+      "qualification": "只读取既有分类和后验原件；不把mktemp前置失败写成NDK编译失败，也不把新路径控制PASS倒灌给QA01。"
+    }
+  },
+  "remainingGates": [
+    "Root协调FORMAT闭窗、最终新包/源身份、精确空02 stage及资源/单heavy门后，方可按原合同继续构建。",
+    "真正Native、未strip/预处理/动态静态符号、APK/DEX/manifest隔离、实际签名/target/来源、loopback和完整JVM/设备验收仍按既有独立门记账。",
+    "本次路径控制只证明已识别Provider故障的修复可实施，不承诺后续构建必定成功；新首错必须保留并停止对应链。"
+  ],
+  "reviewerActions": {
+    "writes": ["tmp/data/delivery-20261023/archive-fault-entry/independent-provider-path-code-review-v1.json"],
+    "notRun": ["测试/编译/实际构建", "设备/NAS/Git", "下载/安装", "源码/helper/MD/第三方修改"]
+  },
+  "findings": [],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED_BY_THIS_REVIEW"
+}

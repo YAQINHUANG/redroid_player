@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:28:25.475Z" hostname="PC-Qin" time="0.257">
+  <properties/>
+  <testcase name="densityGesture_active_doesNotInvokeFrameSource" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.024"/>
+  <testcase name="scrub_active_doesNotInvokeFrameSource" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.02"/>
+  <testcase name="pausedDetail_emptyBucket_invokesFrameSourceOnceAndCaches" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.043"/>
+  <testcase name="pausedMini_emptyBucket_invokesFrameSourceOnceAndCaches" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.05"/>
+  <testcase name="mainGrabStillAbsentFromClasspath" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.044"/>
+  <testcase name="cancelDuringDensityGesture_discardsLateGrab" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.076"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

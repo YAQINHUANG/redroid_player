@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "bash",
+    "./gradlew",
+    ":app:testDefaultQaUnitTest",
+    "--offline",
+    "--no-daemon",
+    "--rerun-tasks",
+    "--no-build-cache",
+    "--no-configuration-cache",
+    "--max-workers=1",
+    "--info",
+    "--stacktrace",
+    "--tests",
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest.localCleanupLockRetainsCommittedWarning"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/snapshot/github/mpv-android",
+  "environment": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/home",
+    "GRADLE_USER_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/gradle-home",
+    "ANDROID_USER_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/android-user",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/xdg-data",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/tmp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/tmp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/tmp",
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-amd64",
+    "ANDROID_HOME": "/home/huang/android-sdk",
+    "ANDROID_SDK_ROOT": "/home/huang/android-sdk",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "JAVA_TOOL_OPTIONS": "-XX:+PerfDisableSharedMem -Djava.io.tmpdir=/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/tmp -Duser.home=/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/home -Drobolectric.offline=true -Drobolectric.dependency.dir=/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/r03-local-red-01/robolectric-jars"
+  },
+  "startEpoch": 1792603384.630261,
+  "runnerSha256": "3b15c1af4a2da33c8cd9d5b4a3e640adb376916b15ac14e88db745eec059d8d5"
+}

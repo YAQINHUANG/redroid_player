@@ -10,6 +10,7 @@ import android.widget.Toast
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.player.SeekController
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
 
@@ -38,6 +39,16 @@ class TimelineController(
     private val mediaAccessGeneration = AtomicLong(0L)
     @Volatile
     private var commandMediaGeneration = MpvCommandGate.currentMediaGeneration()
+    private val thumbnailOwnerId = UUID.randomUUID().toString()
+    private var playbackUriBound = false
+    @Volatile
+    private var thumbnailNamespace = "session"
+    private data class ThumbnailMediaIdentity(
+        val uri: String?,
+        val localGeneration: Long,
+        val commandGeneration: Long,
+        val namespace: String
+    )
     private var filmstripWorker: FilmstripThumbnailWorker? = null
     private var cacheFillActive: Boolean = false
     interface Host {
@@ -114,7 +125,7 @@ class TimelineController(
     private var playheadFramePosted: Boolean = false
     private var renderMode: TimelineRenderMode = TimelineRenderMode.CANVAS_A
     private var released = false
-    private val fillScheduler = IdleCurrentFrameFillScheduler()
+    private var fillScheduler = IdleCurrentFrameFillScheduler()
     private var lastObservedFillBucket: Long = Long.MIN_VALUE
     private var idleFillGeneration: Int = 0
     private val adjacentPlanner = PausedAdjacentFillPlanner(maxSlots = MAX_PAUSED_VISIBLE_FILL_SLOTS)
@@ -122,6 +133,7 @@ class TimelineController(
     private var pausedFillSeekInFlight: Boolean = false
     private var pausedFillSeekTimeout: Runnable? = null
     private var pausedFillCurrentSlot: ThumbSlot? = null
+    private var pausedFillIdentity: ThumbnailMediaIdentity? = null
 
     internal val uiRebindCountForTest: Int
         get() = uiRebindCount
@@ -771,15 +783,49 @@ class TimelineController(
         }
     }
 
+    private fun captureThumbnailIdentity() = ThumbnailMediaIdentity(
+        playbackUri, mediaAccessGeneration.get(), commandMediaGeneration, thumbnailNamespace
+    )
+
+    private fun isThumbnailIdentityCurrent(identity: ThumbnailMediaIdentity): Boolean =
+        !released && !mediaAccessSuspended &&
+            identity.localGeneration == mediaAccessGeneration.get() &&
+            identity.commandGeneration == commandMediaGeneration &&
+            identity.commandGeneration == MpvCommandGate.currentMediaGeneration() &&
+            identity.namespace == thumbnailNamespace && identity.uri == playbackUri
+
+    private fun thumbnailKey(bucket: Long, identity: ThumbnailMediaIdentity): ThumbnailCacheKey =
+        TimelineThumbnailKeys.forBucket(model, bucket, identity.namespace)
+
+    private fun cachedThumbnail(identity: ThumbnailMediaIdentity, key: ThumbnailCacheKey): Any? =
+        if (isThumbnailIdentityCurrent(identity)) memoryCache.get(key) else null
+
+    internal fun thumbnailKeyForTest(timeBucketSec: Long): ThumbnailCacheKey =
+        thumbnailKey(timeBucketSec, captureThumbnailIdentity())
+
+    private fun retireThumbnailNamespace() {
+        // 从未显式绑定媒体的旧夹具共享默认键，不能替其他持有者清理。
+        if (playbackUriBound) memoryCache.removeNamespace(thumbnailNamespace)
+    }
+
     private fun refreshSlotsFromCacheOnly() {
         slotRefreshCount++
+        val identity = captureThumbnailIdentity()
+        if (!isThumbnailIdentityCurrent(identity)) {
+            clearTimelineBitmaps()
+            return
+        }
         // plan 复用内部缓冲，这里立刻拷贝，避免后续绘制再次 plan 时内容被覆盖。
         val slots = planner.plan(model).toList()
         val map = HashMap<Long, Bitmap>()
         for (s in slots) {
-            val key = TimelineThumbnailKeys.forBucket(model, s.timeBucketSec)
-            val v = memoryCache.get(key) as? Bitmap
+            val key = thumbnailKey(s.timeBucketSec, identity)
+            val v = cachedThumbnail(identity, key) as? Bitmap
             if (v != null) map[s.timeBucketSec] = v
+        }
+        if (!isThumbnailIdentityCurrent(identity)) {
+            clearTimelineBitmaps()
+            return
         }
         host.miniStrip()?.setSlotBitmaps(map)
         host.detailStrip()?.setSlotBitmaps(map)
@@ -796,7 +842,7 @@ class TimelineController(
      * ≡ §3.0 硬条件：非 Scrub/Pinch/CommittingExact/operating；恢复后仍暂停（或 pause 事件权威）。
      */
     private fun canFillThumbnails(treatAsPaused: Boolean = false): Boolean {
-        if (mediaAccessSuspended) return false
+        if (!isThumbnailIdentityCurrent(captureThumbnailIdentity())) return false
         if (densityGestureActive) return false
         if (coordinator.scrubbingActive) return false
         if (exactInFlight) return false
@@ -832,8 +878,10 @@ class TimelineController(
         if (shouldSkipPlayingIdleFill(treatAsPaused)) {
             return false
         }
-        val key = TimelineThumbnailKeys.forBucket(model, bucket)
-        val cacheHit = memoryCache.get(key) != null
+        val identity = captureThumbnailIdentity()
+        val key = thumbnailKey(bucket, identity)
+        val cacheHit = cachedThumbnail(identity, key) != null
+        if (!isThumbnailIdentityCurrent(identity)) return true
         val nowMs = SystemClock.elapsedRealtime()
         val filmstripVisible = isFilmstripVisible()
         val decision = fillScheduler.decide(
@@ -862,23 +910,26 @@ class TimelineController(
         val commandGeneration = commandMediaGeneration
         idleGrabDispatcher.dispatch {
             val blocked = commandGeneration != MpvCommandGate.currentMediaGeneration() ||
+                !isThumbnailIdentityCurrent(identity) ||
                 gen != idleFillGeneration || densityGestureActive ||
                 operatingTimeline || coordinator.scrubbingActive || mediaAccessSuspended
             val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
             main.post {
-                applyIdleGrabResult(gen, captureBucket, key, raw, treatAsPaused)
+                applyIdleGrabResult(identity, gen, captureBucket, key, raw, treatAsPaused)
             }
         }
         return true
     }
 
     private fun applyIdleGrabResult(
+        identity: ThumbnailMediaIdentity,
         gen: Int,
         captureBucket: Long,
         key: ThumbnailCacheKey,
         raw: Bitmap?,
         treatAsPaused: Boolean = false
     ) {
+        if (!isThumbnailIdentityCurrent(identity) || gen != idleFillGeneration) return
         val nowMs = SystemClock.elapsedRealtime()
         val stale = gen != idleFillGeneration || densityGestureActive || operatingTimeline ||
             coordinator.scrubbingActive || exactInFlight
@@ -889,24 +940,27 @@ class TimelineController(
             return
         }
         val bmp = scaleToSlot(raw)
+        if (!isThumbnailIdentityCurrent(identity)) return
         memoryCache.put(key, bmp, bmp.byteCount)
         val paused = treatAsPaused || host.isPaused()
         // 正常播放不得进入 Idle grab；若晚到回调时已恢复播放，仅 upsert cache 命中绘制。
         if (paused) {
-            publishSlotBitmap(captureBucket, bmp)
+            publishSlotBitmap(identity, captureBucket, bmp)
         } else {
-            publishPlayingIdleBitmap(captureBucket, bmp)
+            publishPlayingIdleBitmap(identity, captureBucket, bmp)
         }
+        if (!isThumbnailIdentityCurrent(identity)) return
         fillScheduler.onGrabFinished(captureBucket, success = true, nowMs = nowMs)
         Log.d(PERF_TAG, "idleFill bucket=$captureBucket ok=true")
         maybeSchedulePausedAdjacentFill(treatAsPaused)
     }
 
-    private fun publishPlayingIdleBitmap(bucket: Long, bmp: Bitmap) {
-        publishSlotBitmap(bucket, bmp)
+    private fun publishPlayingIdleBitmap(identity: ThumbnailMediaIdentity, bucket: Long, bmp: Bitmap) {
+        publishSlotBitmap(identity, bucket, bmp)
     }
 
-    private fun publishSlotBitmap(bucket: Long, bmp: Bitmap) {
+    private fun publishSlotBitmap(identity: ThumbnailMediaIdentity, bucket: Long, bmp: Bitmap) {
+        if (!isThumbnailIdentityCurrent(identity)) return
         host.miniStrip()?.upsertSlotBitmap(bucket, bmp)
         host.detailStrip()?.upsertSlotBitmap(bucket, bmp)
     }
@@ -921,7 +975,6 @@ class TimelineController(
         )
         if (src.width == target.width && src.height == target.height) return src
         val scaled = Bitmap.createScaledBitmap(src, target.width, target.height, true)
-        if (scaled !== src) src.recycle()
         return scaled
     }
 
@@ -944,6 +997,7 @@ class TimelineController(
         pausedFillCurrentSlot = null
         if (!dispatchRestore) {
             val anchor = pausedFillSession.abandon()
+            pausedFillIdentity = null
             if (!cacheFillActive) setPausedAdjacentFillActive(false)
             host.hidePlayerFillFreeze()
             return anchor
@@ -995,32 +1049,43 @@ class TimelineController(
     private fun maybeSchedulePausedCacheFill(treatAsPaused: Boolean = false) {
         if (!canFillThumbnails(treatAsPaused) || !isFilmstripVisible()) return
         if (cacheFillActive || pausedFillSession.active || fillScheduler.isInFlight) return
-        val uri = playbackUri
+        val identity = captureThumbnailIdentity()
+        val uri = identity.uri
         if (uri.isNullOrEmpty()) return
         val worker = ensureFilmstripWorker() ?: return
         val visible = planner.plan(model, visibleOnly = true).toList()
         if (visible.isEmpty()) return
         val playheadBucket = planner.bucketFor(model, model.playheadT)
         val slots = adjacentPlanner.pickEmptyAdjacent(visible, playheadBucket) { b ->
-            memoryCache.get(TimelineThumbnailKeys.forBucket(model, b)) != null
+            cachedThumbnail(identity, thumbnailKey(b, identity)) != null
         }
-        if (slots.isEmpty()) return
+        if (slots.isEmpty() || !isThumbnailIdentityCurrent(identity)) return
+        val keys = slots.associate { it.timeBucketSec to thumbnailKey(it.timeBucketSec, identity) }
         cacheFillActive = true
         setPausedAdjacentFillActive(true)
         Log.d(PERF_TAG, "cacheFill enqueue n=${slots.size}")
         worker.enqueue(
             uri = uri,
             slots = slots,
-            onFrame = { slot, raw -> applyCacheFillFrame(slot, raw) },
+            onFrame = { slot, raw ->
+                applyCacheFillFrame(identity, slot, keys.getValue(slot.timeBucketSec), raw)
+            },
             onDone = {
-                cacheFillActive = false
-                if (!pausedFillSession.active) setPausedAdjacentFillActive(false)
+                if (isThumbnailIdentityCurrent(identity)) {
+                    cacheFillActive = false
+                    if (!pausedFillSession.active) setPausedAdjacentFillActive(false)
+                }
             }
         )
     }
 
-    private fun applyCacheFillFrame(slot: ThumbSlot, raw: Bitmap?) {
-        if (!canFillThumbnails() || densityGestureActive ||
+    private fun applyCacheFillFrame(
+        identity: ThumbnailMediaIdentity,
+        slot: ThumbSlot,
+        key: ThumbnailCacheKey,
+        raw: Bitmap?
+    ) {
+        if (!isThumbnailIdentityCurrent(identity) || !canFillThumbnails() || densityGestureActive ||
             coordinator.scrubbingActive || !host.isPaused()
         ) {
             return
@@ -1029,10 +1094,10 @@ class TimelineController(
             Log.d(PERF_TAG, "cacheFill bucket=${slot.timeBucketSec} ok=false")
             return
         }
-        val key = TimelineThumbnailKeys.forBucket(model, slot.timeBucketSec)
         val bmp = scaleToSlot(raw)
+        if (!isThumbnailIdentityCurrent(identity)) return
         memoryCache.put(key, bmp, bmp.byteCount)
-        publishSlotBitmap(slot.timeBucketSec, bmp)
+        publishSlotBitmap(identity, slot.timeBucketSec, bmp)
         Log.d(PERF_TAG, "cacheFill bucket=${slot.timeBucketSec} ok=true")
     }
 
@@ -1055,18 +1120,22 @@ class TimelineController(
     private fun maybeSchedulePausedSeekFill(treatAsPaused: Boolean = false) {
         if (!canFillThumbnails(treatAsPaused) || !isFilmstripVisible()) return
         if (pausedFillSession.active || fillScheduler.isInFlight || cacheFillActive) return
+        val identity = captureThumbnailIdentity()
         val visible = planner.plan(model, visibleOnly = true).toList()
         if (visible.isEmpty()) return
         val playheadBucket = planner.bucketFor(model, model.playheadT)
         val slots = adjacentPlanner.pickEmptyAdjacent(visible, playheadBucket) { b ->
-            memoryCache.get(TimelineThumbnailKeys.forBucket(model, b)) != null
+            cachedThumbnail(identity, thumbnailKey(b, identity)) != null
         }
+        if (!isThumbnailIdentityCurrent(identity)) return
         val start = pausedFillSession.tryStart(
             allowed = true,
             slots = slots,
             restoreT = model.playheadT
         )
         if (!start.accepted) return
+        pausedFillIdentity = identity
+        val gen = pausedFillSession.generation
         // 钉死 UI 游标锚点，避免后续 time-pos 回调把视口拖到邻槽。
         model.playheadT = start.restoreT
         playheadAnchorT = start.restoreT
@@ -1078,14 +1147,15 @@ class TimelineController(
         val commandGeneration = commandMediaGeneration
         idleGrabDispatcher.dispatch {
             val raw = if (commandGeneration != MpvCommandGate.currentMediaGeneration() ||
-                mediaAccessSuspended
+                !isThumbnailIdentityCurrent(identity) || gen != pausedFillSession.generation
             ) null else try {
                 frameSource.grabCurrentFrame(FILL_FREEZE_DIMENSION)
             } catch (_: Throwable) {
                 null
             }
             main.post {
-                if (mediaAccessSuspended || !pausedFillSession.active || densityGestureActive ||
+                if (!isThumbnailIdentityCurrent(identity) || gen != pausedFillSession.generation ||
+                    !pausedFillSession.active || densityGestureActive ||
                     coordinator.scrubbingActive || !host.isPaused()
                 ) {
                     return@post
@@ -1099,6 +1169,8 @@ class TimelineController(
     }
 
     private fun beginPausedFillSeek(slot: ThumbSlot) {
+        val identity = pausedFillIdentity ?: return
+        if (!isThumbnailIdentityCurrent(identity)) return
         pausedFillCurrentSlot = slot
         pausedFillSeekInFlight = true
         armPausedFillSeekTimeout()
@@ -1107,6 +1179,8 @@ class TimelineController(
     }
 
     private fun beginPausedFillRestoreSeek(tSec: Double) {
+        val identity = pausedFillIdentity ?: return
+        if (!isThumbnailIdentityCurrent(identity)) return
         pausedFillCurrentSlot = null
         pausedFillSeekInFlight = true
         armPausedFillSeekTimeout()
@@ -1114,6 +1188,8 @@ class TimelineController(
     }
 
     private fun dispatchPausedFillSeekCommand(tSec: Double) {
+        val identity = pausedFillIdentity ?: return
+        val gen = pausedFillSession.generation
         val mediaGeneration = mediaAccessGeneration.get()
         val commandGeneration = commandMediaGeneration
         val gestureEpoch = MpvCommandGate.currentGestureEpoch()
@@ -1122,22 +1198,38 @@ class TimelineController(
             gestureEpoch,
             block = {
                 if (released || mediaAccessSuspended ||
+                    !isThumbnailIdentityCurrent(identity) || gen != pausedFillSession.generation ||
                     mediaGeneration != mediaAccessGeneration.get() ||
                     densityGestureActive
                 ) return@executeForMediaAndGestureGeneration
                 try {
                     commandExecutor(arrayOf("seek", "$tSec", "absolute+exact"))
                 } catch (_: Throwable) {
-                    main.post { completePausedFillSeek(ok = false) }
+                    main.post {
+                        if (isThumbnailIdentityCurrent(identity) && gen == pausedFillSession.generation) {
+                            completePausedFillSeek(ok = false)
+                        }
+                    }
                 }
             },
-            onRejected = { main.post { completePausedFillSeek(ok = false) } }
+            onRejected = {
+                main.post {
+                    if (isThumbnailIdentityCurrent(identity) && gen == pausedFillSession.generation) {
+                        completePausedFillSeek(ok = false)
+                    }
+                }
+            }
         )
     }
 
     private fun armPausedFillSeekTimeout() {
         clearPausedFillSeekTimeout()
+        val identity = pausedFillIdentity ?: return
+        val gen = pausedFillSession.generation
         val timeout = Runnable {
+            if (!isThumbnailIdentityCurrent(identity) || gen != pausedFillSession.generation) {
+                return@Runnable
+            }
             pausedFillSeekTimeout = null
             completePausedFillSeek(ok = false)
         }
@@ -1151,6 +1243,8 @@ class TimelineController(
     }
 
     private fun completePausedFillSeek(ok: Boolean) {
+        val identity = pausedFillIdentity ?: return
+        if (!isThumbnailIdentityCurrent(identity)) return
         if (!pausedFillSeekInFlight) return
         pausedFillSeekInFlight = false
         clearPausedFillSeekTimeout()
@@ -1186,31 +1280,36 @@ class TimelineController(
     }
 
     private fun dispatchPausedFillGrab() {
+        val identity = pausedFillIdentity ?: return
+        if (!isThumbnailIdentityCurrent(identity)) return
         val slot = pausedFillCurrentSlot ?: run {
             handlePausedFillAdvance(pausedFillSession.onGrabFinished(false))
             return
         }
         val gen = pausedFillSession.generation
-        val key = TimelineThumbnailKeys.forBucket(model, slot.timeBucketSec)
+        val key = thumbnailKey(slot.timeBucketSec, identity)
         val commandGeneration = commandMediaGeneration
         idleGrabDispatcher.dispatch {
             // 不检查 operatingTimeline：暂停填槽使用 pausedAdjacentFillActive，允许 grab。
             val blocked = commandGeneration != MpvCommandGate.currentMediaGeneration() ||
+                !isThumbnailIdentityCurrent(identity) ||
                 gen != pausedFillSession.generation || densityGestureActive ||
                 coordinator.scrubbingActive || mediaAccessSuspended || !host.isPaused()
             val raw = if (blocked) null else frameSource.grabCurrentFrame(IDLE_GRAB_DIMENSION)
             main.post {
-                applyPausedFillGrab(gen, slot, key, raw)
+                applyPausedFillGrab(identity, gen, slot, key, raw)
             }
         }
     }
 
     private fun applyPausedFillGrab(
+        identity: ThumbnailMediaIdentity,
         gen: Int,
         slot: ThumbSlot,
         key: ThumbnailCacheKey,
         raw: Bitmap?
     ) {
+        if (!isThumbnailIdentityCurrent(identity) || gen != pausedFillSession.generation) return
         val stale = gen != pausedFillSession.generation || densityGestureActive ||
             coordinator.scrubbingActive || !host.isPaused() ||
             pausedFillSession.phase != PausedFillPhase.Grabbing
@@ -1224,12 +1323,15 @@ class TimelineController(
             return
         }
         val bmp = scaleToSlot(raw)
+        if (!isThumbnailIdentityCurrent(identity)) return
         memoryCache.put(key, bmp, bmp.byteCount)
-        publishSlotBitmap(slot.timeBucketSec, bmp)
+        publishSlotBitmap(identity, slot.timeBucketSec, bmp)
         if (Log.isLoggable(PERF_TAG, Log.VERBOSE)) {
             Log.v(PERF_TAG, "pausedFill bucket=${slot.timeBucketSec} ok=true")
         }
-        handlePausedFillAdvance(pausedFillSession.onGrabFinished(true))
+        if (isThumbnailIdentityCurrent(identity)) {
+            handlePausedFillAdvance(pausedFillSession.onGrabFinished(true))
+        }
     }
 
     private fun handlePausedFillAdvance(adv: PausedFillAdvance) {
@@ -1241,16 +1343,23 @@ class TimelineController(
     }
 
     fun setPlaybackUri(uri: String?) {
-        commandMediaGeneration = MpvCommandGate.currentMediaGeneration()
-        if (playbackUri != uri) {
+        if (released) return
+        val currentCommandGeneration = MpvCommandGate.currentMediaGeneration()
+        val mediaChanged = !playbackUriBound || playbackUri != uri ||
+            commandMediaGeneration != currentCommandGeneration
+        if (mediaChanged) {
+            mediaAccessSuspended = true
             invalidateDensityQuiescence()
             mediaAccessGeneration.incrementAndGet()
+            retireThumbnailNamespace()
             clearTimelineBitmaps()
             clearPreviewIntervalWake()
             clearPreviewSeekTimeout()
             clearPreviewRestartQuarantine()
             clearPausedFillSeekTimeout()
             cancelIdleFill()
+            fillScheduler = IdleCurrentFrameFillScheduler()
+            lastObservedFillBucket = Long.MIN_VALUE
             cancelCacheFill()
             previewSeekGeneration++
             previewSeekInFlight = false
@@ -1262,6 +1371,9 @@ class TimelineController(
             pausedFillSeekInFlight = false
             pausedFillCurrentSlot = null
             pausedFillSession.abandon()
+            pausedFillIdentity = null
+            setPausedAdjacentFillActive(false)
+            host.hidePlayerFillFreeze()
             coordinator.abortForDensityGesture()
             snapshot = null
             densityGestureActive = false
@@ -1269,8 +1381,11 @@ class TimelineController(
             gestureLock.release(GestureLockOwner.TIMELINE)
             host.setUserOperatingTimeline(false)
             setOperatingFlag(false)
+            thumbnailNamespace = "$thumbnailOwnerId:${mediaAccessGeneration.get()}"
         }
         playbackUri = uri
+        commandMediaGeneration = currentCommandGeneration
+        playbackUriBound = true
         mediaAccessSuspended = uri == null
     }
 
@@ -1282,6 +1397,9 @@ class TimelineController(
     /** 删除当前媒体前立即封锁手势、排队 seek 与抽帧入口。 */
     fun quiesceMediaAccess() {
         mediaAccessGeneration.incrementAndGet()
+        retireThumbnailNamespace()
+        thumbnailNamespace = "$thumbnailOwnerId:${mediaAccessGeneration.get()}"
+        playbackUriBound = true
         playbackUri = null
         mediaAccessSuspended = true
         lastHostPaused = null
@@ -1329,6 +1447,7 @@ class TimelineController(
         if (released) return
         released = true
         mediaAccessGeneration.incrementAndGet()
+        retireThumbnailNamespace()
         playbackUri = null
         mediaAccessSuspended = true
         exactInFlight = false
@@ -1362,11 +1481,11 @@ class TimelineController(
             filmstripFrameSource?.destroy()
         }
         pausedFillSession.abandon()
+        pausedFillIdentity = null
         setPausedAdjacentFillActive(false)
         host.hidePlayerFillFreeze()
         cancelScrub()
         clearTimelineBitmaps()
-        memoryCache.clear()
     }
 
     companion object {

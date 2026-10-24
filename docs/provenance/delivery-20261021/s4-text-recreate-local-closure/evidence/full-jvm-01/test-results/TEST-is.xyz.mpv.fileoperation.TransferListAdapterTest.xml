@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.fileoperation.TransferListAdapterTest" tests="36" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:12.127Z" hostname="PC-Qin" time="0.008">
+  <properties/>
+  <testcase name="format_speedAndEta_null_byDefault" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.002"/>
+  <testcase name="failedTaskWithTempResidual_showsExactCleanupError" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="showCancel_false_forFailed" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="formatSpeed_appendsPerSecSuffix" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.001"/>
+  <testcase name="showCancel_false_forCompleted" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.001"/>
+  <testcase name="state_failed_label_isFailed" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="state_running_label_isInProgress" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.001"/>
+  <testcase name="formatEta_minutesAndSeconds_whenOneMinuteOrMore" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="showSpeedEta_false_forCompletedFile" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="showCancel_false_forCanceled" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="bytesText_null_forCompletedFile" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="formatBytes_gb_whenOneGBOrMore" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="file_task_percent_fromTask" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="state_completed_label_isCompleted" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="bytesText_nonNull_forRunningFile" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.001"/>
+  <testcase name="bytesText_showsTransferredAndTotal" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="showCancel_true_forRunning" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="state_canceled_label_isCanceled" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="formatEta_secondsOnly_whenLessThanOneMinute" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="showCancel_true_forQueued" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="completedTaskWithBackupResidual_showsManualCleanupWarning" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="formatBytes_bytes_whenLessThanOneKB" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="formatBytes_mb_whenLessThanOneGB" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.001"/>
+  <testcase name="state_awaitingConflict_label_isInProgress" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="bytesText_null_forRunningDir" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="state_queued_label_isInProgress" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="file_task_fileName_isLastSegmentOfSrcPath" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="showSpeedEta_false_forRunningDir" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="showCancel_true_forAwaitingConflict" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.001"/>
+  <testcase name="formatBytes_kb_whenLessThanOneMB" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="showSpeedEta_true_forRunningFile" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="dir_task_completed_stateLabel_showsCompleted" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="formatEta_null_whenSpeedNonPositive" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="dir_task_active_stateLabel_showsItemsCount" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="file_task_copy_dstLabel_showsCopyArrow" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <testcase name="file_task_move_dstLabel_showsMoveArrow" classname="is.xyz.mpv.fileoperation.TransferListAdapterTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

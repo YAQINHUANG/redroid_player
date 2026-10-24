@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "GITHUB_C6_ISSUE_READBACK",
+  "source": "mcp__codex_apps__github_fetch_issue",
+  "issue": {
+    "url": "https://github.com/YAQINHUANG/redroid_player/issues/25",
+    "title": "播放器控制区透明化、时间线置底和紧凑布局",
+    "issue_number": 25,
+    "body": "当前播放器控制区的大块深色背景遮挡视频，普通时间线位于进度条上方，控制栏也偏高。本片将保留按钮、文字、缩略图和至少 48dp 点击区域，去掉非信息区域的大块底色，把普通时间线移到控制栈最下面，并修正详情/隐藏/锁定/PiP/DPAD 的呈现与触摸闭环。\n\n本片使用独立范围 `X-PLAYER-CONTROL-UI-20261023-32db9a04-V1`，冻结引用 `C5-PLAYER-CONTROL-UI-20261023-32db9a04-V1`。方案为项目内 `tmp/data/delivery-20261021/player-control-ui/plan-v2.json`（SHA256 `2AF4853FC33DBE0602AED55B067F36DA0E73EDA6ACEDA58661D0422C41A4B541`），作者外独立计划审核 0 Critical / 0 Required / 0 Optional，Root C4 与新 C5 已完成；具体源重绑和备份见 `tmp/data/delivery-20261023/player-control-ui-entry/`。这些本地文件尚未提交，不表示远端源码已包含实现。\n\n基线分支 `codex/tl-perf-01-stage1-20260903`，HEAD `32db9a0440f7a5ba237477dafdacb7399239a961`。前置 S6/T02 已完成有限本地接纳，37 项定向、267 项时间线、1223 项完整 QA 和同源 x86_64 Debug 通过；这些结果不冒充本 UI 片结果。\n\n精确实现范围：`player.xml`、局部 `styles.xml`、`MPVActivity.kt` 的控制区呈现/输入接线、`TimelineStripView.kt` 的背景绘制，以及两个局部 drawable；新增三类真实布局、绘制与触摸测试。Controller/Gate/Worker、Surface、Native、第三方仓和主播放缓存/硬解/画质均保持本片只读。保留 S5 测量和 S6 隔离改动。\n\n验收顺序：旧源码可编译行为 RED → 必要时原行为提取上的 R01 RED → 最小修复与定向 GREEN → 完整相关测试 → 无过滤完整 QA → fresh Debug → 作者外独审 → 文档/必要证据同步与本地接纳。保留所有失败归属，不以源码字符串或测试自行设置 View 代替用户行为验证。沿现有已验证 3G heap；Windows/WSL 各至少 4GiB 可用资源与单重任务门保持。\n\n当前 UI 实现、测试、实际 Surface 合成/设备视觉/人工触控均未运行。正式候选、RC、最终集成尚未完成；待全部适用门满足后按用户已授权执行正常提交推送，再以网页版最新 Pro 作大阶段复查。禁止 force push、重写历史、自动 merge、清除 SMB 配置或操作用户媒体。",
+    "state": "open",
+    "user": {
+      "login": "YAQINHUANG",
+      "name": "YAQINHUANG",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/15188849?v=4",
+      "id": 15188849
+    },
+    "assignees": null,
+    "labels": null,
+    "milestone": null,
+    "state_reason": null,
+    "comments": 0,
+    "created_at": "2026-10-23T12:22:36Z",
+    "updated_at": "2026-10-23T12:22:36Z",
+    "closed_at": null,
+    "display_url": "https://github.com/YAQINHUANG/redroid_player/issues/25",
+    "display_title": "播放器控制区透明化、时间线置底和紧凑布局"
+  }
+}

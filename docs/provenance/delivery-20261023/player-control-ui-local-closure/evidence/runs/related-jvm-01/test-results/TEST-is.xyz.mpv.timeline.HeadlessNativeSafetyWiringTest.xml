@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:13:45.417Z" hostname="PC-Qin" time="0.009">
+  <properties/>
+  <testcase name="headless Kotlin contract keeps final output box" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="跨线程取消必须看见无头实例初始化状态" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.0"/>
+  <testcase name="thumbnail scaler uses fast software options" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="播放器销毁后Surface回调不得再访问libmpv" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.0"/>
+  <testcase name="Activity销毁主实例前必须等待无头实例销毁完成" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.005"/>
+  <testcase name="时间线释放后必须屏蔽已排队的UI帧" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.0"/>
+  <testcase name="headless creates and fills final Android Bitmap without int array" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="无头实例初始化必须按native返回值确认成功" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.0"/>
+  <testcase name="Activity销毁不得在主线程无界等待无头释放" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="无头加载和seek事件必须绑定异步请求编号" classname="is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "SHA-256",
+  "entries": [
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/plan-v1.json",
+      "archivePath": "plan-v1.json",
+      "role": "Separate root identity plan V1",
+      "bytes": 13724,
+      "sha256": "D415DD06BAD4F9ABA0C5734C83D1DF86491CDA5BEEF9B24DE5FA0FDB2DFF3417",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/independent-plan-review-v1.json",
+      "archivePath": "independent-plan-review-v1.json",
+      "role": "Independent root identity plan review",
+      "bytes": 5704,
+      "sha256": "3DAA11CCFA023E2912357B667CC63073612DE9033AAE9546D8665F6D126CCED1",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/local-c4-c5-freeze-v1.json",
+      "archivePath": "local-c4-c5-freeze-v1.json",
+      "role": "Conditional root identity C4/C5 Freeze; execution prerequisites pending",
+      "bytes": 3045,
+      "sha256": "AD7F31D35603591F920396EE847D96AB8535D84425797E3B2C7646FA7F3A151A",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/c6-issue-created.json",
+      "archivePath": "c6-issue-created.json",
+      "role": "C6 GitHub Issue #23 creation and readback record",
+      "bytes": 1085,
+      "sha256": "8A8BC99CED1DA0C8DCFBAB3B4C5EE5C6A7422CBE9DA81F0D8CBD66A7EA493364",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/c6-issue-body.txt",
+      "archivePath": "c6-issue-body.txt",
+      "role": "Submitted C6 Issue #23 body exact copy",
+      "bytes": 3396,
+      "sha256": "7538CEB08DEED94A0A64440EA8142E0083840FF9DCFDEF64405148DFD9773D19",
+      "byteEqual": true
+    },
+    {
+      "sourcePath": "generated in archive",
+      "archivePath": "manifest.json",
+      "role": "archive manifest",
+      "bytes": 5402,
+      "sha256": "DF3D5857FB3B977768B8BEF8649F3781C752BF385916D1E3E80B5FFA34034819",
+      "byteEqual": true
+    }
+  ]
+}

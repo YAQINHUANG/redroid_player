@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.PlayerControlLayoutTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:10:55.187Z" hostname="PC-Qin" time="5.627">
+  <properties/>
+  <testcase name="actualPresentation_allViewportFontInsetAndMarginCases_keepGeometryAndSurface" classname="is.xyz.mpv.player.PlayerControlLayoutTest" time="5.421"/>
+  <testcase name="normalTimeline_isLastActualRowBelowSeekContainer" classname="is.xyz.mpv.player.PlayerControlLayoutTest" time="0.102"/>
+  <testcase name="normalControls_measuredHeightFitsCompactBudget" classname="is.xyz.mpv.player.PlayerControlLayoutTest" time="0.103"/>
+  <system-out><![CDATA[UI_GEOMETRY 360/800 font=1.0 bottom=true insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|360|800|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 360/800 font=1.0 bottom=true insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|360|800|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 360/800 font=1.0 bottom=false insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|360|800|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 360/800 font=1.0 bottom=false insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|360|800|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 800/360 font=1.0 bottom=true insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|800|360|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 800/360 font=1.0 bottom=true insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|800|360|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 800/360 font=1.0 bottom=false insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|800|360|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 800/360 font=1.0 bottom=false insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|800|360|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 320/640 font=1.0 bottom=true insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|320|640|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 320/640 font=1.0 bottom=true insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|320|640|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 320/640 font=1.0 bottom=false insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|320|640|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 320/640 font=1.0 bottom=false insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|320|640|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 360/800 font=1.3 bottom=true insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|360|800|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 360/800 font=1.3 bottom=true insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|360|800|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 360/800 font=1.3 bottom=false insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|360|800|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 360/800 font=1.3 bottom=false insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|360|800|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 800/360 font=1.3 bottom=true insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|800|360|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 800/360 font=1.3 bottom=true insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|800|360|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 800/360 font=1.3 bottom=false insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|800|360|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 800/360 font=1.3 bottom=false insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|800|360|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 320/640 font=1.3 bottom=true insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|320|640|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 320/640 font=1.3 bottom=true insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|320|640|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 320/640 font=1.3 bottom=false insets=false normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|320|640|0|0.0|0.0|0.0|0.0
+UI_GEOMETRY 320/640 font=1.3 bottom=false insets=true normal=156 seek=24 surface=is.xyz.mpv.MPVView|2131296787|0|0|320|640|0|0.0|0.0|0.0|0.0
+UI_NORMAL_BOUNDS=bottomControls:0,644,360,800, botRow5:4,4,356,52, seekContainer:4,56,356,80, timelineMiniStrip:4,84,356,152
+UI_COMPACT_HEIGHT actual=156 seek=24 budget=156.0 density=1.0 fontScale=1.0
+]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

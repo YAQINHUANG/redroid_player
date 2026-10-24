@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:13:44.541Z" hostname="PC-Qin" time="0.875">
+  <properties/>
+  <testcase name="cancelAndWait_timeoutDoesNotBlockCallerForever" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.123"/>
+  <testcase name="release_doesNotReleaseSourceWhileDecodeIsRunning" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.219"/>
+  <testcase name="releaseAndWait_waitsForSourceDestroy" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.117"/>
+  <testcase name="cancel_dropsLateResults" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.022"/>
+  <testcase name="cancel_interruptsPendingSourceDecode" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.019"/>
+  <testcase name="defaultExecutor_serializesOldDestroyBeforeNewWorkerDecode" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.166"/>
+  <testcase name="cancelAndWait_waitsForSourceReleaseWithoutDestroy" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.016"/>
+  <testcase name="enqueue_passesFinalOutputBoxToSource" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.037"/>
+  <testcase name="cancelNotifiesQuiescenceOnlyAfterInFlightDecodeAndSessionRelease" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.119"/>
+  <testcase name="enqueue_decodesSlots_andInvokesOnFrame" classname="is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

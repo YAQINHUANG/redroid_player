@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.TrackPreferenceApplierTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:14.878Z" hostname="PC-Qin" time="0.883">
+  <properties/>
+  <testcase name="无sid偏好时lastAppliedSid保持null" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.152"/>
+  <testcase name="START_FILE重置标记" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.024"/>
+  <testcase name="sid为负一调用setSid负一" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.035"/>
+  <testcase name="外挂字幕扫描确认无目标后按语言降级" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.042"/>
+  <testcase name="临时ID不存在时等待而不是选择错误轨道" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.041"/>
+  <testcase name="新文件START_FILE后可重新应用" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.048"/>
+  <testcase name="未指定字段不调用对应setter" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.039"/>
+  <testcase name="字幕等待时音轨可独立应用" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.055"/>
+  <testcase name="外挂字幕身份未出现时等待出现后选择" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.046"/>
+  <testcase name="默认关闭字幕在首个轨道列表到达时应用" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.026"/>
+  <testcase name="sid负一也设置lastAppliedSid为负一" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.028"/>
+  <testcase name="trackListReady首次按存在的ID应用偏好并设置标记" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.03"/>
+  <testcase name="应用aid偏好后lastAppliedAid被设置" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.029"/>
+  <testcase name="用户手动选择后异步轨道变化不再覆盖" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.024"/>
+  <testcase name="默认语言在外挂字幕异步出现后应用" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.03"/>
+  <testcase name="外挂字幕缺失时不复用保存的临时ID" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.03"/>
+  <testcase name="语言身份按预设顺序解析当前文件轨道ID" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.053"/>
+  <testcase name="无偏好时不调用任何setter" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.031"/>
+  <testcase name="START_FILE重置lastAppliedSid和lastAppliedAid" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.029"/>
+  <testcase name="应用sid偏好后lastAppliedSid被设置" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.028"/>
+  <testcase name="PLAYBACK_RESTART不触发应用" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.033"/>
+  <testcase name="trackListReady二次不重应用偏好" classname="is.xyz.mpv.player.TrackPreferenceApplierTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

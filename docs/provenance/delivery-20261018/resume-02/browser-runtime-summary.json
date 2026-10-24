@@ -1,0 +1,81 @@
+{
+  "schema": "redroid-browser-runtime-summary/v1",
+  "generatedAt": "2026-10-18",
+  "status": "BROWSER_RELAY_PREFLIGHT_BLOCKED",
+  "appx": {
+    "name": "OpenAI.Codex",
+    "version": "26.1013.4894.0"
+  },
+  "runtime": {
+    "path": "C:\\Users\\huang\\AppData\\Local\\OpenAI\\Codex\\runtimes\\cua_node\\78fb63cda1a9e2b2\\bin",
+    "nodeExePresent": true,
+    "nodeReplExePresent": true,
+    "skyModulePathPresent": true,
+    "logRuntimeSource": "copied",
+    "logServerReady": true,
+    "executionHealth": "UNKNOWN"
+  },
+  "attempts": [
+    {
+      "entrypoint": "CUA rewriteDocumentation",
+      "stage": "初始化，JavaScript 前",
+      "result": "failed to write kernel assets: 系统找不到指定的路径。 (os error 3)"
+    },
+    {
+      "entrypoint": "@oai/sky 备用初始化",
+      "stage": "初始化",
+      "result": "failed to write kernel assets: 系统找不到指定的路径。 (os error 3)"
+    },
+    {
+      "entrypoint": "mcp__node_repl__js_reset",
+      "stage": "kernel reset",
+      "result": "js kernel reset"
+    },
+    {
+      "entrypoint": "nodeRepl.write 元数据",
+      "stage": "初始化，JavaScript 前",
+      "result": "failed to write kernel assets: 系统找不到指定的路径。 (os error 3)"
+    }
+  ],
+  "logs": {
+    "directory": "C:\\Users\\huang\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\Codex\\Logs\\2026\\10\\18",
+    "sqliteReadOnlyQueryFoundTargetPathError": false,
+    "analysisSummaryTextMatchExcluded": true,
+    "rawLogsCopied": false,
+    "fullSessionCopied": false
+  },
+  "diagnosis": {
+    "exactMissingTargetPath": "UNKNOWN",
+    "missingComponent": "UNKNOWN",
+    "rootCause": "UNKNOWN",
+    "statement": "运行时可执行文件及 @oai/sky 路径存在；runtime source=copied 和 server ready 仅证明初始化前段状态，不能证明 JS kernel 执行健康。日志未提供带目标路径的有效错误上下文。"
+  },
+  "webHandoff": {
+    "pageOpened": false,
+    "projectVerified": false,
+    "projectOnlyMemoryVerified": false,
+    "proModelVerified": false,
+    "promptSent": false,
+    "status": "BROWSER_RELAY_PREFLIGHT_BLOCKED"
+  },
+  "changes": {
+    "reinstall": false,
+    "cacheDeletion": false,
+    "processTermination": false,
+    "systemSettingsChanged": false,
+    "additionalBlindRetry": false
+  },
+  "source": "tmp/data/delivery-20261018/resume-02/browser-runtime-observations.txt",
+  "toolConfiguration": {
+    "nodeReplCommandPresent": true,
+    "nodeReplCommandPointsToExistingExecutable": true,
+    "nodeReplNodePathExists": true,
+    "nodeReplNodeModuleDirsExist": true,
+    "codexCliPathExists": true,
+    "trustedCodePathCount": 2,
+    "trustedCodePathsExist": true,
+    "cwdConfigured": false,
+    "invalidConfiguredPathFound": false,
+    "semicolonListParsingCorrectionApplied": true
+  }
+}

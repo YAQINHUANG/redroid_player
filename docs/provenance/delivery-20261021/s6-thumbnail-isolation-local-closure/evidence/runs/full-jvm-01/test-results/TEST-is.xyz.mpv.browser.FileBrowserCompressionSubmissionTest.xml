@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:15.729Z" hostname="PC-Qin" time="6.024">
+  <properties/>
+  <testcase name="真实书签延迟写入保留原路径一次且刷新导航只抑制迟到反馈" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.451"/>
+  <testcase name="取消返回外部关闭导航销毁均使迟到身份结果零提交" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="1.005"/>
+  <testcase name="服务启动回调内关闭对话框仍不得交接已经失效的载荷" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.526"/>
+  <testcase name="真实压缩确认必须在身份查询完成前清空密码输入" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.198"/>
+  <testcase name="服务启动异常清零未交接载荷且不关闭对话框" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.247"/>
+  <testcase name="真实Manager拒收保留对话框并清零未交接载荷" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.227"/>
+  <testcase name="接收后正常重复关闭和页面销毁不清Manager秘密且终态清零" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.231"/>
+  <testcase name="旧身份回调不能关闭随后新请求或替代新请求快照" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.312"/>
+  <testcase name="真实属性查询在同目录刷新或导航后不显示迟到结果且正常控制可显示" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.388"/>
+  <testcase name="空密码控制组正常接收并且不携带加密意图" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.174"/>
+  <testcase name="真实配置根取消返回关闭导航销毁均拒绝迟到身份提交" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.851"/>
+  <testcase name="载荷观察回调内关闭或导航不能交接已失效载荷" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.353"/>
+  <testcase name="真实根目录压缩确认保留密码选项和原身份至Manager终态" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.779"/>
+  <testcase name="真实Repository合法根与非根身份均应成功" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.086"/>
+  <testcase name="确认后修改界面不改变加密快照并且重复确认只接收一次" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="0.193"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

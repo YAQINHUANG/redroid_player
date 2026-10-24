@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "bash",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-text-01/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+    "--filter",
+    "archive_recovery_marker"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-text-01/snapshot",
+  "environment": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-recovery-01/home",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-recovery-01/temp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-recovery-01/temp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-recovery-01/temp",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-recovery-01/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-recovery-01/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-recovery-01/xdg-data"
+  },
+  "sourcePackage": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/matrix-native-text-01/source.zip",
+  "sourceManifestSha256": "894394f446734cc603142ad8010179823a4a2451a58b2de23e67d6d72479fc49"
+}

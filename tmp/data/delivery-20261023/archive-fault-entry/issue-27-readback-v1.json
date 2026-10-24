@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "C6_ISSUE_READBACK",
+  "freezeReference": "C5-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1",
+  "status": "C6_CREATED_OPEN_EXECUTION_PENDING_UI_LOCAL_ACCEPTANCE",
+  "issue": {
+    "url": "https://github.com/YAQINHUANG/redroid_player/issues/27",
+    "title": "实现归档恢复 marker 篡改的本地 QA 故障验证",
+    "issue_number": 27,
+    "body": "归档故障矩阵的 markerTamperIsRejected 当前仍是 @Ignore，QA Native 仅有 sentinel；已有恢复器能拒绝手工损坏 marker，不能据此声称真实 QA 注入链已经实现。本项仅补齐这一条真实调用链与安全隔离，不据测试缺口指认生产恢复器有缺陷。\n\n- 范围 `X-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1`，Freeze `C5-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1`。\n- 本地计划 `tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json`，作者外审查 0 Critical / 0 Required / 0 Optional；Root C4/C5：`tmp/data/delivery-20261023/archive-fault-entry/`。本地代码准入仍等待当前 UI 本地门与唯一 writer 交接。\n- 基线分支 `codex/tl-perf-01-stage1-20260903`，HEAD `32db9a0440f7a5ba237477dafdacb7399239a961`。保留 S4 和 Raw7z 已闭合的当前 WIP，不能恢复计划中的旧源覆盖它们。\n- 仅 QA 内固定、一次性、短时能力；真实 smbRecoverRecovery 持 guard 后、recover 前，同一已核 handle 验证对象/长度/摘要后翻转尾部一字节。Registry 原授权摘要不变；错能力、错对象、错相位、重放、撤销和过期均零动作。\n- 五个 QA/Native 生产路径由 Sol6.1 high 单 writer；六个测试/脚本路径由 Sol6.1 medium 单 writer，精确清单见 Freeze。宏外生产权限、恢复格式、公有 JNI、SMB 配置及第三方源码不变。\n- 本地门：保编译准备与业务 RED 的区别，真实 helper/RecoveryMarker Host 阴阳控制、相关完整回归、owned loopback、离线 runner 反例、fresh QA/Candidate/ReleaseCheck 三工件及 no-seam 检查、作者外代码/证据复审。未运行不计 PASS。\n- 本次只拆开本地软件门与目标后端门：真实设备安装/启动/QA JNI/SMB 写/kill/跨工件仍受原 R1 可信终态、productionTypedJniContract、新包和 fresh idle 等门约束。旧任务记录、配置和媒体保持原样；G2–G5 未获实现权。\n- 父交付 commit/push/最终门保持；尚无 GATED_CANDIDATE_SHA，RC 与最终集成未完成。Issue 不提前关闭。",
+    "state": "open",
+    "user": {
+      "login": "YAQINHUANG",
+      "name": "YAQINHUANG",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/15188849?v=4",
+      "id": 15188849
+    },
+    "assignees": null,
+    "labels": null,
+    "milestone": null,
+    "state_reason": null,
+    "comments": 0,
+    "created_at": "2026-10-23T12:57:14Z",
+    "updated_at": "2026-10-23T12:57:14Z",
+    "closed_at": null,
+    "display_url": "https://github.com/YAQINHUANG/redroid_player/issues/27",
+    "display_title": "实现归档恢复 marker 篡改的本地 QA 故障验证"
+  },
+  "noStageCommitPush": true
+}

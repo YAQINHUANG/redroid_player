@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineControllerScrubTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:41:29.005Z" hostname="PC-Qin" time="0.378">
+  <properties/>
+  <testcase name="scrubEnd_whilePlaying_restoresPlaybackWithoutFillGrab" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.033"/>
+  <testcase name="playhead_extrapolationClampsToDuration" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.028"/>
+  <testcase name="moveScrub_doesNotRefreshThumbnailSlotsEachMove" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.03"/>
+  <testcase name="onPlaybackTime_doesNotIncrementUiRebindCount" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.017"/>
+  <testcase name="playbackProperty_intTimePosSkippedWhenFullAvailable" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.015"/>
+  <testcase name="densityGesture_pausesPlaybackUntilPinchEnds" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.015"/>
+  <testcase name="scrubMove_doesNotCallGrabThumbnail" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.016"/>
+  <testcase name="scrubPath_doesNotRequirePreviewProvider" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.015"/>
+  <testcase name="buildSeekCommand_exact_returnsExactCommand" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.014"/>
+  <testcase name="scrubFastSeeks_respectPreviewInterval" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.016"/>
+  <testcase name="playhead_doesNotExtrapolateWhilePaused" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.02"/>
+  <testcase name="timelineReceivesFractionalPlaybackPosition" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.015"/>
+  <testcase name="compactRuler_usesThreeMajorTicksAndNoMinorTicks" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.015"/>
+  <testcase name="exactSeekQueuedBeforePinch_isDroppedAtExecution" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.015"/>
+  <testcase name="densityChange_doesNotRebindTimelineStrips" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.015"/>
+  <testcase name="previewSeek_timeoutReleasesInFlightWithoutRestart" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.017"/>
+  <testcase name="buildSeekCommand_preview_returnsExactCommand" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.019"/>
+  <testcase name="onPlaybackTime_doesNotRefreshThumbnailSlots" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.029"/>
+  <testcase name="playhead_extrapolatesBetweenPropertyUpdates" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.015"/>
+  <testcase name="scrubExactFail_restoresWasPlaying" classname="is.xyz.mpv.timeline.TimelineControllerScrubTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

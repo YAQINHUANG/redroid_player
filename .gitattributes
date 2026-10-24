@@ -1,0 +1,10 @@
+/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh text eol=lf
+/github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh text eol=lf
+
+# 历史证据和冻结输入保留原始字节，避免换行转换破坏已记录的摘要。
+/docs/provenance/delivery-*/** -text -whitespace
+/tmp/data/** -text -whitespace
+/build_assets/mpv_seek_completion/** -text
+# 补丁上下文行的空格属于格式语法；本次新增说明仍使用正常空白检查。
+/build_assets/mpv_seek_completion/seek-completion-v1.patch -whitespace
+/docs/provenance/delivery-20261024/workspace-checkpoint/*.md text eol=lf !whitespace

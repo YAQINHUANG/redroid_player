@@ -1,0 +1,6 @@
+{
+  "oldPackageOpenedForWrite": false,
+  "error": "不覆盖已有输入或验证证据：source-before.json",
+  "status": "PASS_PACKAGE_REUSE_REJECTED",
+  "oldManifestUnchanged": true
+}

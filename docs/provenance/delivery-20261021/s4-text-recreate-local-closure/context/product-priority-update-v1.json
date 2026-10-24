@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "authority": "当前主会话直接用户指令；本记录只确认排期，不授予实现、测试或Git豁免",
+  "userStatement": "时间线实时性优化和防止卡顿和控制、ui控制区透明化重绘、文件浏览、解压缩、视频播放 这些才是重点",
+  "deliveryObjective": "继续未完成的任务，实现全部软件交付",
+  "decision": "UI透明紧凑化保留独立新范围，纳入当前全软件交付主线；不再沿旧的当前交付后措辞将其推迟到全部软件完成之后。",
+  "executionOrder": [
+    "完成S4/F03本地测试、作者外复审、正式归档和本地验收",
+    "按既有冻结本地序列完成S5/T01测量窗口归属、S6/T02跨媒体缩略图隔离",
+    "重绑相交源码，完成UI独立C4/C5后实施透明、时间线置底及紧凑控制区",
+    "按新的独审和补充冻结连续推进Timeline实时性与视频优先相关软件阶段，以及浏览和解压兼容性、故障矩阵及候选必需门"
+  ],
+  "uiPlan": "tmp/data/delivery-20261021/player-control-ui/plan-v2.json",
+  "uiPlanSha256": "2AF4853FC33DBE0602AED55B067F36DA0E73EDA6ACEDA58661D0422C41A4B541",
+  "uiReview": "tmp/data/delivery-20261021/player-control-ui/independent-plan-review-v2.json",
+  "uiReviewState": "计划层0C/0R/0O，不是实现或视觉验收通过",
+  "timelinePlanOldSchedule": "timeline-local-software-sequence/plan-v2.json premise.ui的旧排期必须在后续Root补充Freeze中明确由本裁决替代，不能据此自动扩大Timeline代码范围。",
+  "preservedGates": [
+    "S4源码及正式Markdown构建窗保持冻结，未过门不得提前写S5/S6/UI",
+    "UI不借旧Timeline Scope X；S5/S6后相交源码须重新绑定",
+    "全部安全、数据、设备、独审、测试、候选及Git门保留",
+    "80–100GB和HWC逐帧保持DEFERRED；不引入RenderNode阶段7/8",
+    "时间线整改不得降低主播放缓存、decoder、硬解或视频质量"
+  ],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-10-21T14:52:38.941304+00:00",
+  "reviewer": {
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "implementationAuthor": false
+  },
+  "verdict": "CHANGES_REQUIRED_H2_COM_INTERFACE_ACCESS_COMPILE_FAILURE",
+  "counts": {
+    "critical": 0,
+    "required": 1,
+    "optional": 0
+  },
+  "priorReview": {
+    "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-code-static-review-v1.json",
+    "sha256": "9D2D3DECA8F0DAF965ACF923DEFCE043D17C03AE38746F0AD826E29BAB922419"
+  },
+  "priorOriginalPreserved": true,
+  "priorVerdictSuperseded": true,
+  "correction": "前次H2独审漏查SDK宏展开后的访问权限。原0C0R结论不能继续作为该CD2E候选的可接受静态门；静态审核本未宣称已运行编译，但仍遗漏真实编译必改项，现由原始编译失败反证纠正。此为审核遗漏，不把失败归咎于环境或测试。",
+  "failedInput": {
+    "cppSha256": "CD2E904BAEBCD4D527EB2F5689E647BEF87C32594764F78319882B9952B6EC37",
+    "headerSha256": "C8516980CD46B3B933AC2F2BC863C0A178030F1A7D8F507A95E3AE8684A911B3",
+    "testSha256": "055194DCEB344FB67E99A976788C40F40F498624B92E11F20B18E08D25B03050"
+  },
+  "required": {
+    "id": "H2-R01",
+    "title": "通过公开IInStream持有和调用CMultiStream，避免具体类private COM方法",
+    "firstError": "archive_7zip_bridge.cpp:669 CMultiStream::Read is private within this context",
+    "otherActualErrors": [
+      "706 CMultiStream::Seek private",
+      "CMyComPtr<CMultiStream> destructor calls private Release",
+      "CMyComPtr<CMultiStream> constructor calls private AddRef"
+    ],
+    "sourceProof": [
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/Common/MyCom.h",
+        "lines": [
+          321,
+          322,
+          380,
+          386,
+          395,
+          399,
+          489,
+          492,
+          684,
+          688
+        ],
+        "fact": "Z7_CLASS_IMP_IInStream经Z7_IFACES_IMP_UNK_2及UNKNOWN宏引入private；具体类COM引用方法及后续Read/Seek override均private。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Common/MultiStream.h",
+        "lines": [
+          12,
+          21,
+          34,
+          36
+        ],
+        "fact": "类到显式public之前的方法为private；public仅可直接使用CSubStreamInfo/Streams/Init等配置API。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/Common/MyCom.h",
+        "lines": [
+          15,
+          17
+        ],
+        "fact": "CMyComPtr<T>经T静态类型调用AddRef/Release，具体类型CMultiStream触发访问限制。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/SplitHandler.cpp",
+        "lines": [
+          332,
+          333,
+          336,
+          342
+        ],
+        "fact": "SDK实际示例使用具体streamSpec配置Streams/Init，同时用公开接口CMyComPtr<ISequentialInStream>持有；并非CMyComPtr<CMultiStream>。"
+      }
+    ],
+    "minimumFix": "由既有唯一writer改为CMyComPtr<IInStream>持有并经公开接口Read/Seek；仅用生命周期受该COM引用保护的具体指针配置公开Streams/Init。保持同一个CMultiStream对象，不改SDK访问权限、不重写拼流、不退sanitizer/断言。",
+    "statusAtCorrection": "CONFIRMED_REQUIRED；High最小修正已由Root单独授权，本审核尚未绑定修后hash或签0R"
+  },
+  "actualRun": {
+    "id": "h2-green-01",
+    "exitCode": 1,
+    "classification": "IMPLEMENTATION_COM_INTERFACE_TYPE_COMPILE_FAILURE_NOT_BEHAVIOR_RED",
+    "runtime": "全部11A、旧identity及新边界运行均NOT_RUN；编译未通过，没有生成可运行GREEN证据",
+    "classificationBinding": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-01/classification.json",
+      "sha256": "67F27F7371E2270BF4E85B24A418F94D8F899B2810334BE26443AD119BABE7C6"
+    },
+    "hostLog": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-01/host.log",
+      "sha256": "23A0D57018AB339263036B6623EDD9BF8FA2AB7FF5838589F822B221D3C5CC40"
+    },
+    "execution": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-01/execution-result.json",
+      "sha256": "33F65E109DF06628066D360C44CEF021424D9E6710053176195087487AB011BF"
+    },
+    "caseLedger": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-01/case-ledger.json",
+      "sha256": "7D7766BF312FE9C01E80DC81EEAFC4E8AC0319E739F2E40457B9221CB80724C7"
+    }
+  },
+  "supersessionScope": "推翻原CD2E候选H2静态0R/SDK API使用无必改项的结论。原v1字节、失败日志和分类不修改；原独立计划选用SDK的方向及公开Streams/Init配置API仍成立，但必须按公开COM接口落地。其它静态事实不自动视为动态验证，修后需重新绑定并实际编译/测试。",
+  "next": "收到High关闭写窗的新cpp/h hash后仅重核这一Required及其COM所有权影响；新的真实运行由授权测试角色执行，原编译失败保留不覆盖。",
+  "reviewerActions": "只读原始编译日志/分类、SDK宏/模板及SplitHandler示例；唯一新增本correction JSON，保留v1原件。未修改源码/测试/SDK/MD，未运行测试/build/probe/Git/设备/Graph。"
+}

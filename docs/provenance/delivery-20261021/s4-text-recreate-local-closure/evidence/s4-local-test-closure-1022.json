@@ -1,0 +1,99 @@
+{
+  "epoch": 1792656957.0985935,
+  "sourceCount": 1927,
+  "sourceManifestSha256": "15cdc4d43b7166bc73586a1bd6c1e112cdbd1605882b5bfd09a34ab71f3e1c23",
+  "sourceZipSha256": "c6eaf58792ebd5426e2c5b0b61bd309d105b011cff311c99212f819bdea80d70",
+  "sourceMismatches": [],
+  "source1927Preserved": true,
+  "originalFirstErrorSha256": "5af43e48bcb178a2c4a9c68f42c33565d5a0518c75fb5a98ea077510d4cfee82",
+  "debugOriginalHelperRawExit": 1,
+  "debugOriginalFailure": "WINDOWS_RAM_LT_4GIB_BEFORE_GRADLE",
+  "debugNativeRawExit": 0,
+  "debugResumeRawExit": 0,
+  "gradleRawExit": 0,
+  "artifacts": [
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-qa-androidTest.apk",
+      "sha256": "a625ddf931591d2716a880514cf5d2df84b2a81b231555c4d362981dea663c81",
+      "expectedSha256": "a625ddf931591d2716a880514cf5d2df84b2a81b231555c4d362981dea663c81",
+      "bytes": 575204,
+      "matches": true,
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "nativeEntries": 1,
+      "versionCode": "",
+      "versionName": ""
+    },
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-x86_64-qa.apk",
+      "sha256": "5c6a9c406656f9f22b427a5e084947aeab3309798db34502f09187f720084629",
+      "expectedSha256": "5c6a9c406656f9f22b427a5e084947aeab3309798db34502f09187f720084629",
+      "bytes": 45372885,
+      "matches": true,
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "nativeEntries": 17,
+      "versionCode": "4046",
+      "versionName": "2026-04-25-release"
+    },
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-x86_64-debug.apk",
+      "sha256": "8f4ac7ca12db92ef2b677f675942656c0e80cac8e45a02efe36d3bf15433ab86",
+      "expectedSha256": "8f4ac7ca12db92ef2b677f675942656c0e80cac8e45a02efe36d3bf15433ab86",
+      "bytes": 45380934,
+      "matches": true,
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "nativeEntries": 17,
+      "versionCode": "4046",
+      "versionName": "2026-04-25-release"
+    }
+  ],
+  "samba": {
+    "runner_exit_code": 0,
+    "ended_epoch": 1792656864.24798,
+    "pass": true,
+    "effective_loopback_values": true,
+    "runtime_socket_snapshots": 172,
+    "security_error": null,
+    "observed_owned_processes": [
+      {
+        "pid": 48,
+        "ppid": 39,
+        "starttime": "62591",
+        "state": "S",
+        "argv": "smbd: cleanupd                                                                                                          "
+      },
+      {
+        "pid": 47,
+        "ppid": 39,
+        "starttime": "62591",
+        "state": "S",
+        "argv": "smbd: notifyd                                                                                                           "
+      },
+      {
+        "pid": 39,
+        "ppid": 18,
+        "starttime": "62585",
+        "state": "S",
+        "argv": "smbd -F --no-process-group --debug-stdout -s /home/huang/build/rp-s4-1022-02/tmp/data/v19-smb-real-host.ZTR3fl/smb.conf "
+      },
+      {
+        "pid": 1041,
+        "ppid": 39,
+        "starttime": "64375",
+        "state": "R",
+        "argv": "smbd: client [127.0.0.1]                                                                                                "
+      }
+    ],
+    "remaining_owned_processes": [],
+    "listeners_after": [],
+    "source_and_mapped_inputs_after_identical": true,
+    "source_files": 166,
+    "fixture_scope": "owned local share only, no NAS/device",
+    "runner_log_sha256": "2BC8AB39CA7D3CF41081C6934FEB521653E1946E4B120D835A2ADE9F06CE7C7B"
+  },
+  "activeMatchingProcesses": [],
+  "listeners1445": "",
+  "devices": "NOT_RUN",
+  "nas": "NOT_RUN",
+  "gitWrites": "NOT_RUN",
+  "testWindow": "CLOSED"
+}

@@ -1,0 +1,1835 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-22T08:10:41.227370+00:00",
+  "reviewer": "/root/s4_evidence_review_sol61_xhigh_1022",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "xhigh",
+  "reportKind": "INDEPENDENT_EVIDENCE_REVIEW_PROGRESS_NOT_FINAL",
+  "independence": "非本片生产、测试或执行 helper 作者；本轮只读审核，唯一新增本阶段 JSON。",
+  "scope": "S4/F03 当前冻结源码、47 项定向 JVM、1202 项全量 JVM、16 个 Native Host 目标、QA x86_64 工件，以及 v4/短目录/Gradle 续跑 helper 的静态补审。",
+  "conclusion": "PASS_LIMITED_REVIEWED_SOURCE_TEST_QA_ARTIFACTS_AND_HELPER_STATIC_ONLY",
+  "counts": {
+    "Critical": 0,
+    "Required": 0,
+    "Optional": 0
+  },
+  "findings": [],
+  "countsScope": "0C/0R 仅限本报告已完成且可复核的范围；不是未运行项通过，也不是本片总验收、设备或交付通过。",
+  "notGlobalAcceptance": true,
+  "localSliceAcceptance": "PENDING_ROOT_LOCAL_ACCEPTANCE_AND_REMAINING_EXECUTION_EVIDENCE",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "rcFinalIntegration": "NOT_COMPLETE",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "priorIndependentReview": {
+    "path": "tmp/data/delivery-20261021/s4-text-recreate/independent-code-test-review-v1.json",
+    "sha256": "5BD2B779CEB677119D9764F6C1FDAE5A81AA84D1A91C4746A06CE015528FF33A",
+    "originalScope": "源码、47 项定向 JVM、定向 Native 与 helper 静态；原限制不被本阶段报告追溯改写。"
+  },
+  "currentSource": {
+    "sourceRows": 1927,
+    "uniquePaths": 1927,
+    "manifestSha256": "15CDC4D43B7166BC73586A1BD6C1E112CDBD1605882B5BFD09A34AB71F3E1C23",
+    "packageSha256": "C6EAF58792EBD5426E2C5B0B61BD309D105B011CFF311C99212F819BDEA80D70",
+    "currentMissing": [],
+    "currentChanged": [],
+    "zipMismatches": [],
+    "zipExtraPaths": [],
+    "fullOriginalAfterEqual": true,
+    "fullMirrorRowsEqual": true
+  },
+  "productionBindings": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "sha256": "7120177F1B48E3E8CAEA86191147D3D08B0483ACCCD0CC0AD657538E9475D8BD"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt",
+      "sha256": "F01DE8E20A4E53DB287BD815E305CEA433669544DF175E4EF9CEE42FF89599C6"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+      "sha256": "713509B27C98ECD503DA7E762E8F6A4DF13C0C8D8F5CDE80891A27E1895C53C7"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.h",
+      "sha256": "BAB53415B4EA6BB6C2DFD54C3928903D48350264A7C2693E36EDB4A16EA386A8"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/main.cpp",
+      "sha256": "C1FCAB17BCBA283C33DEBE11A598614D577635983B89A404BA51667777824683"
+    }
+  ],
+  "sourceCallChainReview": [
+    {
+      "area": "唯一有效授权",
+      "sources": [
+        "TextEditorActivity.kt:213-282,362-376",
+        "TextSaveCoordinator.kt",
+        "SmbRepository.kt:895-973",
+        "smb_text_file.cpp:262-339"
+      ],
+      "result": "Activity 确认使用实际 actualVersion；Coordinator 与 Repository 各入口只选择 forceVersion ?: baseline/expected，再向下传唯一 expected 且 force=null。Native 对兼容双版本输入只选择一次 selected；force ABSENT 不能借旧 A 匹配回退覆盖，PRESENT 只按确认指纹授权。",
+      "counterexamplesChecked": "确认 ABSENT 后旧 A 原对象、同字节新 index、不同字节对象重现及确认 PRESENT B 后旧 A 回来均拒绝；首次 CREATE 和普通 UPDATE 控制仍保留。"
+    },
+    {
+      "area": "父目录、storage 与恢复映射",
+      "sources": [
+        "SmbRepository.kt:959-1067",
+        "main.cpp:2251-2285",
+        "smb_text_file.h",
+        "smb_text_file.cpp:284-389"
+      ],
+      "result": "Repository 在 marker/body 前验证父 index/storage 和 ABSENT/PRESENT 形状，Registry 开关路径均受检。JNI 现有父 handle guard 成功后才赋可信 parent_storage_identity；临时对象从同 handle stat 取身份并验证 storage。CREATE 的 hadOriginal=false、全部原对象字段为零，UPDATE 原对象全部来自唯一有效指纹。",
+      "unchangedContracts": "未改 JNI 签名、163 字节授权、TXT1、Registry 格式、事务层或目录锁模型。"
+    },
+    {
+      "area": "安装竞态与已提交事实",
+      "sources": [
+        "smb_text_file.cpp:338-484",
+        "archive_transaction.cpp:97-150,235-299",
+        "SmbRepository.kt:1070-1095",
+        "TextSaveCoordinator.kt",
+        "TextEditorSession.kt"
+      ],
+      "result": "CREATE 保留 no-replace 安装，UPDATE 保留精确原对象校验与回滚。提交后 marker/backup 清理或复读错误继续 committed=true；CREATE 不伪造从未创建的 backup。Repository 远端 OK/NOT_FOUND 后才清理本地 Registry，任一错误只传播 code，保留提交事实与真实 fingerprint，不把本地文件路径混进远端残留。",
+      "retryAndBody": "Saved/CommittedWarning 清 dirty、正文保留且不能直接重复保存；未提交 Failed 保留正文、dirty、baseline 与恢复记录，finally 清零本次传输 bytes。"
+    }
+  ],
+  "xmlRecalculation": {
+    "second-green-related-01": {
+      "xmlSuites": 8,
+      "counts": {
+        "tests": 47,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "testcaseElements": 47,
+      "distinctIdentities": 47,
+      "failureErrorSkippedElements": []
+    },
+    "full-jvm-01": {
+      "xmlSuites": 174,
+      "counts": {
+        "tests": 1202,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "testcaseElements": 1202,
+      "distinctIdentities": 1202,
+      "failureErrorSkippedElements": []
+    }
+  },
+  "fullJvmIdentityMultiset": {
+    "baseline": 1184,
+    "current": 1202,
+    "removedCount": 0,
+    "addedCount": 18,
+    "removed": [],
+    "added": [
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "cleanupSuccessAndLocalNotFoundAreIdempotent"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "confirmedAbsentCreatesWithNoOriginalAuthorization"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "confirmedPresentUsesOnlyConfirmedRecoveryFingerprint"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "firstAbsentCreatesWithNoOriginalAuthorization"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "invalidAuthorizationNeverWritesMarkerOrBody"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "invalidAuthorizationWithRegistryDisabledNeverCallsNative"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "localCleanupLockRetainsCommittedWarning"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "markerFailureOrInvalidDigestNeverSavesBody"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "ordinaryUpdateRetainsItsRecoveryFingerprint"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "registrySidecarLockStage0"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "remoteCleanupFailureRetainsCommittedWarning"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+          "uncommittedBodyFailureRetainsRegistryAndDirtySession"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.text.TextNativeWireTest",
+          "is.xyz.mpv.text.TextNativeWireTest",
+          "absentAuthorizationCannotCarryAnOldPresentFingerprint"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.text.TextNativeWireTest",
+          "is.xyz.mpv.text.TextNativeWireTest",
+          "absentVersionEncodingIsExactlyTheEmpty163ByteAuthorization"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.text.TextSaveCoordinatorTest",
+          "is.xyz.mpv.text.TextSaveCoordinatorTest",
+          "confirmedAbsentIsTheOnlyEffectiveAuthorization"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.text.TextSaveCoordinatorTest",
+          "is.xyz.mpv.text.TextSaveCoordinatorTest",
+          "confirmedPresentNeverFallsBackToBaselineAcrossOutcomes"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.text.TextSaveCoordinatorTest",
+          "is.xyz.mpv.text.TextSaveCoordinatorTest",
+          "ordinaryUpdateKeepsItsSingleBaselineAuthorization"
+        ],
+        "multiplicity": 1
+      },
+      {
+        "identity": [
+          "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+          "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+          "uncommittedPresentConflictKeepsActualVersionAndResiduals"
+        ],
+        "multiplicity": 1
+      }
+    ],
+    "identitiesFileEqualCounter": true
+  },
+  "jvmEvidenceAssessment": {
+    "conclusion": "PASS_LIMITED_REAL_XML_RECOUNT_AND_SOURCE_BINDING",
+    "command": "full-jvm-01 原命令为完整 :app:testDefaultQaUnitTest，无 --tests/filter；exit=0，174 份原 XML 实算 1202/0F/0E/0S。",
+    "noRemoval": "逐测试 identity 的 Counter 对前一轮 1184 项移除 0、新增 18；不是只比较合计数，原 identities JSON 与原 XML Counter 相等。",
+    "targeted47": "second-green-related-01 原 8 份 XML 实算 47/0F/0E/0S、47 个唯一 identity。既有 TextEditorWiringTest 的 2 项是源码接线检查，不能把 47 项都称为真实 UI 交互。",
+    "r03Actual": "原全量 XML system-out 明确 remote7/local10 均 Saved，fingerprint 实际存在，warningCode=7/10，committedWithResidual=true，Registry 解锁后 code=0、原 token 仍 1 条，marker 分别存在/已删，dirty=false，saveCalls=1/removeCalls=1。源码随后断言完整中文正文和再次 save 不增加正文调用；真实 Registry sidecar FileLock，无 Registry mock。",
+    "firstFailuresPreserved": "原行为 RED、R03 二次 RED 与 helper/环境错误保持原件；未用最终 GREEN 回改历史结论。"
+  },
+  "nativeRawRecalculation": {
+    "hostPassTargets": [
+      "archive_smb_io",
+      "archive_transaction",
+      "archive_volume_transaction",
+      "smb_directory_handle_guard",
+      "smb_root_path_guard",
+      "smb_trash_delete",
+      "thumbnail_cancel_state",
+      "smb_stream_generation_session",
+      "thumbnail_headless_native_cancel",
+      "archive_recovery_marker",
+      "smb_error_mapping",
+      "smb_text_codec",
+      "smb_text_file",
+      "archive_compress",
+      "archive_inspect",
+      "archive_password_security"
+    ],
+    "hostPassCount": 16,
+    "distinctTargets": 16,
+    "aCaseCounters": {
+      "START": {
+        "A-H01": 1,
+        "A-C01": 1,
+        "A-C02": 1,
+        "A-C04": 1,
+        "A-C05": 1,
+        "A-V01": 1,
+        "A-V02": 1,
+        "A-C03": 1,
+        "A-C06": 1,
+        "A-S01": 1,
+        "A-S02": 1
+      },
+      "PASS": {
+        "A-H01": 1,
+        "A-C01": 1,
+        "A-C02": 1,
+        "A-C04": 1,
+        "A-C05": 1,
+        "A-V01": 1,
+        "A-V02": 1,
+        "A-C03": 1,
+        "A-C06": 1,
+        "A-S01": 1,
+        "A-S02": 1
+      }
+    },
+    "invocationNoFilter": [
+      "bash",
+      "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/native-full-01/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh"
+    ],
+    "exitCode": 0
+  },
+  "nativeAssessment": {
+    "conclusion": "PASS_LIMITED_FULL_HOST_NATIVE",
+    "sourceBinding": "完整 Native run 的 source-before/source-original-after 与同一 1927 行清单相等；原 runner 无 --filter 参数，源码 filter 只由该参数设置。",
+    "actualResults": "原 host.log 实算 16 个 HOST_PASS、16 个唯一目标；A-H01/A-C01/A-C02/A-C04/A-C05/A-V01/A-V02/A-C03/A-C06/A-S01/A-S02 的 START/PASS 各恰 1 次。",
+    "s4Cases": "原 log 含 legacy9、对象绑定 fake、N01-N06、CREATE 3 阶段、N02 三变体、M01 4 阶段和 M02 10 变体。真实安全控制由字节/身份/副作用/残留断言检查。",
+    "support": "只读支持头 client.h/stream_cb.h 的当前原件与归档副本 SHA 分别精确相等；无第三方仓写入。",
+    "limit": "这是 Host 行为与编译，不是 JNI、真实设备、真实 NAS 或人工触控验收。"
+  },
+  "qaArtifactsRehashedAndUnzipped": [
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-qa-androidTest.apk",
+      "bytes": 575204,
+      "sha256": "A625DDF931591D2716A880514CF5D2DF84B2A81B231555C4D362981DEA663C81",
+      "native": [
+        {
+          "path": "lib/x86_64/libr1_retained_readonly.so",
+          "bytes": 313152,
+          "sha256": "D69FBCEA7C123771FD5A5BC55E03F7E346EB64D9A67BB8332EB65A7C3D389448",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        }
+      ]
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-x86_64-qa.apk",
+      "bytes": 45372885,
+      "sha256": "5C6A9C406656F9F22B427A5E084947AEAB3309798DB34502F09187F720084629",
+      "native": [
+        {
+          "path": "lib/x86_64/iHD_drv_video.so",
+          "bytes": 41893520,
+          "sha256": "0EE89449958AED2A679857EB575BF867560AFB0B5343E22369C6BA4D819BF362",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libavcodec.so",
+          "bytes": 16564752,
+          "sha256": "557DAC1B802B396BDE39355A742E25BF17F05E7D2448F887C7BB41B6C97EE8C5",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libavdevice.so",
+          "bytes": 9080,
+          "sha256": "34712337E697619F2AFF874954EA432A99A9096B9C8335121D74683DCBFD4636",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libavfilter.so",
+          "bytes": 5433104,
+          "sha256": "2FA620CE443243D4E1868F0253FDE1AA3B34086DC24A2E3F542DDB9742336CCA",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libavformat.so",
+          "bytes": 3441248,
+          "sha256": "2EE4B63E612F1546EB69E9E8265511C55650C477A0A44FDC501C9DF91131602F",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libavutil.so",
+          "bytes": 918888,
+          "sha256": "FD38EFA5A2094ED26DB6CE8316A274164EAEA65D2320A4797914B32A037878E2",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libc++_shared.so",
+          "bytes": 9015544,
+          "sha256": "E28CB9E0F456CAF8498D0E8562B3AC3F73BF78C07555A52B5602396F240ABEC3",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libdatastore_shared_counter.so",
+          "bytes": 6224,
+          "sha256": "FB6C9208988C49AE94943BC3236FA763BA584722E044FA4EA9A12D2941027105",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libdrm.so",
+          "bytes": 90768,
+          "sha256": "D57066CEC84A90154AC397937DB3C025E405133DC116D067A90A044D7632B1FE",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libdrm_intel.so",
+          "bytes": 145912,
+          "sha256": "2A33235900A1DCF54513E2BBE4E66F971D7FDA25F0560219404455956C3A9FF5",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libigdgmm.so",
+          "bytes": 683928,
+          "sha256": "1930848496A15A792342DE879C60858009E8565714F0B5EABBE47734FF4EE277",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libmpv.so",
+          "bytes": 8224912,
+          "sha256": "D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libplayer.so",
+          "bytes": 2326160,
+          "sha256": "15FF53B466DB4BA28B4FD911702AB64DF4D2AF0BE75178451DC3FC8D55844874",
+          "elfMachine": 62,
+          "qaSentinelPresent": true,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libswresample.so",
+          "bytes": 138256,
+          "sha256": "9814682F72C6F4EFF1AD3ED743059A302DFAEAF44D72D6FDB334E3B5E076C5B8",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libswscale.so",
+          "bytes": 1662992,
+          "sha256": "D863DA77FA5EB88AA09532E67F32138CC330779428EEE574B2B4752A9715216C",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libva-drm.so",
+          "bytes": 7144,
+          "sha256": "FC115A9A6B40645849C6B111C0243EDA6AF9A4C9388F85602FF9F679B5372D82",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        },
+        {
+          "path": "lib/x86_64/libva.so",
+          "bytes": 237128,
+          "sha256": "8F4DB2068C23DE861FD62F1526AB291F56E3AC7A8E8F6847CD62A53CA75AD29F",
+          "elfMachine": 62,
+          "qaSentinelPresent": false,
+          "hostProbeAbsent": true
+        }
+      ]
+    }
+  ],
+  "qaAssessment": {
+    "conclusion": "PASS_LIMITED_ACTUAL_X86_64_QA_NDK_GRADLE_AND_POSTVALIDATION_WITH_RESOURCE_EVIDENCE_LIMIT",
+    "actualBuild": "native-execution-result 和 gradle-execution-result 均 0；原 NDK log 明确重新编译 main.cpp/smb_text_file.cpp；原 Gradle log BUILD SUCCESSFUL。",
+    "player": "QA APK 内 lib/x86_64/libplayer.so 实际 SHA=15FF53B466DB4BA28B4FD911702AB64DF4D2AF0BE75178451DC3FC8D55844874、2326160 bytes；与原 NDK sentinel/packaged 一致。原 unstripped 实算 6E7DEAD96EB2EF1E46DDB9072491E6537819C099CA33C5DE10B1AD87E6E656F8。",
+    "abiAndSeam": "实际解包的 17 个 app SO 均位于 x86_64，ELF machine=62；player 带 NASPLAYER_TEST_SEAMS，未含 archive_host_probe_raw_input。其余 ABI 与 universal APK 未授予当前资格。",
+    "androidTest": "原测试 APK 实算 A625DDF931591D2716A880514CF5D2DF84B2A81B231555C4D362981DEA663C81，唯一 Native 是预置 313152-byte libr1_retained_readonly.so，SHA=D69FBCEA7C123771FD5A5BC55E03F7E346EB64D9A67BB8332EB65A7C3D389448；不是本轮 fresh test Native。原 instrumentation 为精确两个既定节点。",
+    "signature": "已重新 hash 实际 APK 并读取原 apksigner 完整输出：Verifies，v1/v2=true，同一 09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347 Debug 证书；本 reviewer 未重新启动签名工具。",
+    "buildInputDelta": [],
+    "cacheDeltaRecomputed": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        "gradle-home/caches/modules-2/modules-2.lock"
+      ]
+    },
+    "keyBeforeAfterEqual": true,
+    "resourceEvidenceLimit": "初始 Native 前 Windows+WSL >=4GiB 有证据。QA 精确 Gradle 前 Windows 样本 NOT_OBSERVED；6361456 KiB 样本实际晚约 35 秒，不按历史标签追溯伪造。功能构建及 post 的 0 事实保留，不能宣称该次精确资源门证据完整。",
+    "prerebuiltProvenance": "现有预编译第三方 SO 的来源未因本次构建变为已证明；QA seam 存在不代表 S2 19 项故障注入已接线/执行。"
+  },
+  "helperStaticReview": {
+    "counts": {
+      "Critical": 0,
+      "Required": 0
+    },
+    "androidV4": {
+      "sha256": "7B73DF305EB6C7937E99DE9F6BD8E0A0DA310AC3DBA9053E47BBC7CF0D511D98",
+      "assessment": "与 v3 实际逐行差异仅 resource() 增加 Windows CIM >=4GiB 检查及样本字段；原 WSL/磁盘、构建命令和工件检查保留。每 Native 阶段入口与 Gradle 前均调用资源门；不宣称未来动态通过。"
+    },
+    "shortPrepareV3": {
+      "sha256": "3651233BD16F5480111F0430176DC539AC1C6F06C765003143745B7927208CDD",
+      "assessment": "相对 v2 实际唯一改动是移除 PROJECT=RUN 后重复的 PROJECT.mkdir()，继承新鲜 owned 短目录、逐输入字节/SHA、无 symlink、精确 runner 身份、只读第三方拷贝与文件集合检查。"
+    },
+    "shortExecute": {
+      "sha256": "FEE8B58CED906817A07CD8F3AA66D4AD2B13FFA14DFB0781649F2FAD8C584999",
+      "assessment": "相对原 v2 实际只改 RUN/PROJECT/E 三行路径至 /home/huang/build/rp-s4-1022-02；原 loopback、原 share/auth、ASAN/UBSAN 与业务断言不变。原 runner 实算 40CFCD6AA6B18DE43C4BB918CDBB17DCB2D7A7502587F73B8AC0ED704B53E491；trap 按本次 PID/starttime 清退，失败保 owned work，不改系统 Samba/真实 NAS。"
+    },
+    "debugGradleResume": {
+      "sha256": "487D4C5069BB2ADC54391E77DE91BE1ED4E7F1459D15E5286C7F15193545E772",
+      "astParse": true,
+      "postTasksThroughEndEqualAfterSingleOfflineNormalization": true,
+      "diffExact": true
+    },
+    "debugGradleResumeAssessment": "完整读取 prefix/实际 diff/binding。ORIGINAL_OUT 指向原 android-debug-01，RUN/SNAP/APP 继续原 snapshot，OUT 仅换新 android-debug-resume-01。所有 post 关键变量已定义；tasks 至末尾完整 post 段去唯一 --offline 后与 v4 原段完全相等。续跑前重核原 1927 live/ZIP、Native exit0 与精确 packaged/unstripped SHA、未启动 Gradle、原 first-error 不变、仅 derived Native 差异、镜像/cache/key/prebuilt/local.properties；不重 NDK、不拷 cache，双 4GiB 门保留。仅静态 PASS，尚未执行。"
+  },
+  "pendingExecution": {
+    "debug": {
+      "nativeExecution": {
+        "exitCode": 0
+      },
+      "nativeIdentity": {
+        "packaged": {
+          "path": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/snapshot/github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+          "bytes": 2326048,
+          "sha256": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2"
+        },
+        "unstripped": {
+          "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/libplayer-unstripped.so",
+          "bytes": 16139928,
+          "sha256": "5ca408cd3faed8e97a97d39fdd416c5058419d8a59d18babe7d345248ad69265"
+        },
+        "seam": false,
+        "hostProbeAbsent": true
+      },
+      "firstError": {
+        "traceback": "Traceback (most recent call last):\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/run_s4_android_build_v4.py\", line 227, in <module>\n    try:raise SystemExit(main())\n                         ~~~~^^\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/run_s4_android_build_v4.py\", line 157, in main\n    save('resources-before-gradle.json',resource());save('build-input-before-gradle.json',verify(newrows))\n                                        ~~~~~~~~^^\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/run_s4_android_build_v4.py\", line 25, in resource\n    assert windows_free_kib>=4*1024**2, 'WINDOWS_RAM_LT_4GIB'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: WINDOWS_RAM_LT_4GIB\n"
+      },
+      "gradleCommandExists": false,
+      "gradleResultExists": false,
+      "resumeResultExists": false
+    },
+    "debugAssessment": "同次 fresh Native 实际 exit0，packaged=5A68A0184BB9599F48F5EE10AC9C0D74DF31FAD60BCF07C55B2E9355CF7322E2，unstripped=5CA408CD3FAED8E97A97D39FDD416C5058419D8A59D18BABE7D345248AD69265。原 Gradle 前资源门因 WINDOWS_RAM_LT_4GIB 停止；Gradle 命令/结果与 resume result 均不存在。Debug 完整构建及 APK post 为 NOT_RUN/PENDING，不能用 QA 代替。",
+    "samba02Preparation": {
+      "mapping_scope": "独立Native Host环境补项，不引用JVM映射授权或缓存",
+      "run": "/home/huang/build/rp-s4-1022-02",
+      "project": "/home/huang/build/rp-s4-1022-02",
+      "filesystem": "ext4",
+      "files": 166,
+      "bytes": 2089584,
+      "runner_sha256": "40CFCD6AA6B18DE43C4BB918CDBB17DCB2D7A7502587F73B8AC0ED704B53E491",
+      "source_before_after_identical": true,
+      "mapped_bytes_identical": true,
+      "mapped_file_set_exact": true,
+      "third_party_modified": false,
+      "jvm_snapshot_or_cache_touched": false,
+      "tests_run": false
+    },
+    "samba02CommandExists": false,
+    "samba02ResultExists": false,
+    "samba02Assessment": "仅 owned 短目录 166 输入准备完成；业务命令和结果不存在，业务动态 NOT_RUN/PENDING。不得将准备成功写为 Samba 测试 PASS。",
+    "samba01Diagnostic": "原 startup-diagnostic-02 实际 daemon exit1、timedOut=false、PID17/start433211、lifecycleClosed=true，配置及旧日志不变；首错 messaging_dgm_ref failed: File name too long。是 fixture 环境启动失败，业务未跑，不是生产 RED，也不是 Samba PASS。",
+    "sambaCoverageLimit": "原 Samba runner 实际编译 smb_stream/root_path_guard/error_mapping/text_codec/trash_delete/archive_smb_io 和真实 libsmb2，不编译 smb_text_file.cpp 或 JNI；即使后续通过，也不替代 S4 确认重建的真实 JNI/SMB/设备矩阵。"
+  },
+  "omissionsAndNonSubstitutableGates": [
+    "Debug Gradle、实际无 seam APK、签名/ABI/Native SHA 链及完整 post 动态终态尚缺。",
+    "短目录本地 Samba 业务、实际 owned loopback listener/PID/starttime、退出清理及最终原输入不变的动态终态尚缺。",
+    "QA 精确 Gradle 前 Windows 可用内存样本 NOT_OBSERVED，不能补记。",
+    "真实 S4 JNI/SMB 冲突确认重建、父目录身份变化、最终 no-replace 竞态、恢复与 committed warning 的设备运行证据尚缺。",
+    "真实设备人工触控/IME、真实 NAS、安全边界与用户体验验收不能由 Host/Mock/Redroid/构建替代。",
+    "其它 ABI、Release、Gated Candidate、RC/Final Integration、正式文档同步和 Root 本地总验收未由本报告授予通过。"
+  ],
+  "recoveryGate": "后续 Root 收到 Debug/resume 与 Samba 原终态后，另行恢复独立审核；复核同一 1927 manifest、原历史错误不变、实际命令/完整日志/产物及生命周期，再创建完整终审。本阶段不创建 independent-final-evidence-review-v1.json。",
+  "evidenceReferenceCount": 242,
+  "evidenceReferences": [
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/plan-v2.json",
+      "bytes": 44373,
+      "sha256": "C247CEBE07F789D73993FF5072314CC57901D71A1FEE3C24E6508A4FB57A4EB1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/independent-plan-review-v2.json",
+      "bytes": 4064,
+      "sha256": "57EEF461E72FBB157FE3DBC7FF96B4A82C8BAF093AF791A6098D0FAD2BB5A4DD"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/local-c4-c7-entry-v1.json",
+      "bytes": 6627,
+      "sha256": "7544EB0BC31EAADCD3B5C0562543093F12F01EE44697AA31E91A958D2DB3DFCB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/final-source-lock-v1.json",
+      "bytes": 2581,
+      "sha256": "2ECE5EB8980D707E9687293F0984D9ACAB1F6111015B45034B13E967DE49B1A1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/independent-code-test-review-v1.json",
+      "bytes": 27874,
+      "sha256": "5BD2B779CEB677119D9764F6C1FDAE5A81AA84D1A91C4746A06CE015528FF33A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/command.json",
+      "bytes": 2483,
+      "sha256": "628602937A95D65F0C7640BDF37DF44A98D12C62162BAACBCC4AF3949199A42F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/result.json",
+      "bytes": 320,
+      "sha256": "762D1F136E72CFE8F59DD4F37852F97258EC77863AE706F8F3D538336BD30025"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/gradle.log",
+      "bytes": 1935524,
+      "sha256": "BEB7309AFABF4D86FEC57A5DDB26BDD63D61739F3C20D266A1823344CED05157"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/identity-validation.json",
+      "bytes": 4723,
+      "sha256": "63DA9297169F1976BF3ED7DB9A34CC08190DE6980714717D19581507981A88B1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-identities.json",
+      "bytes": 202054,
+      "sha256": "78D303B8C3A4A24A4E50885F0B703E1EC3DE627648AF10774B1C05BC916096EF"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/source-before.json",
+      "bytes": 403673,
+      "sha256": "15CDC4D43B7166BC73586A1BD6C1E112CDBD1605882B5BFD09A34AB71F3E1C23"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/source-original-after.json",
+      "bytes": 403673,
+      "sha256": "15CDC4D43B7166BC73586A1BD6C1E112CDBD1605882B5BFD09A34AB71F3E1C23"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/native-full-01/command.json",
+      "bytes": 1573,
+      "sha256": "85F19E7A66F6918ECDD8AEADB55FFCE6E32BFB8DFC1DA6A8B523E9B536912D37"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/native-full-01/execution-result.json",
+      "bytes": 54,
+      "sha256": "BACB4F0C2584B50376F0FC51CE81888EF5F31FEEAF000A629B8938F67A909521"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/native-full-01/host.log",
+      "bytes": 61917,
+      "sha256": "E1BB5435FE8640E701845778B366DF6B0D74600646C6611AAFBB80B2EFDA9511"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/native-full-01/completion-validation.json",
+      "bytes": 881,
+      "sha256": "45A3AE2AA8F4F0BD00BAFC4B0A7B9561582BCD460FB053315A8868FE02472575"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/native.log",
+      "bytes": 21275,
+      "sha256": "871DFA46724D30E4EF748C46E1EAE6A4B3CBD61C1368D30774601963240BD711"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/gradle.log",
+      "bytes": 2090604,
+      "sha256": "0DEBACA264AC55C1FB5749F42A6088FEC475DFF13199C6C29D85A33CD3B19FB5"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/native-identity.json",
+      "bytes": 637,
+      "sha256": "734D7A1C38598A891F0BEB9ED34B428B8CD96D47BB20499ACA05ECA6A37AF3AE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/artifacts.json",
+      "bytes": 17941,
+      "sha256": "9D244F0582725545DDCD30CEA781F46D922A5BC72C354A151E7F8B37663A1F72"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/completion-validation-v1.json",
+      "bytes": 9091,
+      "sha256": "40D09D056D42779B39B35257A1E3DACED11CB6335E88B45CD6C3775D300BD91E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-x86_64-qa.apk",
+      "bytes": 45372885,
+      "sha256": "5C6A9C406656F9F22B427A5E084947AEAB3309798DB34502F09187F720084629"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-qa-androidTest.apk",
+      "bytes": 575204,
+      "sha256": "A625DDF931591D2716A880514CF5D2DF84B2A81B231555C4D362981DEA663C81"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/libplayer-unstripped.so",
+      "bytes": 16139448,
+      "sha256": "6E7DEAD96EB2EF1E46DDB9072491E6537819C099CA33C5DE10B1AD87E6E656F8"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/native-script-binding.json",
+      "bytes": 305,
+      "sha256": "C03AD3B1EE0FD5F10533B3BA6B6DC4AF2DC570555CC222019F169DE6B27FB664"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/native-observation.diff",
+      "bytes": 946,
+      "sha256": "8A79DBAF420A3D456D62B71A5CFA096B2A9ADDB188E45A31A5B434E66BBBADEB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/dependency-delta.json",
+      "bytes": 501,
+      "sha256": "05241EB4F17DE1B24E5811C4895B0797C4FC1A2014EA29DE8E13BE7E9770582E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-x86_64-qa-signer.txt",
+      "bytes": 15273,
+      "sha256": "E93B8A7CF277D1070DB56B5C4FA6480E39F790210AA917C26A73B2B222E44515"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-qa-androidTest-signer.txt",
+      "bytes": 1891,
+      "sha256": "F62F41B746EC1893EC64DDCC6383EA1BC3A0782E64C793DC88088C4B51981048"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-x86_64-qa-badging.txt",
+      "bytes": 5156,
+      "sha256": "6AECB275625CC2303C3C733B5EC3CADB93F537E1061F2933C92836AD9162B952"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-qa-androidTest-manifest.txt",
+      "bytes": 3807,
+      "sha256": "4AA965CAC31F63D3F73EDC1C5120265C32DB91534945E3DD298152EF02118FB6"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/result.json",
+      "bytes": 928,
+      "sha256": "4BB6E149558E7A52E9790827BADD99EB720064ADEBDE1D36F74601944D232C95"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/daemon-d3.log",
+      "bytes": 439,
+      "sha256": "B9EA9DD2B1EE05A4682DC3A49FE73196C21C0EBEFEF6121CBD925D39A0DF3A74"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/run_s4_android_build_v4.py",
+      "bytes": 18463,
+      "sha256": "7B73DF305EB6C7937E99DE9F6BD8E0A0DA310AC3DBA9053E47BBC7CF0D511D98"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/prepare_s4_samba_short_v3.py",
+      "bytes": 3743,
+      "sha256": "3651233BD16F5480111F0430176DC539AC1C6F06C765003143745B7927208CDD"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/execute_s4_samba_short_02.py",
+      "bytes": 5962,
+      "sha256": "FEE8B58CED906817A07CD8F3AA66D4AD2B13FFA14DFB0781649F2FAD8C584999"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/resume_s4_android_debug_gradle_01.py",
+      "bytes": 15123,
+      "sha256": "487D4C5069BB2ADC54391E77DE91BE1ED4E7F1459D15E5286C7F15193545E772"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/debug-gradle-resume-helper-v1.diff",
+      "bytes": 12606,
+      "sha256": "523CBEFF6C0752225BF0FE35F8F9F43C65C11B91AD6C497E6B15A4F8ADA5F76A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/debug-gradle-resume-helper-binding-v1.json",
+      "bytes": 1408,
+      "sha256": "69D5BCFD1E2527CD30F768564547584A1FEF16605E9C4F82DE573F55396EA6CB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/native-execution-result.json",
+      "bytes": 19,
+      "sha256": "7449FD72551048D79305CB6D97E56F952DDFA0D6C2DD76B4A30D8B7E85A0D337"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/native-identity.json",
+      "bytes": 625,
+      "sha256": "3A451F11EBDE2802F40815CF3AE8783F9DEFEC5BC11CEF47EA93BA5E1A499584"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/native.log",
+      "bytes": 21296,
+      "sha256": "ECD2C8D1EA7BD980A257A107BF8754B320C6DF083FA0AB0C437DFA152DC2B45B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/first-error.json",
+      "bytes": 824,
+      "sha256": "5AF43E48BCB178A2C4A9C68F42C33565D5A0518C75FB5A98EA077510D4CFEE82"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/build-input-delta.json",
+      "bytes": 423,
+      "sha256": "DB7DDF06CC86F8FAEC149E56561C11ACB506DCBEA9EA196FC9617204AA4FD512"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/libplayer-unstripped.so",
+      "bytes": 16139928,
+      "sha256": "5CA408CD3FAED8E97A97D39FDD416C5058419D8A59D18BABE7D345248AD69265"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/debug-resource-stop-state-1022.json",
+      "bytes": 1175,
+      "sha256": "B298C45DA2415AD4FBD57FCB058A8169083B88F26E3BB316B8DC5229190CE498"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-preparation-result.json",
+      "bytes": 534,
+      "sha256": "F8CDFD4EAFE4BFDBEA73335F97905D6E9AFA04BD270FF0B35EA194A1B545ADF3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-source-mapping-manifest.json",
+      "bytes": 51380,
+      "sha256": "E6435A22AE92EED93B3D51B49BA17B7F369E201C4F0BB1A9AA182BBF6E7B09A5"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/result.json",
+      "bytes": 318,
+      "sha256": "01921619F200B318B270E8A5B7BA565DF870BDADB2D8A70FE9595D7A7BAF213F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/source-before.json",
+      "bytes": 403673,
+      "sha256": "15CDC4D43B7166BC73586A1BD6C1E112CDBD1605882B5BFD09A34AB71F3E1C23"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/source-original-after.json",
+      "bytes": 403673,
+      "sha256": "15CDC4D43B7166BC73586A1BD6C1E112CDBD1605882B5BFD09A34AB71F3E1C23"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest.xml",
+      "bytes": 3193,
+      "sha256": "0B2AE7160A647E35E1D6716E764EA2AB04221C44DF26646A4A9BAF2D192B6AC1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/test-results/TEST-is.xyz.mpv.text.TextCodecTest.xml",
+      "bytes": 1206,
+      "sha256": "7628A1CAC495C715FC99211728F830E2BB78545F48BBF384CDDA70E4957CDF9C"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/test-results/TEST-is.xyz.mpv.text.TextEditorWiringTest.xml",
+      "bytes": 599,
+      "sha256": "F63A1980EEBA07B44BFD568345E04CF4C096E0AC569DAC30684A63397B86761D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/test-results/TEST-is.xyz.mpv.text.TextFilePolicyTest.xml",
+      "bytes": 690,
+      "sha256": "B48AA7E578A508592055963E9F91E0B0A69EE0B074F7A269FC165D4C63C30D9A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/test-results/TEST-is.xyz.mpv.text.TextNativeWireTest.xml",
+      "bytes": 1705,
+      "sha256": "2318D2195AE4E747F44AD8D138D3A11207CCDF40745785D12FCBCDD9CA9407EB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/test-results/TEST-is.xyz.mpv.text.TextReadOnlyChunkerTest.xml",
+      "bytes": 586,
+      "sha256": "CBCB82F1B8BDF157103150C50CDCC6923EF2996C895876954837CCED0F6B1543"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/test-results/TEST-is.xyz.mpv.text.TextSaveCoordinatorTest.xml",
+      "bytes": 1311,
+      "sha256": "6C7F0827F0DC2F5A12FEDFF3D367B81C681A6B10659FB8A16BA268453B521F28"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/second-green-related-01/test-results/TEST-is.xyz.mpv.text.TextSaveOutcomeMapperTest.xml",
+      "bytes": 897,
+      "sha256": "F34EF6017CC024E21BA32DA1CCAC94FA6AC304DA2800C51C13179C5F052FC644"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "bytes": 685,
+      "sha256": "498A81B6F988AB2072EA06BC9EE6534CA2ADEDF561333417B3A7C1ADF894705C"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "bytes": 1290,
+      "sha256": "19CDAECC41B4FA6FFA2CDB5C0FA531561156BCF579F4536CC1C4EC86687FC426"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "bytes": 1113,
+      "sha256": "5995CCB2D16620A3A22B457325F5653FFADA65D0E48DD02E6DF41850DA73BF7B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchiveExecutionPayloadTest.xml",
+      "bytes": 6279,
+      "sha256": "AA70A2F7E15736BF99B5A6D8AECF232BB5B56F7AF51B05519A99D050E38D9A74"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchiveExtractionPlannerTest.xml",
+      "bytes": 1271,
+      "sha256": "F0AE358475B6C40BA59221D8C9030F23DBFB158F209619BA748C4ABAC5AC6B3A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchiveManifestParserTest.xml",
+      "bytes": 1218,
+      "sha256": "1158CF75910C5F70C19081C96062B909DA2305B184094562DE5F27D460AA728A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchivePasswordSecretTest.xml",
+      "bytes": 745,
+      "sha256": "7CD6DA0E5D2E615E0ABFA8AFCEB4A446344F3F6AB275F34E29A7F25965DE8F6A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchivePathPolicyTest.xml",
+      "bytes": 723,
+      "sha256": "D5B8A0F3B9343F19E3D25F3269EDEB7213493E67EBA53B045339E53C9C634CBF"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchivePreflightControllerTest.xml",
+      "bytes": 637,
+      "sha256": "1E36DEE3F55BCCB974B83C4293EF1ED894B76FBDCFC75ED6E07096EC95BA7ACB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchiveSafetyLimitsTest.xml",
+      "bytes": 598,
+      "sha256": "4F34307FAB978B2AC2CE314E07B83550F5D3BF3FCCA6836726264B6F859C9D9F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.ArchiveVolumeResolverTest.xml",
+      "bytes": 1028,
+      "sha256": "C77A4C99987CEBFBED8CCD609AC9D42EEBA96E93E8643DDEE88334587E8F4493"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.archive.SevenZipSupplyChainContractTest.xml",
+      "bytes": 1071,
+      "sha256": "68356CEF38DE2C10D9EC206FEDFD467009FD71DF8D73AAA3DE693C62D276383A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.BaseMPVViewSurfaceWiringTest.xml",
+      "bytes": 475,
+      "sha256": "72F51A2376CAD54DE3A63740B252184DE2B13FC11077A6944F70B80DAD11DF26"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BatchDeleteExecutorTest.xml",
+      "bytes": 759,
+      "sha256": "68D5714F683DF8A89FCB7DFB79284A2CD8E65406B4422F2E0A86B084529B51B1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserBackNavigationTest.xml",
+      "bytes": 851,
+      "sha256": "8F808A37B91B3849B24F9DF31F6AAA91046DA8D71266D33856F4724E74F686C2"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserDeletionRefreshGateTest.xml",
+      "bytes": 600,
+      "sha256": "7432849609FAE27AF39F6596FA88DE077CF9D49C1739ECB8089FBE1EED96B1FD"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserDirectoryLoadGateTest.xml",
+      "bytes": 595,
+      "sha256": "EBFD9E559CACE179DA53CC3189E2691DA1B53401DD60F9E4F3FA0EFC1418923B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryIconPolicyTest.xml",
+      "bytes": 462,
+      "sha256": "DC07CEB06BAA4ADE10599B9717C487A1836B66462129C2DCF95FF6CE2A334750"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryMetadataTest.xml",
+      "bytes": 754,
+      "sha256": "41F4F9142EF58B0D827A26B16EB817B197F4FD1241C9A9FFDAAF63A7B775AA37"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserEntryMetadataWiringTest.xml",
+      "bytes": 636,
+      "sha256": "BEA3A401310DBF1A6B6FE860769AF4FF1327D5786D202CEDB471BDED6BBCA1A6"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserFolderCountLoaderTest.xml",
+      "bytes": 1296,
+      "sha256": "EFB587F29470AAD77E4E35166EA790A5C2C07393CF6152AF27662C4ADE786206"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserFolderCountRequestTest.xml",
+      "bytes": 765,
+      "sha256": "640610C4162B3FCC1BD90F320D7FB04F218A93C963E7F9FA48E3BED0698FF1BF"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest.xml",
+      "bytes": 636,
+      "sha256": "A57051BFF736BE111D0AC2E0A64D969CA75AD11DA1D4E9905C89801826238547"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackPlannerTest.xml",
+      "bytes": 1064,
+      "sha256": "1DC05226A2B9C879DEBB91134BDF6D7331071DEA6666055763C5775790F21FC3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserPlaybackWiringTest.xml",
+      "bytes": 627,
+      "sha256": "339FE83431945A13CA31033AC06C934291180375A6D86E11305F286905BE89B8"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserScrollMemoryTest.xml",
+      "bytes": 874,
+      "sha256": "789DC344125608C96646D678A3AD3BD75AD276C2B519F3B018872EF1B6036CDB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserScrollRestoreWiringTest.xml",
+      "bytes": 795,
+      "sha256": "16BF05AC28D587EAA2ECB402FD2D9C997C3FFA53B573E663828595DDC507C59A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserThumbnailRequestTest.xml",
+      "bytes": 900,
+      "sha256": "27D44DC0147BA3E0BB597CFF190AF83125F55733EE14EFE0991D6761A36C3735"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest.xml",
+      "bytes": 1381,
+      "sha256": "B2629C539DBAAC9D05BD02054DAD988101D7222FA743E123CB9926E3A8564F6B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.BrowserVideoThumbnailLoaderTest.xml",
+      "bytes": 1038,
+      "sha256": "ABD4E76A0EE550EC79C4FCA3E87A3F3932EAF84A4DC160FBEBC65509CF4BABC4"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "bytes": 6536,
+      "sha256": "236BDD51255C4D634E04024FF7DD8E98015C4A18FD638E2F25541A850F660514"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "bytes": 5630,
+      "sha256": "2B3E2F9CEC08394AD1E991E8FF13CDE6DD4C8446BD650FC1BC68273132FCEC4A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest.xml",
+      "bytes": 764,
+      "sha256": "7A497A1A3142EE6AC823E608E8E689C1DE76F21B73BFC16E8AB134A72847E93D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserFolderCountWiringTest.xml",
+      "bytes": 643,
+      "sha256": "1974CCEC3D30CF97C5549BB8629D20DFC724C156619DB5FE21D08D7C284B36B9"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserRefreshWiringTest.xml",
+      "bytes": 1857,
+      "sha256": "E3801C20230650B17D86A443A6977E77CD99E0145B830458E0A2FEE04F470BD9"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.FileBrowserSha256WiringTest.xml",
+      "bytes": 615,
+      "sha256": "DD941B045DE8D69EA89824BA76FB9D9183E4A9BB4F9FAEA28BCC3E2CEA5AA123"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.SearchFilterTest.xml",
+      "bytes": 829,
+      "sha256": "7F9CD8DCCC9A7400C461AEF365186C81133A94F39D2871E99207FA0F269F7F06"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.SelectionTrackerTest.xml",
+      "bytes": 1003,
+      "sha256": "40EF1FD785C1F8E11EE95504FFCACDDFB9AD5DE5F7AA32DD6DE7C927E1823709"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.browser.SortManagerTest.xml",
+      "bytes": 818,
+      "sha256": "65A3AC03FC6B2A6D9BB9FB7E8C21F5B0293B1F8C86A62CCBF869782984A85995"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.data.CredentialMigrationTest.xml",
+      "bytes": 744,
+      "sha256": "A08373150036F01334012F80985E23671BD9733F363C5C0A28554DE71C4D4F33"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.data.dao.ManualRecentDaoTest.xml",
+      "bytes": 1118,
+      "sha256": "2F970D9CBF10D9799D9AF4C92180CD94F9D7000C9B2251444C2CA22B15818866"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.data.RecentPlaybackRecorderTest.xml",
+      "bytes": 1214,
+      "sha256": "583F6929352E722FA8B52F4FB67FA65645C23E2A99807C99914D186EF9F46D33"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest.xml",
+      "bytes": 3200,
+      "sha256": "B097B9B1DAE058231E54F04674B2811F681397433C9189F3B87F261F44D53889"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest.xml",
+      "bytes": 607,
+      "sha256": "BDA0EBD9811FFB4B11051A60E0E593329E4F18E260B3D0C858FBEF6106C17E7E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.diagnostics.DiagnosticSnapshotTest.xml",
+      "bytes": 1051,
+      "sha256": "B4B321F8929CCF2395D2092ADF8F8648885ECAC835B3352C0546F911455FD6C9"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.diagnostics.MediaInfoSectionBuilderTest.xml",
+      "bytes": 1194,
+      "sha256": "02DEE7899AAAC8F07CA91D9FE71C2A76CEE184785615AB7D3C058FE74155DFA7"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.ConflictResolverTest.xml",
+      "bytes": 2350,
+      "sha256": "B18022E4B443BB400FE0037AB04F06FA3CC57F030E76E9AF6AA4D158E38BA86B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.FileCopyResultTest.xml",
+      "bytes": 601,
+      "sha256": "1C42F74A1A670512ED13BF21552461BB5423203A73715F59DCD54C24407B824D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "bytes": 3486,
+      "sha256": "1F7A5ADD4D9110C84E9CB3A9FABFF0BEFF2EABBBD45E2336046016EBDFD3EAAE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationManagerTest.xml",
+      "bytes": 5940,
+      "sha256": "C1CAF9798F2772119A9192583AD9A88D43164BF650C180E90D110B4275CBA3E3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationServiceWiringTest.xml",
+      "bytes": 649,
+      "sha256": "7ED08BED2318408E8D0A7E8D8C5F888B17C0A87382937C8D84586421A31C5BD0"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.FileOperationTaskTest.xml",
+      "bytes": 2418,
+      "sha256": "86BE5954BEBC490DF246D3BB9A424540438616CB89CC8892A31085EBDC404E0C"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferListAdapterTest.xml",
+      "bytes": 4970,
+      "sha256": "FC0C8EB884F6B77131584A1B6B5C16597FE9B786225CFCA6AC58BB55AB245219"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferRefreshGateTest.xml",
+      "bytes": 916,
+      "sha256": "ED28102B5A143D87D3229C2D84C0EACDEBC6B18C4F45AC41B0939EE268C5A43B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.fileoperation.TransferRefreshWiringTest.xml",
+      "bytes": 502,
+      "sha256": "469CA22F30C2BCE7B033C63DDD1AB90F77E218578C7476EE7FF070EF7C45073B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.MPVActivityCustomIntentIngressTest.xml",
+      "bytes": 894,
+      "sha256": "EF130F64B856B4801160B90E36CC0AF902DC4B990E48C78B1549E711C27A8A21"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.NotificationButtonReceiverWiringTest.xml",
+      "bytes": 493,
+      "sha256": "7F0DEAAF297C47D44CF95C29EDCB4A459A2027EE3D1DE9EF082DFF9D586ACA32"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.ActivityUiGateTest.xml",
+      "bytes": 1087,
+      "sha256": "7120724AA8AE2457295FA3DAB4220CE9C970F0106BC9E8AFDAB01F41E56F45C5"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.ActivityUiWiringTest.xml",
+      "bytes": 3075,
+      "sha256": "9F3CF70C04DDF1405C8F46C70BC81DABF1F6510652041D8A610314AC6AEC3368"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.AspectOptionsTest.xml",
+      "bytes": 955,
+      "sha256": "FBCB3A21A8F784519E7A6327251BE0D4038BF17338189F3B5159E40F65CDEB4A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.AudioTrackPanelPrototypeTest.xml",
+      "bytes": 1220,
+      "sha256": "B703C397F5F951B592696295609CCECAB32572E5094B7089BC7C12496B2A6246"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.BrowserPlaybackIntentWiringTest.xml",
+      "bytes": 1318,
+      "sha256": "DBD2D07D6CE1DBC6D64863B3243736CA4FAE1A625DDB3A050DCF5296DE4A0F9C"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.BrowserReturnPolicyTest.xml",
+      "bytes": 724,
+      "sha256": "529AB9424D3FD74DEA9147F4853DFF6C465DD9997151A2F3C65630E6BD9588FC"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.BrowserReturnWiringTest.xml",
+      "bytes": 770,
+      "sha256": "001651B85D4ADC8AA871587854850EDB420EAD149FC8970D618F797DD0AFFEB3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml",
+      "bytes": 2112,
+      "sha256": "4565DD41771C8C83B63A2BEC0259992CB854456544E1E16114DE8C2449B8D710"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml",
+      "bytes": 802,
+      "sha256": "FCD9D87C0ABD108B8105C7E384809051D0495FBA8D23D753FB75E94AE67531A8"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest.xml",
+      "bytes": 765,
+      "sha256": "F25D0BAD268F48CE8AA5F72CF09137E780439578BAB8925788C56B0BF23798AD"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.DecodeModePanelTokenTest.xml",
+      "bytes": 699,
+      "sha256": "FF960B408D24476012B6AA617687F5824ADA1B246BE6DA4944DCDC2330224AE8"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.ExternalSubtitleMatcherTest.xml",
+      "bytes": 2670,
+      "sha256": "3C5A93EC78738783C6A23A532A920E3B1EAB973693581B1DE3E4AC3AE245490D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.FavoriteControllerConcurrencyTest.xml",
+      "bytes": 470,
+      "sha256": "00825986A48FE80534213F21EB4ED6F37935B7722A0EF8CBE1AB7ECEAE3B4B84"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.FavoriteControllerTest.xml",
+      "bytes": 1075,
+      "sha256": "84DBEA66539C5DF6BA7CE6F48350F845C1B9CD1A7E474A5CC521B2091E2384AD"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.GestureZoneTest.xml",
+      "bytes": 407,
+      "sha256": "AACF6472B798D1CBF177B737F9F52CC6AD4E47CC1EAD5736A811368AE1F59EC6"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PendingPlaylistStartControllerTest.xml",
+      "bytes": 1392,
+      "sha256": "F43D1CFB6E88123E4124B6DEC0071B2240CA914BD6126FF710ACA22E728CC7C2"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PendingTrackPreferenceAddTest.xml",
+      "bytes": 747,
+      "sha256": "65F454F11EB889DA99EAE43C02712198E60887DAECE7A90B80578EB2E6BB2A0B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml",
+      "bytes": 1153,
+      "sha256": "2FAD4997305519D7D8E0F183D78D27796E7BD47F15EC77FC5CD78E035C398FC6"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml",
+      "bytes": 1061,
+      "sha256": "8ACE1A7DD8B01560CE6E657AB335E2653888B851D30B5A2C558321FEC0C53424"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlaybackOriginTest.xml",
+      "bytes": 1314,
+      "sha256": "00C538F9E75E3F1D68095120BBD731A495537C15180673B0E4E0124A62A626A2"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlaybackResumePolicyTest.xml",
+      "bytes": 930,
+      "sha256": "7029FF0E435F5161942519ECAB13DA6BA5D10F683AC8BD02B42867F8F737880D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlaybackTimingPolicyTest.xml",
+      "bytes": 1942,
+      "sha256": "1F612744BB0C3B17B86582F65988AA8F7472C05D17F80523947AC12D989465BC"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlaybackTimingWiringTest.xml",
+      "bytes": 471,
+      "sha256": "B506C3C01368AF64172384C3CCCD8A32B345B9429D109B09FBB0FCC3B7A6F638"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+      "bytes": 3736,
+      "sha256": "C7F9FA9DB91EBC4DE4CBD8577ED314EC347747CEFB47C77F2346C7F14778A9DA"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlayerPanelIndigoTokenTest.xml",
+      "bytes": 721,
+      "sha256": "19454512C7FFDC60DC251B752F9CCD8346BF93E43683A22F4DD5D67B5505B8FC"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlaylistDialogIsolationWiringTest.xml",
+      "bytes": 486,
+      "sha256": "712B483BAEEC9FEE8A28157405073AE816947B56045A56C7E365F1BF9BC0D0C0"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.PlaylistNavigationControllerTest.xml",
+      "bytes": 628,
+      "sha256": "528280F7D1F9E1F5E97F0D9665ED310B1E48D6D192C580402D28CBCE4223704F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.SeekControllerTest.xml",
+      "bytes": 807,
+      "sha256": "5B316313DE2F6EF5D7D3CF1C22E2417C77DECD34AC1A0693831FA7120EF5EDBF"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.SpeedPresetsTest.xml",
+      "bytes": 742,
+      "sha256": "7B0429C6237DC7E303E7A2F4F2FFB452A246B7A0D5F84713FB40BC2C9CCAEA24"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.SubtitleOptionsTest.xml",
+      "bytes": 513,
+      "sha256": "2996C6E48E71AE3988331756572D0253B66B1D08F04C8C910A17F176534915C3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.SubtitlePanelPrototypeTest.xml",
+      "bytes": 932,
+      "sha256": "68B899774ECD337477CDBF053DC85F21B131B03C1488C4811CBE2C109230756D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.TouchGesturesTest.xml",
+      "bytes": 2112,
+      "sha256": "95224F7375B5EE5DFCC39AE36AD2C8F7127445788E9844EAEC8D61957CBBEC2B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceApplierTest.xml",
+      "bytes": 3289,
+      "sha256": "A0795877C9F2132F8C25636CF99721233845E93B693BC2BACDC6582231CB8C55"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceFlowTest.xml",
+      "bytes": 478,
+      "sha256": "7FBBFE190D5EEFBAB15DFF9686B4FC0B5BDEEB08EAE7AFED4E4B245DFF725A9A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceSessionGateTest.xml",
+      "bytes": 588,
+      "sha256": "31B63B43619D3F9D91DB8ABB828A434F10962ACB1E705BB507BB10DB07F4C096"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceStoreTest.xml",
+      "bytes": 3022,
+      "sha256": "575B2BD95F25BF69D0A8CE804F94728477A906D9BE30017B3C1CE433A4EB54CA"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.TrackPreferenceWiringTest.xml",
+      "bytes": 1407,
+      "sha256": "6A7FD939DDFCBD5FFF40FD274C5EA3E7F27016C86BA3E80F7E845621E0BE7AD3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.player.TrackRowExternalTest.xml",
+      "bytes": 533,
+      "sha256": "C79B2221E0934D811D08051B1B0F3E04B21B5EA1019C9D92DB2B970569685C44"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.PlayerBackNavigationTest.xml",
+      "bytes": 781,
+      "sha256": "C325281DF11A1F32537181E4931FBC5C3F765E0CF325606C3FB9C9694A7876E3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.security.SecureWindowLeaseTest.xml",
+      "bytes": 599,
+      "sha256": "32B1F7EC8568493F14D2F5D5A2497A923E3214B457AE63A641EF6FE87FD8B303"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest.xml",
+      "bytes": 736,
+      "sha256": "19869BAEB3A4EA111968435A2F630412438D68A02A5AAF571502EF2BD0875550"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.settings.DecodeModeTest.xml",
+      "bytes": 1019,
+      "sha256": "73C140128E11BCF98282831621E92CAB6BD0EA4EBE1A3E63EEDE78F0146EF53B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.settings.PathRedactorTest.xml",
+      "bytes": 853,
+      "sha256": "F3B2108F6AE1C8135A91C511F4DE0689852CBD348DA3889E6471B375EEFB4D40"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.settings.SmbRootOrderTest.xml",
+      "bytes": 408,
+      "sha256": "9D32CF0FF336B693C6619F8E0835FFB16ED6ED600F69320369EFC7AC13ED9660"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbConfigWiringTest.xml",
+      "bytes": 762,
+      "sha256": "CC249E62A6AA4B0DE334A4CF249CD700BD6FC5687C60043BDCA5EB81A34C0F15"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest.xml",
+      "bytes": 771,
+      "sha256": "53FD383E6457C7FCF4B6788CFB542A890D28C617CEA7028F1D253C28A05DEA47"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbEntryTypeClassifierTest.xml",
+      "bytes": 969,
+      "sha256": "61476E450CF9A8358D35181A90C171D23D58B2470FDCDF6295AFF19EE145DAC8"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbNativeSafetyWiringTest.xml",
+      "bytes": 7602,
+      "sha256": "9A79CD30C75E5BD2ED3BAF7CBD4B85CF745F3B08E5EE8ED7E8AF7D80D845E19B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbPathPolicyTest.xml",
+      "bytes": 1171,
+      "sha256": "0C8B8EA7DBF308F509D205F572951EABBBB3E61095D1448F75907A0EAC93F87F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryRegistryTest.xml",
+      "bytes": 906,
+      "sha256": "6BA1C697B6AA7B5A8DFD49C39D9D42474947627E0B48EFB8381E107F3E48FDD0"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "bytes": 3288,
+      "sha256": "F4EFBBF75121D3B29E7198F994AE79C85D1B0AE9892AF4737D427C67865896B0"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "bytes": 5114,
+      "sha256": "FD65E084DA636C398FF3206500DABD510E422404014BE08CC1E9C0BC69224F4F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "bytes": 2017,
+      "sha256": "4DA9A6DAFAC6EE4C2798A04CA7AA40B54525934A1D38417C4930521977600D40"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "bytes": 723,
+      "sha256": "024708D03EFFC9DAF25C85930A61A7BADE16B9C5DFDAD7796957A7635BBA85DF"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 4214,
+      "sha256": "B949B7D786DE20A54134E88FCBEB76A4280B169C98B91EB5C6391BE7B31F5A64"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest.xml",
+      "bytes": 3194,
+      "sha256": "CB5DFC7A5BE81BFE804057F9F17869DC2D763FB104B55548A6B563CCE8F69C86"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbSafetySourceContractTest.xml",
+      "bytes": 1405,
+      "sha256": "4928B3691C9925E2E85464D24C71BA21592A5E0CAAAC0D4B22BD03A4270638A3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbStableErrorCodeContractTest.xml",
+      "bytes": 464,
+      "sha256": "D32A5284594E42D87ECBFB4E87E63A83A993423D98EA437C9C57CA88FC55087A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbTotalSizeCalculatorTest.xml",
+      "bytes": 1511,
+      "sha256": "769C59F45A41F70F3188F28DCACABEE952CB429A0EDBF6EF395E4C0835EB6AEB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.smb.SmbUriBuilderTest.xml",
+      "bytes": 1354,
+      "sha256": "B4AF7A6BE0FD1EFD95EE17E1B3C028ABC7269412AC238B05146B4D4ADBA8467F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.SmokeTest.xml",
+      "bytes": 397,
+      "sha256": "BDA353626D6DCF70E1F52CD95D946D0DD39FFADAB50B6F43C05F2CA9DEA07C6C"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.SurfaceLifecycleCoordinatorTest.xml",
+      "bytes": 1899,
+      "sha256": "EEB773414036076C9431A716843260B83957AA4BD6F4FE102BA7EB9B6EEC7FC2"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.text.TextCodecTest.xml",
+      "bytes": 1206,
+      "sha256": "F8EA86C47822EFC958CC02E10D0CC15D5C3AB3938ECA7E2F683697B9E8E4083D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.text.TextEditorWiringTest.xml",
+      "bytes": 597,
+      "sha256": "47A7B947F93E3FA29E5FFBB7D4516036C7846D6128517F42EF2DF7B68BDA367D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.text.TextFilePolicyTest.xml",
+      "bytes": 690,
+      "sha256": "4F038FDF9E00FE90FAE31FBC133B8B2969D8D0F7E2DEF2E5726D01164FEF91F6"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.text.TextNativeWireTest.xml",
+      "bytes": 1701,
+      "sha256": "ABEBEA93DAAD915636A39A2A90C901ED8A6F2B71C883D5E0FC63DC39B667F08B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.text.TextReadOnlyChunkerTest.xml",
+      "bytes": 586,
+      "sha256": "B744B400137D7DC36196FB62235A2BB0135D8577B4E1B5270CE64E93150AFA71"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.text.TextSaveCoordinatorTest.xml",
+      "bytes": 1311,
+      "sha256": "1ACCE710A4D433B4C06E1FE052CC7681FAF9132AD2C8754112EC648CBE52B98C"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.text.TextSaveOutcomeMapperTest.xml",
+      "bytes": 899,
+      "sha256": "02A88589C8A0D1A63E928ACA4852A621888D8F13F3A3B26A900E134EDFAF7662"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripBitmapFitTest.xml",
+      "bytes": 1369,
+      "sha256": "71A0D4109336CAA53BE171CEF363436FF1B64CDD536F5CD0733A9E182E5FCE07"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripDrawPlanTest.xml",
+      "bytes": 581,
+      "sha256": "520BB06F585B2DC8E334AE411661F9494DDF831158A587185928E417CEAED588"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripSlotGeometryTest.xml",
+      "bytes": 1650,
+      "sha256": "CE36DC1BA90239FD8004260FE271B02E25A25647B1E69274AAA580F5DB169B92"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest.xml",
+      "bytes": 1724,
+      "sha256": "9B1AA9D94492BBA1CFE1C11CECE2C322D20950507663ACE79E591D204AD58CD2"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest.xml",
+      "bytes": 1839,
+      "sha256": "51A1F8BE88A435296483001AAF4F68AC5771402C3D15DE65F76924A1424FED3D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.IdleCurrentFrameFillSchedulerTest.xml",
+      "bytes": 1408,
+      "sha256": "82A96139A0479252F4F0A611F1BA0888BAB6E77CBDD78516CD3D601B2A8FD82A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.MainGrabThumbnailProviderRemovedTest.xml",
+      "bytes": 486,
+      "sha256": "3493391FC1B440BF6CF9B88FA15FBE9F69395AFE05EB42E034AEFE6CBD646F0D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.MpvCommandGateGestureEpochTest.xml",
+      "bytes": 924,
+      "sha256": "9F0014658DB338D5BBB3424124CD1EAA9F764AB37CA70776FC04E906101015FB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest.xml",
+      "bytes": 628,
+      "sha256": "C805C3730F69D827D78659C12F579E1BB3359F479648C381358590C5F6F619F6"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest.xml",
+      "bytes": 968,
+      "sha256": "5E562B30990C7076E64732EE7A73FC04E775E874800B8A91C2B8612141C3BA4E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.PausedAdjacentFillSessionTest.xml",
+      "bytes": 1109,
+      "sha256": "20BAB8A3E2C34C1004FCDD16884CFFF1A900F5E13B5411BEDEE1F6089094E5A0"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.PlaybackPositionCacheTest.xml",
+      "bytes": 599,
+      "sha256": "9587D1D532A9F265C44E613D926DE8045C155D2216799385D5424196A6A2D432"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.ScrubStateMachineTest.xml",
+      "bytes": 889,
+      "sha256": "B12476D8CC06FFE443A2C643A8BB6F6D5780EB79A2E0005CF469163A44E41A71"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailCacheKeyTest.xml",
+      "bytes": 818,
+      "sha256": "E13B5F69BD1FBBDACA4914D9AE086DC4F63A980B01AB81BAE4FBF281645029A1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailDiskCacheTest.xml",
+      "bytes": 561,
+      "sha256": "B762E8FE8F601D0CE97A9FD9295F23028266F4E4BB277C8C03FC8C25804E1084"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailMemoryCacheTest.xml",
+      "bytes": 548,
+      "sha256": "F8744815D724305CFF024F7527F66FF686FBEB091287858253F1E476E863B381"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.ThumbnailSlotPlannerTest.xml",
+      "bytes": 710,
+      "sha256": "DA151B6068D9780074F4C4F2BBE96198B0356DD975378F65412ED63D2C9F4A72"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineControllerRenderModeTest.xml",
+      "bytes": 801,
+      "sha256": "F1113A7EDE6FBDF09D4D85F9CD62CBFD474F792F862137843526D3E665E09EEE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineControllerScrubTest.xml",
+      "bytes": 3083,
+      "sha256": "FCE376F4A785DB72911A0D66D16DAC7CF2B8A395AF49ABFDD0C6575D3305B47E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineCoordinateModelTest.xml",
+      "bytes": 2178,
+      "sha256": "BFB69B7514DF3E37014AF8670D378C44901BAEE481660B379B6912ED99043F74"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDegradeTest.xml",
+      "bytes": 706,
+      "sha256": "EFDE7310EF15D774FCB4E7E159FF42D510C6CFA7C83241C00AC05E7CA21F4F0C"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDensityQuiescenceTest.xml",
+      "bytes": 488,
+      "sha256": "C86540881478F7749BF98D3BF1FEB625EA267715787CB3E7AD2E3BB5A043C9CE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineDetailLayoutTest.xml",
+      "bytes": 483,
+      "sha256": "4DD021923BE62C85D765A67D7E95FAC8CAE511668BE9ED94BA1898DA438A7B8D"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineGestureLockTest.xml",
+      "bytes": 663,
+      "sha256": "1343B8A540A958EDF9EE1CF9D9B85EA3925DC144E4854F6210CC7B1152E02565"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest.xml",
+      "bytes": 1180,
+      "sha256": "24EC903C74399D2A600B13290A2AFD5D41F8FFCEB57652BCDB1BF2529C06EA14"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineMetricRegistryTest.xml",
+      "bytes": 886,
+      "sha256": "E5FE150F04E8460AF3507AEA868B285851231A059A6D4AF33726F6EE8016E311"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineMetricsTest.xml",
+      "bytes": 2177,
+      "sha256": "0AFB4DF4447F0ADA068D093594782EE04EDF8C65A4D96CB7468CF856478C784B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest.xml",
+      "bytes": 1813,
+      "sha256": "CC1295AB0D2DF07118D1F4E1FDAB318A0C4E6087D72B36AE61B45EC98BE060DA"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePausedCacheFillTest.xml",
+      "bytes": 1436,
+      "sha256": "FAF435CB3B2C2B4AA25FECBABE2DD64E2B93B289428F1CB35FC89442D4CA7990"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest.xml",
+      "bytes": 1445,
+      "sha256": "4CC72B0F701D30653A7B8B5AA3924E4689587B757CC9FBF5121B0C77E3AD2A39"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlaybackPerfTest.xml",
+      "bytes": 1282,
+      "sha256": "E88A576DE19CF2A8D46C02C94FEA15C88C13DEDF948B7EE4E3DB994A33D7121E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlayingLookaheadFillTest.xml",
+      "bytes": 1393,
+      "sha256": "5CD9127951B98D859F794AF0DC3D61C7CC5CD9EDE0B8857FFA2FEEECB6807268"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelinePlayingPathZeroSideEffectTest.xml",
+      "bytes": 478,
+      "sha256": "5825CB97E35C6FE01D90BBCF513780E4E74E1F0A503ECACC97183BCCAC351264"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest.xml",
+      "bytes": 773,
+      "sha256": "0D93E4E16E3405244FBE16A7AB128699917E9EE467E134DF774772DCC8461E35"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineReleaseSafetyWiringTest.xml",
+      "bytes": 909,
+      "sha256": "C9E3999F83E27D077997C6539229732CABA34E30BBE81B3F8BFFD7EC05154541"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineRenderModeTest.xml",
+      "bytes": 987,
+      "sha256": "A9781E858E62E79235B03D78B59858287FC7216E27257DE8ACAAF44D7050D368"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineSeekCoordinatorTest.xml",
+      "bytes": 2191,
+      "sha256": "D39F77EF49E7049034F8104E516752E63F7D93693DCC1D0677CC7049D4FEBA62"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineStripViewRenderModeTest.xml",
+      "bytes": 1233,
+      "sha256": "00B15EDEB941953337E78F4102C3003D62407CA56ADF3E3E884C74645B63A240"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest.xml",
+      "bytes": 1580,
+      "sha256": "9BE427CA3E56CE7C782FA3B941853E6E8D6749A92A8A22DB4D99513DBFE9BD99"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineSurfaceIsolationTest.xml",
+      "bytes": 1561,
+      "sha256": "335578C305E797CD83BF2A5B4BE73156886B108E7A2A2F0F7C9D2F442BB74265"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineThumbnailKeysTest.xml",
+      "bytes": 578,
+      "sha256": "7F1F944449A910E6FA6061D5D0B8CFC775207D3E12C9B4B2D65188C458ADE689"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineThumbSafeFillGateTest.xml",
+      "bytes": 902,
+      "sha256": "6C80BF389B84E667F9E5E0859DD1A7B37FF3BD9E2331DDF31E7AA135EEAF9836"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineTraceTest.xml",
+      "bytes": 440,
+      "sha256": "415BA80318B8E193B596FE819414D69C420C81FA275CC47F8D7CB1F227EA567F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest.xml",
+      "bytes": 590,
+      "sha256": "6DB5A65773068A56453C63410108ABBD199F29BC1178A4343B754894FF49F813"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest.xml",
+      "bytes": 729,
+      "sha256": "EE02843D68B8164761745A635734E087A1ED4C65CAF2CFC19D301DB72E1F9A24"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinManagerTest.xml",
+      "bytes": 1300,
+      "sha256": "942A77D259FA421072125A19B9E22DF1C34B5332D711C5DEC0DDA79639AB0D0E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest.xml",
+      "bytes": 841,
+      "sha256": "D4178CFE99A2A45D2D4C3C424C48A22CC392DA606B9AA550DFCFC8CABA8791DF"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/full-jvm-01/test-results/TEST-is.xyz.mpv.trash.RecycleBinTransactionTest.xml",
+      "bytes": 1813,
+      "sha256": "2DB6FAA624545C8F43EEBBA71DBB0A1B6CE4B8A31DC554DBC093C339B296D1CB"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 15044,
+      "sha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84"
+    },
+    {
+      "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+      "bytes": 45170,
+      "sha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/execution-policy-override-v1.json",
+      "bytes": 889,
+      "sha256": "641A90BC264FACD85248B832CCAC8A77D217EA380395A83258FEC10CBF5664FE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/full-01/test-identities.json",
+      "bytes": 199122,
+      "sha256": "E3ABDF7EE8C6D0862E0B4EB10CCD7C62E7A8E1DDC36DE0CCA8F45CB25B90B4C9"
+    },
+    {
+      "path": "github/libmpv/include/mpv/client.h",
+      "bytes": 88169,
+      "sha256": "159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530"
+    },
+    {
+      "path": "github/libmpv/include/mpv/stream_cb.h",
+      "bytes": 9836,
+      "sha256": "7AE14573FEDD735B56B8A891D219CC51E6DEAB9AAF06255146DB1292176DB9F1"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/native-host-support-01/include/mpv/client.h",
+      "bytes": 88169,
+      "sha256": "159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/native-host-support-01/include/mpv/stream_cb.h",
+      "bytes": 9836,
+      "sha256": "7AE14573FEDD735B56B8A891D219CC51E6DEAB9AAF06255146DB1292176DB9F1"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh",
+      "bytes": 5865,
+      "sha256": "40CFCD6AA6B18DE43C4BB918CDBB17DCB2D7A7502587F73B8AC0ED704B53E491"
+    }
+  ],
+  "actions": {
+    "onlyWritten": "tmp/data/delivery-20261021/s4-text-recreate/independent-evidence-review-progress-v1.json",
+    "finalEvidenceReviewCreated": false,
+    "sourceTestsFormalMarkdownEdited": false,
+    "graphInitSync": false,
+    "delegated": false,
+    "testsBuildsOrHeavyTasksRunByReviewer": false,
+    "reviewerVerification": "原生终端、rg、源码阅读、只读 SHA/ZIP/XML/Counter/ELF 复算与 AST 静态语法检查。",
+    "gitDeviceNasCommands": "NOT_RUN",
+    "commitPush": "NOT_RUN",
+    "gitIdentityClaim": "分支/HEAD 仅在 Root 准入原件中，本审未重新运行 Git，不冒称已实时复核。"
+  }
+}

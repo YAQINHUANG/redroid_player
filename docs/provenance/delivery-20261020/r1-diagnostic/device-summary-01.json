@@ -1,0 +1,392 @@
+{
+  "date": "2026-10-20",
+  "status": "STOPPED_AFTER_PIDOF_NO_MATCH",
+  "scope": "read-only device preflight; no diagnostic instrumentation",
+  "targetSerial": "100.66.1.2:5556",
+  "firstError": {
+    "command": "adb -s 100.66.1.2:5556 get-state",
+    "exit": "1",
+    "stderr": "* daemon not running; starting now at tcp:5037\r\n* daemon started successfully\r\nerror: device '100.66.1.2:5556' not found"
+  },
+  "collector": {
+    "command": "python \"tmp\\data\\delivery-20261020\\r1-device-preflight-01\\verify_retained_snapshot.py\"",
+    "exitCode": 0,
+    "scriptSha256": "c2c74f2ba6a78ffe795d1e85e65761916b7c421e537dc964c6179edb893019d7",
+    "resultSha256": "6713301DD9376E4B299B8D5C71E7CD43468F35BEFA11AFEC8FDFFB98C4149A41",
+    "status": "TRUSTED_RETAINED_SNAPSHOT",
+    "sampledAtUtc": "2026-10-20T06:56:45Z",
+    "installedApkSha256": "abc6aa7c0a0921459d5df5af8f721be764c385a616c2732f192644528463080d",
+    "installedApkSizeBytes": 45380405,
+    "registrySizeBytes": 583,
+    "registrySha256": "4cc74259c6c4ba93ea3af5f5d91d51214248b62cd7b65dfe54cd3b1139e728f4",
+    "registryRecordCount": 4,
+    "registryHmacValid": true,
+    "registrySchemaValid": true,
+    "registryKeyStableBeforeAfter": true,
+    "smbConfigSizeBytes": 939,
+    "smbConfigSha256": "e484bb3362d021e7fb154c03f170ba71b3f3f209a3bcb530faa5b21d64584998",
+    "smbConfigStable": true,
+    "bindingToConfiguredRootOrNas": "NOT_EVALUATED",
+    "idleEvaluated": false,
+    "r1BusinessOutcome": "NOT_EVALUATED",
+    "internalCommandTrace": [
+      {
+        "category": "device_get_state",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 8,
+        "elapsedMs": 30
+      },
+      {
+        "category": "android_current_user",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 3,
+        "elapsedMs": 132
+      },
+      {
+        "category": "android_id_compare",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 18,
+        "elapsedMs": 124
+      },
+      {
+        "category": "package_path",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 91,
+        "elapsedMs": 126
+      },
+      {
+        "category": "package_metadata",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 40780,
+        "elapsedMs": 192
+      },
+      {
+        "category": "installed_apk_identity",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 157,
+        "elapsedMs": 207
+      },
+      {
+        "category": "smb_config_before",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 128,
+        "elapsedMs": 114
+      },
+      {
+        "category": "retained_registry_before",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 583,
+        "elapsedMs": 116
+      },
+      {
+        "category": "key_before",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 32,
+        "elapsedMs": 114
+      },
+      {
+        "category": "smb_config_after",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 128,
+        "elapsedMs": 145
+      },
+      {
+        "category": "key_after",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 32,
+        "elapsedMs": 113
+      },
+      {
+        "category": "retained_registry_after",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputLimitExceeded": false,
+        "stdoutBytes": 583,
+        "elapsedMs": 101
+      }
+    ],
+    "internalTraceLimitation": "collector stores phase/category, exit, timeout, elapsed time and output byte counts; raw command outputs are intentionally omitted"
+  },
+  "pidGate": {
+    "runAsExitCode": 1,
+    "runAsError": "run-as: packagelist_parse failed: Permission denied",
+    "firstSuPidofExitCode": 0,
+    "firstSuPidofStdout": "",
+    "firstSuPidofAssessment": "UNKNOWN; command lacked the verified sh -c wrapper",
+    "finalSuPidofAdbExitCode": 0,
+    "finalSuPidofStdout": "PID_QUERY_EXIT=1",
+    "finalSuPidofStderr": "",
+    "finalAssessment": "pidof returned no matching PID and its own exit code was 1; stopped",
+    "pid9073Stat": "NOT_COLLECTED",
+    "pid9073Maps": "NOT_COLLECTED",
+    "keyAndLockStatSha256": "NOT_COLLECTED",
+    "freshPackagePathCapture": "NOT_COLLECTED",
+    "epochFilteredSmbRecoveryLogcat": "NOT_COLLECTED"
+  },
+  "actualDeviceActions": {
+    "install": false,
+    "appStartOrStop": false,
+    "instrumentation": false,
+    "recovery": false,
+    "smbOrNasMutation": false,
+    "adbKillServer": false
+  },
+  "commandRecords": [
+    {
+      "name": "initial-primary-get-state",
+      "command": "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe -s 100.66.1.2:5556 get-state",
+      "exit": "1",
+      "stdout": "",
+      "stderr": "* daemon not running; starting now at tcp:5037\r\n* daemon started successfully\r\nerror: device '100.66.1.2:5556' not found\r\n"
+    },
+    {
+      "name": "backup-get-state-before-connect",
+      "command": "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe -s 100.89.227.112:5556 get-state",
+      "exit": "1",
+      "stdout": "",
+      "stderr": "error: device '100.89.227.112:5556' not found\r\n"
+    },
+    {
+      "name": "primary-adb-connect",
+      "command": "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe connect 100.66.1.2:5556",
+      "exit": "0",
+      "stdout": "connected to 100.66.1.2:5556\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "primary-get-state-after-connect",
+      "command": "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe -s 100.66.1.2:5556 get-state",
+      "exit": "0",
+      "stdout": "device\r\n",
+      "stderr": ""
+    },
+    {
+      "name": "run-as-pidof",
+      "command": "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe -s 100.66.1.2:5556 shell run-as is.xyz.mpv pidof is.xyz.mpv",
+      "exit": "1",
+      "stdout": "",
+      "stderr": "run-as: packagelist_parse failed: Permission denied\r\n"
+    },
+    {
+      "name": "su-pidof-initial-unwrapped",
+      "command": "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe -s 100.66.1.2:5556 exec-out su 0 pidof is.xyz.mpv",
+      "exit": "0",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "su-pidof-correct-sh-c",
+      "command": "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe\r\nargv: [\"-s\",\"100.66.1.2:5556\",\"exec-out\",\"su\",\"0\",\"sh\",\"-c\",\"pidof is.xyz.mpv; printf 'PID_QUERY_EXIT=%s\\\\n' \\\"$?\\\"\"]",
+      "exit": "0",
+      "stdout": "PID_QUERY_EXIT=1\n",
+      "stderr": ""
+    },
+    {
+      "name": "collector-invocation",
+      "command": "python \"tmp\\data\\delivery-20261020\\r1-device-preflight-01\\verify_retained_snapshot.py\"",
+      "exit": "0",
+      "stdoutFile": "collector-run.stdout.txt",
+      "stderrFile": "collector-run.stderr.txt",
+      "collectorResultFile": "result.json"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "name": "collector-run.cmd.txt",
+      "sizeBytes": 88,
+      "sha256": "210B472B5FF10D0E6AA73E3DB0E85636A63461895FC02C5A3EEC2697DAA86DA3"
+    },
+    {
+      "name": "collector-run.exit.txt",
+      "sizeBytes": 3,
+      "sha256": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "name": "collector-run.stderr.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "collector-run.stdout.txt",
+      "sizeBytes": 7084,
+      "sha256": "6713301DD9376E4B299B8D5C71E7CD43468F35BEFA11AFEC8FDFFB98C4149A41"
+    },
+    {
+      "name": "fallback-get-state.cmd.txt",
+      "sizeBytes": 76,
+      "sha256": "C078F8DD73A947C0FE80739D83B85E49F1AB3D67AC2CAB4696A6B2E4CC2B2CDE"
+    },
+    {
+      "name": "fallback-get-state.exit.txt",
+      "sizeBytes": 3,
+      "sha256": "F1B2F662800122BED0FF255693DF89C4487FBDCF453D3524A42D4EC20C3D9C04"
+    },
+    {
+      "name": "fallback-get-state.stderr.txt",
+      "sizeBytes": 47,
+      "sha256": "715C0F99900395F15E2CCC564B577D1E46FCBFDBFCF8B7AEF655B46B63C41DB9"
+    },
+    {
+      "name": "fallback-get-state.stdout.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "initial-get-state.cmd.txt",
+      "sizeBytes": 72,
+      "sha256": "E01C352B539AEB1C29737C42942ED39A25ED3DF54BD0BA4FFF7A74EECB3E1B15"
+    },
+    {
+      "name": "initial-get-state.exit.txt",
+      "sizeBytes": 3,
+      "sha256": "F1B2F662800122BED0FF255693DF89C4487FBDCF453D3524A42D4EC20C3D9C04"
+    },
+    {
+      "name": "initial-get-state.stderr.txt",
+      "sizeBytes": 122,
+      "sha256": "CCB6365EB718D7FD79971A2CBDCD7AE035DD07B33E684001908BD79F55C89D15"
+    },
+    {
+      "name": "initial-get-state.stdout.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "meta.json",
+      "sizeBytes": 385,
+      "sha256": "DA33E3ACB041145702B399A0AEE58446530C220D9CD096116CDA46E4435B4052"
+    },
+    {
+      "name": "pidof.cmd.txt",
+      "sizeBytes": 103,
+      "sha256": "BF612CCFB833EEB4462FA93C87C1274699DE321BD6EBD2A258E2EF34E7FA99BB"
+    },
+    {
+      "name": "pidof.exit.txt",
+      "sizeBytes": 3,
+      "sha256": "F1B2F662800122BED0FF255693DF89C4487FBDCF453D3524A42D4EC20C3D9C04"
+    },
+    {
+      "name": "pidof.stderr.txt",
+      "sizeBytes": 53,
+      "sha256": "5B47BD2B0309E212040E4AF1C35B7BDAE54B3FB3469FF6E66067BB8CD54A0084"
+    },
+    {
+      "name": "pidof.stdout.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "primary-connect.cmd.txt",
+      "sizeBytes": 67,
+      "sha256": "02E8D2063EDCA0CA9D0C8F0D2967EDEB567B00C2A9A00DB126ADA070FFB4E71A"
+    },
+    {
+      "name": "primary-connect.exit.txt",
+      "sizeBytes": 3,
+      "sha256": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "name": "primary-connect.stderr.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "primary-connect.stdout.txt",
+      "sizeBytes": 30,
+      "sha256": "840E5B200FAD423E6F5154990550FBC1AA8216EF50790482ABDA70C615040D19"
+    },
+    {
+      "name": "primary-post-connect-get-state.cmd.txt",
+      "sizeBytes": 72,
+      "sha256": "E01C352B539AEB1C29737C42942ED39A25ED3DF54BD0BA4FFF7A74EECB3E1B15"
+    },
+    {
+      "name": "primary-post-connect-get-state.exit.txt",
+      "sizeBytes": 3,
+      "sha256": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "name": "primary-post-connect-get-state.stderr.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "primary-post-connect-get-state.stdout.txt",
+      "sizeBytes": 8,
+      "sha256": "5A49C5EB1807BF1DD12637504E6A6E49F1C9C4BCE601AE34C9984843074B129C"
+    },
+    {
+      "name": "result.json",
+      "sizeBytes": 7084,
+      "sha256": "6713301DD9376E4B299B8D5C71E7CD43468F35BEFA11AFEC8FDFFB98C4149A41"
+    },
+    {
+      "name": "root-pidof-shc.cmd.txt",
+      "sizeBytes": 162,
+      "sha256": "209E9A6818A18F0FB695B38F1F51CDC424A49B47FE9DFE1E25C1FAC7D0FD55D5"
+    },
+    {
+      "name": "root-pidof-shc.exit.txt",
+      "sizeBytes": 3,
+      "sha256": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "name": "root-pidof-shc.stderr.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "root-pidof-shc.stdout.txt",
+      "sizeBytes": 17,
+      "sha256": "117F986600E20174330B90834817273B79050503137C99BBE1F3F302A5C8F3FB"
+    },
+    {
+      "name": "root-pidof.cmd.txt",
+      "sizeBytes": 93,
+      "sha256": "986338BFD3121725D1576047E0015A776BA9BB4B5A9850C178AE46CE41CB8E76"
+    },
+    {
+      "name": "root-pidof.exit.txt",
+      "sizeBytes": 3,
+      "sha256": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "name": "root-pidof.stderr.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "root-pidof.stdout.txt",
+      "sizeBytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "name": "verify_retained_snapshot.py",
+      "sizeBytes": 17546,
+      "sha256": "C2C74F2BA6A78FFE795D1E85E65761916B7C421E537DC964C6179EDB893019D7"
+    }
+  ]
+}

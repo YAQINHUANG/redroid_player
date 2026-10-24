@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" tests="50" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:47:27.756Z" hostname="PC-Qin" time="0.09">
+  <properties/>
+  <testcase name="复制结果必须在单次JNI返回中携带提交状态和Native精确残留路径" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.006"/>
+  <testcase name="Native破坏性操作必须双层拒绝空路径和共享根" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="list和stat路径配置必须与锁定的浏览会话来自同一快照" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="Native路径策略必须直接拒绝反斜杠" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.0"/>
+  <testcase name="回收站操作必须遵循根subpath" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="归档与文本文件操作必须保留建连稳定错误码" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.003"/>
+  <testcase name="取消导致socket关闭时仍必须返回CANCELED" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="同步等待裸负一必须按错误来源归一化且不得覆盖EPERM" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="Native复制中断后必须用新目标会话清理临时文件" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.004"/>
+  <testcase name="Native拷贝日志必须带任务序号和单调时间" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="取消发生在SMB建连期间也必须返回CANCELED" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="外部SMB播放路径必须拒绝父目录穿越" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="SHA256 必须只读校验路径并关闭独立 SMB 会话" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.003"/>
+  <testcase name="SMB读取期间必须持有cookie锁直到pread结束" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="覆盖复制提交阶段必须通过原子状态与取消互斥" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="Native网络中断后临时文件重连失败必须重试清理" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="Native更新根配置必须失效旧浏览会话" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.003"/>
+  <testcase name="Native临时文件清理重试必须受十秒总预算限制" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="URI解码必须携带目标容量并检查失败" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="Native取消后临时文件遇共享占用必须重试清理" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="浏览成功必须忽略libsmb2残留NT状态" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="JNI必须在同一次调用内携带list和stat错误码" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.0"/>
+  <testcase name="拷贝独立连接必须设置有限的PDU超时" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="SMB认证字段不得进入Native日志" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="数据传输完成后必须先停止看门狗再执行原子落位" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="Native重复根配置不得失效会话且会话失效不得持有根配置锁" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="opendir包装必须保留异步状态并由libsmb2管理PDU" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="播放读取必须有有限超时并由取消关闭socket" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="JNI输入必须把Java UTF16转换为标准UTF8" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.0"/>
+  <testcase name="回收站不存在后mkdir必须复用同一会话状态链" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="根配置更新必须以代次阻止旧会话复用" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="复合文件操作必须使用栈状态低层PDU避免销毁路径泄漏" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="容忍回收站已存在后必须继续执行rename" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="复制取消必须以令牌跨越JNI启动前窗口" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="目录遍历不得把会话残留NT状态误判为readdir失败" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="复制忽略预期缺失后必须清除旧NT状态" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="浏览会话错误必须使用稳定NT状态映射且网络失败要失效连接" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="目录JSON必须动态构造并通过标准UTF8桥接到Java字符串" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="全局错误缓冲必须加锁并返回线程本地快照" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="浏览会话必须为复制预检设置有限PDU超时" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="拷贝建连必须由异步轮询在十秒内超时或响应取消" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="覆盖回滚与备份清理失败必须用新会话重试并上报备份路径" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="Native注册根时必须校验子路径" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="活跃播放路径只允许主播放器按所有者写入" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.003"/>
+  <testcase name="拷贝无进度看门狗必须关闭活动socket" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="浏览属性查询必须按系统错误映射超时而非固定为不存在" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="拷贝建连失败必须复用统一错误映射" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.002"/>
+  <testcase name="Native临时文件清理失败不得静默吞掉" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <testcase name="覆盖复制必须先备份目标并在落位失败时回滚" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.005"/>
+  <testcase name="复制和SHA256失败必须保留统一rc errno NT状态映射" classname="is.xyz.mpv.smb.SmbNativeSafetyWiringTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

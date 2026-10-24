@@ -1,0 +1,61 @@
+{
+  "sourceProtected": true,
+  "fullBytesComparedWithOriginal": true,
+  "files": [
+    {
+      "sha256": "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4",
+      "bytes": 25,
+      "lastWriteUtc": "2026-10-23T13:32:12.0000000Z",
+      "fixture": "F-Z01",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z01\\reference-zip4j\\中文.txt",
+      "creationUtc": "2026-10-23T14:16:46.6479714Z",
+      "relativePath": "中文.txt"
+    },
+    {
+      "sha256": "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea",
+      "bytes": 163840,
+      "lastWriteUtc": "2026-10-23T13:32:12.0000000Z",
+      "fixture": "F-Z01",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z01\\reference-zip4j\\binary.bin",
+      "creationUtc": "2026-10-23T14:16:46.6888404Z",
+      "relativePath": "binary.bin"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "lastWriteUtc": "2026-10-23T13:32:12.0000000Z",
+      "fixture": "F-Z01",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z01\\reference-zip4j\\empty.bin",
+      "creationUtc": "2026-10-23T14:16:46.6842184Z",
+      "relativePath": "empty.bin"
+    },
+    {
+      "sha256": "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4",
+      "bytes": 25,
+      "lastWriteUtc": "2026-10-23T13:32:12.0000000Z",
+      "fixture": "F-Z02",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\reference-zip4j\\中文.txt",
+      "creationUtc": "2026-10-23T14:16:47.6288610Z",
+      "relativePath": "中文.txt"
+    },
+    {
+      "sha256": "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea",
+      "bytes": 163840,
+      "lastWriteUtc": "2026-10-23T13:32:12.0000000Z",
+      "fixture": "F-Z02",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\reference-zip4j\\binary.bin",
+      "creationUtc": "2026-10-23T14:16:47.6685774Z",
+      "relativePath": "binary.bin"
+    },
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "lastWriteUtc": "2026-10-23T13:32:12.0000000Z",
+      "fixture": "F-Z02",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\reference-zip4j\\empty.bin",
+      "creationUtc": "2026-10-23T14:16:47.6586345Z",
+      "relativePath": "empty.bin"
+    }
+  ],
+  "directories": []
+}

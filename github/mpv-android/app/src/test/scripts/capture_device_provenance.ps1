@@ -11,8 +11,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (@('192.168.192.159:5556', '10.144.144.1:5556') -notcontains $Serial) {
-    throw 'BLOCKED: 设备证据只允许明确指定的 5556 地址，拒绝其他序列号。'
+$allowedSerials = @('192.168.192.159:5556', '10.144.144.1:5556', '100.89.227.112:5556')
+if ($allowedSerials -notcontains $Serial) {
+    throw "BLOCKED: 设备证据只允许 $($allowedSerials -join ', ')；SelfTest: run_archive_device_fault_matrix.ps1 -Action SelfTest。"
 }
 
 function Get-Sha256Bytes([byte[]]$Bytes) {
@@ -48,6 +49,21 @@ $data = Get-Content -Raw -LiteralPath $manifest -Encoding UTF8 | ConvertFrom-Jso
 if ($data.binary.apkSha256 -notmatch '^[0-9A-Fa-f]{64}$') {
     throw 'manifest 缺少有效 APK SHA-256'
 }
+$manifestSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $manifest).Hash.ToUpperInvariant()
+$scenarioPath = Join-Path (Split-Path -Parent $manifest) 'device-scenario.json'
+$scenario = $null
+$scenarioRecordSha256 = $null
+if (Test-Path -LiteralPath $scenarioPath -PathType Leaf) {
+    $scenarioBytes = [System.IO.File]::ReadAllBytes($scenarioPath)
+    $scenarioRecordSha256 = Get-Sha256Bytes $scenarioBytes
+    $scenarioJson = [Text.UTF8Encoding]::new($false, $true).GetString($scenarioBytes).TrimStart([char]0xFEFF)
+    $scenario = $scenarioJson | ConvertFrom-Json
+    if ($scenario.device.serial -ne $Serial -or
+        $scenario.provenanceManifestSha256 -ne $manifestSha256 -or
+        $scenario.device.installedApkSha256 -ne $data.binary.apkSha256) {
+        throw '场景证据的 serial、manifest SHA-256 或 APK SHA-256 与当前采集不一致'
+    }
+}
 
 $packageLines = @(Invoke-TargetAdb @('shell', 'pm', 'path', 'is.xyz.mpv'))
 $baseLine = $packageLines | Where-Object { $_ -match '^package:.+\.apk\s*$' } | Select-Object -First 1
@@ -66,17 +82,10 @@ if ($remoteApkSha256 -ne $data.binary.apkSha256.ToUpperInvariant()) {
 }
 $packageDump = @(Invoke-TargetAdb @('shell', 'dumpsys', 'package', 'is.xyz.mpv'))
 $packageDumpSha256 = Get-Sha256Bytes ([Text.Encoding]::UTF8.GetBytes(($packageDump -join "`n")))
-$scenarioPath = Join-Path (Split-Path -Parent $manifest) 'device-scenario.json'
 $scenarioEvidence = 'NOT_RUN'
-$scenarioRecordSha256 = $null
 $scenarioStatus = 'NOT_RUN'
-if (Test-Path -LiteralPath $scenarioPath -PathType Leaf) {
-    $scenario = Get-Content -Raw -LiteralPath $scenarioPath -Encoding UTF8 | ConvertFrom-Json
-    if ($scenario.device.installedApkSha256.ToUpperInvariant() -ne $remoteApkSha256) {
-        throw '场景证据中的设备 APK 哈希与当前设备不一致'
-    }
+if ($null -ne $scenario) {
     $scenarioEvidence = 'BOUND_SCENARIO_RECORD'
-    $scenarioRecordSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $scenarioPath).Hash.ToUpperInvariant()
     $scenarioStatus = [string]$scenario.device.scenarioStatus
 }
 
@@ -91,7 +100,7 @@ $record = [ordered]@{
     capturedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
     source = $data.source
     binary = $data.binary
-    provenanceManifestSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $manifest).Hash.ToUpperInvariant()
+    provenanceManifestSha256 = $manifestSha256
     device = [ordered]@{
         serial = $Serial
         package = 'is.xyz.mpv'
@@ -109,6 +118,10 @@ $record = [ordered]@{
             '人工双指/物理触控仍未运行；场景记录仅覆盖当前 APK 的自动化启动证据。'
         }
     }
+}
+if ($null -ne $scenario -and
+    (Get-FileHash -Algorithm SHA256 -LiteralPath $scenarioPath).Hash.ToUpperInvariant() -ne $scenarioRecordSha256) {
+    throw '场景证据在采集期间被替换，拒绝绑定旧状态'
 }
 $record | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $output -Encoding UTF8
 Write-Output "DEVICE_PROVENANCE=$output"

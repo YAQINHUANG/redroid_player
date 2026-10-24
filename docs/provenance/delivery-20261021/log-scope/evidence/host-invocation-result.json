@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "command": "'C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\python.exe' -B 'E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\r1-log-scope-01\\read_log_scope_once.py'",
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "startedAtUtc": "2026-10-21T03:32:11.6025005+00:00",
+  "endedAtUtc": "2026-10-21T03:32:13.2879134+00:00",
+  "elapsedMs": 1682,
+  "exitCode": 0,
+  "status": "AS_OF_LOG_FACTS",
+  "errorCode": null,
+  "stdoutPath": "stdout.txt",
+  "stdoutBytes": 9658,
+  "stdoutSha256": "991f3ee95b8f2adce8413e7a3ad54e6571f7dcb7728b70d0d16de67a56e3af9d",
+  "stderrPath": "stderr.txt",
+  "stderrBytes": 0,
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sanitizedFailure": null
+}

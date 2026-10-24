@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.PlaybackTimingPolicyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:13:37.070Z" hostname="PC-Qin" time="0.003">
+  <properties/>
+  <testcase name="trackListDetectsVideoOnlyPlaybackWhenSelectedAudioIsUnavailable" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.001"/>
+  <testcase name="fastPlaybackEnablesDecoderAndVoFrameDrop" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <testcase name="audioPlaybackKeepsConfiguredSyncAtFastSpeed" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <testcase name="unavailableAudioPropertiesKeepSafeAudioDefault" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.001"/>
+  <testcase name="videoOnlyFastPlaybackSkipsNonReferenceFrames" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <testcase name="videoOnlyFastPlaybackUsesDisplayDropSync" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <testcase name="normalSpeedRestoresConfiguredSyncWithoutAudio" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <testcase name="trackListDetectsAudioPlaybackWhenSelectedAudioIsUnavailable" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <testcase name="normalOrAudioPlaybackRestoresDecoderFrameDefault" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.001"/>
+  <testcase name="missingSelectedAudioPropertyUsesAidToDetectVideoOnlyPlayback" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <testcase name="mediumSpeedKeepsConfiguredSyncWithoutAudio" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <testcase name="normalPlaybackRestoresVoFrameDrop" classname="is.xyz.mpv.player.PlaybackTimingPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

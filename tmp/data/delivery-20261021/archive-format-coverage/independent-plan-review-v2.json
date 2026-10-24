@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "reviewType": "AUTHOR_EXTERNAL_TESTS_ONLY_PLAN_REVIEW",
+  "reviewedAtUtc": "2026-10-21T17:16:17Z",
+  "reviewer": {
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "planAuthor": false,
+    "implementationAuthor": false
+  },
+  "target": {
+    "path": "tmp/data/delivery-20261021/archive-format-coverage/plan-v2.json",
+    "bytes": 47504,
+    "sha256": "73D0A86AF1F566FF0829671FCDF7FB1BEF993992EB3A568DFD2F244C5B13350C",
+    "planId": "ARCHIVE-FORMAT-COVERAGE-20261022-V2"
+  },
+  "verdict": "PASS_PLAN_ONLY_0C_0R_0O",
+  "findingCounts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "findings": [],
+  "decisionBoundary": "只接纳V2计划的最小工具/样本取得、独立oracle及tests-only验证设计；不建立Freeze，不授下载、工具运行、测试或实现权限，不将未来条件判为已通过。",
+  "bindings": [
+    {
+      "path": "tmp/data/delivery-20261021/archive-format-coverage/plan-v1.json",
+      "sha256": "47A599B935210F75DBA278010DDAFCE10DB4A71BD8E9CB6A160F0EF90F5A0E6E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-format-coverage/fixture-source-readiness-v1.json",
+      "sha256": "76E343723F83FA0F01ADC715D76B51B5667E066C18EBF4A09F1C5C91E36E0715"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-format-coverage/fixture-source-readiness-v2.json",
+      "sha256": "58C579A9313055DEB098BAECEBD20B08BE6DB9002553E3F57EFD61FE99EDA408"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-format-coverage/fixture-source-text-evidence-v2.json",
+      "sha256": "D09EDFD2A8762BAE778276E10F6DD804660D204B752A31ACEF35B7420398B1F2"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-format-coverage/independent-plan-review-v1.json",
+      "sha256": "B19CA4DDAD3F98FE1B88C7100AA0271B3741A3E766BA08907D336CF5F8327314"
+    }
+  ],
+  "evidenceActuallyChecked": [
+    {
+      "source": "plan-v2.json:1-130",
+      "checked": "计划实际SHA/大小及5个parentRecords逐项匹配；sourceLock的6个文件和3个既有工具实际SHA/大小全部匹配。不运行工具，不执行Git；这些只是本轮as-of事实，执行前仍须重绑。"
+    },
+    {
+      "source": "fixture-source-text-evidence-v2.json#/rarfileRawTexts",
+      "checked": "9份已保存原文全部按真实UTF-8字节重算长度及Git blob SHA1，均与固定commit元数据一致；未把字符数当UTF-8字节数。"
+    },
+    {
+      "source": "rarfile d2f7df6fc843dae356fd6b0a85971dc36fd6e757 LICENSE:2-6; README.rst:4-17; MANIFEST.in:1-4",
+      "checked": "实际读取ISC声明、纯Python处理非压缩文件的说明及主动分发test/files归档的清单。支持精确受控准备路径；不把逐fixture作者未知自动写成法律禁止，也不声称逐binary版权来源已单独证明。"
+    },
+    {
+      "source": "同commit test/test_format.py:115-178；text-evidence-v2#/rarfileDirectory/selectedRawVolumeAndPasswordMetadata",
+      "checked": "三组规范首卷、全部九卷名称/大小/Git blob SHA1逐项等计划；源测试明确无密码、stored=48、两项205000/2050字节及CRC32 509AD74C/D08A1F86。这些是源文本声明，不是本轮实际归档解码。"
+    },
+    {
+      "source": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveVolumeResolver.kt:46-64,73-94",
+      "checked": "现有Resolver对ZIP按zNN排列、末卷zip作为canonical；新RAR以part1、旧RAR以rar作为首卷。计划的规范入口/卷顺序符合当前调用方，不冒称Host覆盖了真实用户任选卷入口。"
+    },
+    {
+      "source": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh:37-59,129-196；third_party/7zip/Android.sources.mk:17-24",
+      "checked": "现有Host包含7z/Zip但未纳Rar目录；Android已有Rar通配来源。补Host现存Rar/*.cpp是tests-only链接准备，保留whole-archive、C/C++ Z7_ST、自研target ASan/UBSan/leak和首错保全；链接失败本身不构成产品行为RED。"
+    },
+    {
+      "source": "plan-v2.json:169-223,224-361,464-578",
+      "checked": "固定zip4j GAV/URL/缓存路径、tag/POM差异、12py+3文本精确取件清单、9原卷及中文密码UTF-8值已核计划一致性。未取得zip4j JAR、官方checksum、12py实际缓存或RAR归档，未另作远端读取。实际JAR API与12py导入/DirectReader路径仍按计划执行前条件核验。"
+    }
+  ],
+  "acceptedPlanPoints": [
+    {
+      "point": "新增工具保持最小且不进入App",
+      "evidence": "plan-v2.json:169-223,612-637",
+      "conclusion": "F-Z01复用已有7za；F-Z02只用固定zip4j2.11.5单jar和既有JDK source launcher。D:/Dev精确CreateNew缓存、无Maven/Gradle/pip安装、无runtime新增、无第三方源修改，符合当前缺原生split writer的最小替代。"
+    },
+    {
+      "point": "工具身份未知作为条件，不虚构数值或永久阻断",
+      "evidence": "plan-v2.json:178-203",
+      "conclusion": "先官方固定endpoint的checksum/POM，再核实际jar SHA1、SHA256、bytes并独审，未发布可选SHA256不伪填。tag源码/POM版本差单独保留，不声称与发布jar源码可重复构建；实际API不符停工具准入，不算产品RED。"
+    },
+    {
+      "point": "RAR独立oracle可执行且不循环自证",
+      "evidence": "plan-v2.json:224-361",
+      "conclusion": "固定12py+3许可说明和原9卷取得后，仅对stored无密码分支，以固定cache导入、禁外部Popen并断言DirectReader，核完整卷清单、两项size/CRC后保存全部bytes及SHA。派生oracle明确标独立提取，不冒作原作者plaintext，也不依赖被测7zip。"
+    },
+    {
+      "point": "原卷主测与真实ZIP格式",
+      "evidence": "plan-v2.json:494-553,579-587",
+      "conclusion": "F-Z02是真正.z01/.z02/.zip及原生disk元数据，不将7za raw .001改名冒充。7za参考直接打开规范末卷；最终oracle来自生成前自有bytes。RAR主测分别使用各组未拼接原卷，参考成功不替代Bridge inspect/extract。"
+    },
+    {
+      "point": "密码语义和最小矩阵",
+      "evidence": "plan-v2.json:464-578",
+      "conclusion": "公开合成BMP中文密码的码点与实际UTF-8 hex一致；zip4j显式区分文件名UTF-8和密码UTF-8。中文RAR数据/头部两项仍NOT_READY；已知ASCII密码、Unicode文件名、7z通过及无密码RAR5诊断控制均不能代替。没有扩为28项矩阵。"
+    },
+    {
+      "point": "先阳性再阴性，错误数据不污染原件",
+      "evidence": "plan-v2.json:579-587",
+      "conclusion": "每份合法fixture先正确密码/无密码Bridge正例、逐输出完整bytes通过，再对独立clone做最小错/无密码、缺中卷及损坏负例。缺失/损坏的阶段和错误码按真实合同，不强行把头损坏称CRC；保留源/目标bytes与identity、handles=0及精确残留，不把逐文件部分完成改成全任务原子。"
+    },
+    {
+      "point": "生产Finding与tests-only范围分离",
+      "evidence": "plan-v2.json:589-611,639-655",
+      "conclusion": "只可在后续准入后修改两既有test/runner文件及明列owned准备helper。参考未通过或Host handler未链接时不能报产品RED；合法原卷、来源、参考和source锁均成立后Bridge失败才建立最小Finding，并另经生产risk/Freeze。当前RAR5路由仅静态疑点。"
+    },
+    {
+      "point": "重绑、单writer和主线优先",
+      "evidence": "plan-v2.json:49-81,130,639-665",
+      "conclusion": "B不占S4当前writer/heavy，开始前重新锁实际WIP、test/runner/Bridge/SDK/工具和输入；单heavy、内存门、首错原件保全均明确。B条件样本不就绪不能阻塞S4，也不覆盖A/Raw已有断言。"
+    }
+  ],
+  "counterexamplesAndBoundaries": [
+    "7za支持ZIP读取/写入和AES不证明能写规范分盘；计划已拒绝通用.001改名路径。",
+    "zip4j tag与Central POM版本口径不一致，不证明jar错误或源/二进制同一性；实际固定jar身份与API必须后验核实。",
+    "相同stored、长度与CRC不意味着两组内容必然相同；计划要求每组真实独立导出全bytes后才可复用oracle。",
+    "12py是精确未来取件清单，不是本轮已成功导入的证明；模块依赖、backend或意外entry失败须停，不自动安装补包。",
+    "无原作者plaintext不等于无法得到独立oracle；原卷完整独立解出并锁定bytes/SHA是允许的替代。",
+    "缺checksum/JAR/原卷与中文RAR样本是明示执行前条件，不是已通过，也不是永久产品硬门。",
+    "Host RAR链接、fixture准备与参考通过不等于产品或设备通过；旧A/Raw7z通过也不能转移为ZIP/RAR通过。"
+  ],
+  "futurePrerequisitesRemain": [
+    "Root作者外审核接纳后建立精确C4/C5和工具/source-input/本地作用域；本报告不替Root签Freeze。",
+    "固定官方checksum/POM、实际zip4j jar身份与真实API先核；不能下载漂移版本或自动补依赖。",
+    "12py+3文本按固定commit实际blob/bytes/SHA核对，工具cache归属与导入路径一致；9原卷实际bytes、Git blob和SHA256尚待取得核验。",
+    "ZIP生成及原生split disk身份、独立参考和完整自有plaintext逐bytes核对后再准入测试；RAR独立DirectReader导出全部oracle后再准入主测。",
+    "当前源和资源重新绑定、与S4共享test/runner串行交接；实际测试/Host回归及作者外代码/fixture/证据审核另行完成。",
+    "F-R03/F-R04保持NOT_READY/NOT_RUN；未来若要引入新中文RAR来源须另锁精确来源与权限，不用ASCII替代。"
+  ],
+  "executionByReviewer": {
+    "readOnlyInputsAndSourceMetadata": true,
+    "downloadedFiles": false,
+    "remoteReads": false,
+    "programsOrImportedArchiveToolsExecuted": false,
+    "testsBuildHeavy": "NOT_RUN",
+    "devicesNasGitGraphBrowser": "NOT_RUN",
+    "delegates": "NONE",
+    "freezeCreated": false,
+    "sourceTestsMdOldEvidenceModified": false,
+    "onlyNewFile": "tmp/data/delivery-20261021/archive-format-coverage/independent-plan-review-v2.json"
+  },
+  "resultLimits": {
+    "fixtureReadiness": "NOT_ESTABLISHED_BY_THIS_REVIEW",
+    "implementationOrProductPass": "NOT_CLAIMED",
+    "currentProductionFinding": "NONE_ADJUDICATED",
+    "S4": "NOT_BLOCKED_BY_THIS_PLAN_REVIEW",
+    "B_FREEZE": "NOT_CREATED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "rcFinal": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

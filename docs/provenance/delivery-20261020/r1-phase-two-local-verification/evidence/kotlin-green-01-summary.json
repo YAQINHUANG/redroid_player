@@ -1,0 +1,21 @@
+{
+  "status": "PASS_SHARED_KOTLIN_HOST_ONLY",
+  "strictCompileExit": 0,
+  "runExit": 0,
+  "markerCases": 43,
+  "admissionChecks": 85,
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+      "sha256": "47669E84F0D764BD37B2A454CEEB1EC3E92D7A03591BFF8E9DEB3933840C6958"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+      "sha256": "9B4886380A3BA3CED810036A536EF5E3FA683D972C1A47DD11E530B530120B56"
+    }
+  ],
+  "androidInstrumentationExecution": "NOT_RUN",
+  "jniExecution": "NOT_RUN",
+  "resourceEvidence": "resources.json",
+  "phaseTwoDevice": "NOT_RUN"
+}

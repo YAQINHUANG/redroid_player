@@ -1,0 +1,66 @@
+{
+  "schema": "redroid-delivery-20261018-evidence-manifest/v1",
+  "generatedAt": "2026-10-18",
+  "summaries": [
+    {
+      "path": "docs/provenance/delivery-20261018/startup-summary.json",
+      "sha256": "5E396417D42E9FD3C00F9EE2A83E21D7CC8427A5C6C7466A0D6820947BCE43DC"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/device-recovery-summary.json",
+      "sha256": "0A3DA2DB0CF533005E62EC985341A257932BA3E0253947EEB7EFC350CAE260CE"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/test-artifact-summary.json",
+      "sha256": "D34928837A52D02FDFAF275670929EBA5E7FD43A3EC6D26E6EEB6E73E36BB7D6"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/browser-preflight-summary.json",
+      "sha256": "8BBC8EE8AFC9E0EB9C39657B0981F96E70022180C7860F99A814F216E1B7E3A5"
+    }
+  ],
+  "originalEvidence": [
+    {
+      "path": "tmp/data/delivery-20261018/startup/baseline.json",
+      "sha256": "F6E5F60455C35C3934B23131E204C75217DDD7E0DBC203F9AEECACD5E10B4CD5"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/startup/original-work-protection.json",
+      "sha256": "0746F8D19AF5CEB8F10F7AB5C4E958E55BF455CB109E6B534AAEA6DDABE14E42"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/device-recovery/fresh-preflight.json",
+      "sha256": "E4F86C0615A21C36EB99109679A6994DE4631438F260D138478FEAF3EA1CD61B"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/device-recovery/normal-launch.json",
+      "sha256": "9618A715C7075D5004D3E9F1FF6DF4CFD448E4E03FC155D4FB53244A167F2CE9"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/device-recovery/postcheck-01.json",
+      "sha256": "E845E7498BE010D2D47738377BE54410CD688DBBA363D7C5D531D394CCC4E303"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/device-recovery/postbrowse-01.json",
+      "sha256": "02F41C520E1B3560457918828C37C71ECF9874E1BF70D6F1B1BC8322127C0C37"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/device-recovery/installed-apk-pull.json",
+      "sha256": "E72ED8331EBADCF77EBCBF1B7F0C4869E20F0F60AF65207053FB218907E18BA4"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/browser-preflight-blocked.json",
+      "sha256": "BD840D142A013C1FB2E6DDB41B2BA518D5A0A39FF3297C1D848DF348CA9B1866"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/tests-owner-fresh-check.json",
+      "sha256": "59AD803397E8DDB9B34467DC35DBBFD96D6CBEF3FC315C6F78E4B0B6580AD1AA"
+    }
+  ],
+  "excluded": [
+    "完整 2,424 项输入清单",
+    "原始 UI 树/XML 与 UI 媒体内容",
+    "部分或完整 APK 二进制",
+    "凭据、密钥及其他认证材料"
+  ]
+}

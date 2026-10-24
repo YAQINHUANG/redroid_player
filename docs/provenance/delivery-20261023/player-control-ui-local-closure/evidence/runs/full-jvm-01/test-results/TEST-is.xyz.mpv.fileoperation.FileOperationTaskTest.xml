@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.fileoperation.FileOperationTaskTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:16:13.720Z" hostname="PC-Qin" time="0.003">
+  <properties/>
+  <testcase name="cancel_setsCanceled" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="task_state_transitions_queued_running_completed" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="task_initialState_isQueued" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="progress_clamped_0_whenTotalNonPositive" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="awaitingConflict_then_resumed" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.001"/>
+  <testcase name="canceled_task_cannot_resume_or_fail" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="taskState_enum_hasExpectedStates" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="fileOperationType_enum_hasCopyMoveExtractAndCompress" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="progress_clamped_100_whenTransferredExceedsTotal" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="progress_returnsCorrectPercent" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="progress_totalZeroAndPartialTransferred_stillReturnsZero" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="cancel_withoutNewResiduals_preservesPreviouslyRecordedResiduals" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="task_markFailed_setsFailedStateAndError" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="progress_clamped_0_whenTransferredNegative" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="cancel_residualPaths_recorded" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.0"/>
+  <testcase name="canceled_queued_task_cannot_start" classname="is.xyz.mpv.fileoperation.FileOperationTaskTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

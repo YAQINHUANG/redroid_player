@@ -1,0 +1,95 @@
+from contextlib import ExitStack
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import unittest
+from unittest import mock
+
+CAMPAIGN = Path(__file__).resolve().parent
+SOURCE = CAMPAIGN / 'read_system_activity_once.py'
+
+
+class DeviceIdentityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with mock.patch.object(subprocess, 'run', side_effect=AssertionError('禁止真实设备子进程')), \
+                mock.patch.object(subprocess, 'Popen', side_effect=AssertionError('禁止真实设备子进程')):
+            spec = importlib.util.spec_from_file_location('actual_system_activity', SOURCE)
+            cls.driver = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(cls.driver)
+        cls.original_android_id_sha = cls.driver.ANDROID_ID_SHA
+
+    def setUp(self):
+        self.stack = ExitStack()
+        self.stack.enter_context(mock.patch.object(subprocess, 'run', side_effect=AssertionError('禁止真实transport')))
+        self.stack.enter_context(mock.patch.object(subprocess, 'Popen', side_effect=AssertionError('禁止真实transport')))
+        self.android_id = '0123456789abcdef'
+        self.stack.enter_context(mock.patch.object(self.driver, 'ANDROID_ID_SHA', hashlib.sha256(self.android_id.encode()).hexdigest()))
+
+    def tearDown(self):
+        self.stack.close()
+
+    def identity(self):
+        return ('USER\n0\nBOOT_ID\n4c69afd1-16e1-4c18-8509-8c1903427cde\nANDROID_ID\n'
+                + self.android_id + '\nEPOCH\n1792550200.123456789\n').encode()
+
+    def test_fixed_device_identity_needs_no_app_pid_and_clears_buffer(self):
+        self.assertEqual(self.original_android_id_sha, '5afbea618c64452b9b07fb723f57874342fd4ef615acc30783b26d4716a9b192')
+        raw = bytearray(self.identity())
+        self.assertNotIn(b'PID', raw)
+        result = self.driver.device_identity(raw)
+        self.assertEqual(result, '1792550200.123456789')
+        self.assertEqual(raw, bytearray())
+        self.assertNotIn(self.android_id, json.dumps(result))
+
+    def test_user_boot_android_id_drift_or_missing_fields_reject_and_clear(self):
+        valid = self.identity()
+        cases = [valid.replace(b'USER\n0', b'USER\n1'),
+                 valid.replace(b'4c69afd1-16e1-4c18-8509-8c1903427cde', b'other'),
+                 valid.replace(self.android_id.encode(), b'ffffffffffffffff'),
+                 valid.replace(b'USER\n0\n', b''),
+                 valid.replace(b'BOOT_ID\n4c69afd1-16e1-4c18-8509-8c1903427cde\n', b''),
+                 valid.replace(b'ANDROID_ID\n' + self.android_id.encode() + b'\n', b''),
+                 valid.replace(b'EPOCH\n1792550200.123456789\n', b'')]
+        for index, value in enumerate(cases):
+            with self.subTest(index=index):
+                raw = bytearray(value)
+                with self.assertRaises(AssertionError):
+                    self.driver.device_identity(raw)
+                self.assertEqual(raw, bytearray())
+
+    def test_android_id_and_secret_input_are_absent_from_returned_error_json(self):
+        secret = 'PRIVATE_DEVICE_ID_SENTINEL_871'
+        raw = bytearray(self.identity().replace(self.android_id.encode(), secret.encode()))
+        with self.assertRaises(AssertionError) as error:
+            self.driver.device_identity(raw)
+        encoded = json.dumps({'errorCode': str(error.exception)})
+        self.assertNotIn(secret, encoded)
+        self.assertNotIn(self.android_id, encoded)
+        self.assertEqual(str(error.exception), 'DEVICE_IDENTITY_SCHEMA_USER_BOOT')
+        self.assertEqual(raw, bytearray())
+
+    def test_cross_task_header_cannot_supply_lifecycle_facts(self):
+        _, base = self.driver._base()
+        _, patterns = base['load_helpers']()
+        for task in ['42', '7']:
+            with self.subTest(task=task):
+                raw = bytearray((f'  * Task{{aa #{task} type=standard}}\n'
+                                 '    * Hist #0: ActivityRecord{100 u0 is.xyz.mpv/.text.TextEditorActivity t42}\n'
+                                 '      state=STOPPED stopped=true visible=false mVisibleRequested=false\n').encode())
+                excerpt = base['excerpt_activity'](raw, {'is.xyz.mpv.text.TextEditorActivity'}, patterns)
+                result = self.driver.add_structure(raw, excerpt)
+                self.assertEqual(result['taskHeaders'][0]['taskId'], task)
+                record = result['records'][0]
+                if task == '42':
+                    self.assertEqual(record['lifecycle']['stopped']['value'], 'true')
+                else:
+                    self.assertTrue(record['taskOwnershipConflict'])
+                    self.assertTrue(all(field['value'] == 'UNKNOWN' for field in record['lifecycle'].values()))
+                    self.assertTrue(all(row['fields'] == {} for row in result['rows'] if row.get('taskOwnershipConflict')))
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

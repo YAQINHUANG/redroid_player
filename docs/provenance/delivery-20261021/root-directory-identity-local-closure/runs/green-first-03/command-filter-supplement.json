@@ -1,0 +1,9 @@
+{
+  "utc": "2026-10-21T12:16:40.0354458Z",
+  "classification": "COMMAND_TEST_FILTER_IDENTITY_ERROR",
+  "incorrect": "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.真实Repository接纳空名根目录并保留非根隔离身份控制",
+  "correct": "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.真实Repository合法根与非根身份均应成功",
+  "originalArtifactsPreserved": true,
+  "result": "PENDING_TERMINAL",
+  "runnerDifference": "run_existing_jvm_resume.py only changes both green-first-02 origin/base references to green-first-03; task/resources/isolation/hash/collection unchanged"
+}

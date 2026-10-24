@@ -1,0 +1,14 @@
+{
+  "utc": "2026-10-21T17:20:16.7104692Z",
+  "action": "collaboration.followup_task",
+  "target": "/root/root_review_resume_sol61_xhigh",
+  "requestedModel": "gpt-6.1-sol xhigh",
+  "inputPlan": "tmp/data/delivery-20261021/timeline-local-software-sequence/plan-v1.json",
+  "inputSha256": "23C2401B05EC1E750250076DAC0FA81387A2DE34A8CA051263B3E8F20D1489A3",
+  "toolError": "collab tool failed: agent thread limit reached",
+  "traceback": "NO_TRACEBACK_COLLABORATION_TOOL",
+  "status": "NOT_DISPATCHED",
+  "productionEffects": "NONE",
+  "classification": "AGENT_CAPACITY_NOT_PRODUCT_FAILURE",
+  "next": "Wait author FINAL/confirmed slot release; then dispatch once, no model substitution or repeated blind attempts"
+}

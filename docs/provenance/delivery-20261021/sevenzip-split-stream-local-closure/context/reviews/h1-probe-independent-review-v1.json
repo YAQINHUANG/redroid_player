@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-10-21T14:39:07.406827+00:00",
+  "reviewer": {
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "authorExternal": true
+  },
+  "scope": "H1_HOST_ONLY_REAL_COM_INPUT_PROBE",
+  "verdict": "PASS_LIMITED_H1_STATIC_ONLY_0C_0R",
+  "counts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "inputs": {
+    "cpp": {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "sha256": "DAECABA16550D4269E80D3D74B12F655E204E07DF1291E323D0BFE0687A43F38"
+    },
+    "header": {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+      "sha256": "C8516980CD46B3B933AC2F2BC863C0A178030F1A7D8F507A95E3AE8684A911B3"
+    },
+    "beforeManifest": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/source-before-01/manifest.json",
+      "sha256": "B2788A546E3D14BABA4A333AA39E7E7D3E7BBA8998B8D2C678F731BE594F5120"
+    },
+    "beforeCpp": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/source-before-01/archive_7zip_bridge.cpp",
+      "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4"
+    },
+    "beforeHeader": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/source-before-01/archive_7zip_bridge.h",
+      "sha256": "004585C6CBF793E19F5B4BB13F4D0DB12DE72770CD35FE851154C4473E36F6D6"
+    }
+  },
+  "checks": [
+    {
+      "name": "精确差异与产品隔离",
+      "result": "PASS_STATIC",
+      "evidence": "删除新probe函数后cpp按标准换行文本精确等before；header删除新HOST_TEST类型/声明与标准<vector>include后精确等before。原initial_stream仍返回physical首流，未提前加入H2逻辑拼流。新增函数与类型均受NASPLAYER_HOST_TEST守卫，Android无该入口。"
+    },
+    {
+      "name": "真实调用与观测",
+      "result": "PASS_STATIC",
+      "evidence": "实际new ArchiveOpenCallback、持有IArchiveOpenCallback并从initial_stream获取CMyComPtr<IInStream>；所有步骤复用同一stream，Read/Seek/QueryInterface+GetSize均为真实COM调用。接口无expected bytes/expected size等参数，不自行拼接或构造成功观测。"
+    },
+    {
+      "name": "available诚实",
+      "result": "PASS_STATIC",
+      "evidence": "com_result仅真实COM操作后available；Read仅S_OK且processed<=requested时bytes_available；Seek仅成功时position_available，GetSize仅QI及调用成功时size_available；失败默认0无available，不算观测。CANCEL只触发现有token取消，不伪装COM返回。"
+    },
+    {
+      "name": "有界输入",
+      "result": "PASS_STATIC",
+      "evidence": "先校验kind和operations<=256，再以uint64累加uint32 READ长度，总请求<=4MiB后才分配buffer。256*UINT32_MAX远小于UINT64_MAX，无累加溢出；每步至多一次COM操作。"
+    },
+    {
+      "name": "失败Seek后的实际位置",
+      "result": "PASS_STATIC_INTERFACE_CAPABILITY",
+      "evidence": "探针不在失败时报告未定义newPosition；调用方可在同一stream后续执行Read，按真实bytes核失败未改变位置，不能以默认position=0断言。H1本审核未审运行中的新增测试断言，也未宣称动态位置验证已通过。"
+    },
+    {
+      "name": "token及COM生命周期",
+      "result": "PASS_STATIC",
+      "evidence": "ArchiveOperationRegistration在callback holder与stream之前声明；离开作用域按stream→holder→registration反向释放，子流句柄在取消token/ops有效期内销毁，早退同样RAII；没有向外返回COM指针或callback裸指针、没有反向引用环。"
+    },
+    {
+      "name": "错误边界",
+      "result": "PASS_STATIC_H1_LIMITED",
+      "evidence": "逐步保留实际HRESULT；稳定码优先callback volume_error_code，缺少底层细码时以E_ABORT→CANCELED/其它→PROTOCOL兜底。H1没有伪造当前physical流已具备H2共享首错；H2后仍须核真实网络/取消/REMOTE_CHANGED不被掩盖。顶层返回仅代表准备与逐步执行完成，不能代替逐条observations或产品PASS。"
+    }
+  ],
+  "findings": [],
+  "remaining": {
+    "directRedRun": "由既有授权medium执行，本审核未运行且不签动态结果",
+    "H2": "尚未实施；需后续完整生产/测试/数据安全/工件身份独审",
+    "candidateReleaseDevice": "NOT_ESTABLISHED",
+    "productionFixEffect": "NOT_ESTABLISHED"
+  },
+  "authorization": "本结果可作为H1独立静态门，不额外增加等待；H2实施仍按Root已冻结范围与资源门推进。本JSON不自行授予新范围。",
+  "reviewerActions": "只读cpp/h与before及轻量文本/hash对账；唯一新增本JSON。未改源码/测试/runner/SDK/MD/原档案，未运行测试/build/probe/Graph/Git/ADB。"
+}

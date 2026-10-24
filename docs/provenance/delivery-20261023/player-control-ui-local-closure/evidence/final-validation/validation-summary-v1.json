@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "status": "UI_LOCAL_VALIDATION_PASS_PENDING_INDEPENDENT_REVIEW_AND_ROOT_ACCEPTANCE",
+  "finalInput": {
+    "sourceFiles": 1933,
+    "sourceBytes": 166413567,
+    "manifestSha256": "ca5c482c484722d9071c0e16e6461aee0f86250cff5bff135507ff62ea4fa4e0",
+    "packageSha256": "273d7fc06468384d496aee8c80bb28fcb634bf800ab8f0bb33aa70678b0adc99",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "canonical": "green-target-02",
+  "runs": [
+    {
+      "name": "green-target-02",
+      "status": "PASS",
+      "counts": {
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorUnchanged": true,
+      "packageUnchanged": true
+    },
+    {
+      "name": "related-jvm-01",
+      "status": "PASS",
+      "counts": {
+        "tests": 550,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorUnchanged": true,
+      "packageUnchanged": true
+    },
+    {
+      "name": "full-jvm-01",
+      "status": "PASS",
+      "counts": {
+        "tests": 1244,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorUnchanged": true,
+      "packageUnchanged": true
+    }
+  ],
+  "methodCounter": "method-counter-v1.json",
+  "newTestMethods": 21,
+  "debug": {
+    "name": "android-debug-01",
+    "gradleExit": 0,
+    "rawHelperExit": 0,
+    "terminalExit": 0,
+    "originalSourceUnchanged": true,
+    "buildInputsUnchanged": true,
+    "apk": "app-default-x86_64-debug.apk",
+    "sha256": "f703801d99714c6b39efb71469d85e10a2b9d2f6eb1f37161d022fc89c6de4d1",
+    "bytes": 45389151,
+    "versionCode": 4046,
+    "versionName": "2026-04-25-release",
+    "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+    "nativeSoCount": 17,
+    "nativeInputCount": 1306,
+    "nativeSource": "S4_CLOSED_BUILD_NOT_REBUILT",
+    "libplayerSha256": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2",
+    "nativeFresh": false,
+    "newDependencyCoordinates": 0
+  },
+  "originalRed": [
+    "red-layout-01: 2业务F",
+    "red-draw-routing-01: route业务F，draw录制器前置NPE",
+    "red-draw-02: draw业务F",
+    "red-r01-01: 实际hide业务F",
+    "red-video-cancel-01: lock/PiP真实listener业务2F",
+    "red-video-coordinate-01: 末触点对照真实Seek-75业务F"
+  ],
+  "failedCandidate": "green-target-01: 21方法2夹具F，保留首错；最终候选修正后24全过",
+  "notRun": [
+    "设备/人工触控",
+    "Native重编",
+    "Git提交/推送",
+    "Release"
+  ],
+  "sourceWriteWindow": "三新tests及UI生产均关闭；helpers仅最终绑定完成"
+}

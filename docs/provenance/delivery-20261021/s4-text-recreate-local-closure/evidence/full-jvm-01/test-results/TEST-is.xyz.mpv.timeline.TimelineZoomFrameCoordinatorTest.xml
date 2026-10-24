@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:26.284Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="oneFrame_consumesOnlyLatestGestureVelocity" classname="is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest" time="0.001"/>
+  <testcase name="nextFrame_usesItsOwnElapsedTime" classname="is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest" time="0.0"/>
+  <testcase name="reset_dropsPendingVelocity" classname="is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

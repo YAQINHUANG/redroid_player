@@ -1,0 +1,20 @@
+{
+  "kat": {
+    "status": "PREPARATION_HELPER_KAT_FAILURE",
+    "firstError": "Cannot convert value -306674912 to System.UInt32 at line20",
+    "diagnosis": "PowerShell hex整数字面量按有符号解释；改为等值无符号十进制常量3988292384",
+    "exitCode": 1,
+    "command": "pwsh.exe -NoProfile -File verify_zip_aes_fixture.ps1 -Action Kat -Report <run>/kat-report.json",
+    "beforeAnyArchiveReads": true,
+    "toolChunk": "484217"
+  },
+  "preflight": {
+    "status": "PREPARATION_OUTPUT_ENCODING_FAILURE",
+    "observedNameHex": "D6D0CEC42E747874",
+    "rootAuthorizedCorrection": "每条Java显式-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8，新证据保留旧输出",
+    "expectedUtf8NameHex": "E4B8ADE696872E747874",
+    "exitCode": 0,
+    "diagnosis": "JDK Windows stdout默认CP936",
+    "source": "payload-oracle.json"
+  }
+}

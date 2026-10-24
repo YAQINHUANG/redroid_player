@@ -46,6 +46,22 @@
         <item name="colorControlActivated">@color/ui_acc2</item>
     </style>
 
+    <!-- 播放控制只在按钮与信息自身范围保留可读底色。 -->
+    <style name="PlayerControlButton">
+        <item name="android:background">@drawable/player_control_button_bg</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="PlayerControlInfo">
+        <item name="android:background">@drawable/player_control_info_bg</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:paddingVertical">2dp</item>
+    </style>
+
     <!-- R0-5-A：文件浏览浅暖蓝主题；与 AppTheme.Player 隔离 -->
     <style name="AppTheme.Browser" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="colorPrimary">@color/ui_bar_dark</item>

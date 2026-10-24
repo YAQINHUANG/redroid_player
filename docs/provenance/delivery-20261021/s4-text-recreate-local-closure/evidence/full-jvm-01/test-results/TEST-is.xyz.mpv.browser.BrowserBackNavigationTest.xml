@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.browser.BrowserBackNavigationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:38:50.390Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="nasRoot_returnsToRootListBeforeFinishing" classname="is.xyz.mpv.browser.BrowserBackNavigationTest" time="0.0"/>
+  <testcase name="selectionMode_exitsSelectionBeforeChangingDirectory" classname="is.xyz.mpv.browser.BrowserBackNavigationTest" time="0.0"/>
+  <testcase name="nestedNasDirectory_returnsToParentDirectory" classname="is.xyz.mpv.browser.BrowserBackNavigationTest" time="0.0"/>
+  <testcase name="rootList_allowsActivityToFinish" classname="is.xyz.mpv.browser.BrowserBackNavigationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

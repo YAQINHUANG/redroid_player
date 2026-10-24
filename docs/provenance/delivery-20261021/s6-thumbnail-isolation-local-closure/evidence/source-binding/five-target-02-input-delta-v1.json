@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "from": "five-target-01",
+  "to": "five-target-02",
+  "changedSourceFiles": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+      "before": {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "bytes": 66763,
+        "sha256": "1b015627da595520695340a3e654ba26d76485d4685441f32976c6a9bc9d59bb"
+      },
+      "after": {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "bytes": 66877,
+        "sha256": "220d6b73683f2acedcfdcb535a654f03a23806085063180ea27a83b34e3eaf5e"
+      }
+    }
+  ],
+  "changedCount": 1,
+  "testsUnchanged": true,
+  "cause": "Root authorized mediaChanged-only scheduler reset after two real Idle failures",
+  "fiveClassesExpectedByActualTestAnnotations": {
+    "TimelinePausedCacheFillTest": 14,
+    "TimelineIdleThumbnailFillTest": 13,
+    "TimelineReleaseSafetyWiringTest": 4,
+    "TimelineThumbnailKeysTest": 3,
+    "ThumbnailMemoryCacheTest": 3
+  },
+  "testMethods": 37
+}

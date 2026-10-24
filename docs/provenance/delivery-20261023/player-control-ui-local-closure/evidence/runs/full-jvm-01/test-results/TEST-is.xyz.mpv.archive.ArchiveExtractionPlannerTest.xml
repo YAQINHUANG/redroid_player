@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.archive.ArchiveExtractionPlannerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:15:51.844Z" hostname="PC-Qin" time="0.003">
+  <properties/>
+  <testcase name="planner rejects CREATE for an existing file without overwrite authorization" classname="is.xyz.mpv.archive.ArchiveExtractionPlannerTest" time="0.001"/>
+  <testcase name="planner keeps SKIP after target disappears" classname="is.xyz.mpv.archive.ArchiveExtractionPlannerTest" time="0.001"/>
+  <testcase name="planner creates safe paths and applies explicit conflict modes" classname="is.xyz.mpv.archive.ArchiveExtractionPlannerTest" time="0.0"/>
+  <testcase name="planner rejects stale OVERWRITE after target disappears" classname="is.xyz.mpv.archive.ArchiveExtractionPlannerTest" time="0.001"/>
+  <testcase name="planner rejects file directory type conflict and path outside destination" classname="is.xyz.mpv.archive.ArchiveExtractionPlannerTest" time="0.0"/>
+  <testcase name="planner rejects duplicate paths and file ancestors inside the archive" classname="is.xyz.mpv.archive.ArchiveExtractionPlannerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

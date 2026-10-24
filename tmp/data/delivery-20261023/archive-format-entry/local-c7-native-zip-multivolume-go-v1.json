@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-24T00:00:00Z",
+  "recordedFrom": "实际接手会话；时间为本地记录近似值，以 git 提交与文件 mtime 为准",
+  "kind": "LOCAL_C7_IMPLEMENTATION_GO",
+  "freezeReference": "C5-ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-32db9a04-V1",
+  "baseline": {
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399a961",
+    "upstreamAfterFetch": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "fetchPerformed": true
+  },
+  "preconditionRecheck": {
+    "archive_7zip_bridge.cpp": {
+      "sha256": "0da97520c1a990cc95121534a8765e6f6af138fbbf53ec554ef8742a023dbdbc",
+      "matchesFreeze": true
+    },
+    "archive_inspect_test.cpp": {
+      "sha256": "a29dfde45201fd36fb7c1c0dce86aa3fa6040ecc567ccaf08ec09a881616cf60",
+      "matchesFreeze": true
+    },
+    "run_archive_host_tests.sh": {
+      "sha256": "b3bdbfb0d2601e8d481d39676fcabaf86abcaaad172184afb0255823855dc289",
+      "matchesFreeze": true
+    },
+    "stagedPaths": [],
+    "pauseCheckpointPreserved": [
+      "tmp/data/delivery-20261023/pause-20261023T154232Z/pause-checkpoint.json",
+      "tmp/data/delivery-20261023/pause-20261023T154232Z/machine-snapshot.json",
+      "tmp/data/delivery-20261023/pause-20261023T154232Z/git-status-short.txt"
+    ]
+  },
+  "authTestAdjudication": "tmp/data/delivery-20261023/archive-format-entry/auth-network-priority-test-adjudication-v1.json：GO，同一 slot 用精确 owned source 的 read-open 失败注入（inspect 成功后启用），断言 NETWORK/零创建/原字节/句柄归零；明确 SOURCE_OPEN 阶段；AF-SOURCE-READ-ERROR-MAPPING-01 保持开放，不并入本修。",
+  "decision": "GO。按冻结方案实施两写窗：bridge 只加 UTFConvert include、source_name_ 成员与 kpidName BSTR 返回；test 只加多卷同源回归与 Auth 相位修正，不动原 32 项与 runner。",
+  "writerModelNote": "当前平台为本地会话执行生产代码修改；无独立模型实例标记，按项目记录为生产作者（等价 sol6.1 high 角色），随后独立审核由作者之外视角执行。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

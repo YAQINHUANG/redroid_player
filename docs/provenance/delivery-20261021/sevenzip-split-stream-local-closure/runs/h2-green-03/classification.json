@@ -1,0 +1,23 @@
+{
+  "status": "FAILED_STOPPED",
+  "hostExitCode": 134,
+  "outerExitCode": 1,
+  "firstFailure": "archive_inspect_test.cpp:1483 residual_paths.empty() && !mutation_without_parent_guard",
+  "classification": "NEGATIVE_CASE_RESIDUAL_CONTRACT_UNRESOLVED",
+  "testSha256": "2410E7685A2B41949904402846031BB9075CCC156CD34D412A22B78D346FEB3E",
+  "legacyIdentity": "56_PASS",
+  "rawInput": "H1_AND_7_GROUPS_PASS",
+  "stageA": "FIRST_10_PASS_A_S02_FAIL_UNTERMINATED",
+  "actualFailureCode": null,
+  "actualCommittedItems": null,
+  "actualResidualPaths": null,
+  "missingFields": "NOT_CAPTURED_STDOUT_NOT_FLUSHED",
+  "priorAssertion": "protected_bytes_identity_guard_handles_PASS",
+  "source1926Unchanged": true,
+  "sourceMirrorZipUnchanged": true,
+  "sourceWindow": "CLOSED",
+  "nFull": "NOT_RUN",
+  "jvm": "NOT_RUN",
+  "ndk": "NOT_RUN",
+  "devices": "NOT_RUN"
+}

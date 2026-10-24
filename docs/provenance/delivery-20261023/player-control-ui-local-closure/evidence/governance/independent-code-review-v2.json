@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "PLAYER-CONTROL-UI-INDEPENDENT-CODE-REVIEW-20261023-V2",
+  "date": "2026-10-23",
+  "reviewer": {
+    "task": "s6_review_sol61_xhigh_1023_resume",
+    "modelRequested": "gpt-6.1-sol xhigh",
+    "role": "同一作者外 reviewer 的有限整改差分复核"
+  },
+  "verdict": "R01_AND_COORDINATE_SUBCASE_CLOSED_AT_CODE_LEVEL_ONLY_VALIDATION_PENDING",
+  "counts": {
+    "Critical": 0,
+    "Required": 0,
+    "Optional": 0
+  },
+  "previousReview": "tmp/data/delivery-20261023/player-control-ui-entry/independent-code-review-v1.json",
+  "scope": "只比较 green-target-01/source.zip 中已审 Activity/三新 tests 与本次当前字节，核真实 VIDEO listener、末触点 CANCEL、三项新增回归和原两 fixture 修正；不重审其余五生产、旧原始 RED、S5/S6、Core 或整个 1933 项包。旧报告与旧失败证据原件保留。",
+  "inputBinding": {
+    "reviewedProduction": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+    "reviewedChangedTest": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+    "unchangedNewTestsComparedToTarget01": [
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlLayoutTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineControlChromeDrawTest.kt"
+    ],
+    "target02PackageBinding": {
+      "path": "tmp/data/delivery-20261023/player-control-ui-validation/green-target-02/package-binding.json",
+      "sourceFiles": 1933,
+      "sourceBytes": 166413567,
+      "manifestSha256": "ca5c482c484722d9071c0e16e6461aee0f86250cff5bff135507ff62ea4fa4e0",
+      "packageSha256": "273d7fc06468384d496aee8c80bb28fcb634bf800ab8f0bb33aa70678b0adc99",
+      "verification": "读取实际 binding 字段，并仅解读 source.zip 内本次 Activity+三新 test 对应条目，与当前四文件逐字节相等；未重新哈希/遍历整个包。运行结果尚未据此签通过。"
+    }
+  },
+  "closureEvidence": [
+    {
+      "id": "R01",
+      "previousSeverity": "Required",
+      "disposition": "CLOSED_AT_CODE_LEVEL_ONLY",
+      "production": {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "lines": "486-503",
+        "change": "仅 ACTION_CANCEL 且真实 owner==VIDEO 时，在 lockedUI/deleteBusy/互斥拒绝之前先 release(VIDEO)，再调用原 gestures.onTouchEvent。原新 DOWN/MOVE 等准入仍走旧 guard，未复制手势清理或强删其它 owner。"
+      },
+      "whyItCloses": "锁定/PiP 已先设 lockedUI 时，原已接纳主视频 target 仍能消费唯一 root CANCEL，清真实 TouchGestures pending 长按/状态；active 的既有倍速取消也沿原 PropertyChange 退出路径。重复 hide 仍由原 controlTouchActive 门避免第二次合成取消，不改 TouchGestures/Controller/Native。",
+      "realRedReadback": {
+        "directory": "tmp/data/delivery-20261023/player-control-ui-validation/red-video-cancel-01",
+        "xml": "test-results/TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml",
+        "counts": "2 tests / 2 failures / 0 errors / 0 skipped",
+        "actualFailures": "lock、真实 OS PiP 两方法均 expected NONE but VIDEO；system-out 两条均 ownerAfterHide=VIDEO、speedEvents=[1.0]。",
+        "positiveControl": "测试先经过真实 DOWN 取得 VIDEO，实际 Activity runnable 的 500ms 长按产生 1.0、正常 UP 产生 0.0，且 owner 归 NONE；不是以编译失败或替代 player listener 充 RED。",
+        "identityLimit": "classified-result/source binding 与实际 XML/trace一致；本轮未重做旧 source/hash 稳定性向量。"
+      }
+    },
+    {
+      "id": "R01_COORDINATE_SUBCASE",
+      "disposition": "CLOSED_AT_CODE_LEVEL_ONLY",
+      "production": {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "lines": "2115-2118,2218-2230,2391-2405",
+        "change": "保存本次已接纳序列最后原始 x/y；在 dispatch 前复制，避免子 View 分发转换影响；合成 root CANCEL 使用保存末点，替换固定 0,0。原 downTime 和单次 active 消费保留。"
+      },
+      "whyItCloses": "TouchGestures 在 CANCEL 仍处理末次 movement；当前同一末点与原正常 CANCEL 等价，避免固定原点额外制造 seek。字段只保存 UI 触点，不新增媒体状态或事件框架。",
+      "realRedReadback": {
+        "directory": "tmp/data/delivery-20261023/player-control-ui-validation/red-video-coordinate-01",
+        "xml": "test-results/TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml",
+        "counts": "1 test / 1 failure / 0 errors / 0 skipped",
+        "positiveControl": "实际 syncSettings、360x800 metrics、真实 root DOWN/MOVE 已得到正向 Seek。",
+        "actualFailure": "XML 与 system-out：原末点 260,400 CANCEL 仅 [(Finalize,0.0)]；旧生产 cancelActiveControlTouch 得 [(Seek,-75.0),(Finalize,0.0)]。断言比较真实属性动作后缀，不比较源码字符串。"
+      }
+    }
+  ],
+  "testDeltaReview": [
+    {
+      "part": "真实视频回归夹具",
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+      "lines": "325-382,474-485,550-555,710-716",
+      "assessment": "realVideo=true 调原 initListeners，保生产 player OnTouch 与真实 TouchGestures；不再安装 recorder player listener。TouchGesturesObserver 只观察媒体外部 PropertyChange，scheduleLongPressCheck 仍转真实 Activity 方法/Handler/runnable；真实 metrics 与 syncSettings 支持横滑阳性。真实 Activity PiP getter 先置并核正控制，重复 hide 与长按跨时段均走实际代码。该 Host 边界可验证取消/属性动作，不冒充实际 Native 倍速应用或设备触控。"
+    },
+    {
+      "part": "事件增量 fixture 修正",
+      "lines": "71-77",
+      "assessment": "在本次 header tap 前记录 playerActions.size，仅比较本次 drop(baseline) 的 DOWN/UP；先前隐藏区域透传事件仍保历史，未通过清空或忽略本次额外事件降断言。"
+    },
+    {
+      "part": "未挂载 View 点击队列 fixture 修正",
+      "lines": "666-674",
+      "assessment": "tap 仍真实 root DOWN/UP；仅把该实际目标 View 的原 getRunQueue/HandlerActionQueue.executeActions 投递到 main Handler，再跑真实 Looper。没有直接 performClick、手调 listener 或复制点击算法；按钮 action/id 断言继续可观察。它解决未挂载树的 PerformClick 投递，不等于完整 Window/Surface 集成。"
+    },
+    {
+      "part": "原安全断言",
+      "assessment": "本次差分未删除原方法或弱化 Strip CANCEL、DPAD/fade、布局/draw 断言；两另新 test 文件与 target01 相等。原 target01 21/2F 的两夹具问题及两项 VIDEO 真实 RED 均保独立原件，不改报历史通过。"
+    }
+  ],
+  "findings": [],
+  "validationStatus": {
+    "greenTarget02": "PENDING；本轮仅输入与代码层复核，未签运行 PASS",
+    "relatedPlayerTimelineBack": "PENDING",
+    "unfilteredQa": "PENDING",
+    "freshDebug": "PENDING",
+    "finalEvidenceDeltaReview": "PENDING",
+    "deviceSurfacePipAndPhysicalTouch": "NOT_RUN",
+    "formalWeb": "NOT_RUN",
+    "boundary": "真实 RED 加静态修复不能代替修复后 GREEN、相关/QA/Debug 与最终身份链。后续同 reviewer 只核新增证据及必要整改 delta，不重审整包或已闭旧片。"
+  },
+  "execution": {
+    "onlyNewFile": "tmp/data/delivery-20261023/player-control-ui-entry/independent-code-review-v2.json",
+    "sourceTestsMdOldEvidenceWrites": 0,
+    "gitBuildTestDeviceNasDownload": "NOT_RUN",
+    "fullHashReplay": "NOT_RUN",
+    "subagentsSpawned": 0,
+    "jsonParse": "写入后一次解析核结构/计数；结果另报"
+  },
+  "localUiAcceptance": "NOT_SIGNED",
+  "newFreezeSigned": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

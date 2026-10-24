@@ -1,0 +1,33 @@
+--- postvalidate_qa_01.py
++++ postvalidate_qa_02.py
+@@ -4,7 +4,7 @@
+ ROOT=Path('/mnt/e/Qin/ai/redroid_player')
+ ARCHIVE=ROOT/'tmp/data/delivery-20261021/sevenzip-split-stream'
+ BASE=ARCHIVE/'android-qa-01'
+-OUT=BASE/'post-validation-01'
++OUT=BASE/'post-validation-02'
+ SNAP=Path('/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/snapshot')
+ APP=SNAP/'github/mpv-android'
+ REVIEW=ARCHIVE/'qa-dependency-admission-review-v1.json'
+@@ -42,7 +42,10 @@
+         value=json.loads(p.read_text());assert value['variantName']==('defaultQaAndroidTest' if 'androidTest' in str(p) else 'defaultQa')
+         for element in value['elements']:metadata[str(p.parent/element['outputFile'])]={'variant':value['variantName'],'element':element}
+         shutil.copyfile(p,OUT/(('androidTest-' if 'androidTest' in str(p) else 'app-')+'output-metadata.json'))
+-    mainso=[r for r in rows if '/jniLibs/x86_64/' in r['path'] and r['path'].endswith('.so')];assert len(mainso)==17
++    mainso=[r for r in rows if r['path'].startswith('github/mpv-android/app/src/main/jniLibs/x86_64/') and r['path'].endswith('.so')];assert len(mainso)==17
++    testso=[r for r in rows if r['path'].startswith('github/mpv-android/app/src/androidTest/jniLibs/') and r['path'].endswith('.so')]
++    assert len(testso)==1 and testso[0]['path'].endswith('/x86_64/libr1_retained_readonly.so') and testso[0]['bytes']==313152 and testso[0]['sha256']=='d69fbcea7c123771fd5a5bc55e03f7e346eb64d9a67bb8332eb65a7c3d389448'
++    save('native-set-preflight.json',{'mainCount':17,'testCount':1,'testSource':testso,'testProvenance':'PREBUILT_NOT_REBUILT_THIS_SCOPE'})
+     expected={'lib/x86_64/'+Path(r['path']).name:(sha(ndk) if Path(r['path']).name=='libplayer.so' else r['sha256']) for r in mainso}
+     artifacts=[]
+     for original in raw:
+@@ -60,7 +63,8 @@
+             inventory={n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+             test=meta['variant']=='defaultQaAndroidTest'
+             if test:
+-                assert "name='is.xyz.mpv.test'" in badge.stdout and not inventory
++                assert "name='is.xyz.mpv.test'" in badge.stdout and inventory=={'lib/x86_64/libr1_retained_readonly.so':testso[0]['sha256']}
++                assert len(z.read('lib/x86_64/libr1_retained_readonly.so'))==313152
+                 assert 'androidx.test.runner.AndroidJUnitRunner' in manifest.stdout
+                 assert any('targetPackage' in line and '="is.xyz.mpv"' in line for line in manifest.stdout.splitlines())
+                 reason='QA_TEST_MATCHING_CERT';accepted=True

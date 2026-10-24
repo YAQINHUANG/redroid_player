@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:35:33.312Z" hostname="PC-Qin" time="4.662">
+  <properties/>
+  <testcase name="modeDriftAndDraw_followSameAdmittedWindow_acrossStopResetStart" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="3.946"/>
+  <testcase name="nestedRejectedDraw_doesNotPolluteOrReleaseOuterFrame" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.135"/>
+  <testcase name="pinchNearCenterline_smallSpanDelta_updatesDensityWithoutDetectorSlop" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.14"/>
+  <testcase name="pinchHotPath_attachedController_doesNotRebindDuringGesture" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.066"/>
+  <testcase name="changingMediaUri_clearsProvisionalFrames" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.037"/>
+  <testcase name="rejectedAdmission_doesNotRecordDrift_andStillDrawsFallback" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.065"/>
+  <testcase name="realMotionEvent_scrubThenSecondFingerStartsPinchWithoutScrubCancel" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.084"/>
+  <testcase name="pinchHotPath_usesMediaTimeProvisionalFrameAfterDensityBucketChanges" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.041"/>
+  <testcase name="setSlotBitmaps_copiesCallerMapOwnership" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.026"/>
+  <testcase name="pinchHotPath_appliesSpanVelocityWithoutDensityChangedCallback" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.03"/>
+  <testcase name="healthyAndFallbackWindows_haveOppositeLocalCompleteness" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.058"/>
+  <testcase name="pinchHotPath_sameFrameCoalescesToLatestVelocity" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

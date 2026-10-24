@@ -1,0 +1,12 @@
+{
+  "status": "TEST_SOURCE_WINDOW_CLOSED_PENDING_HIGH_SOURCE_LOCK",
+  "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+  "beforeSha256": "80fee488a87476edea985e8324c45bf40756f8673db239e19342e3cdd91d772a",
+  "afterBytes": 140641,
+  "afterSha256": "a29dfde45201fd36fb7c1c0dce86aa3fa6040ecc567ccaf08ec09a881616cf60",
+  "matrix32": "UNCHANGED_DEFINITIONS_INPUTS_EXPECTATIONS_AND_ASSERTIONS",
+  "focusCases": 12,
+  "provenance": "GREEN_ONLY",
+  "runnerChanged": false,
+  "productExecution": "NOT_RUN"
+}

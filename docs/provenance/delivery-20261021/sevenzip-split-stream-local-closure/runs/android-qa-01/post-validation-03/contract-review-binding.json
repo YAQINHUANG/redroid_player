@@ -1,0 +1,210 @@
+{
+  "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/sevenzip-split-stream/qa-postvalidation-contract-review-v1.json",
+  "sha256": "4830b8b7e025e5029ccd49efcf7c7bb641df7e0e3277b17ba6a33c4465731932",
+  "review": {
+    "schemaVersion": 1,
+    "reviewedAtUtc": "2026-10-21T15:39:41.138285+00:00",
+    "reviewer": {
+      "model": "Sol 6.1",
+      "reasoningEffort": "xhigh",
+      "helperAuthor": false
+    },
+    "verdict": "PASS_LIMITED_SAME_QA_BYTES_POSTVALIDATION_CONTRACT_0C_0R",
+    "counts": {
+      "critical": 0,
+      "required": 0,
+      "optional": 0
+    },
+    "scope": "一次核三份已生成QA APK实际元数据、ZIP/native及post02剩余断言；接受post03 Test专属版本修正，不扩大产品门。",
+    "bindings": {
+      "rawApkIdentities": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/raw-apk-output-identities.json",
+        "sha256": "5FC9F90FDC86AE96989268380E63F9B17253B23BA4190EA29DBAE40428F87DFD"
+      },
+      "actualObservations": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/observation-01/observations.json",
+        "sha256": "B9E9EE9D6BCB2FD69FBE7A7C76CB0C8022C334852499DEBB5D54EDD1C37D54E8"
+      },
+      "actualSummary": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/observation-01/summary.json",
+        "sha256": "1D9E91C673A67181BF7E857E55DA8C5041D2A1577661EA8944377DDF7BCD101B"
+      },
+      "oldHelper02": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/postvalidate_qa_02.py",
+        "sha256": "EC427F7B959A4735B4DA8A649304B0324966FB6644CA68949AE8B7D54827E66F"
+      },
+      "candidateHelper03": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/postvalidate_qa_03.py",
+        "sha256": "D9A64145E30B76609CFBE92255AC502310B21EAACD0A665FCE7CD117BE5D8A03"
+      },
+      "candidateDiff": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/postvalidate_qa_03.py.diff",
+        "sha256": "230E3137F4172E835A804A74CBCA48EE2C155464D4DBC623DFB4019606BA5DB5"
+      },
+      "dependencyAdmission": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/qa-dependency-admission-review-v1.json",
+        "sha256": "4D1C4D4CF57333DC3AFBB674187DFC3947712F6DE30980E05E3AEBF52B43222C"
+      }
+    },
+    "actualThreeArtifacts": [
+      {
+        "name": "app-default-qa-androidTest.apk",
+        "sha256": "A625DDF931591D2716A880514CF5D2DF84B2A81B231555C4D362981DEA663C81",
+        "bytes": 575204,
+        "package": "is.xyz.mpv.test",
+        "badgingVersionCode": "",
+        "badgingVersionName": "",
+        "metadataElement": [
+          {
+            "type": "SINGLE",
+            "filters": [],
+            "attributes": [],
+            "versionCode": 0,
+            "versionName": "",
+            "outputFile": "app-default-qa-androidTest.apk"
+          }
+        ],
+        "nativeCount": 1,
+        "toolExits": {
+          "signer": 0,
+          "badging": 0,
+          "manifest": 0
+        }
+      },
+      {
+        "name": "app-default-x86_64-qa.apk",
+        "sha256": "20AC33922E70CC52311B3D7137D753266E0228557D69DC78D7F88D10BE364A91",
+        "bytes": 45371977,
+        "package": "is.xyz.mpv",
+        "badgingVersionCode": "4046",
+        "badgingVersionName": "2026-04-25-release",
+        "metadataElement": [
+          {
+            "type": "ONE_OF_MANY",
+            "filters": [
+              {
+                "filterType": "ABI",
+                "value": "x86_64"
+              }
+            ],
+            "attributes": [],
+            "versionCode": 4046,
+            "versionName": "2026-04-25-release",
+            "outputFile": "app-default-x86_64-qa.apk"
+          }
+        ],
+        "nativeCount": 17,
+        "toolExits": {
+          "signer": 0,
+          "badging": 0,
+          "manifest": 0
+        }
+      },
+      {
+        "name": "app-default-universal-qa.apk",
+        "sha256": "25123D61EC2BAC38CD3EBE346668AA39FBB79D5C3B2B6999AC8F2EC6FBE5A26D",
+        "bytes": 45380127,
+        "package": "is.xyz.mpv",
+        "badgingVersionCode": "8046",
+        "badgingVersionName": "2026-04-25-release",
+        "metadataElement": [
+          {
+            "type": "UNIVERSAL",
+            "filters": [],
+            "attributes": [],
+            "versionCode": 8046,
+            "versionName": "2026-04-25-release",
+            "outputFile": "app-default-universal-qa.apk"
+          }
+        ],
+        "nativeCount": 20,
+        "toolExits": {
+          "signer": 0,
+          "badging": 0,
+          "manifest": 0
+        }
+      }
+    ],
+    "onePassChecks": [
+      {
+        "axis": "实际字节与工具结果",
+        "result": "PASS",
+        "evidence": "独立只读WSL三原APK逐大小/SHA，等raw-identities、observation前后hash；逐SO读取实际ZIP/SHA等观测。所有三包原aapt badging/xmltree及apksigner exit0，唯一Signer证书09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347。未安装或重签。"
+      },
+      {
+        "axis": "Test版本精确合同",
+        "result": "PASS_CURRENT_ARTIFACT_STRUCTURE",
+        "evidence": "is.xyz.mpv.test/defaultQaAndroidTest metadata versionCode0/versionName空；badgingCode和Name均空；实际manifest完全没有android:versionCode或versionName。三层一致，可仅对该Test精确接受此结构，不套App正整数门。未作所有AndroidTest版本结构的普遍豁免或可安装验收。"
+      },
+      {
+        "axis": "App版本保持严格",
+        "result": "PASS",
+        "evidence": "App split metadata/badging versionCode4046、universal8046，均正整数；两者versionName实际2026-04-25-release并严格等各自metadata。manifest分别0xfce/0x1f6e与同Name一致；旧release字样不表示Release制品，实际debuggable。"
+      },
+      {
+        "axis": "包名/测试目标",
+        "result": "PASS",
+        "evidence": "App is.xyz.mpv；Test is.xyz.mpv.test，实际instrumentation有androidx.test.runner.AndroidJUnitRunner且targetPackage=is.xyz.mpv；既有R1RetainedReadOnlyInstrumentation同样target本App。helper所查runner/target字段均实际存在，不用默认值补齐。"
+      },
+      {
+        "axis": "Main Native17",
+        "result": "PASS_FOR_SPLIT_CONTRACT",
+        "evidence": "split实际只x86_64且恰17SO；逐名称及全部SHA等原main17行，唯一libplayer替换为本次QA packaged744133B07246E9CBA54248F5B72DA5804458D18A253E379B43612BBF1279AF89/2326048B。不是把原source预编libplayer误作本轮产物。"
+      },
+      {
+        "axis": "Test独立预编Native1",
+        "result": "PASS",
+        "evidence": "Test ZIP恰lib/x86_64/libr1_retained_readonly.so一项，313152B/SHA D69FBCEA7C123771FD5A5BC55E03F7E346EB64D9A67BB8332EB65A7C3D389448，等原androidTest source行。保留PREBUILT_NOT_REBUILT_THIS_SCOPE，不能强加main17或称它本轮重编。"
+      },
+      {
+        "axis": "ABI及Universal",
+        "result": "PASS_REJECTION_RULE",
+        "evidence": "split元数据ONE_OF_MANY且唯一ABI filter=x86_64，badging亦仅x86_64；universal type=UNIVERSAL/无filter，实际20SO，额外arm64-v8a/armeabi-v7a/x86各一datastore。仅split与Test具备当前接纳身份；universal必须UNIVERSAL_NOT_ACCEPTED，保全部字节和盘点，不删SO或扩其它ABI支持。"
+      },
+      {
+        "axis": "QA seam与HOSTprobe",
+        "result": "PASS",
+        "evidence": "实际split/universal中libplayer包含NASPLAYER_TEST_SEAMS，且无archive_host_probe_raw_input；Test独立预编SO不含该seam/Host探针。QA seam与HOST_TEST区别保持，不把QA称无seam Candidate。"
+      },
+      {
+        "axis": "源/key/buildinput守卫",
+        "result": "PASS_PRECONDITIONS_PENDING_POST03_RECHECK",
+        "evidence": "本步只读已有post02 source-before-validation及源/构建输入前后守卫，无重读1926或旧夹具。build-input-delta=[]且前后matches=true；独立只stat原key当前size/mtime/path等key-before/after，不读key内容。post03仍必须按原helper重新执行完整before/after源、key、APK hash守卫，后续artifact-finalreview才最终接受。"
+      }
+    ],
+    "helper03Assessment": {
+      "minimumDelta": "从post02到D9A641候选03只改新out目录、允许先读字符串字段和manifest、Test精确0/空/无manifest-version分支、App正整数code+非空Name严格对metadata。其它pkg/native/cert/seam/source/key/ABI断言保留。",
+      "allRemainingAssertData": "已以原observations/metadata/原APK实际ZIP逐项核对：除了post02已知Test版本误设，其后所有当前数据与既有断言相符，无发现第二个待试跑失配。",
+      "bindingOnlyFollowup": "medium可仅补本正式review路径/SHA的执行前绑定及另存新helper hash，不改验证语义；执行实际SHA/结果仍须封存。",
+      "admission": "可对同三bytes执行一次post03只读后验；不运行Gradle/NDK、不改APK/source/metadata版本、不安装。只有后验真实exit0且源窗/工件绑定齐全才可接受QA split/Test；当前不是post03已PASS。"
+    },
+    "preservedFailures": [
+      {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/post-validation-01/classification.json",
+        "sha256": "FE4F94CC9547D860A895DCD925198C50DD4120B4547B7A1A9D5E34CFEE1C8A08",
+        "classification": "HELPER_NATIVE_SOURCE_SET_SELECTION_ERROR：main17与原Test1被通用路径误混，原exit1保留。"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/post-validation-02/classification.json",
+        "sha256": "90086D4333B2145C0318C5B01DCEFBC83EB2805B11071136613F711BCDD159CD",
+        "classification": "HELPER_ANDROIDTEST_VERSION_ASSUMPTION_ERROR：Test合法当前空字段被App数字正则误拒，原exit1保留，不补成post0。"
+      }
+    ],
+    "layerLimits": {
+      "native": "原Native0保留",
+      "gradle": "原Gradle0/74executed保留",
+      "originalDependencyPost": "原posthelper1保留",
+      "post01And02": "各真实exit1保留",
+      "post03": "NOT_RUN_AT_REVIEW",
+      "androidFullArtifactFinalReview": "PENDING",
+      "debugDeviceRcFinal": "NOT_ESTABLISHED",
+      "GLOBAL_GATE": "BLOCKED"
+    },
+    "findings": {
+      "critical": [],
+      "required": [],
+      "optional": []
+    },
+    "reviewerActions": "只读三APK现有字节、metadata/工具原文及helper03 diff；唯一新增本JSON。未重复读1926/125fixtures、未运行aapt/apksigner或Gradle/NDK、未改代码/helper/MD/旧记录、未Git/Graph/设备。"
+  }
+}

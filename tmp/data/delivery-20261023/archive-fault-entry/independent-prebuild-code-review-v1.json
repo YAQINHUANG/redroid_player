@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "G1-INDEPENDENT-PREBUILD-CODE-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "revisionHistory": [{"version": "V1", "date": "2026-10-23", "change": "作者外有限静态对抗审核；只记录当前定稿代码与构建入口的具体问题，不签实际构建或设备门。"}],
+  "reviewer": "/root/timeline_seek_completion_plan_sol61_xhigh_1023",
+  "modelRequested": "Sol6.1 xhigh",
+  "independence": "未参与本轮 High 五生产路径、Medium 六测试/脚本及 owned 构建 helper 的实现；本轮只新增本 JSON。",
+  "skill": "C:/Users/huang/.agents/skills/code-review-and-quality/SKILL.md",
+  "scope": {
+    "freezeReference": "C5-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1",
+    "sourceCandidate": "green-host-02",
+    "sourceLock": "tmp/data/delivery-20261023/archive-fault-g1-validation/g1-prebuild-source-lock-v1.json",
+    "additionalHelperLock": "tmp/data/delivery-20261023/archive-fault-g1-validation/g1-jvm-build-preparation-helper-lock-v1.json",
+    "identityCheck": "一次核对 sourceLock 所列 15 个文件及补充锁 2 个 helper，字节数/SHA 均匹配；未重扫 SDK、第三方包或全仓哈希。",
+    "governanceRead": ["AGENTS.md", "docs/AI-ENGINEERING-WORKFLOW.md", "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json 的 G1/构建/隔离相关节", "tmp/data/delivery-20261023/archive-fault-entry/local-c4-g1-v1.json", "tmp/data/delivery-20261023/archive-fault-entry/local-c5-freeze-g1-v1.json", "tmp/data/delivery-20261023/archive-fault-entry/local-c7-implementation-go-v1.json", "tmp/data/delivery-20261023/archive-fault-entry/root-technical-clarifications-v1.json", "tmp/data/delivery-20261023/archive-fault-entry/g1-qa-interface-v1.json", "tmp/data/delivery-20261023/archive-fault-entry/g1-qa-implementation-v1.json"],
+    "readOnlySupportingSource": ["github/mpv-android/app/build.gradle", "github/mpv-android/app/src/main/jni/Android.mk", "github/mpv-android/app/src/main/jni/Application.mk", "已装 NDK r29/build/core/add-application.mk:218-229", "已装 NDK r29/build/core/build-binary.mk:688-710", "tmp/data/delivery-20261018/recovery-startup/jvm-linux-ext4-map-01/runtime-env.json"],
+    "notPerformed": ["生产、测试、helper、MD、第三方或缓存写入", "编译、测试、安装、下载、设备、NAS、Git 操作", "重审已 0R 的 G1 计划或 Core/ZIP/RAR", "Freeze 或最终证据接纳"]
+  },
+  "verdict": {
+    "critical": 0,
+    "required": 5,
+    "optional": 0,
+    "status": "CHANGES_REQUIRED_BEFORE_FRESH_NATIVE_BUILD_AND_DEVICE_DISPATCH",
+    "productionFivePaths": "有限静态审核未发现 Critical/Required；不是实际 QA Native 或后端运行 PASS。",
+    "reason": "五项问题均位于构建/环境准备/工件发布/设备 runner 身份门；无需因此修改 High 的五个生产路径。"
+  },
+  "findings": [
+    {
+      "id": "R01",
+      "severity": "Required",
+      "title": "三个独立构建目录没有固定既有调试签名",
+      "locations": ["tmp/data/delivery-20261023/archive-fault-g1-validation/run_g1_jvm_v1.py:86-108", "github/mpv-android/app/build.gradle:36-39", "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:134-149", "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:234-235"],
+      "evidence": "准备 helper 只复制 modules-2、wrapper、robolectric-jars，随后把 HOME/ANDROID_USER_HOME/JAVA_TOOL_OPTIONS 中的 user.home 改为各 stage 私有目录；没有复制或显式绑定已核 debug keystore。QA 使用 signingConfigs.debug，Candidate 同样走默认 debug 签名。脚本读取 QA app/test 证书后只记字段，未与既有安装身份或 Candidate 比较。",
+      "counterexample": "build-qa-01 和 build-candidate-01 使用各自空的 Android/user.home 目录时，默认调试签名可各自生成新 key；两个 fresh 构建均成功，仍无法满足同 applicationId、同签名 install-r 保留 Registry/key 的合同。不能用卸载、换签或清数据解决。",
+      "minimalFix": "在 owned 构建准备中把既有已核金色 debug keystore 作为只读输入，记录其来源身份并复制到各 stage 精确默认位置，或用已有可审核签名配置显式指向受控副本；不生成新身份、不记录私钥/密码。构建前核来源，构建后强制 QA app/test、Candidate 的证书与金色身份一致；ReleaseCheck 沿实际既有签名/未签状态如实分账，不伪称可安装。",
+      "validationNeededAfterFix": "核三个 stage 的签名输入绑定；实际构建后比对证书。覆盖缺 key/证书不等时在设备写入前停止；本审核未运行这些检查。",
+      "acknowledgement": "Medium 已确认问题；尚未在本审核窗口修改 helper。"
+    },
+    {
+      "id": "R02",
+      "severity": "Required",
+      "title": "Gradle 环境与目标 stage、源码包没有绑定",
+      "locations": ["github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:10-19", "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:33-49", "tmp/data/delivery-20261023/archive-fault-g1-validation/run_g1_jvm_v1.py:100-111"],
+      "evidence": "build-environment.json 已保存 snapshot/sourceManifestSha256/packageSha256，但 build 脚本只取 environment。它仅检查 JSON 位于本轮证据目录及变量名/换行，不核 Mode→stage、JSON.snapshot 与 WslSnapshot 相等，也不核本次包/源身份和可写环境目录归属。",
+      "counterexample": "给 build-qa-01/snapshot 配 full-jvm-01 或 build-candidate-01 的合法 environment JSON 会通过当前前置检查；Native 在 QA 镜像构建，Gradle 却写另一个 run 的 HOME/cache/temp。一个缺失 environment 的 JSON 也未被必填字段检查拒绝，不能依赖继承环境维持隔离。",
+      "minimalFix": "在启动 Native/Gradle 前一次性读取完整环境记录，固定 QaSeam/Candidate/ReleaseCheck 对应本轮精确 stage，核 JSON.snapshot、包和 source manifest 身份与目标镜像一致；核必要字段齐全，HOME/GRADLE_USER_HOME/Android 用户目录/XDG/temp/user.home 等写目录属于同一 stage，SDK/JDK 为既有只读工具位置。复用当前包/镜像清单，不扩成通用环境框架。",
+      "validationNeededAfterFix": "合法三组记录各准入；互换 stage JSON、源/包身份不等、必填环境缺失或写目录指向旧 run 均在任何构建之前拒绝。不是要求重跑旧向量。"
+    },
+    {
+      "id": "R03",
+      "severity": "Required",
+      "title": "静态符号门扫描的是已经剥离符号的发布件",
+      "locations": ["github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:409-429", "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:335-343", "已装 NDK r29/build/core/add-application.mk:225-229", "已装 NDK r29/build/core/build-binary.mk:688-710"],
+      "evidence": "native 指向 workdir/libs/x86_64/libplayer.so，nm -C 也读取此路径；本项目没有覆盖 APP_STRIP_MODE，r29 默认 --strip-unneeded，install 规则复制后执行 strip。退出成功后 cleanup 还会删除同次 obj/local 中的未剥离文件。记录 nm 的空表或 no symbols 不能成为冻结要求的 Native 静态符号零命中证明。",
+      "counterexample": "已 strip 库中仍有本地机器码时，静态符号名字可已删除；对它 nm -C 没有 QA 名称不等于未剥离链接结果没有对应静态符号。当前 raw-string/动态符号和 main/smb 预处理检查仍有价值，但不能替代此门。",
+      "minimalFix": "保留并绑定同一次 NDK 构建的 obj/local/x86_64/libplayer.so 未剥离件，在清理前用它保存并检查完整静态符号；动态符号与最终发布库继续单独核。QA 必须有新增 arm/JNI/hook 阳性，Candidate/ReleaseCheck 对精确 QA 名称集零命中；保留实际 main.cpp、smb_stream.cpp 预处理 argv/output，不能用空符号表宣告通过。",
+      "validationNeededAfterFix": "先静态核扫描对象与不可为空的 QA 阳性要求，实际三次构建后才核内容；未运行项仍为 NOT_RUN。"
+    },
+    {
+      "id": "R04",
+      "severity": "Required",
+      "title": "成功 manifest 在最终 Native 集合守卫之前发布",
+      "locations": ["github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:172-196", "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:237", "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:262", "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:292", "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1:507-522", "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1:99-130"],
+      "evidence": "三个分支均先 Write-Manifest 写可消费的 manifest.json，再进入 finally 比较非 build .so 集合；最后的守卫失败只抛异常，不使已写 manifest 失效。runner 读 manifest 时也不要求最终 source-native 守卫成功状态。",
+      "counterexample": "Gradle 构建后某个未授权 ABI 的非 build SO 改变或增加时，manifest.json 已生成，随后脚本报错；若只拿这个文件进入下一步，runner 的 sourceBindings 不含这些 SO，仍可能接受该失败构建的工件。首错停止的调用约定不能使磁盘上已发布的成功凭据自动失效。",
+      "minimalFix": "先保留 pending 的工件记录和失败日志，完成非 build SO 与当前源/输入的既有前后守卫及全部工件一致性检查后，才以不覆盖方式原子发布最终成功 manifest；失败只留明确失败证据。保留当前同文件系统 Native 原子 mv，不覆盖旧成功/失败目录，也不让 finally 的次级错误遮蔽首错。runner 只消费明确完成全部守卫的记录。",
+      "validationNeededAfterFix": "注入守卫不等的离线入口反例，确认没有可消费成功 manifest 且原始错误保留；正常最终发布必须绑定具体 guard 证据。不要求本 reviewer 运行构建。"
+    },
+    {
+      "id": "R05",
+      "severity": "Required",
+      "title": "设备 runner 未绑定实际执行的测试 APK",
+      "locations": ["github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1:124-130", "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1:178-185", "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1:201-224"],
+      "evidence": "本地只核 testApkPath/testApkSha256；InstallQa 只安装 App，Assert-InstalledVariant 固定回读 is.xyz.mpv 的 base.apk。RunQaOnly 没有对 is.xyz.mpv.test 唯一 base 路径及 SHA 回读，直接启动该包中的 runner。固定方法名和 OK(1 test) 无法证明运行的是本轮新方法体。",
+      "counterexample": "App 已更新为当前 QA，但测试包仍为旧 is.xyz.mpv.test；本地新 test APK 的 SHA 正确，App 回读也正确，当前 runner 仍可能执行旧同名方法。旧方法若为空或断言较少并报 OK，现有输出计数门会把它记为本轮 G1 PASS。已知某一旧版本会 Ignore 不足以代替测试包身份门。",
+      "minimalFix": "RunQaOnly 在 instrumentation 前回读 is.xyz.mpv.test 的唯一 base APK，强制与本轮 testApkSha256 相等，并绑定已核 QA app/test 签名、runner 和 targetPackage。可在既有 Root 正式安装步骤安装本次 test APK，或在已授权 InstallQa 中精确一并安装；缺少当前测试包就拒绝，不以此新增设备授权或用卸载/清数据绕过。",
+      "validationNeededAfterFix": "扩现有 fakeADB 实际进程测试：正确 App/错误 test APK、多测试包路径、缺测试包都必须零 instrumentation；正确两包回读只执行一次固定方法。真实安装/回读和方法运行仍等设备独立门。"
+    }
+  ],
+  "staticAcceptableEvidence": [
+    {"area": "High 五路径与一次能力", "evidence": "ArchiveQaControl.kt:16-58 重读可信 Registry/record，owner 为 SecureRandom 16 bytes；qa_seam.cpp:51-81 校验绑定及 Native 16 bytes capability，steady_clock TTL1..5000；157-239 实际 held guard 身份后 claim，READ|WRITE 同 handle 全 SHA、尾字节读/重核、唯一尾 XOR 写/复读/stat/close。revoke/new session/end revision 与最终写串行，远端 SHA/read 不持 QA mutex；不跨调用保存 ops/guard。"},
+    {"area": "真实恢复入口", "evidence": "main.cpp:36-38 与1648-1652 均宏内；hook 位于真实 guard.acquire 成功、完整 expected 建立之后，原 ArchiveRecoveryMarker::recover 之前。普通构建不增加此调用或 public JNI。"},
+    {"area": "QA 访问掩码", "evidence": "smb_stream.cpp:3524-3531 只在 QA 宏、显式 READ|WRITE 且非目录/CREATE_EXCLUSIVE/TRUNCATE 时追加 READ_DATA/READ_EA；原 share_access/create_disposition 未改。不得从此静态结论推定真实 SMB 授权已通过。"},
+    {"area": "Host 测试实际语义", "evidence": "archive_qa_seam_host_test.cpp 直接调用真实 helper/Marker/guard；合法 recover0、注入 recover20/只尾字节改变/能力消费、14绑定反例、6真实接口拒绝、生命周期、5IO错误、读中 revoke/new session/TTL 均有实际断言与 handle 收尾。不是平行恢复器。"},
+    {"area": "Instrumented 观察时点", "evidence": "ArchiveFaultInjectionInstrumentedTest.kt:368-463 在真实 Default smbCreateArchive 的 WRITING 可信记录窗口观察；421-460 实际 recover 后立即核20、Registry原记录与整树仅 marker 尾字节变化/重放不再写，finally 关闭 session。463 原参数继续 Default Creator，473-483 后续提交/清理单列，不把后来 Registry 清空倒灌成即时恢复20证据。其它 G2-G5 Ignore 未被去掉。"},
+    {"area": "owned loopback 驱动", "evidence": "loopback-qa-01/run.sh:135-173 编译当前真实 smb_stream.cpp 及自有临时 Host libsmb2，qa/control 仅宏有无；qa_access_test.cpp:15-53 覆盖同 handle READ|WRITE 阳性/无 seam 拒读、WRITE-only 拒读、原 temp WRITE|CREATE_EXCLUSIVE 拒读且可写，并完整读回原文件字节。驱动已有端口占用拒绝及自有 PID/starttime 清退；没有停未知进程或改原 loopback/第三方。真实执行未运行。"},
+    {"area": "构建已有隔离措施", "evidence": "入口显式要求 ext4 snapshot；JNI 复制到 mktemp 私有目录，NDK obj/libs/temp 私有，prefix-x86_64 用作既有依赖输入而非新第一方 Native 成功证据；真实 Native 成功后同文件系统 mv 发布，非零 exit 不启动后续 Gradle。实际两个源码预处理命令由同次 ndk-build dry-run 提取。此处认可已有措施，不豁免 R01-R04。"},
+    {"area": "runner 已有范围护栏", "evidence": "显式5556 allowlist、每条 argv -s、禁止卸载/清数据、前置锁/R1/typedJNI/idle/过期核验、App唯一 base回读、前后 firstInstallTime/SMB配置比较、固定 G1 方法和严格一例输出计数、真实子进程超时/退出码保留均保留。R05 只补实际测试包的缺失身份链。"}
+  ],
+  "runtimeEvidenceReadOnly": {
+    "greenHost02": {"path": "tmp/data/delivery-20261023/archive-fault-g1-validation/green-host-02", "observed": "execution-result exit0，31个 G1_CASE PASS；原 host.log 有 hook=0 recovery=20 changed=1 armed=0。mirror-after-validation 和 original-source-validation 显示镜像/包及原源不变。", "qualification": "只读既有输出，未重新执行；不替代最终作者外完整证据审核。source lock 的旧 as-of pending 不倒填。"},
+    "runnerSelftest02": {"path": "tmp/data/delivery-20261023/archive-fault-g1-validation/runner-selftest-02", "observed": "execution-result exit0；result 为 PASS_OFFLINE_RUNNER_ONLY、30 cases、realAdbCalls=0。", "qualification": "这些反例尚不覆盖本报告 R05 的测试包回读。"},
+    "preserved": "RED134、green-core-01、green-host-01 等旧失败/阶段证据未改，不能用后续 GREEN 覆盖首错。",
+    "freshNativeAndThreeArtifacts": "NOT_RUN；本报告不是准入或构建成功证据。",
+    "loopback": "NOT_RUN；静态可执行方案不等于实际权限 PASS。",
+    "g1Jvm": "Medium 在本轮审查期间启动 related-jvm-01；本审核不读取在途 XML、不签结果。完整无过滤 JVM/方法身份多重集与最终证据另门。",
+    "deviceAndNas": "NOT_RUN；仍受 Root 正式派发、R1、fresh idle/空Registry/配置身份、typed JNI、本次包绑定及授权夹具门限制。"
+  },
+  "remediationAndRereview": {
+    "writers": "由 Root 重新给 Medium 精确构建脚本/runner及必要 owned 准备 helper 窗口；本 reviewer 不改实现，不借此抢 High Native writer。",
+    "scope": "只补 R01-R05 及相应最小离线反例；不新建 QA 框架，不更改恢复器、原权限、第三方、G2-G5、Core 或其它业务。",
+    "nextReview": "新源锁后只核五项修复差分与新增 helper/反例；原 High5、已审 Host 大向量和旧包无需无故重审/重哈希。",
+    "retainedGates": "修复静态0C0R之后才由既定 writer 顺序执行真实 loopback、fresh Native/QA app+test/Candidate/ReleaseCheck、相关/完整 JVM 和前后身份守卫；最终作者外证据审核与设备/NAS接纳仍单独完成。",
+    "notGranted": "不自行授予 Freeze、C4、最终 0R、DEVICE_PASS、候选或 Git 权限。"
+  },
+  "GATED_CANDIDATE_SHA": "NOT_CREATED_BY_THIS_REVIEW",
+  "git": "NOT_RUN；本报告所引分支/HEAD只沿父任务已锁记录，不宣称本轮重新读取当前 Git 状态。"
+}

@@ -1,0 +1,210 @@
+{
+  "reviewType": "INDEPENDENT_PLAN_REVIEW",
+  "reviewer": "inline_plan_independent_sol61_xhigh_1019（作者外独立上下文）",
+  "requestedReviewerConfiguration": "Sol6.1 xhigh",
+  "target": {
+    "path": "tmp/data/delivery-20261019/r1-retained-diagnosis/plan-draft-v1.md",
+    "sha256": "968E58100620C6E4116D97653C156EEEC93BB8A21FBE59EDCD7FF7BF6F2B77FE",
+    "recomputedAndMatched": true,
+    "supersededDraftSha256": "3A0884F8C1C2BFB5712F60705031A7CFCEBDF1C878596EF3E652F189FC0E51E8",
+    "supersededDraftNotReviewed": true
+  },
+  "verdict": "CHANGES_REQUIRED",
+  "criticalCount": 0,
+  "requiredCount": 1,
+  "findings": [
+    {
+      "id": "R1-DIAG-PLAN-READ-TXT-FILTER",
+      "severity": "Required",
+      "planLocation": "69–82，尤其69–75所述smbReadText→read_fingerprint读取marker链",
+      "title": "现有smbReadText拒绝恢复marker文件名，诊断链在读取前即返回PROTOCOL",
+      "evidence": [
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbNative.kt",
+          "lines": "248–253",
+          "fact": "Default直接委托MPVLib.smbReadText，没有通用文件读取旁路。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/jni/main.cpp",
+          "lines": "2170–2203，尤其2199",
+          "fact": "JNI在parent guard后调用SmbTextFile(*ops).read(path)。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+          "lines": "130–138,246–254",
+          "fact": "read首先调用safe_text_path；只有文件名以.txt结尾才允许进入read_fingerprint。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/jni/archive_recovery_marker.cpp",
+          "lines": "348–357",
+          "fact": "WRITING marker真实名为.<token>.mpv-recovery，其他phase再加.pN，均不以.txt结尾。"
+        },
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryRegistry.kt",
+          "lines": "630–634",
+          "fact": "Kotlin marker派生命名与Native一致。"
+        }
+      ],
+      "impact": "本计划的第一个marker数据读取必定在read_fingerprint之前返回PROTOCOL，无法取得marker正文、核SHA/HMAC、解析mapping或读取授权temp；10MiB读取上限只在.txt准入后生效。因而两个新增instrumentation路径并不能完成声称的诊断。该问题是可实施性阻断，不是恢复器应放宽安全过滤的证据。",
+      "minimalCorrection": "删除现有接口可读任意marker/temp的假设，先给出实际支持非.txt精确对象读取且满足原身份、只读、容量和保密边界的通道，再补精确接线及白名单复审；在当前限制下找不到这种既有通道时，将远端marker解析部分明确标为不可实施并停止该步骤。不能改名/造.txt别名、绕过safe_text_path、放宽生产过滤、改Native或新增通用读取API来默默实现原两文件计划；确需扩大范围须独立明确补审，而不是本审核自动授权。"
+    }
+  ],
+  "acceptedLimitedFacts": [
+    {
+      "topic": "纯Instrumentation与no-restart框架路径",
+      "result": "AOSP_SOURCE_SUPPORTS_PLAN_DIRECTION_ONLY",
+      "assessment": "Android13的Am确实解析--no-restart，Instrument传INSTR_FLAG_NO_RESTART；AMS复用已有ProcessRecord，普通分支才forceStop。ActivityThread的no-restart handler只准备/初始化Instrumentation并调onCreate，没有newApplication/Application.onCreate调用。纯基类onCreate/onDestroy/onStart为空，start创建采样线程；finish自身没有ActivityFinisher，AMS在mNoRestart时不forceStop。新加入的生命周期/线程异常不得逃逸约束有必要且已写入。实际Redroid镜像仍须原计划的精确PID/startTicks与前后验证，不由AOSP推定运行通过。"
+    },
+    {
+      "topic": "既有App/单例与类加载",
+      "result": "IMPLEMENTATION_CHECKS_REQUIRED_AS_ALREADY_PLANNED",
+      "assessment": "AOSP initInstrumentation加载测试包时把目标App classloader作为parent，支持访问既有MpvApp、SmbNative.Default和已加载MPVLib。MpvApp.onCreate确实会启动恢复，故不得自行调用或构造它。实现应按计划核原Application类型/既有registry/context并失败关闭；不赋值生产静态引用、不调用addRoot/ensureRecoveryDirectory/Keystore。Default.smbReadText本身不调用ensureRecoveryDirectory，但仍受本报告Required中的.txt过滤。"
+    },
+    {
+      "topic": "Registry、锁与数据安全",
+      "result": "NO_ADDITIONAL_REQUIRED_FOUND_IN_PLAN",
+      "assessment": "草案明确现存Registry.load仍会mkdirs/CREATE lock，先证明原目录/key/bin/lock已存在为普通文件，前后核稳定，不伪称完全无本地文件操作；D→C、可信记录/原摘要与唯一172根绑定、无prepare/authorize/remove/recover及失败停留都已写明。marker的SHA、HMAC、逐字段和路径角色校验、temp不完整/完整比较门不同、错误和超限未知、不能追认历史unlink原因的语义合理；须先解决真实读取通道。"
+    },
+    {
+      "topic": "Native日志边界",
+      "result": "NO_DIRECT_MARKER_PATH_LOG_FOUND_ON_PROPOSED_READ_ROUTE",
+      "assessment": "当前smbReadText JNI、SmbTextFile.read/read_fingerprint及SmbArchiveFileOps的open/pread/stat_handle错误日志没有直接打印marker token/path；smbStat另有路径日志，草案禁止它是合理的。共享copy_connect仍存在原始库连接错误日志，不能把既有Native路径概括为完全无敏感日志；方案只采固定脱敏诊断输出并禁止广采Native原文，不据此要求修改Native。"
+    }
+  ],
+  "buildFeasibility": {
+    "planLocation": "53–57,88–92",
+    "localModel": {
+      "agpVersion": "9.1.1",
+      "gradleVersion": "9.3.1",
+      "testBuildType": "qa",
+      "defaultRunner": "androidx.test.runner.AndroidJUnitRunner",
+      "testApplicationId": "is.xyz.mpv.test"
+    },
+    "inspected": "读取当前app/build.gradle、根build.gradle及build_archive_variants.ps1；另在内存查看Google Maven的AGP9.1.1官方sources.jar中AndroidTestTaskManager等模型，未执行Gradle或任务图。",
+    "facts": [
+      "现有QaSeam builder先无条件Invoke-NativeBuild，再同时assembleDefaultQa及assembleDefaultQaAndroidTest，不能作为本片只构建testAPK的入口。",
+      "AGP为AndroidTest创建自身compile/package/assemble任务；设备测试入口还消费tested App APK。单凭静态名称不能把真实assembleAndroidTest图是否含App包装依赖宣布为已确认，当前实际图未运行。"
+    ],
+    "minimalAccurateCondition": "在后续被授权的实施/构建阶段先检查标准任务图并保护既有ABC6及QA工件/Native身份。不得调用会Native rebuild的既有variant builder；若标准依赖图含App packaging，必须显式审核其实际UP-TO-DATE且原QA APK字节不变，生产/Native源与既有Native产物不改、不重建、不安装目标App，只安装新testAPK。不能用-x跳必要任务，也不需要自定义打包框架。本报告不伪造已运行图或已通过UP-TO-DATE/哈希证明。",
+    "additionalRequiredFinding": false
+  },
+  "observedRetainedSnapshotBinding": {
+    "path": "tmp/data/delivery-20261019/r1-retained-snapshot-01/result.json",
+    "sha256": "15CDDAECE7C59D9971A0CAD1EF5680043DE2CD6DD7E4D2B61168114AAE69B20C",
+    "registryBytes": 583,
+    "registrySha256": "4CC74259C6C4BA93EA3AF5F5D91D51214248B62CD7B65DFE54CD3B1139E728F4",
+    "recordCount": 4,
+    "hmacAndSchemaValid": true,
+    "kinds": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "phases": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "generations": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "mappings": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "subsetMembership": "UNKNOWN",
+    "rootNasBinding": "NOT_EVALUATED",
+    "idle": "NOT_EVALUATED_BY_THIS_SNAPSHOT",
+    "significance": "只作为本计划事实输入，不能提升为R1或S2通过。"
+  },
+  "sourceBindings": [
+    {
+      "path": "tmp/data/delivery-20261019/r1-retained-diagnosis/plan-draft-v1.md",
+      "sha256": "968E58100620C6E4116D97653C156EEEC93BB8A21FBE59EDCD7FF7BF6F2B77FE",
+      "bytes": 10411
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+      "sha256": "F0540F4C8A2670535B94E708729766CA10D4B7993B7E585895952090F8EB1166",
+      "bytes": 22439
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/main.cpp",
+      "sha256": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "bytes": 117294
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_recovery_marker.cpp",
+      "sha256": "2EA2A3E46E56AE325212D20152D274BA8154FB3431EBE06A52E6E2A757126EEA",
+      "bytes": 44523
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbNative.kt",
+      "sha256": "4D136E13BA83AE476DC14570425C76DB3152ECBFEF7F3EFA4A9C04E660ACA82E",
+      "bytes": 18432
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt",
+      "sha256": "20B50B2C50CB6D9EE652C3866EF61C7BF9A77ECDFD13CF7E2D7C972A5DD15289",
+      "bytes": 3023
+    },
+    {
+      "path": "github/mpv-android/app/build.gradle",
+      "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03",
+      "bytes": 5345
+    },
+    {
+      "path": "github/mpv-android/build.gradle",
+      "sha256": "FF55E816DEBE60773794BBDC8B2A0AAA91DEF97DA5C60A594457ACF078C5B8DF",
+      "bytes": 648
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+      "sha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC",
+      "bytes": 18062
+    }
+  ],
+  "officialSources": [
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android13-release/cmds/am/src/com/android/commands/am/Am.java",
+      "methodsOrLines": "--no-restart解析约190行"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android13-release/cmds/am/src/com/android/commands/am/Instrument.java",
+      "methodsOrLines": "noRestart→INSTR_FLAG_NO_RESTART约523行"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android13-release/services/core/java/com/android/server/am/ActivityManagerService.java",
+      "methodsOrLines": "startInstrumentation的noRestart分支、instrumentWithoutRestart、finishInstrumentationLocked"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android13-release/core/java/android/app/ActivityThread.java",
+      "methodsOrLines": "handleInstrumentWithoutRestart、initInstrumentation、handleFinishInstrumentationWithoutRestart"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android13-release/core/java/android/app/Instrumentation.java",
+      "methodsOrLines": "onCreate/start/onStart/finish/onDestroy/InstrumentationThread"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.1.1/gradle-9.1.1-sources.jar",
+      "methodsOrLines": "AndroidTestTaskManager.createTasksForVariant/createConnectedTestForVariant及TaskManager；仅内存读取"
+    }
+  ],
+  "scopeDecision": "Required关闭并重新审核新SHA之前，不具备本计划Local C4可实施结论，也不得据本报告建立实施/设备准入。",
+  "notAccepted": [
+    "R1完成",
+    "typed JNI通过",
+    "S2通过",
+    "删除或清退四条残留",
+    "T01顺序例外",
+    "候选/RC/Final"
+  ],
+  "actions": "仅本地/官方源码只读审核与本独审JSON；未执行实施、ADB/设备、Gradle图/构建、测试、Git，未修改计划或正式文档。"
+}

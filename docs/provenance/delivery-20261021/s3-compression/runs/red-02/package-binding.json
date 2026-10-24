@@ -1,0 +1,10 @@
+{
+  "sourceFiles": 1924,
+  "sourceBytes": 166159041,
+  "manifestSha256": "335420ceee39cd10ed7ba2a384b6c584870af023838f1fdc9b81a010ee35cf26",
+  "packageSha256": "1f62bff6cf1ca8beaf36d8db0e8924180c3c40c3bbc1d51bcbb8d80e773a5fd1",
+  "excluded": [
+    "github/mpv-android/app/src/main/obj"
+  ],
+  "allCurrentSource": true
+}

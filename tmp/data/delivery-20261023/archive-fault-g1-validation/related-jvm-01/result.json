@@ -1,0 +1,15 @@
+{
+  "exitCode": 0,
+  "counts": {
+    "tests": 111,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sourceFiles": 2157,
+  "sourceUnchanged": "PENDING_WINDOWS_POST_HASH",
+  "packageUnchanged": true,
+  "mirrorUnchanged": true,
+  "endEpoch": 1792765705.5792837,
+  "status": "PASS_PENDING_ORIGINAL_VALIDATION"
+}

@@ -1,0 +1,42 @@
+{
+  "status": "UNKNOWN",
+  "originalResult": "UNKNOWN",
+  "identityVerified": false,
+  "receipts": [
+    {
+      "category": "identity_before",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "printf 'USER\\n' && am get-current-user && printf '\\nBOOT_ID\\n' && cat /proc/sys/kernel/random/boot_id && printf '\\nANDROID_ID\\n' && settings --user 0 get secure android_id && printf '\\nEPOCH\\n' && date +%s.%N"
+      ],
+      "timeoutSeconds": 8,
+      "startOffset": 0.002562499999839929,
+      "exitCode": null,
+      "timedOut": true,
+      "endOffset": 8.02708260000145
+    }
+  ],
+  "errorCode": "COMMAND_TIMEOUT",
+  "firstErrorCategory": "identity_before",
+  "errorType": "AssertionError",
+  "trace": [
+    {
+      "file": "read_activity_once.py",
+      "line": 167,
+      "function": "execute_once"
+    }
+  ],
+  "elapsedSeconds": 8.037194500000624,
+  "identityMode": "FIXED_DEVICE_NO_APP_PROCESS",
+  "systemActivityAsOf": "SYSTEM_METADATA_ONLY_NO_APP_PROCESS_ASSERTION",
+  "excerptBaseSha256": "5097D45BE18E20CBA3D04E3BE25E5F1DE31FD1653841CE014280210F7DD35415"
+}

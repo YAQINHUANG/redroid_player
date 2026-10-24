@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "status": "GO_G1_FRESH_NATIVE_THREE_ARTIFACTS_LOOPBACK_AND_FULL_QA",
+  "freezeReference": "C5-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1",
+  "review": "independent-prebuild-code-review-v2.json",
+  "reviewVerdict": "0C0R0O_ALL_R01_R05_CLOSED",
+  "rootReadback": "chunk90bd91 exit0",
+  "writerAndOnlyHeavy": "s6_tests_sol61_medium_1023_resume gpt-6.1-sol medium",
+  "sourceWindow": "最终source包实际锁定后app所有源和Progress/master只读，直到该轮source后验闭合。Core仅build_assets实现、ZIP仅owned副本/静态审，不进入实际app源码。",
+  "sequence": [
+    "重核Win和WSL各至少4GiB、D至少10GiB、guest空间及唯一重任务；锁最终真实包和5R差分，不借旧Host包身份",
+    "按已审stage/source/env门fresh Native QaSeam、Candidate、ReleaseCheck及对应同源QA app/test与无seam工件；固定既有证书，ReleaseCheck如实际未签名如实记录",
+    "实读DEX/ELF/未strip符号、App及Test签名/目标、Native输入到APK身份、nonbuild SO后守卫和原子manifest；任一失败立即停该链保首错",
+    "使用已准入owned loopback QA READ|WRITE与普通WRITE-only及WRITE|CREATE_EXCLUSIVE真实权限控制，局部Samba隔离端口/夹具与进程精确清退；不触真实NAS",
+    "按jvm-final-input-rebind-go-v1.json仅两实际新包常量绑定，在新空run执行完整QA JVM，三exit及输入前后闭合，不重复旧17Host/111JVM换名计数"
+  ],
+  "errorRule": "超时UNKNOWN；原命令/首错/退出码/traceback保，定位后才能按最小变化重测。没有必要理由不重跑原PASS；新source/variant受影响的测试必须真实执行。",
+  "safety": "不安装/启动设备，不触旧任务/SMB配置/用户媒体/NAS，不改默认jniLibs/第三方源，不下载或改系统；Root/其他Agent不得并行重构建。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

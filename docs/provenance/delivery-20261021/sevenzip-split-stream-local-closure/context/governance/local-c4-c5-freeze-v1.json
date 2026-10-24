@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T14:27:58.1472136Z",
+  "productIntent": "P-7Z-SPLIT-STREAM-20261021-V1",
+  "scope": "X-7Z-SPLIT-STREAM-20261021-V1",
+  "freezeReference": "C5-7Z-SPLIT-STREAM-20261021-V1",
+  "risk": 3,
+  "localC4": "IMPLEMENTABLE",
+  "localC5": "FROZEN_C6_PENDING",
+  "planPath": "tmp/data/delivery-20261021/sevenzip-split-stream/plan-v1.json",
+  "planSha256": "9259071E5EEC58561C8BDDAAFAFA6A8282F7B89A14E1A9446B824361F0840A6A",
+  "reviewPath": "tmp/data/delivery-20261021/sevenzip-split-stream/independent-plan-review-v1.json",
+  "reviewSha256": "FDB7134C32258CC306D2E8456B0B61009A5B9A8B8BD239A87F25834994D0FDC8",
+  "reviewResult": "PASS_PLAN_ONLY_0C_0R_0O",
+  "confirmedFinding": "A-7Z-01_MULTIVOLUME_7Z_STREAM_SIZE, reviewer A-F01, distinct from old F-01 overwrite",
+  "findingReviewSha256": "68436C294F15F5F6A678927F61A358C66DA60F29C0B62EEE864527EF99F41D9F",
+  "red": "stage-a-run-03 actual original5volume inspect expected0/actual103, valid independent reference and raw bytes/CRC",
+  "probeArchiveSha256": "77D6B79EAF9F0C237FE0474A0A084006666D8A794DD00978AB8A59A5DBCE16FE",
+  "sourceBeforeManifestSha256": "B2788A546E3D14BABA4A333AA39E7E7D3E7BBA8998B8D2C678F731BE594F5120",
+  "baselineSha256": "66B53FDCF9F7294A349A50CEE13DFCB5CFE50182FC01B00EE489482AB5326AC2",
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4",
+      "bytes": 70209,
+      "copy": "tmp\\data\\delivery-20261021\\sevenzip-split-stream\\source-before-01\\archive_7zip_bridge.cpp"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+      "sha256": "004585C6CBF793E19F5B4BB13F4D0DB12DE72770CD35FE851154C4473E36F6D6",
+      "bytes": 3111,
+      "copy": "tmp\\data\\delivery-20261021\\sevenzip-split-stream\\source-before-01\\archive_7zip_bridge.h"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "sha256": "7D304D64A6BA911B34044B7C33A9EEB2E08E975F00AFB742C7EAB6474381E8D4",
+      "bytes": 89486,
+      "copy": "tmp\\data\\delivery-20261021\\sevenzip-split-stream\\source-before-01\\archive_inspect_test.cpp"
+    }
+  ],
+  "productionWrite": [
+    "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+    "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h"
+  ],
+  "testWrite": [
+    "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp"
+  ],
+  "runnerOrSdkWrite": [],
+  "acceptedDesign": "Only raw7z canonical numeric consecutive volumes: compose already built CMultiStream, checked total/Seek/GetSize, keep every original held-object stream/snapshot, shared local first-error with no reverse callback pointer, same cancellation and RAII; ordinary7z/ZIP/RAR unchanged",
+  "clarifiedBoundary": "GetSize/SeekEND check held objects only. Path-rebind remains existing finalize_snapshots path+handle check before relevant acceptance/write, never reopen paths or add new postcommit transaction contract.",
+  "hostProbeContract": "HOST_TEST-only one bounded typed operation/observation entry, executes actual same Callback.initial_stream via Read/Seek/GetSize and existing cancellation; no alternative concatenator, no production/JNI export/dispatcher. Use actual COM results/bytes, never fill measured outputs from expected answers.",
+  "phases": [
+    "H1 Solhigh adds only HOST_TEST declarations/read-only probe to existing physical stream; no raw product fix yet. Send exact signature and cpp/h hashes. Solmedium adds minimal logical-size/cross-volume behavior regression and runs against old physical production behavior first; preserve real RED, do not count compile/harness failure as product RED.",
+    "H2 After RED source window closed, Root hands unique cpp/h writer back to Solhigh to implement minimal accepted logical stream. Solmedium owns existing test file and run token, extends exact boundary cases and original11A; no shared-source writes during any run.",
+    "H3 Target GREEN→complete NativeHost→related QA JVM→current-source NDK QA and no-seam Debug provenance serial with actual counts/exit/source checks→independent code/test review→Luna docs and archive→local gate."
+  ],
+  "sourceAndResources": "Unique Native writer /root/sevenzip_stream_code_sol61_high cpp/h; /root/root_tests_resume_sol61_medium only test cpp and all tests. Before every heavy >=4GiB, one heavy token; owned project tmp and known ext4 mirror only. No running source drift.",
+  "guards": "All existing identity/type/full entry/volume snapshot/generation/cancel/token/error/no-replace/rollback/password/parent guards stay. No full memory/disk concatenation of product input. Reference only fixture oracle. first-error preserves original exit/log/stack and laterNOT_RUN, no blind retry.",
+  "sourceControl": "User normal Git authorization persists; C6 ordinary frozen Issue allowed after thisC5. No stage/commit/push in thisStep before applicable C8 gates. No force/merge/history rewrite/unknown cleanup.",
+  "forbidden": "SDK/third-party/Android.mk/build-list/runner/main.cpp/Kotlin/Gradle/S8 metadata/SMB settings/data/device changes not in thisX. New required path or risk must return to independent review/Freeze.",
+  "codeReading": "Latest user override native terminal+rg, no automatic CodeGraph/LSP",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

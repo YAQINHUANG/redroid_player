@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ARCHIVE-FIXTURE-PRIMARY-TEXT-EVIDENCE-20261022-V2",
+  "scope": "只读公共维护者固定commit文本和目录元数据；不含任何RAR/ZIP binary或归档提取结果。",
+  "rarfileRawTexts": [
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "LICENSE",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/LICENSE",
+      "declaredBytes": 756,
+      "upstreamGitBlobSha1": "42fbf5493fcdd7d3e6bd587e256c429d3144b879",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "\nCopyright (c) 2005-2026 Marko Kreen <markokr@gmail.com>\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF\nOR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\n\n"
+    },
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "README.rst",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/README.rst",
+      "declaredBytes": 3054,
+      "upstreamGitBlobSha1": "203bfefb250a9ac704c4f65d343e19de6c74bb52",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "rarfile\n=======\n\nThis is Python module for RAR_ archive reading.\nThe interface follows the style of zipfile_.\nLicensed under ISC_ license.\n\nFeatures:\n\n* Supports both RAR3 and RAR5 format archives.\n* Supports multi volume archives.\n* Supports Unicode filenames.\n* Supports password-protected archives.\n* Supports archive and file comments.\n* Archive parsing and non-compressed files are handled in pure Python code.\n* Compressed files are extracted by executing external tool:\n  unrar_ (preferred), unar_, 7zip_ or bsdtar_.\n* Works with Python 3.10+.\n\n.. _RAR: https://en.wikipedia.org/wiki/RAR_%28file_format%29\n.. _zipfile: https://docs.python.org/3/library/zipfile.html\n.. _ISC: https://en.wikipedia.org/wiki/ISC_license\n.. _bsdtar: https://github.com/libarchive/libarchive\n.. _unrar: https://www.rarlab.com/\n.. _unar: https://theunarchiver.com/command-line\n.. _7zip: https://www.7-zip.org/\n\nBackends:\n\n+-------------+----------------------+-----------------------------------------------------+\n| Backend     | Status               | Notes                                               |\n+=============+======================+=====================================================+\n| unrar_      | Supported            | * Recommended: full format support.                 |\n+-------------+----------------------+-----------------------------------------------------+\n| 7zip_       | Supported            | * Requires ``7zip-rar`` package on Debian/Ubuntu.   |\n+-------------+----------------------+-----------------------------------------------------+\n| unar_       | Supported            | * Does not support RAR2 locked files.               |\n|             |                      | * Does not support RAR5 Blake2 hash checking.       |\n+-------------+----------------------+-----------------------------------------------------+\n| bsdtar_     | Supported            | * Does not support multi-volume archives.           |\n|             |                      | * Does not support solid archives.                  |\n|             |                      | * Does not support password-protected archives.     |\n|             |                      | * Does not support RARVM-based compression filters. |\n+-------------+----------------------+-----------------------------------------------------+\n| unrar-free_ | Supported            | * Based on libarchive, same as bsdtar.              |\n|             |                      | * Supports multi-volume archives.  (v0.3.0+)        |\n+-------------+----------------------+-----------------------------------------------------+\n\n.. _p7zip: https://github.com/p7zip-project/p7zip\n.. _unrar-free: https://gitlab.com/bgermann/unrar-free\n\nOS notes:\n\n- Windows: default ``tar`` is ``bsdtar``.\n- MacOS: default ``tar`` is ``bsdtar``.\n  Use MacPorts instead Homebrew to install ``unrar`` or ``7zip``.\n\nLinks:\n\n- `Documentation`_\n- `Downloads`_\n- `Git`_ repo\n\n.. _Git: https://github.com/markokr/rarfile\n.. _Downloads: https://pypi.org/project/rarfile/#files\n.. _Documentation: https://rarfile.readthedocs.io/\n"
+    },
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "MANIFEST.in",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/MANIFEST.in",
+      "declaredBytes": 340,
+      "upstreamGitBlobSha1": "5419ddb2390ab418d1711a2bf2548e77c781f047",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "include README.rst Makefile MANIFEST.in LICENSE dumprar.py\ninclude doc/*.rst doc/*.awk doc/Makefile doc/conf.py doc/make.bat\ninclude test/Makefile test/*.py test/*.sh\ninclude test/files/*.rar test/files/*.r[0-9][0-9] test/files/*.exp test/files/*.sfx\ninclude .pylintrc .coveragerc .github/*/*.yml etc/*.txt\ninclude src/*/*.[ch] .indent.pro\n"
+    },
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "test/test_format.py",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_format.py",
+      "declaredBytes": 9601,
+      "upstreamGitBlobSha1": "bea2d75b01d3b3566469891a2eb93d0d40c908b9",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "\"\"\"Format details.\n\"\"\"\n\n# pylint: disable=use-implicit-booleaness-not-comparison\n\nfrom datetime import datetime\n\nimport pytest\n\nimport rarfile\nfrom rarfile.bits import RAR_M3, RAR_OS_UNIX\nfrom rarfile.crypto import AES_CBC_Decrypt\nfrom rarfile.utils import DateTuple\n\nhave_crypto = AES_CBC_Decrypt.have_crypto()\n\n\ndef render_date(dt: datetime | DateTuple | None) -> str | None:\n    if isinstance(dt, datetime):\n        return dt.isoformat(\"T\")\n    elif isinstance(dt, tuple):\n        return \"%04d-%02d-%02d %02d:%02d:%02d\" % dt\n    else:\n        return dt\n\n\ndef mkitem(**kwargs: object) -> dict[str, object]:\n    res = {}\n    for k, v in kwargs.items():\n        if v is not None:\n            res[k] = v\n    return res\n\n\ndef dumparc(rf: rarfile.RarFile) -> list[dict[str, object]]:\n    res = []\n    for item in rf.infolist():\n        info = mkitem(fn=item.filename,\n                      file_size=item.file_size,\n                      compress_size=item.compress_size,\n                      CRC=item.CRC,\n                      date_time=render_date(item.date_time),\n                      arctime=render_date(item.arctime),\n                      mtime=render_date(item.mtime),\n                      atime=render_date(item.atime),\n                      ctime=render_date(item.ctime),\n                      comment=item.comment,\n                      extract_version=item.extract_version,\n                      compress_type=item.compress_type,\n                      mode=item.mode,\n                      host_os=item.host_os)\n        res.append(info)\n    return res\n\n\ndef diffs(a: list[dict[str, object]], b: list[dict[str, object]]) -> str:\n    if len(a) != len(b):\n        return \"Different lengths\"\n    problems = []\n    for i, xa in enumerate(a):\n        xb = b[i]\n        for k in xa:\n            if k not in xb:\n                problems.append(\"NewKey(%d,%s)=%r\" % (i, k, xa[k]))\n        for k in xb:\n            if k not in xa:\n                problems.append(\"MissingKey(%d,%s)=%r\" % (i, k, xb[k]))\n        for k in xa:\n            if k in xb and xa[k] != xb[k]:\n                problems.append(\"ErrValue(%d,%s):got=%r/exp=%r\" % (i, k, xa[k], xb[k]))\n    return \"; \".join(problems)\n\n\ndef cmp_struct(a: list[dict[str, object]], b: list[dict[str, object]]) -> None:\n    assert a == b, diffs(a, b)\n\n#\n# test start\n#\n\n\n@pytest.mark.skipif(not have_crypto, reason=\"No crypto\")\ndef test_rar3_header_encryption() -> None:\n    r = rarfile.RarFile(\"test/files/rar3-comment-hpsw.rar\", \"r\")\n    assert r.needs_password() is True\n    assert r.comment is None\n    assert r.namelist() == []\n\n    r.setpassword(\"password\")\n    assert r.needs_password() is True\n    assert r.namelist() == [\"file1.txt\", \"file2.txt\"]\n    assert r.comment is not None\n    assert r.comment == \"RARcomment\\n\"\n\n\n@pytest.mark.skipif(not have_crypto, reason=\"No crypto\")\ndef test_rar5_header_encryption() -> None:\n    r = rarfile.RarFile(\"test/files/rar5-hpsw.rar\")\n    assert r.needs_password() is True\n    assert r.comment is None\n    assert r.namelist() == []\n\n    with pytest.raises(rarfile.RarWrongPassword):\n        r.setpassword(\"password222\")\n    assert r.needs_password() is True\n\n    r.setpassword(\"password\")\n    assert r.needs_password() is True\n    assert r.namelist() == [\"stest1.txt\", \"stest2.txt\"]\n    assert r.comment is not None\n    assert r.comment == \"RAR5 archive - hdr-password\\n\"\n    r.close()\n\n\ndef get_vol_info(extver: int = 20, tz: str = \"\", hr: str = \"11\") -> list[dict[str, object]]:\n    return [\n        mkitem(CRC=1352324940,\n               date_time=\"2016-05-24 %s:42:37%s\" % (hr, \"\"),\n               mtime=\"2016-05-24T%s:42:37%s\" % (hr, tz),\n               compress_type=48,\n               compress_size=205000,\n               extract_version=extver,\n               file_size=205000,\n               mode=33204,\n               host_os=3,\n               fn=\"vols/bigfile.txt\"),\n        mkitem(CRC=3498712966,\n               date_time=\"2016-05-24 %s:42:43%s\" % (hr, \"\"),\n               mtime=\"2016-05-24T%s:42:43%s\" % (hr, tz),\n               extract_version=extver,\n               compress_type=48,\n               compress_size=2050,\n               file_size=2050,\n               mode=33204,\n               host_os=3,\n               fn=\"vols/smallfile.txt\")]\n\n\ndef test_rar3_vols() -> None:\n    r = rarfile.RarFile(\"test/files/rar3-vols.part1.rar\")\n    assert r.needs_password() is False\n    assert r.comment is None\n    assert r.strerror() is None\n    cmp_struct(dumparc(r), get_vol_info())\n    assert r.volumelist() == [\n        \"test/files/rar3-vols.part1.rar\",\n        \"test/files/rar3-vols.part2.rar\",\n        \"test/files/rar3-vols.part3.rar\"]\n    with pytest.raises(rarfile.NeedFirstVolume):\n        rarfile.RarFile(\"test/files/rar3-vols.part2.rar\")\n\n\ndef test_rar3_oldvols() -> None:\n    r = rarfile.RarFile(\"test/files/rar3-old.rar\")\n    assert r.needs_password() is False\n    assert r.comment is None\n    assert r.strerror() is None\n    cmp_struct(dumparc(r), get_vol_info())\n    assert r.volumelist() == [\n        \"test/files/rar3-old.rar\",\n        \"test/files/rar3-old.r00\",\n        \"test/files/rar3-old.r01\"]\n    with pytest.raises(rarfile.NeedFirstVolume):\n        rarfile.RarFile(\"test/files/rar3-old.r00\")\n\n\ndef test_rar5_vols() -> None:\n    r = rarfile.RarFile(\"test/files/rar5-vols.part1.rar\")\n    assert r.needs_password() is False\n    assert r.comment is None\n    assert r.strerror() is None\n    cmp_struct(dumparc(r), get_vol_info(50, \"+00:00\", \"08\"))\n    assert r.volumelist() == [\n        \"test/files/rar5-vols.part1.rar\",\n        \"test/files/rar5-vols.part2.rar\",\n        \"test/files/rar5-vols.part3.rar\"]\n    with pytest.raises(rarfile.NeedFirstVolume):\n        rarfile.RarFile(\"test/files/rar5-vols.part2.rar\")\n\n\ndef expect_ctime(mtime: str, ctime: str | None) -> list[dict[str, object]]:\n    return [mkitem(\n        mtime=mtime,\n        date_time=mtime.split(\".\")[0].replace(\"T\", \" \"),\n        ctime=ctime,\n        compress_size=0,\n        file_size=0,\n        CRC=0,\n        fn=\"afile.txt\",\n        extract_version=29,\n        compress_type=48,\n        mode=32,\n        host_os=2)]\n\n\ndef test_rar3_ctime0() -> None:\n    r = rarfile.RarFile(\"test/files/ctime0.rar\")\n    cmp_struct(dumparc(r), expect_ctime(\"2011-05-10T21:28:47.899345100\", None))\n\n\ndef test_rar3_ctime1() -> None:\n    r = rarfile.RarFile(\"test/files/ctime1.rar\")\n    cmp_struct(dumparc(r), expect_ctime(\"2011-05-10T21:28:47.899345100\", \"2011-05-10T21:28:47\"))\n\n\ndef test_rar3_ctime2() -> None:\n    r = rarfile.RarFile(\"test/files/ctime2.rar\")\n    cmp_struct(dumparc(r), expect_ctime(\"2011-05-10T21:28:47.899345100\", \"2011-05-10T21:28:47.897843200\"))\n\n\ndef test_rar3_ctime3() -> None:\n    r = rarfile.RarFile(\"test/files/ctime3.rar\")\n    cmp_struct(dumparc(r), expect_ctime(\"2011-05-10T21:28:47.899345100\", \"2011-05-10T21:28:47.899328\"))\n\n\ndef test_rar3_ctime4() -> None:\n    r = rarfile.RarFile(\"test/files/ctime4.rar\")\n    cmp_struct(dumparc(r), expect_ctime(\"2011-05-10T21:28:47.899345100\", \"2011-05-10T21:28:47.899345100\"))\n\n\ndef test_rar5_ctime5() -> None:\n    r = rarfile.RarFile(\"test/files/ctime5.rar\")\n    inf = r.getinfo(\"timed.txt\")\n    assert inf.mtime is not None\n    assert inf.ctime is not None\n    assert inf.atime is not None\n    assert inf.mtime.isoformat() == \"2020-07-30T20:26:59.677675904+00:00\"\n    assert inf.ctime.isoformat() == \"2020-07-30T20:28:19.398867888+00:00\"\n    assert inf.atime.isoformat() == \"2020-07-30T20:27:10.121196721+00:00\"\n\n\ndef test_rar5_times() -> None:\n    r = rarfile.RarFile(\"test/files/rar5-times.rar\")\n    cmp_struct(dumparc(r), [mkitem(\n        fn=\"stest1.txt\",\n        file_size=2048,\n        compress_size=55,\n        compress_type=RAR_M3,\n        extract_version=50,\n        host_os=RAR_OS_UNIX,\n        mode=33188,\n        date_time=\"2011-06-12 09:53:33\",\n        mtime=\"2011-06-12T09:53:33+00:00\",\n        atime=\"2016-05-22T09:12:36+00:00\",\n        CRC=3317163682\n    )])\n\n\ndef test_oldvols() -> None:\n    from rarfile.format import _next_oldvol\n    assert _next_oldvol(\"archive\") == \"archive.r00\"\n    assert _next_oldvol(\"archive.rar/foo\") == \"archive.rar/foo.r00\"\n    assert _next_oldvol(\"archive.arr\") == \"archive.a00\"\n    assert _next_oldvol(\"archive.brar\") == \"archive.b00\"\n    assert _next_oldvol(\"qq00.part0.rar\") == \"qq00.part0.r00\"\n    assert _next_oldvol(\"qq00.part0.r00\") == \"qq00.part0.r01\"\n    assert _next_oldvol(\"qq00.part0.r29\") == \"qq00.part0.r30\"\n    assert _next_oldvol(\"qq00.part0.r99\") == \"qq00.part0.s00\"\n\n\ndef test_newvols() -> None:\n    from rarfile.format import _next_newvol\n    assert _next_newvol(\"qq00.part0.rar\") == \"qq00.part1.rar\"\n    assert _next_newvol(\"qq00.part09.rar\") == \"qq00.part10.rar\"\n    assert _next_newvol(\"qq00.part99.rar\") == \"qq00.part100.rar\"\n    assert _next_newvol(\"part20\") == \"part21.rar\"\n    assert _next_newvol(\"qq00.part3.exe\") == \"qq00.part4.rar\"\n    assert _next_newvol(\"qq00.part5.sfx\") == \"qq00.part6.rar\"\n    assert _next_newvol(\"qq00.part6.bin\") == \"qq00.part7.bin\"\n    assert _next_newvol(\"99\") == \"100.rar\"\n    assert _next_newvol(\"dir/99.rar\") == \"dir/100.rar\"\n    with pytest.raises(rarfile.BadRarName):\n        _next_newvol(\"qq00.part7.rar/foo\")\n    with pytest.raises(rarfile.BadRarName):\n        _next_newvol(\"foo\")\n\n\ndef test_newvols_err() -> None:\n    from rarfile.format import _next_newvol\n    with pytest.raises(rarfile.BadRarName):\n        _next_newvol(\"xx.rar\")\n\n\n@pytest.mark.parametrize(\"fn\", [\"test/files/rar3-versions.rar\", \"test/files/rar5-versions.rar\"])\ndef test_versions(fn: str) -> None:\n    with rarfile.RarFile(fn) as rf:\n        assert rf.namelist() == [\"versioned.txt\"]\n"
+    },
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "test/test_extract.py",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_extract.py",
+      "declaredBytes": 8889,
+      "upstreamGitBlobSha1": "c5b475020153dae9116fe7b50ceb08164a6a6a89",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "\"\"\"Extract tests.\n\"\"\"\n\nimport io\nimport os\nimport sys\nfrom datetime import datetime\nfrom pathlib import Path\n\nimport pytest\n\nimport rarfile\n\n\ndef get_props(rf: rarfile.RarFile, name: str) -> str:\n    inf = rf.getinfo(name)\n    return \"\".join([\n        inf.is_file() and \"F\" or \"-\",\n        inf.is_dir() and \"D\" or \"-\",\n        inf.is_symlink() and \"L\" or \"-\",\n    ])\n\n\ndef san_unix(fn: str) -> str:\n    return rarfile.sanitize_filename(fn, \"/\", False)\n\n\ndef san_win32(fn: str) -> str:\n    return rarfile.sanitize_filename(fn, \"/\", True)\n\n\ndef test_sanitize_unix() -> None:\n    assert san_unix(\"asd/asd\") == \"asd/asd\"\n    assert san_unix(\"asd/../asd\") == \"asd/asd\"\n    assert san_unix(\"c:/a/x\") == r\"c:/a/x\"\n    assert san_unix(\"z/./../a /b./c\") == \"z/a /b./c\"\n    assert san_unix(\"z<>*?:\") == \"z____:\"\n\n\ndef test_sanitize_win32() -> None:\n    assert san_win32(\"asd/asd\") == \"asd/asd\"\n    assert san_win32(\"asd/../asd\") == \"asd/asd\"\n    assert san_win32(\"c:/a/x\") == \"a/x\"\n    assert san_win32(\"z/./../a /b./c\") == \"z/a_/b_/c\"\n    assert san_win32(\"z<>*?:\\\\^\") == \"z_______\"\n\n\ndef checktime(fn: Path, exp_mtime: datetime | None) -> None:\n    # cannot check subsecond precision as filesystem may not support it\n    assert exp_mtime is not None\n    cut = len(\"0000-00-00 00:00:00\")\n    st = os.stat(fn)\n    got_mtime = datetime.fromtimestamp(st.st_mtime, exp_mtime.tzinfo)\n    exp_stamp = exp_mtime.isoformat(\" \", \"seconds\")[:cut]\n    got_stamp = got_mtime.isoformat(\" \", \"seconds\")[:cut]\n    assert exp_stamp == got_stamp\n\n\ndef checkfile(fn: Path, data: str, mtime: datetime | None) -> None:\n    with open(fn, \"r\", encoding=\"utf8\") as f:\n        got = f.read()\n        assert got.strip() == data\n\n    checktime(fn, mtime)\n\n\ndef check_subdir(rf: rarfile.RarFile, tmp_path: Path) -> None:\n    # pre-mkdir\n    ext1 = tmp_path / \"ext1\"\n    inf = rf.getinfo(\"sub/dir1/file1.txt\")\n    os.mkdir(ext1)\n    rf.extract(inf, ext1)\n    assert sorted(os.listdir(tmp_path)) == [\"ext1\"]\n    assert os.listdir(ext1 / \"sub\") == [\"dir1\"]\n    checkfile(ext1 / \"sub/dir1/file1.txt\", \"file1\", inf.mtime)\n\n    # no mkdir\n    ext2 = tmp_path / \"ext2\"\n    inf = rf.getinfo(\"sub/dir2/file2.txt\")\n    rf.extract(\"sub/dir2/file2.txt\", ext2)\n    assert sorted(os.listdir(tmp_path)) == [\"ext1\", \"ext2\"]\n    assert os.listdir(ext2 / \"sub\") == [\"dir2\"]\n    checkfile(ext2 / \"sub/dir2/file2.txt\", \"file2\", inf.mtime)\n\n    # spaced\n    ext3 = tmp_path / \"ext3\"\n    inf = rf.getinfo(\"sub/with space/long fn.txt\")\n    rf.extract(\"sub/with space/long fn.txt\", ext3)\n    checkfile(ext3 / \"sub/with space/long fn.txt\", \"long fn\", inf.mtime)\n\n    # unicode\n    ext4 = tmp_path / \"ext4\"\n    inf = rf.getinfo(\"sub/üȵĩöḋè/file.txt\")\n    rf.extract(\"sub/üȵĩöḋè/file.txt\", ext4)\n    checkfile(ext4 / \"sub/üȵĩöḋè/file.txt\", \"file\", inf.mtime)\n\n    # dir only\n    ext5 = tmp_path / \"ext5\"\n    inf = rf.getinfo(\"sub/dir2\")\n    rf.extract(\"sub/dir2\", ext5)\n    assert os.listdir(ext5 / \"sub\") == [\"dir2\"]\n    assert os.listdir(ext5 / \"sub/dir2\") == []\n    checktime(ext5 / \"sub/dir2\", inf.mtime)\n\n    # cwd\n    ext6 = tmp_path / \"ext6\"\n    os.mkdir(ext6)\n    old = os.getcwd()\n    try:\n        os.chdir(ext6)\n        rf.extract(\"sub/dir1\")\n        assert os.listdir(\".\") == [\"sub\"]\n        assert os.listdir(\"sub\") == [\"dir1\"]\n        assert os.listdir(\"sub/dir1\") == []\n    finally:\n        os.chdir(old)\n\n    # errors\n    with pytest.raises(io.UnsupportedOperation):\n        rf.open(\"sub/dir1\")\n\n\n@pytest.mark.parametrize(\"fn\", [\n    \"test/files/rar3-subdirs.rar\",\n    \"test/files/rar5-subdirs.rar\",\n])\ndef test_subdirs(fn: str, tmp_path: Path) -> None:\n    with rarfile.RarFile(fn) as rf:\n        check_subdir(rf, tmp_path)\n\n\n@pytest.mark.parametrize(\"fn\", [\n    \"test/files/rar3-readonly-unix.rar\",\n    \"test/files/rar3-readonly-win.rar\",\n    \"test/files/rar5-readonly-unix.rar\",\n    \"test/files/rar5-readonly-win.rar\",\n])\ndef test_readonly(fn: str, tmp_path: Path) -> None:\n    with rarfile.RarFile(fn) as rf:\n        assert get_props(rf, \"ro_dir\") == \"-D-\"\n        assert get_props(rf, \"ro_dir/ro_file.txt\") == \"F--\"\n\n        rf.extractall(tmp_path)\n\n    assert os.access(tmp_path / \"ro_dir/ro_file.txt\", os.R_OK)\n    assert not os.access(tmp_path / \"ro_dir/ro_file.txt\", os.W_OK)\n\n    if sys.platform != \"win32\":\n        assert os.access(tmp_path / \"ro_dir\", os.R_OK)\n        assert not os.access(tmp_path / \"ro_dir\", os.W_OK)\n\n\n@pytest.mark.parametrize(\"fn\", [\n    \"test/files/rar3-symlink-unix.rar\",\n    \"test/files/rar5-symlink-unix.rar\",\n])\ndef test_symlink(fn: str, tmp_path: Path) -> None:\n    with rarfile.RarFile(fn) as rf:\n        assert get_props(rf, \"data.txt\") == \"F--\"\n        assert get_props(rf, \"data_link\") == \"--L\"\n        assert get_props(rf, \"random_link\") == \"--L\"\n\n        rf.extract('data.txt', tmp_path)\n        rf.extract('data_link', tmp_path)\n        with pytest.raises(rarfile.BadSymLinkError):\n            rf.extract('random_link', tmp_path)\n\n        assert sorted(os.listdir(tmp_path)) == [\"data.txt\", \"data_link\"]\n\n        data = rf.getinfo(\"data.txt\")\n        data_link = rf.getinfo(\"data_link\")\n\n        assert not data.is_symlink()\n        assert data_link.is_symlink()\n\n        assert rf.read(data) == b\"data\\n\"\n        assert rf.read(data_link) == b\"data.txt\"\n\n        assert os.path.isfile(tmp_path / \"data.txt\")\n        assert os.path.islink(tmp_path / \"data_link\")\n\n        # str - work around pypy3 bug\n        assert os.readlink(str(tmp_path / \"data_link\")) == \"data.txt\"\n\n\ndef test_symlink_win(tmp_path: Path) -> None:\n    fn = \"test/files/rar5-symlink-win.rar\"\n    with rarfile.RarFile(fn) as rf:\n        assert get_props(rf, \"content/dir1\") == \"-D-\"\n        assert get_props(rf, \"content/dir2\") == \"-D-\"\n        assert get_props(rf, \"content/file.txt\") == \"F--\"\n        assert get_props(rf, \"links/bad_link\") == \"--L\"\n        assert get_props(rf, \"links/dir_junction\") == \"--L\"\n        assert get_props(rf, \"links/dir_link\") == \"--L\"\n        assert get_props(rf, \"links/file_link\") == \"--L\"\n\n        rf.extract('content/dir1', tmp_path)\n        rf.extract('content/dir2', tmp_path)\n        rf.extract('content/file.txt', tmp_path)\n        rf.extract('links/dir_link', tmp_path)\n        rf.extract('links/file_link', tmp_path)\n\n        with pytest.warns(rarfile.UnsupportedWarning):\n            rf.extract('links/dir_junction', tmp_path)\n\n        with pytest.raises(rarfile.BadSymLinkError):\n            rf.extract('links/bad_link', tmp_path)\n\n        assert sorted(os.listdir(tmp_path)) == [\"content\", \"links\"]\n        assert sorted(os.listdir(tmp_path / \"content\")) == [\"dir1\", \"dir2\", \"file.txt\"]\n        assert sorted(os.listdir(tmp_path / \"links\")) == [\"dir_link\", \"file_link\"]\n\n        assert os.path.islink(tmp_path / \"links/dir_link\")\n        assert os.path.islink(tmp_path / \"links/file_link\")\n\n\n@pytest.mark.parametrize(\"fn\", [\n    \"test/files/rar3-old.rar\",\n    \"test/files/rar3-vols.part1.rar\",\n    \"test/files/rar5-vols.part1.rar\",\n])\ndef test_vols(fn: str, tmp_path: Path) -> None:\n    with rarfile.RarFile(fn) as rf:\n        rarfile.FORCE_TOOL = True\n        try:\n            rf.extractall(str(tmp_path))\n        finally:\n            rarfile.FORCE_TOOL = False\n\n        assert sorted(os.listdir(tmp_path)) == [\"vols\"]\n        assert sorted(os.listdir(tmp_path / \"vols\")) == [\"bigfile.txt\", \"smallfile.txt\"]\n\n        assert os.path.isfile(tmp_path / \"vols\" / \"bigfile.txt\")\n        assert os.path.isfile(tmp_path / \"vols\" / \"smallfile.txt\")\n\n\n@pytest.mark.skipif(sys.platform == \"win32\", reason=\"symlink semantics differ on Windows\")\ndef test_symlink_chained_traversal_blocked(tmp_path: Path) -> None:\n    \"\"\"Regression test for symlink-chained zip-slip (CWE-22 + CWE-59).\n\n    The fixture rar5-evil-symlink-traversal.rar contains two members:\n      1. up           -- symlink whose target is the relative path '..'\n      2. up/pwned.txt -- regular file whose extraction path traverses\n                         the symlink above and lands outside the extract dir.\n\n    Without the realpath containment check in _extract_one, extractall\n    silently writes pwned.txt outside the extraction directory (in\n    tmp_path rather than tmp_path/extract).\n    \"\"\"\n    extract = tmp_path / \"extract\"\n    extract.mkdir()\n\n    fn = \"test/files/rar5-evil-symlink-traversal.rar\"\n    with rarfile.RarFile(fn) as rf:\n        with pytest.raises(rarfile.BadSymLinkError):\n            rf.extractall(str(extract))\n\n    check = extract / \"up\"\n    assert check.is_dir()\n\n    # test if pre-existing symlink is detected\n    extract = tmp_path / \"extract2\"\n    extract.mkdir()\n\n    up = extract / \"up\"\n    up.symlink_to('..')\n    assert str(up.readlink()) == '..'\n\n    with pytest.raises(rarfile.BadRarFile):\n        rf.extract('up/pwned.txt', extract)\n\n    # The second member would land at tmp_path/pwned.txt without the guard.\n    assert not (tmp_path / \"pwned.txt\").exists()\n"
+    },
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "test/test_reading.py",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_reading.py",
+      "declaredBytes": 3825,
+      "upstreamGitBlobSha1": "6f2d1723ed3133693b7d72127b10257e55d175cf",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "\"\"\"Read all test files.\n\"\"\"\n\nimport io\nfrom glob import glob\n\nimport pytest\n\nimport rarfile\nfrom rarfile.crypto import AES_CBC_Decrypt\n\nhave_crypto = AES_CBC_Decrypt.have_crypto()\n\nARCHIVE_COMMENTS = {\n    \"rar15-comment-lock.rar\": \"RARcomment -----\",\n    \"rar15-comment.rar\": \"RARcomment -----\",\n    \"rar202-comment-nopsw.rar\": \"RARcomment\",\n    \"rar202-comment-psw.rar\": \"RARcomment\",\n    \"rar3-comment-hpsw.rar\": \"RARcomment\\n\",\n    \"rar3-comment-plain.rar\": \"RARcomment\\n\",\n    \"rar3-comment-psw.rar\": \"RARcomment\\n\",\n    \"rar5-blake.rar\": \"RAR5 archive - blake\\n\",\n    \"rar5-crc.rar\": \"RAR5 archive - crc\\n\",\n    \"rar5-crc.sfx\": \"RAR5 archive - crc\\n\",\n    \"rar5-hpsw.rar\": \"RAR5 archive - hdr-password\\n\",\n    \"rar5-psw-blake.rar\": \"RAR5 archive - nohdr-password-blake\\n\",\n    \"rar5-psw.rar\": \"RAR5 archive - nohdr-password\\n\",\n}\n\nARCHIVE_FILES = [\n    f.replace(\"\\\\\", \"/\")\n    for f in sorted(glob(\"test/files/*.rar\"))\n    if \"hpsw\" not in f\n    and \"unicode.rar\" not in f\n]\n\n\ndef run_reading_normal(fn: str | rarfile.FileLike, comment: str | None) -> None:\n    try:\n        rf = rarfile.RarFile(fn)\n    except rarfile.NeedFirstVolume:\n        return\n    if rf.needs_password():\n        rf.setpassword(\"password\")\n    assert rf.strerror() is None\n    assert rf.comment == comment\n    for ifn in rf.namelist():\n        if ifn.endswith(\"/\"):\n            continue\n\n        info = rf.getinfo(ifn)\n        if info.is_dir():\n            continue\n        if info.is_symlink():\n            continue\n\n        # full read\n        rf.read(ifn)\n\n        # read from stream\n        item = rf.getinfo(ifn)\n        f = rf.open(ifn)\n        total = 0\n        while True:\n            buf = f.read(1024)\n            if not buf:\n                break\n            total += len(buf)\n        f.close()\n        assert total == item.file_size, ifn\n\n        # read from stream with readinto\n        bbuf = bytearray(1024)\n        with rf.open(ifn) as f:\n            res = f.readinto(memoryview(bbuf))\n            if res == 0:\n                break\n\n\ndef run_reading_inmem(fn: str, comment: str | None) -> None:\n    try:\n        rf = rarfile.RarFile(fn)\n    except rarfile.NeedFirstVolume:\n        return\n    if len(rf.volumelist()) > 1:\n        return\n\n    with io.open(fn, \"rb\") as f:\n        buf = f.read()\n    run_reading_normal(io.BytesIO(buf), comment)\n\n\ndef run_reading(fn: str) -> None:\n    basename = fn.split(\"/\")[-1]\n    comment = ARCHIVE_COMMENTS.get(basename)\n    run_reading_normal(fn, comment)\n    run_reading_inmem(fn, comment)\n\n\n@pytest.mark.parametrize(\"fn\", ARCHIVE_FILES)\ndef test_reading(fn: str) -> None:\n    run_reading(fn)\n\n\n@pytest.mark.skipif(not have_crypto, reason=\"No crypto\")\ndef test_reading_rar3_hpsw() -> None:\n    run_reading(\"test/files/rar3-comment-hpsw.rar\")\n\n\n@pytest.mark.skipif(bool(have_crypto), reason=\"Has crypto\")\ndef test_reading_rar3_hpsw_nocrypto() -> None:\n    with pytest.raises(rarfile.NoCrypto):\n        run_reading(\"test/files/rar3-comment-hpsw.rar\")\n\n\n@pytest.mark.skipif(not have_crypto, reason=\"No crypto\")\ndef test_reading_rar5_hpsw() -> None:\n    run_reading(\"test/files/rar5-hpsw.rar\")\n\n\n@pytest.mark.skipif(bool(have_crypto), reason=\"Has crypto\")\ndef test_reading_rar5_hpsw_nocrypto() -> None:\n    with pytest.raises(rarfile.NoCrypto):\n        run_reading(\"test/files/rar5-hpsw.rar\")\n\n\ndef test_reading_rar3_sfx() -> None:\n    assert rarfile.is_rarfile(\"test/files/rar3-seektest.sfx\") is False\n    assert rarfile.is_rarfile_sfx(\"test/files/rar3-seektest.sfx\") is True\n    run_reading(\"test/files/rar3-seektest.sfx\")\n    run_reading(\"test/files/rar3-seektest.sfx\")\n\n\ndef test_reading_rar5_crc_sfx() -> None:\n    assert rarfile.is_rarfile(\"test/files/rar5-crc.sfx\") is False\n    assert rarfile.is_rarfile_sfx(\"test/files/rar5-crc.sfx\") is True\n    run_reading(\"test/files/rar5-crc.sfx\")\n"
+    },
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "test/files/rar3-vols.part1.rar.exp",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part1.rar.exp",
+      "declaredBytes": 552,
+      "upstreamGitBlobSha1": "98f9e9ccd4133929773bd6f1b7be5dca42745288",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "Archive: test/files/rar3-vols.part1.rar\nFILE: hdrlen=50 datlen=102310 is=F--\n  flags=0x9022:SPLIT_AFTER,EXTTIME,LONG,D128\n  os=3:UNIX ver=20 mode=-rw-rw-r-- meth=0 cmp=205000 dec=205000 vol=0\n  crc=0x509ad74c (1352324940) date_time=2016-05-24 11:42:37\n  name=vols/bigfile.txt\n  mtime=2016-05-24T11:42:37\nFILE: hdrlen=52 datlen=2050 is=F--\n  flags=0x9020:EXTTIME,LONG,D128\n  os=3:UNIX ver=20 mode=-rw-rw-r-- meth=0 cmp=2050 dec=2050 vol=2\n  crc=0xd08a1f86 (3498712966) date_time=2016-05-24 11:42:43\n  name=vols/smallfile.txt\n  mtime=2016-05-24T11:42:43\n"
+    },
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "test/files/rar3-old.rar.exp",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.rar.exp",
+      "declaredBytes": 545,
+      "upstreamGitBlobSha1": "9235311fc8843265b6f9b29dd31069d5ae2e4451",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "Archive: test/files/rar3-old.rar\nFILE: hdrlen=50 datlen=102310 is=F--\n  flags=0x9022:SPLIT_AFTER,EXTTIME,LONG,D128\n  os=3:UNIX ver=20 mode=-rw-rw-r-- meth=0 cmp=205000 dec=205000 vol=0\n  crc=0x509ad74c (1352324940) date_time=2016-05-24 11:42:37\n  name=vols/bigfile.txt\n  mtime=2016-05-24T11:42:37\nFILE: hdrlen=52 datlen=2050 is=F--\n  flags=0x9020:EXTTIME,LONG,D128\n  os=3:UNIX ver=20 mode=-rw-rw-r-- meth=0 cmp=2050 dec=2050 vol=2\n  crc=0xd08a1f86 (3498712966) date_time=2016-05-24 11:42:43\n  name=vols/smallfile.txt\n  mtime=2016-05-24T11:42:43\n"
+    },
+    {
+      "repository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "path": "test/files/rar5-vols.part1.rar.exp",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part1.rar.exp",
+      "declaredBytes": 705,
+      "upstreamGitBlobSha1": "d05cf7787f0e3953cca672f646b5292e58028ffa",
+      "transport": "GitHub connector primary file content; not archive binary",
+      "content": "Archive: test/files/rar5-vols.part1.rar\nR5_FILE: hdrlen=45 datlen=98489 hdr_extra=0 is=F--\n  block_flags=0x0012:DATA,SPLIT_AFTER\n  name=vols/bigfile.txt\n  file_flags=0x0006:MTIME,CRC32\n  cmp_algo=0 cmp_meth=0 dict=0 solid=False\n  os=1:UNIX mode=-rw-rw-r-- cmp=205000 dec=205000 vol=0\n  crc=0x509ad74c (1352324940)\n  date_time=2016-05-24 08:42:37\n  mtime=2016-05-24T08:42:37+00:00\nR5_FILE: hdrlen=45 datlen=2050 hdr_extra=0 is=F--\n  block_flags=0x0002:DATA\n  name=vols/smallfile.txt\n  file_flags=0x0006:MTIME,CRC32\n  cmp_algo=0 cmp_meth=0 dict=0 solid=False\n  os=1:UNIX mode=-rw-rw-r-- cmp=2050 dec=2050 vol=2\n  crc=0xd08a1f86 (3498712966)\n  date_time=2016-05-24 08:42:43\n  mtime=2016-05-24T08:42:43+00:00\n"
+    }
+  ],
+  "rarfileDirectory": {
+    "repository": "markokr/rarfile",
+    "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+    "url": "https://github.com/markokr/rarfile/tree/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files",
+    "gitTreeSha1": "a1ade21c7f2b8b18f6c350cc5dfec6a23cc11a1a",
+    "entryCount": 106,
+    "allPaths": [
+      "test/files/ctime0.rar",
+      "test/files/ctime0.rar.exp",
+      "test/files/ctime1.rar",
+      "test/files/ctime1.rar.exp",
+      "test/files/ctime2.rar",
+      "test/files/ctime2.rar.exp",
+      "test/files/ctime3.rar",
+      "test/files/ctime3.rar.exp",
+      "test/files/ctime4.rar",
+      "test/files/ctime4.rar.exp",
+      "test/files/ctime5.rar",
+      "test/files/ctime5.rar.exp",
+      "test/files/rar15-comment-lock.rar",
+      "test/files/rar15-comment-lock.rar.exp",
+      "test/files/rar15-comment.rar",
+      "test/files/rar15-comment.rar.exp",
+      "test/files/rar2-unix-owner.rar",
+      "test/files/rar2-unix-owner.rar.exp",
+      "test/files/rar202-comment-nopsw.rar",
+      "test/files/rar202-comment-nopsw.rar.exp",
+      "test/files/rar202-comment-psw.rar",
+      "test/files/rar202-comment-psw.rar.exp",
+      "test/files/rar3-comment-hpsw.rar",
+      "test/files/rar3-comment-hpsw.rar.exp",
+      "test/files/rar3-comment-plain.rar",
+      "test/files/rar3-comment-plain.rar.exp",
+      "test/files/rar3-comment-psw.rar",
+      "test/files/rar3-comment-psw.rar.exp",
+      "test/files/rar3-old.r00",
+      "test/files/rar3-old.r01",
+      "test/files/rar3-old.rar",
+      "test/files/rar3-old.rar.exp",
+      "test/files/rar3-owner.rar",
+      "test/files/rar3-owner.rar.exp",
+      "test/files/rar3-readonly-unix.rar",
+      "test/files/rar3-readonly-unix.rar.exp",
+      "test/files/rar3-readonly-win.rar",
+      "test/files/rar3-readonly-win.rar.exp",
+      "test/files/rar3-seektest.sfx",
+      "test/files/rar3-solid.rar",
+      "test/files/rar3-solid.rar.exp",
+      "test/files/rar3-subdirs.rar",
+      "test/files/rar3-subdirs.rar.exp",
+      "test/files/rar3-symlink-unix.rar",
+      "test/files/rar3-symlink-unix.rar.exp",
+      "test/files/rar3-versions.rar",
+      "test/files/rar3-versions.rar.exp",
+      "test/files/rar3-vols.part1.rar",
+      "test/files/rar3-vols.part1.rar.exp",
+      "test/files/rar3-vols.part2.rar",
+      "test/files/rar3-vols.part2.rar.exp",
+      "test/files/rar3-vols.part3.rar",
+      "test/files/rar3-vols.part3.rar.exp",
+      "test/files/rar5-blake.rar",
+      "test/files/rar5-blake.rar.exp",
+      "test/files/rar5-crc.rar",
+      "test/files/rar5-crc.rar.exp",
+      "test/files/rar5-crc.sfx",
+      "test/files/rar5-dups.rar",
+      "test/files/rar5-dups.rar.exp",
+      "test/files/rar5-evil-symlink-traversal.rar",
+      "test/files/rar5-evil-symlink-traversal.rar.exp",
+      "test/files/rar5-hlink.rar",
+      "test/files/rar5-hlink.rar.exp",
+      "test/files/rar5-hpsw.rar",
+      "test/files/rar5-hpsw.rar.exp",
+      "test/files/rar5-owner.rar",
+      "test/files/rar5-owner.rar.exp",
+      "test/files/rar5-psw-blake.rar",
+      "test/files/rar5-psw-blake.rar.exp",
+      "test/files/rar5-psw.rar",
+      "test/files/rar5-psw.rar.exp",
+      "test/files/rar5-quick-open.rar",
+      "test/files/rar5-quick-open.rar.exp",
+      "test/files/rar5-readonly-unix.rar",
+      "test/files/rar5-readonly-unix.rar.exp",
+      "test/files/rar5-readonly-win.rar",
+      "test/files/rar5-readonly-win.rar.exp",
+      "test/files/rar5-solid-qo.rar",
+      "test/files/rar5-solid-qo.rar.exp",
+      "test/files/rar5-solid.rar",
+      "test/files/rar5-solid.rar.exp",
+      "test/files/rar5-subdirs.rar",
+      "test/files/rar5-subdirs.rar.exp",
+      "test/files/rar5-symlink-unix.rar",
+      "test/files/rar5-symlink-unix.rar.exp",
+      "test/files/rar5-symlink-win.rar",
+      "test/files/rar5-symlink-win.rar.exp",
+      "test/files/rar5-times.rar",
+      "test/files/rar5-times.rar.exp",
+      "test/files/rar5-times2.rar",
+      "test/files/rar5-times2.rar.exp",
+      "test/files/rar5-versions.rar",
+      "test/files/rar5-versions.rar.exp",
+      "test/files/rar5-vols.part1.rar",
+      "test/files/rar5-vols.part1.rar.exp",
+      "test/files/rar5-vols.part2.rar",
+      "test/files/rar5-vols.part2.rar.exp",
+      "test/files/rar5-vols.part3.rar",
+      "test/files/rar5-vols.part3.rar.exp",
+      "test/files/seektest.rar",
+      "test/files/seektest.rar.exp",
+      "test/files/unicode.rar",
+      "test/files/unicode.rar.exp",
+      "test/files/unicode2.rar",
+      "test/files/unicode2.rar.exp"
+    ],
+    "selectedRawVolumeAndPasswordMetadata": [
+      {
+        "path": "test/files/rar3-comment-hpsw.rar",
+        "declaredBytes": 484,
+        "upstreamGitBlobSha1": "37210ad622d6e4530340a232143344bf722733a9",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-comment-hpsw.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar3-old.r00",
+        "declaredBytes": 102400,
+        "upstreamGitBlobSha1": "0ba628367eaae36c92a648217e9baf96125c2acb",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.r00",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar3-old.r01",
+        "declaredBytes": 2572,
+        "upstreamGitBlobSha1": "9bc19dde8cb2e46d3e064b83074c7fc4e7e5c3da",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.r01",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar3-old.rar",
+        "declaredBytes": 102400,
+        "upstreamGitBlobSha1": "962d8b6f4b9d7e60396c1b5366f8962868c71fe1",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar3-vols.part1.rar",
+        "declaredBytes": 102400,
+        "upstreamGitBlobSha1": "483812fcb1c3630bdaa006dac709a4327862b8f6",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part1.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar3-vols.part2.rar",
+        "declaredBytes": 102400,
+        "upstreamGitBlobSha1": "0fa8f87fae09ce30ac1e25b2b1f5610fdc706ea0",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part2.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar3-vols.part3.rar",
+        "declaredBytes": 2572,
+        "upstreamGitBlobSha1": "5d32e160fded21ab5cd2a34a91d13305419c30dd",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part3.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar5-hpsw.rar",
+        "declaredBytes": 2590,
+        "upstreamGitBlobSha1": "ed6d2f1b4bfb7555897312f8687b6026bb2ed432",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-hpsw.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar5-vols.part1.rar",
+        "declaredBytes": 102400,
+        "upstreamGitBlobSha1": "0926f2f8f6d74bd1a7e8c4c1ebe74432c0b8d4e2",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part1.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar5-vols.part2.rar",
+        "declaredBytes": 102400,
+        "upstreamGitBlobSha1": "d4f55a2f859d0c7b422b99e111db4fc5e8b7e34f",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part2.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      },
+      {
+        "path": "test/files/rar5-vols.part3.rar",
+        "declaredBytes": 11384,
+        "upstreamGitBlobSha1": "ba6e9924a6db984d321364b8788301cda8c3bfba",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part3.rar",
+        "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ"
+      }
+    ]
+  },
+  "additionalTextsReadForOracleSearch": [
+    {
+      "path": "test/test_api.py",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_api.py",
+      "result": "在本轮读取范围内未定位vols/bigfile.txt或smallfile.txt的完整bytes/生成算法/SHA；不是整个仓库或历史的不存在证明。"
+    },
+    {
+      "path": "test/test_seek.py",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_seek.py",
+      "result": "在本轮读取范围内未定位vols/bigfile.txt或smallfile.txt的完整bytes/生成算法/SHA；不是整个仓库或历史的不存在证明。"
+    },
+    {
+      "path": "test/test_hashing.py",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_hashing.py",
+      "result": "在本轮读取范围内未定位vols/bigfile.txt或smallfile.txt的完整bytes/生成算法/SHA；不是整个仓库或历史的不存在证明。"
+    },
+    {
+      "path": "Makefile",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/Makefile",
+      "result": "在本轮读取范围内未定位vols/bigfile.txt或smallfile.txt的完整bytes/生成算法/SHA；不是整个仓库或历史的不存在证明。"
+    },
+    {
+      "path": "doc/faq.rst",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/doc/faq.rst",
+      "result": "在本轮读取范围内未定位vols/bigfile.txt或smallfile.txt的完整bytes/生成算法/SHA；不是整个仓库或历史的不存在证明。"
+    },
+    {
+      "path": "doc/news.rst",
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/doc/news.rst",
+      "result": "在本轮读取范围内未定位vols/bigfile.txt或smallfile.txt的完整bytes/生成算法/SHA；不是整个仓库或历史的不存在证明。"
+    }
+  ],
+  "zipSourceExcerpts": [
+    {
+      "repository": "ip7z/7zip",
+      "versionTag": "26.01",
+      "path": "CPP/7zip/UI/Common/ArchiveCommandLine.cpp",
+      "size": 52235,
+      "gitBlobSha1": "f27387065ca0f60876e498bab4837ea7edc2e823",
+      "url": "https://github.com/ip7z/7zip/blob/26.01/CPP/7zip/UI/Common/ArchiveCommandLine.cpp",
+      "excerpts": [
+        {
+          "firstLine": 990,
+          "lastLine": 1001,
+          "content": "  if (parser[NKey::kVolume].ThereIs)\n  {\n    const UStringVector &sv = parser[NKey::kVolume].PostStrings;\n    FOR_VECTOR (i, sv)\n    {\n      UInt64 size;\n      if (!ParseComplexSize(sv[i], size))\n        throw CArcCmdLineException(\"Incorrect volume size:\", sv[i]);\n      if (i == sv.Size() - 1 && size == 0)\n        throw CArcCmdLineException(\"zero size last volume is not allowed\");\n      options.VolumesSizes.Add(size);\n    }"
+        }
+      ],
+      "notClaimed": "上游版本源码静态证据，不是本机7za执行或二进制可复现构建证明；未下载/编译工具。"
+    },
+    {
+      "repository": "ip7z/7zip",
+      "versionTag": "26.01",
+      "path": "CPP/7zip/UI/Common/Update.cpp",
+      "size": 50611,
+      "gitBlobSha1": "1c2754e9a945ebe868c044286c11be3708540ad7",
+      "url": "https://github.com/ip7z/7zip/blob/26.01/CPP/7zip/UI/Common/Update.cpp",
+      "excerpts": [
+        {
+          "firstLine": 723,
+          "lastLine": 747,
+          "content": "  else\n  {\n    if (options.StdOutMode)\n      return E_FAIL;\n    if (arc && arc->GetGlobalOffset() > 0)\n      return E_NOTIMPL;\n      \n    volStreamSpec = new CMultiOutStream();\n    outSeekStream = volStreamSpec;\n    outStream = outSeekStream;\n    volStreamSpec->Prefix = us2fs(archivePath.GetFinalVolPath());\n    volStreamSpec->Prefix.Add_Dot();\n    volStreamSpec->Init(options.VolumesSizes);\n    {\n      CMultiOutStream_Rec &rec = multiStreams.Items.AddNew();\n      rec.Spec = volStreamSpec;\n      rec.Ref = rec.Spec;\n    }\n\n    /*\n    updateCallbackSpec->VolumesSizes = volumesSizes;\n    updateCallbackSpec->VolName = archivePath.Prefix + archivePath.Name;\n    if (!archivePath.VolExtension.IsEmpty())\n      updateCallbackSpec->VolExt = UString('.') + archivePath.VolExtension;\n    */"
+        },
+        {
+          "firstLine": 1204,
+          "lastLine": 1210,
+          "content": "  UString arcPath = options.ArchivePath.GetFinalPath();\n\n  if (!options.VolumesSizes.IsEmpty())\n  {\n    arcPath = options.ArchivePath.GetFinalVolPath();\n    arcPath += \".001\";\n  }"
+        }
+      ],
+      "notClaimed": "上游版本源码静态证据，不是本机7za执行或二进制可复现构建证明；未下载/编译工具。"
+    },
+    {
+      "repository": "ip7z/7zip",
+      "versionTag": "26.01",
+      "path": "CPP/7zip/Archive/Zip/ZipOut.cpp",
+      "size": 11262,
+      "gitBlobSha1": "e8a21c2488d9cf0092e26e11bbcc9340d2566c33",
+      "url": "https://github.com/ip7z/7zip/blob/26.01/CPP/7zip/Archive/Zip/ZipOut.cpp",
+      "excerpts": [
+        {
+          "firstLine": 327,
+          "lastLine": 333,
+          "content": "\n  const UInt16 commentSize = (UInt16)item.Comment.Size();\n  \n  Write16(commentSize);\n  Write16(0); // DiskNumberStart\n  Write16(item.InternalAttrib);\n  Write32(item.ExternalAttrib);"
+        },
+        {
+          "firstLine": 380,
+          "lastLine": 389,
+          "content": "    // const UInt32 extraSize = 1 << 26;\n    // Write64(kEcd64_MainSize + extraSize);\n\n    WRITE_CONST_PAIR_16_16(45, // made by version\n        45) // extract version\n    Write32(0); // ThisDiskNumber\n    Write32(0); // StartCentralDirectoryDiskNumber\n    Write64((UInt64)items.Size());\n    Write64((UInt64)items.Size());\n    Write64((UInt64)cdSize);"
+        },
+        {
+          "firstLine": 398,
+          "lastLine": 405,
+          "content": "  }\n  \n  Write32(NSignature::kEcd);\n  WRITE_CONST_PAIR_16_16(0, 0)  // ThisDiskNumber, StartCentralDirectoryDiskNumber\n  Write16((UInt16)items16);\n  Write16((UInt16)items16);\n  \n  WRITE_32_VAL_SPEC(cdSize, cdSize64)"
+        }
+      ],
+      "notClaimed": "上游版本源码静态证据，不是本机7za执行或二进制可复现构建证明；未下载/编译工具。"
+    }
+  ],
+  "localCommandLookup": {
+    "query": [
+      "rar",
+      "WinRAR"
+    ],
+    "found": [],
+    "scope": "Get-Command only; no program execution or disk scan",
+    "utc": "2026-10-21T16:40:24.0962061Z"
+  },
+  "localToolBindings": [
+    {
+      "path": "D:/Dev/Tools/7zip-extra/readme.txt",
+      "bytes": 4471,
+      "sha256": "D1ECFE0C4C1CD62C7AC020DD11B748AD98FB8548763ED9944D8F596A67ED79FB"
+    },
+    {
+      "path": "D:/Dev/Tools/7zip-extra/License.txt",
+      "bytes": 5188,
+      "sha256": "39D2187B942CC88818DD959E53C6B7DDDD152097A42061467C4D56050168D646"
+    },
+    {
+      "path": "D:/Dev/Tools/7zip-extra/x64/7za.exe",
+      "bytes": 1335296,
+      "sha256": "5BEA5AF5215089D97749D438351D7288310D0B8A472616EDBE1B34168AD1001C"
+    }
+  ],
+  "supplementalPythonReaderLookup": [
+    {
+      "environment": "Windows existing Python",
+      "exitCode": 0,
+      "executable": "C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+      "modules": [
+        {
+          "name": "rarfile",
+          "found": false,
+          "origin": null,
+          "locations": [],
+          "version": null
+        },
+        {
+          "name": "unrar",
+          "found": false,
+          "origin": null,
+          "locations": [],
+          "version": null
+        }
+      ],
+      "scope": "find_spec/metadata only; no archive read or module import"
+    },
+    {
+      "environment": "approved Ubuntu /usr/bin/python3",
+      "exitCode": 0,
+      "executable": "/usr/bin/python3",
+      "python": "3.14.4 (main, Apr  8 2026, 04:02:31) [GCC 15.2.0]",
+      "modules": [
+        {
+          "name": "rarfile",
+          "found": false,
+          "origin": null,
+          "locations": [],
+          "version": null
+        },
+        {
+          "name": "unrar",
+          "found": false,
+          "origin": null,
+          "locations": [],
+          "version": null
+        }
+      ],
+      "scope": "find_spec/metadata only; no archive read or module import"
+    }
+  ],
+  "supplementalLibarchiveNarrowCheck": {
+    "commit": "b6b3053178ebe6ae86a3ff131c3a2a685d002213",
+    "commitUrl": "https://github.com/libarchive/libarchive/commit/b6b3053178ebe6ae86a3ff131c3a2a685d002213",
+    "testTreeSha1": "91971bfe2b432a17fb3fa15a02407f25e6ad60e2",
+    "treeTruncated": false,
+    "testDirectoryEntryCount": 889,
+    "scope": "只读固定commit libarchive/test完整直接目录metadata与以下少量源码；未下载binary、未uu解码、未编译libarchive或运行解压。",
+    "sources": [
+      {
+        "path": "libarchive/test/test_read_format_zip.c",
+        "url": "https://github.com/libarchive/libarchive/blob/b6b3053178ebe6ae86a3ff131c3a2a685d002213/libarchive/test/test_read_format_zip.c",
+        "upstreamGitBlobSha1": "04e6732c09d5a32706b8df86f5454772531fe646",
+        "declaredBytes": 46141,
+        "excerpts": [
+          {
+            "firstLine": 1,
+            "lastLine": 25,
+            "content": "/*-\n * Copyright (c) 2003-2007 Tim Kientzle\n * Copyright (c) 2011 Michihiro NAKAJIMA\n * All rights reserved.\n *\n * Redistribution and use in source and binary forms, with or without\n * modification, are permitted provided that the following conditions\n * are met:\n * 1. Redistributions of source code must retain the above copyright\n *    notice, this list of conditions and the following disclaimer.\n * 2. Redistributions in binary form must reproduce the above copyright\n *    notice, this list of conditions and the following disclaimer in the\n *    documentation and/or other materials provided with the distribution.\n *\n * THIS SOFTWARE IS PROVIDED BY THE AUTHOR(S) ``AS IS'' AND ANY EXPRESS OR\n * IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES\n * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.\n * IN NO EVENT SHALL THE AUTHOR(S) BE LIABLE FOR ANY DIRECT, INDIRECT,\n * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT\n * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\n * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY\n * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF\n * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n */"
+          },
+          {
+            "firstLine": 30,
+            "lastLine": 55,
+            "content": "static\nint extract_one(struct archive* a, struct archive_entry* ae, uint32_t crc)\n{\n\tla_ssize_t fsize, bytes_read;\n\tuint8_t* buf;\n\tint ret = 1;\n\tuint32_t computed_crc;\n\n\tfsize = (la_ssize_t) archive_entry_size(ae);\n\tbuf = malloc(fsize);\n\tif(buf == NULL)\n\t\treturn 1;\n\n\tbytes_read = archive_read_data(a, buf, fsize);\n\tif(bytes_read != fsize) {\n\t\tassertEqualInt(bytes_read, fsize);\n\t\tgoto fn_exit;\n\t}\n\n\tcomputed_crc = bitcrc32(0, buf, fsize);\n\tassertEqualInt(computed_crc, crc);\n\tret = 0;\n\nfn_exit:\n\tfree(buf);\n\treturn ret;"
+          },
+          {
+            "firstLine": 488,
+            "lastLine": 517,
+            "content": "DEFINE_TEST(test_read_format_zip_ppmd_multi)\n{\n\tconst char *refname = \"test_read_format_zip_ppmd8_multi.zipx\";\n\tstruct archive *a;\n\tstruct archive_entry *ae;\n\n\textract_reference_file(refname);\n\n\tassert((a = archive_read_new()) != NULL);\n\tassertEqualIntA(a, ARCHIVE_OK, archive_read_support_format_zip(a));\n\tassertEqualIntA(a, ARCHIVE_OK, archive_read_open_filename(a, refname, 37));\n\n\tassertEqualIntA(a, ARCHIVE_OK, archive_read_next_header(a, &ae));\n\tassertEqualString(\"ZIP 6.3 (ppmd-1)\", archive_format_name(a));\n\tassertEqualString(\"smartd.conf\", archive_entry_pathname(ae));\n\tassertEqualIntA(a, 0, extract_one(a, ae, 0x8DD7379E));\n\n\tassertEqualIntA(a, ARCHIVE_OK, archive_read_next_header(a, &ae));\n\tassertEqualString(\"ZIP 6.3 (ppmd-1)\", archive_format_name(a));\n\tassertEqualString(\"ts.conf\", archive_entry_pathname(ae));\n\tassertEqualIntA(a, 0, extract_one(a, ae, 0x7AE59B31));\n\n\tassertEqualIntA(a, ARCHIVE_OK, archive_read_next_header(a, &ae));\n\tassertEqualString(\"ZIP 6.3 (ppmd-1)\", archive_format_name(a));\n\tassertEqualString(\"vimrc\", archive_entry_pathname(ae));\n\tassertEqualIntA(a, 0, extract_one(a, ae, 0xBA8E3BAA));\n\n\tassertEqualIntA(a, ARCHIVE_EOF, archive_read_next_header(a, &ae));\n\tassertEqualIntA(a, ARCHIVE_OK, archive_read_close(a));\n\tassertEqualInt(ARCHIVE_OK, archive_read_free(a));"
+          }
+        ]
+      },
+      {
+        "path": "libarchive/archive_read_support_format_zip.c",
+        "url": "https://github.com/libarchive/libarchive/blob/b6b3053178ebe6ae86a3ff131c3a2a685d002213/libarchive/archive_read_support_format_zip.c",
+        "upstreamGitBlobSha1": "NOT_QUERIED_CORE_SOURCE_BLOB",
+        "declaredBytes": "NOT_QUERIED",
+        "excerpts": [
+          {
+            "firstLine": 783,
+            "lastLine": 790,
+            "content": "\t\t\t\toffset += 8;\n\t\t\t\tdatasize -= 8;\n\t\t\t}\n\t\t\t/* archive_le32dec(p + offset) gives disk\n\t\t\t * on which file starts, but we don't handle\n\t\t\t * multi-volume Zip files. */\n\t\t\tbreak;\n\t\tcase 0x000a:"
+          }
+        ]
+      },
+      {
+        "path": "libarchive/test/test_archive_read_open_filenames.c",
+        "url": "https://github.com/libarchive/libarchive/blob/b6b3053178ebe6ae86a3ff131c3a2a685d002213/libarchive/test/test_archive_read_open_filenames.c",
+        "upstreamGitBlobSha1": "9944ba04677bb85b688cc3bf5617da30d5ebc7ca",
+        "declaredBytes": 3116,
+        "excerpts": [
+          {
+            "firstLine": 60,
+            "lastLine": 80,
+            "content": "DEFINE_TEST(test_archive_read_open_filenames_split_uaf)\n{\n\tconst char *reffiles[] = {\n\t\t\"test_archive_read_open_filenames_split_uaf_1.tar\",\n\t\t\"test_archive_read_open_filenames_split_uaf_2.tar\",\n\t\tNULL\n\t};\n\tstruct archive *a;\n\tstruct archive_entry *ae;\n\n\t/* Prepare formats and filters for sufficiently large bid requests. */\n\ta = archive_read_new();\n\tassert(a != NULL);\n\tassertEqualIntA(a, ARCHIVE_OK, archive_read_support_format_zip_seekable(a));\n\tassertEqualIntA(a, ARCHIVE_OK, archive_read_support_format_tar(a));\n\n\textract_reference_files(reffiles);\n\n\t/* Verify that archive can be opened. */\n\tassertEqualIntA(a, ARCHIVE_OK,\n\t    archive_read_open_filenames(a, reffiles, 4096));"
+          }
+        ]
+      },
+      {
+        "path": "libarchive/test/test_read_format_zip_zipx_encrypted.c",
+        "url": "https://github.com/libarchive/libarchive/blob/b6b3053178ebe6ae86a3ff131c3a2a685d002213/libarchive/test/test_read_format_zip_zipx_encrypted.c",
+        "upstreamGitBlobSha1": "a0a431fb3eecee38f74bb37e57610ede34c09c34",
+        "declaredBytes": 9733,
+        "excerpts": [
+          {
+            "firstLine": 28,
+            "lastLine": 40,
+            "content": "static const char *password = \"test_password_zipx\";\n\n/* 512 bytes of test data — large enough to exercise decompression. */\nstatic const char file_data[] =\n    \"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz\\n\"\n    \"The quick brown fox jumps over the lazy dog. Pack my box with five\\n\"\n    \"dozen liquor jugs. How vexingly quick daft zebras jump! Bright\\n\"\n    \"vixens jump; dozy fowl quack. Jackdaws love my big sphinx of\\n\"\n    \"quartz. The five boxing wizards jump quickly. Amazingly few\\n\"\n    \"discotheques provide jukeboxes. Crazy Frederick bought many very\\n\"\n    \"exquisite opal jewels. We promptly judged antique ivory buckles\\n\"\n    \"for the next prize. Sixty zippers were quickly picked from the bag.\\n\";\nstatic const size_t file_size = sizeof(file_data) - 1;"
+          },
+          {
+            "firstLine": 153,
+            "lastLine": 187,
+            "content": "static void\ntest_encrypted_zipx(const char *compression_name, const int streaming_entry)\n{\n\tstruct archive *a;\n\tstruct archive_entry *ae;\n\tsize_t used;\n\tsize_t buffsize = 1000000;\n\tchar *buff;\n\n\tbuff = malloc(buffsize);\n\tassert(buff != NULL);\n\n\t/* ---- Write encrypted zipx archive ---- */\n\tassert((a = archive_write_new()) != NULL);\n\tassertEqualIntA(a, ARCHIVE_OK, archive_write_set_format_zip(a));\n\tassertEqualIntA(a, ARCHIVE_OK, archive_write_add_filter_none(a));\n\n\tif (ARCHIVE_OK != archive_write_set_options(a,\n\t\t\t\"zip:encryption=aes256\")) {\n\t\tskipping(\"This system does not have cryptographic library\");\n\t\tarchive_write_free(a);\n\t\tfree(buff);\n\t\treturn;\n\t}\n\n\tif (ARCHIVE_OK != archive_write_set_options(a, compression_name)) {\n\t\tskipping(\"%s is not supported on this platform\", compression_name);\n\t\tarchive_write_free(a);\n\t\tfree(buff);\n\t\treturn;\n\t}\n\n\tassertEqualIntA(a, ARCHIVE_OK, archive_write_set_passphrase(a, password));\n\tassertEqualIntA(a, ARCHIVE_OK, archive_write_set_options(a, \"zip:experimental\"));\n\tassertEqualIntA(a, ARCHIVE_OK, archive_write_open_memory(a, buff, buffsize, &used));"
+          }
+        ]
+      },
+      {
+        "path": "libarchive/test/test_read_format_zip_ppmd8_multi.zipx.uu",
+        "url": "https://github.com/libarchive/libarchive/blob/b6b3053178ebe6ae86a3ff131c3a2a685d002213/libarchive/test/test_read_format_zip_ppmd8_multi.zipx.uu",
+        "upstreamGitBlobSha1": "6fadcea64931120509e72032d5bad405ffb6707f",
+        "declaredBytes": 5020,
+        "excerpts": [
+          {
+            "firstLine": 1,
+            "lastLine": 1,
+            "content": "begin 644 test_read_format_zip_ppmd8_multi.zipx"
+          }
+        ]
+      }
+    ],
+    "copyrightSource": {
+      "path": "COPYING",
+      "url": "https://github.com/libarchive/libarchive/blob/b6b3053178ebe6ae86a3ff131c3a2a685d002213/COPYING",
+      "excerpt": "The libarchive distribution as a whole is Copyright by Tim Kientzle\nand is subject to the copyright notice reproduced at the bottom of\nthis file.\n\nEach individual file in this distribution should have a clear\ncopyright/licensing statement at the beginning of the file.  If any do\nnot, please let me know and I will rectify it.  The following is\nintended to summarize the copyright status of the individual files;\nthe actual statements in the files are controlling.\n\n* Except as listed below, all C sources (including .c and .h files)\n  and documentation files are subject to the copyright notice reproduced\n  at the bottom of this file.\n",
+      "interpretation": "本项目总许可说明以单文件声明为准；所读test_read_format_zip.c有Tim Kientzle/Michihiro Nakajima BSD式声明。没有合格原生ZIP分卷候选，不据此声称未读binary许可已证明。"
+    },
+    "candidateCounterexample": "test_read_format_zip_ppmd8_multi.zipx.uu的begin行是单文件.zipx；相配C测试打开一个refname并枚举smartd.conf/ts.conf/vimrc，extract_one按完整长度read并比CRC。multi是多个entry，不是原生多个卷。测试目录仅见此类多entry ZIPX命名，没有找到本轮所需成对.z01/.zip候选。",
+    "zipReaderBoundary": "archive_read_support_format_zip.c:786-788明确其该路径不处理multi-volume Zip files；不把libarchive当标准ZIP分盘独立reader。此为固定commit静态事实，不扩为全版本/所有库结论。",
+    "unrelatedCandidate": "test_archive_read_open_filenames_split_uaf的原件名是两个.tar；单卷encrypted ZIPX测试密码是ASCII test_password_zipx，均不能替代中文密码原生ZIP分卷。"
+  },
+  "execution": "只运行Python find_spec/metadata与只读文件哈希/命令查询；没有执行归档程序/模块解压，没有下载binary、uu解码、clone/install、测试/build/ADB/NAS/Git/Graph，无新Freeze。"
+}

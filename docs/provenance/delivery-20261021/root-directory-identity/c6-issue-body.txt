@@ -1,0 +1,27 @@
+## 问题与影响
+
+在配置的 SMB 根目录中，压缩确认等调用无法取得真实父目录身份：Native 对请求路径空串或 `/` 返回合法的 `name=""`、数值 `type=2` 目录信息，Repository 的通用名称校验却将其拒绝为 PROTOCOL。非根目录可正常取得身份。本问题不属于压缩密码所有权或 TXT 保存授权的根因。
+
+## 当前证据与范围
+
+- Git 基线：`codex/tl-perf-01-stage1-20260903`，HEAD 与上游均为 `32db9a0440f7a5ba237477dafdacb7399239a961`；问题定位于当前尚未提交的交付工作区，不能把该 HEAD 当作包含全部 WIP 的源码身份。
+- 当前 Repository SHA-256：`7487FB165FA1223E1758667A625A6133565AFE25B8952A7DB20B698FE7A2EBF4`。
+- Native `smb_stream.cpp` 从请求 path 提取 basename；空串和 `/` 的 basename 均为空，`smb_text_codec.cpp` 原样编码该 name。Repository `statWithResult → parseEntry` 首先拒绝空 name，`captureDirectoryIdentity` 因而返回 PROTOCOL。
+- S3 的 `matrix-01` 共62项中7项在根身份查询后不能继续；随后真实 Repository 现状控制证明根空名为 PROTOCOL、合法非根为 OK。该控制不是根功能通过，S3 的最终82项定向和1173项完整 JVM 也不关闭本问题。
+- 新独立范围：`X-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1`；Freeze：`C5-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1`。计划及作者外计划审核0C/0R已完成，Local C4可实施，条件冻结记录SHA-256 `AD7F31D35603591F920396EE847D96AB8535D84425797E3B2C7646FA7F3A151A`。执行仍须先关闭S3正式文档门并交接唯一writer。
+
+## 冻结整改边界
+
+仅修改 `SmbRepository.kt` 的根 stat 调用上下文和私有解析：请求原 path 精确为空串或 `/`、name 真正为空字符串且原始 type 为 Int 2 时，接纳并保留空名。目录列表、非根 stat、空白或非法名称、错误类型、身份和时间字段及破坏性根路径保护保持严格。Native、JNI、公共API、第三方和恢复格式不改。
+
+测试仅限 `SmbRepositoryTest.kt` 与 `FileBrowserCompressionSubmissionTest.kt`。原始计划、计划独审和条件冻结位于本地项目 `tmp/data/delivery-20261021/root-directory-identity/`，正式归档路径为 `docs/provenance/delivery-20261021/root-directory-identity/`；当前尚未推送，不能声称远端已包含这些文件。
+
+## 验收与剩余门
+
+- [ ] 在原生产源码取得真实根身份期望 OK、实际 PROTOCOL 的行为 RED，保留原始结果和精确源码身份。
+- [ ] 空串与 `/`、空与非空配置 subpath 均精确保留目录 index/storage；真实根压缩确认只接收一次，原密码和选项有效至任务终态，取消和迟到零提交。
+- [ ] 非根空名、目录列表空名、非明确 Int2 类型、非法名、缺失身份、文本及破坏性根目标继续拒绝；正常非根和原归档根兼容控制保持。
+- [ ] 新定向及同源完整 JVM、Debug构建/签名/包内Native来源、CodeGraph同步、独立代码/证据复审和文档门完成。
+- [ ] 后续指定设备上当前构件的真实验证完成。当前设备未执行，不重放旧诊断预算，不清SMB配置、Registry或用户媒体。
+
+目前尚未实施；GATED_CANDIDATE_SHA=NOT_CREATED，RC/Final未完成。C6问题建立不授予commit/push、RC、发布或关闭Issue；Issue仅在现行C15最终集成门满足后关闭。

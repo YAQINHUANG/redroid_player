@@ -1,0 +1,3571 @@
+{
+  "schemaVersion": 1,
+  "planId": "WHOLE-SOFTWARE-DEVICE-TEST-DRAFT-20261022-V1",
+  "language": "zh-CN",
+  "createdOn": "2026-10-22",
+  "status": "NON_EXECUTABLE_DRAFT_PENDING_ALL_SOFTWARE_COMPLETION_INDEPENDENT_REVIEW_AND_ROOT_ADMISSION",
+  "executeNow": false,
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-22",
+      "change": "并行准备完整软件整改后的设备矩阵与提示词；不实施、不派发、不授Freeze。"
+    }
+  ],
+  "intent": "软件全部整改后使用现有测试体系完成全量Redroid与实际适用真机验证；本草案不因待测细节改生产或扩新功能。",
+  "authorBoundary": {
+    "onlyNewFiles": [
+      "tmp/data/delivery-20261021/whole-software-device-test-plan/plan-v1.json",
+      "tmp/data/delivery-20261021/whole-software-device-test-plan/agent-prompt-template-v1.txt"
+    ],
+    "productionOrTestEdits": false,
+    "testsBuildDevicesGitGraphDownloadDelegation": "NONE",
+    "reviewAndFreeze": "作者不自审、不授Freeze；最终作者外独审和Root准入待后续",
+    "activeWriter": "Native/Main/Repo/TextSaveCoordinator相关5file仍在High窗口；未读取这些文件作为最终源码身份。其当前实现状态/行号/1927清单/工件不在本草案认证。"
+  },
+  "instructionPrecedence": {
+    "currentUserOverride": "按最新用户AGENTS使用原生终端/rg；不自动初始化或同步CodeGraph，保留已有.codegraph。",
+    "deviceOverride": "用户当前明确覆盖mesh端点的旧禁止名单，只限Root精确绑定且可达mesh5551/5555/5556；LAN192.168.192.159:5555仍永久只读。旧脚本若拒mesh5555须在Root已审范围对齐，不能用Override绕过。",
+    "legacyMatrix": "复用docs/design/15与Timeline RT矩阵的合理场景；其中V1不提供复制移动等历史限制以现行交付范围为准。旧Timeline交互说明与当前冲突时，以现冻结Canvas A/真实Surface/视频优先合同为准。"
+  },
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+      "sha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/PROJECT-AGENT-OVERLAY.md",
+      "sha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/design/06-产品需求规格PRD.md",
+      "sha256": "90BB0694E92503102C94C405DDF007D22F438589C655B79F3FAD5F8C5AF571B2",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/design/07-固定中线时间线交互规格.md",
+      "sha256": "32DA249A4CAD430D1253AF14E31573D91057822FEFB27D258C2CE6F2A801E763",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/design/15-测试矩阵.md",
+      "sha256": "E17A044B09110FBF87F73D1C9C115C69013047908375D7129D64860E64BDD827",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+      "sha256": "773FF61BC13D1940B530086FD5E326A1502BEC797BDCEDBB5AEFFA2FEB54B49A",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": ".ai/handoffs/c5-requirements-architecture-plan-freeze.md",
+      "sha256": "EB22F2F044FB9DE9505D5F716FF663321BB481AE27FC038518FCDBF22D17F547",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": ".ai/handoffs/c5-implementation-scope-x.md",
+      "sha256": "77C6A9D47B48390880E77C1351B7B60AA3B5A9C4936AB56A5E08445955F48F31",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/timeline-realtime-rendering-architecture-v2.md",
+      "sha256": "19816DD29987462CEF6A43E3C506885E4DB1B254AF0479F2366A63A760745318",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/timeline-realtime-rendering-development-plan-v2.md",
+      "sha256": "E7C5AAB2A58C636192E10724417259E270892BEB8A95A4B52063BB43FCA3C44C",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "docs/timeline-realtime-rendering-test-plan-v2.md",
+      "sha256": "51FD65BB8703B09EC9C292E4C1A9A3E9DA09BDB07059F2FDD456110A2A1A7CB7",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/remaining-local-software-inventory-v1.json",
+      "sha256": "ED0C856507395E7130FCCF324C62806004C58059680D9D6461628DC395F63B44",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json",
+      "sha256": "0A38783B1393D8B5CFB618B544E2C24FBC7150C0E564840C6FA599F63EECEC88",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/candidate-identity/plan-v1.json",
+      "sha256": "483CFBF70135B9A18C2641E3AA6729AADFE1DB747897270F8C9A24BA3F7FCB6D",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-feature-coverage/plan-v3.json",
+      "sha256": "C04650CF9D40ACED2197DF78FB53440D49A8E2CB8FDE715338F25DFFBE233AB8",
+      "use": "AUTHORING_AS_OF_ONLY_NOT_FINAL_CANDIDATE_BINDING"
+    }
+  ],
+  "plannedAuthorities": {
+    "delivery": "C5-DELIVERY-REMEDIATION-20261011-32db9a04-V1及现行S3→S4→S5→S6补充",
+    "timeline": "C5-TL-REALTIME-RENDER-V2-CANVAS-A-20260827-4d779f3d-V1；仅1/2/3/4/5/6/9/10；每片仍有自身门",
+    "fault": "remaining-fault-software/plan-v3仅计划参考；19 injector+8 verifier+1隔离须真实实现/测试/独审/Freeze后才设备",
+    "testChat": {
+      "threadId": "01a15cfc-bf49-7ce3-b509-a635b4cd12ba",
+      "intendedModel": "Luna 6 max，实际调度时Root核对",
+      "dispatch": "NOT_DISPATCHED_TEMPLATE_ONLY"
+    }
+  },
+  "finalBinding": {
+    "softwareCompletion": "PENDING_ROOT_VERIFIED_ALL_SCOPE_CLOSURE",
+    "sourceBranch": "PENDING",
+    "sourceCommit": "PENDING",
+    "sourceTree": "PENDING",
+    "worktreeSnapshotManifestSha256": "PENDING",
+    "reviewSha256": "PENDING",
+    "gatedCandidateSha": "PENDING_NOT_CREATED_BY_THIS_DRAFT",
+    "nativeBuildAndDependencyManifestSha256": "PENDING",
+    "allApks": "PENDING",
+    "abi": "PENDING_FINAL_SUPPORTED_ARTIFACT_ACTUAL_CHECK",
+    "signature": "PENDING",
+    "actualAdbAndRunnerCliSha256": "PENDING",
+    "fixtureManifestSha256": "PENDING",
+    "testPlanReviewSha256": "PENDING",
+    "deviceGoManifestSha256": "PENDING",
+    "finalCasesAndVariantManifestSha256": "PENDING",
+    "specificHookImplementation": "PENDING_NOT_ASSUMED_FROM_PLAN_METHOD_NAMES"
+  },
+  "minimalEntry": [
+    {
+      "step": "E0",
+      "action": "Root在全部已批准软件整改（含Timeline冻结软件能力、19/8/隔离、必要UI及S7/S8）完成后，锁实际commit/tree或明确HEAD_PLUS_WORKTREE_SNAPSHOT、独审与当前来源；作者外审核本草案。缺项继续NOT_RUN，不制造先设备后补软件。"
+    },
+    {
+      "step": "E1",
+      "action": "Root绑定最终QA app/test、无seam Candidate、Benchmark与正式Release各自来源/签名/版本/ABI，和真实CLI/fixture/variant清单；当前身份全PENDING，不能选旧APK或latest。"
+    },
+    {
+      "step": "E2",
+      "action": "仅Root明确GO后逐端只读身份/状态前验；主mesh5556为首执行端。既有SMB配置/Registry/原8授权恢复不变；旧恢复未闭合则只按既有正常机制/独立安全范围处理，写测试保持BLOCKED。"
+    },
+    {
+      "step": "E3",
+      "action": "R1/typedJNI/QA后端及owned数据门通过后，按G1→G2→G3→G4→G5精确QA故障链串行；每个kill/cross另有本轮专门RootGO。Candidate隔离+跨工件通过后以无seamCandidate跑全部非注入产品矩阵。"
+    },
+    {
+      "step": "E4",
+      "action": "Canvas A只运行冻结1/2/3/4/5/6/9/10对应矩阵；正式benchmark固定模式，降级另测；人工双指/80GB/HWC不能冒名。"
+    },
+    {
+      "step": "E5",
+      "action": "主mesh5556适用必需项目通过并Root准入后，将同一合格新无seam包逐个安装到可达且兼容mesh5551/5555/5556，逐端回读SHA并独立烟测；实体Android仅兼容ABI/对应来源工件且实际人工证据才记该级别。"
+    },
+    {
+      "step": "E6",
+      "action": "测试会话返回case级结果、工件SHA/证据路径给Root；Root处理复审/修复和必要重测，后续RC/Release/C14/C15各自绑定，不由测试agentmerge或发布。"
+    }
+  ],
+  "COMMON_ENTRY_GATES": [
+    "软件/hook/runner/19+8+隔离均已实现并有当前输入本地证据、作者外0C/0R及Root最终GO；本草案不授予实现或执行。",
+    "真实serial-user-AndroidID摘要-boot-package-version-certificate-ABI与实际base APK SHA逐端核对；同IP/端口号/boot不能代替实例身份。",
+    "真实写场景前：既有恢复可信终态、现行要求的可信空Registry/idle与配置/root身份、typedJNI及QA backend门；正常旧8恢复授权不等于手清授权。",
+    "NAS只在codex-delivery-20261013内本轮新owned子夹具；逐层规范化路径/根/父identity/storage，拒绝reparse/越界/既有同名接管和未知对象。",
+    "安装仅Root批准兼容同签名递增新包install-r；禁止uninstall/pm clear/-d、覆盖SMB配置、清Registry/key或恢复注册表、用户媒体写删、重启系统/容器/服务、杀用户进程。",
+    "所有ADB显式-s；禁connectedAndroidTest或通配多端；每个命令记录真实argv/timeout/exit；使用已测试传参，不以PowerShell $Args/$args为参数容器。",
+    "19故障中的kill仅本轮新owned QA PID，READY/case/phase/PID-startTicks匹配且Root专门GO才执行一次；其他进程/设备重启仍禁止。无此准入，kill/verifier子例NOT_RUN。",
+    "每case先绑定合法fixture及预期输出，再执行业务；不把fixture/Oracle/注册失败当产品FAIL；未启动NOT_RUN，已启动证据不足UNKNOWN，Deferred保留原因。"
+  ],
+  "deviceMatrix": [
+    {
+      "role": "PRIMARY_MESH_5556",
+      "candidateSerial": "100.89.227.112:5556",
+      "actualSerial": "PENDING_ROOT_FRESH_BINDING",
+      "writes": "RootGO且全部数据门满足后的owned新夹具",
+      "sequence": "所有主矩阵先此端"
+    },
+    {
+      "role": "FOLLOWUP_MESH_5551",
+      "candidateSerial": "100.89.227.112:5551",
+      "actualSerial": "PENDING_REACHABILITY_AND_IDENTITY",
+      "writes": "仅主端通过后同一合格新包、逐端Go与owned场景",
+      "unreachable": "NOT_RUN_THIS_ENDPOINT"
+    },
+    {
+      "role": "FOLLOWUP_MESH_5555",
+      "candidateSerial": "100.89.227.112:5555",
+      "actualSerial": "PENDING_REACHABILITY_AND_IDENTITY",
+      "writes": "用户当前mesh授权，不映射LAN5555；root对齐旧runner名单后",
+      "unreachable": "NOT_RUN_THIS_ENDPOINT"
+    },
+    {
+      "role": "FOLLOWUP_MESH_5556",
+      "actualSerial": "PENDING_ROOT_INVENTORY",
+      "writes": "同一主端无需重复安装；其他同端口实例不能据端口授权",
+      "unreachable": "NOT_RUN_THIS_ENDPOINT"
+    },
+    {
+      "role": "LAN_REFERENCE",
+      "serial": "192.168.192.159:5555",
+      "writes": "FORBIDDEN_ALWAYS",
+      "tests": "只读参考，永不install/stop/clear/改配置/媒体写"
+    },
+    {
+      "role": "PHYSICAL_ANDROID",
+      "serial": "PENDING_USER_DEVICE_AND_ROOT_SCOPE",
+      "abi": "PENDING_COMPATIBLE_ACTUAL_ARTIFACT",
+      "tests": "人工双指/真实输入/兼容性只认实际实体证据；x86_64包不装到ARM后宣称通过",
+      "notRun": "无兼容实体设备或人类实际交互则对应项NOT_RUN"
+    }
+  ],
+  "artifactLevels": [
+    {
+      "level": "Debug",
+      "use": "诊断/功能反馈",
+      "identity": "独立SHA/Native/签名/版本/ABI",
+      "limit": "不等Release/正式候选；旧split4046不得低版本替换"
+    },
+    {
+      "level": "QA",
+      "use": "真实故障能力与seam阳性",
+      "identity": "app+test同证书、最终源/Native宏/DEX/JNI、runner与固定能力清单",
+      "limit": "不能替代无seam产品/性能发布证据"
+    },
+    {
+      "level": "Candidate",
+      "use": "无seam跨工件及完整非注入产品",
+      "identity": "当前最终源码/本轮重编第一方libplayer、来源输入→受控strip→APK lib条目链；APK实际ABI/证书/递增code",
+      "limit": "QA能力严格缺失；只是候选不自动GATED"
+    },
+    {
+      "level": "Benchmark",
+      "use": "同源release-like固定模式性能",
+      "identity": "实际构建task/版本/manifest/profileable/instrumentation/可用指标；若工具未实现则NOT_RUN",
+      "limit": "不等正式Release；不混自动quality drift"
+    },
+    {
+      "level": "ReleaseCheck",
+      "use": "构建/无seam/ABI检查",
+      "identity": "unsigned或signed如实记录",
+      "limit": "UNSIGNED_RELEASE_CHECK_ONLY不能分发"
+    },
+    {
+      "level": "SignedRelease_RC_Final",
+      "use": "正式交付和最终用户验收",
+      "identity": "当前Review/Fix SHA→tree→构建→实际APK/Native/ABI/签名→已装回读；RC_ACCEPTANCE_CONTRACT/C14/C15独立",
+      "limit": "缺签名连续性或Final变更重新必要门，不卸载清数据迁就签名"
+    }
+  ],
+  "provenanceRequirements": [
+    "Root最终源commit/tree或不可变工作树快照与完整文件manifest；当前活跃1927/S4源仅PENDING，不把本草案绑定到写窗中间态。",
+    "第一方Native需按最终S8合同本轮从冻结源码重编；QA含seam与Candidate/Release无seam分别来源，Host SDK不当Android Native。",
+    "每个.so/ELF ABI/DT_NEEDED/JNI与APK ZIP条目逐项；源输入→NDK输出→受控strip→APK→设备实际映射/安装回读能串联。预编第三方记录input hash/可证commit/toolchain/license，不伪称全部最新重编。",
+    "真实包名、versionName/versionCode、debuggable、签名证书摘要、APK SHA、ABI及test runner唯一；x86_64限定若仍有效则只测兼容端。Release签名/合规缺项保留外部条件。",
+    "变更候选源码/依赖/资源/Native/APK/证书/runner/fixture或metric合同使受影响证据失效；同名重建、历史SHA与其他端测试不可顶替。"
+  ],
+  "thresholds": [
+    {
+      "id": "PRD-READ",
+      "source": "docs/design/06-产品需求规格PRD.md 性能目标",
+      "value": ">=300Mbps持续真实读取",
+      "qualification": "PRD目标；需真实远端bytes/可信时窗，不用链路标称峰值"
+    },
+    {
+      "id": "PRD-PREVIEW",
+      "source": "同PRD",
+      "value": "命中<=100ms；未命中<=500ms低分辨率，最终精帧异步替换",
+      "qualification": "请求接受→实际显示端点；scrcpy链路延迟与不可证明部分单列"
+    },
+    {
+      "id": "PRD-SEEK",
+      "source": "同PRD",
+      "value": "最终误差<=1实际视频帧间隔，或明确标记无法精确确认",
+      "qualification": "POSITION_CONFIRMED不等匹配视频帧；视觉精度不证时UNKNOWN/人工项待测"
+    },
+    {
+      "id": "TL-CANDIDATE-SLO",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:135-155",
+      "value": {
+        "jankDeltaPpMax": 0.5,
+        "deadlineMissPercentMax": 1,
+        "videoDropDeltaPpMax": 0.1,
+        "clockErrorMsMax": 50,
+        "resyncMsMax": 250
+      },
+      "qualification": "原文为候选数值；噪声基线和最终Freeze是否升级硬阈值PENDING。可信视频分母/工具版本不可缺。"
+    },
+    {
+      "id": "TL-HARD-ZERO",
+      "source": ".ai/handoffs/c5-requirements-architecture-plan-freeze.md:64-73及TL测试合同",
+      "value": "PLAYING/PINCH_ACTIVE timeline disk/SMB/decode/screenshot/seek=0；第一有效Pinch与播放恢复前active/callback/headless open=0，完整matching ack/settled",
+      "qualification": "unavailable不等0；Native cancel返回不能当SMB close/session release"
+    },
+    {
+      "id": "TL-MEMORY",
+      "source": "PRD V13与Timeline测试合同4.8/Stage9",
+      "value": "不得持续增长/持续可归因allocation；5min稳态slope近零；压力只降Timeline/headless",
+      "qualification": "具体byte/RSS/allocation slope/滞回窗口数值尚须目标基线与最终Freeze，不编MB/秒阈值；不改主cache/decoder/硬解/质量/Surface。"
+    },
+    {
+      "id": "TL-SAMPLE",
+      "source": "Timeline测试合同15/16",
+      "value": "短场景至少10有效iterations、至少3轮换；30min场景至少3有效run；soak2–4h至少1完整run，发布建议2顺序；无效run另计",
+      "qualification": "OFF_FIXED→A与A→OFF轮换，B不在scope；所有实际数量/排除原因保留。"
+    }
+  ],
+  "fixtureCatalog": [
+    {
+      "fixtureId": "DEVICE",
+      "name": "真实端点状态",
+      "definition": "不创建/改系统配置；Root逐端只读读取serial/user/AndroidID摘要/boot/ABI/包/签名/当前进程；不以同boot认同一实例。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "PACKAGE",
+      "name": "最终工件集合",
+      "definition": "Debug诊断、QA app/test、无seam Candidate、release-like Benchmark、unsigned ReleaseCheck、已签Release/RC分别manifest，所有实际路径/bytes/SHA/版本/签名/ABI待Root绑定。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "OWNED",
+      "name": "唯一授权NAS根",
+      "definition": "只在已授权codex-delivery-20261013内新建<runUUID>/<case>/parent/task；逐级确认server/share/root/index/storage及owner ledger；既有同名目录拒绝接管。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "RECOVERY_OLD",
+      "name": "原8笔旧任务与合法保留记录",
+      "definition": "只引用原账本/授权，不能复制成测试记录或手清；正常恢复原授权仍有效，可信终态/合法保留和阻断分别记录。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "BROWSE",
+      "name": "可丢弃混合目录",
+      "definition": "owned下含2层中文/空格/符号目录，合法视频、TXT、归档、空文件/空目录和不同size/mtime条目；完整原始manifest/hash。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "MEDIA",
+      "name": "只读可控样本集",
+      "definition": "owned副本或明确只读授权样本，MKV/MP4/TS/M2TS/AVI及最终支持codec/音轨/字幕；时间码/帧号烧录，记录真实fps/码率/色彩，不能仅改扩展名。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "MEDIA_LOCAL_1080",
+      "name": "1080p时间码",
+      "definition": "同一合法本地样本bytes/time range，固定输出/刷新/locale/layout；样本与预期帧号manifest待绑定。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "MEDIA_LOCAL_4K",
+      "name": "4K本地",
+      "definition": "合法4K HEVC只读样本足以完整30min，非80–100GB替身；真实fps/decoder能力记录。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "MEDIA_SMB_4K",
+      "name": "4K SMB",
+      "definition": "相同媒体在授权owned NAS只读源；具有真实高码率/足够时长，记录cold/hot与实际远端bytes，吞吐不可用时不能猜300Mbps。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "MEDIA_80GB",
+      "name": "80–100GB真实Remux",
+      "definition": "保留真实size/SHA/30min及Seek要求；本草案DEFERRED，不生成、不下载、不以短片或sparse替代。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "QUEUE",
+      "name": "双目录队列",
+      "definition": "A含3个独立可丢弃带可见A1/A2/A3标识短片，B含B1/B2，不同排序可核；单独empty/末项fixture，所有可删对象owned。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "TRANSFER",
+      "name": "复制移动目录树",
+      "definition": "owned/src/dst中固定伪随机二进制、中文多级名、空文件/目录、同名不同SHA和不兼容目录；跨根两端均须已有配置且授权owned。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "TRASH",
+      "name": "已有回收能力",
+      "definition": "只复用当前明确配置且已验证同共享回收路径；只有回收实际对象也在授权owned边界才运行写恢复；否则对应case NOT_RUN，不改设置。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "INTENT",
+      "name": "临时授权文件",
+      "definition": "本轮新建ContentProvider/file/http/https合法微小fixture，撤销仅本轮临时授权；无凭据URL；无网络/合法来源时对应NOT_RUN。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "PASSWORDS",
+      "name": "合成密码类别",
+      "definition": "无密码、ASCII、BMP中文、中文ASCII含空格符号；非BMP/1024边界仅既有冻结支持表需验时展开，不发明NUL/孤立代理对语义。只存secretRef/码元类别，实际合成值不进日志。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "ARCHIVE_CONTENT",
+      "name": "可回环归档内容",
+      "definition": "固定伪随机源强制跨至少3卷，含中文多级名、空文件/目录；记录每源SHA与路径。Creator只作为可信fixture来源，不扩新格式/产品开关。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FORMAT_ARCHIVES",
+      "name": "合法格式/原卷集",
+      "definition": "7z单/原始.001+至少3原卷、合法ZIP及RAR支持变体；密码/中文密码/头加密覆盖按实际格式能力。每组来源/工具版本/许可证/生成命令/卷顺序/逐卷SHA/独立预期输出；缺合法fixture即NOT_RUN，不下载。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "ARCHIVE_CONFLICT",
+      "name": "多条目冲突",
+      "definition": "至少两条原始归档entry，首条skip、后条nativeIndex验证；预置不同内容同名普通文件/目录、同根源自覆盖目标和parent/task重绑目录。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "ARCHIVE_LARGE",
+      "name": "真实>4GiB输入",
+      "definition": "实际非稀疏可读数据及完整SHA/足够空间/时长；可丢弃本轮owned对象。不得填满真实NAS或改变全局配额。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "TEXT",
+      "name": "中文文本授权",
+      "definition": "owned下UTF-8中文多行/空文本/实际支持BOM换行，A/B/C不同内容SHA；CREATE空址/已存在文件/目录；只操作本轮对象。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "SECOND_CLIENT",
+      "name": "第二独立SMB连接",
+      "definition": "同已配置认证的独立连接/句柄，凭据留原DAO/Keystore/Native；仅固定本轮owned rename/replace，记录无guard阳性能力控制，不停NAS/不改全局网络。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_FILES",
+      "name": "受限I/O故障",
+      "definition": "最终已审case级故障入口或只影响本轮owned会话/目录的权限/配额/断链方法，实际实现/入口PENDING；无安全方法NOT_RUN，不新搭框架。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "BENCHMARK",
+      "name": "冻结测量环境",
+      "definition": "同APK、同媒体bytes/区间、目标资源/温度/分辨率/刷新/locale/font/theme/布局/网络；正式task/tool版本及噪声基线待Root锁，测量trace仅本例。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "PRIVATE_REGISTRY_IO",
+      "name": "独立app-private IO失败",
+      "definition": "本轮唯一自有路径以文件占应为目录的父路径，触发真实FileChannel错误；绝不改真实App Registry/key或用chmod假设root权限失败。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_MARKER_PAIR",
+      "name": "真实可信marker配对",
+      "definition": "本轮独立owned token/目录中真实WRITING/授权marker阳性，tamper固定尾字节、等长配对复制/连续代次重放分别固定capability；不改Registry/HMAC/generation。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_WRITING",
+      "name": "授权后missing",
+      "definition": "正常本轮WRITING及真实marker后只用已有受限remove删除该本轮marker，预期Native3；不删除用户/历史marker。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_GUARD",
+      "name": "真实guard相位",
+      "definition": "本轮owned parent/task+兄弟重绑目录、真实归档请求与至少两卷旧目标用于backup/final；两个独立连接；必须phase真实命中，非假temp/假事务。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_EMPTY_TEMP",
+      "name": "首次真实空temp",
+      "definition": "真实CREATE_EXCLUSIVE成功后任何write/授权前暂停；原WRITE-only handle保留，stat_handle identity/size0；expected空SHA与远端checkpoint未观察分开。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_PARTIAL_TEMP",
+      "name": "首次真实写前缀",
+      "definition": "单卷无密码COPY、至少4096字节合成输入；只接受首次offset0/requested<=32实际成功前缀且size=actual/无后续seek写；checkpoint真实远端SHA未观察。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_MULTIVOLUME_OVERWRITE",
+      "name": "多卷事务旧目标",
+      "definition": "至少两卷具有完整旧identity/SHA的新owned归档目标、真实PREPARED；分别part-backup/tail-before-first/first-before-COMMITTED精确phase。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_COMMITTED",
+      "name": "真实COMMITTED未清理",
+      "definition": "同真实创建链完成COMMITTED write+authorize而backup未cleanup；记录最终归档及各残留identity/SHA。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_REMOTE_CLEANED",
+      "name": "远端marker已删/Registry仍在",
+      "definition": "停在原remove成功后JNI返回前，不能用backup cleanup假冒；记录真实无marker与可信单记录，不手写状态。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    },
+    {
+      "fixtureId": "FAULT_PREPARED_CANDIDATE",
+      "name": "跨工件PREPARED",
+      "definition": "QA最后生成真实PREPARED+authorize，保留精确期待清单；Candidate只生产路径自动恢复，安装/签名/firstInstallTime/配置/Registry逐字段核对。",
+      "manifest": "PENDING_ROOT_BINDING",
+      "createdByPlanAuthor": false,
+      "cleanupPolicy": "仅本轮owned且完整ledger/当前身份/SHA相符才可按case收尾；未知/历史/外部对象永不接管或递归删除。"
+    }
+  ],
+  "faultSoftwareGate": {
+    "status": "NOT_COMPLETE_AS_OF_ASSIGNMENT_PENDING_NEW_IMPLEMENTATION_AND_BINDING",
+    "required": {
+      "injectors": 19,
+      "verifiers": 8,
+      "candidateIsolation": 1
+    },
+    "sourcePlan": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json",
+    "groups": "G1 tamper→G2 INLINE→G3 HANDSHAKE→G4 KILL→G5 CROSS；沿原有限runner，不新造通用框架",
+    "deadlinesFromExistingPlan": "设备/快照30s、install180s、READY120s、握手180s、kill10s、PID消失15s、injector收尾30s、正常再进入60s、verifier180s；watchdog110/160/170s。最终Root绑定原合同后使用，不在草案重新授预算。",
+    "automaticRecovery": "新PID/新时间窗连续捕获，唯一可归属本轮记录+原生日志+Native响应+目录/Registry共同验证；不用第二次手动recover的NOT_FOUND顶原自动恢复。",
+    "checkpointProtocol": "#12/#13按原v3严格区分预期SHA、checkpoint未实测SHA与restart后真实内容SHA；完整g4CheckpointEvidenceProtocol通过sourcePlan引用，具体hook实现仍PENDING。",
+    "currentCases": "下列方法名/相位只来源已审计划，不证明现已实现、行号仍准或工件可用。"
+  },
+  "cases": [
+    {
+      "caseId": "ENTRY-01",
+      "module": "entry",
+      "name": "候选身份与原位升级保数据",
+      "fixtureIds": [
+        "DEVICE",
+        "PACKAGE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "只读核实际安装包/versionCode/证书/ABI/firstInstallTime、配置和安全数据摘要；Root批准后对主mesh5556使用绑定的合格新包正常install -r并回读。",
+      "realObservations": "已装base APK实际SHA/包名/证书/版本/ABI；升级前后firstInstallTime、配置数量/摘要、历史/偏好/Registry可信性；不导出密钥或正文。",
+      "passCriteria": "安装包与Root绑定完全一致，版本不降、签名连续；配置/历史等按既有迁移契约保留，无重建key/Registry；仅 Debug/QA/Candidate 对应等级结论。",
+      "notRunWhen": [
+        "签名连续性或升级版本策略未冻结；禁止uninstall、pm clear、install -d及低版本split替代。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "notRun": [
+        "签名连续性或升级版本策略未冻结；禁止uninstall、pm clear、install -d及低版本split替代。"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "ENTRY-02",
+      "module": "entry",
+      "name": "旧8笔正常恢复与安全写测试准入",
+      "fixtureIds": [
+        "RECOVERY_OLD",
+        "DEVICE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "保留既有记录；仅经Root现行正常进入范围启动/观察原机制恢复，不手动删记录或补签；按真实批次终态做只读后验。",
+      "realObservations": "真实当前PID/startTicks/新时间范围恢复事件、Native结果/残留、可信Registry及配置稳定性；旧UNKNOWN/一次预算单列。",
+      "passCriteria": "只将本次实际可归属结果记录为恢复/保留；写矩阵需可信终态与符合现行空闲/空Registry门。合法保留但阻断写测试时明确BLOCKED，不能称恢复成功。",
+      "notRunWhen": [
+        "原正常进入/只读marker范围不足时等待Root技术准入，不能重置历史budget或擅自再次启动。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "notRun": [
+        "原正常进入/只读marker范围不足时等待Root技术准入，不能重置历史budget或擅自再次启动。"
+      ],
+      "cleanupPolicy": "CLEANUP_2",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "ENTRY-03",
+      "module": "entry",
+      "name": "production typed JNI与QA隔离准入",
+      "fixtureIds": [
+        "PACKAGE",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_SOFTWARE_IMPLEMENTED",
+        "ROOT_EXACT_JNI_CASE_GO"
+      ],
+      "actions": "使用原已存在、最终绑定的productionTypedJniContract入口进行精确单例；对QA backend按其已审窄能力完成本轮owned marker阳性/阴性控制。",
+      "realObservations": "真实类/runner/ABI/classloader/Native映射与响应字段；测试方法实际开始/结束且无skip；同handle读写/拒绝控制与close。",
+      "passCriteria": "真实JNI合同和本轮QA后端读写权限/guard均与冻结来源相符；Host/编译/历史PASS不能替代。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "requires": [
+        "FAULT_SOFTWARE_IMPLEMENTED",
+        "ROOT_EXACT_JNI_CASE_GO"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "ENTRY-04",
+      "module": "entry",
+      "name": "主端通过后分发同一合格包到可达mesh端点",
+      "fixtureIds": [
+        "DEVICE",
+        "PACKAGE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "主mesh5556必需矩阵通过且Root批准分发后，分别探测并锁mesh5551/5555/5556身份，仅对兼容且可达者install -r同一合格无seam APK；逐端做启动/配置保留/fixture只读播放烟测。",
+      "realObservations": "每端精确serial、AndroidID摘要/user/boot/ABI、已装证书/version及回读APK SHA；不可达原始退出码。",
+      "passCriteria": "所有实际安装端点回读同一APK SHA，配置与媒体保留；不可达/ABI不兼容逐端NOT_RUN，不合并成多端PASS。",
+      "notRunWhen": [
+        "主5556未通过；runner仍拒绝新获授权mesh5555且尚未按独审范围对齐时，不用Override或伪装serial绕过。LAN192.168.192.159:5555始终只读。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "notRun": [
+        "主5556未通过；runner仍拒绝新获授权mesh5555且尚未按独审范围对齐时，不用Override或伪装serial绕过。LAN192.168.192.159:5555始终只读。"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "UI-01",
+      "module": "ui",
+      "name": "中文与首页/导航完整性",
+      "fixtureIds": [
+        "BROWSE",
+        "DEVICE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "在当前系统语言为en-US的设备观察文件首页、侧栏、设置、传输、播放器、错误和确认；进入owned中文多级目录、返回/面包屑、切换视图/排序/搜索。",
+      "realObservations": "真实UI XML+截图，搜索范围、条目数、路径层级、返回滚动锚点和错误文案。",
+      "passCriteria": "用户可见文案简体中文，技术名/文件名例外；搜索只过滤当前加载目录，刷新/切换不留旧结果；返回路径与滚动行为正确。",
+      "notRunWhen": [
+        "设备非en-US且无当轮改系统语言授权时，只执行当前语言部分；en-US专项NOT_RUN，不能改设置补证。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "notRun": [
+        "设备非en-US且无当轮改系统语言授权时，只执行当前语言部分；en-US专项NOT_RUN，不能改设置补证。"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "UI-02",
+      "module": "ui",
+      "name": "全软件最终UI需求逐项复验",
+      "fixtureIds": [
+        "BROWSE",
+        "MEDIA"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FINAL_UI_SCOPE_AND_SOFTWARE_COMPLETE"
+      ],
+      "actions": "Root在软件全部完成后绑定最终UI验收条目；逐一观察已冻结的透明背景、时间线底部位置和控制区高度等实际范围，覆盖横竖与可达状态。",
+      "realObservations": "最终UI scope/Freeze引用、截图、触控可达/遮挡与功能映射。",
+      "passCriteria": "仅按最终已批准UI合同判定，不用本草案发明尺寸/透明度或提前视为实现。",
+      "notRunWhen": [
+        "最终UI合同/具体量值仍PENDING；不得为本计划改UI。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_VISUAL_PLUS_MANUAL_CONFIRMATION",
+      "requires": [
+        "FINAL_UI_SCOPE_AND_SOFTWARE_COMPLETE"
+      ],
+      "notRun": [
+        "最终UI合同/具体量值仍PENDING；不得为本计划改UI。"
+      ],
+      "level": "REDROID_VISUAL_PLUS_MANUAL_CONFIRMATION",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "BROWSE-01",
+      "module": "browse",
+      "name": "本地/既有多SMB根浏览与类型/信息",
+      "fixtureIds": [
+        "BROWSE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "在已配置根只读浏览；仅owned目录新建的混合文件/中文特殊名夹具依次打开目录、属性、切根、刷新。",
+      "realObservations": "当前根/相对路径、类型图标、size/mtime与manifest；取消/错误后目录是否一致。",
+      "passCriteria": "文件/目录混合且属性/打开行为对应真实对象；不读写其他媒体或保存新凭据；文件夹错误可见。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "BROWSE-02",
+      "module": "browse",
+      "name": "新建/重命名/冲突与根边界",
+      "fixtureIds": [
+        "BROWSE",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "在owned/task新建中文目录/文件；同根重命名；对已存在名执行冲突/取消；尝试UI受限越界目标。",
+      "realObservations": "对象身份与SHA、实际提交次数、冲突/取消提示、被拒目标零变化。",
+      "passCriteria": "仅确认的owned对象变化；冲突与取消零误写，不穿越授权根、不把权限错误当不存在。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "PLAY-01",
+      "module": "playback",
+      "name": "格式/解码/音轨字幕与首帧",
+      "fixtureIds": [
+        "MEDIA"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "对manifest中合法MKV/MP4/TS/M2TS/AVI及H264/HEVC8-10bit/VP9/AV1可用组合逐文件播放；核实际解码路径、切音轨/字幕、暂停恢复。",
+      "realObservations": "每文件SHA/容器/codec/fps/HDR；decoder实际值/回退原因、Surface、首帧/音视频同步、音轨字幕选择与错误。",
+      "passCriteria": "支持组合可播放且无fatal/ANR；不支持硬件组合明确记录能力与稳定回退原因，不能切软解刷Timeline指标；解码不冒称音频透传/HDR显示。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "variantExpansion": "每个实际fixture container/codec/音轨/字幕组合生成独立case结果，缺合法样本NOT_RUN，不下载新依赖或以扩展名伪造格式。",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "PLAY-02",
+      "module": "playback",
+      "name": "速度/手势/进度与返回",
+      "fixtureIds": [
+        "MEDIA"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "在owned时间码视频使用0.5/0.75/1/1.25/1.5/2/3/4预设、上一/下一、进度拖动、视频横滑/双击/长按倍速，退出返回目录。",
+      "realObservations": "每次UI动作对应的当前媒体/命令/速度/时间与音频状态；任务栈和原目录。",
+      "passCriteria": "每项动作只发送对应当前媒体命令，冲突手势不双重seek；退出回到原目录，按产品合同恢复速度与状态。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "AUTOMATED_SUBSET_PLUS_MANUAL_GESTURES",
+      "level": "AUTOMATED_SUBSET_PLUS_MANUAL_GESTURES",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "QUEUE-01",
+      "module": "queue",
+      "name": "当前目录完整队列与点击中间项",
+      "fixtureIds": [
+        "QUEUE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "进入A目录按当前排序点中间视频；打开列表并前后切换；再进入B目录点其中一项。",
+      "realObservations": "mpv真实playlist路径/顺序/起播文件、UI队列、当前索引稳定后的实际媒体。",
+      "passCriteria": "只包含当前目录视频并按当前排序完整枚举；精确点击项起播，B不混A旧队列。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "QUEUE-02",
+      "module": "queue",
+      "name": "连续播放/切换中重复选择",
+      "fixtureIds": [
+        "QUEUE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "正常下一/上一与EOF连播；在切换请求已发但索引未稳定时再次点选不同条目。",
+      "realObservations": "实际媒体generation/已接受请求/首帧、playlist与索引；晚回调。",
+      "passCriteria": "最终用户选择起播且无旧切换覆盖、无重复错误跳项；EOF行为服从当前冻结播放策略。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "QUEUE-03",
+      "module": "queue",
+      "name": "历史续播与跨媒体隔离",
+      "fixtureIds": [
+        "QUEUE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "播放A到可识别烧录点正常退出，再打开A；打开B并返回A；只用正常前后台/关闭UI，不杀进程。",
+      "realObservations": "历史实际保存与恢复目标、媒体identity/generation、实际视频帧/音轨/暂停状态。",
+      "passCriteria": "A/B续播记录隔离、正确媒体恢复；缺进程死亡授权时仅覆盖正常生命周期，不宣称重启持久性PASS。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "DELETE-01",
+      "module": "delete",
+      "name": "删当前项续播原后继/末项返回",
+      "fixtureIds": [
+        "QUEUE",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "仅对owned可丢弃三视频队列删除首/中当前项；在独立fixture删最后一项；分别确认/取消。",
+      "realObservations": "冻结完整路径、删除真实结果、停止/句柄释放、队列原后继、最终Activity/目录。",
+      "passCriteria": "确认后只播原后继；末项返回同目录不循环；取消不删也不改播放，用户媒体零接触。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "DELETE-02",
+      "module": "delete",
+      "name": "切换竞态/失败/停止超时不误删",
+      "fixtureIds": [
+        "QUEUE",
+        "FAULT_FILES"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "SAFE_CASE_FAULT_MECHANISM_BOUND"
+      ],
+      "actions": "在owned删除与下一项切换竞态中核identity；用受限fixture权限失败/停止超时控制，不杀用户进程。",
+      "realObservations": "目标绝对映射/当前媒体generation、错误码、原文件SHA与是否恢复播放。",
+      "passCriteria": "不会误删新当前媒体；失败/超时提示准确、源保留且播放状态可解释，禁止用旧索引授权删除。",
+      "notRunWhen": [
+        "受控停止超时入口未实现或需要杀用户进程时NOT_RUN。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "requires": [
+        "SAFE_CASE_FAULT_MECHANISM_BOUND"
+      ],
+      "notRun": [
+        "受控停止超时入口未实现或需要杀用户进程时NOT_RUN。"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "DELETE-03",
+      "module": "delete",
+      "name": "多选批量与确认总量",
+      "fixtureIds": [
+        "BROWSE",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "选择两视频和中文文件/目录；核确认项/总量，取消一次后确认；使其中一项仅owned权限失败。",
+      "realObservations": "每项冻结路径/size、总量、逐项结果、失败项重试UI与未选对象。",
+      "passCriteria": "确认展示准确，取消零删除；单项失败不阻断无关后项且不得汇报全成功，未选对象不变。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "COPY-01",
+      "module": "fileops",
+      "name": "文件/目录复制与可视进度",
+      "fixtureIds": [
+        "TRANSFER"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "owned/src到owned/dst复制二进制+中文/空目录树；后台显示进度再返回。",
+      "realObservations": "逐文件size/SHA、进度bytes/百分比/速度/剩余时间、任务id与前台服务实际状态。",
+      "passCriteria": "目标逐文件等于源、源不变；进度/终态真实不倒退到伪成功；只使用当前已支持交互。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "COPY-02",
+      "module": "fileops",
+      "name": "取消/断链后的部分输出与源保护",
+      "fixtureIds": [
+        "TRANSFER",
+        "FAULT_FILES"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "SAFE_SESSION_FAULT_BOUND"
+      ],
+      "actions": "复制前取消及真实写中取消分别独立夹具；用仅测试连接的受限断链/权限失败。",
+      "realObservations": "确认取消时间、Native实际返还、已提交与当前临时输出、source SHA/handles。",
+      "passCriteria": "按已冻结取消/部分提交契约报告；不承诺整任务回滚，未提交对象仅精确清理，源/陌生目标不变。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "requires": [
+        "SAFE_SESSION_FAULT_BOUND"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "MOVE-01",
+      "module": "fileops",
+      "name": "同根与跨根移动",
+      "fixtureIds": [
+        "TRANSFER"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "同根正常移动并比较identity；跨已配置且均有授权owned子目录的根移动，另设复制失败场景。",
+      "realObservations": "原/目标身份/SHA、复制完成验证与删源顺序、跨根任务终态。",
+      "passCriteria": "同根按支持能力安全rename；跨根仅完整校验目标后删源，失败源保留；不扩大到未授权共享。",
+      "notRunWhen": [
+        "第二根没有已配置且授权的owned路径时，跨根子例NOT_RUN；禁止新增/重建SMB配置。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "notRun": [
+        "第二根没有已配置且授权的owned路径时，跨根子例NOT_RUN；禁止新增/重建SMB配置。"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "CONFLICT-01",
+      "module": "fileops",
+      "name": "复制移动目标冲突/应用全部/取消",
+      "fixtureIds": [
+        "TRANSFER"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "目标预置不同内容同名文件和目录；分别覆盖、跳过、重命名、应用于全部和取消，不同operation隔离执行。",
+      "realObservations": "逐项冻结决策、当前identity、SHA、CREATE/no-replace与任务id。",
+      "passCriteria": "skip零写，rename只建新目标，overwrite仅明确确认同对象；applyAll不跨operation泄漏，未决/取消零提交。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "variantExpansion": "5决策×复制/移动×兼容文件/不兼容类型分别列实际case；不兼容覆盖应拒绝，不直接覆盖目录。",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "TRASH-01",
+      "module": "recycle",
+      "name": "可用回收站删除与恢复",
+      "fixtureIds": [
+        "TRASH",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "只用已配置且验证同共享、实际回收目标也在owned范围的根；删除owned文件、查看并恢复到原址，再设原址冲突。",
+      "realObservations": "真实rename/原址与回收对象identity、restore结果及冲突提示。",
+      "passCriteria": "能力具备才显示可恢复；只恢复选定本轮对象，冲突不覆盖陌生文件。",
+      "notRunWhen": [
+        "现有回收路径位于授权owned范围外、未配置或无能力时此可恢复子例NOT_RUN，不为测试改配置。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "notRun": [
+        "现有回收路径位于授权owned范围外、未配置或无能力时此可恢复子例NOT_RUN，不为测试改配置。"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "TRASH-02",
+      "module": "recycle",
+      "name": "无回收能力与清空/过期安全",
+      "fixtureIds": [
+        "TRASH",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "无可用回收能力时观察永久删除确认；有owned回收夹具时只选择该项彻底删除/测试已审核的过期边界。",
+      "realObservations": "确认完整路径、真实能力、清理选择集与时间字段；未知历史回收条目不变化。",
+      "passCriteria": "无能力不承诺可恢复/30天；不能按全局清空按钮删除用户条目；过期仅已审核owned时间夹具，缺可控时间则NOT_RUN。",
+      "notRunWhen": [
+        "全局清空/30天自动清理会触及旧数据，或需改系统时间时不运行对应子例。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "notRun": [
+        "全局清空/30天自动清理会触及旧数据，或需改系统时间时不运行对应子例。"
+      ],
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "SAFE-01",
+      "module": "security",
+      "name": "数据/凭据/导出/权限与Intent",
+      "fixtureIds": [
+        "INTENT",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "对owned内容测试content临时授权/撤销、file/http/https/nassmb合法入口及非法输入；查看诊断/错误/导出脱敏；不更改已有凭据。",
+      "realObservations": "授权前后读取行为、实际URI脱敏、无全盘权限前提、目标边界和日志泄露扫描。",
+      "passCriteria": "尊重ContentResolver临时授权，错误可见无越界访问；日志/URI/diagnostics无密码；不声称进程堆所有秘密清零。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_DEVICE_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_1",
+      "failurePolicy": "FAILURE_1"
+    },
+    {
+      "caseId": "ARCH-C01",
+      "module": "archive",
+      "name": "普通7z压缩→真实解压回环",
+      "fixtureIds": [
+        "ARCHIVE_CONTENT",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "经真实UI选择中文多级目录、二进制、空文件/目录，创建单卷7z后通过真实inspect/extract打开原归档，逐输出核对。",
+      "realObservations": "确认时冻结源/目标目录identity/options、真实任务进度/接收/终态；原文件与解压输出逐路径完整SHA。",
+      "passCriteria": "不以Creator返回OK替代解压；合法所有条目字节/路径完整，源保持；只测试UI已支持的COPY/LZMA2选项，不发明方法开关。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-C02",
+      "module": "archive",
+      "name": "真实分卷创建与原卷回环",
+      "fixtureIds": [
+        "ARCHIVE_CONTENT",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "选择实际超过所选分卷阈值的固定伪随机输入，创建至少3卷；验证真实卷序与独立合法性，再直接从原.001及各原卷解压。",
+      "realObservations": "每卷路径/size/SHA/顺序，原始source与解压SHA，临时/backup/marker生命周期。",
+      "passCriteria": "实际跨卷且能由原卷恢复全部条目；不预拼后替代产品多卷主测，原卷前后不变。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-C03",
+      "module": "archive",
+      "name": "ASCII/中文/中文混合密码UI创建解压",
+      "fixtureIds": [
+        "ARCHIVE_CONTENT",
+        "PASSWORDS"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "分别通过实际输入法输入ASCII、BMP中文、中文ASCII空格符号合成密码；确认/显示隐藏；同密码读取新创建的原归档。",
+      "realObservations": "实际输入码元类别与非敏感secretRef、UI两框状态、secure-window证据、真实Native与完整内容SHA。",
+      "passCriteria": "中文不trim/不错误转码，确认时密码快照与本次参数一致；正确解密输出一致，敏感UI不泄密；不能以ASCII Gate测试替代Unicode真实链。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATED_SUBSET_PLUS_REAL_INPUT_MANUAL",
+      "variantExpansion": "每个密码类别独立case；UI非空密码既有固定encrypt_headers=true，不增加开关。",
+      "level": "REDROID_AUTOMATED_SUBSET_PLUS_REAL_INPUT_MANUAL",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-C04",
+      "module": "archive",
+      "name": "中文密码+真实分卷组合",
+      "fixtureIds": [
+        "ARCHIVE_CONTENT",
+        "PASSWORDS",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "用中文合成密码创建真实至少3卷，独立验证夹具，再从原.001与原卷直接inspect/extract。",
+      "realObservations": "各原卷与输出SHA、实际Unicode密码链、条目/nativeIndex与来源identity。",
+      "passCriteria": "组合实测完整，单卷中文PASS或无密码分卷PASS不能代替；原卷不修改，任何准备/Oracle失败另归类。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-E01",
+      "module": "archive",
+      "name": "合法单卷ZIP/7z/RAR解压支持清单",
+      "fixtureIds": [
+        "FORMAT_ARCHIVES"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "逐一用可追溯合法ZIP/7z/RAR fixture inspect→选择条目→解压；按最终支持表区分RAR变体，不能把任意改扩展名bytes当样本。",
+      "realObservations": "fixture独立工具/许可/版本/原文档、每archive及预期输出SHA，真实Native backend/错误和entry映射。",
+      "passCriteria": "实际宣称支持的格式逐字节正确；未宣称的变体稳定明确拒绝且零破坏。缺合法样本为NOT_RUN，不能靠Host或伪样本PASS。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "variantExpansion": "format×明确支持variant各独立case；不要求/新增ZIP或RAR编码能力。",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-E02",
+      "module": "archive",
+      "name": "分卷7z与支持的ZIP/RAR卷组原卷解压",
+      "fixtureIds": [
+        "FORMAT_ARCHIVES"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "将合法至少3卷组及其原名/顺序/manifest放owned源，直接选原始首卷解析与解压；选择中间卷按已支持提示返回。",
+      "realObservations": "原卷独立identity/SHA与连续性、nativeIndex/选卷UI、完整输出SHA。",
+      "passCriteria": "7z raw split原卷路径实测；其他multipart仅最终reader支持且有合法fixture时必测，缺其一NOT_RUN，不将RAR/ZIP与7z分卷语义混写。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-E03",
+      "module": "archive",
+      "name": "加密归档未提供/错密码/中文输入",
+      "fixtureIds": [
+        "FORMAT_ARCHIVES",
+        "PASSWORDS"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "每类加密fixture先跑正确密码阳性，再用无密码、错密码与中文正确密码独立任务；分别观察加密头/不加密头fixture。",
+      "realObservations": "inspect可见性、PASSWORD_REQUIRED/WRONG_PASSWORD等冻结稳定码、提交与临时明文残留、源/既有目标SHA。",
+      "passCriteria": "头加密未认证不列内容；未加密头可列目录不等于可解密；错误路径不提交当前文件/不泄明文，保持源/陌生目标。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-E04",
+      "module": "archive",
+      "name": "缺卷/损卷/截断与假乱序区分",
+      "fixtureIds": [
+        "FORMAT_ARCHIVES",
+        "FAULT_FILES"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "从通过的原卷组派生独立坏夹具，分别缺中/尾卷、截断、实际卷内容交换；另用path完整但列表重排控制。",
+      "realObservations": "预检/解码期错误时点、已提交前项/当前temp、原卷与目标SHA、句柄关闭。",
+      "passCriteria": "不能成功产生错误字节；当前未提交文件精确回滚，已提交前项如合同保留；不一概要求CRC错误首写前发现，不因列表顺序改变就发明拒绝。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-F01",
+      "module": "archive",
+      "name": "SKIP/RENAME/OVERWRITE及nativeIndex对齐",
+      "fixtureIds": [
+        "ARCHIVE_CONFLICT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "多条目归档中跳过首项、重命名后项和覆盖指定同名目标，另做applyAll与新任务隔离。",
+      "realObservations": "每条nativeIndex/outputPath/确认fingerprint、任务内授权、CREATE/no-replace与实际输出。",
+      "passCriteria": "skip零写；rename保留nativeIndex且只建新名；overwrite仅对准确已确认普通文件生效；applyAll不跨任务，内容对应正确条目。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-F02",
+      "module": "archive",
+      "name": "确认后替换目标/父目录/源卷",
+      "fixtureIds": [
+        "ARCHIVE_CONFLICT",
+        "SECOND_CLIENT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "SAFE_HANDSHAKE_IMPLEMENTED_AND_BOUND"
+      ],
+      "actions": "在已批准同步暂停点，用第二独立连接只替换本轮owned目标、父task目录或源卷identity；分别放行真实操作。",
+      "realObservations": "READY真实phase/来源、两个连接身份、实际index/storage/size/mtime/ctime、业务错误与零未授权mutation。",
+      "passCriteria": "探测错误不当ABSENT；确认身份漂移fail-closed，陌生新对象保留；无准确phase或没有独立连接则UNKNOWN/NOT_RUN。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "requires": [
+        "SAFE_HANDSHAKE_IMPLEMENTED_AND_BOUND"
+      ],
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-F03",
+      "module": "archive",
+      "name": "目标已存在/CREATE抢占/类型冲突",
+      "fixtureIds": [
+        "ARCHIVE_CONFLICT",
+        "SECOND_CLIENT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "CREATE确认后由第二连接抢占同名；文件/目录类型冲突分别测试；禁止源归档自覆盖。",
+      "realObservations": "确认与提交时对象身份、no-replace发布结果、源归档/抢占对象SHA、精确残留。",
+      "passCriteria": "新对象不被覆盖，类型冲突明确拒绝；RENAME不继承OVERWRITE权限；source/output不相交保护保持。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-CANCEL01",
+      "module": "archive",
+      "name": "压缩取消/密码交接与迟到回调",
+      "fixtureIds": [
+        "ARCHIVE_CONTENT",
+        "PASSWORDS"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "确认前back/dismiss/导航取消；异步身份查询后更改密码和目标UI；Manager已接收后销毁普通UI；写中取消另跑。",
+      "realObservations": "确认时payload/password快照、接收确认、真实任务取消/终态、源与temp/residual集合，清零只核本方owner。",
+      "passCriteria": "未接收/取消零提交；接收后UI清理不反向破坏任务，不能迟到重读新UI密码；写中仅账本副作用收尾，不承诺整任务回滚。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-CANCEL02",
+      "module": "archive",
+      "name": "解压取消/部分提交/精确回滚",
+      "fixtureIds": [
+        "ARCHIVE_CONFLICT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "两条目归档在首写前及第二项写中取消；在第一项已提交后触发第二项解码失败，另设已确认覆盖对象。",
+      "realObservations": "entry已提交状态、当前temp/backup/原件identity与SHA、取消/错误/残留真实终态。",
+      "passCriteria": "首写前零提交；写中按已有事务恢复当前对象，已提交前项不被静默抹去；不能删未知路径或声称超出能力的全任务原子回滚。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-IO01",
+      "module": "archive",
+      "name": "权限/NO_SPACE/断链/大文件与播放并行",
+      "fixtureIds": [
+        "ARCHIVE_LARGE",
+        "FAULT_FILES",
+        "MEDIA"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "SAFE_SESSION_FAULT_BOUND"
+      ],
+      "actions": "只对本例owned连接/配额或已审受限故障点模拟拒写/无空间/断链；以真实>4GiB输入压缩/解压并同时播放只读已知视频。",
+      "realObservations": "实际处理bytes、I/O限流/失败位置、进度/RSS/本地临时大小、主播放器decoder/cache/drop与归档/源SHA。",
+      "passCriteria": "真实大文件不截断、不全量落盘；失败保原件/可解释残留；主播放路径不因Timeline/归档改缓存或软解刷绿；没有已冻播放并行数量阈值就只报真实数据/功能结果，不能编性能PASS。",
+      "notRunWhen": [
+        "空间不足测试需填满共享NAS/改全局配额/断开他人网络时NOT_RUN；>4GiB只有sparse或小样片不能替代。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "requires": [
+        "SAFE_SESSION_FAULT_BOUND"
+      ],
+      "notRun": [
+        "空间不足测试需填满共享NAS/改全局配额/断开他人网络时NOT_RUN；>4GiB只有sparse或小样片不能替代。"
+      ],
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "ARCH-UI01",
+      "module": "archive",
+      "name": "任务列表/secure-window/密码生命周期",
+      "fixtureIds": [
+        "ARCHIVE_CONTENT",
+        "PASSWORDS"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "观察真实任务进度、错误/取消/冲突重入；对敏感密码窗用已批准方式核FLAG_SECURE及录屏行为，成功/失败/取消后再次打开。",
+      "realObservations": "UI实际可达、脱敏日志、截图策略、参数owner交接和终态；不输出密码。",
+      "passCriteria": "密码不回显到日志/历史；截图受保护行为与当前平台合同相符，普通任务不误受影响；仅本方owned buffer清零有证，不声称全堆无密码。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_PLUS_MANUAL_SECURITY",
+      "level": "REDROID_UI_PLUS_MANUAL_SECURITY",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "TXT-01",
+      "module": "text",
+      "name": "正常读取/编辑/更新与中文正文",
+      "fixtureIds": [
+        "TEXT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "打开owned UTF-8中文/空/多行TXT，编辑并保存；包括实际支持的换行/BOM规则，重新从远端读取验证。",
+      "realObservations": "原baseline指纹、编辑bytes、保存结果、远端最终SHA和UI dirty状态。",
+      "passCriteria": "内容按既有编码合同保存、不截断/错误转码；COMMITTED结果与真实远端一致，未知编码不得静默重写。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "TXT-02",
+      "module": "text",
+      "name": "远端删除后确认重新创建",
+      "fixtureIds": [
+        "TEXT",
+        "SECOND_CLIENT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "打开PRESENT A并编辑中文；第二连接只删owned A；保存触发冲突，用户按实际UI确认重新创建。",
+      "realObservations": "force ABSENT单一授权、父identity、真实CREATE/no-replace、恢复marker/hadOriginal/最终内容。",
+      "passCriteria": "能创建且不反复旧PRESENT冲突；旧baseline不能回退授权覆盖；CREATE原对象字段保持ABSENT、内容等于本次编辑。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "TXT-03",
+      "module": "text",
+      "name": "重新创建确认后抢占同名",
+      "fixtureIds": [
+        "TEXT",
+        "SECOND_CLIENT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "同TXT-02到ABSENT确认后，第二连接新建陌生内容B，再放行提交。",
+      "realObservations": "B身份/SHA，提交前guard/no-replace与稳定错误；编辑区dirty状态。",
+      "passCriteria": "B完全保留、保存报告冲突而非覆盖，不能因旧A指纹又出现而fallback更新。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "TXT-04",
+      "module": "text",
+      "name": "远端更新/确认覆盖与再次漂移",
+      "fixtureIds": [
+        "TEXT",
+        "SECOND_CLIENT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "打开A后第二连接改B；UI确认覆盖B后再改成C或同size/mtime不同identity，再提交。",
+      "realObservations": "有效PRESENT授权、最终同handle验证、B/C SHA、回滚对象与UI结果。",
+      "passCriteria": "只允许确认的同对象，后续漂移拒绝；无权限/探测错误不当ABSENT；保留C。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "TXT-05",
+      "module": "text",
+      "name": "首次ABSENT与父身份失效",
+      "fixtureIds": [
+        "TEXT",
+        "SECOND_CLIENT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "在本轮owned合法父目录创建新TXT；另组在保存前替换父identity/模拟guard失败。",
+      "realObservations": "父index/storage、temp同storage、CREATE字段与recover授权、零越界写。",
+      "passCriteria": "合法首次ABSENT可创建；无父identity或storage冲突在写/marker授权前拒绝，不能伪造PRESENT或删存储校验。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "TXT-06",
+      "module": "text",
+      "name": "提交成功但清理失败的真实告警",
+      "fixtureIds": [
+        "TEXT",
+        "FAULT_FILES"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "TEXT_CLEANUP_FAULT_CASE_IMPLEMENTED"
+      ],
+      "actions": "用最终已审范围的受限故障点分别触发远端marker清理失败、本地Registry清退失败和load不可读；不碰真实旧8。",
+      "realObservations": "提交实际final SHA、远端残留清单、本地warning、真实remove/load结果和UI dirty/committed状态。",
+      "passCriteria": "已提交不报未提交；本地清理错不捏造远端residualPaths，load失败记未知不猜记录是否仍在，真实日志/记录一致。",
+      "notRunWhen": [
+        "无已审受限故障入口时仅对应正常子例运行，故障子例NOT_RUN。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "requires": [
+        "TEXT_CLEANUP_FAULT_CASE_IMPLEMENTED"
+      ],
+      "notRun": [
+        "无已审受限故障入口时仅对应正常子例运行，故障子例NOT_RUN。"
+      ],
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "TXT-07",
+      "module": "text",
+      "name": "取消/后台/重复保存与恢复",
+      "fixtureIds": [
+        "TEXT"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES"
+      ],
+      "actions": "编辑未提交取消与二次保存；正常前后台/返回重入；在已批准owned事务故障用例中观察正常恢复。",
+      "realObservations": "保存请求identity、Native次数、UI dirty与实际bytes/marker/Registry、可归属恢复事件。",
+      "passCriteria": "取消不写、重复请求不使用旧授权；旧UI回调不覆盖新编辑；恢复仅处理本次可信事务，不手清旧记录。",
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_UI_AND_REAL_SMB",
+      "cleanupPolicy": "CLEANUP_3",
+      "failurePolicy": "FAILURE_2"
+    },
+    {
+      "caseId": "TL-S1",
+      "module": "timeline",
+      "name": "阶段1：模式/来源/测量完整性",
+      "stage": 1,
+      "fixtureIds": [
+        "MEDIA",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "同APK/同媒体/固定布局依次RENDER_OFF_FIXED_LAYOUT、CANVAS_A、PRODUCT_OFF_GONE；核每帧actual模式/quality、origin与计数；换模式单独标无效窗口。",
+      "realObservations": "FrameAdmission/denominator、schema/available字段、LayoutFingerprint、实际视频Surface/composition、原始counters与trace。",
+      "passCriteria": "OFF_FIXED布局/合成同A；ProductOFF单列；mode/quality漂移0、缺指标显式unavailable；不能把错误run排掉刷PASS。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "TL-S2A",
+      "module": "timeline",
+      "name": "阶段2：许可/真实Native-SMB静默与恢复",
+      "stage": 2,
+      "fixtureIds": [
+        "MEDIA",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "暂停触发合法headless fill于read/decode/close阶段，发play；覆盖未settled、late callback及无活动目标控制，按已审固定同步方法执行。",
+      "realObservations": "requestId/operationIdentity/ownerEpoch目标集、pause ack/QuiesceResult、active/pending callback/headless open及Native read-return/close/session release真实时点。",
+      "passCriteria": "只有匹配全部成功结果+active=0+callback=0+open=0才恢复；失败粘性，zero-target只空集合法结果；PLAYING timeline-origin disk/SMB/decode/screenshot/seek=0。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "TL-S2B",
+      "module": "timeline",
+      "name": "阶段2：PinchActivationGate及窗口零副作用",
+      "stage": 2,
+      "fixtureIds": [
+        "MEDIA",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "静止和headless未settled两组开始缩放；ack前结束/timeout及有效缩放窗口分别记录；自动多指仅辅助检查。",
+      "realObservations": "gesture/request/owner身份、第一有效zoom帧与pause/settled时序，完整手势窗口计数；Mini/Detail/HUD重绑次数。",
+      "passCriteria": "未满足Gate有效zoom帧0；PINCH_ACTIVE只详情内存重绘、禁止媒体副作用和隐藏UI重绑；松手一次必要刷新并恢复原状态。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_AUTOMATION_ASSIST_ONLY_MANUAL_NOT_SATISFIED",
+      "level": "REDROID_AUTOMATION_ASSIST_ONLY_MANUAL_NOT_SATISFIED",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "TL-S3",
+      "module": "timeline",
+      "name": "阶段3：时钟/唯一帧循环/生命周期",
+      "stage": 3,
+      "fixtureIds": [
+        "MEDIA",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "播放/暂停/倍速/Seek/前后台；同帧大量请求、Mini/Detail show-hide与host重建；检查当前代次时钟与callback ownership。",
+      "realObservations": "TimelineClock锚点/可信投影、每host/frame callback token、pending数量、detach后回调、实际视频帧时间码。",
+      "passCriteria": "最多一个pending frame owner，旧host/generation不得提交；steady clock≤50ms及resync≤250ms只按最终阈值资格报告，视觉时间另需烧录帧证据。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "TL-S4",
+      "module": "timeline",
+      "name": "阶段4：同URI重载与Repository/Lease",
+      "stage": 4,
+      "fixtureIds": [
+        "MEDIA",
+        "SECOND_CLIENT",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "同URI真实reload、重复setter、A→B后迟到、owned同路径同size/mtime内容替换、root重绑仅在授权夹具；draw并发evict/clear、detach/destroy重复。",
+      "realObservations": "真实mediaLoadGeneration与confidence、cache key、lease acquire/release/owner、stale拒绝、Bitmap有效期和100-cycle资源趋势。",
+      "passCriteria": "真实reload同URI仍新代次，重复setter不误增；SESSION_ONLY不跨会话误命中，旧帧不覆盖；lease强所有权且无手工recycle/double-release/use-after-free。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "TL-S5",
+      "module": "timeline",
+      "name": "阶段5：SceneModel/SceneWindow/热路径",
+      "stage": 5,
+      "fixtureIds": [
+        "MEDIA",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "持续移动跨Scene窗口及前后边界；pending未ready/过期/缺tile、速度/seek换代及布局变化；Canvas记录绘制实际时长。",
+      "realObservations": "immutable scene identity、active/pending swap、current/request/owner、build/swap p50/p95/p99，onDraw分配/I/O与当前中线。",
+      "passCriteria": "只有匹配ready pending才能swap；pending miss不阻塞主视频、旧active合法保留；中线稳定，draw无disk/SMB/decode/新allocation stream。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "TL-S6",
+      "module": "timeline",
+      "name": "阶段6：Canvas A停止门",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "完成适用RT-01..18与RT-22的同源OFF_FIXED/A对照，生成jank/deadline/player drop/clock/sideeffects/allocation/4K/Pinch/soak裁定表。",
+      "realObservations": "每required有效run和阈值冻结记录，OFF→A及A→OFF至少3轮换，实际tools/trace和可信分母。",
+      "passCriteria": "所有适用硬门与最终已冻阈值真实满足才能CANVAS_A_SUFFICIENT；缺HWC/80GB等按Deferred保留，不宣称完整发布PASS；A足够即停止，B不需要也不得自启。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真",
+        "本轮所需noise baseline/正式工具版本/升级后阈值尚未Root冻结时，正式SLO裁定NOT_RUN，候选目标可独立报告实测。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "notRun": [
+        "本轮所需noise baseline/正式工具版本/升级后阈值尚未Root冻结时，正式SLO裁定NOT_RUN，候选目标可独立报告实测。"
+      ],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "TL-S9",
+      "module": "timeline",
+      "name": "阶段9：内存压力/降级与独立滞回",
+      "stage": 9,
+      "fixtureIds": [
+        "MEDIA",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "在本轮app-owned有界压力夹具下分别短尖峰、持续压力、持续稳定恢复；单独跑性能链FULL→THIRTY_HZ→MINIMAL→PRODUCT_OFF及fill链，不污染固定模式benchmark。",
+      "realObservations": "压力来源/预算、RSS/nativeheap/lease/GC斜率、每转换原因与稳定窗口、主decoder/hw/quality/cache/Surface原值和后值。",
+      "passCriteria": "短尖峰不振荡，持续压力逐级且恢复有滞回；只关闭预览/减少Timeline-headless/占位或OFF；主播放不被降级。数值压力/滞回阈值缺冻结记PENDING，不编内存MB上限。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真",
+        "需要杀用户进程、全局OOM/修改系统内存配置/耗尽NAS或扰动他人时不运行。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "notRun": [
+        "需要杀用户进程、全局OOM/修改系统内存配置/耗尽NAS或扰动他人时不运行。"
+      ],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "TL-S10",
+      "module": "timeline",
+      "name": "阶段10：Benchmark与正式包关键复验",
+      "stage": 10,
+      "fixtureIds": [
+        "MEDIA",
+        "BENCHMARK",
+        "PACKAGE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "本地软件完成后Root先绑定实际benchmark task/版本；用release-like包做固定模式测量，再用正式已签Release执行独立关键矩阵与RC合同。",
+      "realObservations": "真实build属性/包来源/工具版本/任务输出、签名、FinalRelease启动/4K/稳态/seek/回退/可运行时长。",
+      "passCriteria": "Benchmark结果不升级成Release；正式Release/RC/Final独立，source/tree/APK和实际设备证据一致；无签名/来源/工具或deferred硬门未处置则BLOCKED。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-01",
+      "module": "timeline",
+      "name": "OFF_FIXED基线",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_LOCAL_1080"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "同一时间段RENDER_OFF_FIXED_LAYOUT稳态5min",
+      "realObservations": "自然UI/video计数、布局与温度基线",
+      "passCriteria": "有效自然噪声基线；不得把ProductOFF代替OFF_FIXED。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-02",
+      "module": "timeline",
+      "name": "Canvas A稳态",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_LOCAL_1080"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "同媒体固定CANVAS_A稳态5min",
+      "realObservations": "与RT01成对jank/deadline/drop/clock/allocation",
+      "passCriteria": "按最终已冻SLO或候选目标如实比较，不混其他包。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-03",
+      "module": "timeline",
+      "name": "Product OFF行为",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_LOCAL_1080"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "PRODUCT_OFF_GONE稳态5min",
+      "realObservations": "布局变化与headless成本、主播放状态",
+      "passCriteria": "产品止血行为正常；不作为固定布局性能分母。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-04",
+      "module": "timeline",
+      "name": "4K本地",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_LOCAL_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "固定Canvas A连续播放30min",
+      "realObservations": "decoder/UI/Surface/drop/内存和音视频",
+      "passCriteria": "同实际媒体数据完整；3个有效run，80–100GB专项仍另Deferred。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-05",
+      "module": "timeline",
+      "name": "4K SMB",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "固定Canvas A只读播放30min",
+      "realObservations": "实际SMB bytes/time/buffering、decoder/drop/UI",
+      "passCriteria": "持续读取≥300Mbps须真实对应吞吐试验支持；播放实测完整，无应用缓存造成停顿；3个有效run。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-06",
+      "module": "timeline",
+      "name": "Cold cache",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "只用本轮唯一media/session缓存键冷态直接播放10min，不清用户主缓存",
+      "realObservations": "timeline miss、placeholder与origin I/O",
+      "passCriteria": "PLAYING timeline-origin disk/SMB/decode/screenshot/seek均0，miss允许占位。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-07",
+      "module": "timeline",
+      "name": "Hot cache",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "合法暂停填充建立本轮热缓存后恢复稳态10min",
+      "realObservations": "cache hit、资源settle和主播放",
+      "passCriteria": "命中仅内存读取；恢复Gate完整、无后台媒体争抢。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-08",
+      "module": "timeline",
+      "name": "暂停fill→恢复",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "pause10s→play共20轮",
+      "realObservations": "逐轮Native settled/active/callback/open与resume时序",
+      "passCriteria": "所有轮完整Gate，未settled不得抢先恢复，不能只算queued empty。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-09",
+      "module": "timeline",
+      "name": "真实人工Pinch",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "兼容真实设备人工Detail1×↔4×5min",
+      "realObservations": "人工触控证据、完整窗口及第一有效帧，主Surface/音频",
+      "passCriteria": "真手势不漂中线，静默与松手恢复符合冻结；ADB或Redroid模拟不满足此人工项。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真",
+        "无兼容实体Android与真实人工触控证据；不能向ARM机安装仅x86_64包或拿scrcpy注入当人工PASS。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "PHYSICAL_DEVICE_HUMAN_TOUCH_REQUIRED",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "PHYSICAL_DEVICE_HUMAN_TOUCH_REQUIRED",
+      "requires": [],
+      "notRun": [
+        "无兼容实体Android与真实人工触控证据；不能向ARM机安装仅x86_64包或拿scrcpy注入当人工PASS。"
+      ],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-10",
+      "module": "timeline",
+      "name": "远近Seek压力",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "对30–50个预先冻结远近时间点seek",
+      "realObservations": "request-generation接受、位置/clock/匹配视频帧，烧录帧号",
+      "passCriteria": "定位≤1视频帧或UI明确无法精确确认；无匹配帧只POSITION_CONFIRMED，自动精帧结果UNKNOWN。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-11",
+      "module": "timeline",
+      "name": "倍速",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_LOCAL_1080",
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "0.5/1/2/4×各5min",
+      "realObservations": "实际speed、clock anchor/currentgeneration/resync",
+      "passCriteria": "冻结速度/锚点正确；250ms为候选重同步目标，正式资格按阈值记录。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-12",
+      "module": "timeline",
+      "name": "Scene边界尖峰",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "Canvas A连续跨窗10min",
+      "realObservations": "build/install/swap与边界frame p99、active/pending/guard",
+      "passCriteria": "无周期性阻塞或旧scene安装；不编未冻的build p99毫秒阈值。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-13",
+      "module": "timeline",
+      "name": "Visibility",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_LOCAL_1080"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "正常show/hide 100轮",
+      "realObservations": "pending callbacks/leases/worker与内存趋势",
+      "passCriteria": "旧host零提交、最多一个pending callback、资源有界，无隐形条带重绑。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-14",
+      "module": "timeline",
+      "name": "Lifecycle",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_LOCAL_1080",
+        "QUEUE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "正常前后台/旋转/换媒体多轮，轮次在执行冻结清单中明确",
+      "realObservations": "媒体代次/ownerEpoch/callback/lease与视频Surface",
+      "passCriteria": "旧代次不回写、不泄漏，无未经许可重启或force-stop；未提供轮次不宣称量化完整。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-15",
+      "module": "timeline",
+      "name": "测试连接网络故障",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K",
+        "FAULT_FILES"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "仅owned测试会话限速/短断链10min",
+      "realObservations": "主播放缓存/错误/重连和Timeline活动",
+      "passCriteria": "时间线不放大故障，不改主缓存或切软解换通过；无安全会话级控制NOT_RUN。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-16",
+      "module": "timeline",
+      "name": "内存压力",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K",
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "app-owned有界压力10min",
+      "realObservations": "pressure/lease/eviction/GC/内存趋势与主播放参数",
+      "passCriteria": "按Stage9只降Timeline-headless，无OOM/ANR；具体RSS阈值待基线，不编数。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-17",
+      "module": "timeline",
+      "name": "长稳",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "同源4K播放+Seek+允许的Pinch 2–4h，至少1完整run，发布建议2顺序",
+      "realObservations": "热/泄漏/漂移/错误全窗，操作分段不混稳态",
+      "passCriteria": "完整时长与实际条件达标，无持续增长/卡顿；短片循环不能代表80–100GB原文件。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-18",
+      "module": "timeline",
+      "name": "A降级回退",
+      "stage": 6,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "生产模式按已审触发Full→30→Minimal→Off多轮",
+      "realObservations": "每次转换原因/滞回/主播放器与Surface",
+      "passCriteria": "播放器不中断、不修改其decoder/hw/quality/cache；固定模式benchmark不混此数据。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "RT-22",
+      "module": "timeline",
+      "name": "正式Release复验",
+      "stage": 10,
+      "fixtureIds": [
+        "MEDIA_SMB_4K",
+        "PACKAGE"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED",
+        "SIGNED_RELEASE_ROOT_GO"
+      ],
+      "actions": "Root绑定已签正式Release，启动/4K/Seek/降级/人工项关键复验30min+",
+      "realObservations": "正式包SHA/证书/Native与运行证据",
+      "passCriteria": "只判正式包自身结果；unsignedReleaseCheck、QA、Debug、Benchmark均不能替代。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_TARGET_RUNTIME",
+      "source": "docs/timeline-realtime-rendering-test-plan-v2.md:1187-1309",
+      "level": "REDROID_TARGET_RUNTIME",
+      "requires": [
+        "SIGNED_RELEASE_ROOT_GO"
+      ],
+      "notRun": [],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "PERF-READ",
+      "module": "timeline",
+      "name": "SMB真实持续读取吞吐",
+      "stage": 10,
+      "fixtureIds": [
+        "MEDIA_SMB_4K"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "在授权目录只读真实高码率文件；用现有已审测量入口记录实际远端读取bytes/单调时间和缓存状态，不用热页缓存回放伪造网络吞吐。",
+      "realObservations": "冷/热区别、真实SMB bytes/time、可审计分母、吞吐时序/网络基线与主播放。",
+      "passCriteria": "PRD持续读取目标≥300Mbps；测不到实际远端bytes/可信时窗则UNKNOWN，不从链路标称速率或瞬时峰值PASS。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "PERF-PREVIEW",
+      "module": "timeline",
+      "name": "缓存命中/未命中预览响应与真实Surface",
+      "stage": 10,
+      "fixtureIds": [
+        "MEDIA"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "冻结目标时间点列表，分别测本轮缓存命中/未命中拖动、反向连续请求和松手最终帧。",
+      "realObservations": "从请求被接受到真实Surface/显示帧的端点、cache状态/代次、烧录帧号；scrcpy延迟单列。",
+      "passCriteria": "PRD命中目标≤100ms、未命中低分辨率目标≤500ms，最终精帧异步替换；最新请求优先。只有命令/position确认不能叫显示完成；低分辨率预览不得用主播放器禁用缓存/软解投机。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "DEFER-80GB",
+      "module": "timeline",
+      "name": "80–100GB 4K Remux连续30min及Seek",
+      "stage": 10,
+      "fixtureIds": [
+        "MEDIA_80GB"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "保留原文件级长窗口要求；当前不执行。",
+      "realObservations": "未来真实原文件SHA/size/码率、30min与Seek数据，不能以小样片/稀疏文件替代。",
+      "passCriteria": "仅未来真实完整证据可关闭；当前DEFERRED，不能进入全量PASS。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真",
+        "现行交付计划明确维持Deferred；不得自行取消或缩小样本。"
+      ],
+      "initialStatus": "DEFERRED",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "status": "DEFERRED",
+      "notRun": [
+        "现行交付计划明确维持Deferred；不得自行取消或缩小样本。"
+      ],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "DEFER-HWC",
+      "module": "timeline",
+      "name": "HWC/Composer逐帧actual-present链",
+      "stage": 10,
+      "fixtureIds": [
+        "BENCHMARK"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_FROZEN_TIMELINE_SOFTWARE_IMPLEMENTED"
+      ],
+      "actions": "保留同一frame ID的validate/present/fence与时间线/播放器关联要求；当前不执行。",
+      "realObservations": "逐帧真实HWC/Composer、fence/scanout与frame ID，Surface/回调不能替代。",
+      "passCriteria": "当前DEFERRED；无actual-present不能给逐帧无卡顿/硬显示链PASS。",
+      "evidence": [
+        "metrics/trace/provenance/envelope及对应hash、实际可用工具版本与case级有效性裁定"
+      ],
+      "notRunWhen": [
+        "该阶段软件/实际运行指标/执行器仍未完成或未绑定；formalEvidenceComplete缺必需项不能人工改真",
+        "现行交付计划明确Deferred，工具/目标硬件未满足。"
+      ],
+      "initialStatus": "DEFERRED",
+      "evidenceLevel": "REDROID_RUNTIME_PLUS_LOCAL_CONTRACT_EVIDENCE",
+      "status": "DEFERRED",
+      "notRun": [
+        "现行交付计划明确Deferred，工具/目标硬件未满足。"
+      ],
+      "cleanupPolicy": "CLEANUP_4",
+      "failurePolicy": "FAILURE_3"
+    },
+    {
+      "caseId": "FAULT-01",
+      "module": "archive_fault",
+      "name": "markerTamperIsRejected",
+      "group": "G1",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=1]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#markerTamperIsRejected",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_MARKER_PAIR",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-01/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G1_DEVICE_GO"
+      ],
+      "actions": "真实授权marker阳性与独立阴性、固定尾字节改写、能力拒绝及精确状态比较；在真实目标上仅通过最终已审固定方法和相位运行：main.cpp smbRecoverRecovery guard成功、expected构造后/原recover前(1632-1646)。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "阳性Native0合法空残留；阴性真实20，注入变化单列，恢复前后目录全集/身份/SHA不变且Registry可信保留；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "阳性Native0合法空残留；阴性真实20，注入变化单列，恢复前后目录全集/身份/SHA不变且Registry可信保留",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-02",
+      "module": "archive_fault",
+      "name": "markerCopyIsRejected",
+      "group": "G2",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=2]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#markerCopyIsRejected",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_MARKER_PAIR",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-02/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G2_DEVICE_GO"
+      ],
+      "actions": "固定等长source→paired target复制，源/目标双身份及原SHA约束；真实marker恢复Host反例；在真实目标上仅通过最终已审固定方法和相位运行：BEFORE_RECOVER，两个本轮owned token的真实marker。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "target授权不更新，真实20且零恢复mutation；源对象不变，非owned/错配拒绝；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "target授权不更新，真实20且零恢复mutation；源对象不变，非owned/错配拒绝",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-03",
+      "module": "archive_fault",
+      "name": "markerReplayIsRejected",
+      "group": "G2",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=3]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#markerReplayIsRejected",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_MARKER_PAIR",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-03/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G2_DEVICE_GO"
+      ],
+      "actions": "保留较旧token的真marker，固定覆盖新token等长marker；不降低Registry generation、不重签；在真实目标上仅通过最终已审固定方法和相位运行：同本轮目录连续G1/G2可信授权后BEFORE_RECOVER。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "真实20、保留新授权记录、零恢复mutation；当前代次阳性对照有效；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "真实20、保留新授权记录、零恢复mutation；当前代次阳性对照有效",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-04",
+      "module": "archive_fault",
+      "name": "authorizedMarkerMissingIsRejected",
+      "group": "G2",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=4]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#authorizedMarkerMissingIsRejected",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_WRITING",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-04/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G2_DEVICE_GO"
+      ],
+      "actions": "不新增删除capability；复用Native remove和真实Registry，补Host/Service当前输入控制；在真实目标上仅通过最终已审固定方法和相位运行：正常授权本轮WRITING后，以已有remove仅删除本轮marker，再经Repo/Service恢复。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "Native3不是20；远端零恢复mutation，合法空残留后才remove/load可信确认；不称压缩业务成功；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "Native3不是20；远端零恢复mutation，合法空残留后才remove/load可信确认；不称压缩业务成功",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-05",
+      "module": "archive_fault",
+      "name": "registryUnavailableIsRejected",
+      "group": "G2",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=5]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#registryUnavailableIsRejected",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "PRIVATE_REGISTRY_IO",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-05/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G2_DEVICE_GO"
+      ],
+      "actions": "app-private唯一自有路径用普通文件占据应为目录的父路径，触发真实FileChannel失败；不用可能被root绕过的chmod，不动App真实Registry/key；计数委托仍Default；在真实目标上仅通过最终已审固定方法和相位运行：真实独立SmbRecoveryRegistry.load IO失败。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "失败code精确、Native调用0、原fixture bytes不重写；正常owned目录load OK控制；坏HMAC与IO失败分开；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "失败code精确、Native调用0、原fixture bytes不重写；正常owned目录load OK控制；坏HMAC与IO失败分开",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-06",
+      "module": "archive_fault",
+      "name": "directoryRebindBeforeMarkerIsRejected",
+      "group": "G3",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=6]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#directoryRebindBeforeMarkerIsRejected",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_GUARD",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-06/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G3_DEVICE_GO"
+      ],
+      "actions": "可信begin且marker未授权的精确能力状态；READY后第二连接rename本轮task到owned sibling并重建原址；在真实目标上仅通过最终已审固定方法和相位运行：smbWriteRecoveryMarker首次guard.acquire之前(1557-1559)。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "新index与冻结身份不符时原guard拒绝，marker/temp写入0；已搬旧目录原字节不变，不能在guard持有后才做该例；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "新index与冻结身份不符时原guard拒绝，marker/temp写入0；已搬旧目录原字节不变，不能在guard持有后才做该例",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-07",
+      "module": "archive_fault",
+      "name": "guardAtFirstMarkerRejectsCurrentAndAncestorRename",
+      "group": "G3",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=7]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#guardAtFirstMarkerRejectsCurrentAndAncestorRename",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_GUARD",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-07/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G3_DEVICE_GO"
+      ],
+      "actions": "固定当前task及直属owned祖先rename探针，真实第二连接；在真实目标上仅通过最终已审固定方法和相位运行：smbWriteRecoveryMarker guard成功后、ArchiveRecoveryMarker::write前(1564-1567)。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "两次原始sharing violation及映射码、目录身份不变；阳性无guard控制确认客户端确能rename；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "两次原始sharing violation及映射码、目录身份不变；阳性无guard控制确认客户端确能rename",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-08",
+      "module": "archive_fault",
+      "name": "guardAtTempCreateRejectsCurrentAndAncestorRename",
+      "group": "G3",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=8]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#guardAtTempCreateRejectsCurrentAndAncestorRename",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_GUARD",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-08/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G3_DEVICE_GO"
+      ],
+      "actions": "在真实Creator而非假temp流程暂停，复用同调用QA scope；在真实目标上仅通过最终已审固定方法和相位运行：ArchiveSplitOutputStream::open_volume实际ops.open前(272-284)。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "两类目录rename均sharing violation；无新增/替换目录，放行后原操作有界结束；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "两类目录rename均sharing violation；无新增/替换目录，放行后原操作有界结束",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-09",
+      "module": "archive_fault",
+      "name": "guardAtBackupRenameRejectsCurrentAndAncestorRename",
+      "group": "G3",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=9]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#guardAtBackupRenameRejectsCurrentAndAncestorRename",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_GUARD",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-09/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G3_DEVICE_GO"
+      ],
+      "actions": "必须有旧目标/OVERWRITE和真实PREPARED，不允许无旧目标导致phase从未命中；在真实目标上仅通过最终已审固定方法和相位运行：ArchiveVolumeTransaction::commit真实old→backup前(305-310)。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "两个rename均sharing violation，原旧文件身份/SHA及实际phase计数准确；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "两个rename均sharing violation，原旧文件身份/SHA及实际phase计数准确",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-10",
+      "module": "archive_fault",
+      "name": "guardAtFinalRenameRejectsCurrentAndAncestorRename",
+      "group": "G3",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=10]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#guardAtFinalRenameRejectsCurrentAndAncestorRename",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_GUARD",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-10/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G3_DEVICE_GO"
+      ],
+      "actions": "真实temp已完整且PREPARED已授权，再相位握手；在真实目标上仅通过最终已审固定方法和相位运行：ArchiveVolumeTransaction::commit temp→final前(315-319)。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "两个目录rename均sharing violation；不删guard、不走独立fake提交；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "两个目录rename均sharing violation；不删guard、不走独立fake提交",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-11",
+      "module": "archive_fault",
+      "name": "guardAtRecoveryRejectsCurrentAndAncestorRename",
+      "group": "G3",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=11]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#guardAtRecoveryRejectsCurrentAndAncestorRename",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_GUARD",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-11/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G3_DEVICE_GO"
+      ],
+      "actions": "真实授权marker、同Repo D→C及第二连接固定动作；在真实目标上仅通过最终已审固定方法和相位运行：smbRecoverRecovery guard成功后/真实recover前(1632-1646)。先做本轮阳性控制；按固定runner顺序首错停止。",
+      "realObservations": "两个sharing violation/目录身份不变，随后真实恢复结果与夹具相符；不是准备失败假20；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "两个sharing violation/目录身份不变，随后真实恢复结果与夹具相符；不是准备失败假20",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "FAULT-12",
+      "module": "archive_fault",
+      "name": "tempBeforeIdentityReady",
+      "group": "G4",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=12]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#tempBeforeIdentityReady",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_EMPTY_TEMP",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-12/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G4_DEVICE_GO",
+        "ROOT_EXACT_THIS_RUN_QA_PID_KILL_GO"
+      ],
+      "actions": "checkpoint先由原handle的stat_handle确认regular file、真实index/storage、size=0及本调用此前无成功写入；记录expectedEmptySha256，remoteObservedSha256AtCheckpoint=NOT_OBSERVED。原WRITING index0/size0/零内容SHA保持原样；不能把观察身份回填为授权。Host重放真实WRITING保留分支。；在真实目标上仅通过最终已审固定方法和相位运行：Creator首次temp真实CREATE_EXCLUSIVE open成功后、任何write/身份授权前（archive_7zip_create.cpp:282-289）；原WRITE-only handle保持存活。。准确READY绑定该case/phase/本轮QA PID/startTicks后，Root允许的精确一次kill；确认旧PID实际消失，再经正常Application进入新进程，不重启设备。",
+      "realObservations": "新进程真实自动恢复后Native20/残留保留/可信记录保留；读取同一identity、size=0对象实际remoteObservedSha256AfterRestart并与预期空SHA比较。暂停时没有远端内容SHA实测，不回填；身份/size或恢复归属缺失则FAIL/UNKNOWN。；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "新进程真实自动恢复后Native20/残留保留/可信记录保留；读取同一identity、size=0对象实际remoteObservedSha256AfterRestart并与预期空SHA比较。暂停时没有远端内容SHA实测，不回填；身份/size或恢复归属缺失则FAIL/UNKNOWN。",
+      "expectedExecutionTerminal": "注入器只可EXPECTED_INSTRUMENTATION_ABORT；READY/kill成功/旧PID消失三证缺一不成立；恢复判定由独立verifier。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA",
+        "精确READY/kill argv+退出码/旧PID消失/新PID-startTicks/预期abort与新批次恢复日志"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "checkpointTruth": "暂停时remoteObservedSha256AtCheckpoint=NOT_OBSERVED；#12由stat_handle证明size0无成功write，只有expectedEmptySha；#13只接受首个offset0、requested<=32实际成功前缀且size=actual/此前无写/随后无seek写。预期SHA不是远端读回；重启后同identity/size的实际wholefile SHA单列。任何前提缺失不凑READY。",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "VERIFY-01",
+      "module": "archive_recovery_verifier",
+      "name": "tempBeforeIdentityIsPreserved",
+      "methodReference": "is.xyz.mpv.archive.ArchiveRecoveryVerifierInstrumentedTest#tempBeforeIdentityIsPreserved",
+      "linkedInjectorCase": "FAULT-12",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_TEST_APK_AND_CANDIDATE_BINDING",
+      "fixtureIds": [
+        "FAULT_EMPTY_TEMP",
+        "OWNED"
+      ],
+      "fixtureDirectory": "复用且仅复用FAULT-12的固定owned期待清单",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_8_REAL_VERIFIERS_IMPLEMENTED",
+        "VALID_FAULT-12_CHECKPOINT_AND_PROCESS_TRANSITION"
+      ],
+      "actions": "等待新Application真正自动恢复的本次batch在既定deadline内终态；不主动第二次recover。结合本轮单记录期待、实际新PID/startTicks日志、可信Registry与owned目录逐项核验：新进程真实自动恢复后Native20/残留保留/可信记录保留；读取同一identity、size=0对象实际remoteObservedSha256AfterRestart并与预期空SHA比较。暂停时没有远端内容SHA实测，不回填；身份/size或恢复归属缺失则FAIL/UNKNOWN。",
+      "realObservations": "记录Native response code/是否合法空残留、cleanup_confirmed或residual_retained/batch终态；单记录归属与新PID时间窗。精确对象状态/内容另读本轮owned对象，不能声称日志有token/完整residualPaths。",
+      "passCriteria": "新进程真实自动恢复后Native20/残留保留/可信记录保留；读取同一identity、size=0对象实际remoteObservedSha256AfterRestart并与预期空SHA比较。暂停时没有远端内容SHA实测，不回填；身份/size或恢复归属缺失则FAIL/UNKNOWN。；自动恢复归属完整。仅空Registry/残留存在/进程换代/一句batch_complete均不足。",
+      "evidence": [
+        "injector manifest、EXPECTED_INSTRUMENTATION_ABORT（适用时）、新PID/时窗自动恢复唯一batch、逐对象实际内容SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。",
+        "verifier只有占位或skip；注入器没有有效命中/没有实际新进程或工件切换；不得手动再次恢复后拿NOT_FOUND替代原自动结果。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_AUTOMATIC_RECOVERY",
+      "checkpointTruth": "暂停时remoteObservedSha256AtCheckpoint=NOT_OBSERVED；#12由stat_handle证明size0无成功write，只有expectedEmptySha；#13只接受首个offset0、requested<=32实际成功前缀且size=actual/此前无写/随后无seek写。预期SHA不是远端读回；重启后同identity/size的实际wholefile SHA单列。任何前提缺失不凑READY。",
+      "cleanupPolicy": "CLEANUP_5",
+      "failurePolicy": "FAILURE_4"
+    },
+    {
+      "caseId": "FAULT-13",
+      "module": "archive_fault",
+      "name": "tempPartialWriteReady",
+      "group": "G4",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=13]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#tempPartialWriteReady",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_PARTIAL_TEMP",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-13/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G4_DEVICE_GO",
+        "ROOT_EXACT_THIS_RUN_QA_PID_KILL_GO"
+      ],
+      "actions": "固定单卷、无密码、至少4096字节合成COPY输入；只接受SDK初始32字节signature-prefix调用中的首次真实成功片段，requested<=32、offset=0、stat_handle size=actual。用当次实际提交的buffer[0:actual]计算expectedWrittenPrefixSha256，记录requested/actual/identity/size及时点；checkpoint后不得再写至kill，remoteObservedSha256AtCheckpoint=NOT_OBSERVED。任一前提不符即场景未有效命中，不能放宽权限或改停点凑READY。；在真实目标上仅通过最终已审固定方法和相位运行：Creator首次全局成功write返回status.ok且0<actual<=requested、volume_index=0/volume_offset=0、此前无成功写入后，在任何后续write/seek或PREPARED之前暂停（archive_7zip_create.cpp:325-338）。。准确READY绑定该case/phase/本轮QA PID/startTicks后，Root允许的精确一次kill；确认旧PID实际消失，再经正常Application进入新进程，不重启设备。",
+      "realObservations": "新进程不误删或当成完整归档；先核同identity且size=actual，后由现有只读内容SHA路径实际读取整个残留文件，与expectedWrittenPrefixSha256比较，并保持Native20/残留/可信Registry。此时whole-file范围恰好等于已确认首片段，不能套完整归档成功校验，也不能把稍后读回值改名为暂停时实测。；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "新进程不误删或当成完整归档；先核同identity且size=actual，后由现有只读内容SHA路径实际读取整个残留文件，与expectedWrittenPrefixSha256比较，并保持Native20/残留/可信Registry。此时whole-file范围恰好等于已确认首片段，不能套完整归档成功校验，也不能把稍后读回值改名为暂停时实测。",
+      "expectedExecutionTerminal": "注入器只可EXPECTED_INSTRUMENTATION_ABORT；READY/kill成功/旧PID消失三证缺一不成立；恢复判定由独立verifier。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA",
+        "精确READY/kill argv+退出码/旧PID消失/新PID-startTicks/预期abort与新批次恢复日志"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "checkpointTruth": "暂停时remoteObservedSha256AtCheckpoint=NOT_OBSERVED；#12由stat_handle证明size0无成功write，只有expectedEmptySha；#13只接受首个offset0、requested<=32实际成功前缀且size=actual/此前无写/随后无seek写。预期SHA不是远端读回；重启后同identity/size的实际wholefile SHA单列。任何前提缺失不凑READY。",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "VERIFY-02",
+      "module": "archive_recovery_verifier",
+      "name": "tempPartialWriteIsPreserved",
+      "methodReference": "is.xyz.mpv.archive.ArchiveRecoveryVerifierInstrumentedTest#tempPartialWriteIsPreserved",
+      "linkedInjectorCase": "FAULT-13",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_TEST_APK_AND_CANDIDATE_BINDING",
+      "fixtureIds": [
+        "FAULT_PARTIAL_TEMP",
+        "OWNED"
+      ],
+      "fixtureDirectory": "复用且仅复用FAULT-13的固定owned期待清单",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_8_REAL_VERIFIERS_IMPLEMENTED",
+        "VALID_FAULT-13_CHECKPOINT_AND_PROCESS_TRANSITION"
+      ],
+      "actions": "等待新Application真正自动恢复的本次batch在既定deadline内终态；不主动第二次recover。结合本轮单记录期待、实际新PID/startTicks日志、可信Registry与owned目录逐项核验：新进程不误删或当成完整归档；先核同identity且size=actual，后由现有只读内容SHA路径实际读取整个残留文件，与expectedWrittenPrefixSha256比较，并保持Native20/残留/可信Registry。此时whole-file范围恰好等于已确认首片段，不能套完整归档成功校验，也不能把稍后读回值改名为暂停时实测。",
+      "realObservations": "记录Native response code/是否合法空残留、cleanup_confirmed或residual_retained/batch终态；单记录归属与新PID时间窗。精确对象状态/内容另读本轮owned对象，不能声称日志有token/完整residualPaths。",
+      "passCriteria": "新进程不误删或当成完整归档；先核同identity且size=actual，后由现有只读内容SHA路径实际读取整个残留文件，与expectedWrittenPrefixSha256比较，并保持Native20/残留/可信Registry。此时whole-file范围恰好等于已确认首片段，不能套完整归档成功校验，也不能把稍后读回值改名为暂停时实测。；自动恢复归属完整。仅空Registry/残留存在/进程换代/一句batch_complete均不足。",
+      "evidence": [
+        "injector manifest、EXPECTED_INSTRUMENTATION_ABORT（适用时）、新PID/时窗自动恢复唯一batch、逐对象实际内容SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。",
+        "verifier只有占位或skip；注入器没有有效命中/没有实际新进程或工件切换；不得手动再次恢复后拿NOT_FOUND替代原自动结果。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_AUTOMATIC_RECOVERY",
+      "checkpointTruth": "暂停时remoteObservedSha256AtCheckpoint=NOT_OBSERVED；#12由stat_handle证明size0无成功write，只有expectedEmptySha；#13只接受首个offset0、requested<=32实际成功前缀且size=actual/此前无写/随后无seek写。预期SHA不是远端读回；重启后同identity/size的实际wholefile SHA单列。任何前提缺失不凑READY。",
+      "cleanupPolicy": "CLEANUP_5",
+      "failurePolicy": "FAILURE_4"
+    },
+    {
+      "caseId": "FAULT-14",
+      "module": "archive_fault",
+      "name": "partialBackupReady",
+      "group": "G4",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=14]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#partialBackupReady",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_MULTIVOLUME_OVERWRITE",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-14/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G4_DEVICE_GO",
+        "ROOT_EXACT_THIS_RUN_QA_PID_KILL_GO"
+      ],
+      "actions": "至少两卷旧目标及完整SHA/身份；用真实transaction与RecoveryMarker补Host相位测试；在真实目标上仅通过最终已审固定方法和相位运行：commit至少一次old→backup成功且尚有旧对象未搬后(309-313)。准确READY绑定该case/phase/本轮QA PID/startTicks后，Root允许的精确一次kill；确认旧PID实际消失，再经正常Application进入新进程，不重启设备。",
+      "realObservations": "真实PREPARED已授权，恢复逐对象原件及零陌生覆盖，不能把全backup完成当partial；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "真实PREPARED已授权，恢复逐对象原件及零陌生覆盖，不能把全backup完成当partial",
+      "expectedExecutionTerminal": "注入器只可EXPECTED_INSTRUMENTATION_ABORT；READY/kill成功/旧PID消失三证缺一不成立；恢复判定由独立verifier。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA",
+        "精确READY/kill argv+退出码/旧PID消失/新PID-startTicks/预期abort与新批次恢复日志"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "VERIFY-03",
+      "module": "archive_recovery_verifier",
+      "name": "backupRecoveryIsAtomic",
+      "methodReference": "is.xyz.mpv.archive.ArchiveRecoveryVerifierInstrumentedTest#backupRecoveryIsAtomic",
+      "linkedInjectorCase": "FAULT-14",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_TEST_APK_AND_CANDIDATE_BINDING",
+      "fixtureIds": [
+        "FAULT_MULTIVOLUME_OVERWRITE",
+        "OWNED"
+      ],
+      "fixtureDirectory": "复用且仅复用FAULT-14的固定owned期待清单",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_8_REAL_VERIFIERS_IMPLEMENTED",
+        "VALID_FAULT-14_CHECKPOINT_AND_PROCESS_TRANSITION"
+      ],
+      "actions": "等待新Application真正自动恢复的本次batch在既定deadline内终态；不主动第二次recover。结合本轮单记录期待、实际新PID/startTicks日志、可信Registry与owned目录逐项核验：真实PREPARED已授权，恢复逐对象原件及零陌生覆盖，不能把全backup完成当partial",
+      "realObservations": "记录Native response code/是否合法空残留、cleanup_confirmed或residual_retained/batch终态；单记录归属与新PID时间窗。精确对象状态/内容另读本轮owned对象，不能声称日志有token/完整residualPaths。",
+      "passCriteria": "真实PREPARED已授权，恢复逐对象原件及零陌生覆盖，不能把全backup完成当partial；自动恢复归属完整。仅空Registry/残留存在/进程换代/一句batch_complete均不足。",
+      "evidence": [
+        "injector manifest、EXPECTED_INSTRUMENTATION_ABORT（适用时）、新PID/时窗自动恢复唯一batch、逐对象实际内容SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。",
+        "verifier只有占位或skip；注入器没有有效命中/没有实际新进程或工件切换；不得手动再次恢复后拿NOT_FOUND替代原自动结果。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_AUTOMATIC_RECOVERY",
+      "checkpointTruth": "期待清单与实际远端观测分别命名；不可把手工构造状态当真实故障恢复。",
+      "cleanupPolicy": "CLEANUP_5",
+      "failurePolicy": "FAILURE_4"
+    },
+    {
+      "caseId": "FAULT-15",
+      "module": "archive_fault",
+      "name": "tailVolumesBeforeFirstReady",
+      "group": "G4",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=15]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#tailVolumesBeforeFirstReady",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_MULTIVOLUME_OVERWRITE",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-15/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G4_DEVICE_GO",
+        "ROOT_EXACT_THIS_RUN_QA_PID_KILL_GO"
+      ],
+      "actions": "真实多卷COPY和phase命中计数，不只用单卷tiny夹具；在真实目标上仅通过最终已审固定方法和相位运行：commit尾卷已实际rename成功、index0/.001前(304、315-320)。准确READY绑定该case/phase/本轮QA PID/startTicks后，Root允许的精确一次kill；确认旧PID实际消失，再经正常Application进入新进程，不重启设备。",
+      "realObservations": ".001在READY前不存在，恢复按PREPARED原合同处理，不留下可误认完成的首卷；核全目录/SHA；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": ".001在READY前不存在，恢复按PREPARED原合同处理，不留下可误认完成的首卷；核全目录/SHA",
+      "expectedExecutionTerminal": "注入器只可EXPECTED_INSTRUMENTATION_ABORT；READY/kill成功/旧PID消失三证缺一不成立；恢复判定由独立verifier。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA",
+        "精确READY/kill argv+退出码/旧PID消失/新PID-startTicks/预期abort与新批次恢复日志"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "VERIFY-04",
+      "module": "archive_recovery_verifier",
+      "name": "tailPublishRecoveryIsAtomic",
+      "methodReference": "is.xyz.mpv.archive.ArchiveRecoveryVerifierInstrumentedTest#tailPublishRecoveryIsAtomic",
+      "linkedInjectorCase": "FAULT-15",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_TEST_APK_AND_CANDIDATE_BINDING",
+      "fixtureIds": [
+        "FAULT_MULTIVOLUME_OVERWRITE",
+        "OWNED"
+      ],
+      "fixtureDirectory": "复用且仅复用FAULT-15的固定owned期待清单",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_8_REAL_VERIFIERS_IMPLEMENTED",
+        "VALID_FAULT-15_CHECKPOINT_AND_PROCESS_TRANSITION"
+      ],
+      "actions": "等待新Application真正自动恢复的本次batch在既定deadline内终态；不主动第二次recover。结合本轮单记录期待、实际新PID/startTicks日志、可信Registry与owned目录逐项核验：.001在READY前不存在，恢复按PREPARED原合同处理，不留下可误认完成的首卷；核全目录/SHA",
+      "realObservations": "记录Native response code/是否合法空残留、cleanup_confirmed或residual_retained/batch终态；单记录归属与新PID时间窗。精确对象状态/内容另读本轮owned对象，不能声称日志有token/完整residualPaths。",
+      "passCriteria": ".001在READY前不存在，恢复按PREPARED原合同处理，不留下可误认完成的首卷；核全目录/SHA；自动恢复归属完整。仅空Registry/残留存在/进程换代/一句batch_complete均不足。",
+      "evidence": [
+        "injector manifest、EXPECTED_INSTRUMENTATION_ABORT（适用时）、新PID/时窗自动恢复唯一batch、逐对象实际内容SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。",
+        "verifier只有占位或skip；注入器没有有效命中/没有实际新进程或工件切换；不得手动再次恢复后拿NOT_FOUND替代原自动结果。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_AUTOMATIC_RECOVERY",
+      "checkpointTruth": "期待清单与实际远端观测分别命名；不可把手工构造状态当真实故障恢复。",
+      "cleanupPolicy": "CLEANUP_5",
+      "failurePolicy": "FAILURE_4"
+    },
+    {
+      "caseId": "FAULT-16",
+      "module": "archive_fault",
+      "name": "firstVolumeBeforeCommitReady",
+      "group": "G4",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=16]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#firstVolumeBeforeCommitReady",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_MULTIVOLUME_OVERWRITE",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-16/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G4_DEVICE_GO",
+        "ROOT_EXACT_THIS_RUN_QA_PID_KILL_GO"
+      ],
+      "actions": "证明仍可信PREPARED且.001已存在，精确快照；在真实目标上仅通过最终已审固定方法和相位运行：index0发布真实成功后、main写COMMITTED前(Volume:320；main:2145-2149)。准确READY绑定该case/phase/本轮QA PID/startTicks后，Root允许的精确一次kill；确认旧PID实际消失，再经正常Application进入新进程，不重启设备。",
+      "realObservations": "新进程依PREPARED真实恢复，旧/新对象不混淆，不用手写marker或COMMITTED假象；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "新进程依PREPARED真实恢复，旧/新对象不混淆，不用手写marker或COMMITTED假象",
+      "expectedExecutionTerminal": "注入器只可EXPECTED_INSTRUMENTATION_ABORT；READY/kill成功/旧PID消失三证缺一不成立；恢复判定由独立verifier。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA",
+        "精确READY/kill argv+退出码/旧PID消失/新PID-startTicks/预期abort与新批次恢复日志"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "VERIFY-05",
+      "module": "archive_recovery_verifier",
+      "name": "firstPublishRecoveryIsAtomic",
+      "methodReference": "is.xyz.mpv.archive.ArchiveRecoveryVerifierInstrumentedTest#firstPublishRecoveryIsAtomic",
+      "linkedInjectorCase": "FAULT-16",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_TEST_APK_AND_CANDIDATE_BINDING",
+      "fixtureIds": [
+        "FAULT_MULTIVOLUME_OVERWRITE",
+        "OWNED"
+      ],
+      "fixtureDirectory": "复用且仅复用FAULT-16的固定owned期待清单",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_8_REAL_VERIFIERS_IMPLEMENTED",
+        "VALID_FAULT-16_CHECKPOINT_AND_PROCESS_TRANSITION"
+      ],
+      "actions": "等待新Application真正自动恢复的本次batch在既定deadline内终态；不主动第二次recover。结合本轮单记录期待、实际新PID/startTicks日志、可信Registry与owned目录逐项核验：新进程依PREPARED真实恢复，旧/新对象不混淆，不用手写marker或COMMITTED假象",
+      "realObservations": "记录Native response code/是否合法空残留、cleanup_confirmed或residual_retained/batch终态；单记录归属与新PID时间窗。精确对象状态/内容另读本轮owned对象，不能声称日志有token/完整residualPaths。",
+      "passCriteria": "新进程依PREPARED真实恢复，旧/新对象不混淆，不用手写marker或COMMITTED假象；自动恢复归属完整。仅空Registry/残留存在/进程换代/一句batch_complete均不足。",
+      "evidence": [
+        "injector manifest、EXPECTED_INSTRUMENTATION_ABORT（适用时）、新PID/时窗自动恢复唯一batch、逐对象实际内容SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。",
+        "verifier只有占位或skip；注入器没有有效命中/没有实际新进程或工件切换；不得手动再次恢复后拿NOT_FOUND替代原自动结果。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_AUTOMATIC_RECOVERY",
+      "checkpointTruth": "期待清单与实际远端观测分别命名；不可把手工构造状态当真实故障恢复。",
+      "cleanupPolicy": "CLEANUP_5",
+      "failurePolicy": "FAILURE_4"
+    },
+    {
+      "caseId": "FAULT-17",
+      "module": "archive_fault",
+      "name": "committedBeforeCleanupReady",
+      "group": "G4",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=17]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#committedBeforeCleanupReady",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_COMMITTED",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-17/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G4_DEVICE_GO",
+        "ROOT_EXACT_THIS_RUN_QA_PID_KILL_GO"
+      ],
+      "actions": "有backup的OVERWRITE夹具，不能无backup空清理偷测；在真实目标上仅通过最终已审固定方法和相位运行：main真实COMMITTED write+authorize成功后、cleanup_backups前(2145-2159)。准确READY绑定该case/phase/本轮QA PID/startTicks后，Root允许的精确一次kill；确认旧PID实际消失，再经正常Application进入新进程，不重启设备。",
+      "realObservations": "新进程保留最终归档内容/SHA，只按授权清残留，Native与Registry终态分别确认；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "新进程保留最终归档内容/SHA，只按授权清残留，Native与Registry终态分别确认",
+      "expectedExecutionTerminal": "注入器只可EXPECTED_INSTRUMENTATION_ABORT；READY/kill成功/旧PID消失三证缺一不成立；恢复判定由独立verifier。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA",
+        "精确READY/kill argv+退出码/旧PID消失/新PID-startTicks/预期abort与新批次恢复日志"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "VERIFY-06",
+      "module": "archive_recovery_verifier",
+      "name": "committedCleanupIsSafe",
+      "methodReference": "is.xyz.mpv.archive.ArchiveRecoveryVerifierInstrumentedTest#committedCleanupIsSafe",
+      "linkedInjectorCase": "FAULT-17",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_TEST_APK_AND_CANDIDATE_BINDING",
+      "fixtureIds": [
+        "FAULT_COMMITTED",
+        "OWNED"
+      ],
+      "fixtureDirectory": "复用且仅复用FAULT-17的固定owned期待清单",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_8_REAL_VERIFIERS_IMPLEMENTED",
+        "VALID_FAULT-17_CHECKPOINT_AND_PROCESS_TRANSITION"
+      ],
+      "actions": "等待新Application真正自动恢复的本次batch在既定deadline内终态；不主动第二次recover。结合本轮单记录期待、实际新PID/startTicks日志、可信Registry与owned目录逐项核验：新进程保留最终归档内容/SHA，只按授权清残留，Native与Registry终态分别确认",
+      "realObservations": "记录Native response code/是否合法空残留、cleanup_confirmed或residual_retained/batch终态；单记录归属与新PID时间窗。精确对象状态/内容另读本轮owned对象，不能声称日志有token/完整residualPaths。",
+      "passCriteria": "新进程保留最终归档内容/SHA，只按授权清残留，Native与Registry终态分别确认；自动恢复归属完整。仅空Registry/残留存在/进程换代/一句batch_complete均不足。",
+      "evidence": [
+        "injector manifest、EXPECTED_INSTRUMENTATION_ABORT（适用时）、新PID/时窗自动恢复唯一batch、逐对象实际内容SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。",
+        "verifier只有占位或skip；注入器没有有效命中/没有实际新进程或工件切换；不得手动再次恢复后拿NOT_FOUND替代原自动结果。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_AUTOMATIC_RECOVERY",
+      "checkpointTruth": "期待清单与实际远端观测分别命名；不可把手工构造状态当真实故障恢复。",
+      "cleanupPolicy": "CLEANUP_5",
+      "failurePolicy": "FAILURE_4"
+    },
+    {
+      "caseId": "FAULT-18",
+      "module": "archive_fault",
+      "name": "remoteCleanupBeforeRegistryRemovalReady",
+      "group": "G4",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=18]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#remoteCleanupBeforeRegistryRemovalReady",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_REMOTE_CLEANED",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-18/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G4_DEVICE_GO",
+        "ROOT_EXACT_THIS_RUN_QA_PID_KILL_GO"
+      ],
+      "actions": "真实marker/远端cleanup已完成且可信记录仍在；hook不放到backup cleanup；Host/JVM覆盖真实3+合法空残留+可信清退；在真实目标上仅通过最终已审固定方法和相位运行：main smbRemoveRecoveryMarker原ArchiveRecoveryMarker::remove成功后、JNI返回前(1591-1594)，用局部result保存不改返回语义。准确READY绑定该case/phase/本轮QA PID/startTicks后，Root允许的精确一次kill；确认旧PID实际消失，再经正常Application进入新进程，不重启设备。",
+      "realObservations": "新进程幂等收尾，真实Native3与可信Registry remove/load，不伪造empty残留、不改Service或Registry生产代码；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "新进程幂等收尾，真实Native3与可信Registry remove/load，不伪造empty残留、不改Service或Registry生产代码",
+      "expectedExecutionTerminal": "注入器只可EXPECTED_INSTRUMENTATION_ABORT；READY/kill成功/旧PID消失三证缺一不成立；恢复判定由独立verifier。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA",
+        "精确READY/kill argv+退出码/旧PID消失/新PID-startTicks/预期abort与新批次恢复日志"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "VERIFY-07",
+      "module": "archive_recovery_verifier",
+      "name": "registryCleanupIsIdempotent",
+      "methodReference": "is.xyz.mpv.archive.ArchiveRecoveryVerifierInstrumentedTest#registryCleanupIsIdempotent",
+      "linkedInjectorCase": "FAULT-18",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_TEST_APK_AND_CANDIDATE_BINDING",
+      "fixtureIds": [
+        "FAULT_REMOTE_CLEANED",
+        "OWNED"
+      ],
+      "fixtureDirectory": "复用且仅复用FAULT-18的固定owned期待清单",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_8_REAL_VERIFIERS_IMPLEMENTED",
+        "VALID_FAULT-18_CHECKPOINT_AND_PROCESS_TRANSITION"
+      ],
+      "actions": "等待新Application真正自动恢复的本次batch在既定deadline内终态；不主动第二次recover。结合本轮单记录期待、实际新PID/startTicks日志、可信Registry与owned目录逐项核验：新进程幂等收尾，真实Native3与可信Registry remove/load，不伪造empty残留、不改Service或Registry生产代码",
+      "realObservations": "记录Native response code/是否合法空残留、cleanup_confirmed或residual_retained/batch终态；单记录归属与新PID时间窗。精确对象状态/内容另读本轮owned对象，不能声称日志有token/完整residualPaths。",
+      "passCriteria": "新进程幂等收尾，真实Native3与可信Registry remove/load，不伪造empty残留、不改Service或Registry生产代码；自动恢复归属完整。仅空Registry/残留存在/进程换代/一句batch_complete均不足。",
+      "evidence": [
+        "injector manifest、EXPECTED_INSTRUMENTATION_ABORT（适用时）、新PID/时窗自动恢复唯一batch、逐对象实际内容SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "未获本轮专门精确QA PID kill GO，或目标是用户/无关进程；禁止自动kill、force-stop、系统/容器重启。",
+        "verifier只有占位或skip；注入器没有有效命中/没有实际新进程或工件切换；不得手动再次恢复后拿NOT_FOUND替代原自动结果。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_AUTOMATIC_RECOVERY",
+      "checkpointTruth": "期待清单与实际远端观测分别命名；不可把手工构造状态当真实故障恢复。",
+      "cleanupPolicy": "CLEANUP_5",
+      "failurePolicy": "FAILURE_4"
+    },
+    {
+      "caseId": "FAULT-19",
+      "module": "archive_fault",
+      "name": "preparedForCandidateReady",
+      "group": "G5",
+      "sourceReference": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json#caseMap[n=19]",
+      "methodReference": "is.xyz.mpv.archive.ArchiveFaultInjectionInstrumentedTest#preparedForCandidateReady",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_NATIVE_QA_APK_AND_RUNNER_BINDING",
+      "fixtureIds": [
+        "FAULT_PREPARED_CANDIDATE",
+        "OWNED",
+        "PACKAGE"
+      ],
+      "fixtureDirectory": "<ownedRun>/fault/FAULT-19/parent/task；全部为本轮新建，直属祖先同属本轮",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "QA_BACKEND_CONTROL_PASS",
+        "ROOT_GROUP_G5_DEVICE_GO",
+        "ALL_PRIOR_FAULT_GROUPS_DEVICE_PASS",
+        "ROOT_QA_TO_CANDIDATE_SWITCH_GO"
+      ],
+      "actions": "QA最后一项生成真实PREPARED；Candidate verifier只依生产接口和保留期待清单；隔离用target app classloader检查QA入口缺失及状态零变化，QA阳性证明同一测试真正能看见入口；在真实目标上仅通过最终已审固定方法和相位运行：main PREPARED真实write+authorize成功后、transaction.commit前(2127-2138)。此项安排QA最后，保存可信PREPARED与本轮固定期待清单后只原位安装一次无seam同签名Candidate。",
+      "realObservations": "正式设备只覆盖安装一次无seam同签名Candidate，由真实Application恢复并核SHA/可信Registry；Native符号/DEX静态隔离和设备入口拒绝分别证明；额外记录phase真正命中、目录/对象全集identity/SHA、Native原始错误码及同窗可信Registry真值。",
+      "passCriteria": "正式设备只覆盖安装一次无seam同签名Candidate，由真实Application恢复并核SHA/可信Registry；Native符号/DEX静态隔离和设备入口拒绝分别证明",
+      "expectedExecutionTerminal": "真实1个方法执行，开始/完成、ADB0、INSTRUMENTATION_CODE=-1、唯一OK(1 test)，0失败/错误/skip；仅业务断言完成才case PASS。",
+      "evidence": [
+        "QA arm/owned token与phase的非秘密绑定、阳性控制、真实JNI/SMB响应；captureManifest→scenario必须同serial与provenance SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "Candidate版本/签名不能保数据覆盖、QA隔离证据缺失；不-d/uninstall/clear绕过。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "QA_REAL_DEVICE_FAULT_ONLY",
+      "cleanupPolicy": "CLEANUP_5"
+    },
+    {
+      "caseId": "VERIFY-08",
+      "module": "archive_recovery_verifier",
+      "name": "candidateRecoversPreparedState",
+      "methodReference": "is.xyz.mpv.archive.ArchiveRecoveryVerifierInstrumentedTest#candidateRecoversPreparedState",
+      "linkedInjectorCase": "FAULT-19",
+      "finalMethodAndHookBinding": "PENDING_FINAL_SOURCE_TEST_APK_AND_CANDIDATE_BINDING",
+      "fixtureIds": [
+        "FAULT_PREPARED_CANDIDATE",
+        "OWNED"
+      ],
+      "fixtureDirectory": "复用且仅复用FAULT-19的固定owned期待清单",
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "ALL_8_REAL_VERIFIERS_IMPLEMENTED",
+        "VALID_FAULT-19_CHECKPOINT_AND_PROCESS_TRANSITION",
+        "EXACT_CANDIDATE_INSTALLED_AND_NO_SEAM"
+      ],
+      "actions": "等待新Application真正自动恢复的本次batch在既定deadline内终态；不主动第二次recover。结合本轮单记录期待、实际新PID/startTicks日志、可信Registry与owned目录逐项核验：正式设备只覆盖安装一次无seam同签名Candidate，由真实Application恢复并核SHA/可信Registry；Native符号/DEX静态隔离和设备入口拒绝分别证明",
+      "realObservations": "记录Native response code/是否合法空残留、cleanup_confirmed或residual_retained/batch终态；单记录归属与新PID时间窗。精确对象状态/内容另读本轮owned对象，不能声称日志有token/完整residualPaths。",
+      "passCriteria": "正式设备只覆盖安装一次无seam同签名Candidate，由真实Application恢复并核SHA/可信Registry；Native符号/DEX静态隔离和设备入口拒绝分别证明；自动恢复归属完整。仅空Registry/残留存在/进程换代/一句batch_complete均不足。",
+      "evidence": [
+        "injector manifest、EXPECTED_INSTRUMENTATION_ABORT（适用时）、新PID/时窗自动恢复唯一batch、逐对象实际内容SHA"
+      ],
+      "notRunWhen": [
+        "对应真实QA hook/能力/typed JNI/runner方法仍未实现或Ignore/Unit；最终具体实现身份未绑定",
+        "前序group实测未通过、未有本例owned目录/可信记录/空闲条件",
+        "Candidate版本/签名不能保数据覆盖、QA隔离证据缺失；不-d/uninstall/clear绕过。",
+        "verifier只有占位或skip；注入器没有有效命中/没有实际新进程或工件切换；不得手动再次恢复后拿NOT_FOUND替代原自动结果。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "CANDIDATE_CROSS_ARTIFACT_REAL_RECOVERY",
+      "checkpointTruth": "期待清单与实际远端观测分别命名；不可把手工构造状态当真实故障恢复。",
+      "cleanupPolicy": "CLEANUP_5",
+      "failurePolicy": "FAILURE_4"
+    },
+    {
+      "caseId": "CANDIDATE-ISOLATION",
+      "module": "candidate_isolation",
+      "name": "qaMutationEntrypointIsAbsent",
+      "methodReference": "is.xyz.mpv.archive.CandidateSeamIsolationInstrumentedTest#qaMutationEntrypointIsAbsent",
+      "finalMethodBinding": "PENDING_IMPLEMENTATION_AND_FINAL_APK_BINDING",
+      "fixtureIds": [
+        "PACKAGE",
+        "OWNED"
+      ],
+      "prerequisites": [
+        "COMMON_ENTRY_GATES",
+        "FAULT_ALL_19_AND_8_AND_ISOLATION_SOFTWARE_IMPLEMENTED",
+        "FAULT-19",
+        "VERIFY-08",
+        "ROOT_CANDIDATE_GO"
+      ],
+      "actions": "先在QA同一测试阳性证明可见已审入口；Candidate以target app classloader核QA入口缺失；对真实JNI入口执行固定拒绝探针，并做DEX/ELF/native access mask隔离扫描。",
+      "realObservations": "Candidate目标classloader的类加载/注册、Native符号/分支、同一build来源、探针前后本轮owned与可信Registry/config状态。",
+      "passCriteria": "Candidate无QA mutation能力、无QA静态依赖；拒绝零状态变化。仅sentinel不存在或编译flag关闭不足；QA阳性与Candidate阴性必须同源且真实执行。",
+      "evidence": [
+        "QA阳性和Candidate阴性、DEX/Native扫描、无seam预处理闭包与实际打包库SHA"
+      ],
+      "notRunWhen": [
+        "隔离方法未实现、QA阳性缺失或只检查sentinel；Candidate不是最终绑定无seam工件。"
+      ],
+      "initialStatus": "NOT_RUN",
+      "evidenceLevel": "CANDIDATE_STATIC_AND_REAL_ENTRYPOINT_REJECTION",
+      "cleanupPolicy": "CLEANUP_6",
+      "failurePolicy": "FAILURE_5"
+    }
+  ],
+  "caseExpansion": "105个顶层case为覆盖行，不是已经执行105 tests。每个format/password/volume/conflict/endpoint/iteration变体必须在Root执行manifest展开唯一caseVariantId，明确fixture/期望/数量；不能只用覆盖行总数冒充真实case数量。",
+  "resultContract": {
+    "statuses": [
+      "PASS",
+      "FAIL",
+      "UNKNOWN",
+      "NOT_RUN",
+      "DEFERRED"
+    ],
+    "PASS": "只对实际执行并完成全部本例断言与来源绑定的case；无skip/假终态/截断/未实现项目",
+    "FAIL": "真实可归属行为违反合同；fixture/准备失败另标原因不捏产品失败",
+    "UNKNOWN": "已运行但缺身份/终态/可信分母/观察范围/证据，或超时晚返/输出丢失",
+    "NOT_RUN": "未执行，列精确前置/软件/设备/授权/fixture/ABI缺项",
+    "DEFERRED": "当前明确保留80–100GB和HWC；不转PASS，也不自行标非必需",
+    "skipRules": "未实现/Ignore/assumption/runner无test不能PASS；kill injector有单独预期abort语义，不按OK1test洗白",
+    "stopRules": "数据越界/身份漂移/配置或未知记录变化/guard失效/Native或runner必需门失败立即保全并停受影响链；故障组首错停后组，后续NOT_RUN。只读无依赖项需Root重新确认才继续，不擅修production或降低断言。",
+    "summary": "报告顶层case与展开variant分母、每个实际endpoint/ABI/build等级分别统计；列失败、UNKNOWN、NOT_RUN、DEFERRED，不能仅给总PASS。"
+  },
+  "evidenceLayout": "<project>/tmp/data/<root-bound-run>/<serial-safe>/<artifact-sha>/<caseVariantId>/，JSON/受限log/截图/trace/hash manifest；只存必要脱敏字段，不导出key/原Registry/配置/凭据/用户媒体正文，不清logcat。",
+  "rootReturn": {
+    "channel": "在指定测试会话中给Root返回完整结果；Root通过read/wait读取，不需测试agent另向其他会话发消息",
+    "mandatory": [
+      "实际case级PASS/FAIL/UNKNOWN/NOT_RUN/DEFERRED与variant/分母",
+      "实际已装APK SHA及app/test各SHA、Native manifest、源/tree/证书/ABI",
+      "每case日志/trace/fixture/前后差异/收尾manifest绝对路径及SHA",
+      "未执行项/Deferred/外部条件/保留现场；没测不能PASS"
+    ],
+    "noCommitPushRelease": "本测试模板不授Git/发布/自动merge，也不代替Root最终软件验收。"
+  },
+  "currentOutcome": {
+    "draftOnly": true,
+    "implementedByAuthor": false,
+    "deviceDispatched": false,
+    "actualTests": "NOT_RUN",
+    "builds": "NOT_RUN",
+    "physicalHumanAcceptance": "NOT_RUN",
+    "gatedCandidateSha": "PENDING_NOT_CREATED",
+    "rcFinal": "BLOCKED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "sharedCaseContract": {
+    "appliesTo": "以下共用前置/证据/失败原则适用于每一个case；case表只列增量要求，不重复正文。每例仍必须有fixture/actions/realObservations/passCriteria/cleanupPolicy与NOT_RUN前置。",
+    "requiredEvidence": [
+      "case.json：实际caseId/状态/原因/起止UTC与monotonic/serial-user-boot-AndroidID摘要/PID-startTicks/APK SHA/源码与Native manifest SHA/夹具manifest SHA/实际argv与退出码",
+      "events.json或受限日志：操作、任务/请求/媒体代次、Native call/return与终态；敏感值只留白名单摘要",
+      "before-after.json：只含本例owned对象相对路径、index/storage/类型/size/SHA及差异；必要UI截图/录屏先脱敏",
+      "cleanup.json：只核对并处置本轮owned对象；无法证明归属或预期残留时保留现场，不能整目录递归删除"
+    ],
+    "notRunWhen": [
+      "草案尚未独审/Root准入，或最终源码/Native/APK/CLI/fixture manifest未绑定",
+      "必需软件/hook/runner/verifier未实现、只含Ignore/Unit、身份/日志/实际结果不可证明",
+      "目标设备/ABI/签名不兼容、当前实例不明或安全前验失败",
+      "本例涉及写/安装/注入时，既有恢复未可信结束、Registry不可信/存在无关记录或活动用户任务，无法取得安全写测试准入；只读观察另守其范围"
+    ],
+    "defaultFailure": "实际可归属违约为FAIL；已运行证据不足/超时/来源/归属缺口为UNKNOWN；没启动NOT_RUN；明确推迟DEFERRED。",
+    "cleanupPolicies": {
+      "CLEANUP_1": "保留before/after与失败现场；正常终态后只按owned manifest重核对象身份/SHA并清理本例新夹具，不删用户数据、旧记录或未知残留。",
+      "CLEANUP_2": "旧8笔与旧残留永不手清；由正常机制与各自现行授权处理。不能把它们当新测试夹具。",
+      "CLEANUP_3": "仅在本例终态与owned ledger完整时重核身份/SHA后收尾本轮输出；源归档/原卷/陌生目标不清理，残留不明则保留并停对应链。",
+      "CLEANUP_4": "仅停止本轮测试驱动/释放本轮owned资源，恢复原播放器用户设置；不可调低主缓存、切软解、改解码或清用户缓存以获通过。保留失效run及证据。",
+      "CLEANUP_5": "按本轮已审fixture ledger逐对象重核index/storage/SHA；仅Root本次明确批准的精确owned收尾可删除本轮对象/移除本轮token并可信load。预期保留记录和残留先验收再按独立收尾合同；不清旧8/未知Registry、配置或用户媒体；不明则保留现场停链。",
+      "CLEANUP_6": "不产生测试mutation；仅清本轮测试输出。配置/Registry/user media不改。"
+    },
+    "failurePolicies": {
+      "FAILURE_1": "实际行为违反本例判定为FAIL；已运行但证据缺口/超时/归属不明为UNKNOWN。不能用没崩溃或命令exit0代替业务终态。",
+      "FAILURE_2": "真实字节/身份/安全或UI行为违反合同为FAIL；已执行但缺合法性、终态、归属或完整日志为UNKNOWN。",
+      "FAILURE_3": "硬不变量非零/错误身份提交/主播放路径受损为FAIL；缺所需指标、可信分母、frame或归属为UNKNOWN，不available不能填0。",
+      "FAILURE_4": "违反原件/新件保护或错误清退为FAIL；自动恢复日志/归属/expected-vs-observed不足为UNKNOWN。",
+      "FAILURE_5": "QA入口/能力泄露或拒绝仍有mutation为FAIL；无法判断真实注册/来源/状态为UNKNOWN。"
+    },
+    "resultFields": "caseId/caseVariantId/status/reason/actualFixtureSha/actualApkSha/source/native/serial/user/boot/PID-startTicks/start-end/actualActions/observations/assertions/evidencePaths/cleanupOutcome"
+  }
+}

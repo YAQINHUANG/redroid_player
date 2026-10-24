@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:27:10.913Z" hostname="PC-Qin" time="3.734">
+  <properties/>
+  <testcase name="cleanupSuccessAndLocalNotFoundAreIdempotent" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="3.732"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

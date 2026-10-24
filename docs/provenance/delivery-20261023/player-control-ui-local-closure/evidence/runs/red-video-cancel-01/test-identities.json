@@ -1,0 +1,12 @@
+[
+  [
+    "is.xyz.mpv.player.PlayerControlTouchRoutingTest",
+    "is.xyz.mpv.player.PlayerControlTouchRoutingTest",
+    "realVideoListener_pipCancelsVideoOwnerAndPendingLongPress_once"
+  ],
+  [
+    "is.xyz.mpv.player.PlayerControlTouchRoutingTest",
+    "is.xyz.mpv.player.PlayerControlTouchRoutingTest",
+    "realVideoListener_lockCancelsVideoOwnerAndPendingLongPress_once"
+  ]
+]

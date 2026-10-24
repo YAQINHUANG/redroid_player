@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T12:18:53.676004+00:00",
+  "verdict": "PASS_LIMITED_S6_T02_LOCAL_SOFTWARE",
+  "branch": "codex/tl-perf-01-stage1-20260903",
+  "baselineHead": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "currentHead": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "scope": "仅S6/T02同Controller换片后刷新/缓存/补图隔离、异步旧回调防护和Idle跨媒体节流整改；非正式Stage4或全软件验收",
+  "finalInput": {
+    "sourceFiles": 1928,
+    "sourceBytes": 166342409,
+    "manifestSha256": "21991d7427e477af13eed431e486523995b3db8ec4781e5b7532c134e2cf9a39",
+    "packageSha256": "39a375f47990cfd99928cad1efb7b76280da5fd79c55bf3fe51a71b022d9bbff",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "runs": [
+    {
+      "name": "five-target-02",
+      "status": "PASS",
+      "counts": {
+        "tests": 37,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorAndPackageUnchanged": true
+    },
+    {
+      "name": "timeline-jvm-01",
+      "status": "PASS",
+      "counts": {
+        "tests": 267,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorAndPackageUnchanged": true
+    },
+    {
+      "name": "full-jvm-01",
+      "status": "PASS",
+      "counts": {
+        "tests": 1223,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorAndPackageUnchanged": true
+    }
+  ],
+  "debug": {
+    "status": "PASS",
+    "name": "android-debug-01",
+    "gradleExit": 0,
+    "terminalExit": 0,
+    "originalUnchanged": true,
+    "buildInputsUnchangedAfterGradle": true,
+    "nativeSource": "S4_CLOSED_BUILD_NOT_REBUILT",
+    "nativeSourceInputsUnchanged": true,
+    "nativeSoCount": 17,
+    "libplayerSha256": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2",
+    "rootBinaryChanged": false,
+    "seam": false,
+    "hostProbeAbsent": true,
+    "apk": {
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\s6-thumbnail-isolation\\android-debug-01\\app-default-x86_64-debug.apk",
+      "bytes": 45384084,
+      "sha256": "86d6b3cce87a7229e32c6cf563d4a29c26afa74171f200797dfd47a36fc41af9",
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "metadata": {
+        "variant": "defaultDebug",
+        "element": {
+          "type": "ONE_OF_MANY",
+          "filters": [
+            {
+              "filterType": "ABI",
+              "value": "x86_64"
+            }
+          ],
+          "attributes": [],
+          "versionCode": 4046,
+          "versionName": "2026-04-25-release",
+          "outputFile": "app-default-x86_64-debug.apk"
+        }
+      }
+    }
+  },
+  "validationSummary": "tmp/data/delivery-20261021/s6-thumbnail-isolation/validation-summary-v1.json",
+  "independentReview": {
+    "path": "tmp/data/delivery-20261023/resume-s6-20261023T112720Z/final-evidence-review-v1.json",
+    "verdict": "PASS_S6_LOCAL_CODE_JVM_AND_DEBUG_ONLY",
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "documentGate": {
+    "status": "PASS_CURRENT_DOCUMENT_FACTS_AND_PRECISE_LINT",
+    "sections": [
+      "PROJECT-PROGRESS V327 §21",
+      "delivery-remediation-plan V21 §21"
+    ],
+    "correctionsClosed": [
+      "两MD libplayer摘要已从实际summary纠正为完整64hex",
+      "S6终审链接改正式档并实际存在",
+      "邻接UI未归档证据保持非链接元数据，不冒正式S6载荷"
+    ],
+    "links": [
+      {
+        "document": "docs/PROJECT-PROGRESS.md",
+        "target": "provenance/delivery-20261021/s6-thumbnail-isolation-local-closure/README.md",
+        "exists": true
+      },
+      {
+        "document": "docs/PROJECT-PROGRESS.md",
+        "target": "provenance/delivery-20261021/s6-thumbnail-isolation-local-closure/manifest.json",
+        "exists": true
+      },
+      {
+        "document": "docs/PROJECT-PROGRESS.md",
+        "target": "provenance/delivery-20261021/s6-thumbnail-isolation-local-closure/evidence/review/final-evidence-review-v1.json",
+        "exists": true
+      },
+      {
+        "document": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+        "target": "../../provenance/delivery-20261021/s6-thumbnail-isolation-local-closure/README.md",
+        "exists": true
+      },
+      {
+        "document": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+        "target": "../../provenance/delivery-20261021/s6-thumbnail-isolation-local-closure/manifest.json",
+        "exists": true
+      },
+      {
+        "document": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+        "target": "../../provenance/delivery-20261021/s6-thumbnail-isolation-local-closure/evidence/review/final-evidence-review-v1.json",
+        "exists": true
+      }
+    ],
+    "preciseLint": {
+      "engine": "markdownlint 0.41.1 sync API",
+      "packageEntry": "D:/Dev/npm-cache/markdownlint/_npx/3c2a9ea6c4b6e0a2/node_modules/markdownlint/lib/exports-sync.mjs",
+      "configPath": ".markdownlint-cli2.jsonc",
+      "configSha256": "af0a45debed29561415c33dc9af1ce273667b1544aafbec2bef8a7341c39a1a0",
+      "config": {
+        "default": true,
+        "MD013": false,
+        "MD060": false
+      },
+      "mode": "explicit file list; one API call per target; CLI2 globs not used",
+      "inputFileCount": 3,
+      "checkedFileCount": 3,
+      "totalIssues": 0,
+      "exitCode": 0,
+      "perFile": [
+        {
+          "path": "docs/PROJECT-PROGRESS.md",
+          "checked": true,
+          "bytes": 147866,
+          "sourceSha256": "3d3a516e9eaee50a674e4ec042e7ce21e296e3e04052e654833310a4a8b092a2",
+          "issueCount": 0,
+          "issues": []
+        },
+        {
+          "path": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+          "checked": true,
+          "bytes": 89782,
+          "sourceSha256": "8446cefe17e5cf19d4ded883c5eb464f0ec6d4a5e264a861bdaf65d13a0e5baf",
+          "issueCount": 0,
+          "issues": []
+        },
+        {
+          "path": "docs/provenance/delivery-20261021/s6-thumbnail-isolation-local-closure/README.md",
+          "checked": true,
+          "bytes": 4933,
+          "sourceSha256": "e0a9916b822e404408b5339cc6b8f6c2d29d3b6043b409e84ce176910228ca09",
+          "issueCount": 0,
+          "issues": []
+        }
+      ]
+    },
+    "diffCheck": {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "docs/PROJECT-PROGRESS.md",
+        "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "warning: in the working copy of 'docs/PROJECT-PROGRESS.md', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    "previousFailedCheckPreserved": "tmp/data/delivery-20261023/s6-closure-docs/root-doc-check-attempt-01-failure.json"
+  },
+  "archive": {
+    "path": "docs/provenance/delivery-20261021/s6-thumbnail-isolation-local-closure",
+    "acceptedPayloadBeforeAddingThisAcceptance": {
+      "check": "single archive manifest path and byte-count verification",
+      "status": "PASS",
+      "manifestPath": "docs/provenance/delivery-20261021/s6-thumbnail-isolation-local-closure/manifest.json",
+      "manifestPayloadCount": 294,
+      "observedPayloadCount": 294,
+      "manifestPayloadBytes": 1064924,
+      "observedPayloadBytes": 1064924,
+      "missingCount": 0,
+      "sizeMismatchCount": 0,
+      "extraCount": 0,
+      "absentCount": 0,
+      "hashesRecomputed": false,
+      "fullSourceVectorRehashed": false
+    },
+    "largeBinariesIndexedOnly": true,
+    "existingPayloadCount": 294,
+    "existingPayloadBytes": 1064924,
+    "administrativeFinalization": "Luna纳入本接纳、同一版本更新Root已接纳状态和实际新payload计数，再精确lint/diffcheck闭窗；不重写既有原证据。"
+  },
+  "rootDecision": "实核当前文档候选事实/正式引用及格式门通过，接纳独立0R的S6本地软件修复与验证；保全部失败归属。完成文档同版状态收口后进入UI新C5/C6并按真实RED连续推进。",
+  "limits": {
+    "nativeRebuild": "NOT_RUN_THIS_SLICE_S4_EXACT_CARRY",
+    "devices": "NOT_RUN",
+    "NAS": "NOT_RUN",
+    "manualTouch": "NOT_RUN",
+    "Stage4RepositoryLease": "NOT_IMPLEMENTED_BY_S6",
+    "R1S2AndOtherRequiredGates": "OPEN",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+    "git": "未stage/commit/push；父本地顺序冻结R1/S2及全部必需门未满足。"
+  }
+}

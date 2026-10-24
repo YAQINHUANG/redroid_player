@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "artifact": "R1_NORMAL_BOOT_OBSERVATION_PROVENANCE",
+  "date": "2026-10-20",
+  "status": "PREPARED_AWAITING_WINDOW03_RESULT",
+  "freezeReference": "C5-R1-NORMAL-BOOT-OBSERVATION-20261020-32db9a04-V1",
+  "originalLaunch": "ONE_LAUNCH_CONFIRMED_ORIGINAL_WINDOW_UNKNOWN",
+  "window02": "IDENTITY_LIMITED_LOG_TIME_BOUND_NOT_PROVEN",
+  "window03": "PENDING_ACTUAL_RESULT",
+  "destination": "docs/provenance/delivery-20261020/r1-boot-observation",
+  "scope": "仅归档启动与只读窗口的脱敏小型JSON及来源绑定；不含凭据、Registry正文、设备原始二进制日志或大型日志。",
+  "files": [
+    {
+      "file": "driver-result.json",
+      "source": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/preparation/driver-result.json",
+      "bytes": 2321,
+      "sha256": "3B2E7E5977BBDD532F12DC0AD82D0AD4025EF8EB4D934DB8CCBB69E79781DD24",
+      "copyMode": "BYTE_EXACT",
+      "verified": true
+    },
+    {
+      "file": "boot-runtime-window-adjudication-03.json",
+      "source": "tmp/data/delivery-20261020/r1-process-rebind-review/boot-runtime-window-adjudication-03.json",
+      "bytes": 20178,
+      "sha256": "0D78696F775F472939E64BAAE1720EA1948A2C772DF3A60C5CC3EDF959274540",
+      "copyMode": "BYTE_EXACT",
+      "verified": true
+    },
+    {
+      "file": "readonly-window-02-evidence-and-window-03-scope-review-01.json",
+      "source": "tmp/data/delivery-20261020/r1-process-rebind-review/readonly-window-02-evidence-and-window-03-scope-review-01.json",
+      "bytes": 16599,
+      "sha256": "5C067541E175AF524AE89BD89C348BADF0C4719087EA56337542F12596F2ADB9",
+      "copyMode": "BYTE_EXACT",
+      "verified": true
+    },
+    {
+      "file": "readonly-window-summary-01.json",
+      "source": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/readonly-window-summary-01.json",
+      "bytes": 733,
+      "sha256": "7A0DE923DA2E5824E546FEFDA1711BAB55128E00B340242E310DAA55D2C63886",
+      "copyMode": "BYTE_EXACT",
+      "verified": true
+    },
+    {
+      "file": "readonly-window-02-go.json",
+      "source": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/preparation/readonly-window-02-go.json",
+      "bytes": 1845,
+      "sha256": "C899F3E4E22088B55500C43BD23F8EEE31D184E3A67FA5C3A6E69F9635D67EC9",
+      "copyMode": "BYTE_EXACT",
+      "verified": true
+    },
+    {
+      "file": "readonly-window-03-go.json",
+      "source": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/preparation/readonly-window-03-go.json",
+      "bytes": 1938,
+      "sha256": "17CDAA2617652C85F857BD433E651D5F8729A41FA2382490F6C79849E5122D4C",
+      "copyMode": "BYTE_EXACT",
+      "verified": true
+    }
+  ],
+  "excluded": "Window03实际结果尚未出现；不对其状态或摘要作结论。"
+}

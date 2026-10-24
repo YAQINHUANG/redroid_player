@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T14:39:15.5439942Z",
+  "classification": "AGENT_PROVIDER_INTERRUPTION_NOT_A_PRODUCT_TEST_RESULT",
+  "agent": "/root/root_tests_resume_sol61_medium",
+  "requestedModel": "gpt-6.1-sol",
+  "requestedReasoning": "medium",
+  "error": "Agent errored: This content was flagged for possible cybersecurity risk.",
+  "state": "No test terminal result returned. Same-model follow-up clarifies ordinary archive-reading unit-test scope; owner must first report file and process state.",
+  "productTestStatus": "UNKNOWN_NOT_PASS"
+}

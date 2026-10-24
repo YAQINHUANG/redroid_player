@@ -1,0 +1,220 @@
+{
+  "title": "R1 V2 单次正常启动观察独立计划审核",
+  "recordedAtUtc": "2026-10-20T07:34:25.8962005Z",
+  "reviewer": "r1_boot_plan_review_sol61_xhigh_1020",
+  "author": "r1_independent_sol61_xhigh_1020",
+  "reviewerIsPlanAuthor": false,
+  "requestedReviewRole": "SOL61_XHIGH",
+  "reviewType": "AUTHOR_EXTERNAL_PLAN_REVIEW_STAGE_ONE_ONLY",
+  "verdict": "PASS_PLAN_ONLY_BOUNDED_NORMAL_BOOT_OBSERVATION_0C_0R",
+  "criticalCount": 0,
+  "requiredCount": 0,
+  "findings": [],
+  "reviewedPlan": {
+    "path": "tmp/data/delivery-20261020/r1-process-rebind-plan/normal-boot-and-conditional-diag-rebind-proposed-v2.json",
+    "sha256": "5B8E3E104D201E38FB675F86D0575B08010A60E5964BBF7437B60D8791562800",
+    "statusAtReview": "FINAL_PROPOSED_V2_PENDING_AUTHOR_EXTERNAL_REVIEW_NOT_FROZEN"
+  },
+  "baseline": {
+    "branchReportedByRoot": "codex/tl-perf-01-stage1-20260903",
+    "headAndUpstreamReportedByRoot": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "gitQueriedByReviewer": false,
+    "reason": "本轮独立审核明确禁止Git与设备；只核当前本地文件，执行前真实基线锁由主编排负责"
+  },
+  "eligibleForLocalC4AndFreeze": {
+    "onlyStage": "twoStageFreeze.stageOne / BOOT_NORMAL_OBSERVATION",
+    "exactOutcome": "原四条和原App/config身份不变时，fresh只读重锁后最多一次正常Launcher；已有进程仅观察；有界记录正常恢复及受限后验；不变更恢复语义",
+    "notYetExecutionPermission": true,
+    "freezeReference": "NOT_CREATED_BY_REVIEWER",
+    "mustBindBeforeAttempt": [
+      "唯一固定campaign/run路径，跨子进程前永久消费的一次启动锁和精确输入摘要",
+      "真实设备/user0/包UID/原ABC6路径大小hash及签名、原config、key和lock身份、固定四条完整有序摘要",
+      "预先确定观察deadline、日志上限、fresh PID/startTicks与可信epoch窗口",
+      "离线验证启动预算消费、重复拒绝与失败不重发，随后由主编排完成Local C4和独立BOOT Freeze"
+    ],
+    "excluded": [
+      "stageTwo及其中companion/helper/任意新进程或子集实现",
+      "原9073诊断8文件变更、生产App/Native/恢复器/协议/第三方变更",
+      "安装目标App、清SMB配置、手工处理记录、强制取消、杀App、重复启动/恢复",
+      "将BOOT观察或受信快照提升为R1/S2/候选/RC/交付通过"
+    ]
+  },
+  "verifiedBindings": {
+    "planShaExpectedAndActual": "5B8E3E104D201E38FB675F86D0575B08010A60E5964BBF7437B60D8791562800",
+    "predecessorByteIdentityMatches": true,
+    "collectorByteIdentityMatches": true,
+    "launcherByteIdentityMatches": true,
+    "knownSnapshotByteIdentityMatches": true,
+    "originalFourCount": 4,
+    "digestListMatchesCurrentSnapshotAndFrozenInstrumentation": true,
+    "oldDiagnosticProcessGuard": "Instrumentation第77行仍同时要求Process.myPid==9073且expectedPid==9073；本计划不修改该拒绝门"
+  },
+  "reviewCoverage": [
+    {
+      "topic": "授权来源与恢复影响",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": "authorization明确最新直接用户语义由root传达；固定四摘要是范围上界，snapshot本身不是授权。正常恢复可能改变NAS临时对象，明确不能称零写入或手工清退"
+    },
+    {
+      "topic": "单次启动去重与异常",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": "normalLauncher将唯一目录和消费锁固定，子进程前排他创建；非0/超时/丢结果均永久消耗，不换目录重试；byte-copy原MAIN/LAUNCHER模板且无fallback"
+    },
+    {
+      "topic": "启动前与全NAS空闲边界",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": "fresh无PID只证明本App无进程内活动；全NAS空闲与configuredRootOrNas保持NOT_EVALUATED，不作为已通过事实。启动权限来自当前正常恢复授权，沿用原Native身份保护；不新增旁路NAS探测"
+    },
+    {
+      "topic": "真实恢复终态与同步调用",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": "源码MpvApp经Service/Repository正常路径启动；batch_complete的count是清退数量，可在保留记录时仍code0；V2同时要求逐条结果、call/return闭合、无迟到/新批次及可信后验，未终态/日志缺口UNKNOWN，不杀App或重发"
+    },
+    {
+      "topic": "已有外部启动与PID变化",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": "已有进程只观察，不为补日志额外Launcher。无法证明fresh PID/startTicks/epoch窗口则UNKNOWN；新PID不借旧9073Freeze附加"
+    },
+    {
+      "topic": "0至4条分类边界",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": "实读collector第196行trustedRetainedSnapshot要求count==4，第275行总verified引用该条件；V2不修改旧判定。0至3条只保留HMAC/schema等候选事实，停在第二阶段新判定门；四条仍需摘要相等及真实终态"
+    },
+    {
+      "topic": "读取隐私与来源",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": "采集器模板摘要一致，raw key/Registry/config不输出；日志只采fresh PID和有限epoch的SmbRecovery。不清logcat、不抓全标签、不混用QA/Debug来源、不安装targetApp"
+    },
+    {
+      "topic": "新范围隔离",
+      "result": "PASS_PLAN_ONLY",
+      "evidence": "stageTwo全部pending，仅提出方案；新子集/新PID/伴随判定/8文件最小改动必须基于实际后验重新独审与Freeze，不能由stageOne或本审核授权"
+    }
+  ],
+  "counterexamplesChecked": [
+    "Launcher返回成功但恢复仍同步阻塞：仅有界观察，UNKNOWN，不重复启动",
+    "外部先启动且日志窗口不全：只观察，不能用第二次启动补证",
+    "正常恢复剩余1/2/3条或0条：原总PASS保留false/UNKNOWN，另阶段新判定",
+    "batch_complete code0但清退不足4或仍有残留：不等于全部清退/R1通过",
+    "新的、重复、重排或字段变化记录：不扩大固定四条范围",
+    "第一次启动结果丢失或超时：预算已消耗，不换目录重发",
+    "同PID不同startTicks、设备重启或新进程：旧诊断工具不能附加",
+    "无法外测完整idle或NAS绑定：不伪称通过；BOOT有限观察不推进下阶段"
+  ],
+  "inputBindings": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 15044,
+      "sha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84"
+    },
+    {
+      "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+      "bytes": 45170,
+      "sha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1"
+    },
+    {
+      "path": "docs/PROJECT-AGENT-OVERLAY.md",
+      "bytes": 3386,
+      "sha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-18-recovery-startup-remediation-plan.md",
+      "bytes": 13314,
+      "sha256": "E174E4D73883E9C4051F81B41D70320A7836F9C5ED2A9C4F246700F3E2849261"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-19-r1-retained-readonly-diagnosis-plan.md",
+      "bytes": 12209,
+      "sha256": "7E6953A6C0FA5A8FD9F0B10FB12131CAA555E1D3415725B2B345A40905DF1DE4"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-process-rebind-plan/normal-boot-and-conditional-diag-rebind-proposed-v2.json",
+      "bytes": 16559,
+      "sha256": "5B8E3E104D201E38FB675F86D0575B08010A60E5964BBF7437B60D8791562800"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-process-rebind-plan/conditional-process-rebind-draft-v1.json",
+      "bytes": 12070,
+      "sha256": "E5F6838EF5F98F7D9DF1B0D4FED7ADCDA11483841A4584FC02A247A92BA3FA21"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-device-preflight-01/summary.json",
+      "bytes": 13266,
+      "sha256": "95926EB1C864EE24FD31E6D3AC19258A783A8D26F33D3643E886EAEDBA1AA28E"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-device-preflight-01/result.json",
+      "bytes": 7084,
+      "sha256": "6713301DD9376E4B299B8D5C71E7CD43468F35BEFA11AFEC8FDFFB98C4149A41"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-device-preflight-01/verify_retained_snapshot.py",
+      "bytes": 17546,
+      "sha256": "C2C74F2BA6A78FFE795D1E85E65761916B7C421E537DC964C6179EDB893019D7"
+    },
+    {
+      "path": "tmp/data/delivery-20261019/r1-install-recovery-5556-20261019-01/install/launch-home-once.py",
+      "bytes": 2271,
+      "sha256": "EAB5D0051E2F4BE797C20045261814BBCDA05302DBBA6B6253B0B53C03760882"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-independent-review/final-local-tool-review-01.json",
+      "bytes": 19398,
+      "sha256": "774F09908548B2AD7197D00DA36D1D997AFE4ADAB956A570304C3E0BAFF10F7A"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-independent-review/final-source-artifact-manifest-01.json",
+      "bytes": 3236,
+      "sha256": "F3355B6BA406E323F4028C197001D629175CBF9CDB28B49810FFD59633586A82"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt",
+      "bytes": 3023,
+      "sha256": "20B50B2C50CB6D9EE652C3866EF61C7BF9A77ECDFD13CF7E2D7C972A5DD15289"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt",
+      "bytes": 5814,
+      "sha256": "31683307AB59708E2054016F82167E901C81F0649670EF777C6031A36178098C"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "bytes": 72408,
+      "sha256": "7487FB165FA1223E1758667A625A6133565AFE25B8952A7DB20B698FE7A2EBF4"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeActivity.kt",
+      "bytes": 5801,
+      "sha256": "0A507EEB2A0A0DAF1FF2B00A7011F8DCDA8591381CF764C5EFB430BD91892E7D"
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+      "bytes": 17414,
+      "sha256": "C9EFEFD97324B70B89A5655D611E84B11513DAF0218AD2A5999B4008B6E2907C"
+    }
+  ],
+  "performed": {
+    "localReadOnlySourceAndEvidenceReview": true,
+    "digestAndJsonFieldComparison": true,
+    "outputJsonOnly": true,
+    "deviceCommands": false,
+    "browserOrWindowsInvestigation": false,
+    "sourceOrFormalDocumentEdits": false,
+    "testsOrBuilds": false,
+    "gitOperations": false,
+    "codegraphSync": false,
+    "reasonForNoSync": "无代码更新，reviewer仅审读并输出JSON；主任务负责现行索引管理"
+  },
+  "limits": {
+    "normalBootObservedByReviewer": "NOT_RUN",
+    "offlineOneShotValidation": "NOT_RUN_BY_REVIEWER_REQUIRED_BEFORE_REAL_ATTEMPT",
+    "actualBootFreeze": "PENDING_LOCAL_C4",
+    "stageTwoFreeze": "PENDING_AFTER_FRESH_POST_SNAPSHOT",
+    "fullAppIdleAndNasBinding": "NOT_EVALUATED",
+    "diagnosticNamespaceAbiNoRestart": "NOT_RUN_BY_THIS_REVIEW",
+    "R1_TYPED_JNI_S2": "NOT_PASSED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_AND_FINAL_INTEGRATION": "NOT_COMPLETED"
+  },
+  "memoryUse": "仅用历史门禁指引定位旧Freeze及只读边界；所有本轮关键结论以当前本地文件重新核验，历史PASS不转绑"
+}

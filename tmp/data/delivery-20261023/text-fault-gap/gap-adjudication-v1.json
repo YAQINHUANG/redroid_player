@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "adjudicationId": "TXT-FAULT-28-GAP-20261023-V1",
+  "author": "Sol 6.1 xhigh，独立有界只读核查",
+  "date": "2026-10-23",
+  "verdict": "SOFTWARE_TEST_GAP_CONFIRMED_CURRENT_CONTRACT_MAPPING_REQUIRED",
+  "scope": "仅 TextSaveFaultInjectionInstrumentedTest 的20方法、TextRecoveryVerifierInstrumentedTest 的8方法及其直接实现/合同；不是全项目Ignore总量，也不重开S4已关闭实现。",
+  "authority": {
+    "current": "只读核查；仅新增本目录两个JSON。未运行测试、构建、设备、NAS、Git或下载；未修改生产、已有tests/helpers或Markdown。",
+    "implementationAdmission": false,
+    "freeze": "NOT_CREATED",
+    "baseline": "本子任务未执行Git；当前HEAD/分支/WIP由Root在后续新Freeze前绑定，旧报告身份不当当前身份。",
+    "rootTechnicalDirection": "Root于本任务消息中裁决：以已接纳S4 M01及V12复审为现行语义；known-index且identity匹配的incomplete temp可精确清退，unknown-index/foreign保留。不得为旧Aug孤立partial保留要求改生产。该消息不等于新QA hook的C4/C5准入。"
+  },
+  "counts": {
+    "textInjectorMethods": 20,
+    "textRecoveryVerifierMethods": 8,
+    "textIgnoredEmptyMethods": 28,
+    "injectorGrouping": { "INLINE": 5, "HANDSHAKE_THEN_VERIFY": 7, "QA_KILL_THEN_VERIFY": 7, "CANDIDATE_CROSS": 1 },
+    "archivePlanV3DifferentPopulation": { "archiveInjectors": 19, "archiveVerifiers": 8, "sharedCandidateIsolation": 1 },
+    "wholeProjectIgnoreCount": "NOT_AUDITED"
+  },
+  "coverageDecision": {
+    "oldTextContract": "2026-08-05文本测试计划已明确列出这20+8个方法和场景，属于既有产品验收要求，不需发明新产品功能。",
+    "currentAndroidSoftware": "两个类每个方法均@Test @Ignore(REASON)并调用blocked()=Unit；没有实际fixture、故障触发或恢复断言。",
+    "existingProduction": "TXT读取、事务保存、WRITING/PREPARED/COMMITTED授权、父目录guard、真实恢复器与启动恢复Service均已有实现；28空体不等于这些产品能力全部缺失。",
+    "existingHostAndJvm": "已有真实C++事务/恢复器+FakeRemote以及真实Registry+mock Native的JVM测试可复用，不重复实现；本次只读，不把历史绿或静态存在写成当前源新PASS。",
+    "s4Closure": "S4/F03限定本地实现已接纳，含CREATE/UPDATE互斥、父身份/no-replace、提交后warning及恢复控制。其精确白名单不含这两个Android类，也没有实现其故障注入和新进程verifier。",
+    "archivePlanV3": "remaining-fault-software/plan-v3.json仅Archive 19+8及共享Candidate1；没有TXT20+8方法映射或TXT单文件transaction hook白名单，不能充当TXT计划准入。",
+    "otherCurrentPlans": "对现行S4、local-completion及remaining-fault候选计划的有限检索，未发现另一个已冻结TXT28实现方案；旧文本测试计划只有场景合同和历史BLOCKED，不能替代可实施QA计划。"
+  },
+  "evidence": [
+    { "id": "E01", "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/text/TextSaveFaultInjectionInstrumentedTest.kt", "lines": "13-35", "fact": "20个@Test @Ignore后blocked空体。" },
+    { "id": "E02", "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/text/TextRecoveryVerifierInstrumentedTest.kt", "lines": "11-22", "fact": "8个@Test @Ignore后blocked空体。" },
+    { "id": "E03", "path": "docs/superpowers/plans/2026-08-05-smb-text-editor-test-plan.md", "lines": "724-752,845-881", "fact": "精确20+8场景、QA/Candidate分门、同签名capability与owned夹具要求；部分旧预期须按后续裁决对齐。" },
+    { "id": "E04", "path": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json", "fields": "purpose/groups/caseMap/preciseWriteAllowlistProposal", "fact": "Archive分组候选计划；G1..G5的QA能力仍待实现，不能直接视为已存在的TXT支持。" },
+    { "id": "E05", "path": "tmp/data/delivery-20261021/s4-text-recreate/plan-v2.json", "fields": "scope/behavior_tests.M01/behavior_tests.M02", "fact": "kind=TEXT、had_original=false且有temp index的WRITING不完整对象仅清本次匹配身份temp；真实恢复器无需修改。M02保护陌生对象及失败残留。" },
+    { "id": "E06", "path": "tmp/data/delivery-20261021/s4-text-recreate/local-c4-c7-entry-v1.json", "fields": "localC4/freezeReference/testWriteAllowlist", "fact": "上述S4计划经独审和Local接纳进入原Freeze；Android TXT空体不在白名单。" },
+    { "id": "E07", "path": "tmp/data/delivery-20261021/s4-text-recreate/local-acceptance-final-v1.json", "fields": "status/tests/limits", "fact": "PASS_LIMITED_S4_LOCAL_SOFTWARE；owned Samba只证明stream/guard/trash，明确真实TXT JNI/SMB/设备仍未通过。" },
+    { "id": "E08", "path": "docs/superpowers/reviews/2026-08-05-smb-7z-compress-text-editor-design-review.md", "lines": "247-256", "fact": "较晚V12代码复审已明确WRITING首字节前绑定稳定身份，恢复只清理身份匹配的半写temp。" },
+    { "id": "E09", "path": "github/mpv-android/app/src/main/jni/smb_text_file.cpp", "lines": "168-237,334-481", "fact": "同handle读取；复用ArchiveSingleFileTransaction；授权temp身份后才写，完整后PREPARED，发布后COMMITTED再清backup。" },
+    { "id": "E10", "path": "github/mpv-android/app/src/main/jni/archive_transaction.cpp", "lines": "118-204,248-365", "fact": "temp exclusive-create及实际分片write、backup/final no-replace均已有真实位置；没有当前可调用QA暂停/注入hook。" },
+    { "id": "E11", "path": "github/mpv-android/app/src/main/jni/archive_recovery_marker.cpp", "lines": "677-710,729-753,899-957", "fact": "unknown-index残留；known-index incomplete按type/index/storage同handle清退；先核HMAC/摘要及kind，之后phase恢复逻辑共用，非TEXT/COMPRESSION独立的两套恢复器。" },
+    { "id": "E12", "path": "github/mpv-android/app/src/main/jni/main.cpp", "lines": "2170-2315", "fact": "TXT read/save使用真实guard和ops；save的phase writer kind=2且授权后返回，未见TXT QA scope/hook。" },
+    { "id": "E13", "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt", "lines": "895-1094", "fact": "真实Registry准备/授权TEXT WRITING、Native保存、远端marker清理后才移除本地记录；不要为测试改Registry或绕过协调锁。" },
+    { "id": "E14", "path": "github/mpv-android/app/src/qa/jni/qa_seam.cpp", "lines": "1-5", "fact": "当前只有NASPLAYER_TEST_SEAMS sentinel；ArchiveQaControl.kt、qa_seam.h及archive_fault_runner_selftest.ps1当前均不存在。" },
+    { "id": "E15", "path": "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1", "lines": "118-123,150-158", "fact": "RunQaOnly/PrepareCrossArtifact/VerifyCrossArtifact/VerifyCandidateIsolation仍走Run-BlockedSuite；Suite Text参数不是已实现dispatch。" },
+    { "id": "E16", "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryRegistry.kt", "lines": "26-38", "fact": "COMPRESSION(1,999)、TEXT(2,3)分kind绑定；不能把Archive相同方法名或不同operation的checkpoint当TXT结果。" }
+  ],
+  "contractReconciliation": [
+    {
+      "id": "CR01",
+      "affected": [ "tempPartialWriteReady", "tempPartialWriteIsPreserved" ],
+      "oldRequirement": "Aug文本test-plan:878-879及spec:426-428要求IndexNumber已授权但partial/complete未授权temp保留；旧方法名IsPreserved沿此语义。",
+      "currentCounterEvidence": "S4 M01明确TEXT/CREATE known-index incomplete可清退；V12复审同意稳定身份清理；archive_recovery_marker_test.cpp:282-307 kind0与445-467期待删除同identity incomplete temp。",
+      "decision": "按Root技术裁决采用较新已接纳合同；保现行恢复器。unknown-index或外来身份对象继续保留；known-index匹配对象可精确清退，不能把删除原件/陌生对象视为清退成功。",
+      "remainingWork": "TG0在独审/新Freeze中对齐旧spec/test-plan/方法名与预期，增加TEXT CREATE及UPDATE(hadOriginal=true)原文件不变、外来temp identity/type/storage变化反例；不得删断言、改成只看空Registry或为旧空方法改生产。",
+      "productionBugVerdict": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "CR02",
+      "affected": [ "authorizedMarkerMissingIsRejected", "registryUnavailableIsRejected" ],
+      "oldRequirement": "Aug test-plan:859-860将marker缺失及Registry unavailable同列RECOVERY_UNTRUSTED。",
+      "currentCounterEvidence": "recover:912对授权marker真实NOT_FOUND返回3；当前Service rs03MissingMarkerAfterPreparationAllowsTrustedRetirement明确允许可信清退。remaining-fault plan-v3 case4已纠正为Native3非20，case5区分真实IO/锁/HMAC失败码。",
+      "decision": "TXT沿用当前可信恢复链：missing仅在真实root准备后Native3+空残留才可信清退，不能把root注册3冒marker缺失；Registry不可用必须在Native前止步并记录真实码。",
+      "remainingWork": "TG0同步旧文案和场景名的含义，复用既有Service/JVM反例，不复刻旧20断言。",
+      "productionBugVerdict": "NOT_ESTABLISHED"
+    }
+  ],
+  "staticPermissionObservation": {
+    "status": "STATIC_RISK_NOT_RUNTIME_RED",
+    "chain": "archive_transaction.cpp:152-155 temp使用WRITE|CREATE_EXCLUSIVE(+DELETE)，smb_text_file.cpp:402-407在原temp handle调用archive_sha256_handle；smb_stream.cpp:3517-3523的WRITE分支无READ_DATA，3733-3757对同一state->fh实际smb2_pread，没有另开reader旁路。",
+    "limit": "本次未运行真实SMB权限场景，不能宣称已发生PERMISSION失败或直接判产品bug；S4 owned Samba不含完整TXT保存链。",
+    "nextGate": "在本机owned loopback实际open/request mask及真实TXT save路径核查成功/失败及原始错误，先形成真实权限行为证据。若失败，Root另作最小生产修复计划/独审/Freeze；本TXT QA候选不得扩大生产读权或share来凑测试。"
+  },
+  "caseMap": [
+    { "id": "T01", "group": "TG1_INLINE", "injector": "markerCopyIsRejected", "hostReuse": "真实ArchiveRecoveryMarker HMAC/kind/token/目录校验", "gap": "需G2固定双marker能力及实际TXT方法体；未发现现成等价Android执行。" },
+    { "id": "T02", "group": "TG1_INLINE", "injector": "markerReplayIsRejected", "hostReuse": "Registry generation与marker精确授权", "gap": "需G2真实不同generation固定marker重放；不伪造摘要/授权。" },
+    { "id": "T03", "group": "TG1_INLINE", "injector": "markerTamperIsRejected", "hostReuse": "S4 M02 HMAC/摘要反例", "gap": "需G1同handle窄tamper能力，TXT实际记录且kind=TEXT。" },
+    { "id": "T04", "group": "TG1_INLINE", "injector": "authorizedMarkerMissingIsRejected", "hostReuse": "recover NOT_FOUND及Service rs02/rs03", "gap": "现成产品remove/recover可复用，补实际TXT方法体；CR02先对齐，通常不需新删除hook。" },
+    { "id": "T05", "group": "TG1_INLINE", "injector": "registryUnavailableIsRejected", "hostReuse": "真实Registry锁/IO/HMAC及Service中止", "gap": "独立app-private owned坏父路径fixture，Native调用0；不动App真实Registry/key。" },
+    { "id": "T06", "group": "TG2_HANDSHAKE", "injector": "parentRebindBeforeMarkerIsRejected", "hostReuse": "S4父身份错误/零marker-body及guard测试", "gap": "TXT初读后且guard前暂停，固定owned parent rebind第二连接；不是Archive入队rebind。" },
+    { "id": "T07", "group": "TG2_HANDSHAKE", "injector": "readHandleRejectsExternalMutation", "hostReuse": "smb_text_file_test对象绑定handle控制；尚非真实共享拒写", "gap": "读取handle持有期间暂停，独立连接固定write/truncate/rename/delete及原始sharing状态。" },
+    { "id": "T08", "group": "TG2_HANDSHAKE", "injector": "guardAtFirstMarkerRejectsCurrentAndAncestorRename", "hostReuse": "真实guard及已有Host身份反例", "gap": "G3共享首marker hook按TEXT绑定及两个owned目录拒改名。" },
+    { "id": "T09", "group": "TG2_HANDSHAKE", "injector": "guardAtTempCreateRejectsCurrentAndAncestorRename", "hostReuse": "ArchiveSingleFileTransaction::begin", "gap": "TXT单文件temp创建前hook；不能借Archive7zipCreator hook替代。" },
+    { "id": "T10", "group": "TG2_HANDSHAKE", "injector": "guardAtBackupRenameRejectsCurrentAndAncestorRename", "hostReuse": "archive_transaction_test真实单文件backup/rollback", "gap": "TXT单文件backup前hook及真实第二连接拒改名。" },
+    { "id": "T11", "group": "TG2_HANDSHAKE", "injector": "guardAtFinalRenameRejectsCurrentAndAncestorRename", "hostReuse": "单文件no-replace及S4抢占反例", "gap": "TXT单文件final前hook及真实第二连接拒改名。" },
+    { "id": "T12", "group": "TG2_HANDSHAKE", "injector": "guardAtRecoveryRejectsCurrentAndAncestorRename", "hostReuse": "现恢复JNI guard", "gap": "复用G3恢复hook但必须TEXT可信record；恢复当前/祖先owned拒改名。" },
+    { "id": "T13", "group": "TG3_QA_KILL", "injector": "tempBeforeIdentityReady", "verifier": "tempBeforeIdentityIsPreserved", "hostReuse": "recover_writing index0保留分支", "gap": "真实exclusive open后/身份marker授权前暂停；temp原身份/size/原件SHA及精确残留核查。" },
+    { "id": "T14", "group": "TG3_QA_KILL", "injector": "tempPartialWriteReady", "verifier": "tempPartialWriteIsPreserved", "hostReuse": "S4 M01及identity_writing已有known-index清退控制", "gap": "CR01先对齐；真实首成功partial write后/complete授权前暂停；补CREATE/UPDATE及foreign控制，不重复改恢复器。" },
+    { "id": "T15", "group": "TG3_QA_KILL", "injector": "preparedReady", "verifier": "preparedRecoveryIsAtomic", "hostReuse": "真实SmbTextFile phase writer+RecoveryMarker PREPARED", "gap": "真实TEXT PREPARED授权成功后且backup前暂停，新Application自动恢复归属/字节核验。" },
+    { "id": "T16", "group": "TG3_QA_KILL", "injector": "backupRenamedReady", "verifier": "backupRecoveryIsAtomic", "hostReuse": "单文件backup/真实恢复器恢复原文件", "gap": "真实单文件backup成功后且final前hook；原字节及身份恢复。" },
+    { "id": "T17", "group": "TG3_QA_KILL", "injector": "finalBeforeCommitReady", "verifier": "finalPublishRecoveryIsAtomic", "hostReuse": "RecoveryMarker PREPARED回滚新final+restore backup", "gap": "真实单文件final成功后/COMMITTED前hook；CREATE/UPDATE分别冻结预期。" },
+    { "id": "T18", "group": "TG3_QA_KILL", "injector": "committedBeforeCleanupReady", "verifier": "committedCleanupIsSafe", "hostReuse": "现真实COMMITTED恢复+S4 warning", "gap": "TEXT COMMITTED真正授权后/backup清理前暂停；保留新内容和精确清理。" },
+    { "id": "T19", "group": "TG3_QA_KILL", "injector": "remoteCleanupBeforeRegistryRemovalReady", "verifier": "registryCleanupIsIdempotent", "hostReuse": "Repo finishTextRecovery及S4真实Registry清退/锁控制", "gap": "复用G4 marker清理后hook，精确TXT租约/新进程可信清退；不能手工Registry.remove凑终态。" },
+    { "id": "T20", "group": "TG4_CROSS", "injector": "preparedForCandidateReady", "verifier": "candidateRecoversPreparedState", "hostReuse": "真实启动Service+同签名安装保留状态", "gap": "复用G5跨工件runner；TXT PREPARED真实来源、Candidate verifier无QA静态引用、不得再建隔离框架。" }
+  ],
+  "verificationBoundary": {
+    "newExecution": "NOT_RUN",
+    "currentReadOnlyAdjudication": "COMPLETE_LIMITED_TO_28",
+    "hostEvidence": "已有相应源码及S4历史有限闭环，未在本任务重跑。",
+    "androidBodyImplementation": "NOT_IMPLEMENTED",
+    "testApkCompilationForNewBodies": "NOT_RUN",
+    "realTxtJniSmbRuntime": "NOT_RUN",
+    "deviceAndHumanAcceptance": "NOT_RUN",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED_BY_THIS_TASK",
+    "delivery": "此子任务不作全项目交付裁决；TXT28不能据S4或Archive28宣称完成。"
+  },
+  "candidatePlan": "tmp/data/delivery-20261023/text-fault-gap/plan-v1.json"
+}

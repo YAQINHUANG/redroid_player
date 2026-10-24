@@ -9,6 +9,10 @@ import `is`.xyz.mpv.smb.SmbRecoveryRegistry
 import `is`.xyz.mpv.smb.SmbRecoveryPhase
 import `is`.xyz.mpv.smb.SmbErrorCode
 import `is`.xyz.mpv.smb.SmbRecoveryService
+import `is`.xyz.mpv.smb.SmbRepository
+import `is`.xyz.mpv.smb.SmbNative
+import `is`.xyz.mpv.data.dao.ManualSmbRootDao
+import `is`.xyz.mpv.data.KeystoreCrypto
 import java.util.Locale
 
 /** 强制应用界面语言为简体中文（Redroid 默认 en-US；不跟随系统其它 locale）。 */
@@ -26,7 +30,10 @@ class MpvApp : Application() {
         recoveryRegistry = SmbRecoveryRegistry(noBackupFilesDir)
         recoveryRegistryInstance = recoveryRegistry
         applicationContextInstance = applicationContext
-        recoveryService = SmbRecoveryService(recoveryRegistry)
+        val recoveryRepository = SmbRepository(
+            ManualSmbRootDao(applicationContext), KeystoreCrypto, SmbNative.Default, recoveryRegistry
+        )
+        recoveryService = SmbRecoveryService(recoveryRegistry, recoveryRepository)
         recoveryService.start()
         // AppCompat 路径：锁定应用级 locale，避免 Activity 资源回落到 values-ja 等
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("zh-CN"))

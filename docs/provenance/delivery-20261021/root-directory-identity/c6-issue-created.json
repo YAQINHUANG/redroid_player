@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T08:10:05.7991586Z",
+  "stage": "C6",
+  "freezeReference": "C5-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1",
+  "scope": "X-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1",
+  "number": 23,
+  "url": "https://github.com/YAQINHUANG/redroid_player/issues/23",
+  "title": "[P2][ROOT-STAT] 配置根目录空名称被拒绝，阻断真实目录身份获取",
+  "state": "OPEN",
+  "createExit": 0,
+  "readBackExit": 0,
+  "bodyEqualsSubmittedAfterLineEndingNormalization": true,
+  "submittedBodyPath": "tmp/data/delivery-20261021/root-directory-identity/c6-issue-body.txt",
+  "submittedBodySha256": "7538CEB08DEED94A0A64440EA8142E0083840FF9DCFDEF64405148DFD9773D19",
+  "authority": "当前用户全交付常设授权+已独立审核的Root新X/C5，按AI-ENGINEERING-WORKFLOW先C6问题再C7；正常Issue元数据，不是C8提交推送",
+  "c7": "PENDING_S3_DOCUMENT_GATE_AND_EXPLICIT_WRITER_HANDOFF",
+  "c8": "BLOCKED_REQUIRED_GATES_NOT_MET",
+  "closure": "Issue仅按C15门关闭；此时不关",
+  "gatedCandidateSha": "NOT_CREATED"
+}

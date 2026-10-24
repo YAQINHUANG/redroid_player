@@ -1,0 +1,51 @@
+[
+  {
+    "lastWriteUtc": "2026-10-23T13:33:22.9700053Z",
+    "sha256": "7c4bd9bcbcccbe5a57cbe44abc88499d3581b03e5a1cf7b054e9b64c5f29feb5",
+    "creationUtc": "2026-10-23T13:33:22.5973425Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\F-Z02\\raw\\native.z01",
+    "bytes": 65512
+  },
+  {
+    "lastWriteUtc": "2026-10-23T13:33:22.9514045Z",
+    "sha256": "01a5412a81a9b0a12dac92916bd934ab1e4ae17c971acb81ff297fa3ddcb973b",
+    "creationUtc": "2026-10-23T13:33:22.9442789Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\F-Z02\\raw\\native.z02",
+    "bytes": 65536
+  },
+  {
+    "lastWriteUtc": "2026-10-23T13:33:22.9700053Z",
+    "sha256": "675e79bbef87503c57d294069e1215125ef6f64be9233d9d472d84cc8f45020c",
+    "creationUtc": "2026-10-23T13:33:22.9524216Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\F-Z02\\raw\\native.zip",
+    "bytes": 33279
+  },
+  {
+    "lastWriteUtc": "2026-10-23T13:32:13.7926701Z",
+    "sha256": "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4",
+    "creationUtc": "2026-10-23T13:32:13.7916699Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\shared-zip-payload\\中文.txt",
+    "bytes": 25
+  },
+  {
+    "lastWriteUtc": "2026-10-23T13:32:13.7926701Z",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "creationUtc": "2026-10-23T13:32:13.7926701Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\shared-zip-payload\\empty.bin",
+    "bytes": 0
+  },
+  {
+    "lastWriteUtc": "2026-10-23T13:32:13.7931771Z",
+    "sha256": "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea",
+    "creationUtc": "2026-10-23T13:32:13.7931771Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\shared-zip-payload\\binary.bin",
+    "bytes": 163840
+  },
+  {
+    "lastWriteUtc": "2026-10-23T13:32:13.7941867Z",
+    "sha256": "ce95105f4378d28b0020c451f90ac609abe6d6c0c96fa8861ebc0457a905ff9a",
+    "creationUtc": "2026-10-23T13:32:13.7931771Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\shared-zip-payload\\plaintext-manifest.json",
+    "bytes": 487
+  }
+]

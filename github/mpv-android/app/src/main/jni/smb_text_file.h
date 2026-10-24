@@ -40,7 +40,7 @@ struct SmbTextReadResult {
 struct SmbTextSaveRequest {
     SmbTextSaveRequest()
         : path(), bytes(), expected_present(false), expected(), force(false),
-          force_expected(), recovery_phase_writer() {}
+          force_expected(), parent_storage_identity(), recovery_phase_writer() {}
 
     std::string path;
     std::vector<uint8_t> bytes;
@@ -48,6 +48,8 @@ struct SmbTextSaveRequest {
     SmbTextFingerprint expected;
     bool force;
     SmbTextFingerprint force_expected;
+    /* 仅由成功持有并核验父目录的调用方提供，不从旧文件指纹推导。 */
+    std::string parent_storage_identity;
     /* Native 在临时文件稳定后、提交后各写一次真实 marker。 */
     std::function<int(int, const ArchiveRecoveryMarkerMapping&)> recovery_phase_writer;
 };

@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "bash",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+    "--filter",
+    "archive_inspect"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02/snapshot",
+  "environmentOverrides": {
+    "NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02/snapshot"
+  },
+  "timeoutSeconds": 1800,
+  "startedEpoch": 1792768814.032427,
+  "sourceManifestSha256": "ec6914ea264edbf9da391eb4fe7bd25076f3774acbde06e8163ae3cb8b32ad9d",
+  "packageSha256": "a0a9c94d40439389aae30d678d4526f1a9d2684d0050ddfc18f94dc03d13050c"
+}

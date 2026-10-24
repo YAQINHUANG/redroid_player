@@ -1,0 +1,203 @@
+{
+  "status": "ACTUAL_BUILD_AND_POSTVALIDATION_0_PENDING_FINAL_REVIEW",
+  "mode": "qa",
+  "sourceWindow": "CLOSED",
+  "source1927Unchanged": true,
+  "sourceZipAndMirrorGuard": true,
+  "keyBeforeAfterIdentical": true,
+  "native": {
+    "packaged": {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/snapshot/github/mpv-android/app/build/generated/archiveQaJniLibs/qa/x86_64/libplayer.so",
+      "bytes": 2326160,
+      "sha256": "15ff53b466db4ba28b4fd911702ab64df4d2af0be75178451dc3fc8d55844874"
+    },
+    "unstripped": {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/libplayer-unstripped.so",
+      "bytes": 16139448,
+      "sha256": "6e7dead96eb2ef1e46ddb9072491e6537819c099ca33c5de10b1ad87e6e656f8"
+    },
+    "seam": true,
+    "hostProbeAbsent": true
+  },
+  "artifacts": [
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/snapshot/github/mpv-android/app/build/outputs/apk/androidTest/default/qa/app-default-qa-androidTest.apk",
+      "sha256": "a625ddf931591d2716a880514cf5d2df84b2a81b231555c4d362981dea663c81",
+      "bytes": 575204,
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "metadata": {
+        "variant": "defaultQaAndroidTest",
+        "element": {
+          "type": "SINGLE",
+          "filters": [],
+          "attributes": [],
+          "versionCode": 0,
+          "versionName": "",
+          "outputFile": "app-default-qa-androidTest.apk"
+        }
+      },
+      "badgingVersionCode": "",
+      "badgingVersionName": "",
+      "accepted": true,
+      "reason": "ANDROID_TEST",
+      "nativeCount": 1
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/snapshot/github/mpv-android/app/build/outputs/apk/default/qa/app-default-universal-qa.apk",
+      "sha256": "af74e0b18a5af66d6dc575d42fee6f7a4a8530944d4f6ed9c028fb7b142ddc77",
+      "bytes": 45381040,
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "metadata": {
+        "variant": "defaultQa",
+        "element": {
+          "type": "UNIVERSAL",
+          "filters": [],
+          "attributes": [],
+          "versionCode": 8046,
+          "versionName": "2026-04-25-release",
+          "outputFile": "app-default-universal-qa.apk"
+        }
+      },
+      "badgingVersionCode": "8046",
+      "badgingVersionName": "2026-04-25-release",
+      "accepted": false,
+      "reason": "UNIVERSAL_NOT_ACCEPTED",
+      "nativeCount": 20
+    },
+    {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/snapshot/github/mpv-android/app/build/outputs/apk/default/qa/app-default-x86_64-qa.apk",
+      "sha256": "5c6a9c406656f9f22b427a5e084947aeab3309798db34502f09187f720084629",
+      "bytes": 45372885,
+      "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "metadata": {
+        "variant": "defaultQa",
+        "element": {
+          "type": "ONE_OF_MANY",
+          "filters": [
+            {
+              "filterType": "ABI",
+              "value": "x86_64"
+            }
+          ],
+          "attributes": [],
+          "versionCode": 4046,
+          "versionName": "2026-04-25-release",
+          "outputFile": "app-default-x86_64-qa.apk"
+        }
+      },
+      "badgingVersionCode": "4046",
+      "badgingVersionName": "2026-04-25-release",
+      "accepted": true,
+      "reason": "X86_64_ONLY",
+      "nativeCount": 17
+    }
+  ],
+  "tasks": [
+    "> Task :app:preBuild UP-TO-DATE",
+    "> Task :app:preDefaultQaBuild UP-TO-DATE",
+    "> Task :app:mergeDefaultQaNativeDebugMetadata NO-SOURCE",
+    "> Task :app:dataBindingMergeDependencyArtifactsDefaultQa",
+    "> Task :app:generateDefaultQaResources",
+    "> Task :app:mergeDefaultQaResources",
+    "> Task :app:packageDefaultQaResources",
+    "> Task :app:processDefaultQaNavigationResources",
+    "> Task :app:parseDefaultQaLocalResources",
+    "> Task :app:dataBindingGenBaseClassesDefaultQa",
+    "> Task :app:generateDefaultQaBuildConfig",
+    "> Task :app:generateDefaultQaRFile",
+    "> Task :app:compileDefaultQaKotlin",
+    "> Task :app:javaPreCompileDefaultQa",
+    "> Task :app:compileDefaultQaJavaWithJavac",
+    "> Task :app:generateDefaultQaAssets UP-TO-DATE",
+    "> Task :app:mergeDefaultQaAssets",
+    "> Task :app:compressDefaultQaAssets",
+    "> Task :app:processDefaultQaJavaRes",
+    "> Task :app:mergeDefaultQaJavaResource",
+    "> Task :app:checkDefaultQaDuplicateClasses",
+    "> Task :app:desugarDefaultQaFileDependencies",
+    "> Task :app:mergeExtDexDefaultQa",
+    "> Task :app:mergeLibDexDefaultQa",
+    "> Task :app:checkDefaultQaAarMetadata",
+    "> Task :app:mapDefaultQaSourceSetPaths",
+    "> Task :app:compileDefaultQaNavigationResources",
+    "> Task :app:createDefaultQaCompatibleScreenManifests",
+    "> Task :app:extractDeepLinksDefaultQa",
+    "> Task :app:processDefaultQaMainManifest",
+    "> Task :app:processDefaultQaManifest",
+    "> Task :app:processDefaultQaManifestForPackage",
+    "> Task :app:processDefaultQaResources",
+    "> Task :app:dexBuilderDefaultQa",
+    "> Task :app:mergeProjectDexDefaultQa",
+    "> Task :app:mergeDefaultQaJniLibFolders",
+    "> Task :app:mergeDefaultQaNativeLibs",
+    "> Task :app:stripDefaultQaDebugSymbols",
+    "> Task :app:validateSigningDefaultQa",
+    "> Task :app:writeDefaultQaAppMetadata",
+    "> Task :app:writeDefaultQaSigningConfigVersions",
+    "> Task :app:packageDefaultQa",
+    "> Task :app:createDefaultQaApkListingFileRedirect",
+    "> Task :app:assembleDefaultQa",
+    "> Task :app:bundleDefaultQaClassesToCompileJar",
+    "> Task :app:preDefaultQaAndroidTestBuild SKIPPED",
+    "> Task :app:dataBindingMergeDependencyArtifactsDefaultQaAndroidTest",
+    "> Task :app:generateDefaultQaAndroidTestResources",
+    "> Task :app:mergeDefaultQaAndroidTestResources",
+    "> Task :app:dataBindingGenBaseClassesDefaultQaAndroidTest",
+    "> Task :app:processDefaultQaAndroidTestManifest",
+    "> Task :app:generateDefaultQaAndroidTestBuildConfig",
+    "> Task :app:packageDefaultQaAndroidTestResources",
+    "> Task :app:processDefaultQaAndroidTestNavigationResources",
+    "> Task :app:parseDefaultQaAndroidTestLocalResources",
+    "> Task :app:generateDefaultQaAndroidTestRFile",
+    "> Task :app:compileDefaultQaAndroidTestKotlin",
+    "> Task :app:javaPreCompileDefaultQaAndroidTest",
+    "> Task :app:compileDefaultQaAndroidTestJavaWithJavac",
+    "> Task :app:generateDefaultQaAndroidTestAssets UP-TO-DATE",
+    "> Task :app:mergeDefaultQaAndroidTestAssets",
+    "> Task :app:compressDefaultQaAndroidTestAssets",
+    "> Task :app:processDefaultQaAndroidTestJavaRes",
+    "> Task :app:mergeDefaultQaAndroidTestJavaResource",
+    "> Task :app:checkDefaultQaAndroidTestDuplicateClasses",
+    "> Task :app:desugarDefaultQaAndroidTestFileDependencies",
+    "> Task :app:mergeExtDexDefaultQaAndroidTest",
+    "> Task :app:mergeLibDexDefaultQaAndroidTest",
+    "> Task :app:checkDefaultQaAndroidTestAarMetadata",
+    "> Task :app:mapDefaultQaAndroidTestSourceSetPaths",
+    "> Task :app:compileDefaultQaAndroidTestNavigationResources",
+    "> Task :app:processDefaultQaAndroidTestResources",
+    "> Task :app:dexBuilderDefaultQaAndroidTest",
+    "> Task :app:mergeProjectDexDefaultQaAndroidTest",
+    "> Task :app:mergeDefaultQaAndroidTestJniLibFolders",
+    "> Task :app:mergeDefaultQaAndroidTestNativeLibs",
+    "> Task :app:stripDefaultQaAndroidTestDebugSymbols",
+    "> Task :app:validateSigningDefaultQaAndroidTest",
+    "> Task :app:writeDefaultQaAndroidTestSigningConfigVersions",
+    "> Task :app:packageDefaultQaAndroidTest",
+    "> Task :app:createDefaultQaAndroidTestApkListingFileRedirect",
+    "> Task :app:assembleDefaultQaAndroidTest"
+  ],
+  "dependencyDelta": {
+    "added": [],
+    "changed": [
+      {
+        "before": {
+          "path": "gradle-home/caches/modules-2/modules-2.lock",
+          "bytes": 17,
+          "sha256": "7f72fd1c99e29cf40bead52bc6e9314c0f5b0bd6e882c44a8a4124cd712b18a5"
+        },
+        "after": {
+          "path": "gradle-home/caches/modules-2/modules-2.lock",
+          "bytes": 17,
+          "sha256": "cdbecec28d41fc57cfed8b0f2f5b5e5d9d2a54e0ce8f695aea473340bcb109be"
+        }
+      }
+    ],
+    "removed": [],
+    "newCoordinates": [],
+    "sourceLines": []
+  },
+  "resourceEvidenceLimit": "Native initial Windows+WSL >=4GiB captured. Gradle pre-start WSL gate captured; Windows 6361456KiB captured about35s after Gradle start, exact pre-start Windows sample NOT_CAPTURED. No claim of retroactive exact capture.",
+  "device": "NOT_RUN",
+  "testNative": "PREBUILT_NOT_REBUILT_THIS_SCOPE",
+  "Candidate": "NOT_CREATED"
+}

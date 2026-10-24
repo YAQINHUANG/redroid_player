@@ -1,0 +1,12 @@
+[
+  [
+    "is.xyz.mpv.player.PlayerControlLayoutTest",
+    "is.xyz.mpv.player.PlayerControlLayoutTest",
+    "normalTimeline_isLastActualRowBelowSeekContainer"
+  ],
+  [
+    "is.xyz.mpv.player.PlayerControlLayoutTest",
+    "is.xyz.mpv.player.PlayerControlLayoutTest",
+    "normalControls_measuredHeightFitsCompactBudget"
+  ]
+]

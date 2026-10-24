@@ -1,0 +1,30 @@
+[
+  {
+    "lastWriteUtc": "2026-10-23T14:14:38.7090571Z",
+    "sha256": "5c8fc8c7e6dff78368f35b36928d515e5a8b8c874c97d92cc646c23c171b4f49",
+    "creationUtc": "2026-10-23T14:14:38.5568612Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z01\\raw\\single.zip",
+    "bytes": 164323
+  },
+  {
+    "lastWriteUtc": "2026-10-23T14:14:39.5451309Z",
+    "sha256": "7c4bd9bcbcccbe5a57cbe44abc88499d3581b03e5a1cf7b054e9b64c5f29feb5",
+    "creationUtc": "2026-10-23T14:14:39.5451309Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\derived-raw\\native.z01",
+    "bytes": 65512
+  },
+  {
+    "lastWriteUtc": "2026-10-23T14:14:39.5562258Z",
+    "sha256": "01a5412a81a9b0a12dac92916bd934ab1e4ae17c971acb81ff297fa3ddcb973b",
+    "creationUtc": "2026-10-23T14:14:39.5556970Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\derived-raw\\native.z02",
+    "bytes": 65536
+  },
+  {
+    "lastWriteUtc": "2026-10-23T14:14:39.5583487Z",
+    "sha256": "5d78954ed0deade955030df551527401a6b9796d4d457a690294380ac2b49084",
+    "creationUtc": "2026-10-23T14:14:39.5583487Z",
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\derived-raw\\native.zip",
+    "bytes": 33279
+  }
+]

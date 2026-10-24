@@ -1,0 +1,52 @@
+{
+  "utc": "2026-10-22T09:47:27.4777074Z",
+  "originalHandleResponse": "write_stdin failed: Unknown process id 1600",
+  "handleState": "MISSING_IN_ORIGINAL_AGENT_TOOL",
+  "gradleTerminal": "UNKNOWN_NO_EXIT_OBSERVED",
+  "meaning": "句柄丢失不证明原Gradle已退出，不推断退出码",
+  "hostDSizeRemaining": 23363584,
+  "windowsFreeKiB": 8298172,
+  "logBytes": 635421,
+  "logLastWriteTime": "2026-10-22T17:33:40.7033429+08:00",
+  "resultExists": false,
+  "firstErrorExists": false,
+  "rawHelperExitExists": false,
+  "archivedXmlCount": 0,
+  "guestXmlState": "UNKNOWN_WSL_ACCESS_NOT_ATTEMPTED",
+  "originalWindowsPids": [],
+  "parents": [],
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+      "sha256": "E041931069110D962BA8D6D3D745FD59B0E6ABABBCEABD255424807059BF9C68"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineMetrics.kt",
+      "sha256": "4049301BEA806A5D63A024A2B5DC7E81194BCBD08643E0B8EFA9ECADB1B239F0"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineMetricsTest.kt",
+      "sha256": "96491FF43C20BDC0E7869DACA468C93ADB7556CC5CA600D684442E03D7EE6664"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineStripViewZoomHotPathTest.kt",
+      "sha256": "7190B8E509E893012EF1B8869868F30473DC2BE558C075952A10FE526DA0CD04"
+    },
+    {
+      "path": "docs/PROJECT-PROGRESS.md",
+      "sha256": "C8E004BE8C3EC73D7BF386F1A6455BEE22542341739556D8D27726D3BE3747ED"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+      "sha256": "6B2BEA4AC88D28F8D00D21BBF15F6AA3BF8B000AF03951B9DC0CC8C430B918C5"
+    }
+  ],
+  "sourceWindow": "LOCKED_PENDING_ORIGINAL_TERMINAL",
+  "subsequentTimelineFullJvmDebug": "NOT_RUN",
+  "newHeavyStarted": false,
+  "wslInternalCommandStarted": false,
+  "killOrRestart": false,
+  "backgroundPollingPromised": false,
+  "newLogTailWarning": "OpenJDK 64-Bit Server VM warning: Exception java.lang.ClassFormatError occurred dispatching signal SIGHUP to handler- the VM may need to be forcibly terminated",
+  "logProgressAssessment": "相对旧635261B增加160B至635421B；17:33:40出现JVM SIGHUP处理警告，不是Gradle退出码或测试结果，不推断信号来源"
+}

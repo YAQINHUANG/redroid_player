@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.MPVActivityCustomIntentIngressTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:13:31.522Z" hostname="PC-Qin" time="2.781">
+  <properties/>
+  <testcase name="custom filepath rejects nassmb URI with embedded credentials" classname="is.xyz.mpv.MPVActivityCustomIntentIngressTest" time="2.574"/>
+  <testcase name="custom filepath rejects rootless nassmb URI" classname="is.xyz.mpv.MPVActivityCustomIntentIngressTest" time="0.072"/>
+  <testcase name="custom filepath keeps valid V1 nassmb URI" classname="is.xyz.mpv.MPVActivityCustomIntentIngressTest" time="0.066"/>
+  <testcase name="custom filepath rejects malformed nassmb root identity" classname="is.xyz.mpv.MPVActivityCustomIntentIngressTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

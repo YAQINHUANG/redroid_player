@@ -359,22 +359,59 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // Fade out controls
     private val fadeRunnable = object : Runnable {
         var hasStarted = false
+        var currentListener: AnimatorListenerAdapter? = null
+
+        fun cancelCurrent() {
+            currentListener = null
+            hasStarted = false
+            if (!this@MPVActivity::binding.isInitialized) return
+            binding.topBar.animate().setListener(null).cancel()
+            binding.bottomControls.animate().setListener(null).cancel()
+            binding.timelineDetailRoot.animate().setListener(null).cancel()
+        }
 
         override fun run() {
             val animationToken = activityUiGate.captureUiToken() ?: return
+            if (!controlPresentationAllowed()) {
+                suspendControlPresentation()
+                return
+            }
+            if (!controlsDisplayRequested || !controlPanelVisible() || controlsShouldBeVisible()) return
+            cancelCurrent()
+            val fadingDetail = detailPanelSelected
             val listener = object : AnimatorListenerAdapter() {
-                override fun onAnimationStart(animation: Animator) { hasStarted = true }
+                override fun onAnimationStart(animation: Animator) {
+                    if (currentListener === this) hasStarted = true
+                }
 
-                override fun onAnimationCancel(animation: Animator) { hasStarted = false }
-
-                override fun onAnimationEnd(animation: Animator) {
-                    if (activityUiGate.isCurrent(animationToken) && hasStarted)
-                        hideControls()
+                override fun onAnimationCancel(animation: Animator) {
+                    if (currentListener !== this) return
+                    currentListener = null
                     hasStarted = false
                 }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    if (currentListener !== this) return
+                    currentListener = null
+                    hasStarted = false
+                    if (!activityUiGate.isCurrent(animationToken)) return
+                    if (!controlPresentationAllowed()) {
+                        suspendControlPresentation()
+                    } else if (controlsDisplayRequested && detailPanelSelected == fadingDetail) {
+                        if (controlsShouldBeVisible()) showControls() else hideControls()
+                    }
+                }
             }
-            binding.topBar.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION)
-            binding.bottomControls.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION).setListener(listener)
+            currentListener = listener
+            hasStarted = true
+            if (fadingDetail) {
+                binding.timelineDetailRoot.animate().alpha(0f)
+                    .setDuration(CONTROLS_FADE_DURATION).setListener(listener).start()
+            } else {
+                binding.topBar.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION).start()
+                binding.bottomControls.animate().alpha(0f)
+                    .setDuration(CONTROLS_FADE_DURATION).setListener(listener).start()
+            }
         }
     }
 
@@ -447,6 +484,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
 
         player.setOnTouchListener { _, e ->
+            if (e.actionMasked == MotionEvent.ACTION_CANCEL &&
+                timelineGestureLock.owner == GestureLockOwner.VIDEO
+            ) {
+                timelineGestureLock.release(GestureLockOwner.VIDEO)
+                return@setOnTouchListener gestures.onTouchEvent(e)
+            }
             if (deleteBusy) return@setOnTouchListener true
             if (lockedUI) return@setOnTouchListener false
             if (userIsOperatingTimeline || !timelineGestureLock.allowsVideoGestures()) {
@@ -621,6 +664,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // Suppress any further callbacks
         finishLongPressSpeed()
         activityUiGate.onDestroy()
+        suspendControlPresentation()
         historySwitchToken++
         deleteTimeoutRunnable?.let(deleteHandler::removeCallbacks)
         deleteTimeoutRunnable = null
@@ -765,6 +809,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 finishLongPressSpeed()
                 pausedForMultiWindow = true
                 activityUiGate.onPause()
+                suspendControlPresentation()
                 fadeHandler.removeCallbacksAndMessages(null)
                 longPressHandler.removeCallbacks(longPressRunnable)
                 super.onPause()
@@ -800,6 +845,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         updateMediaSession()
 
         activityUiGate.onPause()
+        suspendControlPresentation()
         fadeHandler.removeCallbacksAndMessages(null)
         // H2-1 修复：清理长按倍速调度，避免退后台后 500ms 内仍触发 onPropertyChange(LongPressSpeed)
         longPressHandler.removeCallbacks(longPressRunnable)
@@ -1123,7 +1169,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (pausedForMultiWindow) {
             pausedForMultiWindow = false
             activityUiGate.onResume()
-            if (lockedUI) unlockUI()
+            if (lockedUI && !isInPictureInPictureMode && !activityIsStopped) unlockUI()
             pendingDeleteSuccess?.let { effect ->
                 pendingDeleteSuccess = null
                 completeDeleteSuccess(effect)
@@ -1140,6 +1186,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 timelineController?.setPlaybackUri(currentFilepath)
                 currentFilepath?.let(::refreshDeleteCapability)
             }
+            restoreControlPresentation()
             super.onResume()
             return
         }
@@ -1151,12 +1198,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
         activityUiGate.onResume()
 
-        if (lockedUI) { // precaution
+        if (lockedUI && !isInPictureInPictureMode) { // precaution
             Log.w(TAG, "resumed with locked UI, unlocking")
             unlockUI()
         }
 
         // Init controls to be hidden and view fullscreen
+        controlsDisplayRequested = false
+        suspendControlPresentation()
         hideControls()
         readSettings()
 
@@ -2061,6 +2110,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var useAudioUI = false
 
     private var lockedUI = false
+    private var detailPanelSelected = false
+    private var controlsDisplayRequested = false
+    private var controlTouchActive = false
+    private var controlTouchDownTime = 0L
+    private var controlTouchX = 0f
+    private var controlTouchY = 0f
+    private var selectedDpadId = View.NO_ID
+    private var pressedDpadView: View? = null
 
     private fun pauseForDialog(): StateRestoreCallback {
         val useKeepOpen = when (noUIPauseMode) {
@@ -2095,52 +2152,146 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun controlsShouldBeVisible(): Boolean {
         if (lockedUI)
             return false
-        return useAudioUI || btnSelected != -1 || userIsOperatingSeekbar
+        return useAudioUI || btnSelected != -1 || userIsOperatingSeekbar ||
+            userIsOperatingTimeline || controlTouchActive
+    }
+
+    private fun controlPresentationAllowed(): Boolean =
+        !lockedUI && !isInPictureInPictureMode && !activityIsStopped && activityUiGate.allowsUi()
+
+    private fun controlPanelVisible(): Boolean =
+        if (detailPanelSelected) binding.timelineDetailRoot.visibility == View.VISIBLE
+        else binding.bottomControls.visibility == View.VISIBLE
+
+    private fun cancelControlFade() {
+        fadeHandler.removeCallbacks(fadeRunnable)
+        fadeRunnable.cancelCurrent()
+    }
+
+    private fun scheduleControlFade() {
+        fadeHandler.removeCallbacks(fadeRunnable)
+        if (controlPresentationAllowed() && controlsDisplayRequested &&
+            controlPanelVisible() && !controlsShouldBeVisible()
+        ) fadeHandler.postDelayed(fadeRunnable, CONTROLS_DISPLAY_TIMEOUT)
+    }
+
+    private fun applyControlPresentation(forceHidden: Boolean = false) {
+        val visible = !forceHidden && controlsDisplayRequested && controlPresentationAllowed()
+        val normal = visible && !detailPanelSelected
+        binding.topBar.visibility = if (normal) View.VISIBLE else View.GONE
+        binding.bottomControls.visibility = if (normal) View.VISIBLE else View.GONE
+        binding.timelineDetailRoot.visibility =
+            if (visible && detailPanelSelected) View.VISIBLE else View.GONE
+        binding.timelineMiniStrip.visibility =
+            if (normal && binding.timelineMiniStrip.renderMode !=
+                `is`.xyz.mpv.timeline.TimelineRenderMode.PRODUCT_OFF_GONE
+            ) View.VISIBLE else View.GONE
+        binding.topBar.alpha = 1f
+        binding.bottomControls.alpha = 1f
+        binding.timelineDetailRoot.alpha = 1f
+        binding.statsTextView.visibility = if (normal && statsFPS) View.VISIBLE else View.GONE
+        if (visible && detailPanelSelected) binding.timelineDetailRoot.bringToFront()
+    }
+
+    private fun clearControlInput() {
+        if (btnSelected >= 0) {
+            dpadButtons().elementAtOrNull(btnSelected)?.let { selectedDpadId = it.id }
+        }
+        pressedDpadView = null
+        val groups = arrayOf(binding.botRow5, binding.topBar)
+        for (group in groups) {
+            for (i in 0 until group.childCount) {
+                group.getChildAt(i).apply {
+                    isPressed = false
+                    isSelected = false
+                    clearFocus()
+                }
+            }
+        }
+        binding.timelineDetailClose.apply {
+            isPressed = false
+            isSelected = false
+            clearFocus()
+        }
+    }
+
+    private fun cancelActiveControlTouch() {
+        if (!controlTouchActive) return
+        controlTouchActive = false
+        val cancel = MotionEvent.obtain(
+            controlTouchDownTime, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL,
+            controlTouchX, controlTouchY, 0
+        )
+        try {
+            binding.root.dispatchTouchEvent(cancel)
+        } finally {
+            cancel.recycle()
+        }
+    }
+
+    /** 后台、锁定或销毁只收起界面；在途触摸仍沿原 View/Controller 取消协议收束。 */
+    internal fun suspendControlPresentation() {
+        if (!this::binding.isInitialized) return
+        cancelControlFade()
+        fadeHandler.removeCallbacks(fadeRunnable2)
+        binding.unlockBtn.animate().setListener(null).cancel()
+        cancelActiveControlTouch()
+        clearControlInput()
+        mightWantToToggleControls = false
+        applyControlPresentation(forceHidden = true)
+        binding.unlockBtn.visibility = View.GONE
+    }
+
+    internal fun restoreControlPresentation() {
+        if (controlsDisplayRequested && controlPresentationAllowed()) showControls()
+        else suspendControlPresentation()
+    }
+
+    /** Host 与 Activity 共享实际详情呈现，不从显隐反向打开或关闭媒体会话。 */
+    internal fun presentTimelineDetail(show: Boolean) {
+        cancelControlFade()
+        clearControlInput()
+        detailPanelSelected = show
+        mightWantToToggleControls = false
+        if (show && controlPresentationAllowed()) controlsDisplayRequested = true
+        applyControlPresentation()
+        updateSelectedDpadButton()
+        scheduleControlFade()
+    }
+
+    internal fun closeTimelineDetail() {
+        timelineController?.closeDetail()
+        // Controller 保留原迷你条承接动作；界面隐藏意图仍由 Activity 最终约束。
+        applyControlPresentation()
     }
 
     /** Make controls visible, also controls the timeout until they fade. */
     private fun showControls() {
-        if (lockedUI) {
-            Log.w(TAG, "cannot show UI in locked mode")
+        if (!controlPresentationAllowed()) {
+            suspendControlPresentation()
             return
         }
-
-        // remove all callbacks that were to be run for fading
-        fadeHandler.removeCallbacks(fadeRunnable)
-        binding.bottomControls.animate().cancel()
-        binding.topBar.animate().cancel()
-
-        // reset controls alpha to be visible
-        binding.bottomControls.alpha = 1f
-        binding.topBar.alpha = 1f
-
-        if (binding.bottomControls.visibility != View.VISIBLE) {
-            binding.bottomControls.visibility = View.VISIBLE
-            binding.topBar.visibility = View.VISIBLE
-
-            if (this.statsFPS) {
-                updateStats()
-                binding.statsTextView.visibility = View.VISIBLE
-            }
-
-            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-            insetsController.show(WindowInsetsCompat.Type.navigationBars())
-        }
-
-        // add a new callback to hide the controls once again
-        if (!controlsShouldBeVisible())
-            fadeHandler.postDelayed(fadeRunnable, CONTROLS_DISPLAY_TIMEOUT)
+        cancelControlFade()
+        controlsDisplayRequested = true
+        applyControlPresentation()
+        updateSelectedDpadButton()
+        if (!detailPanelSelected && statsFPS) updateStats()
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        insetsController.show(WindowInsetsCompat.Type.navigationBars())
+        scheduleControlFade()
     }
 
     /** Hide controls instantly */
     fun hideControls() {
-        if (controlsShouldBeVisible())
+        if (!controlPresentationAllowed()) {
+            suspendControlPresentation()
             return
-        // use GONE here instead of INVISIBLE (which makes more sense) because of Android bug with surface views
-        // see http://stackoverflow.com/a/12655713/2606891
-        binding.bottomControls.visibility = View.GONE
-        binding.topBar.visibility = View.GONE
-        binding.statsTextView.visibility = View.GONE
+        }
+        if (controlsShouldBeVisible()) return
+        cancelControlFade()
+        clearControlInput()
+        controlsDisplayRequested = false
+        applyControlPresentation()
 
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
         insetsController.hide(WindowInsetsCompat.Type.systemBars())
@@ -2148,6 +2299,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     /** Start fading out the controls */
     private fun hideControlsFade() {
+        if (!controlPresentationAllowed()) {
+            suspendControlPresentation()
+            return
+        }
+        if (!controlsDisplayRequested || !controlPanelVisible() || controlsShouldBeVisible()) return
         fadeHandler.removeCallbacks(fadeRunnable)
         fadeHandler.post(fadeRunnable)
     }
@@ -2157,11 +2313,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
      * @return future visibility state
      */
     private fun toggleControls(): Boolean {
-        if (lockedUI)
+        if (!controlPresentationAllowed())
             return false
         if (controlsShouldBeVisible())
             return true
-        return if (binding.bottomControls.visibility == View.VISIBLE && !fadeRunnable.hasStarted) {
+        return if (controlPanelVisible() && !fadeRunnable.hasStarted) {
             hideControlsFade()
             false
         } else {
@@ -2171,6 +2327,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun showUnlockControls() {
+        if (!lockedUI || isInPictureInPictureMode || !activityUiGate.allowsUi()) {
+            binding.unlockBtn.visibility = View.GONE
+            return
+        }
         fadeHandler.removeCallbacks(fadeRunnable2)
         binding.unlockBtn.animate().setListener(null).cancel()
 
@@ -2182,6 +2342,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     override fun dispatchKeyEvent(ev: KeyEvent): Boolean {
         if (deleteBusy) return true
+        if (!activityUiGate.allowsGestures() || isInPictureInPictureMode) {
+            return super.dispatchKeyEvent(ev)
+        }
         if (lockedUI) {
             showUnlockControls()
             return super.dispatchKeyEvent(ev)
@@ -2199,7 +2362,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     override fun dispatchGenericMotionEvent(ev: MotionEvent?): Boolean {
         if (deleteBusy) return true
-        if (lockedUI)
+        if (!controlPresentationAllowed())
             return super.dispatchGenericMotionEvent(ev)
 
         if (ev != null && ev.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) {
@@ -2213,23 +2376,42 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        return dispatchControlTouchEvent(ev) { super.dispatchTouchEvent(it) }
+    }
+
+    /** 分发到同一实际 View 树，并记录该树是否确实接收了触摸序列。 */
+    internal fun dispatchControlTouchEvent(ev: MotionEvent, dispatch: (MotionEvent) -> Boolean): Boolean {
         if (deleteBusy) return true
-        if (lockedUI) {
+        if (!controlPresentationAllowed()) {
             if (ev.action == MotionEvent.ACTION_UP || ev.action == MotionEvent.ACTION_DOWN)
                 showUnlockControls()
-            return super.dispatchTouchEvent(ev)
+            return dispatch(ev)
         }
 
-        if (super.dispatchTouchEvent(ev)) {
-            // reset delay if the event has been handled
-            // ideally we'd want to know if the event was delivered to controls, but we can't
-            if (binding.bottomControls.visibility == View.VISIBLE && !fadeRunnable.hasStarted)
+        val touchX = ev.x
+        val touchY = ev.y
+        val handled = dispatch(ev)
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                controlTouchActive = handled
+                controlTouchDownTime = ev.downTime
+                if (handled) fadeHandler.removeCallbacks(fadeRunnable)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> controlTouchActive = false
+        }
+        if (controlTouchActive) {
+            controlTouchX = touchX
+            controlTouchY = touchY
+        }
+        if (handled) {
+            if (controlPanelVisible())
                 showControls()
             if (ev.action == MotionEvent.ACTION_UP)
                 return true
         }
         if (ev.action == MotionEvent.ACTION_DOWN)
             mightWantToToggleControls = true
+        if (ev.action == MotionEvent.ACTION_CANCEL) mightWantToToggleControls = false
         if (ev.action == MotionEvent.ACTION_UP && mightWantToToggleControls) {
             toggleControls()
         }
@@ -2240,15 +2422,32 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
      * Returns views eligible for dpad button navigation
      */
     private fun dpadButtons(): Sequence<View> {
-        val groups = arrayOf(binding.botRow5, binding.topBar)
+        if (!controlPresentationAllowed() || !controlsDisplayRequested) return emptySequence()
+        val groups: Array<ViewGroup> = if (detailPanelSelected) emptyArray()
+        else arrayOf(binding.botRow5, binding.topBar)
         return sequence {
+            if (detailPanelSelected && isControlViewInteractive(binding.timelineDetailClose)) {
+                yield(binding.timelineDetailClose)
+            }
             for (g in groups) {
                 for (i in 0 until g.childCount) {
                     val view = g.getChildAt(i)
-                    if (view.isEnabled && view.isVisible && view.isFocusable)
+                    if (isControlViewInteractive(view))
                         yield(view)
                 }
             }
+        }
+    }
+
+    private fun isControlViewInteractive(view: View): Boolean {
+        if (!controlPresentationAllowed() || !controlsDisplayRequested ||
+            !view.isEnabled || !view.isFocusable
+        ) return false
+        var current = view
+        while (true) {
+            if (current.visibility != View.VISIBLE || current.alpha <= 0f) return false
+            if (current === binding.root) return true
+            current = current.parent as? View ?: return false
         }
     }
 
@@ -2257,9 +2456,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             when (ev.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                     if (ev.action == KeyEvent.ACTION_DOWN) { // activate dpad navigation
-                        btnSelected = 0
-                        updateSelectedDpadButton()
                         showControls()
+                        val first = dpadButtons().firstOrNull() ?: return true
+                        btnSelected = 0
+                        selectedDpadId = first.id
+                        updateSelectedDpadButton()
                     }
                     return true
                 }
@@ -2272,6 +2473,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (ev.action == KeyEvent.ACTION_DOWN) { // deactivate dpad navigation
                     btnSelected = -1
+                    selectedDpadId = View.NO_ID
+                    pressedDpadView?.isPressed = false
+                    pressedDpadView = null
                     updateSelectedDpadButton()
                     hideControlsFade()
                 }
@@ -2279,27 +2483,46 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 if (ev.action == KeyEvent.ACTION_DOWN) {
-                    btnSelected = (btnSelected + 1) % dpadButtons().count()
+                    val buttons = dpadButtons().toList()
+                    if (buttons.isEmpty()) return true
+                    pressedDpadView?.isPressed = false
+                    pressedDpadView = null
+                    btnSelected = (btnSelected + 1) % buttons.size
+                    selectedDpadId = buttons[btnSelected].id
                     updateSelectedDpadButton()
                 }
                 return true
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 if (ev.action == KeyEvent.ACTION_DOWN) {
-                    val count = dpadButtons().count()
+                    val buttons = dpadButtons().toList()
+                    val count = buttons.size
+                    if (count == 0) return true
+                    pressedDpadView?.isPressed = false
+                    pressedDpadView = null
                     btnSelected = (count + btnSelected - 1) % count
+                    selectedDpadId = buttons[btnSelected].id
                     updateSelectedDpadButton()
                 }
                 return true
             }
             KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> {
-                if (ev.action == KeyEvent.ACTION_UP) {
-                    val view = dpadButtons().elementAtOrNull(btnSelected)
+                if (ev.action == KeyEvent.ACTION_DOWN && ev.repeatCount == 0) {
+                    pressedDpadView?.isPressed = false
+                    pressedDpadView = dpadButtons().elementAtOrNull(btnSelected)
+                    pressedDpadView?.isPressed = true
+                } else if (ev.action == KeyEvent.ACTION_UP) {
+                    val view = pressedDpadView
+                    pressedDpadView = null
+                    view?.isPressed = false
+                    if (ev.isCanceled || view == null ||
+                        view !== dpadButtons().elementAtOrNull(btnSelected)
+                    ) return true
                     // 500ms appears to be the standard
                     if (ev.eventTime - ev.downTime > 500L)
-                        view?.performLongClick()
+                        view.performLongClick()
                     else
-                        view?.performClick()
+                        view.performClick()
                 }
                 return true
             }
@@ -2308,14 +2531,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun updateSelectedDpadButton() {
-        val colorFocused = ContextCompat.getColor(this, R.color.tint_btn_bg_focused)
-        val colorNoFocus = ContextCompat.getColor(this, R.color.tint_btn_bg_nofocus)
-
-        dpadButtons().forEachIndexed { i, child ->
-            if (i == btnSelected)
-                child.setBackgroundColor(colorFocused)
-            else
-                child.setBackgroundColor(colorNoFocus)
+        val buttons = dpadButtons().toList()
+        if (btnSelected >= 0 && buttons.isNotEmpty()) {
+            btnSelected = buttons.indexOfFirst { it.id == selectedDpadId }.coerceAtLeast(0)
+            selectedDpadId = buttons[btnSelected].id
+        }
+        buttons.forEachIndexed { i, child ->
+            child.isSelected = i == btnSelected
+            if (child.isSelected) child.requestFocus() else child.clearFocus()
         }
     }
 
@@ -2356,10 +2579,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun onBackPressedImpl() {
-        when (resolvePlayerBackAction(deleteBusy, lockedUI, binding.timelineDetailRoot.isVisible)) {
+        if (!activityUiGate.allowsUi() || isInPictureInPictureMode) return
+        when (resolvePlayerBackAction(deleteBusy, lockedUI, detailPanelSelected)) {
             PlayerBackAction.BLOCK -> Unit
             PlayerBackAction.SHOW_UNLOCK -> showUnlockControls()
-            PlayerBackAction.CLOSE_TIMELINE -> timelineController?.closeDetail()
+            PlayerBackAction.CLOSE_TIMELINE -> closeTimelineDetail()
             PlayerBackAction.EXIT -> finishWithResult(RESULT_OK, true)
         }
     }
@@ -2395,23 +2619,23 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun onPiPModeChangedImpl(state: Boolean) {
         Log.v(TAG, "onPiPModeChanged($state)")
-        if (state) {
-            lockedUI = true
-            hideControls()
-            return
-        }
-
-        unlockUI()
-        // For whatever stupid reason Android provides no good detection for when PiP is exited
-        // so we have to do this shit <https://stackoverflow.com/questions/43174507/#answer-56127742>
-        // If we don't exit the activity here it will stick around and not be retrievable from the
-        // recents screen, or react to onNewIntent().
+        presentPictureInPictureControls(state)
+        if (state) return
+        // 保留原系统退出规则；停止中的 Activity 不先恢复控件。
         if (activityIsStopped) {
-            // Note: On Android 12 or older there's another bug with this: the result will not
-            // be delivered to the calling activity and is instead instantly returned the next
-            // time, which makes it looks like the file picker is broken.
             finishWithResult(RESULT_OK, true)
         }
+    }
+
+    internal fun presentPictureInPictureControls(state: Boolean) {
+        if (state) {
+            lockedUI = true
+            suspendControlPresentation()
+            return
+        }
+        if (activityIsStopped) {
+            suspendControlPresentation()
+        } else if (lockedUI) unlockUI() else restoreControlPresentation()
     }
 
     private fun playlistPrev() {
@@ -2845,11 +3069,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun lockUI() {
+        if (lockedUI) {
+            suspendControlPresentation()
+            return
+        }
         lockedUI = true
-        hideControlsFade()
+        suspendControlPresentation()
     }
 
     private fun unlockUI() {
+        if (!lockedUI) return
+        fadeHandler.removeCallbacks(fadeRunnable2)
+        binding.unlockBtn.animate().setListener(null).cancel()
         binding.unlockBtn.visibility = View.GONE
         lockedUI = false
         showControls()
@@ -2960,30 +3191,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 binding.timelineDetailHud.text = text
             }
             override fun showDetail(show: Boolean) {
-                binding.timelineDetailRoot.visibility = if (show) View.VISIBLE else View.GONE
-                if (show) {
-                    // 详视底部面板打开时隐藏顶栏，避免关闭键与 backBtn 命中重叠
-                    binding.topBar.visibility = View.GONE
-                    binding.timelineMiniStrip.visibility = View.GONE
-                    binding.timelineDetailRoot.bringToFront()
-                } else {
-                    mightWantToToggleControls = false
-                    fadeHandler.removeCallbacks(fadeRunnable)
-                    binding.bottomControls.animate().cancel()
-                    binding.topBar.animate().cancel()
-                    binding.bottomControls.alpha = 1f
-                    binding.topBar.alpha = 1f
-                    binding.bottomControls.visibility = View.VISIBLE
-                    binding.topBar.visibility = View.VISIBLE
-                    binding.timelineMiniStrip.visibility = View.VISIBLE
-                    binding.timelineMiniStrip.bringToFront()
-                    if (!controlsShouldBeVisible()) {
-                        fadeHandler.postDelayed(fadeRunnable, CONTROLS_DISPLAY_TIMEOUT)
-                    }
-                }
+                presentTimelineDetail(show)
             }
             override fun isDetailVisible() =
-                binding.timelineDetailRoot.visibility == View.VISIBLE
+                controlPresentationAllowed() && binding.timelineDetailRoot.visibility == View.VISIBLE
             override fun miniStrip(): TimelineStripView = binding.timelineMiniStrip
             override fun detailStrip(): TimelineStripView = binding.timelineDetailStrip
             override fun onTimelineSeekCommitted(t: Double) {
@@ -3020,8 +3231,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             // 勿在此处读 video-params：onCreate 时 libmpv 可能尚未 init。
         }
         binding.timelineDetailClose.setOnClickListener {
+            if (!controlPresentationAllowed() || !binding.timelineDetailRoot.isVisible) return@setOnClickListener
             mightWantToToggleControls = false
-            timelineController?.closeDetail()
+            closeTimelineDetail()
         }
     }
 

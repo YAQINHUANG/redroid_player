@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:46:04.528Z" hostname="PC-Qin" time="4.336">
+  <properties/>
+  <testcase name="densityGesture_active_doesNotInvokeFrameSource" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="2.067"/>
+  <testcase name="scrub_active_doesNotInvokeFrameSource" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.075"/>
+  <testcase name="idleRawAlreadyReturned_mediaSwitch_doesNotMutateNewIdleBatch" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="1.35"/>
+  <testcase name="releaseTwice_withPostedIdleRaw_doesNotResurrectCacheOrView" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.173"/>
+  <testcase name="releaseTwice_withPostedWorkerFrames_destroysOnce_andSetterCannotRevive" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.114"/>
+  <testcase name="idleRawAlreadyReturned_globalGateGap_dropsApply_withoutRecycling" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.121"/>
+  <testcase name="pausedDetail_emptyBucket_invokesFrameSourceOnceAndCaches" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.034"/>
+  <testcase name="pausedMini_emptyBucket_invokesFrameSourceOnceAndCaches" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.031"/>
+  <testcase name="globalGateGap_blocksCachedReadsAndNewOldMediaRequests_thenBRefills" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.104"/>
+  <testcase name="seekFreezeRawAlreadyReturned_mediaSwitch_doesNotShowOldFreezeOrSeek" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.093"/>
+  <testcase name="seekSlotRawAlreadyReturned_gateGap_doesNotPutOrAdvance_thenNewBCompletesSlot" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.111"/>
+  <testcase name="mainGrabStillAbsentFromClasspath" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.032"/>
+  <testcase name="cancelDuringDensityGesture_discardsLateGrab" classname="is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

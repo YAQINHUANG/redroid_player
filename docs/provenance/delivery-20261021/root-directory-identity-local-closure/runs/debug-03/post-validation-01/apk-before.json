@@ -1,0 +1,10 @@
+{
+  "app-default-universal-debug.apk": {
+    "sha256": "60576a0b45226797faf099016c10ea3abb49e034cc55a8fd502657c04baf0da6",
+    "bytes": 45383239
+  },
+  "app-default-x86_64-debug.apk": {
+    "sha256": "73393f178890a5f92018586440a5ad8bc6fb125052e95e64c36df59af46ab065",
+    "bytes": 45375099
+  }
+}

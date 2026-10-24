@@ -1,0 +1,1199 @@
+[
+  {
+    "Name": "is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchiveCompressionOptionsTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchiveExecutionPayloadTest",
+    "Tests": 41,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchiveExtractionPlannerTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchiveManifestParserTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchivePasswordSecretTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchivePathPolicyTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchivePreflightControllerTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchiveSafetyLimitsTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.ArchiveVolumeResolverTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.archive.SevenZipSupplyChainContractTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.BaseMPVViewSurfaceWiringTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BatchDeleteExecutorTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserBackNavigationTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserDeletionRefreshGateTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserDirectoryLoadGateTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserEntryIconPolicyTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserEntryMetadataTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserEntryMetadataWiringTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserFolderCountLoaderTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserFolderCountRequestTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserPlaybackPlannerTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserPlaybackWiringTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserScrollMemoryTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserScrollRestoreWiringTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserThumbnailRequestTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.BrowserVideoThumbnailLoaderTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.FileBrowserArchiveConflictTest",
+    "Tests": 22,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.FileBrowserFolderCountWiringTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.FileBrowserRefreshWiringTest",
+    "Tests": 10,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.FileBrowserSha256WiringTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.SearchFilterTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.SelectionTrackerTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.browser.SortManagerTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.data.CredentialMigrationTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.data.dao.ManualRecentDaoTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.data.RecentPlaybackRecorderTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest",
+    "Tests": 20,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.diagnostics.DiagnosticSnapshotTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.diagnostics.MediaInfoSectionBuilderTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.ConflictResolverTest",
+    "Tests": 15,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.FileCopyResultTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest",
+    "Tests": 18,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.FileOperationManagerTest",
+    "Tests": 39,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.FileOperationServiceWiringTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.FileOperationTaskTest",
+    "Tests": 16,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.TransferListAdapterTest",
+    "Tests": 36,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.TransferRefreshGateTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.fileoperation.TransferRefreshWiringTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.MPVActivityCustomIntentIngressTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.NotificationButtonReceiverWiringTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.ActivityUiGateTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.ActivityUiWiringTest",
+    "Tests": 19,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.AspectOptionsTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.AudioTrackPanelPrototypeTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.BrowserPlaybackIntentWiringTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.BrowserReturnPolicyTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.BrowserReturnWiringTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest",
+    "Tests": 12,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.CurrentMediaDeleteWiringTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.DecodeModePanelTokenTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.ExternalSubtitleMatcherTest",
+    "Tests": 18,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.FavoriteControllerConcurrencyTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.FavoriteControllerTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.GestureZoneTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PendingPlaylistStartControllerTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PendingTrackPreferenceAddTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlaybackCheckpointControllerTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlaybackHistoryWiringTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlaybackOriginTest",
+    "Tests": 8,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlaybackResumePolicyTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlaybackTimingPolicyTest",
+    "Tests": 12,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlaybackTimingWiringTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlayerDeleteWiringTest",
+    "Tests": 23,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlayerPanelIndigoTokenTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlaylistDialogIsolationWiringTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.PlaylistNavigationControllerTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.SeekControllerTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.SpeedPresetsTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.SubtitleOptionsTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.SubtitlePanelPrototypeTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.TouchGesturesTest",
+    "Tests": 14,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.TrackPreferenceApplierTest",
+    "Tests": 22,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.TrackPreferenceFlowTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.TrackPreferenceSessionGateTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.TrackPreferenceStoreTest",
+    "Tests": 20,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.TrackPreferenceWiringTest",
+    "Tests": 8,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.player.TrackRowExternalTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.PlayerBackNavigationTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.security.SecureWindowLeaseTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.settings.DecodeModeTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.settings.PathRedactorTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.settings.SmbRootOrderTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbConfigWiringTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbEntryTypeClassifierTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbNativeSafetyWiringTest",
+    "Tests": 50,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbPathPolicyTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRecoveryRegistryTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+    "Tests": 21,
+    "Failures": 3,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRepositoryArchiveTest",
+    "Tests": 31,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRepositoryCopyTest",
+    "Tests": 13,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRepositorySha256Test",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbRepositoryTest",
+    "Tests": 21,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbSafetySourceContractTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbStableErrorCodeContractTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbTotalSizeCalculatorTest",
+    "Tests": 9,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.smb.SmbUriBuilderTest",
+    "Tests": 9,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.SmokeTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.SurfaceLifecycleCoordinatorTest",
+    "Tests": 11,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.text.TextCodecTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.text.TextEditorWiringTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.text.TextFilePolicyTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.text.TextNativeWireTest",
+    "Tests": 8,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.text.TextReadOnlyChunkerTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.FilmstripBitmapFitTest",
+    "Tests": 8,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.FilmstripDrawPlanTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.FilmstripSlotGeometryTest",
+    "Tests": 10,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest",
+    "Tests": 10,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest",
+    "Tests": 10,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.IdleCurrentFrameFillSchedulerTest",
+    "Tests": 8,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.MainGrabThumbnailProviderRemovedTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.MpvCommandGateGestureEpochTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.PausedAdjacentFillSessionTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.PlaybackPositionCacheTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.ScrubStateMachineTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.ThumbnailCacheKeyTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.ThumbnailDiskCacheTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.ThumbnailMemoryCacheTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.ThumbnailSlotPlannerTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineControllerRenderModeTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineControllerScrubTest",
+    "Tests": 20,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineCoordinateModelTest",
+    "Tests": 14,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineDegradeTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineDensityQuiescenceTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineDetailLayoutTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineGestureLockTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineMetricRegistryTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineMetricsTest",
+    "Tests": 14,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest",
+    "Tests": 10,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelinePausedCacheFillTest",
+    "Tests": 8,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelinePlaybackPerfTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelinePlayingLookaheadFillTest",
+    "Tests": 7,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelinePlayingPathZeroSideEffectTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineReleaseSafetyWiringTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineRenderModeTest",
+    "Tests": 5,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineSeekCoordinatorTest",
+    "Tests": 13,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineStripViewRenderModeTest",
+    "Tests": 6,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+    "Tests": 8,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineSurfaceIsolationTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineThumbnailKeysTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineThumbSafeFillGateTest",
+    "Tests": 4,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineTraceTest",
+    "Tests": 1,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest",
+    "Tests": 2,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.trash.RecycleBinManagerTest",
+    "Tests": 8,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest",
+    "Tests": 3,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  },
+  {
+    "Name": "is.xyz.mpv.trash.RecycleBinTransactionTest",
+    "Tests": 10,
+    "Failures": 0,
+    "Errors": 0,
+    "Skipped": 0
+  }
+]

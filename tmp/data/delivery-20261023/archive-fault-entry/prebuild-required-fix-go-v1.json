@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T14:33:28.962681+00:00",
+  "status": "GO_PREBUILD_R01_TO_R05_MINIMAL_FIX_ONLY",
+  "freezeReference": "C5-S2-FAULT-G1-LOCAL-20261023-32db9a04-V1",
+  "review": "independent-prebuild-code-review-v1.json",
+  "writer": "s6_tests_sol61_medium_1023_resume gpt-6.1-sol medium",
+  "writeAllowlist": [
+    "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+    "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1",
+    "github/mpv-android/app/src/test/scripts/archive_fault_runner_selftest.ps1",
+    "tmp/data/delivery-20261023/archive-fault-g1-validation/package_g1_source_v1.ps1",
+    "tmp/data/delivery-20261023/archive-fault-g1-validation/run_g1_native_v1.py"
+  ],
+  "backup": "pre-r01-r05-fix/",
+  "highFive": "READ_ONLY_UNCHANGED_NO_STATIC_CR",
+  "plan": "R01既有Debug signer受控复用+实际QA app/test/Candidate证书同源；R02mode/stage/env/package/source/snapshot精确绑定且拒绝跨stage写；R03同次未strip静态符号；R04所有postguards通过后原子发布success manifest、失败不得残留可读成功声明；R05App/Test实际安装与pm路径pull全hash/签名/target一致",
+  "tests": "真实脚本/helper行为反例，不用字符串断言；source drift/跨stage/env/缺key或错cert/strip与unstrip路径/guard失败no success manifest/testapk缺旧错回读等；原runner30例按新增分支更新后新目录实跑",
+  "preserve": "原0C5R、源锁、fullHost17target、31QA cases、relatedJVM111及所有首错/终态/包前后记录保持原样。更改脚本不冒High代码回归；精确影响分析后仅必要重测，最终QA/current三工件来源重新锁",
+  "heavy": "修复/静态行为测试可继续；fresh Native/三工件/真实loopback仍须作者外差分0C0R及资源门，G1 writer独占heavy；不触设备/Git/MD",
+  "stage": "既有key实际C:/Users/huang/.android/debug.keystore由Medium核存在但不输出私有内容；不能新生成/换签/修改既有key，缺失或证书不符即停对应门",
+  "operationQualification": {
+    "exit": 1,
+    "toolChunk": "298ae1",
+    "firstError": "FileNotFoundError [Errno 2] archive-fault-entry/g1-prebuild-source-lock-v1.json",
+    "cause": "Root只读定位误拼到entry，先rg查得真实validation根再读；未写源/运行产品测试",
+    "realLock": "tmp\\data\\delivery-20261023\\archive-fault-g1-validation\\g1-prebuild-source-lock-v1.json"
+  },
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

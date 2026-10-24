@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "review_id": "ROOT-DIRECTORY-STAT-IDENTITY-PLAN-REVIEW-20261021-V1",
+  "reviewer": "gpt-6.1-sol xhigh 作者外计划审核",
+  "reviewed_utc": "2026-10-21T07:28:25.9143691Z",
+  "plan_path": "tmp/data/delivery-20261021/root-directory-identity/plan-v1.json",
+  "plan_sha256": "D415DD06BAD4F9ABA0C5734C83D1DF86491CDA5BEEF9B24DE5FA0FDB2DFF3417",
+  "verdict": "PASS_PLAN_ONLY_0C_0R",
+  "critical": [],
+  "required": [],
+  "counts": {"critical": 0, "required": 0, "optional": 2},
+  "summary": "精确根stat上下文、原始Int2类型条件和默认关闭的名称例外足够窄；不扩大目录列表、非根目标或破坏性路径权限。三路径白名单、独立新Scope/Freeze、S3源锁、资源及回滚约束完整。仅计划通过；未执行新RED、实现、测试、构建或设备验证。",
+  "checks": [
+    {"id": "ROOT-CONTEXT", "result": "SATISFIED_IN_PLAN", "evidence": "SmbRepository.kt:196-224在isSafePath后执行单次smbStat；计划仅该调用向parseEntry传根上下文，原始path精确为空或/，不trim。SmbPathPolicy.kt拒绝双斜杠、点和父级，根例外不更改它。", "reason": "请求上下文而非响应字段决定可否识别配置根；cfg.subpath非空时仍是当前配置根，不能改成share根猜测。"},
+    {"id": "RAW-TYPE-AND-NAME", "result": "SATISFIED_IN_PLAN", "evidence": "计划minimal_design只对真实空字符串name且obj.opt(type)为Int2豁免name检查，缺失name仍失败，错类型/缺失/null/字符串/浮点type均拒绝。smb_stream.cpp:1755-1772和smb_text_codec.cpp:48-54确实输出原始name及数值type。", "reason": "不会借getInt的强转或legacy isDirectory取得空名目录资格；保留非空名旧兼容，避免顺手扩为全协议重构。"},
+    {"id": "OTHER-CONSUMERS", "result": "SATISFIED_IN_PLAN", "evidence": "parseEntryArray在1430-1435逐项调用默认parseEntry；计划默认false，listDir根/非根数组空名都预期PROTOCOL。captureArchiveDirectoryLocked:1169-1177已有独立严格type与局部占位兼容，计划明确不改该合同。", "reason": "根单次stat例外不会泄漏成空名目录项或非根目标名放行。已有archive局部兼容是支持该窄设计的反证，不能据此全局放宽isValidName。"},
+    {"id": "IDENTITY-AND-DATA-BOUNDARY", "result": "SATISFIED_IN_PLAN", "evidence": "captureDirectoryIdentity:227-239仍核DIRECTORY/可用index/非空storage；parseEntry:1452-1485及SmbWireTypes保留格式、负size和时间戳限制。readTextFile:853-865先拒绝根文本目标，普通.txt空名仍在目标stat阶段拒绝；isSafeMutationPath继续拒绝空路径和/。", "reason": "只允许合法根目录取得原始身份，不伪造身份，不授予根删除/重命名/写入；目录身份最终仍须Native父guard复核。"},
+    {"id": "BEHAVIORAL-RED", "result": "SATISFIED_IN_PLAN", "evidence": "现FileBrowserCompressionSubmissionTest.kt:231-237确有根PROTOCOL诊断与非根成功对照；计划保留S3原字节后转为根OK合同，并另列真实压缩dialog根路径提交、密码/选项/index/storage与取消迟到行为。", "reason": "RED要求实际PROTOCOL与产品OK的断言差异，禁止把fixture超时或编译失败当RED；不能只修改FakeNative假装根已可用。真正Fragment路径必须运行到dialog确认/Manager接收，不以probeIdentityCode代替该项。"},
+    {"id": "ALLOWLIST-AND-SERIALIZATION", "result": "SATISFIED_IN_PLAN", "evidence": "生产只SmbRepository.kt，测试只SmbRepositoryTest.kt和FileBrowserCompressionSubmissionTest.kt；不改共享FakeNative、Native或SmbPathPolicy。输入9项SHA均与审核时字节一致。", "reason": "与S3全量源锁及S4共享Repo writer串行；S3当前full失败不能改写为通过或忽略，主编排须先处理对应门和锁。"},
+    {"id": "FREEZE-AND-REMAINING-GATES", "result": "SATISFIED_IN_PLAN", "evidence": "intent明确新P、新L3窄Scope及C4/C5独立Freeze，当前freeze=PENDING/scope=NOT_CREATED；不借S3调序或F03白名单。至少4GiB、一个重任务、项目内tmp、精确回滚和原Git/设备门均保留。", "reason": "本审核不签发Freeze或实现权限；需要主编排接纳及新冻结且S3源锁释放后才能执行。计划通过不改变GATED_CANDIDATE_SHA=NOT_CREATED、RC/Final和外部门开放事实。"}
+  ],
+  "optional": [
+    {"id": "OPT-01", "title": "把缺失name列成明确负例", "suggestion": "实施测试时在已有根错误字段表中显式加缺失name，并确认name:null/数字/布尔不享受空名例外；设计已经要求真实空字符串和缺失name失败，因此不构成计划阻断。不要借此修改非空名旧兼容语义。"},
+    {"id": "OPT-02", "title": "精确表达Native零调用断言", "suggestion": "文本负例区分允许的smbStat只读查询和禁止的smbReadText/写入/删除/重命名；根文本目标应在smbStat前拒绝，非根.txt空名可已有一次smbStat但smbReadText必须为0。避免把所有Native查询统称为零而写错断言。"}
+  ],
+  "input_verification": {"bound_input_count": 9, "all_sha256_match": true, "plan_hash_match": true, "scope": "仅审核计划绑定的确切文件，没有重读全仓或未知worktree"},
+  "execution_status": {"production_changes": "NONE", "test_changes": "NONE", "red_green": "NOT_RUN", "jvm_native_build": "NOT_RUN", "device_nas": "NOT_RUN", "git": "NOT_RUN", "progress_changes": "NONE", "written_file": "本审核JSON"},
+  "next_gate": "由主编排接纳本计划审核、完成Local C4及独立新C5/X，确认S3本地门/源锁和资源后，由唯一writer先完成行为RED；本审核不负责或批准直接开跑。"
+}

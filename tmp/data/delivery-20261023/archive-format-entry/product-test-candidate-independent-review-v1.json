@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "ARCHIVE-FORMAT-PRODUCT-TEST-CANDIDATE-INDEPENDENT-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "reviewer": {"task": "s6_review_sol61_xhigh_1023_resume", "modelRequested": "gpt-6.1-sol xhigh", "independentOfCandidateAuthor": true},
+  "scope": {
+    "kind": "未应用owned候选的静态代码/测试充分性审核",
+    "entry": "tmp/data/delivery-20261021/archive-format-coverage/runs/product-tests-preparation-01/candidate-source-lock-and-notes-v1.json",
+    "candidateRoot": "tmp/data/delivery-20261021/archive-format-coverage/runs/product-tests-preparation-01",
+    "onlyFinalPatchesReviewed": ["archive_inspect_test.cpp.final.patch", "run_archive_host_tests.sh.patch"],
+    "supersededNotUsed": ["archive_inspect_test.cpp.patch", "archive_inspect_test.cpp.v2.patch"],
+    "freezeReference": "C5-ARCHIVE-FORMAT-COVERAGE-20261023-32db9a04-V2",
+    "authority": ["archive-format-coverage/plan-v2.json", "archive-format-entry/local-c5-freeze-v1.json及ZIP V2补充", "archive-format-entry/root-zip-source-admission-v2.json", "archive-format-entry/root-rar-source-admission-v1.json"],
+    "notReopened": "不重审已闭ZIP/RAR参考工具、旧S4/G1或Core；生产调用链仅读必要入口以核测试真实性。",
+    "onlyNewFile": "tmp/data/delivery-20261023/archive-format-entry/product-test-candidate-independent-review-v1.json"
+  },
+  "verdict": {
+    "status": "PASS_STATIC_OWNED_CANDIDATE_ONLY",
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "findings": [],
+    "minimumRequiredChanges": [],
+    "meaning": "最终两diff在当前实际基线下未发现确定候选实现缺陷或伪行为断言。可供Root在G1源锁释放并重新核两基线后精确应用及执行；不是已应用、编译、32项业务通过或产品接纳。"
+  },
+  "identity": [
+    {
+      "path": "archive_inspect_test.cpp",
+      "actualBaselineBytes": 112972,
+      "actualBaselineSha256": "1d71c314ad5685c56237e0b73954f345c39ae76189ca2457d18969a5e1fbdb81",
+      "candidateBytes": 134711,
+      "candidateSha256": "80fee488a87476edea985e8324c45bf40756f8673db239e19342e3cdd91d772a",
+      "actualBaselineAndCandidateMatchLock": true,
+      "exactFinalDiffMatches": true
+    },
+    {
+      "path": "run_archive_host_tests.sh",
+      "actualBaselineBytes": 9822,
+      "actualBaselineSha256": "77f37d6954a4152411a16444748e19c30c1e887efa10d21a299e9e5376c0a813",
+      "candidateBytes": 11285,
+      "candidateSha256": "b3bdbfb0d2601e8d481d39676fcabaf86abcaaad172184afb0255823855dc289",
+      "actualBaselineAndCandidateMatchLock": true,
+      "exactFinalDiffMatches": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "P01_MATRIX_AND_SOURCE_ADMISSION",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["source/archive_inspect_test.cpp:2280-2332", "fixed-input-specs.json"],
+      "staticCaseCount": {"positive": 5, "zipPassword": 4, "missingOrDamagedVolume": 8, "cancelConflictForeign": 15, "total": 32},
+      "assessment": "按候选循环和5个固定spec推导的32个唯一id与notes.matrixCases顺序精确一致；不是32项运行结果。两ZIP使用已准入single/derived原卷，三RAR为F-R01/F-R02/rar5-stored-control；原0计数ZIP不在阳性表。",
+      "fixedRows": "C++固定表25条volume/payload记录与fixed-input-specs.json的path/name/size/SHA/CRC多重集精确相等；相对路径均在明确tmp/data清单内，无绝对/..输入条目。Root既有ZIP/RAR来源准入沿用，不重哈全部fixture或cache。",
+      "deferred": "F-R03/F-R04固定打印NOT_READY，不计入32，不声称覆盖中文密码RAR数据/头部加密。"
+    },
+    {
+      "id": "P02_REAL_BRIDGE_AND_ORIGINAL_VOLUMES",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["source/archive_inspect_test.cpp:2068-2100,2116-2174,2238-2242"],
+      "assessment": "固定磁盘卷先以lstat普通文件/精确size读取并核SHA，分别放入MemoryRemoteFileOps的media/原名对象；不合卷、改卷、调用参考工具或制造inspect/解码结果。ZIP source取末卷.zip，RAR取首卷；volume_paths保固定原始集合/顺序。真实Archive7zipBridge.inspect→extract及生产IArchiveOpenVolumeCallback路径实际存在。",
+      "heldSnapshots": "format_request核格式、source、volume顺序和全部volume_snapshots，逐目录项核唯一index/path、尺寸和加密标记，完整source_entries保留，targets只在负例选择单个大文件。生产extract按这些真实快照和全部entry元数据验证，再实际调用IInArchive::Extract；候选没有替换生产函数或手调结果。",
+      "readEvidence": "装载前置fixture_digest造成的read_calls在format_load末清空；后续disk保护用ifstream，old_bytes比较直接读内存，不污染media卷read_calls。阳性每卷还要求真实open/read>0；配合完整输出bytes可区分仅magic/列表成功。",
+      "sourceChainEvidence": ["github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp:752-786", "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp:841-870", "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp:1610-1668"]
+    },
+    {
+      "id": "P03_POSITIVE_FULL_CONTENT_AND_DIRECTORY_SET",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["source/archive_inspect_test.cpp:2127-2163,2243-2263"],
+      "assessment": "expected来自已独立参考导出的原plaintext文件并先核固定SHA/CRC，不由本次Bridge解压生成。成功必须每项全bytes、IEEE CRC32和SHA都相同，含中文路径及零长度文件；committed_items/bytes精确等于全集，global file_bytes只能是before加expected，residual为空。",
+      "directories": "新增对象一律位于output/；实际新增目录集合与spec.directories精确相等：ZIP为空，三个RAR仅vols。所有旧对象仍被protected_identity/bytes检查，不能以只挑几个文件的比较漏过陌生覆盖或遗失。",
+      "formatMetadataLimit": "本批RAR实际无独立目录记录，vols是解压父目录；不伪造JVM任意卷选择、真实NAS或设备覆盖。"
+    },
+    {
+      "id": "P04_PASSWORD_AND_MISSING_DAMAGED_STAGES",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["source/archive_inspect_test.cpp:2177-2236"],
+      "password": "合法数据加密ZIP用无密码inspect核明文目录，再以nullptr/错误中文UTF16密码对同合法内容的binary.bin做真实extract，分别严格期待PASSWORD_REQUIRED/WRONG_PASSWORD。源盘不写，拒绝零字节成功；并非因缺密码inspect能列目录就跳过数据解码。",
+      "missingVolume": "每个三卷正例过后，新的内存fixture只删中卷对象，仍声明完整预期卷列表，重新inspect必须稳定MISSING_VOLUME且无写。生产OpenCallback确实逐个打开声明卷，缺副卷映射该码；这是合法缺卷阶段，不冒成完整正文解码。",
+      "damagedVolume": "只在新内存clone中把中卷offset4096一位翻转；原磁盘卷不变。候选按既有独立payload位置证据选大文件正文，重新inspect并据损坏clone取得新快照，断言目录仍合法，然后对单个binary/bigfile真正解码期待CRC_FAILED，不能用旧identity变化早退算阴性通过。",
+      "qualification": "具体SDK错误、RAR handler互操作和CRC阶段都还未运行；若有效输入下出现不同错误，应保真实首错并分类，不通过改码或生产放宽断言凑通过。"
+    },
+    {
+      "id": "P05_CANCEL_CONFLICT_FOREIGN_AND_PROTECTION",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["source/archive_inspect_test.cpp:2103-2114,2177-2183,2198-2212,2237-2277", "source/archive_inspect_test.cpp:400-425,1294-1298,1419-1430"],
+      "cancel": "本批每格式用已取消token走真实Bridge拒绝，期待CANCELED、零提交/残留/任务写入；不冒称本批已覆盖全部在途取消时序，原A批取消护栏照旧保留。",
+      "conflict": "请求先取得不存在目标快照，随后放入真实旧字节{9,2,8}再捕获保护基线，expect REMOTE_CHANGED且无任务写；不是fixture先改expected来掩盖冲突。",
+      "foreign": "复用已有真实RemoteFileOps.write钩子，在任务正文首写时注入目标同名{9}；必须注入恰一次、ALREADY_EXISTS、零提交/残留，保该外来字节并清任务临时对象。先筛单个大文件，不以较早成功项混入归档整体回滚假设。",
+      "allObjects": "负例先拥有需要的父目录，捕获全部旧对象bytes/identity；结果后global files和新增对象集合只能为before（foreign另加唯一外来文件），所有handle归零，任务mutation均须父guard。原盘各卷/plain仍以全bytes、dev/inode/size/mode/mtime/ctime前后核对。",
+      "scope": "格式负例操作的是受控内存对象；磁盘输入全部只读，不触及真实SMB/NAS或用户媒体。"
+    },
+    {
+      "id": "P06_RUNNER_AND_OLD_COVERAGE",
+      "critical": 0,
+      "required": 0,
+      "optional": 0,
+      "locations": ["source/run_archive_host_tests.sh:1-92,180-232", "source/archive_inspect_test.cpp:2337-2359"],
+      "oldTests": "最终diff为新增格式代码加main尾部串接；既有测试实现不删不改，原boundary/extraction失败仍先返回，只有旧测试成功才进新矩阵。baseline和candidate实际diff已逐byte比对，两条早期patch不参与。",
+      "build": "唯一SDK源码增量是现存Archive/Rar/*.cpp，沿原排除exports/out/update规则编入同静态库；whole-archive/no-whole-archive注册链接、C/C++ Z7_ST及原编译错误即停均保留，不扩App生产依赖。",
+      "sanitizers": "原harness/Bridge编译flags的ASan/UBSan和运行detect_leaks/halt_on_error未删改；SDK对象循环仍为原有编译边界，不能因此声称SDK每个TU新增了完整插桩或实际sanitizer运行通过。",
+      "firstError": "每样本先阳性，任一false后所有后续case NOT_RUN；断言/ASan等异常中止时runner按真实非零PIPESTATUS保失败work，补当前START未终态为FAIL_UNTERMINATED，其余为NOT_RUN。tee失败也不能输出HOST_PASS。编译/链接失败仍属准备失败，不能计已执行业务项。",
+      "inputEnable": "未设置专用env时旧测试照常、新矩阵明确NOT_RUN INPUT_DISABLED；设置但空/非法/不存在根硬失败。Root正式格式轮必须显式传入实际已锁绝对项目根，不能以旧HOST_PASS代替FORMAT_MATRIX结果。"
+    }
+  ],
+  "remainingExecutionGates": [
+    "G1源锁释放后Root再次核实际两文件基线，并只应用这两个final patch；任何期间基线漂移须重比差分，不静默覆盖。",
+    "固定应用后源/输入向量和真实WSL项目映射，Root另交单heavy窗口，先编译链接，再实际启用矩阵取完整32项结果和原相关回归。",
+    "任何准备首错、阳性失败或稳定码/阶段不符保原始命令/exit/日志/输入；剩余NOT_RUN，不擅改生产或把参考成功当产品成功。",
+    "中文RAR03/04及JNI/包、设备/人工、正式网页、Candidate/RC/Release仍各自后续门。"
+  ],
+  "execution": {
+    "performed": "只读最终候选diff、必要现有fixture/Bridge调用链、来源准入及固定表；有限比较当前两实际基线/owned候选hash和精确diff，内存核25行输入与32个case枚举。",
+    "actualRepositoryApplied": false,
+    "compileLinkHostGradleNdkSambaProductTests": "NOT_RUN",
+    "matrixBusinessResults": "ALL_32_NOT_RUN",
+    "F_R03_F_R04": "NOT_READY_NOT_RUN",
+    "sourceTestsRunnerHelpersMdGitDeviceNasWrites": 0,
+    "reportJsonParse": "写后一次解析，真实结果随最终交接回报",
+    "rootAcceptanceSigned": false,
+    "productPassSigned": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

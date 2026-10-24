@@ -1,0 +1,9 @@
+{
+  "epoch": 1792672720.838588,
+  "windowsFreeKiB": 6333656,
+  "wslMemAvailableKiB": 15344928,
+  "guestDiskFree": 1002789412864,
+  "heavy": [],
+  "hostDSizeRemaining": 49404141568,
+  "hostDMinimumBytes": 10737418240
+}

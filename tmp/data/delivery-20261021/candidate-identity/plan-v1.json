@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "planId": "S8-CANDIDATE-IDENTITY-20261021-V1",
+  "language": "zh-CN",
+  "status": "READ_ONLY_PLAN_PENDING_AUTHOR_EXTERNAL_REVIEW_NOT_FROZEN",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-21",
+      "change": "只读核对当前版本/ABI/签名/来源，提出复用既有Universal编号及构建工具的最小候选身份方案；没有实施、构建或设备验证。"
+    }
+  ],
+  "authorization": {
+    "current": "唯一新增tmp/data/delivery-20261021/candidate-identity/plan-v1.json；不改源码/配置/版本/签名/正式文档，不创建或读取密钥及密码，不测试/构建/ADB/设备/NAS/Git/Graph，不下载，不追Windows环境。",
+    "goal": "当前源码的版本、唯一实际支持ABI、QA/Debug/Candidate/正式签名角色、Native/APK来源与依赖说明明确可核对；不新增产品功能或发布框架。",
+    "parentFreeze": "C5-DELIVERY-REMEDIATION-20261011-32db9a04-V1",
+    "s8Contract": "原master计划63、254、281、336行：窄修暂留46并非正式候选豁免；S8在软件门后绑定同一源码身份的构建/ABI/APK/Native/签名，不自动授RC/Final。",
+    "proposedImplementationFreeze": "NOT_CREATED_BY_THIS_PLAN",
+    "scheduling": "A解压tests-only当前唯一重任务不受本计划干扰。后续A产品Finding与S4/S5/S6等适用软件门闭合、S7综合/L3复核后才实施S8；Root可提前独审计划，不能提前写配置或生成候选资格。",
+    "roles": "计划/作者外审核Sol6.1 xhigh；后续配置/脚本改动按Root独审Freeze分配；正式文档与归档Luna max另有准入，本子任务不占该窗口。"
+  },
+  "evidence": {
+    "readHashes": [
+      {
+        "path": "github/mpv-android/app/build.gradle",
+        "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03"
+      },
+      {
+        "path": "github/mpv-android/build.gradle",
+        "sha256": "FF55E816DEBE60773794BBDC8B2A0AAA91DEF97DA5C60A594457ACF078C5B8DF"
+      },
+      {
+        "path": "github/mpv-android/settings.gradle",
+        "sha256": "B9B212B003A6F82E4920941A2B752AE8B29180A4D7538F7832B40F5F8F0698B4"
+      },
+      {
+        "path": "github/mpv-android/gradle/wrapper/gradle-wrapper.properties",
+        "sha256": "5D974DA23C1E708448F6ABE5CCBB719A2FA8BFD5BD5351EAA41678875DF5C0E4"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/Android.mk",
+        "sha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/Application.mk",
+        "sha256": "278EEBD3D5D4F5D16F33E03616531A60ED6861CA64B90BBD18C5D8CD7977AF88"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/AndroidManifest.xml",
+        "sha256": "E2D92BFBB8E12E02F217872DA39B1C232F910BDC2BB7A1141CEDA3D3FCECFAC0"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+        "sha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/scripts/write_artifact_provenance.ps1",
+        "sha256": "2B05723BF97C3B373BB1E1B10DABB71565387291E1CD5F6D824C97906763F684"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/scripts/capture_device_provenance.ps1",
+        "sha256": "1FA7024B4953599F10792132061C7F64C563D38C8F1D92A290AA5B7ECBEC8AD6"
+      },
+      {
+        "path": "github/mpv-android/docs/release_process.md",
+        "sha256": "CF838A2F097B1E5859C37D3E3BE62E25E0445F5BF82CC343425D281D61F2E6E2"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/root-directory-identity/local-acceptance-v1.json",
+        "sha256": "691EF50E6B093CA342B4479881D6C7D8F4B96D7B4264AB286C63FEF5101978E9"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/root-directory-identity/debug-03/post-validation-01/artifact-binding.json",
+        "sha256": "F9D621F3CEA3121D59B1249BAD1D9C6D89543F7426A5F45B624B78A2249B3E4E"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/root-directory-identity/debug-03/dependency-resolution-delta.json",
+        "sha256": "7C71FD09213394001BA88CB0C2A3AE062F129F7F0CB21CCA3F5907AC0BEF9E53"
+      },
+      {
+        "path": "docs/THIRD-PARTY-NOTICES.md",
+        "sha256": "A0A34A0548983C6F862C5AE7B79EA0CCB5208E8DC722E8F791164D8E8451AE5F"
+      },
+      {
+        "path": "docs/design/18-开源许可证与发布风险.md",
+        "sha256": "87D67BD4424D631227DB56D713C966A9BFE773D6029ED1C86188D10C60903F17"
+      },
+      {
+        "path": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+        "sha256": "38046B3A9B7E4BC25147A5AA1C8F5F82D247A04CE8671A361F7E29F1750E5AA4"
+      }
+    ],
+    "rootAcceptance": {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/local-acceptance-v1.json",
+      "sha256": "691EF50E6B093CA342B4479881D6C7D8F4B96D7B4264AB286C63FEF5101978E9"
+    },
+    "rootMeaning": "691EF50E...978E9已读回：有限Root代码、173 suites/1184 JVM、x86_64 Debug及正式文档闭环；不等于A/S4/S7/S8、设备、Candidate/RC/Final。",
+    "activeBuildConfig": {
+      "path": "github/mpv-android/app/build.gradle",
+      "defaultVersionCode": 46,
+      "versionName": "2026-04-25-release",
+      "abiCodeRule": "armeabi-v7a=1,arm64-v8a=2,x86=3,x86_64=4；split=base+abi*1000；universal=base+8000",
+      "abiDiscovery": "splits根据src/main/jniLibs目录存在性include，当前只有x86_64；未设defaultConfig.ndk.abiFilters。依赖AAR仍可带入其他ABI。",
+      "qa": "qa initWith debug，debuggable=true，signingConfigs.debug；testBuildType=qa。testDefaultDebugUnitTest是testDefaultQaUnitTest别名。",
+      "nativeRebuild": "Gradle此文件没有externalNativeBuild；assemble成功不表示Native源码已重新编译。"
+    },
+    "acceptedHistoricalDebug": {
+      "path": "tmp/data/delivery-20261021/root-directory-identity/debug-03/post-validation-01/app-default-x86_64-debug.apk",
+      "sha256": "73393F178890A5F92018586440A5AD8BC6FB125052E95E64C36DF59AF46AB065",
+      "bytes": 45375099,
+      "package": "is.xyz.mpv",
+      "versionCode": 4046,
+      "versionName": "2026-04-25-release",
+      "abi": [
+        "x86_64"
+      ],
+      "debuggable": true,
+      "signerCertificateSha256": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "nativeLibraries": 17,
+      "nativeRecompiled": false,
+      "status": "ACCEPTED_LIMITED_DEBUG_ONLY",
+      "scope": "本轮读已有接受记录及其hash，未重新运行apksigner/aapt/构建或设备；17库字节绑定来自该记录，不升级为本次源码重编证据。"
+    },
+    "rejectedHistoricalUniversal": {
+      "sha256": "60576A0B45226797FAF099016C10EA3ABB49E034CC55A8FD502657C04BAF0DA6",
+      "versionCode": 8046,
+      "status": "NOT_ACCEPTED",
+      "reason": "除x86_64完整库外，额外包含arm64-v8a/armeabi-v7a/x86的libdatastore_shared_counter.so，各额外ABI不具备完整播放器Native闭包。"
+    },
+    "buildTools": {
+      "gradle": "9.3.1",
+      "agp": "9.1.1",
+      "kotlin": "2.2.21",
+      "compileSdk": 35,
+      "minSdk": 23,
+      "targetSdk": 35,
+      "ndk": "既有build_archive_variants.ps1固定WSL NDK r29/x86_64；本轮未运行工具验证"
+    },
+    "buildScriptRoles": {
+      "path": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+      "QaSeam": "重编含seam的libplayer到generated/archiveQaJniLibs/qa，再assembleDefaultQa/AndroidTest，取Universal，记录app/test signer。",
+      "Candidate": "重编无seam libplayer再assembleDefaultDebug，取Universal；它是Debug测试候选，不是正式签名Release。当前记录缺Candidate signer及实际版本/完整ABI库集。",
+      "ReleaseCheck": "重编无seam libplayer再assembleDefaultRelease；当前build.gradle无正式release signingConfig，不能据该模式名认定已签名或发布就绪。",
+      "nativeBoundary": "只重编当前jni自研/内置7zip闭包，libsmb2.a及PREFIX_X64下libmpv/FFmpeg/VAAPI等是既有预编输入。"
+    },
+    "counterEvidence": [
+      "4046与旧Universal8046的数值差异是构建策略风险；设备当前安装包versionCode/签名/ABI未核，本轮不能称已实测降级或安装失败。",
+      "旧versionName中的release字样不决定buildType、debuggable、签名或正式发布状态。",
+      "当前Universal未接受不等于x86_64 split失败；也不能因为split通过就忽略Universal额外ABI。",
+      "历史WSL手册的uninstall/重配SMB建议不适用本任务保数据升级门；不得卸载、清数据、清SMB或读密码。",
+      "上游release_process的全ABI/外部发布步骤不是当前x86_64 S8自动授权；不借它下载或改第三方仓。"
+    ]
+  },
+  "minimalDecision": {
+    "packageAndProduct": "保留package/应用名称is.xyz.mpv及现有数据目录；不新增applicationIdSuffix或改产品名称。构建角色与来源写工件记录，不能凭文件名判断。",
+    "supportedAbi": "本S8当前唯一可交付ABI=x86_64；app/build.gradle defaultConfig中最小加入ndk.abiFilters='x86_64'以过滤传递依赖Native；保留现有x86_64 split和Universal输出机制，不改Application.mk/Android.mk或引入其他ABI构建。以APK实际lib/路径与native-code双重验收，配置值不代替结果。",
+    "canonicalArtifact": "沿用既有build_archive_variants的Universal作为本轮QA/Candidate/ReleaseCheck选包入口，但包内必须只有x86_64及完整合法库集。Universal仅表示该输出命名/筛选类型，不再表示支持4种ABI。x86_64 split仍可作为Debug诊断结果独立记录，不与Universal互换交付版本身份；禁止交付旧4046或未来较低code的split来替换已装更高Universal。",
+    "versionPolicy": {
+      "preserve": "保留现有base+ABI*1000和Universal+8000，不重构版本框架；每次面向交付的新源码候选提高base。API29旧flavor保留原状，不作为当前交付候选。",
+      "proposedMinimumBase": 47,
+      "proposedMinimumCanonicalCode": 8047,
+      "rule": "最终base=max(47,lastDeliveredCanonicalCode+1-8000,maxAuthorizedTargetInstalledVersionCode+1-8000)，取整数且满足Android版本上限；canonical=8000+base。最后两个值执行前读真实记录/设备身份；未知时不能标UPGRADE_VERIFIED，也不把8047当已决定/已安装。相同冻结源码内部QA/Candidate可用同base，改变交付输入生成新候选时再递增。",
+      "knownFloor": "8046是已知构建Universal值，虽未接受也用作保守本轮最小floor；不声称它已在设备安装。47只是一项可审核的最小建议，需Root冻结最终数值。",
+      "displayVersion": "复用既有YYYY-MM-DD-release日期命名约定，更新到实际候选日期（本计划示例2026-10-21-release）；debug追加-debug、qa追加-qa，api29原-oldapi规则保留。正式Release无调试后缀，但仍必须验真实build属性/证书与发布门，名字不产生Release资格。"
+    },
+    "signing": {
+      "debugQaCandidate": "继续复用已经接受的debug签名身份09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347；由既有安全签名注入/环境传递，不能在Gradle脚本、命令归档、日志写密码或建新debug.keystore。QA app/test证书相同；Candidate Debug也验证证书，不能依赖Windows/WSL默认key相同。",
+      "releaseCheck": "可以验证unsigned Release的可构建/ABI/无seam属性，但必须写UNSIGNED_RELEASE_CHECK_ONLY；缺签名不伪装SIGNED或正式交付。",
+      "formalReleasePrerequisites": "正式分发证书/受控签名方式、合法使用权限及目标现有应用的签名连续性必须具备。Root未来需要密钥密码/授权时按外部前置处理，本轮不读取、不创建密钥、不向用户抛纯技术选择。证书指纹可作为公开身份记录，私钥/alias密码不入文件。",
+      "signatureContinuity": "目标包若当前签名与拟装签名不兼容，保数据原位升级阻断；不卸载、不清数据、不用调试开关绕过、不擅自创建签名轮换方案。正式release key若不同于debug key，不能承诺覆盖当前Debug数据，需经授权的现有合法连续签名/迁移方案另审。",
+      "cleanSource": "CURRENT_HEAD或显式HEAD_PLUS_WORKTREE_SNAPSHOT分别标记；干净树只是一项来源条件，write_artifact_provenance的releaseEligible不能单独解释为最终Release准入。"
+    }
+  },
+  "proposedExactWritesAfterReviewAndFreeze": [
+    {
+      "path": "github/mpv-android/app/build.gradle",
+      "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03",
+      "purpose": "仅版本base/日期、debug与qa显示后缀、ndk.abiFilters x86_64；保留package、flavor、依赖、ABI编号与现有构建模型。"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+      "sha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC",
+      "purpose": "复用既有三模式、NDK与metadata选包；每模式写实际package/versionCode/versionName/debuggable/ABI全集/app及test signer/源码快照/完整Native输入与APK字节映射及明确工件角色。Candidate/Release均补证书或unsigned状态；拒绝额外ABI、不完整库集、seam/身份不符；保留首错与原始exit。"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/write_artifact_provenance.ps1",
+      "sha256": "2B05723BF97C3B373BB1E1B10DABB71565387291E1CD5F6D824C97906763F684",
+      "purpose": "最小补实际APK属性、完整lib映射/预编来源分类及显式releaseGateStatus；复用现有Git/源码快照绑定实现，实际运行须处于主任务授权Git读取门。本轮只读脚本未执行Git。"
+    }
+  ],
+  "unmodifiedPathsAndBoundaries": "不修改Android.mk/Application.mk、Manifest、依赖版本/锁、第三方源码、设备脚本或正式MD。正式签名若必需代码接线超出上述路径/语义，另行计划独审，不由本草稿预授权。生成Native/APK只在既有构建输出和owned tmp，不能将二进制作为待提交源码。",
+  "sourceAndDependencies": {
+    "newlyBuilt": "S8必须从最终冻结自研jni/内置7zip源码用现有NDK -B重编候选libplayer，无论旧17库hash匹配；尤其A产生生产Finding或S4改Native后不得复用旧libplayer。QA含seam和Candidate/Release无seam分别编译/绑定；不得将Host SDK构建当Android Native已重编。",
+    "prebuiltInputs": "既有libsmb2.a、libmpv、FFmpeg、VAAPI/iHD/DRM/igdgmm及libc++等逐项登记输入路径/ABI/hash、可证的上游commit/tag/构建参数/工具链/许可证。没有原始来源证据时标PREBUILT_HASH_BOUND_SOURCE_NOT_PROVEN，不能只因本轮重新链接就声称来自最新第三方源码或全部库本轮重编；不擅自重建/改第三方仓。",
+    "historical17LibraryIdentity": {
+      "source": "accepted Root Debug artifact-binding.json",
+      "recordedNotRebuilt": true,
+      "records": [
+        {
+          "apkPath": "lib/x86_64/iHD_drv_video.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/iHD_drv_video.so",
+          "sha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362",
+          "bytes": 41893520
+        },
+        {
+          "apkPath": "lib/x86_64/libavcodec.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavcodec.so",
+          "sha256": "557dac1b802b396bde39355a742e25bf17f05e7d2448f887c7bb41b6c97ee8c5",
+          "bytes": 16564752
+        },
+        {
+          "apkPath": "lib/x86_64/libavdevice.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavdevice.so",
+          "sha256": "34712337e697619f2aff874954ea432a99a9096b9c8335121d74683dcbfd4636",
+          "bytes": 9080
+        },
+        {
+          "apkPath": "lib/x86_64/libavfilter.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavfilter.so",
+          "sha256": "2fa620ce443243d4e1868f0253fde1aa3b34086dc24a2e3f542ddb9742336cca",
+          "bytes": 5433104
+        },
+        {
+          "apkPath": "lib/x86_64/libavformat.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavformat.so",
+          "sha256": "2ee4b63e612f1546eb69e9e8265511c55650c477a0a44fdc501c9df91131602f",
+          "bytes": 3441248
+        },
+        {
+          "apkPath": "lib/x86_64/libavutil.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavutil.so",
+          "sha256": "fd38efa5a2094ed26db6ce8316a274164eaea65d2320a4797914b32a037878e2",
+          "bytes": 918888
+        },
+        {
+          "apkPath": "lib/x86_64/libc++_shared.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libc++_shared.so",
+          "sha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3",
+          "bytes": 9015544
+        },
+        {
+          "apkPath": "lib/x86_64/libdatastore_shared_counter.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdatastore_shared_counter.so",
+          "sha256": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+          "bytes": 6224
+        },
+        {
+          "apkPath": "lib/x86_64/libdrm_intel.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdrm_intel.so",
+          "sha256": "2a33235900a1dcf54513e2bbe4e66f971d7fda25f0560219404455956c3a9ff5",
+          "bytes": 145912
+        },
+        {
+          "apkPath": "lib/x86_64/libdrm.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdrm.so",
+          "sha256": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe",
+          "bytes": 90768
+        },
+        {
+          "apkPath": "lib/x86_64/libigdgmm.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libigdgmm.so",
+          "sha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277",
+          "bytes": 683928
+        },
+        {
+          "apkPath": "lib/x86_64/libmpv.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libmpv.so",
+          "sha256": "d06b50b33123e64c54f4190a97ef34e6b24be2e029383d4aa11595aacebab30d",
+          "bytes": 8224912
+        },
+        {
+          "apkPath": "lib/x86_64/libplayer.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+          "sha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3",
+          "bytes": 2315104
+        },
+        {
+          "apkPath": "lib/x86_64/libswresample.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libswresample.so",
+          "sha256": "9814682f72c6f4eff1ad3ed743059a302dfaeaf44d72d6fdb334e3b5e076c5b8",
+          "bytes": 138256
+        },
+        {
+          "apkPath": "lib/x86_64/libswscale.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libswscale.so",
+          "sha256": "d863da77fa5eb88aa09532e67f32138cc330779428eee574b2b4752a9715216c",
+          "bytes": 1662992
+        },
+        {
+          "apkPath": "lib/x86_64/libva-drm.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libva-drm.so",
+          "sha256": "fc115a9a6b40645849c6b111c0243eda6af9a4c9388f85602ff9f679b5372d82",
+          "bytes": 7144
+        },
+        {
+          "apkPath": "lib/x86_64/libva.so",
+          "inputPath": "github/mpv-android/app/src/main/jniLibs/x86_64/libva.so",
+          "sha256": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f",
+          "bytes": 237128
+        }
+      ]
+    },
+    "gradleDependencySnapshot": "复用当前固定依赖：Kotlin2.2.21、AppCompat1.7.1、RecyclerView1.4.0、Media1.8.0、Preference1.2.1、Material1.14.0、Room2.6.1、DataStore1.1.1；不升级或新加。构建时绑定真实resolved runtime依赖/AAR/JAR SHA与本地libs五个jar的实际hash/许可证/用途，不能只以声明坐标充当完整依赖来源。Native datastore计入实际APK依赖库清单。",
+    "existingDependencyEvent": "Root Debug03只补入已存在GAV com.google.guava:listenablefuture:1.0，3149 bytes，SHA256 E4AD7607E5C0477C6F890EF26A49CB8D1BB4DFFB650BAB4502AFEE64644E3069，无新坐标；读现有delta记录不代表本轮解析或下载。",
+    "compliance": "现NOTICE仅明确补7zip26.02/f9d78aff31a5f2521ae7ddbdc97c4a8855808959及LGPL/BSD/unRAR，文档明确发布合规门仍未关闭。后续依赖说明是许可证/源码可获取证据，缺项标未完成，不新增大型SBOM工具/依赖或空称合规PASS。"
+  },
+  "acceptancePlan": [
+    {
+      "step": "P1",
+      "action": "Root软件/S7门完成后重锁当前源码/依赖/预编输入与目标候选角色；作者外审核上述三文件最小差异和版本/ABI/签名策略，Root另Freeze最终数值/路径/资源，本JSON不签Freeze。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "P2",
+      "action": "在既定设备授权窗口先只读目标已装package/versionCode/versionName、实际安装APK证书摘要、ABI与安装路径；本轮不ADB。由最大实际已装code及已交付记录选高于其的新canonicalCode。未经此步不能声称升级/降级已验证。",
+      "status": "NOT_RUN_DEVICE_PRECONDITION"
+    },
+    {
+      "step": "P3",
+      "action": "实施最小三文件改动，验证Gradle配置与实际QA/Candidate/ReleaseCheck输出及metadata；采用现有WSL/NDK/Gradle工具，不新安装。自研Native最终源码全重编，逐项绑定预编输入。单heavy、每次启动前可用内存>=4GiB，已有A重任务结束前不启动。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "P4",
+      "action": "实际APK核package/version及递增关系、debuggable、只有x86_64的native-code与全部ZIP lib路径、完整Native库清单/ELF ABI/DT_NEEDED、JNI符号、seam和签名状态。比对NDK libplayer、打包输入与APK解包hash；若AGP strip导致变化须绑定unstripped→受控strip→APK链，不能取消比较或冒称字节一致。QA app/test身份/runner及证书一致；Candidate Debug无seam；ReleaseCheck非debuggable且无seam并明确unsigned/实签。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "P5",
+      "action": "从上述同一构建来源记录源码SHA/工作树snapshot、工具chain、命令/起止/exit、依赖清单、全部Native分类/来源hash、APK SHA/签名/版本/ABI。独立审核确认只是Candidate preparation或Debug test candidate；只有S7/S8/适用审核和后续门真实满足才可建立GATED_CANDIDATE_SHA。",
+      "status": "NOT_RUN"
+    },
+    {
+      "step": "P6",
+      "action": "在用户授权设备及安全数据窗口以正常install -r原位升级（不-d、不卸载、不清数据）。升级前后核已装实际APK SHA/版本/证书/ABI、现有SMB配置数量及非秘密摘要、数据库schema/关键行计数或安全一致性摘要、偏好/历史与认证读取能力；不导出密码/媒体正文，不重建配置，不写真实NAS。失败保留日志/原包/数据，不自动回滚到低版本或卸载；需处理时另审保数据恢复方案。",
+      "status": "NOT_RUN_EXTERNAL_ACCEPTANCE"
+    },
+    {
+      "step": "P7",
+      "action": "全量实体Android/Redroid及真实SMB验收仍按原产品门。x86_64候选不能安装到仅ARM实体机后冒称真机通过；ARM Native闭包/构建若确有产品需求需独立准入，不在本计划偷偷扩ABI。正式签名/RC/发布合规/最终用户验收及C15均独立，不因S8来源记录通过而自动满足。",
+      "status": "NOT_RUN"
+    }
+  ],
+  "reuseAndRegression": {
+    "existingTools": [
+      "build_archive_variants.ps1的QaSeam/Candidate/ReleaseCheck及NDK -B",
+      "现有SDK aapt/apksigner/readelf/nm/ZIP读取与postvalidate的17库比对方法",
+      "write_artifact_provenance.ps1现有源码快照、APK/Native hash与后续capture_device_provenance"
+    ],
+    "noNewFramework": "本计划不创建新发布工具、自动签名服务、ABI适配层或大型发布框架；在现有记录字段最小补齐。",
+    "futureChecks": "配置改动后的适当Gradle定向/完整现有入口、真实构建属性和三模式门由Root按最终变化明确冻结；不为简单version赋值新增镜像实现的单测。runner错误传播/ABI额外库拒绝/unsigned区分等若改逻辑，复用现有受控fixture做有效正负控制，不只查脚本文字。",
+    "rollback": "仅还原本片可归属配置/脚本差异或恢复owned构建输入快照，不整文件覆盖未知WIP。失败产物不得投放；设备原位升级的数据库迁移不靠降级APK回滚，不能承诺可逆。"
+  },
+  "currentOutcome": {
+    "changedFiles": [
+      "tmp/data/delivery-20261021/candidate-identity/plan-v1.json"
+    ],
+    "sourceOrConfigChanges": false,
+    "versionOrSigningChanges": false,
+    "tests": "NOT_RUN",
+    "builds": "NOT_RUN",
+    "devices": "NOT_RUN",
+    "git": "NOT_RUN",
+    "graph": "NOT_RUN_USER_OVERRIDE",
+    "implementationFreeze": "NOT_CREATED",
+    "deviceInstalledVersion": "NOT_READ_THIS_TASK",
+    "upgradePreservesData": "NOT_VERIFIED",
+    "productionSigning": "EXTERNAL_PREREQUISITE_NOT_VERIFIED",
+    "gatedCandidateSha": "NOT_CREATED",
+    "rcFinal": "BLOCKED_PENDING_EXISTING_GATES",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+    "limitation": "仅窄范围S8身份计划，不代表A/S4/S7全功能完成、Native新源码构建、正式签名、设备升级保数据或Release验收。"
+  }
+}

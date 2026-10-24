@@ -1,0 +1,12 @@
+[
+  [
+    "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest",
+    "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest",
+    "真实Repository合法根与非根身份均应成功"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryTest",
+    "is.xyz.mpv.smb.SmbRepositoryTest",
+    "合法配置根空名目录必须保留原始身份"
+  ]
+]

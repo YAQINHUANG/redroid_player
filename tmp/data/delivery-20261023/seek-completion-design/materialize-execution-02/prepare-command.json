@@ -1,0 +1,21 @@
+{
+  "materializerSha256": "8DA7206B939BF4ACC2B808DA5EC4ED17C083D85747F18564595A335B6AE68A3B",
+  "lockSha256": "D4835B6911F942B2EAE2506F26686BA8ADC9F5BD3FBA12603B395F9CF380DB71",
+  "lease": "core-s1-materialize-heavy-go-v1.json",
+  "startedUtc": "2026-10-23T15:22:58.8569076+00:00",
+  "priorResourceCheck": "wsl-resource-before.json",
+  "argv": [
+    "-d",
+    "Ubuntu",
+    "--exec",
+    "env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "TMPDIR=/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/seek-completion-design/materialize-execution-02/tmp",
+    "TMP=/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/seek-completion-design/materialize-execution-02/tmp",
+    "TEMP=/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/seek-completion-design/materialize-execution-02/tmp",
+    "/usr/bin/python3",
+    "-B",
+    "/mnt/e/Qin/ai/redroid_player/build_assets/mpv_seek_completion/materialize_and_build.py",
+    "prepare-mpv"
+  ]
+}

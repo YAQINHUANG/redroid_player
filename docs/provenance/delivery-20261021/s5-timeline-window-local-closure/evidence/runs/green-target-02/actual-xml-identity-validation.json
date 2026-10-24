@@ -1,0 +1,82 @@
+{
+  "epoch": 1792672555.210576,
+  "counts": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "xmlIdentityCount": 28,
+  "baselineSubsetCount": 22,
+  "removed": [],
+  "added": [
+    [
+      "is.xyz.mpv.timeline.TimelineMetricsTest",
+      "is.xyz.mpv.timeline.TimelineMetricsTest",
+      "admittedFrame_resetDrainsBeforeDiscardingOldWindow"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineMetricsTest",
+      "is.xyz.mpv.timeline.TimelineMetricsTest",
+      "admittedFrame_afterSeal_recordsIntoOldWindow_untilStopDrains"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "modeDriftAndDraw_followSameAdmittedWindow_acrossStopResetStart"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "nestedRejectedDraw_doesNotPolluteOrReleaseOuterFrame"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "rejectedAdmission_doesNotRecordDrift_andStillDrawsFallback"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "healthyAndFallbackWindows_haveOppositeLocalCompleteness"
+    ]
+  ],
+  "expectedAddedFromLockedSource": [
+    [
+      "is.xyz.mpv.timeline.TimelineMetricsTest",
+      "is.xyz.mpv.timeline.TimelineMetricsTest",
+      "admittedFrame_resetDrainsBeforeDiscardingOldWindow"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineMetricsTest",
+      "is.xyz.mpv.timeline.TimelineMetricsTest",
+      "admittedFrame_afterSeal_recordsIntoOldWindow_untilStopDrains"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "modeDriftAndDraw_followSameAdmittedWindow_acrossStopResetStart"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "healthyAndFallbackWindows_haveOppositeLocalCompleteness"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "rejectedAdmission_doesNotRecordDrift_andStillDrawsFallback"
+    ],
+    [
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest",
+      "nestedRejectedDraw_doesNotPolluteOrReleaseOuterFrame"
+    ]
+  ],
+  "sourceMethodComparisonRole": "仅形成待核新增身份；通过条件依据实际XML完整多重集",
+  "actualIdentityMultisetMatchesExpected": true,
+  "originalSourceUnchanged": true,
+  "resultSha256": "313224ee05a4f9eb252fc8b3dd2b524b7da3dd8b78858223bd30d56dd80f512b",
+  "identitySha256": "cfceefe8a0a2007bfa1585cfe871facbf657376739a68e8bf54036fd578cf05d",
+  "baselineIdentitySha256": "78d303b8c3a4a24a4e50885f0b703e1ec3de627648af10774b1c05bc916096ef"
+}

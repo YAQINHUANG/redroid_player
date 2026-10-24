@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:39.047Z" hostname="PC-Qin" time="0.109">
+  <properties/>
+  <testcase name="pinchEnd_whenUserWasPaused_mayScheduleIdleFillButNoSeekDuringGesture" classname="is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest" time="0.017"/>
+  <testcase name="pinchBeginToEnd_emitsOneBoundaryMarkerForPhysicalDeviceAudit" classname="is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest" time="0.014"/>
+  <testcase name="pinchBegin_abandonsPausedFillWithoutRestoreSeek" classname="is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest" time="0.018"/>
+  <testcase name="pinchBeginToEnd_whilePlaying_seekAndGrabRemainZero" classname="is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest" time="0.014"/>
+  <testcase name="pinchStartingAfterScrub_abandonsScrubWithoutSeekAndRestoresPlayback" classname="is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest" time="0.013"/>
+  <testcase name="pinchEnd_viaListener_restoresPlayNoSeekOrRebindDuringGesture" classname="is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest" time="0.015"/>
+  <testcase name="pinchBegin_cancelsQueuedFullRefresh" classname="is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

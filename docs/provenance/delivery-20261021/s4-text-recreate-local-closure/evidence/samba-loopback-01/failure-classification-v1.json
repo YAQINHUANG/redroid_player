@@ -1,0 +1,32 @@
+{
+  "classification": "ENVIRONMENT_FIXTURE_SAMBA_STARTUP_NOT_READY",
+  "productRED": false,
+  "runnerExit": 1,
+  "outerExit": 1,
+  "firstError": "SMB_FIXTURE_FAIL smbd did not become ready",
+  "rootCause": "UNDETERMINED: current log contains startup banner only",
+  "sourceWindow": "CLOSED",
+  "source1927Unchanged": true,
+  "mapping166Unchanged": true,
+  "runtimeListenerSnapshots": 0,
+  "runtimeOwnedPidStarttimeObserved": false,
+  "listenersAfter": [],
+  "notRun": [
+    "CMake/libsmb2 compile",
+    "real Samba Native tests",
+    "Samba lifetime acceptance",
+    "Android QA/Debug NDK/Gradle"
+  ],
+  "preservedLogs": {
+    "samba-ext4-command.json": "814a24d4e879c2bb8433e00725f3e56d012e3c256b805329d1d17069c32263af",
+    "samba-ext4-observed-smb.conf": "cdcbbb0a1aba6ecc8fba72a68d0a84116138928ed35b0ac27bcb707eec4fecb0",
+    "samba-ext4-preparation-result.json": "70666e06d0ab0008b7b18d2a5436216d7f163974b31a03c87b09f8cae588ef38",
+    "samba-ext4-result.json": "67ae3d5f55bfe9f60991b7b3dd1deb6618d716c6d3d499b7201fa4c57d9b5d80",
+    "samba-ext4-runner-process.json": "6c1ece707d74ea7679fc678f63379992693aa41a2231b32e68c023a556846dce",
+    "samba-ext4-runner.log": "492aa24c69d7c9e9cac412f9d873f2d94d45f0220c4e133da3fcd0c6e5b3d1c2",
+    "samba-ext4-runtime-listener-evidence.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "samba-ext4-source-mapping-manifest.json": "e6435a22ae92eed93b3d51b49ba17b7f369e201c4f0bb1a9aa182bbf6e7b09a5",
+    "samba-ext4-testparm-effective.json": "9189d8a40d39c0f1eacc034c15ac8b73f70b3625585a48f15fc54f31c4335105"
+  },
+  "historicalLeadOnly": "1019 final short mapping helper existed; no current diagnostic rerun or confirmed root cause"
+}

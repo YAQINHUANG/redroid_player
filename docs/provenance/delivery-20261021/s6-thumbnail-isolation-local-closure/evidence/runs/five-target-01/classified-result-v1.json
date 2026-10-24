@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "status": "REAL_BUSINESS_RED_IDLE_SCHEDULER_CROSSES_MEDIA",
+  "run": "five-target-01",
+  "counts": {
+    "skipped": 0,
+    "errors": 0,
+    "tests": 37,
+    "failures": 2
+  },
+  "gradleExit": 1,
+  "rawHelperExit": 1,
+  "terminalExit": 1,
+  "originalSourceUnchanged": true,
+  "mirrorPackageUnchanged": true,
+  "failureEvidence": "failures.json",
+  "firstObservedFailedCase": "TimelineIdleThumbnailFillTest.idleRawAlreadyReturned_mediaSwitch_doesNotMutateNewIdleBatch",
+  "failureLocations": [
+    "assertLateIdle:75 expected B idle queue 1 actual 0",
+    "assertLateIdle:88 expected B idle queue 1 actual 0"
+  ],
+  "provenBeforeFailure": [
+    "A actual grab invoked once and raw returned before main apply",
+    "same actual Controller and real MpvCommandGate invalidate",
+    "setter B executed then same-bucket Idle request",
+    "no source or test input changed while running"
+  ],
+  "cause": "fillScheduler.cancel only clears inFlight; old-media lastAttemptBucket/time remains. Same-bucket B within 750ms is treated as old failed attempt and rejected. Global-gap variant rejects old apply correctly but later B setter retains same scheduler throttle.",
+  "counterexampleLimit": "Other public events may still fill B via adjacent worker. This does not prove B can never receive images; it proves old-media Idle scheduling state rejects the new-media current-frame request.",
+  "actions": [
+    "Stopped timeline/fullQA/Debug chain immediately after failing step",
+    "Kept exact 37 tests and both B queue assertions",
+    "No source changes or retry performed"
+  ],
+  "next": "Root-owned minimal Controller mediaChanged boundary scheduler reset, new source binding and regression",
+  "notRun": [
+    "timeline package",
+    "full QA JVM",
+    "fresh Debug",
+    "device",
+    "NAS",
+    "Git"
+  ]
+}

@@ -8,9 +8,13 @@ object TimelineThumbnailKeys {
     const val OUT_W = 160
     const val OUT_H = 90
 
-    fun forBucket(model: TimelineCoordinateModel, timeBucketSec: Long): ThumbnailCacheKey =
+    fun forBucket(
+        model: TimelineCoordinateModel,
+        timeBucketSec: Long,
+        namespace: String = "session"
+    ): ThumbnailCacheKey =
         ThumbnailCacheKey.create(
-            connectionId = "session",
+            connectionId = namespace,
             share = "",
             path = "play",
             sizeBytes = 0L,
@@ -24,6 +28,7 @@ object TimelineThumbnailKeys {
     fun forTime(
         model: TimelineCoordinateModel,
         planner: ThumbnailSlotPlanner,
-        t: Double
-    ): ThumbnailCacheKey = forBucket(model, planner.bucketFor(model, t))
+        t: Double,
+        namespace: String = "session"
+    ): ThumbnailCacheKey = forBucket(model, planner.bucketFor(model, t), namespace)
 }

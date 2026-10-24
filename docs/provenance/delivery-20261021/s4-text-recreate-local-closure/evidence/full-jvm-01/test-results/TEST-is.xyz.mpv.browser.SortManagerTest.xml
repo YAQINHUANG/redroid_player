@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.browser.SortManagerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:08.292Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="按大小升序" classname="is.xyz.mpv.browser.SortManagerTest" time="0.0"/>
+  <testcase name="按修改时间降序" classname="is.xyz.mpv.browser.SortManagerTest" time="0.0"/>
+  <testcase name="DESC时目录仍在前" classname="is.xyz.mpv.browser.SortManagerTest" time="0.001"/>
+  <testcase name="自然数字排序" classname="is.xyz.mpv.browser.SortManagerTest" time="0.0"/>
+  <testcase name="文件夹恒在文件前" classname="is.xyz.mpv.browser.SortManagerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

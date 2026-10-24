@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.data.dao.ManualRecentDaoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:41:12.911Z" hostname="PC-Qin" time="1.697">
+  <properties/>
+  <testcase name="兼容缺少位置和时长字段的旧JSON" classname="is.xyz.mpv.data.dao.ManualRecentDaoTest" time="0.036"/>
+  <testcase name="持久化超过100条时裁剪最旧记录" classname="is.xyz.mpv.data.dao.ManualRecentDaoTest" time="0.412"/>
+  <testcase name="最近播放按时间倒序并遵守上限" classname="is.xyz.mpv.data.dao.ManualRecentDaoTest" time="0.048"/>
+  <testcase name="同一 URI 再次记录时只保留最新续播位置" classname="is.xyz.mpv.data.dao.ManualRecentDaoTest" time="0.028"/>
+  <testcase name="所有DAO实例必须共享同一存储锁" classname="is.xyz.mpv.data.dao.ManualRecentDaoTest" time="0.024"/>
+  <testcase name="同步提交失败时返回失败且不覆盖旧数据" classname="is.xyz.mpv.data.dao.ManualRecentDaoTest" time="1.148"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

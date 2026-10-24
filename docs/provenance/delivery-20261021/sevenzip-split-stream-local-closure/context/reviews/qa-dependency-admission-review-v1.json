@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-10-21T15:28:39.830929+00:00",
+  "reviewer": {
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "buildOwner": false
+  },
+  "verdict": "PASS_LIMITED_FIXED_TEST_DEPENDENCY_CACHE_ADMISSION_0C_0R",
+  "counts": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "scope": "只准入android-qa-01实际cache delta：3个新坐标及既有jsr305坐标下补齐的JAR。不是新增App依赖/版本，也不是QA APK整体接受。",
+  "binding": {
+    "dependencyDelta": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/dependency-delta.json",
+      "sha256": "14173408EF4C32C99CDDCD2D1CBD698B76E79F5EBDBB0FA6FBD0EDCAB461E6B5"
+    },
+    "cacheBefore": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/cache-before.json",
+      "sha256": "7D22E9CD05D35DB404AF04B1B4A204F7120E24F963A01DC92F919CD0A2AC200D"
+    },
+    "cacheAfter": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/cache-after.json",
+      "sha256": "47259C35536BE850937F33C02D897BDCD7CB8E3DB70D1CDA0B12CE397A88DF01"
+    },
+    "classification": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/classification.json",
+      "sha256": "3C5C669762D774C14610286B8D6B6986CB21BAF35D25348E9C86BD9B544A998B"
+    },
+    "firstError": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/first-error.json",
+      "sha256": "90FC448B467A925DEBCFED6C54E1610371C7C2C5D7151D82EC3CD41EF045C6B6"
+    },
+    "gradleLog": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle.log",
+      "sha256": "500BEE800703FD92B8E2DB1960ED4F38E3910EAEBE0037724A8BCEFC906128C3"
+    },
+    "gradleCommand": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-command.json",
+      "sha256": "EA2BF5787865D2C927F579E7633D3361D75C6B6B036884D6B829859F37F97B4A"
+    },
+    "sourceManifest": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/source-before.json",
+      "sha256": "B6BA28B09CD044B6701F44B9881C616A76BD578FEF3DFFB9B8345AA86B8B5235"
+    }
+  },
+  "existingDeclarations": {
+    "appBuild": {
+      "path": "github/mpv-android/app/build.gradle",
+      "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03"
+    },
+    "rootBuild": {
+      "path": "github/mpv-android/build.gradle",
+      "sha256": "FF55E816DEBE60773794BBDC8B2A0AAA91DEF97DA5C60A594457ACF078C5B8DF"
+    },
+    "unchangedVsSourceManifest": true,
+    "direct": "app/build.gradle147–148原androidTestImplementation固定runner1.5.2/rules1.5.0；未改Gradle/版本/仓库。",
+    "repositories": "原mavenCentral()/google()，实际下载来自既有https://dl.google.com/dl/android/maven2及https://repo.maven.apache.org/maven2；未加仓库、refresh或下载新版本。"
+  },
+  "fixedDependencyChains": [
+    {
+      "chain": "androidTest direct rules1.5.0 -> runner1.5.0请求，另有原direct runner1.5.2；实际新增runner1.5.2为原固定direct版本，不把rules旧POM的1.5.0写成实际升级。",
+      "evidence": "实际rules-1.5.0.pom及runner-1.5.2.pom"
+    },
+    {
+      "chain": "rules1.5.0与runner1.5.2 -> androidx.test:annotation:1.0.1 -> androidx.annotation:annotation-experimental:1.1.0",
+      "evidence": "before已有annotation1.0.1 POM实际读到固定1.1.0依赖；新增1.1.0 POM/module内component也固定1.1.0。"
+    },
+    {
+      "chain": "runner1.5.2 -> androidx.test.services:storage:[1.4.2] -> com.google.code.findbugs:jsr305:2.0.2",
+      "evidence": "[1.4.2]是精确单版本区间；实际before storage1.4.2 POM固定jsr3052.0.2，before已有该jsr POM，此次仅补其JAR。"
+    }
+  ],
+  "existingParentPomsActuallyReadAndShaChecked": [
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/annotation/1.0.1/8bebd32b2803765d336206f72bfd8e82a131e80e/annotation-1.0.1.pom",
+      "bytes": 1414,
+      "sha256": "39e978b32726354a67ea6efe8535ab6579f4760fd579c9deaacb347b0bff0c3e",
+      "coordinate": "androidx.test:annotation:1.0.1",
+      "sha1": "8bebd32b2803765d336206f72bfd8e82a131e80e"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.test.services/storage/1.4.2/2d60dbdb5812354426687e707d542ddb13ffc1f5/storage-1.4.2.pom",
+      "bytes": 1759,
+      "sha256": "9b6301b11212641fa2cea00e48a98d0bf6f9de9fa4eabfdb31828b9a97c3ad89",
+      "coordinate": "androidx.test.services:storage:1.4.2",
+      "sha1": "2d60dbdb5812354426687e707d542ddb13ffc1f5"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/2.0.2/ed5bb13e272d9233e2345a340345d89cac22af41/jsr305-2.0.2.pom",
+      "bytes": 964,
+      "sha256": "8bc2c4f67a6396a7333dece2d1f991ca7d0aea48b29592265e2239be91972579",
+      "coordinate": "com.google.code.findbugs:jsr305:2.0.2",
+      "sha1": "ed5bb13e272d9233e2345a340345d89cac22af41"
+    }
+  ],
+  "annotationBoundary": {
+    "actualAdded": "1.1.0仅1725B POM、2745B module及descriptor；没有新增1.1.0 AAR。",
+    "metadata": "实际module发布aar变体声明17209B与校验值，但这只是元数据，不把该声明冒作本run下载/打包字节。",
+    "existingSelectionEvidence": "before已有annotation-experimental1.4.1的AAR/POM/module；原gradle.log实际变换/使用1.4.1，新增1.1.0为传递固定请求的元数据解析。没有新1.1.0二进制，也没有既有1.4.1 artifact变化。",
+    "limit": "不凭cache新增元数据宣称1.1.0已进入QA APK；具体APK内容与配置工件身份后验另审。"
+  },
+  "actualCacheDelta": {
+    "beforeFiles": 1288,
+    "afterFiles": 1298,
+    "addedFiles": 10,
+    "addedFiles21": 7,
+    "addedMetadataDescriptors": 3,
+    "changedMetadataOrLock": 4,
+    "changedExistingFiles21": 0,
+    "removedFiles": 0,
+    "newCoordinates": [
+      "androidx.annotation:annotation-experimental:1.1.0",
+      "androidx.test:rules:1.5.0",
+      "androidx.test:runner:1.5.2"
+    ],
+    "newBinaryCoordinatesIncludingExistingGav": [
+      "androidx.test:rules:1.5.0",
+      "androidx.test:runner:1.5.2",
+      "com.google.code.findbugs:jsr305:2.0.2"
+    ],
+    "independentRecompute": "从原before/after重算added/changed/removed及坐标差集，逐项等dependency-delta；变化仅3个metadata bin及锁，不逆向或人工修改缓存metadata。",
+    "actualByteVerification": "通过原生终端只读已知owned WSL run缓存；10个新增文件均实际size/SHA256等delta，7个files-2.1实际SHA1等delta及其SHA1目录；3个既有parent POM实际SHA256/size也与before一致。没有执行JAR/AAR或安装。",
+    "added": [
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.1.0/2af10f6e4d0ae8629b9e00151df3db2450e9d572/annotation-experimental-1.1.0.module",
+        "bytes": 2745,
+        "sha256": "0361d1526a4d7501255e19779e09e93cdbd07fee0e2f5c50b7a137432d510119",
+        "coordinate": "androidx.annotation:annotation-experimental:1.1.0",
+        "sha1": "2af10f6e4d0ae8629b9e00151df3db2450e9d572"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.1.0/390754e0425d3b182589223fcf7c4c02113dc1ca/annotation-experimental-1.1.0.pom",
+        "bytes": 1725,
+        "sha256": "550a6601e1af47cf99501cc6cc15d1ebe9cef17b51e5dd58b6ab6c23568ef7a9",
+        "coordinate": "androidx.annotation:annotation-experimental:1.1.0",
+        "sha1": "390754e0425d3b182589223fcf7c4c02113dc1ca"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/rules/1.5.0/91142d509b82c01be9e988577be45196e03ae146/rules-1.5.0.pom",
+        "bytes": 1380,
+        "sha256": "aa11334fba453ceaccc650ee5894aea940b61df088307384fcdd6473ad2874b0",
+        "coordinate": "androidx.test:rules:1.5.0",
+        "sha1": "91142d509b82c01be9e988577be45196e03ae146"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/rules/1.5.0/bfa5c2ad0757cc933842565e71ad79ed05b367d8/rules-1.5.0.aar",
+        "bytes": 47559,
+        "sha256": "dd645929c63e24f41be8e6f57bb06f305d3b02ed1b2a7d961647027ae1d9e17f",
+        "coordinate": "androidx.test:rules:1.5.0",
+        "sha1": "bfa5c2ad0757cc933842565e71ad79ed05b367d8"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/runner/1.5.2/17e6c4c27127373ee27da4c5981388188d8d3ec5/runner-1.5.2.pom",
+        "bytes": 2090,
+        "sha256": "505c188f187d91d76623b7898261ea0137d902aa1a4e143d88cc2c23742b4ac1",
+        "coordinate": "androidx.test:runner:1.5.2",
+        "sha1": "17e6c4c27127373ee27da4c5981388188d8d3ec5"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.test/runner/1.5.2/e49fcc24df6f63c20334b8c8a065b838bd6983cd/runner-1.5.2.aar",
+        "bytes": 284830,
+        "sha256": "36cd6bc876daa1f183ccd11f9898e094c71f06960fde85a373422959613a44d6",
+        "coordinate": "androidx.test:runner:1.5.2",
+        "sha1": "e49fcc24df6f63c20334b8c8a065b838bd6983cd"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/2.0.2/516c03b21d50a644d538de0f0369c620989cd8f0/jsr305-2.0.2.jar",
+        "bytes": 31866,
+        "sha256": "1e7f53fa5b8b5c807e986ba335665da03f18d660802d8bf061823089d1bee468",
+        "coordinate": "com.google.code.findbugs:jsr305:2.0.2",
+        "sha1": "516c03b21d50a644d538de0f0369c620989cd8f0"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-experimental/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "bytes": 958,
+        "sha256": "357f0bb7302b49d830127e63da5846733d96502c73365c07a8145d340ea5d18c"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/descriptors/androidx.test/rules/1.5.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "bytes": 269,
+        "sha256": "8e837d6872e6c53c1684de76084fb522e1c4c08ff87fce945eb92d268a292a09"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/metadata-2.107/descriptors/androidx.test/runner/1.5.2/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "bytes": 441,
+        "sha256": "115a411daeab7bedbbc3158075ca406570b5f9058f209cbd69b6edc733b8c1a3"
+      }
+    ],
+    "changed": [
+      {
+        "before": {
+          "path": "gradle-home/caches/modules-2/metadata-2.107/module-artifact.bin",
+          "bytes": 148537,
+          "sha256": "ae4fbcc830a951c17cfe7c5206a608cc981f01d888b974ddc462400a52b53159"
+        },
+        "after": {
+          "path": "gradle-home/caches/modules-2/metadata-2.107/module-artifact.bin",
+          "bytes": 148963,
+          "sha256": "acab9721f4cb564c3a2e27060d7de003b6b75b4eb7d1737195a45190028abfdf"
+        }
+      },
+      {
+        "before": {
+          "path": "gradle-home/caches/modules-2/metadata-2.107/module-metadata.bin",
+          "bytes": 96858,
+          "sha256": "0770ae21625fbf4845f95f1b8b3c7f5902e19dae5bf129946ba5571f6f89bbab"
+        },
+        "after": {
+          "path": "gradle-home/caches/modules-2/metadata-2.107/module-metadata.bin",
+          "bytes": 97017,
+          "sha256": "72aa63d1a859b0c6cb114fc4efc1d2ec7a0bd47208772d467b5b0333b1a50c32"
+        }
+      },
+      {
+        "before": {
+          "path": "gradle-home/caches/modules-2/metadata-2.107/resource-at-url.bin",
+          "bytes": 600356,
+          "sha256": "333b2861b5d944f19d3a53c46a923458d941a166439df5ed2204d60702812d32"
+        },
+        "after": {
+          "path": "gradle-home/caches/modules-2/metadata-2.107/resource-at-url.bin",
+          "bytes": 602479,
+          "sha256": "5e662f5c17192081cbcca757c9977bad868944851edcc563f68fd20a727a4d37"
+        }
+      },
+      {
+        "before": {
+          "path": "gradle-home/caches/modules-2/modules-2.lock",
+          "bytes": 17,
+          "sha256": "af419463df733d46ee104331ba33591ceb6b6fe9cb550412ca0a3a471f14dee2"
+        },
+        "after": {
+          "path": "gradle-home/caches/modules-2/modules-2.lock",
+          "bytes": 17,
+          "sha256": "7f72fd1c99e29cf40bead52bc6e9314c0f5b0bd6e882c44a8a4124cd712b18a5"
+        }
+      }
+    ]
+  },
+  "downloadProvenance": {
+    "sourceLines": [
+      "Downloading https://dl.google.com/dl/android/maven2/androidx/test/runner/1.5.2/runner-1.5.2.pom to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download11354313705375383012bin",
+      "Downloading https://dl.google.com/dl/android/maven2/androidx/test/rules/1.5.0/rules-1.5.0.pom to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download4015026879355496332bin",
+      "Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.1.0/annotation-experimental-1.1.0.pom to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download18260581605237193388bin",
+      "Downloading https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-experimental/1.1.0/annotation-experimental-1.1.0.module to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download10707876085587810805bin",
+      "Downloading https://dl.google.com/dl/android/maven2/androidx/test/rules/1.5.0/rules-1.5.0.aar to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download14964198541592265846bin",
+      "Downloading https://dl.google.com/dl/android/maven2/androidx/test/runner/1.5.2/runner-1.5.2.aar to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download880890898120545590bin",
+      "Downloading https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/2.0.2/jsr305-2.0.2.jar to /home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-home/.tmp/gradle_download6701555420398262013bin"
+    ],
+    "checks": "逐sourceLine在原gradle.log存在；所有3新GAV新增POM/module/AAR均为Google Maven官方dl.google.com相应坐标路径；jsr3052.0.2 JAR为Maven Central repo.maven.apache.org相应路径。URL均HTTPS，无userinfo/密码/query token；本审核未发网络请求或新下载。",
+    "binaryFacts": [
+      {
+        "gav": "androidx.test:rules:1.5.0",
+        "file": "rules-1.5.0.aar",
+        "bytes": 47559,
+        "sha1": "BFA5C2AD0757CC933842565E71AD79ED05B367D8",
+        "sha256": "DD645929C63E24F41BE8E6F57BB06F305D3B02ED1B2A7D961647027AE1D9E17F"
+      },
+      {
+        "gav": "androidx.test:runner:1.5.2",
+        "file": "runner-1.5.2.aar",
+        "bytes": 284830,
+        "sha1": "E49FCC24DF6F63C20334B8C8A065B838BD6983CD",
+        "sha256": "36CD6BC876DAA1F183CCD11F9898E094C71F06960FDE85A373422959613A44D6"
+      },
+      {
+        "gav": "com.google.code.findbugs:jsr305:2.0.2",
+        "file": "jsr305-2.0.2.jar",
+        "bytes": 31866,
+        "sha1": "516C03B21D50A644D538DE0F0369C620989CD8F0",
+        "sha256": "1E7F53FA5B8B5C807E986BA335665DA03F18D660802D8BF061823089D1BEE468"
+      }
+    ],
+    "authenticityLimit": "来源绑定依据原Gradle HTTPS下载记录及实际缓存字节/地址校验，不冒充另做发布者签名或外部校验服务认证。"
+  },
+  "buildLayerSeparation": {
+    "native": {
+      "exitCode": 0,
+      "record": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/native-execution-result.json",
+        "sha256": "7449FD72551048D79305CB6D97E56F952DDFA0D6C2DD76B4A30D8B7E85A0D337"
+      }
+    },
+    "gradle": {
+      "exitCode": 0,
+      "record": {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/gradle-execution-result.json",
+        "sha256": "7449FD72551048D79305CB6D97E56F952DDFA0D6C2DD76B4A30D8B7E85A0D337"
+      },
+      "actual": "原日志BUILD SUCCESSFUL，74 actionable tasks:74 executed"
+    },
+    "originalPosthelper": {
+      "exitCode": 1,
+      "classification": "DEPENDENCY_NEW_FIXED_TEST_COORDINATES_REVIEW_REQUIRED",
+      "reason": "原first-error在newCoordinates门断言；该停止记录保持，不改成原post0。"
+    },
+    "apkAcceptance": "NOT_GRANTED_BY_THIS_REVIEW"
+  },
+  "admission": {
+    "allowed": "Root可在同一已生成QA x86_64 app/test APK、同源Native与原输出身份上执行独立只读postvalidation；不需要为补依赖审核重跑Gradle或NDK。",
+    "conditions": "只准入本delta列出的实际固定输入；继续源/构建输入/key metadata不变门、包名/QA seam/ABI/证书/17SO及unstripped→packaged→APK来源后验。出现其它新增/变更artifact须停止另判，不把这次0R自动扩权。",
+    "sourceIdentity": "E6B7/C851/test1D71与1926固定窗原件保留；本轮只复核相关Gradle源及依赖，完整源/Native/APK proof仍待artifact-finalreview。",
+    "forbidden": "不改App/版本/仓库/SDK/缓存二进制metadata，不重构建、不下载升级、不读取密钥内容/真实凭证、不设备/Git/NAS。"
+  },
+  "findings": {
+    "critical": [],
+    "required": [],
+    "optional": []
+  },
+  "pending": {
+    "sameQaArtifactPostvalidation": "PENDING",
+    "debug": "NOT_RUN",
+    "artifactFinalReview": "PENDING",
+    "devicesRcFinal": "NOT_ESTABLISHED",
+    "GLOBAL_GATE": "BLOCKED"
+  },
+  "reviewerActions": "只读原证据及已知owned本地缓存POM/module/bytes并做SHA/XML解析；唯一新增本JSON。未执行依赖、测试/build/网络下载/源码MD/Git/设备/Graph操作。"
+}

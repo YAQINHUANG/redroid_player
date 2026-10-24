@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T14:25:15.607941+00:00",
+  "kind": "LOCAL_IMPLEMENTABILITY_DECISION_CORE_S1_ONLY",
+  "status": "IMPLEMENTABLE_OWNED_CORE_S1_INPUT_BUILD_AND_REAL_HOST_VALIDATION",
+  "TASK_INTENT": "PRODUCT_DELIVERY",
+  "P": "P-SEEK-COMPLETION-CAPABILITY-20261023-V1",
+  "riskLevel": 3,
+  "baseline": {
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "mpvReferenceHead": "e5486b96d7d06dd148337899bfdc46bf25101663"
+  },
+  "immutableInputs": [
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\plan-v1.json",
+      "bytes": 49239,
+      "sha256": "30ef4bb495ed6fd3188d390b40a3549a191c92b603b364405784f5e5f882b306"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\plan-v2.json",
+      "bytes": 23462,
+      "sha256": "f0c6b54fe3bff16d8fd7a32e335b948411dfc51161b42b6fa59260f964574cf0"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\c4-proof-addendum-v1.json",
+      "bytes": 48985,
+      "sha256": "d99f3019d8f84c9b9096cda0028e2f985018e3822fca59f1ae2a1f0c66872411"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\plan-v3.json",
+      "bytes": 40679,
+      "sha256": "e08ed76cc22ece0bb6a4ece8ee320e0274157138823264c07c28701b2191e4d8"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\independent-plan-review-v3.json",
+      "bytes": 10831,
+      "sha256": "8b6f42cdba481943c23850921cd5f9061a50693413d2a1a6ada2890670a6bd57"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\core-s1-contract-addendum-v1.json",
+      "bytes": 23106,
+      "sha256": "12bbcbaea41383147180d9b261d5c20cee684a8420613e74c28fca9ece8cba61"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\core-s1-contract-independent-review-v1.json",
+      "bytes": 12453,
+      "sha256": "f7dfb2bb9174698e7aaeb7368f0a3c46acec0ad0ee94924f50aad301107fd4cc"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\current-c4-source-binding-v1.json",
+      "bytes": 3218,
+      "sha256": "49cd59bad646a0dc1eced9faa758279e3bb523794ed6e68cb13a038399ec5ee8"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\host-core-build-input-readiness-v1.json",
+      "bytes": 18089,
+      "sha256": "7c66580023e70e54d79bb709ecd16c142e007aec5a06a29720c7fad1093250cd"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261023\\seek-completion-design\\host-nongit-source-input-lock-v1.json",
+      "bytes": 759723,
+      "sha256": "74e7ac678451a5a37ee62ad38235413f9bac797b700d55536f9098c5a31bbe6a"
+    }
+  ],
+  "design": "严格V1+V2内存组合，再proof+V3，再独立已审Core S1窄合同；只由后者具体字段覆盖旧candidate，非任意合并/新effective文件",
+  "independentDesignVerdict": "D01/D03/VO已0R；新增wire/schema/exhaustion/D04/D05再0C0R0O；均仅设计，未实现或测试",
+  "decisions": {
+    "D04": "本次核心串行点真实完成；之后外部控制是新事件。不引入原子restore/全世界quiet，不提前关闭02C R01/P01或D06",
+    "D05": "接纳六固定现有Host输入：四固定Git HEAD只读导出、两非Git按逐项本机manifest ownedcopy；非Git不冒官方release tar或父Git SHA，mode/link保留；/usr/bin/meson1.10.1和系统Python/Jinja，私有prefix，不下载安装/改旧源",
+    "D06": "从S1启动前置分离；02A/B接纳与新02C q/op/media/playerEpoch/loadGeneration/closeFence/JNI/payload消费/包必须后续独审Freeze，不用S1代签"
+  },
+  "exactWriteAllowlist": [
+    "build_assets/mpv_seek_completion/seek-completion-v1.patch",
+    "build_assets/mpv_seek_completion/source-lock-v1.json",
+    "build_assets/mpv_seek_completion/materialize_and_build.py",
+    "build_assets/mpv_seek_completion/run_core_behavior_tests.py",
+    "github/mpv-android/app/src/test/cpp/mpv_seek_completion_core_test.c"
+  ],
+  "insideOwnedSnapshotPatchAllowlist": [
+    "player/core.h",
+    "player/command.h",
+    "player/command.c",
+    "player/playloop.c",
+    "player/misc.c",
+    "player/loadfile.c",
+    "demux/demux.h",
+    "demux/demux.c",
+    "player/client.c",
+    "player/client.h",
+    "video/out/vo.c",
+    "video/out/vo.h"
+  ],
+  "sourceProtection": "github/libmpv/libsmb2/mpvKt及WSL原deps原树只读；不reset/clean/checkout/重写历史，不改public client.h、default jniLibs或用户配置。新五路径当前均不存在，禁止覆盖未知文件。",
+  "executionOrder": [
+    "准备私有source/build/prefix/harness和必要test-only真实gate，明确PREPARATION，缺符号/未知新命令单独不能充完整业务RED",
+    "真实基底普通B queued→C同目标/相关VO退役因果反例业务RED；原始cmd/exit/首错/trace保留",
+    "最小12路径owned patch→真实libmpv/2clients/load/seek/demux/cache/EOF/nullVO/reset/取消/clientdestroy/重入与schema边界GREEN，不用stub/假restart/恒0统计",
+    "相关完整真实core回归和ASan/UBSan在可实际启用时执行；实际动态库加载/pc版本/ABI/源码patch和toolchain逐层绑定",
+    "作者外代码/来源/全部实际证据复审、整改重测、Luna正式文档→Root有限S1接纳"
+  ],
+  "currentValidation": "NOT_RUN_ALL_CORE_BUILD_AND_BEHAVIOR",
+  "resource": "唯一heavy仍G1 Medium持有；Core不自动构建。每次重任务Win/WSL各>=4GiB、D>=10GiB等门，显式owned TMPDIR，首错停止该链分类，不apt/pip/wrap下载/无依据重试。",
+  "concurrency": "G1源包不含build_assets，可在Root另发C7后先开发3个Core生产asset；app/test/cpp新Core测试路径及任何会改变G1完整source向量的写入必须等G1输入锁释放/Root明确交接。共享Native同High一个writer，G1任何Required修复优先。",
+  "ownedOutputs": {
+    "windows": "tmp/data/seek-completion-build/core-s1-20261023-01/host",
+    "wslCandidate": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-01/host",
+    "qualification": "真正materialize前须核解析绝对路径归属/新目录不存在并锁WSL映射，旧run不覆盖；实际路径可由Root同范围澄清，不冒当前已创建"
+  },
+  "scopeLimits": [
+    "仅S1真实Core patch/build/V02协议，不授权02A/B/02C消费者或Android/JNI/默认库替换",
+    "不扩第13 snapshot路径/第6根writer；若真实失败暴露必须新增路径，精确返审/Freeze",
+    "不改变普通seek/load/脚本权限/主cache/硬解/画质；Host profile非Android/GPU/字幕/设备等价",
+    "不触发设备/NAS/旧任务/SMB配置/人工验收；正式Pro大阶段和最终Release/RC门保留",
+    "不引入未冻结RenderNode7/8，80-100GB/HWC维持延期不PASS",
+    "父必需门未过不stage/commit/push/PR；正常授权保留无需重问"
+  ],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

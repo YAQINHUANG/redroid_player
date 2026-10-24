@@ -22,6 +22,17 @@ bool same_expected_stat(const ArchiveRemoteStat& actual, const ArchiveRemoteStat
             actual.change_time_ticks_since_1601 == expected.change_time_ticks_since_1601);
 }
 
+std::string directory_key(const std::string& path) {
+    const size_t first = path.find_first_not_of('/');
+    return first == std::string::npos ? "/" : path.substr(first);
+}
+
+bool same_directory_identity(const ArchiveRemoteStat& actual, const ArchiveRemoteStat& expected) {
+    return actual.exists && actual.type == ARCHIVE_REMOTE_DIRECTORY && actual.is_directory &&
+        actual.identity_available && expected.identity_available && actual.index_number != 0 &&
+        actual.index_number == expected.index_number && actual.storage_identity == expected.storage_identity;
+}
+
 }  // namespace
 
 ArchiveSingleFileTransaction::ArchiveSingleFileTransaction(
@@ -250,6 +261,8 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::commit(bool keep_backup) 
         return cleanup_temp(temporary_status.ok()
             ? ARCHIVE_REMOTE_PROTOCOL : temporary_status.code);
     }
+    if (bind_destination_handle_ && temporary.storage_identity != expected_destination_.storage_identity)
+        return cleanup_temp(ARCHIVE_REMOTE_REMOTE_CHANGED);
 
     /* 进入提交态后不再读取取消信号，避免打断 rename 事务。 */
     state_ = STATE_COMMITTING;
@@ -260,6 +273,12 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::commit(bool keep_backup) 
         if (!current_status.ok() || !same_expected_stat(current_destination, expected_destination_))
             return cleanup_temp(current_status.ok()
                 ? ARCHIVE_REMOTE_REMOTE_CHANGED : current_status.code);
+        // 旧句柄仍有效时，路径也可能已换成另一个对象；搬备份前必须核对授权目标。
+        ArchiveRemoteStat path_destination;
+        const ArchiveRemoteStatus path_status = ops_.stat(destination_path_, &path_destination);
+        if (!path_status.ok() || !same_expected_stat(path_destination, expected_destination_))
+            return cleanup_temp(path_status.code == ARCHIVE_REMOTE_NOT_FOUND || path_status.ok()
+                ? ARCHIVE_REMOTE_REMOTE_CHANGED : path_status.code);
     }
     if (!bind_destination_handle_) {
         ArchiveRemoteStatus close_status = ops_.close(&handle_);
@@ -356,32 +375,137 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::abort(int reason_code) {
     return cleanup_temp(reason_code);
 }
 
-ArchiveTaskDirectoryTracker::ArchiveTaskDirectoryTracker(ArchiveRemoteFileOps& ops) : ops_(ops) {}
+ArchiveTaskDirectoryTracker::ArchiveTaskDirectoryTracker(ArchiveRemoteFileOps& ops,
+        const ArchivePathSnapshot& root, const std::vector<ArchivePathSnapshot>& parents)
+    : ops_(ops), expectations_(), guards_(), created_identities_(), created_directories_() {
+    expectations_["/"] = root;
+    for (const ArchivePathSnapshot& parent : parents) expectations_[directory_key(parent.path)] = parent;
+}
+
+ArchiveRemoteStatus ArchiveTaskDirectoryTracker::hold_directory(
+        const std::string& path, const ArchiveRemoteStat& expected) {
+    SmbDirectoryGuardExpectation identity;
+    identity.index_available = true;
+    identity.index_number = expected.index_number;
+    identity.storage_identity = expected.storage_identity;
+    std::shared_ptr<SmbDirectoryHandleGuard> guard(new SmbDirectoryHandleGuard(ops_));
+    const SmbDirectoryHandleGuardResult acquired = guard->acquire("/", path, identity, false);
+    if (acquired.code != ARCHIVE_REMOTE_OK) return ArchiveRemoteStatus(acquired.code);
+    // acquire("/", path) 的首 handle 是配置根，其余 handle 与每级相对前缀对应。
+    const std::vector<ArchiveRemoteHandle>& handles = guard->handles();
+    std::vector<std::string> prefixes(1, "/");
+    const std::string key = directory_key(path);
+    if (key != "/") {
+        size_t slash = key.find('/');
+        while (slash != std::string::npos) {
+            prefixes.push_back(key.substr(0, slash));
+            slash = key.find('/', slash + 1);
+        }
+        prefixes.push_back(key);
+    }
+    if (handles.size() != prefixes.size()) return ArchiveRemoteStatus(ARCHIVE_EXTRACT_INVALID_REQUEST);
+    std::map<std::string, DirectoryBinding> bindings;
+    for (size_t index = 0; index < prefixes.size(); ++index) {
+        const auto frozen = expectations_.find(prefixes[index]);
+        const auto created = created_identities_.find(prefixes[index]);
+        const ArchiveRemoteStat* wanted = created != created_identities_.end() ? &created->second :
+            frozen != expectations_.end() && frozen->second.presence == ARCHIVE_PATH_PRESENT
+                ? &frozen->second.stat : nullptr;
+        if (!wanted) return ArchiveRemoteStatus(ARCHIVE_EXTRACT_INVALID_REQUEST);
+        ArchiveRemoteStat actual;
+        const ArchiveRemoteStatus status = ops_.stat_handle(handles[index], &actual);
+        if (!status.ok()) return status;
+        if (!same_directory_identity(actual, *wanted)) return ArchiveRemoteStatus(ARCHIVE_REMOTE_REMOTE_CHANGED);
+        bindings[prefixes[index]] = DirectoryBinding{guard, handles[index]};
+    }
+    // 新链全部取得并验证后才替换绑定；旧链的最后一个引用消失前，新链已持续持有所有前缀。
+    for (const auto& binding : bindings) guards_[binding.first] = binding.second;
+    return ArchiveRemoteStatus();
+}
+
+ArchiveRemoteStatus ArchiveTaskDirectoryTracker::validate_before_write() {
+    std::vector<std::string> present_paths;
+    for (const auto& expected : expectations_) {
+        ArchiveRemoteStat actual;
+        const ArchiveRemoteStatus status = ops_.stat(expected.first, &actual);
+        if (expected.second.presence == ARCHIVE_PATH_ABSENT) {
+            if (status.ok()) return ArchiveRemoteStatus(ARCHIVE_REMOTE_REMOTE_CHANGED);
+            if (status.code != ARCHIVE_REMOTE_NOT_FOUND) return status;
+        } else if (expected.second.presence == ARCHIVE_PATH_PRESENT) {
+            if (!status.ok()) return status.code == ARCHIVE_REMOTE_NOT_FOUND
+                ? ArchiveRemoteStatus(ARCHIVE_REMOTE_REMOTE_CHANGED) : status;
+            if (!same_directory_identity(actual, expected.second.stat))
+                return ArchiveRemoteStatus(ARCHIVE_REMOTE_REMOTE_CHANGED);
+            present_paths.push_back(expected.first);
+        } else {
+            return ArchiveRemoteStatus(ARCHIVE_EXTRACT_INVALID_REQUEST);
+        }
+    }
+    // 从最深路径取得整条链，祖先直接复用准确前缀 handle，避免逐级重复打开同一条链。
+    std::sort(present_paths.begin(), present_paths.end(), [](const std::string& left, const std::string& right) {
+        const size_t left_depth = left == "/" ? 0 : 1 + std::count(left.begin(), left.end(), '/');
+        const size_t right_depth = right == "/" ? 0 : 1 + std::count(right.begin(), right.end(), '/');
+        return left_depth != right_depth ? left_depth > right_depth : left < right;
+    });
+    for (const std::string& path : present_paths) {
+        if (guards_.find(path) != guards_.end()) continue;
+        const ArchiveRemoteStatus held = hold_directory(path, expectations_.at(path).stat);
+        if (!held.ok()) return held;
+    }
+    return ArchiveRemoteStatus();
+}
 
 ArchiveRemoteStatus ArchiveTaskDirectoryTracker::ensure_directory(const std::string& path) {
+    const std::string key = directory_key(path);
+    if (guards_.find(key) != guards_.end()) return ArchiveRemoteStatus();
+    const auto expected = expectations_.find(key);
+    if (expected == expectations_.end() || expected->second.presence != ARCHIVE_PATH_ABSENT)
+        return ArchiveRemoteStatus(ARCHIVE_EXTRACT_INVALID_REQUEST);
+    const size_t slash = key.find_last_of('/');
+    const std::string parent = slash == std::string::npos ? "/" : key.substr(0, slash);
+    if (guards_.find(parent) == guards_.end()) {
+        const ArchiveRemoteStatus parent_status = ensure_directory(parent);
+        if (!parent_status.ok()) return parent_status;
+    }
     ArchiveRemoteStat stat;
-    ArchiveRemoteStatus stat_status = ops_.stat(path, &stat);
-    if (stat_status.ok())
-        return stat.is_directory ? ArchiveRemoteStatus() : ArchiveRemoteStatus(ARCHIVE_REMOTE_PROTOCOL);
+    ArchiveRemoteStatus stat_status = ops_.stat(key, &stat);
+    if (stat_status.ok()) return ArchiveRemoteStatus(ARCHIVE_REMOTE_REMOTE_CHANGED);
     if (stat_status.code != ARCHIVE_REMOTE_NOT_FOUND) return stat_status;
 
-    ArchiveRemoteStatus mkdir_status = ops_.mkdir(path);
-    if (mkdir_status.ok()) {
-        created_directories_.push_back(path);
-        return mkdir_status;
-    }
-    if (mkdir_status.code != ARCHIVE_REMOTE_ALREADY_EXISTS) return mkdir_status;
-
-    stat_status = ops_.stat(path, &stat);
-    if (stat_status.ok() && stat.is_directory) return ArchiveRemoteStatus();
-    return stat_status.ok() ? ArchiveRemoteStatus(ARCHIVE_REMOTE_PROTOCOL) : stat_status;
+    const ArchiveRemoteStatus mkdir_status = ops_.mkdir(key);
+    if (!mkdir_status.ok()) return mkdir_status.code == ARCHIVE_REMOTE_ALREADY_EXISTS
+        ? ArchiveRemoteStatus(ARCHIVE_REMOTE_REMOTE_CHANGED) : mkdir_status;
+    // mkdir 已产生副作用，即使随后身份查询或 guard 失败也必须保留残留账本。
+    created_directories_.push_back(key);
+    stat_status = ops_.stat(key, &stat);
+    if (!stat_status.ok()) return stat_status;
+    if (!stat.exists || stat.type != ARCHIVE_REMOTE_DIRECTORY || !stat.identity_available ||
+            stat.index_number == 0 || stat.storage_identity != expectations_.at("/").stat.storage_identity)
+        return ArchiveRemoteStatus(ARCHIVE_REMOTE_REMOTE_CHANGED);
+    created_identities_[key] = stat;
+    return hold_directory(key, stat);
 }
 
 ArchiveTransactionResult ArchiveTaskDirectoryTracker::cleanup_empty_created_directories() {
     ArchiveTransactionResult result;
     for (std::vector<std::string>::reverse_iterator it = created_directories_.rbegin();
             it != created_directories_.rend(); ++it) {
-        ArchiveRemoteStatus status = ops_.rmdir(*it);
+        const auto identity = created_identities_.find(*it);
+        const auto guard = guards_.find(*it);
+        ArchiveRemoteStat actual;
+        ArchiveRemoteStatus status(ARCHIVE_REMOTE_RECOVERY_UNTRUSTED);
+        if (identity != created_identities_.end() && guard != guards_.end()) {
+            status = ops_.stat(*it, &actual);
+            if (status.ok()) {
+                ArchiveRemoteStat held;
+                status = ops_.stat_handle(guard->second.handle, &held);
+                if (status.ok()) {
+                    status = same_directory_identity(actual, identity->second) &&
+                        same_directory_identity(held, identity->second)
+                        ? ops_.rmdir(*it) : ArchiveRemoteStatus(ARCHIVE_REMOTE_REMOTE_CHANGED);
+                }
+            }
+        }
         if (!status.ok() && status.code != ARCHIVE_REMOTE_NOT_FOUND) {
             result.residual_paths.push_back(*it);
             if (result.code == ARCHIVE_REMOTE_OK) result.code = status.code;

@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "planId": "P-SEEK-COMPLETION-CAPABILITY-20261023-V2",
+  "date": "2026-10-23",
+  "status": "FINITE_R01_PLAN_REVISION_READY_FOR_INDEPENDENT_RECHECK_NO_C4_NO_C5",
+  "executeNow": false,
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-23",
+      "change": "新增独立产品意图与项目自有 seek 完成能力候选。"
+    },
+    {
+      "version": "V2",
+      "date": "2026-10-23",
+      "change": "仅回应独审 R01：补 abort 注册后、seek 副作用前的 client 销毁握手、生命周期证明和真实核心用例；owned 补丁候选增加 player/client.c 与内部 player/client.h。"
+    }
+  ],
+  "author": {
+    "task": "timeline_seek_completion_plan_sol61_xhigh_1023",
+    "requestedModel": "gpt-6.1-sol",
+    "requestedReasoning": "xhigh",
+    "role": "原方案作者的一次有限修订；不是作者外复审、Root C4 或新 C5"
+  },
+  "composition": {
+    "form": "IMMUTABLE_V1_PLUS_EXPLICIT_JSON_PATCH",
+    "basePath": "tmp/data/delivery-20261023/seek-completion-design/plan-v1.json",
+    "reviewPath": "tmp/data/delivery-20261023/seek-completion-design/independent-plan-review-v1.json",
+    "reviewId": "SEEK-COMPLETION-INDEPENDENT-PLAN-REVIEW-20261023-V1",
+    "reviewSnapshot": "0 Critical / 1 Required / 0 Optional；唯一 R01 指向 D03 和 D05",
+    "algorithm": "只读 V1 后按 operations 顺序应用 RFC6902 add/replace：replace 替换整值，数组 /- 追加元素。未列路径完整继承 V1；不得将本文件当完整平铺计划，也不得仅按叙述猜合并。不写 effective 文件，不重存 V1 或 review。",
+    "revisionScope": "只修真实直接 mpv_command_async reserve/enqueue 后 destroy 扫描先行、abort 迟到注册的漏取消。D01/D02/D04 保为 C4 的明确源码证明或有限产品语义裁决，不扩为通用静默框架。",
+    "sourceReadBoundary": "本轮只重读指定 V1/review、player/client.c、内部 player/client.h、run_command/mp_abort_add/mp_cancel_set_cb 相关有限片段及公开头已有 abort 说明；未重查历史大向量、来源全树或构建重放。"
+  },
+  "operations": [
+    {
+      "op": "replace",
+      "path": "/planId",
+      "value": "P-SEEK-COMPLETION-CAPABILITY-20261023-V2"
+    },
+    {
+      "op": "replace",
+      "path": "/status",
+      "value": "FINITE_R01_PLAN_REVISION_READY_FOR_INDEPENDENT_RECHECK_NO_C4_NO_C5"
+    },
+    {
+      "op": "add",
+      "path": "/revisionHistory/-",
+      "value": {
+        "version": "V2",
+        "date": "2026-10-23",
+        "change": "补 client 生命周期握手，回应作者外 R01；精确增加两个 owned patch 目标；未实施、未独审关闭。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/authority/currentWriteAllowlist",
+      "value": [
+        "tmp/data/delivery-20261023/seek-completion-design/plan-v2.json"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/newCommandContract/definitionCandidate",
+      "value": "exec_async=true、spawn_thread=false、can_abort=true、abort_on_playback_end=true。run_command 先完成原 abort 注册；新 handler 设置 cmd->completed=false，安装仅唤醒 core 的 cancel callback，然后在任何 owned seek/active 登记/物理 token 副作用前执行 clientLifecycleHandshake。通过后才登记并排 seek；不通过则仅排 NOT_STARTED/CLIENT_DESTROYING 的原请求拒绝结果，唤醒 core 后返回。全部完成都在 handler 返回后的安全点，沿原 ctx/reply_ctx/userdata 唯一回复。"
+    },
+    {
+      "op": "add",
+      "path": "/clientLifecycleHandshake",
+      "value": {
+        "designStatus": "CONCRETE_MINIMAL_CANDIDATE_PENDING_INDEPENDENT_RECHECK",
+        "finding": "新能力计划独审 R01；不同于原 02C 的公开 API 因果 R01，两者不得混称已关闭。",
+        "failureAccepted": "V1 的 callback/poll 只处理已经触发的 cancel，不能补回 destroy 扫描早于 abort 注册时根本不存在的信号；指定 client 的扫描不设置 abort_all。该反例成立，V2 正面修订。",
+        "privateHelperCandidate": {
+          "implementationFile": "player/client.c",
+          "declarationFile": "player/client.h",
+          "name": "mp_client_seek_request_is_closing",
+          "signatureCandidate": "bool mp_client_seek_request_is_closing(struct mpv_handle *client)",
+          "bodyContract": "仅持 client->lock 读取 client->destroying，释放该锁后返回。只供本新 seek 命令的已注册 client-bound 请求使用，不注册/撤销 abort、不调用 core/dispatch、不完成请求、不等待物理工作。",
+          "preconditions": [
+            "调用发生在 run_command 的 mp_abort_add 已返回之后；不能把检查挪到 async enqueue 前或 abort 注册前。",
+            "传入值只能来自本 cmd_ctx 已注册 abort->client；第一方直接 async 请求的 reserved reply 仍未消费。不得按 client 名字、ID 重新查找并替换身份。",
+            "调用时持 core 串行权威，不持 abort_lock、client_api.lock、client.lock 或 demux lock；helper 自己短持 client.lock。",
+            "只有 client-bound 请求调用 helper；没有 client 的内部命令路径不虚构 reserved reply，其执行与 teardown 仍按原有无 client 生命周期单独处理。"
+          ],
+          "headerBoundary": "这里的 player/client.h 是 mpv 内部头，不是公开 include/mpv/client.h；不添加导出 libmpv API、公开事件、取消历史表或通用生命周期框架。"
+        },
+        "symbols": {
+          "R": "run_command 在 abort_lock 下将本 abort 加入 abort_list，并释放 abort_lock",
+          "H": "新 handler 在 client.lock 下读 destroying 并裁决接纳",
+          "D": "mp_destroy_client 在同一 client.lock 下写 destroying=true",
+          "S": "destroy 在释放 client.lock 后持 abort_lock 扫描该 client 的 abort_list"
+        },
+        "orderingProof": [
+          "源码保证 R 先于 handler，因此 R < H；源码保证销毁先置位再扫描，因此 D < S。H 与 D 受同一 client.lock 串行化。",
+          "D < H：H 看到 destroying=true，尚未排 owned seek/登记 active/创建物理 token，直接走 NOT_STARTED/CLIENT_DESTROYING。无论 S 是否已结束都不再依赖补发取消。",
+          "H < D：H 看到仍存活而允许接纳。此时 R < H < D < S，若请求仍未完成，其 abort 已在 S 的扫描列表里，必被触发；若已正常完成并移除，则 reserved reply 已履行，没有未完成工作需要补取消。",
+          "D 发生在 R 之前或 R 与 H 之间，都归 D < H 的拒绝分支；D 发生在 H 之后但首次物理 seek 尚未执行，归已接纳后取消，排队引用能撤回则 CANCELLED_SETTLED，真实物理 work 已开始则 ABORTED_UNSETTLED。不能把接纳前后两种情况都叫从未开始。",
+          "这不是注册前无锁读一次 destroying；正确性来自注册已经完成、同 client 锁的 H/D 次序、以及 D 后必有 S。无需把 client.lock 与 abort_lock 嵌套。"
+        ],
+        "cancelCallbackRace": "S 可能在 handler 安装 cancel callback 前触发。既有 mp_cancel_set_cb 在自身 cancel lock 下调用 retrigger_locked，已经触发的 cancel 会补一次 wakeup；callback 只持 MPContext 参数调用 mp_wakeup_core_cb，不保 client/operation/cmd_ctx。handler 和下一通用 cancellation poll 仍实际 mp_cancel_test，不把 callback 次数当状态。",
+        "destroyWinsResult": "NOT_STARTED，executed=false，physicalSettled=true，reason=CLIENT_DESTROYING；该请求本身零 seek 副作用。它不声称播放器无其它工作，也不因拒绝一个迟到请求而清除其它 active operation。通过拒绝完成列表在 handler 返回后封结果、断 ctx 引用、撤 callback，再完成原 ctx 一次。",
+        "registeredWinsResult": "若已接纳且后来销毁，按真实状态给 CANCELLED_SETTLED 或 ABORTED_UNSETTLED；即使 demux gate 尚未释放，响应正常的 core 也必须在下一取消安全点退原 reserved reply，不能等后台 seek 成功。物理 work 留无 client 的 tombstone。",
+        "clientAndCtxLifetime": [
+          "async_cmd_request 从 reserve 成功到唯一 send_reply 持原 reply_ctx/userdata；destroy 在 reserved_events/async_counter 未归零前不会 free client。故 R/H/拒绝与终态封存前读取原 abort->client 仍有真实存活保证，不需另造 client refcount。",
+          "mp_cmd_ctx_complete 调用原 async_cmd_complete；send_reply 退 reserved 后 destroy 可以继续释放 client。其后本能力不得再调用 helper、解引用 abort->client、读 cmd sender 的 client 内存，或让物理记录保留任何 client 指针。",
+          "既有 mp_cmd_ctx_complete 在回调之后 mp_abort_remove：该函数只移除同一个 abort、释放 cancel，不解引用 abort->client；保留这个既有顺序，不增加对已经可释放 client 的访问。",
+          "封结果前先从 active/完成列表取出唯一 ctx，清旧 operation 的 ctx 指针并撤 wakeup callback，再完成；cmd_list 等原有重入可能性仍按 V1 先封后回调处理，但不使用已撤回的 async cmd_list 父请求伪入口作为本 Finding 依据。",
+          "ORPHANED_UNSETTLED 只能保数值 owner/load token 与实际物理引用，不保 cmd_ctx、async_cmd_request、abort->client、reply_ctx、userdata callback、sender 字符串指针或 JNI 对象。不能发送第二 reply。"
+        ],
+        "lockOrder": [
+          "core 串行权威 > client_api.lock > client.lock > wakeup_lock 的既有层次保持。新 H 直接在 core 下短持 client.lock，不要求额外 client_api.lock。",
+          "R/S 分别独立持 abort_lock；调用 H 前 R 已解锁；D 写完后先解 client.lock 再进入 S。禁止 abort_lock→client.lock 或 client.lock→abort_lock 的新嵌套。",
+          "cancel callback 可能在 abort_lock/cancel lock 内执行，只 wake core；禁止取得 core/client/demux 锁或完成 ctx。demux seal 不跨其 lock 调用完成回调。"
+        ],
+        "nonLastClientRequirement": "验证必须保留真实 client B 维持 main core 和已初始化媒体，只销毁提交请求的真实 client A。不能依赖 last strong client teardown、PT_QUIT、playback_abort 或 abort_all 来碰巧弥补漏扫。",
+        "explicitAbortBoundary": "本修订只为持久的 client destroying 状态建立握手。普通 mpv_abort_async_command 是按当前已开始请求扫描的既有最佳努力信号；公开头明确未开始请求可无效果。它在 R 前调用仍可能不取消，本方案不虚构持久 cancel intent，也不新增按 userdata 存取消的表。UI cancel/deadline 继续不依赖该 API 来签结清；早期显式 abort 无效果不等于请求已安全完成。",
+        "readSourceEvidence": [
+          "github/libmpv/player/client.c:130-142,392-456,700-764,1074-1082,1175-1240",
+          "github/libmpv/player/client.h:1-39 内部声明边界",
+          "github/libmpv/player/command.c:5827-5849,5894-5898",
+          "github/libmpv/player/loadfile.c:88-124",
+          "github/libmpv/misc/thread_tools.c:205-219",
+          "github/libmpv/include/mpv/client.h:1015-1045 只读已有 explicit abort 语义"
+        ]
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/failureCancellationAndDestruction/explicitApiAbort",
+      "value": "保留既有最佳努力 mpv_abort_async_command：它只触发已经登记且未完成的匹配请求，注册之前可无效果，不承诺保留早期取消意图。已经触发者的 callback 只 wake core，poll 读取 cancel；queued 引用真实撤回后 CANCELLED_SETTLED，已开始 work 未退则 ABORTED_UNSETTLED。client_destroy 的持久 closing 情况另由注册后的 clientLifecycleHandshake 保证，不能把两个机制混为同一持久取消保证。"
+    },
+    {
+      "op": "replace",
+      "path": "/failureCancellationAndDestruction/whyUnsettledReplyExists",
+      "value": "destroy 在 reserved reply 清零前不释放原 client，但只扫当时 abort_list。新 handler 必须在 abort 注册后、seek 副作用前持 client.lock 检查 destroying：已 closing 的迟到请求 NOT_STARTED，已接纳者后续 destroy 必被扫描并在响应正常的下一 core 取消安全点给真实 CANCELLED_SETTLED 或 ABORTED_UNSETTLED，唯一完成原 ctx/reply。后台物理 work 不得拖住 client 销毁；未结清物理记录独立保留且不持 client，不能给 B2 假 settled。"
+    },
+    {
+      "op": "add",
+      "path": "/failureCancellationAndDestruction/lateQueuedAfterDestroy",
+      "value": "真实 async 返回 0→A destroy 已置 destroying 并扫完→迟到 async_cmd_fn/run_command 才注册 abort 的轨迹，必须由 H 拒绝为 NOT_STARTED/CLIENT_DESTROYING。不能只安装 callback、只读 abort_all 或期待旧扫描再执行一次；不能新排 seek 再用 failed reply 掩盖它。"
+    },
+    {
+      "op": "replace",
+      "path": "/failureCancellationAndDestruction/lockOrder",
+      "value": "新增 H 在 core 下独立短持原 client.lock；调用前 abort 注册锁已释放。destroy 先在 client.lock 写 closing，解锁后再扫 abort_lock。无新嵌套锁、无 callback 内 core/client 锁、无 demux 锁跨完成。原 reserved reply 保 client 至唯一 send_reply，send_reply 后所有 client 访问必须结束；物理 tombstone 不持释放后的 client/ctx/请求对象。"
+    },
+    {
+      "op": "replace",
+      "path": "/failureCancellationAndDestruction/limits",
+      "value": "以非 last client、core 仍可响应且后台 seek gate 可释放为必测域：D < H 零本请求 seek 副作用，H < D 的取消回复不等后台 gate 成功。只有 core 自身原有阻塞而不能运行 H/poll 时才保未知；不得把本次漏注册竞态归入该边界，也不以杀进程、last-client teardown 或重试窗口计 PASS。"
+    },
+    {
+      "op": "replace",
+      "path": "/candidateExactWriteAllowlist/insideOwnedMpvSnapshotOnly",
+      "value": [
+        "player/core.h",
+        "player/command.h",
+        "player/command.c",
+        "player/playloop.c",
+        "player/misc.c",
+        "player/loadfile.c",
+        "demux/demux.h",
+        "demux/demux.c",
+        "player/client.c",
+        "player/client.h"
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/candidateExactWriteAllowlist/sourceAllowlistQualification",
+      "value": "候选由 8 个目标精准增加为 10 个：player/client.c 仅新增读取原 private destroying 的窄 helper，内部 player/client.h 仅声明该 helper；调用与接纳裁决在原已列 player/command.c。不是公开 include/mpv/client.h，不改旧 command/abort/destroy 语义，不新增取消历史表。10 路径依然不是已证明充分或授权；D01/D02 若真实 producer 需要其它源点，先给精确路径、修计划和独审/C4，不能现场扩范围。"
+    },
+    {
+      "op": "replace",
+      "path": "/ownedPatchAndBuild/sourceLockCandidate",
+      "value": "Root 绑定当前真实基底、既有 patch、工具链与新 patch。e5486b96d7d06dd148337899bfdc46bf25101663 仍只是本方案核对基底候选，不是当前新候选身份。新锁覆盖 10 个候选源码目标，含 player/client.c 和内部 player/client.h；不是重新 hash 全树或重跑历史 replay。锚点不匹配停止，全部修改只发生在后续获准 owned 快照，本轮不物化/构建。"
+    },
+    {
+      "op": "replace",
+      "path": "/requiredBeforeC4/0",
+      "value": {
+        "id": "D01",
+        "topic": "本次 demux 有限工作退役或有限语义裁决",
+        "required": "保持原 cache-hit/queued/running/continuation 的精确 producer/覆盖/退役证明门；正常预读不是等待全世界静默。Root C4 必须明确哪些有限 seek work 属于本次请求，或说明产品合同为何允许更窄完成含义；不能把当前 token 原则、10 路径或旧 reader_state 值签成已证。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/requiredBeforeC4/1",
+      "value": {
+        "id": "D02",
+        "topic": "完成串行点与有限 delayed producer",
+        "required": "保持原 restart 后 EOF/filter/AO/option/input/下一轮 producer 引用表证明门。Root C4 证明实际有限跟随工作全部被覆盖，或裁决明确的有限完成语义；不新增通用任务框架，不用两轮静默、永久 dirty 或缺少运行证据本身作无限扩范围理由。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/requiredBeforeC4/2",
+      "value": {
+        "id": "D03",
+        "topic": "注册后 client closing 握手、唯一 reply 与无 client 物理退役",
+        "required": "作者外复核 clientLifecycleHandshake 的 R < H、D < S 及同 client.lock 两序证明，特别是非 last client 的迟到注册零副作用和已注册取消不等物理成功；复核 send_reply 后不再读 client 与真实 V02 用例。V2 是作者回应，不自签新计划 R01 已关闭；原无 client 内部命令另保既定 teardown 合同，不采用已撤回 cmd_list 伪入口。"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/requiredBeforeC4/3",
+      "value": {
+        "id": "D04",
+        "topic": "本次完成与终态后新控制的恢复语义",
+        "required": "Root C4 对照 02C PlayResumeGate 决定新 queued 脚本/IPC 控制怎样撤销恢复资格；若既定产品合同确需原子 revision 条件恢复，另给最窄合同并独审。不能把新控制倒推成本次未完成，不能为等待无限未来无 writer 新增通用 API。当前未新增该 API，未签整个 02C 可实施。"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/verificationPlan/layers/1/cases/-",
+      "value": "R01-D03-A：真实非 last client A 调 mpv_command_async(A,U,new-command) 返回0，core dispatch gate 保 handler 尚未运行；另一真实 client B 持主player/load正常。A顺序进入mpv_destroy，确认destroying已置位且指定client abort扫描已结束，再放行原dispatch。后台seek/decode gate保持未释放。断言H拒NOT_STARTED/CLIENT_DESTROYING、executed=false、该请求零queue_seek/demux/active物理token、唯一原U回复并退reserved、abort最终移除，destroy(A)可返回且B主player仍存活。不能用last-client teardown或abort_all代替。"
+    },
+    {
+      "op": "add",
+      "path": "/verificationPlan/layers/1/cases/-",
+      "value": "R01-D03-B：先放行R/H使请求真实接纳，然后后台demux gate阻塞但core仍响应；随后destroy(A)。一次控制令S早于cancel callback安装，一次令S晚于安装，既有set_cb retrigger和poll都应覆盖。未开始物理可撤回则CANCELLED_SETTLED；已开始者ABORTED_UNSETTLED，零成功/零B2假ack，reply/reserved各履行一次、A销毁不等后台gate。tombstone只持数值owner，不读已释放A。释放实际work并真实退役后，B或新client C的下一正常新命令可成功，B主player没有因非last A销毁而被stop/重建。"
+    },
+    {
+      "op": "add",
+      "path": "/verificationPlan/layers/1/cases/-",
+      "value": "R01-D03-C：对照无destroy的同一直接async轨迹应正常成功；H前destroy和H后destroy两个次序分别获正确终态。显式API abort在R前的对照允许既有no-effect并继续保原请求pending，不能把未取消误记settled；R后abort走真实cancel。覆盖reply-before-submit-return、completion之后destroy、重复poll/唤醒、sender/client内存释放后的ASan/UAF反控制，并核无第二reply/abort残留。"
+    },
+    {
+      "op": "add",
+      "path": "/reviewResponses",
+      "value": [
+        {
+          "reviewFindingId": "R01",
+          "reviewId": "SEEK-COMPLETION-INDEPENDENT-PLAN-REVIEW-20261023-V1",
+          "authorDisposition": "ACCEPTED_AND_CONCRETE_PLAN_RESPONSE_ADDED_PENDING_INDEPENDENT_RECHECK",
+          "mapping": [
+            {
+              "request": "补预留/dispatch/abort注册与destroy的生命周期握手",
+              "responsePath": "clientLifecycleHandshake.privateHelperCandidate + orderingProof",
+              "response": "R后H持同client锁读取destroying；D先拒绝、H先则R在S之前，双序不漏。"
+            },
+            {
+              "request": "唯一原reply与未开始零seek副作用、物理记录不持释放client",
+              "responsePath": "clientLifecycleHandshake.destroyWinsResult + clientAndCtxLifetime + failureCancellationAndDestruction",
+              "response": "NOT_STARTED独立拒绝列表；原async回调唯一send_reply；其后无client访问；已有work只保无client tombstone。"
+            },
+            {
+              "request": "精确增加实际拥有private client状态的源码目标",
+              "responsePath": "candidateExactWriteAllowlist.insideOwnedMpvSnapshotOnly + sourceAllowlistQualification",
+              "response": "仅加owned player/client.c及内部player/client.h，从8至10；公开include/mpv/client.h只读。"
+            },
+            {
+              "request": "非last client直接async→destroy先扫→迟到注册与注册先行对照",
+              "responsePath": "verificationPlan.layers[V02_REAL_MPV_CORE].cases 末三项",
+              "response": "A请求/销毁，B维持主player；固定scan/handler/demux gates，断言零副作用/唯一reply/非等待解码、无UAF与之后正常成功。未来运行，本轮NOT_RUN。"
+            }
+          ],
+          "closure": "NOT_SELF_SIGNED；等待作者外复审，未报告0 Required，未关闭原02C R01。"
+        }
+      ]
+    },
+    {
+      "op": "replace",
+      "path": "/governanceAndExit/c4",
+      "value": "Root先取得V2作者外复审，再对D01/D02/D04给明确有限源码证明或产品/架构语义裁决，结合D03锁序/lifetime与D05/D06精确输入白名单形成C4。本作者不签IMPLEMENTABLE、不自关Required；10文件候选也不等于已授权或充分。"
+    },
+    {
+      "op": "replace",
+      "path": "/execution/jsonParseSelfCheck",
+      "value": "V2写后只运行一次JSON parse与RFC6902内存组合/回应映射自查；不写effective文件、不执行业务测试，真实解析结果另报。"
+    },
+    {
+      "op": "replace",
+      "path": "/nextStep",
+      "value": "将本次有限V2交作者外复审新计划唯一Required R01；D01/D02/D04保Root C4有限证明/语义裁决。未签新C4/C5，不实施、不测试构建、不操作Git/设备/NAS。"
+    }
+  ],
+  "currentExecution": {
+    "onlyNewFile": "tmp/data/delivery-20261023/seek-completion-design/plan-v2.json",
+    "baseV1OrReviewWritten": false,
+    "sourceAppThirdPartyTestsMdEdited": false,
+    "testsBuildDownloadDeviceNasGit": "NOT_RUN",
+    "oldVectorHashReplay": "NOT_RUN",
+    "subagentsSpawned": 0,
+    "newCoreOrPublicApiImplemented": false,
+    "newPublicIncludeMpvClientHeaderWrite": false,
+    "branchHead": "委托任务禁止Git，真实当前基线由Root持有，未从历史文档填充。"
+  },
+  "implementationAdmission": false,
+  "independentR01Closure": "PENDING_EXTERNAL_RECHECK",
+  "c4Signed": false,
+  "freezeCreated": false,
+  "R01Closed": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "BLOCKED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

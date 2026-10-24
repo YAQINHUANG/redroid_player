@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-23",
+  "classification": "ORCHESTRATION_SOURCE_LOOKUP_NOT_TEST",
+  "previousCommand": "rg -n dependency-pattern github/libmpv/meson.build github/libmpv/meson.options github/libmpv/meson_options.txt with stderr redirected, followed by readonly directory metadata",
+  "qualification": "meson_options.txt不在实际树中；该rg的独立退出码未捕获且stderr被重定向，不能把整个查询记PASS或补造首错原文。保有的输出仅支持实际meson.build/meson.options所示依赖。最终shell0来自后续metadata，不是rg0。",
+  "confirmedExistingInputs": [
+    "github/libmpv/meson.build",
+    "github/libmpv/meson.options"
+  ],
+  "sourceBuildSystemChanged": false,
+  "action": "停止该不完整查询口径；后续仅直接读取已确认存在文件或明确目录元数据，不重试不存在的可选路径、不修系统。"
+}

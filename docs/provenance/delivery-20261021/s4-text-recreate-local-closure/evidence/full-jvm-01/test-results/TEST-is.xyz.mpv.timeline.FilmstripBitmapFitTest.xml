@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.FilmstripBitmapFitTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:22.718Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="fitCenter_neverExceedsDestination" classname="is.xyz.mpv.timeline.FilmstripBitmapFitTest" time="0.0"/>
+  <testcase name="fitInside_portrait_pillarboxBounds" classname="is.xyz.mpv.timeline.FilmstripBitmapFitTest" time="0.001"/>
+  <testcase name="fitInside_16x9_fillsMaxBounds" classname="is.xyz.mpv.timeline.FilmstripBitmapFitTest" time="0.0"/>
+  <testcase name="fitCenter_intoFlatLegacyMiniBand_wouldStretch_ifFilled_butFitDoesNot" classname="is.xyz.mpv.timeline.FilmstripBitmapFitTest" time="0.0"/>
+  <testcase name="fitInside_4x3_doesNotStretchTo160x90" classname="is.xyz.mpv.timeline.FilmstripBitmapFitTest" time="0.0"/>
+  <testcase name="fitCenter_wideSrc_inTallSlot_letterboxes" classname="is.xyz.mpv.timeline.FilmstripBitmapFitTest" time="0.0"/>
+  <testcase name="fitCenter_tallSrc_inWideSlot_pillarboxes" classname="is.xyz.mpv.timeline.FilmstripBitmapFitTest" time="0.0"/>
+  <testcase name="fitCenter_landscapeSrc_inOneToOneSlot_letterboxes_noStretch" classname="is.xyz.mpv.timeline.FilmstripBitmapFitTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

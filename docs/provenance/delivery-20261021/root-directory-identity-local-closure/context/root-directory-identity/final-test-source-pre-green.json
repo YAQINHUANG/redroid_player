@@ -1,0 +1,32 @@
+[
+  {
+    "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt",
+    "sha256": "7C64EE78FA1347EFF35591168AE283AC51E67BC1ED52BCE672A66F70AE9ECB69",
+    "totalMethods": 30,
+    "addedOrRenamed": [
+      "合法配置根空名目录必须保留原始身份",
+      "非根空名及非法请求路径不能取得根身份例外",
+      "根空名只接纳原始整数目录类型且不能使用旧目录字段回退",
+      "根和非根空白非法名称及缺失名称仍拒绝",
+      "根stat例外不能泄漏到根或非根目录列表",
+      "根目录缺失身份不可用但不能伪造身份默认值",
+      "根目录仍拒绝非法身份大小及时间戳",
+      "非空合法名称保留现有文件目录及类型兼容控制组",
+      "文本根目标零metadata访问且非根空文件名只允许一次stat"
+    ],
+    "removedOrRenamed": []
+  },
+  {
+    "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+    "sha256": "817E42929E323F153AF031692554FF8AD2CEAA76826E739BD9D9A8CD965E269C",
+    "totalMethods": 15,
+    "addedOrRenamed": [
+      "真实Repository合法根与非根身份均应成功",
+      "真实根目录压缩确认保留密码选项和原身份至Manager终态",
+      "真实配置根取消返回关闭导航销毁均拒绝迟到身份提交"
+    ],
+    "removedOrRenamed": [
+      "真实Repository记录空名根目录拒绝并接纳非根隔离身份夹具"
+    ]
+  }
+]

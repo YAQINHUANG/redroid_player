@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "ARCHIVE-ZIP-REFERENCE-INDEPENDENT-CODE-EVIDENCE-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "reviewer": {
+    "task": "s6_review_sol61_xhigh_1023_resume",
+    "modelRequested": "gpt-6.1-sol xhigh",
+    "independentOfHelperAndFixtureAuthors": true,
+    "role": "原ZIP补充计划作者外reviewer；只审参考helper/夹具证据，不代Root来源准入"
+  },
+  "scope": {
+    "governance": [
+      "tmp/data/delivery-20261023/archive-format-entry/local-c4-zip-reference-v2.json",
+      "tmp/data/delivery-20261023/archive-format-entry/local-c5-freeze-zip-reference-v2.json",
+      "tmp/data/delivery-20261023/archive-format-entry/local-c7-zip-reference-go-v1.json"
+    ],
+    "freezeReference": "C5-ARCHIVE-FORMAT-COVERAGE-20261023-32db9a04-V2",
+    "retainedPlanReview": "zip-reference-supplement-independent-review-v1.json的0R设计结论沿用，本轮不重审计划或RAR/Core。",
+    "code": [
+      "tmp/data/delivery-20261021/archive-format-coverage/tools/PrepareZipReference.java",
+      "tmp/data/delivery-20261021/archive-format-coverage/tools/verify_zip_aes_fixture.ps1"
+    ],
+    "evidenceRoot": "tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference",
+    "onlyNewFile": "tmp/data/delivery-20261023/archive-format-entry/zip-reference-independent-code-evidence-review-v1.json",
+    "productWriteWindow": "CLOSED_PENDING_SEPARATE_ROOT_GO"
+  },
+  "verdict": {
+    "status": "PASS_REFERENCE_HELPERS_AND_BOUND_FIXTURE_EVIDENCE_ONLY_PENDING_ROOT_SOURCE_ADMISSION",
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "findings": [],
+    "minimumRequiredChanges": [],
+    "meaning": "两固定ZIP输入的制备、独立参考及同jar回读证据与当前锁定helper一致，未发现确定实现缺陷或参考准入证据反例。仅此有限参考链通过；原三卷、SDK/Bridge、产品与设备不因此通过。"
+  },
+  "identityBinding": {
+    "helpers": [
+      {
+        "name": "PrepareZipReference.java",
+        "bytes": 5242,
+        "sha256": "5e4b6df58b6ca28267359306fdaa3682971c2d69ac420f35c4a0cff80e6d5c84",
+        "currentEqualsToolSourceSnapshotAndLock": true
+      },
+      {
+        "name": "verify_zip_aes_fixture.ps1",
+        "bytes": 12101,
+        "sha256": "cb3b29c1412d9b449ae40d600cf0536d431bbde4175f80d58dc64f3630992e38",
+        "currentEqualsToolSourceSnapshotAndLock": true
+      }
+    ],
+    "jar": "沿已准入zip4j2.11.5、210027 bytes、fee9a941f286166d4a19719d818f20e9f3addb3cbd7291c08b67f0e0ce75a9fd；命令与source-lock一致。本轮未重复hash/cache下载。",
+    "newVolumesActuallyChecked": [
+      {"path": "F-Z01/raw/single.zip", "bytes": 164323, "sha256": "5c8fc8c7e6dff78368f35b36928d515e5a8b8c874c97d92cc646c23c171b4f49"},
+      {"path": "F-Z02/derived-raw/native.z01", "bytes": 65512, "sha256": "7c4bd9bcbcccbe5a57cbe44abc88499d3581b03e5a1cf7b054e9b64c5f29feb5"},
+      {"path": "F-Z02/derived-raw/native.z02", "bytes": 65536, "sha256": "01a5412a81a9b0a12dac92916bd934ab1e4ae17c971acb81ff297fa3ddcb973b"},
+      {"path": "F-Z02/derived-raw/native.zip", "bytes": 33279, "sha256": "5d78954ed0deade955030df551527401a6b9796d4d457a690294380ac2b49084"}
+    ],
+    "sourceQualification": "锁定副本与当前两helper逐byte相同，small helper和新夹具身份已实际核。未重哈SDK、全部工具cache或大source包。"
+  },
+  "checks": [
+    {
+      "id": "ZC01_EXPECTED_BYTES_AND_GENERATOR",
+      "locations": ["PrepareZipReference.java:16-29", "verify_zip_aes_fixture.ps1:38-44"],
+      "assessment": "归档前expected来自固定自有配方：UTF8文本加真实LF、零长度文件和163840 bytes的i%251序列；两helper先与原plain全bytes及固定SHA核对，不从本次解压输出反推。Java preflight另用JDK CRC32；PS原明文CRC与其逐项交叉核。",
+      "expected": [
+        {"name": "中文.txt", "bytes": 25, "crc32": "275846d0"},
+        {"name": "empty.bin", "bytes": 0, "crc32": "00000000"},
+        {"name": "binary.bin", "bytes": 163840, "crc32": "33715c17"}
+      ],
+      "generation": "Java显式UTF8名字和密码、STORE/AES256/AesVersion.TWO、固定addFiles三项且不调用split writer生成F-Z01。实际命令用已准入jar、JDK21和-Xmx128m，per-call stdout/stderr UTF8，不改全局编码。生成exit0及stdout哈希与实际single.zip相符。",
+      "password": "真实正例为测试密码甲，UTF8 hex e6b58be8af95e5af86e7a081e794b2；错密码控制只改为测试密码乙，无ACP/ASCII或规范化fallback。"
+    },
+    {
+      "id": "ZC02_EXACT_DERIVATION_AND_METADATA",
+      "locations": ["PrepareZipReference.java:31-39", "verify_zip_aes_fixture.ps1:45-72"],
+      "actualByteEvidence": "独立只读比较原/派生三卷：native.z01、native.z02完全相同；native.zip等长且仅offset33265由00变03，字段33265..33266为0000→0300。所有盐/密文/tag/其它目录字节均随该完整差异证明保持不变。",
+      "metadata": "实际F-Z01末尾EOCD=164301、CD offset164101；F-Z02末卷EOCD=33257、CD offset33057。两者CD size200、总数及本盘计数均3。实际3条CD madeBy/versionNeeded=51、flags0801、method99、extra0199070002004145030000、DOS普通文件属性20；中文名及三项集合正确。",
+      "algorithm": "派生前绑定原3卷精确size/SHA、唯一EOF EOCD及3条完整CD边界，单独新目录CREATE_NEW逐卷输出；不能改错totalEntries/盘号。只读PS按真实各卷长度映射位置、逐头限制盘边界，CD计数与实际记录所在盘核对，local/CD元数据及连续字节覆盖全部检查。",
+      "originalDiagnostic": "原0计数三卷实际exit1、stderr和report均在中央目录阶段明确拒绝；不是原生参考PASS，也未重试7za。",
+      "limit": "当前代码是这两组固定profile的校验器，要求CD在末盘；本轮没有目录跨盘动态样本或一般ZIP reader支持声明，不借此扩矩阵。"
+    },
+    {
+      "id": "ZC03_INDEPENDENT_AUTH_DECRYPT_AND_FULL_CONTENT",
+      "locations": ["verify_zip_aes_fixture.ps1:17-31,74-85"],
+      "assessment": "PS不调用jar、7zip或Bridge。PBKDF2-SHA1/1000输出66 bytes，依序32 AES/32 MAC/2 verifier；verifier之后还无条件校验全部cipher的HMAC-SHA1前10 bytes。用平台AES256 ECB生成逐entry从1开始的小端CTR，再比较完整STORE明文、SHA及独立CRC；空文件仍经过verifier/HMAC和空CRC，无认证旁路。",
+      "physicalData": "F-Z02 binary entry的加密数据实际跨disk0 offset237 bytes65275、disk1 offset0 bytes65536、disk2 offset0 bytes33057；代码以同entry连续cipher处理，不在卷边界重置CTR/HMAC。内存拼接只供只读寻址，没有写joined.zip或重新生成卷。",
+      "actualEvidence": "fz01-oracle与fz02-oracle均exit0、stdout为PASS_FIXED_PROFILE_REFERENCE_ONLY_NOT_PRODUCT、stderr空；两实际报告的3项均verifier/fullCipherHmac/allPlaintextBytesMatched=true，含empty.bin，明文CRC/SHA与归档前oracle相同。",
+      "kat": "kat-v2 exit0、真实stdout及kat-report-v2同时确认AES256/PBKDF2/HMAC/CRC已知答案通过，CRC非空123456789和空bytes均有断言。",
+      "independenceLimit": "不同密码原语及自有解析独立于被测SDK/Bridge；同jar自读不冒第二供应商，CTR格式知识沿原已审来源。本轮不重新执行任何解密/KAT。"
+    },
+    {
+      "id": "ZC04_NINE_DISCRIMINATING_CONTROLS",
+      "assessment": "6个实际clone逐byte比较均恰一个指定位置突变，身份匹配manifest。另核中卷确实不存在、交换卷0/1确实为互换内容；wrong-password命令使用原positive归档且只改中文密码。PS没有baseline archive hash拒绝分支，实际失败进入对应解析/认证逻辑。",
+      "actualResults": [
+        {"control": "cipher-bit", "offset": 69, "exit": 1, "stage": "认证:中文.txt", "message": "完整密文HMAC错误"},
+        {"control": "mac-bit", "offset": 94, "exit": 1, "stage": "认证:中文.txt", "message": "完整密文HMAC错误"},
+        {"control": "local-name", "offset": 30, "exit": 1, "stage": "本地目录", "message": "local与CD元数据不一致"},
+        {"control": "cd-name", "offset": 164147, "exit": 1, "stage": "中央目录", "message": "CD名称全集/顺序/原UTF8bytes"},
+        {"control": "local-offset", "offset": 164143, "exit": 1, "stage": "本地目录", "message": "local offset/覆盖/漏字节/签名"},
+        {"control": "disk-count", "offset": 164309, "exit": 1, "stage": "中央目录", "message": "EOCD本盘目录条数与实际CD记录矛盾"},
+        {"control": "wrong-chinese-password", "exit": 1, "stage": "认证:中文.txt", "message": "password verifier错误"},
+        {"control": "missing-volume", "exit": 1, "stage": "卷拓扑", "message": "缺卷 native.z02"},
+        {"control": "swapped-volumes", "exit": 1, "stage": "卷拓扑", "message": "三卷固定尺寸/offset"}
+      ],
+      "evidence": "每项-command/-exit/-report及实际stderr相互吻合；这些是校验器阴性控制，不是SDK/播放器RED。"
+    },
+    {
+      "id": "ZC05_ACTUAL_JAR_READBACK_AND_DIRECTORIES",
+      "locations": ["PrepareZipReference.java:40-43"],
+      "assessment": "extract分支真实调用zip4j.extractAll后遍历全部后代：只能3个普通非symlink文件，再逐个全bytes核原plain，不只比较hash或挑文件。该helper只用于已严格校验并锁身份的受控固定输入，不是任意归档解压的安全边界。",
+      "actualEvidence": "F-Z01和F-Z02两次真实extract命令均exit0、stdout明确三文件全字节PASS、stderr空。独审另直接读两组实际输出：相对路径恰中文.txt/empty.bin/binary.bin，无额外项、无子目录、无symlink，全部bytes分别与原plain相同。",
+      "ledger": "同jar回读账独立列示为非独立供应商；不能代签.NET交叉oracle或产品。"
+    },
+    {
+      "id": "ZC06_PATHS_PROTECTION_AND_ORIGINAL_FAILURES",
+      "assessment": "所有实际输入、原plain、helper、报告、派生/回读/clone的命令路径属于冻结的精确输入或新run。派生卷文件和PS报告用CREATE_NEW；single及extract拒已有目标，独占受控run下创建输出，不覆盖旧raw/plain/run。PS对卷拒reparse point，oracle只读输入、输出只报告，结束重读归档hash。",
+      "actualProtection": "原3卷、原3plain和旧plaintext-manifest共7项：before/after按path/size/SHA/creationUtc/lastWriteUtc逐字段相等；独审另以-DateKind String和当前文件实际SHA及UTC ToString(o)复核全7项一致，且均非reparse point。",
+      "preparationFailuresPreserved": [
+        {"type": "PREPARATION_OUTPUT_ENCODING_FAILURE", "actual": "原Java preflight exit0但payload-oracle.json含CP936 d6d0cec4名称字节；新per-call stdout/stderr UTF8命令另产payload-oracle-utf8.json，原件保留，不把原输出算有效UTF8 oracle。"},
+        {"type": "PREPARATION_HELPER_KAT_FAILURE", "actual": "旧CRC十六进制常量被解释为-306674912，初始化转UInt32失败、exit1且尚未读归档；分类JSON保首错/toolChunk 484217。修为等值十进制3988292384，当前锁定代码和kat-v2实际通过。旧错误不追认为KAT PASS。"},
+        {"type": "PREPARATION_EVIDENCE_SCRIPT_FALSE_ALARM", "actual": "保护脚本exit1分类保留于protection-script-first-error.json；后续按DateKind String只核原UTC字符串并续收尾。本轮当前原件及before/after确一致，未把误警当归档改变或产品RED，未重跑已过参考链。"}
+      ],
+      "rawEvidenceQualification": "已读当前链的真实command/exit/stdout/stderr及正负报告；初次CRC失败在本run保分类JSON和原toolChunk引用，未见独立kat-v1 stderr文件，本轮未回放该历史工具chunk，不能冒称读取了该文件。",
+      "resourceAndScope": "Java argv固定-Xmx128m；readback-resource记录Win可用8562256 KiB高于4194304。已记录elapsed的本链命令均小于60秒，没有超时结果。无新增下载、依赖安装或生产改动的执行入口；该只读审核未运行helper。"
+    }
+  ],
+  "evidenceLedgers": {
+    "generator": "F-Z01已准入jar真实单卷生成；F-Z02沿原生zip4j三卷+本轮第一方精确字段派生，新身份分别记账。",
+    "crossOracle": "两新输入实际完整认证/全bytes/CRC/SHA/路径参考通过；旧0计数原件在CD阶段拒绝。",
+    "sameJarReadback": "两组实际extractAll及全部文件比较通过，非第二供应商。",
+    "product": "NOT_RUN_TEST_AND_RUNNER_WRITE_WINDOW_CLOSED",
+    "original7zaFailures": "沿原7za生成参数失败/三entry Wrong password及x未运行的原分类保留，不重跑、不回填PASS、不当产品RED。",
+    "chineseRar03And04": "NOT_READY"
+  },
+  "remainingGates": [
+    "Root独立接纳新输入来源及精确manifest；本报告不自行打开两产品测试或共享runner写窗。",
+    "随后按原Freeze/新GO接真实SDK/Bridge inspect→extract正确中文密码完整阳性和原定负例/数据保护，再取对应真实回归证据。",
+    "中文RAR03/04、Android/JNI/包、设备/人工、正式网页、Candidate/RC/Release及最终交付各门保持原边界。"
+  ],
+  "execution": {
+    "performed": "只读两helper/锁定快照/治理和原始证据，有限小文件身份/字节差异/回读全集/clone和原件元数据检查。",
+    "newHelperReferenceOrProductTestExecutions": 0,
+    "sourceTestsHelpersMdCachesOldEvidenceWrites": 0,
+    "buildDownloadInstallHeavyGitDeviceNas": "NOT_RUN",
+    "reportJsonParse": "写后一次解析，真实结果随最终交接回报",
+    "rootSourceAdmissionSigned": false,
+    "productImplementationAuthorized": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

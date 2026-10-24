@@ -1,0 +1,232 @@
+{
+  "schema": "redroid-delivery-20261018-resume-02-manifest/v1",
+  "generatedAt": "2026-10-18",
+  "scope": {
+    "intentId": "P-RECOVERY-STARTUP-20261018-V1",
+    "freezeReference": "pending",
+    "implementationScopeX": "NOT_CREATED"
+  },
+  "summaries": [
+    {
+      "path": "docs/provenance/delivery-20261018/resume-02/recovery-diagnosis-summary.json",
+      "sha256": "ff8a5bdeda0be30e9b6f9d80e3542bffa8fe8bf74cf962d17046ad46ef2f9b7e"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/resume-02/browser-runtime-summary.json",
+      "sha256": "90b3c5f8dd967f6bac11e594be4e3993de8870b5140d278656c51b28b5ad7453"
+    }
+  ],
+  "originalEvidence": [
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/classes6-dex-extract.json",
+      "bytes": 1340,
+      "sha256": "d88232834f614c041b7b91422aaa32f8907092999a369b1d0612491aa6286990"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/installed-5556-8046-classes6.dex",
+      "bytes": 552400,
+      "sha256": "839f37fb526e38ece4073e667e711b5acb3ca2ed164f090f2b6eb3038fb195bb"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/classes6-recovery-evidence.txt",
+      "bytes": 114665,
+      "sha256": "6fb94a54f96a89c89bcfc9471953a43caddd6fdee06cc807156afa7c5dde77a9"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/old-apk-dex-diagnosis.txt",
+      "bytes": 21839,
+      "sha256": "c75f2e76cbb599ab162b7b0433ce8cef7125ef54ff698bf5fd31d30ee8399f95"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/rootid-config-match.json",
+      "bytes": 537,
+      "sha256": "c16445954d0c09386b16889c38f88514ec22f1c6196355fcc580503fdf049068"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/source-diagnosis.txt",
+      "bytes": 22268,
+      "sha256": "655bc7bc4f2d7a5365afb2c8436e30659bfd405e863e4f6c0648c88dd1424ac4"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/classes8-dex-extract.json",
+      "bytes": 1291,
+      "sha256": "6be0bce31ec683783a19c5deb74111a4bc313667cfc6cb71979aaf7f23e048f2"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/installed-5556-8046-classes8.dex",
+      "bytes": 556336,
+      "sha256": "34019c20fbf132118d9b640b39892bd2625482c5e5275a7940f2dc3b92b26f8c"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/classes8-startup-methods.txt",
+      "bytes": 602354,
+      "sha256": "e403877f516ba6c24bc3da4d7a43adec0e71625e38920916540e89c8a8a75f23"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/test-design.txt",
+      "bytes": 16260,
+      "sha256": "9c5c9d2e2789ca63b6575bfd6190873af3dac53f03d0453dfec31296b81bc862"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/review-recovery-draft-v2-astra.txt",
+      "bytes": 18802,
+      "sha256": "39c614fe029002da317df1dd20f87e05ccdf9b702cf09acc7e5356a589059a98"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/browser-runtime-observations.txt",
+      "bytes": 2064,
+      "sha256": "a31073123cb51a0b50bd8457b69c8fcca628d61a675e03e2da716d695f46bee1"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/protected-initial-work-recheck.json",
+      "bytes": 245,
+      "sha256": "9a3e1e37b06f16c9766dac5ef0c01b211f065b20a360131a94cf0e3b6601f822"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/partial-zip-crc-results.json",
+      "bytes": 8302,
+      "sha256": "640caf41824de7412c7040cab55cea2c188f4c921c03b960b91cd0608348dd3c"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/installed-manifest-salvage-validation.json",
+      "bytes": 1202,
+      "sha256": "2f33ec84d67619057597e4869c649e9792d1ab8b008bc55a6028c492fcf6192c"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/installed-5556-8046-AndroidManifest.salvaged.xml",
+      "bytes": 29412,
+      "sha256": "2f1f737f47e4b020670ded4f76655412701f2afafd56a04387c0c6ef1ca2ce9a"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/device-recovery/postbrowse-01.json",
+      "bytes": 5433,
+      "sha256": "02f41c520e1b3560457918828c37c71ecf9874e1bf70d6f1b1bc8322127c0c37"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/browser-preflight-blocked.json",
+      "bytes": 644,
+      "sha256": "bd840d142a013c1fb2e6ddb41b2ba518d5a0a39ff3297c1d848df348ca9b1866"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/device-recovery-summary.json",
+      "bytes": 3765,
+      "sha256": "0a3da2db0cf533005e62ec985341a257932ba3e0253947eeb7efc350cae260ce"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/browser-preflight-summary.json",
+      "bytes": 685,
+      "sha256": "8bbc8ee8afc9e0eb9c39657b0981f96e70022180c7860f99a814f216e1b7e3a5"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-18-recovery-startup-design-draft.md",
+      "bytes": 12103,
+      "sha256": "79328fb4010780e4d80c4d00a4c2531a9a9d3e4444d144d62485c40ed4e0ec08"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-18-recovery-startup-intent.md",
+      "bytes": 3453,
+      "sha256": "0d7e5be68c489660ac837ac4cfcad739cd4ea5279d824f2dc0dcd3f9e11e62d7"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt",
+      "bytes": 2633,
+      "sha256": "0b9cd8c52ec5f32a669ce4c28f81910ec3eae5daea8291b422809a2e74e84624"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt",
+      "bytes": 3239,
+      "sha256": "d3ab89e30628c66929ace5d8611afb850094eb496d78a9b3b0fa8ae8c2b0bd92"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "bytes": 69333,
+      "sha256": "200d2f74961e5c0b8bb1a0d29aa1a21530bc3ff9ab100b22ce15dda0d6bca6ca"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/installed-manifest-xmltree.txt",
+      "bytes": 44389,
+      "sha256": "ec834dc80fa828085b13faa80fc3018989e3ff98a2868db61717e7b32b909398"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/libplayer-extract.json",
+      "bytes": 1809,
+      "sha256": "5072a86ebe7490fc968fb3f1c7cdfd1cd9681adc239985dd92e46307718963ed"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/installed-5556-8046-lib-x86_64-libplayer.so",
+      "bytes": 2223984,
+      "sha256": "963c144b2f71f0247b07dca3c087e479f8eda5ccf125c2e5a52312d345b45202"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/terminal-device-summary.json",
+      "bytes": 1035,
+      "sha256": "fa2df1947d569f64c2ec873c27ca053916672e85e813e911df75741036156bfe"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/target-crash-buffer-summary.json",
+      "bytes": 681,
+      "sha256": "69dde3d53369fcce4b5cfc27b3dc49b29e96b664be301121df5c9cb174aafd7b"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/device-diagnosis-final-handoff.json",
+      "bytes": 6008,
+      "sha256": "b704a252de3be6690be8a7ceb67ccf0cf718330f1e2244f8239942a05697119d"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/bound-member-audit.json",
+      "bytes": 1542,
+      "sha256": "34b1aafff1c793ddf2179753212a534adb703d2598c3fb4a1b0e3b8f802a9fea"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/libplayer-static-summary.json",
+      "bytes": 3731,
+      "sha256": "3871dc754f00225665061066120f4f243ac2c08743c897fb9a9da79f6a96b160"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/old-error-constants.txt",
+      "bytes": 3208,
+      "sha256": "1eee8eb7d6e70cb1c95326a1938563a8d3039254de98daf120d70dae0919523e"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/libplayer-elf-symbols.txt",
+      "bytes": 443792,
+      "sha256": "9f680ef2dadd54e912f06d7a4dd4922a853eda8c7c047f0da3f6fdbeb06e94cc"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/libplayer-recovery-functions.txt",
+      "bytes": 144201,
+      "sha256": "64fafe35afcdc2c3f33fe73809f2df7a1c772ab8c62b3edb82a776f859b68a3a"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/libplayer-root-register.txt",
+      "bytes": 30691,
+      "sha256": "c36507da6623d131366e5edeeef106eb3e2cddd03cacd4b199cdb14ae9717e03"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/libplayer-root-lookup.txt",
+      "bytes": 7139,
+      "sha256": "f4d9f6c8f6e216504358be54aa1dc49fb40d8b9a10dfa025ef4852f8eea6e79b"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/libplayer-recovery-json-helper.txt",
+      "bytes": 11394,
+      "sha256": "f40f796a9f96ec52bc521458d2386b8c8b84ec793d52072e48fd2deedab55435"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/libplayer-key-reader.txt",
+      "bytes": 13590,
+      "sha256": "a517e16b0ed003cbc46c1cdc2caa916feebe226d79318cb9bf584da885a5fc41"
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/code-dex-members/recovery-code-sol61/libplayer-fileops-open.txt",
+      "bytes": 22951,
+      "sha256": "f4036d0179390824030b1cee8849d5bca6a874c10c84964d63b9bdff9939d612"
+    }
+  ],
+  "excluded": [
+    "完整日志、完整会话和 logs_2.sqlite 原始数据库",
+    "包含凭据、密钥、原始 Registry 内容或未脱敏路径的数据",
+    "完整或 partial APK 二进制的正式归档副本",
+    "libplayer.so ELF 二进制的正式归档副本；仅保留 tmp 下原文件路径、长度与 SHA-256"
+  ]
+}

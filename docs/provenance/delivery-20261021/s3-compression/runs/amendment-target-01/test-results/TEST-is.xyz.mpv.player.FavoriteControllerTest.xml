@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.FavoriteControllerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:38:04.345Z" hostname="PC-Qin" time="0.008">
+  <properties/>
+  <testcase name="bookmark_duplicatePath_isIgnored" classname="is.xyz.mpv.player.FavoriteControllerTest" time="0.004"/>
+  <testcase name="favorite_smbPath_insertsSmbVideoEntity" classname="is.xyz.mpv.player.FavoriteControllerTest" time="0.001"/>
+  <testcase name="favorite_nassmbUri_parsesRootIdFromUri" classname="is.xyz.mpv.player.FavoriteControllerTest" time="0.0"/>
+  <testcase name="favorite_smbPathWithoutRoot_rejected" classname="is.xyz.mpv.player.FavoriteControllerTest" time="0.001"/>
+  <testcase name="favorite_localPath_insertsLocalVideoEntity" classname="is.xyz.mpv.player.FavoriteControllerTest" time="0.001"/>
+  <testcase name="favorite_duplicatePath_updatesDisplayName" classname="is.xyz.mpv.player.FavoriteControllerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

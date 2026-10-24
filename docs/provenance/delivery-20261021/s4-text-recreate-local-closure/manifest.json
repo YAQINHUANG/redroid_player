@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "status": "ARCHIVED_FOR_INDEPENDENT_DOCUMENT_REVIEW_NOT_GLOBAL_DELIVERY",
+  "scope": "S4_F03_LOCAL_CODE_TEST_BUILD_AND_OWNED_SAMBA",
+  "payloadCount": 663,
+  "payloadBytes": 57796918,
+  "payloadIndexSha256": "3BA421B7AD3E443AFF3F5B38D70368BCB222538D0C1FB481598748461BD4E450",
+  "independentEvidenceReviewSha256": "44B4A81C5D6662B900EA8C58B5DC5F9F8CA4411D8BA171F96ACC7C3778072E48",
+  "testClosureSha256": "8F95B8DEC94FC75CA71689271074E7E202C2F4FCE784BCEE33E1C8D7F36231AE",
+  "allPayloadsVerified": true,
+  "rawXmlFiles": 205,
+  "targetedXmlFiles": 8,
+  "fullJvmXmlFiles": 174,
+  "retainedLocalArtifacts": 26,
+  "binaryPayloads": 0,
+  "sourceOriginalsUnmodified": true,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

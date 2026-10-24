@@ -1,0 +1,97 @@
+{
+  "schemaVersion":1,
+  "reviewVersion":2,
+  "reviewType":"ARCHIVE_EXTRACTION_STAGE_A_INDEPENDENT_PLAN_RECHECK",
+  "reviewer":"Sol 6.1 xhigh，原作者外审核上下文",
+  "reviewedAtUtc":"2026-10-21T13:08:03.0844678Z",
+  "status":"COMPLETED",
+  "verdict":"PASS_PLAN_ONLY_0C_0R",
+  "summary":"V3已在原阶段A两文件tests-only范围内实质回应R01/R02，并采纳O01执行护栏；两项Required仅在计划层关闭。本次未发现新增Critical/Required，不代表实现、测试或设备通过，也不签执行准入。",
+  "target":{
+    "path":"tmp/data/delivery-20261021/archive-feature-coverage/plan-v3.json",
+    "expectedSha256":"C04650CF9D40ACED2197DF78FB53440D49A8E2CB8FDE715338F25DFFBE233AB8",
+    "actualSha256":"C04650CF9D40ACED2197DF78FB53440D49A8E2CB8FDE715338F25DFFBE233AB8",
+    "match":true,
+    "readScope":"对照V2及review-v1逐项审核全部修订属性，完整读取fixtureReuse、firstExecutableStage的随机写控制/reference/original卷隔离/顺序和失败分类；未扩大RAR、28组合或其他递延范围。"
+  },
+  "retainedHistory":[
+    {"path":"tmp/data/delivery-20261021/archive-feature-coverage/plan-v1.json","sha256":"F05958B3BEFAB70896DD797150CCDB8DBD90A4B184E563F2B094A9C08754B5CA","unchanged":true},
+    {"path":"tmp/data/delivery-20261021/archive-feature-coverage/plan-v2.json","sha256":"F4239FD618F8AAB491EFA6ED779A92A4472F0507A559DDAB9C41F3BCCABE88E4","unchanged":true},
+    {"path":"tmp/data/delivery-20261021/archive-feature-coverage/independent-plan-review-v1.json","sha256":"7FBC0F9822C137974C487B5CC7B02B92F427A49705DA82330BC4FE1F852AB5C5","unchanged":true,"historicalVerdictRemains":"CHANGES_REQUIRED_PLAN_ONLY，0C/2R/1Optional，不追认旧版PASS"}
+  ],
+  "bindingVerification":{
+    "planReferenceCount":44,
+    "planReferenceMatchedCount":44,
+    "additionalSourceReferenceCount":2,
+    "additionalSourceMatchedCount":2,
+    "mismatches":[],
+    "countMeaning":"intent、40项baseline引用、V2、保留V1及review-v1共44条引用，intent重复位置按引用条数计；另核旧审的7zOut.cpp/7zAesRegister.cpp两份额外源码。计划本体SHA单列target。",
+    "stageABindings":[
+      {"path":"github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp","bytes":66428,"sha256":"2E23879A92363CAA625E51F19BC3400AF58C5C2CA23EBBE21980FFA58C181703","match":true},
+      {"path":"github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh","bytes":8893,"sha256":"BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D","match":true}
+    ],
+    "git":"本轮按子任务限制未运行Git；不把继承HEAD当当前WIP字节证明。未来执行源锁仍由Root完成。"
+  },
+  "previousFindingRecheck":[
+    {
+      "id":"R01",
+      "oldIssue":"ZipExtractRemoteFileOps.write仅追加，无法承担SDK正常seek-back头部回写，可能在健康夹具阶段假失败。",
+      "resolution":"CLOSED_AT_PLAN_LEVEL",
+      "planEvidence":["plan-v3.json:testDesign.fixtureReuse.neededTestOnlyChanges","plan-v3.json:554-567，fakeRandomWriteControl","plan-v3.json:firstExecutableStage.executionOrder中的A-H01"],
+      "substantiveFix":"明确仍按handle绑定的同一shared_ptr对象执行offset覆盖/必要扩容，检查offset及写长溢出与夹具尺寸上限，stat_handle.size跟随bytes.size；index/storage不变。append、早offset覆盖、seek-back回写和跨尾扩容均有直接字节/size/身份控制，关闭句柄后才进入Creator。原权限、no-replace、guard及故障注入保留。",
+      "sourceRecheck":"archive_inspect_test.cpp:367-387仍是原追加实现；7zOut.cpp:981-984仍是真实回seek写StartHeader。源码未改是本轮预期，本结论只确认计划覆盖必要修订，不称R01已实现。",
+      "measurementBoundary":"A-H01/夹具准备与产品extract测量分离，所有准备handle=0后才reset，不能清除产品执行中观测的guard违规。该限制避免把测试准备污染或计数重置变成假阳性。"
+    },
+    {
+      "id":"R02",
+      "oldIssue":"单卷健康及Creator OK不足以独立证明同批三卷合法，原计划可能将夹具/分卷生成错误误归多卷解压Finding。",
+      "resolution":"CLOSED_AT_PLAN_LEVEL",
+      "planEvidence":["plan-v3.json:568-580，fixtureValidityOracle","plan-v3.json:575，referenceConstruction","plan-v3.json:577，productSeparation","plan-v3.json:candidateFindings.ARCHIVE-COV-C2.next"],
+      "substantiveFix":"无密码及中文密码两组三卷分别由Creator实际output_paths顺序、连续.001命名、每卷长度/摘要、首卷签名和实际跨卷字节证明物理清单。逐卷深拷到独立reference.7z的新Node/index，禁止可变bytes/identity/handle别名及原卷写回。由已健康的真实单卷Bridge用相同正确密码完整inspect/extract并逐字节核输入，才记FIXTURE_VALIDATED。",
+      "originalVolumeMainTest":"A-C03/A-C06仍从原始.001、原始独立卷路径/bytes/身份进入真实Bridge，使用原始主测的真实inspect entries/nativeIndex/volume snapshots及root/父链/目标状态；reference及其snapshot不能进入主测，也不计多卷产品PASS。",
+      "failureAttribution":"reference失败或原卷保护失败归HARNESS/FIXTURE_PREPARATION_FAILED；reference成功且原始多卷主测失败才保全可复现产品RED交Root独立Finding审核，仍不推定最终根因。",
+      "validityLimit":"该oracle证明同批逻辑7z字节及相同密码对当前已健康单卷链有效，不能证明第三方工具互操作、Java/JNI转换、SMB或UI；V3对此限制明确，没有扩大结论。"
+    },
+    {
+      "id":"O01",
+      "oldIssue":"需要落实assert有效、逐case终态及父资源护栏。",
+      "resolution":"ADOPTED_IN_PLAN_NO_OUTSTANDING_OPTIONAL",
+      "planEvidence":["plan-v3.json:581-587，implementationConstraints","plan-v3.json:731，safetyAndResources.caseLedger","plan-v3.json:safetyAndResources.singleWriter"],
+      "substantiveFix":"NDEBUG编译保护或等价强制检查；固定case列表、START即时flush、唯一实际终态/expected/actual；首错保留原exit且后项全部NOT_RUN，assert/信号缺终态时只在旁证账本补充而不改原日志。每次heavy前>=4GiB，单heavy/单Nativewriter，项目owned tmp，无新线程/探针框架。"
+    }
+  ],
+  "findings":{"critical":[],"required":[],"optional":[]},
+  "findingCounts":{"critical":0,"required":0,"optional":0},
+  "closedFindingCounts":{"required":2,"optionalAdopted":1,"level":"PLAN_ONLY"},
+  "remainingPlanChecks":{
+    "order":"A-H01→原ZIP/identity及COPY/LZMA2单卷健康→ASCII单卷→BMP中文单卷→无密码与中文三卷reference分别有效→原始无密码多卷→原始中文多卷→具备对应正例的负例。先获得密码单卷证据再触多卷疑点，且首错不越过失败凑结果。",
+    "sdkClosure":"现runner已编Crypto源码，但7zAES注册对象未保证被静态链接拉入；计划用whole-archive并移除重复显式注册/exports对象，archive_inspect目标补Creator，保留原Bridge/Transaction、ASan/UBSan和leak检查。编译/链接/注册失败归准备失败，不能判产品不支持中文密码。",
+    "memoryOps":"保留同对象handle、真实stat及父目录guard/源快照/完整entry索引；不退化为path handle，不预填成功snapshot。每例独立ops/token/src/out，源及所有归档卷、陌生目标字节/身份前后核对，成功handle清空，残留按实际报告。",
+    "negativeControls":"错密码/未给密码只在相同输入正确密码真实成功后运行；缺中卷/截断/损卷只在相同原始多卷成功后运行。区分预检与解码期发现，不为所有损坏发明首写前零IO合同；当前未提交temp应回滚，源和既有目标保持。",
+    "scope":"阶段A仍仅archive_inspect_test.cpp及run_archive_host_tests.sh，productionWrite为空，无第三方/AndroidTest/设备脚本/JVM写权。28组合、其他格式、RAR5和后续密码边界独立递延，不作为首批前置。",
+    "newProductionFinding":"任何有效输入下产品失败另走Finding、方案、作者外审核与新生产Freeze；不在tests-only范围直接修Native Reader/Creator/流所有权或第三方handler。",
+    "rollback":"仅逆转本片可归属测试diff，保护既有WIP；原卷及reference manifest、完整日志和首错保全后才清本轮owned数据。不触NAS、用户媒体、SMB配置或真实Registry。",
+    "latestAgents":"已按用户最新替换规则使用原生终端/rg；不自动初始化或sync CodeGraph，保留.codegraph。旧自动sync要求由新规则覆盖，未运行sync不构成本阶段阻断。"
+  },
+  "notAnExecutionDecision":{
+    "meaning":"本文件仅给作者外计划复审结论，不建立或签发实施准入。",
+    "rootCurrentStateFromAssignment":"Root代码/JVM/Debug已完成作者外0R；Luna负责的Root正式文档门尚未闭合。该状态来自主编排通知，本代理未重新跑测试或审其动态证据。",
+    "stillRequiredBeforeExecution":"Root完成其正式文档门并明确writer交接，再由Root独立新Scope/Local C4/C5冻结阶段A及S4前的局部顺序、固定case清单和当前输入。不得仅凭本计划PASS开跑。",
+    "evidenceLevel":"R01/R02计划关闭不是代码修复、Host实测、JNI/SMB/UI、设备、候选或最终交付通过。"
+  },
+  "executionByReviewer":{
+    "tests":"NOT_RUN",
+    "build":"NOT_RUN",
+    "probes":"NOT_RUN",
+    "git":"NOT_RUN",
+    "devices":"NOT_RUN",
+    "codegraphOrLsp":"NOT_RUN",
+    "appChanges":false,
+    "formalMarkdownChanges":false,
+    "progressChanges":false,
+    "ownedOutputOnly":"tmp/data/delivery-20261021/archive-feature-coverage/independent-plan-review-v2.json"
+  },
+  "gatedCandidateSha":"NOT_CREATED",
+  "rcFinal":"BLOCKED",
+  "unattendedMultiEndpointDelivery":"BLOCKED"
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/usr/sbin/smbd",
+    "-F",
+    "--no-process-group",
+    "--debug-stdout",
+    "-d",
+    "3",
+    "-s",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/project/tmp/data/v19-smb-real-host.XRj2dt/smb.conf"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01",
+  "environment": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/home",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/temp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/temp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/temp",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-01/startup-diagnostic-02/xdg-data"
+  },
+  "originalConfigSha256": "CDCBBB0A1ABA6ECC8FBA72A68D0A84116138928ED35B0AC27BCB707EEC4FECB0",
+  "timeoutSeconds": 20,
+  "cleanup": "SIGTERM only PID/starttime matching owned process and observed children"
+}

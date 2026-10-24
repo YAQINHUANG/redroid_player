@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-10-20T08:31:24.2659309+00:00",
+  "reviewer": "/root/r1_independent_sol61_xhigh_1020",
+  "decision": "LIMITED_EXISTING_PROCESS_IDENTITY_CONFIRMED_WINDOW02_EPOCH_TIME_BOUND_NOT_PROVEN",
+  "window02": {
+    "reference": "RO-R1-RECOVERY-EVIDENCE-20261020-W02",
+    "scope": "当前存活App PID及有限日志的只读事实；不含marker/Native/Instrumentation/新PID诊断",
+    "startUtc": "2026-10-20T08:15:43.174620Z",
+    "deadlineUtc": "2026-10-20T08:18:43.174620Z",
+    "allFiveRecordedCommandsWithin180Seconds": true,
+    "allFiveRecordedCommandsWithin15Seconds": true,
+    "totalRecordedSequenceSeconds": 0.87294,
+    "rawPidFullOutputStrict": true,
+    "identityFrames": [
+      {
+        "record": "process-identity-01.json",
+        "pid": 55760,
+        "comm": "is.xyz.mpv",
+        "startTicks": "6527092",
+        "uidFields": [
+          "10100",
+          "10100",
+          "10100",
+          "10100"
+        ],
+        "cmdlineArguments": [
+          "is.xyz.mpv"
+        ],
+        "bootId": "4c69afd1-16e1-4c18-8509-8c1903427cde",
+        "startedAtUtc": "2026-10-20T08:15:43.300843Z",
+        "endedAtUtc": "2026-10-20T08:15:43.515360Z",
+        "rawSha256": "3DE49EB116ACB67FC3E0E801A2E6D57F3C296D63C1CEFEA82770F465DB4E286F"
+      },
+      {
+        "record": "final-process-identity-01.json",
+        "pid": 55760,
+        "comm": "is.xyz.mpv",
+        "startTicks": "6527092",
+        "uidFields": [
+          "10100",
+          "10100",
+          "10100",
+          "10100"
+        ],
+        "cmdlineArguments": [
+          "is.xyz.mpv"
+        ],
+        "bootId": "4c69afd1-16e1-4c18-8509-8c1903427cde",
+        "startedAtUtc": "2026-10-20T08:15:43.833302Z",
+        "endedAtUtc": "2026-10-20T08:15:44.047560Z",
+        "rawSha256": "56E30B7070DCC9490E3DE080288678918B8E9063746B17883CADD9F7D52DA3E7"
+      }
+    ],
+    "sameIdentityInBothFrames": true,
+    "identityLimit": "仅确认本窗口首末同一PID/startTicks/UID/进程名/boot；不据此证明从07:58:49启动以来持续身份、MpvApp实例/classloader/Native namespace/idle",
+    "commandTimes": [
+      {
+        "record": "pid-query-01.json",
+        "startedAtUtc": "2026-10-20T08:15:43.174620Z",
+        "endedAtUtc": "2026-10-20T08:15:43.300261Z",
+        "elapsedMs": 125.641,
+        "withinWindow": true,
+        "exitCode": 0,
+        "timedOut": false
+      },
+      {
+        "record": "process-identity-01.json",
+        "startedAtUtc": "2026-10-20T08:15:43.300843Z",
+        "endedAtUtc": "2026-10-20T08:15:43.515360Z",
+        "elapsedMs": 214.517,
+        "withinWindow": true,
+        "exitCode": 0,
+        "timedOut": false
+      },
+      {
+        "record": "smb-recovery-logcat-01.json",
+        "startedAtUtc": "2026-10-20T08:15:43.516485Z",
+        "endedAtUtc": "2026-10-20T08:15:43.652509Z",
+        "elapsedMs": 136.024,
+        "withinWindow": true,
+        "exitCode": 0,
+        "timedOut": false
+      },
+      {
+        "record": "final-pid-query-01.json",
+        "startedAtUtc": "2026-10-20T08:15:43.653063Z",
+        "endedAtUtc": "2026-10-20T08:15:43.832255Z",
+        "elapsedMs": 179.192,
+        "withinWindow": true,
+        "exitCode": 0,
+        "timedOut": false
+      },
+      {
+        "record": "final-process-identity-01.json",
+        "startedAtUtc": "2026-10-20T08:15:43.833302Z",
+        "endedAtUtc": "2026-10-20T08:15:44.047560Z",
+        "elapsedMs": 214.258,
+        "withinWindow": true,
+        "exitCode": 0,
+        "timedOut": false
+      }
+    ],
+    "log": {
+      "actualArgv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.66.1.2:5556",
+        "logcat",
+        "-d",
+        "-v",
+        "epoch",
+        "-T",
+        "1792482821",
+        "--pid=55760",
+        "SmbRecovery:I",
+        "*:S"
+      ],
+      "actualExitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "truncated": false,
+      "actualTArgument": "1792482821",
+      "declaredEpochLowerBound": 1792482821,
+      "sourceCheck": "官方AOSP android11-platform-release logcat case T将全数字参数解析为tail_lines；非全数字才parseTime，其中支持秒.小数格式。-v epoch控制输出显示，不能改变-T纯整数的参数分支",
+      "officialSourceUrl": "https://android.googlesource.com/platform/system/core/+/refs/heads/android11-platform-release/logcat/logcat.cpp",
+      "reviewedSourceSections": [
+        "case T: lines663–681",
+        "parseTime: lines438–443"
+      ],
+      "deviceBinaryLimit": "未提取/同hash核设备logcat二进制，不把官方源码推断写成已逐字节证明该设备实现；但现有纯整数argv不支持已正确按epoch下界筛选的结论",
+      "timeBoundVerdict": "NOT_PROVEN_DECLARED_EPOCH_SEMANTICS_INVALID_UNDER_OFFICIAL_IMPLEMENTATION",
+      "zeroOutputMeaning": "仅该次实际PID/tag/priority/当前可访问缓冲及参数组合返回0字节；不能证明无恢复、无Native调用、无活动任务或已终态",
+      "causalityLimit": "纯整数破坏时间下界语义不等于它造成零日志；巨大tail行数可能同样覆盖当前缓冲全部匹配项。未记录、缓冲丢失/轮转、筛选/可见性等替代解释均未排除，不挑一种当根因"
+    },
+    "hostRunnerInitialFailure": "host-runner-01保留FileNotFoundError：错误查找preparation下scope review；该失败不提供设备事实，不称业务RED；有效设备receipt来自后续运行",
+    "verdict": "当前进程身份有限成立；日志epoch范围门不成立，恢复终态/idle仍UNKNOWN"
+  },
+  "window03ScopeReview": {
+    "decision": "PASS_BOUNDED_SINGLE_READONLY_TIME_FORMAT_CORRECTION_SCOPE_0C_0R",
+    "criticalCount": 0,
+    "requiredCount": 0,
+    "directory": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-03",
+    "purpose": "仅一次独立只读窗口纠正日志时间参数语义；不是保证恢复日志、无限重采或原窗口追认",
+    "sourceReuse": "10/19已真实成功capture的-T 1792403680.000格式；其原始capture SHA EDA2E44E1CCD95C76130328568B9D96250E5FA603D47C253A147CFDBFF0C7CCB保留。新值固定1792482821.000，PID固定本次已验证55760",
+    "approvedLogArgv": [
+      "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+      "-s",
+      "100.66.1.2:5556",
+      "logcat",
+      "-d",
+      "-v",
+      "epoch",
+      "-T",
+      "1792482821.000",
+      "--pid=55760",
+      "SmbRecovery:I",
+      "*:S"
+    ],
+    "gates": [
+      "root于首读前固定本窗口独立start/deadline，最长180秒；每命令<=15秒，日志总<=65536，原预算永久消耗",
+      "首末严格核同PID55760/startTicks6527092/四UID10100/精确cmdline is.xyz.mpv/原boot；任何不符即UNKNOWN，不重启或改成另PID重采",
+      "使用1792482821.000精确字符串；核实际argv、exit0、无timeout、无parser warning/usage、无stdout/stderr截断；不只信派生metadata",
+      "有日志时核epoch行结构、PID/tag/priority、有限时间范围；未识别行/区间不明保留UNKNOWN。零日志只记筛选无可用记录，不要求额外补采至有日志",
+      "日志取历史下界的读回事实只属于新窗，不能追认原BOOT的fresh准入/180秒终态。首错停止；若仍零不自动开第四窗碰碰运气"
+    ],
+    "forbidden": "无Launcher/安装/停止/清log/额外tag/maps/ABI/marker/Native/Instrumentation/SMB探测；不改App或开发新通用capture框架",
+    "executionByReviewer": "NOT_RUN"
+  },
+  "nextMarkerDiagnosisNecessaryGates": [
+    "另建phaseTwo精确拟稿、作者外审核、Local C4和新C5；旧9073诊断冻结不能接纳55760参数，BOOT与window02/03都不授予附加",
+    "新冻结只绑定fresh存在的PID/startTicks/boot/user0/精确UID10100与原四条上界、ABC6/config/key/lock/Registry实际摘要及来源；若fresh仍精确四条，保留现有固定4/583/四摘要，不为预想0–3场景开发通用判定平台",
+    "最小实现仅把进程准入改为真实PID+startTicks严格相等并复核boot/UID，外部不可变manifest钉exact值/source/hash/nonce/deadline；实际共用纯函数需Host行为测试PID复用/错误ticks/boot/UID/无效参数，不能改字面PID后套旧审或削弱身份检查",
+    "必须有本App旧批次已结束、无未闭合Native调用/活动用户任务的可信依据；零日志不是idle或批次终态。证据仍不足则该设备准入UNKNOWN；不新增全NASidle硬门",
+    "新来源Kotlin/受影响测试、标准test APK任务图/实际构建/Manifest/DEX/签名/唯一wrapper及来源后验、作者外0C0R均完成；未变Native可保留原有限核心证据，namespace/ABI/父级/真实实例加载仍不能提前PASS",
+    "附加前后及过程中fresh核同一现存进程、原App/Native文件与maps dev/inode/bias；显式--no-restart/user0/精确component，实际MpvApp/Registry/DAO借用、classloader parent、NOLOAD factory/vtable/析构及同libc++实例守门不能删",
+    "marker授权摘要/HMAC校验前零temp/final/backup访问、2MiB上限、temp零pread、只读flags、D再C、close/wipe/deadline、禁止初始化/恢复/新App和无fallback均保持；任何缺门不进入marker I/O"
+  ],
+  "originalWindow": "原BOOT fresh语义未证/终态UNKNOWN维持；window02不追认，window03也不得追认",
+  "actualMarkerRead": "NOT_RUN",
+  "r1TypedJniS2": "NOT_PASSED",
+  "gatedCandidateSha": "NOT_CREATED",
+  "reviewerActions": "只读本地源/原始证据与官方AOSP文档，写本机器JSON；无ADB/实现/Git/测试/正式文档编辑",
+  "evidenceBindings": [
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/final-pid-query-01.json",
+      "bytes": 728,
+      "sha256": "ED862E8FABD448A4592446685246D6D8A45820DBB3414FBFDA5BB932EDF575AC"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/final-pid-query-01.stderr.bin",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/final-pid-query-01.stdout.bin",
+      "bytes": 23,
+      "sha256": "28520B1B60EE8684EA429FF893A0E878587DC0913AA7AC10E09133F2FC6A78C7"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/final-process-identity-01.json",
+      "bytes": 911,
+      "sha256": "1774539A6E5F3660DD1FCE73FC14DE601599FAC0F282B8D818A67AF260F83138"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/final-process-identity-01.stderr.bin",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/final-process-identity-01.stdout.bin",
+      "bytes": 582,
+      "sha256": "56E30B7070DCC9490E3DE080288678918B8E9063746B17883CADD9F7D52DA3E7"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/host-runner-01.stderr.bin",
+      "bytes": 701,
+      "sha256": "DA67C33CF9772C4390D326994D324A4DA02EA8CAF9F0F0468941A3130C529E7E"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/host-runner-01.stdout.bin",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/host-runner-02.stderr.bin",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/host-runner-02.stdout.bin",
+      "bytes": 269,
+      "sha256": "7CC65D8AE0AF7FCA0FE29FB5181EF383946721415FBCCF13FB46F8DD3401CEFC"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/pid-query-01.json",
+      "bytes": 1233,
+      "sha256": "1C4BBCF4DB25A56FF5FF253B8A0681D3A176D18A52687896897EC0A4A4CA0A20"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/pid-query-01.stderr.bin",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/pid-query-01.stdout.bin",
+      "bytes": 23,
+      "sha256": "28520B1B60EE8684EA429FF893A0E878587DC0913AA7AC10E09133F2FC6A78C7"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/process-identity-01.json",
+      "bytes": 911,
+      "sha256": "89F1FEFCB70C6949FD21C6DF0BE72ACB8DCB39E7747301BD88B7A03DCA430BB7"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/process-identity-01.stderr.bin",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/process-identity-01.stdout.bin",
+      "bytes": 582,
+      "sha256": "3DE49EB116ACB67FC3E0E801A2E6D57F3C296D63C1CEFEA82770F465DB4E286F"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/readonly-window-summary-01.json",
+      "bytes": 733,
+      "sha256": "7A0DE923DA2E5824E546FEFDA1711BAB55128E00B340242E310DAA55D2C63886"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/smb-recovery-logcat-01.bin",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/smb-recovery-logcat-01.json",
+      "bytes": 1058,
+      "sha256": "875D246390725A809BD92863C654857AE528A616AE68A726457CF3A47D98B4DE"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/smb-recovery-logcat-01.stderr.bin",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/preparation/readonly-window-02-go.json",
+      "bytes": 1845,
+      "sha256": "C899F3E4E22088B55500C43BD23F8EEE31D184E3A67FA5C3A6E69F9635D67EC9"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-process-rebind-review/readonly-window-02-scope-independent-review-01.json",
+      "bytes": 6832,
+      "sha256": "11513248040C2A893BEFD3E00C893D448FDDDAFDE6BDE4BF67C7A2A84335D7EA"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-process-rebind-review/boot-runtime-window-adjudication-03.json",
+      "bytes": 20178,
+      "sha256": "0D78696F775F472939E64BAAE1720EA1948A2C772DF3A60C5CC3EDF959274540"
+    },
+    {
+      "path": "tmp/data/delivery-20261019/r1-install-recovery-5556-20261019-01/logs/postlaunch-smbrecovery-pid9073-epoch1792403680.capture.json",
+      "bytes": 435,
+      "sha256": "EDA2E44E1CCD95C76130328568B9D96250E5FA603D47C253A147CFDBFF0C7CCB"
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+      "bytes": 17414,
+      "sha256": "C9EFEFD97324B70B89A5655D611E84B11513DAF0218AD2A5999B4008B6E2907C"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-19-r1-retained-readonly-diagnosis-plan.md",
+      "bytes": 12209,
+      "sha256": "7E6953A6C0FA5A8FD9F0B10FB12131CAA555E1D3415725B2B345A40905DF1DE4"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-process-rebind-plan/normal-boot-and-conditional-diag-rebind-proposed-v2.json",
+      "bytes": 16559,
+      "sha256": "5B8E3E104D201E38FB675F86D0575B08010A60E5964BBF7437B60D8791562800"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/attempt-consumed.json",
+      "bytes": 871,
+      "sha256": "60D21AEAA303F34C5388088C504337994293DF2F8D982FFF6ADC206C4728CDAB"
+    }
+  ]
+}

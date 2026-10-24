@@ -1,0 +1,87 @@
+{
+  "utc": "2026-10-21T15:53:41.3881158Z",
+  "status": "READ_ONLY_PREPARATION_NOT_ADMISSION",
+  "beforeManifestSha256": "9974D28EE47E90334D47D4D0F52AC37EFA95D7462E4449445FCECD418B02F9B6",
+  "allMatch": true,
+  "checks": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "expected": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "current": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "preservedCopy": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextSaveCoordinator.kt",
+      "expected": "D7E75C439DE25D9D65C229B9959D7F666CDBAC3CDD75C78F992DEFDC1A1F8E03",
+      "current": "D7E75C439DE25D9D65C229B9959D7F666CDBAC3CDD75C78F992DEFDC1A1F8E03",
+      "preservedCopy": "D7E75C439DE25D9D65C229B9959D7F666CDBAC3CDD75C78F992DEFDC1A1F8E03",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+      "expected": "F0540F4C8A2670535B94E708729766CA10D4B7993B7E585895952090F8EB1166",
+      "current": "F0540F4C8A2670535B94E708729766CA10D4B7993B7E585895952090F8EB1166",
+      "preservedCopy": "F0540F4C8A2670535B94E708729766CA10D4B7993B7E585895952090F8EB1166",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.h",
+      "expected": "59055BB3C02718C1317E5DD8320D5932A4574C6B1712B54D6BDE99A6223F62C4",
+      "current": "59055BB3C02718C1317E5DD8320D5932A4574C6B1712B54D6BDE99A6223F62C4",
+      "preservedCopy": "59055BB3C02718C1317E5DD8320D5932A4574C6B1712B54D6BDE99A6223F62C4",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/main.cpp",
+      "expected": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "current": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "preservedCopy": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp",
+      "expected": "7E622D47D1410AA22F113B79FA8BB8EC2F8AC59BBD7153D0CC49FBCFE7A7CB02",
+      "current": "7E622D47D1410AA22F113B79FA8BB8EC2F8AC59BBD7153D0CC49FBCFE7A7CB02",
+      "preservedCopy": "7E622D47D1410AA22F113B79FA8BB8EC2F8AC59BBD7153D0CC49FBCFE7A7CB02",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+      "expected": "0EDEF220BD8361ECCE915CF573FECC614E73DDB23B73621C9B150F96DA128504",
+      "current": "0EDEF220BD8361ECCE915CF573FECC614E73DDB23B73621C9B150F96DA128504",
+      "preservedCopy": "0EDEF220BD8361ECCE915CF573FECC614E73DDB23B73621C9B150F96DA128504",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt",
+      "expected": "E696D24AD1F40B964BAAAA0A56EE601B3302254F5EBDF706E0F2BCAD06D0DCFE",
+      "current": "E696D24AD1F40B964BAAAA0A56EE601B3302254F5EBDF706E0F2BCAD06D0DCFE",
+      "preservedCopy": "E696D24AD1F40B964BAAAA0A56EE601B3302254F5EBDF706E0F2BCAD06D0DCFE",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt",
+      "expected": "6E51885C4FDBE1123DD77243A10BD12B5CC793DE60A91841D9459B7D6043CCC1",
+      "current": "6E51885C4FDBE1123DD77243A10BD12B5CC793DE60A91841D9459B7D6043CCC1",
+      "preservedCopy": "6E51885C4FDBE1123DD77243A10BD12B5CC793DE60A91841D9459B7D6043CCC1",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt",
+      "expected": "6709C23D691BB366AAB9C3FED6447D2A66B304DABE0D56D25881794503F6046F",
+      "current": "6709C23D691BB366AAB9C3FED6447D2A66B304DABE0D56D25881794503F6046F",
+      "preservedCopy": "6709C23D691BB366AAB9C3FED6447D2A66B304DABE0D56D25881794503F6046F",
+      "matches": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTextRecoveryTest.kt",
+      "expected": null,
+      "current": null,
+      "preservedCopy": null,
+      "matches": true
+    }
+  ],
+  "implementation": "NOT_STARTED",
+  "raw7zLocalGate": "PENDING_FINAL_ANDROID_AND_DOCUMENT_REVIEW"
+}

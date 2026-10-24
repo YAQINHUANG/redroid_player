@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:13:06.989Z" hostname="PC-Qin" time="0.057">
+  <properties/>
+  <testcase name="manifest includes empty directories and sorts by preserved relative path" classname="is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest" time="0.055"/>
+  <testcase name="manifest rejects symlink and unknown wire type before native create" classname="is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

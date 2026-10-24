@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "CORE-S1-TEST-PREPARATION-INDEPENDENT-REVIEW-20261023-V2",
+  "date": "2026-10-23",
+  "revisionHistory": [{"version": "V2", "date": "2026-10-23", "change": "仅复核原R01/R02整改及V3真实VO接线；接纳四短进程入口控制，保留完整Core矩阵NOT_READY。"}],
+  "reviewer": "/root/timeline_seek_completion_plan_sol61_xhigh_1023",
+  "modelRequested": "gpt-6.1-sol xhigh",
+  "independence": "原两R作者外reviewer，未修改helper/C或编写控制测试；本次只新增本JSON。",
+  "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "authority": "Root本轮明确授权两测试闭窗后的R01/R02及V3接线差分复核。",
+  "previousReview": "core-s1-test-preparation-independent-review-v1.json",
+  "sourceBindings": [
+    {"path": "build_assets/mpv_seek_completion/run_core_behavior_tests.py", "bytes": 10479, "sha256": "6bb287eea17f65ea9e9b3dac3d35297f2292ec02dc5223c29ec197f6cb032e41"},
+    {"path": "tmp/data/seek-completion-build/core-s1-test-preparation-01/mpv_seek_completion_core_test.c", "bytes": 23642, "sha256": "3039169276c2cf4777f171c44df67f340b1fa71e4fcea019a8372d2aedbf507e"}
+  ],
+  "identityCheck": "一次核对两当前文件字节/SHA与test-interface-gaps-v2.json一致。High三assets按Root确认及V1已审身份保留，不重读/重哈/重审；未执行helper或编译。",
+  "inputs": ["tmp/data/seek-completion-build/core-s1-test-preparation-01/test-interface-gaps-v2.json", "tmp/data/seek-completion-build/core-s1-test-preparation-01/control-validation-02/summary.json", "同目录四项command/exit/log原件", "两测试文件当前R01/R02及VO相关代码"],
+  "verdict": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "status": "PASS_LIMITED_TEST_PREPARATION_FIX_AND_V3_WIRING",
+    "allOriginalRequiredClosed": true,
+    "meaning": "原两项测试入口问题可关闭，V3接口接线未发现当前范围的确定C/R。只接纳静态准备和四个短进程入口控制，不代表实际Core C已应用/编译、libmpv行为或因果业务RED通过。"
+  },
+  "closureTable": [
+    {
+      "id": "R01",
+      "status": "CLOSED_CODE_AND_ACTUAL_ENTRY_CONTROLS",
+      "locations": ["run_core_behavior_tests.py:49-132", "run_core_behavior_tests.py main first-error记录"],
+      "codeProof": "同一run函数提升到module-level，按总deadline预留2秒清退；normal/nonzero/timeout/spawn-error都经finally CreateNew写exit记录。保PID/自己创建的session组、实际returncode、timedOut、原firstCause traceback、日志及次级cleanup错误；killpg与自然退出竞态不会替换原超时。只探测/清退本Popen创建的组，reap有界，未确认状态以UNKNOWN保留且不能成功继续；main将RunFailure原process记录纳入first-error。",
+      "runtimeProof": "control-validation-02四真实短进程：success0和nonzero7均timedOut=false；sleep超时实际-9且保TimeoutExpired traceback；natural-exit-race为真实子进程先正常退出，再在实际wait边界受控注入迟到TimeoutExpired，最终returncode0但timedOut=true/firstCause仍超时。四项cleanup均OWN_GROUP_GONE_REAPED，有独立command/exit/stdout。",
+      "qualification": "第四例是受控通知时序测试，不是假进程、不声称自然调度必然产生此超时竞态。四例不涉及mpv/SDK，不是业务RED；spawn-error和真实不可回收/权限错误等分支只作静态核对，没有伪称实测。"
+    },
+    {
+      "id": "R02",
+      "status": "CLOSED_CODE_ONLY_REAL_PROTOCOL_EXECUTION_PENDING",
+      "locations": ["mpv_seek_completion_core_test.c:434-454", "mpv_seek_completion_core_test.c:508-519"],
+      "codeProof": "真实command-list确认新能力、mpv_command_async已受理之后，对匹配COMMAND_REPLY先记录实际event/error/userdata/payload，再用check断言error0+payload，违例退出1；不再统一prepare77。缺库、缺符号、ABI不符、新命令不存在或未受理提交仍为准备分类。节点类型/字段合法性继续由原validator判断，不制造回复。",
+      "qualification": "当前新命令尚未实现，不能实际触发新能力协议断言或把unknown command当RED；本次只关闭实现分类缺口，不标该业务用例已运行。"
+    }
+  ],
+  "v3WiringChecks": [
+    {
+      "area": "独立socket/真实字段",
+      "locations": "C:129-195、483-501；helper启动环境",
+      "assessment": "initialize前创建独立VO AF_UNIX SOCK_SEQPACKET socket并设置实际fd，和demux分离；helper清除继承DEMUX/VO gate环境。接收使用MSG_TRUNC检测截断，要求七字段/末尾换行、checked canonical uint64和已知phase/flags位，跟踪实际C/Z voId生命周期。基底owner/incarnation必须0，不推断其属于B。"
+    },
+    {
+      "area": "AF/AR门与原tuple",
+      "locations": "C:198-252",
+      "assessment": "先drain稳定边界，再精确发AF或AR，只有相应F/R且flags256才算实际held。F要求先实际观察同voId/resetCut/frameId的Q/L；R要求原S/B和相同cut/frame0。异常/缺失/不满足严格夹具轨迹均prepare77，不用target或最新值填缺失观察。当前仅尝试有界普通seek夹具，不声称覆盖所有合法排队/重复frame/多RESET交错。"
+    },
+    {
+      "area": "真实返回/清退观察范围",
+      "locations": "C:232-252",
+      "assessment": "收到held后立即发R，避免在gate持有期同步等公开属性；随后按同原tuple等d/V/v/K/f或r。f必须原分支flags2且非drop，flags4 driver transfer明确NOT_READY，不能当retired；这些只是原局部调用/引用清退观察，不等于current/repeat/driver-retained/整个VO静默，更不是本请求physicalSettled。"
+    },
+    {
+      "area": "夹具选项和因果边界",
+      "locations": "C:496-520",
+      "assessment": "video-latency-hacks=yes仅用于owned null VO Host夹具到达实际queued-origin draw；不修改App缓存/硬解/config策略。普通Q/P/D/E和VO F/R轨迹都仍未实际执行；新输出文案明确NO_OWNED_COMPLETION，完整B/C因果RED、counter、cancel/destroy/EOF/continuation/cache仍NOT_READY，未把两个独立trace等同已完成归属证明。"
+    },
+    {
+      "area": "原协议validator",
+      "assessment": "12key/9outcome/24reason、十进制ID范围/高位userdata、NONE/FLAG/finite/MP_NOPTS及交叉字段沿V1已核实现；本次无schema变更。尚未向真实producer运行，不能把validator存在称作所有边界已覆盖。"
+    }
+  ],
+  "actualControlLedger": [
+    {"name": "success", "returncode": 0, "timedOut": false, "stdout": "control-success", "cleanup": "OWN_GROUP_GONE_REAPED"},
+    {"name": "nonzero", "returncode": 7, "timedOut": false, "stdout": "control-nonzero", "cleanup": "OWN_GROUP_GONE_REAPED"},
+    {"name": "timeout", "returncode": -9, "timedOut": true, "stdout": "control-timeout-start", "firstCause": "TimeoutExpired", "cleanup": "OWN_GROUP_GONE_REAPED"},
+    {"name": "natural-exit-race", "returncode": 0, "timedOut": true, "stdout": "natural-exit-real-child", "firstCause": "controlled late TimeoutExpired at real wait boundary", "cleanup": "OWN_GROUP_GONE_REAPED"}
+  ],
+  "preservedDomains": {
+    "materializerV2": "沿既有0R及未变身份，不重审；测试helper不由其调用。",
+    "v3PatchAndLock": "沿V1分域0C0R0O，未改：patch4eb6a1e1760d9f1d63713c43d61b355810863b1578a64cd51625056d0c7abf14、lockd4835b6911f942b2eae2506f26686ba8adc9f5bd3fba12603b395f9cf380db71。",
+    "preparationDesign": "不重审原D01/D03/VO设计或给新能力成功机制授权。V1报告/旧gaps/旧控制结果原样保留。"
+  },
+  "remainingBoundaries": {
+    "actualAppC": "NOT_WRITTEN",
+    "coreCompileLink": "NOT_RUN_BY_THIS_REVIEW_OR_THESE_CONTROLS",
+    "coreHostBusinessRed": "NOT_RUN",
+    "completeCausalMatrix": "NOT_READY",
+    "newCommandAndCounterSeeds": "NOT_READY_NOT_IMPLEMENTED",
+    "androidJni02ABC_D06Device": "NOT_ACCEPTED_BY_THIS_REVIEW",
+    "heavy": "Root另按冻结源/GO/资源与单heavy门派发六依赖及21步构建；本报告未启动或新授重任务。实际编译/未知命令/缺符号失败仍分别记准备结果，不能冒充RED。"
+  },
+  "reviewerActions": "只读两当前源/必要入口控制原件及gaps-v2，一次两文件身份核对；只新增本JSON，未执行控制/编译/Host或改源码/MD/第三方/Git/设备。",
+  "findings": [],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "finalAcceptance": "NOT_GRANTED"
+}

@@ -116,19 +116,18 @@ class TimelineStripView @JvmOverloads constructor(
 
     private val bmpDstRect = RectF()
 
-    // 深色玻璃胶片色板（原型 --glass / --bad）；视频 Surface 仍为黑底。
-    private val rulerBgPaint = Paint().apply { color = Color.parseColor("#C81C1C1A") }
+    // 背景只覆盖已有信息，不遮挡空槽与条带间隙。
     private val rulerBaselinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#66FFFFFF")
         strokeWidth = dp(1f)
         style = Paint.Style.STROKE
     }
-    private val trackBgPaint = Paint().apply { color = Color.parseColor("#4D000000") }
     private val slotEmptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#662C2C2A")
         style = Paint.Style.FILL
     }
-    private val slotGapPaint = Paint().apply { color = Color.parseColor("#99000000") }
+    private val labelBgPaint = Paint().apply { color = Color.parseColor("#CC2C2C2A") }
+    private val labelBgRect = RectF()
     private val majorTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#E6FFFFFF")
         strokeWidth = dp(1f)
@@ -323,12 +322,14 @@ class TimelineStripView @JvmOverloads constructor(
         val metrics = measurementMetrics
         val trace = measurementTrace
         lastActualRenderer = resolution.actualRenderer
-        if (resolution.actualRenderer == TimelineActualRenderer.RENDERNODE_B_UNAVAILABLE) {
-            metrics?.recordModeDrift()
-        }
         val frameStart = if (metrics != null) metrics.beginFrame() else TimelineMetrics.NO_FRAME_START
         trace?.begin(TimelineTraceSection.FRAME)
         try {
+            if (frameStart != TimelineMetrics.NO_FRAME_START &&
+                resolution.actualRenderer == TimelineActualRenderer.RENDERNODE_B_UNAVAILABLE
+            ) {
+                metrics?.recordModeDrift()
+            }
             super.onDraw(canvas)
             if (!resolution.drawContent) return
             val m = model ?: return
@@ -344,9 +345,7 @@ class TimelineStripView @JvmOverloads constructor(
             val filmTop = rulerH
             val filmBottom = height.toFloat()
 
-            canvas.drawRect(0f, 0f, width.toFloat(), rulerH, rulerBgPaint)
             drawRuler(canvas, m, rulerH, compact = miniMode)
-            canvas.drawRect(0f, filmTop, width.toFloat(), filmBottom, trackBgPaint)
             drawFilmstrip(canvas, m, filmTop, filmBottom)
             drawPlayhead(canvas, m, rulerH, filmBottom)
         } finally {
@@ -382,6 +381,11 @@ class TimelineStripView @JvmOverloads constructor(
                         if (label != lastLabelText) {
                             val tw = textPaint.measureText(label)
                             val lx = (x - tw / 2f).coerceIn(dp(2f), width - tw - dp(2f))
+                            labelBgRect.set(
+                                lx - dp(2f), labelBaselineY + textPaint.ascent() - dp(1f),
+                                lx + tw + dp(2f), labelBaselineY + textPaint.descent() + dp(1f)
+                            )
+                            canvas.drawRoundRect(labelBgRect, dp(2f), dp(2f), labelBgPaint)
                             canvas.drawText(label, lx, labelBaselineY, textPaint)
                             lastLabelX = x
                             lastLabelText = label
@@ -444,10 +448,7 @@ class TimelineStripView @JvmOverloads constructor(
                 )
                 bmpDstRect.set(fit.left, fit.top, fit.right, fit.bottom)
                 canvas.drawBitmap(bmp, null, bmpDstRect, null)
-            } else {
-                canvas.drawRect(slotRect, slotEmptyPaint)
             }
-            canvas.drawRect(content.right, content.top, right, content.bottom, slotGapPaint)
         }
     }
 

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "runId": "product-host-03",
+  "createdLocalDate": "2026-10-24",
+  "freezeReferences": [
+    "C5-ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-32db9a04-V1",
+    "C5-ARCHIVE-MISSING-PASSWORD-FIX-20261023-32db9a04-V1"
+  ],
+  "purpose": "多卷ZIP kpidName最小修复 + Auth source-OPEN相位整改 + 多卷CJK basename回归的真实GREEN验证",
+  "command": "bash <snapshot>/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh --filter archive_inspect",
+  "environment": {
+    "snapshot": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-03/snapshot",
+    "inputRoot": "NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT=<同snapshot>",
+    "inputLock": "22输入文件（zip-reference-02 + delivery-20261021 fixtures）与product-host-02逐字节一致（sha256清单diff为空）"
+  },
+  "sourceIdentity": {
+    "archive_7zip_bridge.cpp.sha256": "81ceab1118f3c9577a09335ee4747dbfb3913bdefdd26483aade22d5f202fa7e（含kpidName修复，CRLF工作区版本）",
+    "archive_inspect_test.cpp.sha256": "f6cda7c89b742922a35135a50690014e292adfc72db8fc0d48f65783a3fc16bd（含source-OPEN注入与CJK回归，LF）",
+    "run_archive_host_tests.sh": "b3bdbfb0d2601e8d481d39676fcabaf86abcaaad172184afb0255823855dc289（未改）"
+  },
+  "result": {
+    "exitCode": 1,
+    "elapsedSeconds": 44,
+    "matrix": {"PASS": 27, "FAIL": 1, "NOT_RUN": 5, "cases": 32},
+    "firstFailure": {
+      "id": "rar5-stored-control/positive",
+      "actual": "FORMAT_INSPECT source=media/rar5-vols.part1.rar code=103 entries=0 volumes=0",
+      "expected": "inspect=0 继而真实解码两文件完整bytes"
+    },
+    "notRun": ["rar5-stored-control/missing-volume", "rar5-stored-control/damaged-volume", "rar5-stored-control/cancel", "rar5-stored-control/conflict", "rar5-stored-control/foreign", "AUTH_FOCUS 12项全部", "MULTIVOLUME_CJK_BASENAME"]
+  },
+  "multivolumeZipFixVerified": {
+    "status": "REAL_GREEN",
+    "evidence": "F-Z02全八项PASS：positive（完整3文件bytes/CRC/SHA/目录/身份/句柄/read_open计数）、missing-password(100)、wrong-password(101)、missing-volume(102)、damaged-volume、cancel(12)、conflict(15)、foreign(4)",
+    "regression": "F-Z01六项、F-R01七项、F-R02七项全部保持PASS；inspect56身份、RAW、A类、EXTRACTION矩阵在main前置顺序全部执行通过（无断言失败）"
+  },
+  "newFinding": {
+    "id": "AF-RAR5-HANDLER-MATCH-01",
+    "severity": "产品缺陷：RAR5归档永远无法选中handler",
+    "rootCauseStaticEvidence": [
+      "third_party/7zip/CPP/7zip/Archive/Rar/Rar5Handler.cpp:3399-3403 REGISTER_ARC_I(\"Rar5\", \"rar r00\", NULL, 0xCC, kMarker, 0, kFindSignature, NULL)",
+      "third_party/7zip/CPP/7zip/Archive/Rar/RarHandler.cpp REGISTER_ARC_I(\"Rar\", \"rar r00\", NULL, 3, kMarker, 0, kFindSignature, NULL)",
+      "archive_7zip_bridge.cpp handler_name_matches: lower_ascii(name)==format 精确匹配；archive_format_for_path对.rar/.partN.rar/.rNN返回\"rar\"",
+      "open_archive遍历中无任何handler满足lower_ascii(name)==\"rar\"命中\"Rar5\"，循环终止返回ARCHIVE_EXTRACT_UNSUPPORTED_FORMAT=103"
+    ],
+    "whyNotSeenBefore": "product-host-02首错在F-Z02/positive即停，rar5-stored-control为NOT_RUN；本修复闭合F-Z02后矩阵推进首次到达该例",
+    "rar3HandlerBehaviorOnRar5File": "CInArchive::Open读marker后memcmp失败且searchHeaderSizeLimit为null仍FindSignatureInStream，最终CheckHeaderCrc失败返回S_FALSE，不请求密码、不触发卷错误",
+    "candidateFixDirection": "1) handler_name_matches对format==\"rar\"额外接受\"rar5\"；2) open_archive对open失败且无密码/取消/卷错的候选改为continue试下一handler，循环外保持UNSUPPORTED_FORMAT兜底。密码/取消/卷错误优先级不变；zip/7z仍单handler无行为变化",
+    "authorization": "超出X-ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX范围；须新计划+作者外独立审核+C4/C5后实施"
+  },
+  "authPhaseCorrection": {
+    "status": "IMPLEMENTED_NOT_YET_EXERCISED",
+    "note": "remote-network-first已改为精确source OPEN注入（fail_read_open_path），但Auth12因rar5首错全部NOT_RUN，待RAR5修复后同源验证；不能声称Auth整改已验证"
+  },
+  "preservedEvidence": "product-host-02原6P/1F/25NR结论与host.log保留不动；本run不倒填历史",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

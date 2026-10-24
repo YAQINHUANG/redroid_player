@@ -1,0 +1,15 @@
+{
+  "exitCode": 1,
+  "counts": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sourceFiles": 1931,
+  "sourceUnchanged": "PENDING_WINDOWS_POST_HASH",
+  "packageUnchanged": true,
+  "mirrorUnchanged": true,
+  "endEpoch": 1792758682.922427,
+  "status": "FAILED_REQUIRES_CLASSIFICATION"
+}

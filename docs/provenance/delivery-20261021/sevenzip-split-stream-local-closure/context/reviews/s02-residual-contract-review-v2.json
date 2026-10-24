@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "reviewedAtUtc": "2026-10-21T15:03:34.930830+00:00",
+  "reviewer": {
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "testAuthor": false
+  },
+  "verdict": "APPROVE_NARROW_S02_TEST_CONTRACT_CORRECTION_0C_0R_RUNTIME_PENDING",
+  "countsForProposedCorrection": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0
+  },
+  "priorRecord": {
+    "path": "tmp/data/delivery-20261021/sevenzip-split-stream/s02-residual-contract-review-v1.json",
+    "sha256": "434D869458D062EB4FAF58A1B08FC6F9461CD89ED209EA8ED03D65DC4B6F0B5E"
+  },
+  "priorOriginalPreserved": true,
+  "evidence": {
+    "run": "h2-diagnostic-04",
+    "classification": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-diagnostic-04/classification.json",
+      "sha256": "FB0FF5B059E49A544DE2C7D3DEF10F91C14624CE81BAF50A12E09BC90FA8F857"
+    },
+    "hostLog": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-diagnostic-04/host.log",
+      "sha256": "6A03D83FDA98F1EE07F157524BF3BB6D7F882032AD763AF4B6D2587A52A7B164"
+    },
+    "execution": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-diagnostic-04/execution-result.json",
+      "sha256": "C65BF6DB3ADF12F867ACAF433E11B8319EECB454C3AD322FF33B6DE0B8238C26"
+    },
+    "caseLedger": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-diagnostic-04/case-ledger.json",
+      "sha256": "7554C683AD7715E643F53FC52303CC10537DDFAD2DE989B8D84F5F07BF857A2B"
+    },
+    "sourceManifest": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-diagnostic-04/source-before.json",
+      "sha256": "952493DF606FFF751CC7263992BF089160377B2CB1EEC30BDAF919FDDC20A4CD"
+    }
+  },
+  "actual": {
+    "hostExitCode": 134,
+    "outerExitCode": 1,
+    "code": 107,
+    "codeName": "ARCHIVE_EXTRACT_CRC_FAILED",
+    "committedItems": 4,
+    "committedBytes": 5,
+    "residuals": [
+      {
+        "path": "output/空目录",
+        "statCode": 0,
+        "exists": true,
+        "type": 2,
+        "index": 24,
+        "storage": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "size": 0
+      },
+      {
+        "path": "output/中文",
+        "statCode": 0,
+        "exists": true,
+        "type": 2,
+        "index": 23,
+        "storage": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "size": 0
+      }
+    ],
+    "outputFilesFromLog": [
+      {
+        "path": "output/empty.txt",
+        "bytes": 0
+      },
+      {
+        "path": "output/note.txt",
+        "bytes": 5
+      },
+      {
+        "path": "output/stranger.txt",
+        "bytes": 3
+      }
+    ],
+    "priorProtectionAssertion": "old bytes/full identity/no guard violation/handles0已越过，随后1495原residual.empty断言失败",
+    "result": "诊断失败终止，不是GREEN"
+  },
+  "contractRuling": {
+    "classification": "SPECIFIC_TEST_EXPECTATION_OVERCONSTRAINS_EXISTING_PROTECTED_DIRECTORY_RESIDUAL_AND_PARTIAL_COMMIT",
+    "productRequiredForThisObservedResidual": "NONE_ESTABLISHED；没有找到违反冻结合同的确切行为。不能只因residual非空制造生产bug或放宽guard。",
+    "basis": [
+      "生产原单文件abort在已提交状态保留committed；冻结plan明确保留partial-commit，不要求全任务原子或结束后推翻已提交项。",
+      "原目录cleanup在原身份guard仍持有时尝试rmdir，失败精确入残留账本；fake对持有目录拒绝删除。现两残留是本夹具两个合法目录，未见未知路径或文件残留。",
+      "旧identity保护用例已承认目录残留可报告；当前CRC107与坏数据文件未提交、两个小文件及两个目录计4items/5bytes的结构相容。后者是计数与观察的一致解释，不替代完整内容断言。"
+    ],
+    "rmdirEvidenceLimit": "本次原日志没有逐rmdir调用返回事件；持guard拒删机制来自已核静态链，不能把FILE_IN_USE10冒写为04逐调用实测。无需为此改安全语义。",
+    "bytesEvidenceLimit": "04 EXTRACTION_AFTER_FILE仅记录长度；新增note等完整bytes检查在原失败assert之后未到达，故完整字节匹配须由05强断言实际验证，不能从expected填观测或追认04已PASS。"
+  },
+  "approvedMinimumTestCorrection": {
+    "scope": "仅当前S02 kind2固定LZMA2无密码五卷故障输入的extract失败分支；不泛化为其他失败允许任意残留。",
+    "strictAssertions": [
+      "实际result.code严格CRC_FAILED107；实际committed_items严格4、committed_bytes严格5。",
+      "实际residual_paths.size严格2且构造集合后仍size2；集合恰为output/空目录与output/中文，无重复/未知path。",
+      "两目录均对应本请求真实directory source/target，target.expected为ABSENT；本次reset之后mkdir_calls严格2。返回时stat为真实存在目录，identity_available、非零且互不重复index、合法root storage、size0及可信时间字段；不得从expected构造actual。",
+      "返回时新增目录集合只为这两目录；新增普通文件集合只为output/empty.txt与output/note.txt，逐vector全字节等fixture.expected，不只长度。任何额外路径/未知目录、临时或备份文件、output/中文/数据.bin均拒绝。",
+      "保留全部原source/卷/stranger bytes及index/storage/size/mtime/ctime、no guard violation、handles0检查；先验证实际观察，再输出PASS，不删除实际残留来迎合断言。",
+      "其它成功与失败用例保留原期待，不改Native/SDK/transaction/rmdir/guard、不把残留清空，不添加恢复或全任务原子事务。"
+    ],
+    "decision": "提议是把与现有合同冲突的全局empty假设换成该固定输入的更精确保护断言，具备可实施0R；实际新测试内容与05结果仍需独立绑定。"
+  },
+  "pending": {
+    "testCorrection": "由Root授权medium实施，本审核未改源码",
+    "05": "NOT_RUN_BY_REVIEWER；等待真实终态",
+    "fullByteComparison": "PENDING_05_ACTUAL_ASSERTIONS",
+    "completeTestSuite": "NOT_ACCEPTED_BY_THIS_RULING",
+    "fullNativeJVMQaDebug": "NOT_ESTABLISHED",
+    "candidateRcFinal": "BLOCKED"
+  },
+  "reviewerActions": "只读04原始诊断及冻结残留/partial-commit合同，唯一新增v2 JSON；v1/03/04原件未改，未heavy/源码/MD/Git/设备/Graph操作。"
+}

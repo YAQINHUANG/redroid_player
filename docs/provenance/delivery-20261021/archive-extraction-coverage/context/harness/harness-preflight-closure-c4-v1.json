@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T13:49:59.0809248Z",
+  "scope": "X-ARCHIVE-EXTRACTION-COVERAGE-20261021-V3",
+  "freeze": "C5-ARCHIVE-EXTRACTION-COVERAGE-20261021-V3",
+  "supplementTo": "harness-abi-and-measurement-c4-v1.json",
+  "supplementToSha256": "047415BD1D5116DD735AA4583AAE616FCA58C0A78B61F35D45777FDF9A6DA6D0",
+  "sourcePreflight": "AUTHOR_OUTSIDE_MAIN_REVIEW_COMPLETED",
+  "staticClosed": [
+    "C/C++ SDK Z7_ST consistency",
+    "fixtures and independent reference persisted before decode, not prelabelled VALIDATED",
+    "all protected source/foreign bytes and true object identity/stat assertions",
+    "UBSan halt_on_error=1, ASan/leak intact"
+  ],
+  "lastSameRequired": "A-S02外层首次inspect后且任何分支/helper reset前，立即断言no_mutations、原bytes/真实身份保持、无guard违规、handles0，验证该独立inspect完整观测后helper才能开启下一次独立调用测量",
+  "minimalPatch": "只补该断言，不新增框架/不改生产SDK/不重构helper；保持已审两文件scope",
+  "baseTestSha256": "030269D72F25F31FDDFFD57CFF735B12D774251E210D458AE8C2EE5EDF5F988A",
+  "baseRunnerSha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331",
+  "rootDecision": "LAST_MINIMAL_ASSERTION_PATCH_THEN_NEW_RUN03_ADMITTED",
+  "authorOutsideAssessment": "补这一条后可发run03；其他无新增Critical/Required。只源码预检，runtime未知",
+  "runRule": "补断言后记录最终hash，fresh资源>=4GiB，新的source/ZIP/mirror单heavy run03；首错停并保全真实bytes/日志，不修改run01/02旧结果",
+  "devices": "NOT_RUN",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

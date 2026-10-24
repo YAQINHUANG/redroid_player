@@ -1,0 +1,99 @@
+{
+  "status": "PASS_FIXED_PROFILE_REFERENCE_ONLY_NOT_PRODUCT",
+  "EOCD": {
+    "onDisk": 3,
+    "cdStartDisk": 0,
+    "disk": 0,
+    "cdOffset": 164101,
+    "cdSize": 200,
+    "totalEntries": 3,
+    "actualCdCounts": [
+      3
+    ]
+  },
+  "limits": "仅两组三普通文件固定profile；不证明目录跨盘/一般ZIP互操作/原三卷/产品",
+  "directorySet": [],
+  "passwordUtf8Hex": "e6b58be8af95e5af86e7a081e794b2",
+  "inputUnchanged": true,
+  "volumes": [
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z01\\raw\\single.zip",
+      "bytes": 164323,
+      "sha256": "5c8fc8c7e6dff78368f35b36928d515e5a8b8c874c97d92cc646c23c171b4f49"
+    }
+  ],
+  "files": [
+    {
+      "fullCipherHmacMatched": true,
+      "method": 99,
+      "allPlaintextBytesMatched": true,
+      "verifierMatched": true,
+      "localOffset": 0,
+      "centralDisk": 0,
+      "bytes": 25,
+      "AES": "AE2/AES256/STORE",
+      "crc32": "275846d0",
+      "dataRanges": [
+        {
+          "bytes": 53,
+          "offset": 51,
+          "disk": 0
+        }
+      ],
+      "saltHex": "aa31ed27ea6366a34e642f686df411be",
+      "localDisk": 0,
+      "AE2ZipCrc": 0,
+      "flags": "0801",
+      "name": "中文.txt",
+      "sha256": "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4"
+    },
+    {
+      "fullCipherHmacMatched": true,
+      "method": 99,
+      "allPlaintextBytesMatched": true,
+      "verifierMatched": true,
+      "localOffset": 104,
+      "centralDisk": 0,
+      "bytes": 0,
+      "AES": "AE2/AES256/STORE",
+      "crc32": "00000000",
+      "dataRanges": [
+        {
+          "bytes": 28,
+          "offset": 154,
+          "disk": 0
+        }
+      ],
+      "saltHex": "fa15b89aae1a480c6147816d7bb44068",
+      "localDisk": 0,
+      "AE2ZipCrc": 0,
+      "flags": "0801",
+      "name": "empty.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "fullCipherHmacMatched": true,
+      "method": 99,
+      "allPlaintextBytesMatched": true,
+      "verifierMatched": true,
+      "localOffset": 182,
+      "centralDisk": 0,
+      "bytes": 163840,
+      "AES": "AE2/AES256/STORE",
+      "crc32": "33715c17",
+      "dataRanges": [
+        {
+          "bytes": 163868,
+          "offset": 233,
+          "disk": 0
+        }
+      ],
+      "saltHex": "d5579661b15d4174f5f2636eda5b6beb",
+      "localDisk": 0,
+      "AE2ZipCrc": 0,
+      "flags": "0801",
+      "name": "binary.bin",
+      "sha256": "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea"
+    }
+  ]
+}

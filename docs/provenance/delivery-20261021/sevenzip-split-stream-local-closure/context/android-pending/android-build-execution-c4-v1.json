@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T15:00:03.1538978Z",
+  "scope": "X-7Z-SPLIT-STREAM-20261021-V1",
+  "freezeReference": "C5-7Z-SPLIT-STREAM-20261021-V1",
+  "classification": "LOCAL_C4_EXECUTION_ENVIRONMENT_MAPPING_ONLY",
+  "state": "CONDITIONAL_NOT_RUN",
+  "prerequisites": [
+    "Exact final production/test source lock; target all cases GREEN",
+    "Complete existing Native Host all targets GREEN",
+    "Related five QA JVM classes GREEN",
+    "Fresh available physical memory >=4GiB; one heavy process only"
+  ],
+  "originalBuildEntry": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+  "originalBuildSha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC",
+  "mapping": "Reuse the existing exact nativeScript block and its real flags, seam/sentinel checks, same-filesystem publish and result checks inside the previously reviewed owned ext4 project snapshot. Invoke Gradle and artifact verification in that same snapshot with the existing approved Linux JDK/SDK/cache mapping. No Windows application/system diagnosis or dependency version/build script/source changes.",
+  "native": [
+    "Current source NDK r29 -B x86_64; MAKEFLAGS=-j1; QA NASPLAYER_TEST_SEAMS=1 and no-seam build separately",
+    "Preserve compile logs/exit/unstripped and packaged libplayer hash, all prebuilt native provenance and source manifest",
+    "No fallback to an old Native library on build failure; no NASPLAYER_HOST_TEST in Android artifacts"
+  ],
+  "gradle": [
+    ":app:assembleDefaultQa :app:assembleDefaultQaAndroidTest",
+    ":app:assembleDefaultDebug",
+    "--no-daemon --rerun-tasks --no-build-cache --no-configuration-cache --max-workers=1; existing debug signing identity retained; project-owned runtime/temp"
+  ],
+  "artifactChecks": [
+    "Actual output-metadata variant/package/version/debuggable/ABI inventory/signature; current packaged libplayer exact hash equals NDK output",
+    "QA Native seam present, test APK target/runner/certificate actual; no-seam Debug seam strings and exported symbol absent",
+    "Do not accept Universal with unsupported extra ABI from AAR. Existing reviewed x86_64 split validation may give limited x86_64 proof. Preserve any Universal rejection and original command/post-validation exit separately. S8 packaging/version repair remains separate and unimplemented."
+  ],
+  "limits": [
+    "Execution mapping only; not new product semantics, source allowlist or test assertion changes",
+    "Do not run until explicit prerequisites pass; failures stop current step, preserve original evidence",
+    "No installation/device/SMB/configuration write or release/final delivery claim"
+  ],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

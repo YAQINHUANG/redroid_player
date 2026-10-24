@@ -1,0 +1,35 @@
+{
+  "classification": "PRODUCT_BEHAVIOR_RED_CONFIRMED",
+  "actualTask": ":app:testDefaultQaUnitTest",
+  "actualClass": "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest",
+  "actualMethod": "真实压缩确认必须在身份查询完成前清空密码输入",
+  "productAssertion": "java.lang.AssertionError: 确认必须先冻结密码并清空输入，再查询身份 expected:<0> but was:<6>",
+  "reachedIdentityQuery": true,
+  "dialogStillShowingAssertionPassed": true,
+  "noValidationToastAssertionPassed": true,
+  "exitCode": 1,
+  "counts": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "originalSourceUnchanged": true,
+  "mirrorUnchanged": true,
+  "packageUnchanged": true,
+  "runWindowClosed": true,
+  "activeHeavyTask": false,
+  "productionUnmodified": true,
+  "firstRed": "red-02",
+  "previousRed01": "NOT_PRODUCT_RED_FIXTURE_NOT_READY",
+  "sourceBindings": [
+    {
+      "Path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\java\\is\\xyz\\mpv\\browser\\FileBrowserCompressionSubmissionTest.kt",
+      "Hash": "1B1E20A5D945B16E0400F66E91517C353285632EFABFA8EA1D20B2D909EABB92"
+    },
+    {
+      "Path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\main\\java\\is\\xyz\\mpv\\browser\\FileBrowserFragment.kt",
+      "Hash": "B765AB09C486D12E69BAA37666DA59E55E4E3CD5CDC532BCFA0345A3B9364D00"
+    }
+  ]
+}

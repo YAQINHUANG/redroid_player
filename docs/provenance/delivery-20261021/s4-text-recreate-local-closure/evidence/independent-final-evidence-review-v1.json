@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-22T08:17:35.427809+00:00",
+  "reviewer": "/root/s4_evidence_review_sol61_xhigh_1022",
+  "model": "gpt-6.1-sol",
+  "reasoningEffort": "xhigh",
+  "reportKind": "INDEPENDENT_FINAL_LOCAL_EVIDENCE_SUPPLEMENT",
+  "conclusion": "PASS_LIMITED_S4_LOCAL_CODE_TEST_BUILD_AND_OWNED_SAMBA_EVIDENCE",
+  "counts": {
+    "Critical": 0,
+    "Required": 0,
+    "Optional": 0
+  },
+  "findings": [],
+  "scope": "只追加本轮 Debug/resume、owned 短目录 Samba 与最终闭窗证据；旧源码、47/1202 JVM、16 Native、QA 和 helper 静态审查复用下列不可变阶段审核，不重复执行、重算或重列旧242项。",
+  "priorReview": {
+    "path": "tmp/data/delivery-20261021/s4-text-recreate/independent-evidence-review-progress-v1.json",
+    "sha256": "ABD4C0540C899B7DF569317410149FE0F06E2497A8887051972C3A9D8369E4FB",
+    "utc": "2026-10-22T08:10:41.227370+00:00",
+    "evidenceReferences": 242,
+    "preserved": true,
+    "reusedSummary": {
+      "sourceRows": 1927,
+      "sourceManifestSha256": "15CDC4D43B7166BC73586A1BD6C1E112CDBD1605882B5BFD09A34AB71F3E1C23",
+      "sourceZipSha256": "C6EAF58792EBD5426E2C5B0B61BD309D105B011CFF311C99212F819BDEA80D70",
+      "targetedJvm": {
+        "tests": 47,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "fullJvm": {
+        "suites": 174,
+        "tests": 1202,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "previousIdentities": 1184,
+        "removedIdentities": 0,
+        "addedIdentities": 18
+      },
+      "fullNative": {
+        "distinctTargets": 16,
+        "extractionCases": 11,
+        "exitCode": 0
+      },
+      "qa": "实际 QA/Test 工件、签名/ABI/seam/Native 链及 post 已审通过；精确 QA Gradle 前 Windows 样本 NOT_OBSERVED 的局限继续保留。"
+    }
+  },
+  "temporalCorrection": {
+    "progressCutUtc": "2026-10-22T08:10:41.227370+00:00",
+    "resumeGradleCommandUtc": "2026-10-22T08:10:33.368938+00:00",
+    "originalDebugCommandAbsent": true,
+    "resumeCommandPresent": true,
+    "resumeResultPresent": true,
+    "assessment": "阶段记录检查原 android-debug-01 无 Gradle 命令、新 resume 无结果，却表述为尚未运行。新 resume 命令实际比阶段 cut 早约7.86秒，故该句在并发续跑时已过时，不能据此声称 cut 前从未启动。原件保留；本报告修正为当时尚无已收终态，当前真实 Gradle exit0/完整 post 取代旧 NOT_RUN。属于报告时间边界补正，不是生产 Finding。"
+  },
+  "debug": {
+    "conclusion": "PASS_LIMITED_X86_64_DEBUG_NATIVE_GRADLE_RESUME_AND_COMPLETE_POST",
+    "originalNative": {
+      "exitCode": 0,
+      "packagedSha256": "5A68A0184BB9599F48F5EE10AC9C0D74DF31FAD60BCF07C55B2E9355CF7322E2",
+      "packagedBytes": 2326048,
+      "unstrippedActualSha256": "5CA408CD3FAED8E97A97D39FDD416C5058419D8A59D18BABE7D345248AD69265",
+      "assessment": "原 NDK log 明确 fresh 编译 main.cpp/smb_text_file.cpp，sentinel/保留身份/实际 APK player 相等；resume 未重跑 NDK，不冒称第二次 fresh Native。"
+    },
+    "preservedOriginalFailure": {
+      "helperExit": 1,
+      "failure": "WINDOWS_RAM_LT_4GIB_BEFORE_GRADLE",
+      "firstErrorSha256": "5af43e48bcb178a2c4a9c68f42c33565d5a0518c75fb5a98ea077510d4cfee82",
+      "stillMatches": true,
+      "assessment": "原 v4 在 Gradle 前因 Windows RAM 门 exit1，原件未改；不是产品 RED 或当前构建失败。"
+    },
+    "resumedGradle": {
+      "exitCode": 0,
+      "buildSuccessful2m58": true,
+      "tasks39Executed": true,
+      "command": [
+        "bash",
+        "./gradlew",
+        ":app:assembleDefaultDebug",
+        "--offline",
+        "--no-daemon",
+        "--rerun-tasks",
+        "--no-build-cache",
+        "--no-configuration-cache",
+        "--max-workers=1",
+        "--info",
+        "--stacktrace",
+        "-Pandroid.injected.signing.store.file=/mnt/c/Users/huang/.android/debug.keystore",
+        "-Pandroid.injected.signing.store.password=[PUBLIC_DEBUG_DEFAULT_REDACTED]",
+        "-Pandroid.injected.signing.key.alias=AndroidDebugKey",
+        "-Pandroid.injected.signing.key.password=[PUBLIC_DEBUG_DEFAULT_REDACTED]"
+      ],
+      "newTestXmlCount": 0,
+      "assessment": "实际离线 assembleDefaultDebug 成功，39项执行；没有运行新单测或生成新 XML，不捏造测试结果。"
+    },
+    "apk": {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-x86_64-debug.apk",
+      "sha256": "8F4AC7CA12DB92EF2B677F675942656C0E80CAC8E45A02EFE36D3BF15433AB86",
+      "bytes": 45380934,
+      "nativeEntries": 17,
+      "actualNativeInventoryEqualsRecorded": true,
+      "allNativeX86_64Elf62": true,
+      "allNativeSeamAbsent": true,
+      "allNativeHostProbeAbsent": true,
+      "accepted": [
+        {
+          "sha256": "8f4ac7ca12db92ef2b677f675942656c0e80cac8e45a02efe36d3bf15433ab86",
+          "reason": "X86_64_ONLY",
+          "metadata": {
+            "variant": "defaultDebug",
+            "element": {
+              "type": "ONE_OF_MANY",
+              "filters": [
+                {
+                  "filterType": "ABI",
+                  "value": "x86_64"
+                }
+              ],
+              "attributes": [],
+              "versionCode": 4046,
+              "versionName": "2026-04-25-release",
+              "outputFile": "app-default-x86_64-debug.apk"
+            }
+          }
+        }
+      ],
+      "universalAccepted": false,
+      "signature": {
+        "verifies": true,
+        "v1": true,
+        "v2": true,
+        "certificateSha256": [
+          "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347"
+        ]
+      },
+      "assessment": "实际 APK 已重 hash 并解包17个SO，player SHA与同次Native一致；原 apksigner Verifies/v1v2/单一09105C54…Debug证书及metadata/badging相符。versionName包含release字样不构成Release资格。"
+    },
+    "sourceAndPost": {
+      "authorizedDelta": [
+        {
+          "before": {
+            "path": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+            "bytes": 2315104,
+            "sha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3"
+          },
+          "after": {
+            "path": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+            "bytes": 2326048,
+            "sha256": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2"
+          }
+        }
+      ],
+      "deltaMatchesOriginalAndResult": true,
+      "beforeInputGuard": {
+        "files": 1927,
+        "mirrorMatchesExpectedInputs": true,
+        "zipMatchesOriginal": true,
+        "originalErrorPreserved": true
+      },
+      "afterInputGuard": {
+        "files": 1927,
+        "mirrorMatchesExpectedInputs": true,
+        "zipMatchesOriginal": true,
+        "originalErrorPreserved": true
+      },
+      "cacheDeltaRecomputed": {
+        "added": [],
+        "removed": [],
+        "changed": [
+          "gradle-home/caches/modules-2/modules-2.lock"
+        ],
+        "coordinatesAdded": []
+      },
+      "keyBeforeAfterEqual": true,
+      "assessment": "唯一生成差异是派生镜像的x86_64/libplayer.so，live1927仍由闭窗单确认不变；originalSourceManifestPreserved=false是该镜像差异，不能误解为live源码改动。缓存重比仅modules-2.lock变，无新坐标；key一致。"
+    },
+    "resourceGate": {
+      "windowsFreeKiB": 9758864,
+      "linuxMemAvailableKiB": 15390892,
+      "sampleEpoch": 1792656632.3316185,
+      "commandEpoch": 1792656633.3689382,
+      "samplePrecedesCommand": true
+    },
+    "resourceAssessment": "Windows9758864KiB/WSL15390892KiB均>=4GiB，样本在命令前约1.04秒；本次实际通过开跑前双资源门。"
+  },
+  "samba": {
+    "conclusion": "PASS_LIMITED_OWNED_LOCAL_LOOPBACK_HOST_INTEGRATION",
+    "runnerExitCode": 0,
+    "pass": true,
+    "rawLogSha256": "2BC8AB39CA7D3CF41081C6934FEB521653E1946E4B120D835A2ADE9F06CE7C7B",
+    "hostPassCount": 1,
+    "snapshotCount": 172,
+    "invalidOrUnownedSnapshots": [],
+    "mainIdentitySamples": [
+      {
+        "pid": 39,
+        "starttime": "62585",
+        "samples": 172
+      }
+    ],
+    "endpoints": {
+      "127.0.0.1:1445": 172
+    },
+    "remainingOwned": [],
+    "listenersAfter": [],
+    "sourceMappingRows": 166,
+    "currentOriginalMappingMismatches": [],
+    "originalAndMappedAfterIdentical": true,
+    "observedConfActualSha256": "3A48471450D614FA4481C03F1C566C7CB8A85038CF93E12499577673C7A3436B",
+    "testparmConfShaMatchesActual": true,
+    "resourceBeforeBusiness": {
+      "windowsFreeKiB": 9014208,
+      "wslMemAvailableKiB": 15627572,
+      "diskFree": 955292508160,
+      "heavy": [],
+      "listener": "",
+      "epoch": 1792656845.423509
+    },
+    "assessment": "原日志HOST_PASS一次、runner0。172采样逐项为精确owned 127.0.0.1:1445/main39-start62585；实际conf/testparm一致，当前166原输入重hash零差异，helper同时核映射未变，退出无owned非Z残留/无监听。原长路径fixture失败保留历史，没有回改。",
+    "cleanupWarning": {
+      "raw": "awk: fatal: cannot open file `/proc/39/stat' for reading: No such file or directory",
+      "hostPassOffset": 2696,
+      "awkOffset": 2721,
+      "awkAfterBusinessPass": true,
+      "sanitizerErrorPresent": false,
+      "assessment": "owned_smbd_alive先-r再单独awk，进程可在两次读取之间退出；cleanup已set+e，读取失败返回未存活分支。该非业务观测竞态与runner0/实际业务断言及独立PID-starttime-监听闭环相容，不判生产FAIL。未弱化检查、改runner或重跑；保留诊断噪声局限。"
+    },
+    "coverageLimit": "原runner编译smb_stream/root_guard/error_mapping/text_codec/trash_delete/archive_smb_io和真实libsmb2，不编译smb_text_file.cpp/JNI。该PASS不能替代F03确认重建的真实JNI/SMB/设备矩阵，未接触真实NAS/设备。"
+  },
+  "closure": {
+    "path": "tmp/data/delivery-20261021/s4-text-recreate/s4-local-test-closure-1022.json",
+    "sha256": "8F95B8DEC94FC75CA71689271074E7E202C2F4FCE784BCEE33E1C8D7F36231AE",
+    "epoch": 1792656957.0985935,
+    "sourceIdentityMatchesEarlierIndependentAudit": true,
+    "source1927Preserved": true,
+    "sourceMismatches": [],
+    "artifactChecks": [
+      {
+        "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-qa-androidTest.apk",
+        "matchesEarlierIndependentActualHash": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s4-text-recreate/android-qa-01/app-default-x86_64-qa.apk",
+        "matchesEarlierIndependentActualHash": true
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-x86_64-debug.apk",
+        "bytes": 45380934,
+        "sha256": "8F4AC7CA12DB92EF2B677F675942656C0E80CAC8E45A02EFE36D3BF15433AB86",
+        "matchesClosure": true
+      }
+    ],
+    "activeMatchingProcesses": [],
+    "listeners1445": "",
+    "testWindow": "CLOSED",
+    "assessment": "实读重hash闭窗单；manifest/ZIP、三个包、原首错与Samba终态均和已审来源一致。原单明列testWindow=CLOSED、source1927Preserved=true和进程/监听为空，未伪造缺失字段。"
+  },
+  "limits": [
+    "0C/0R仅限已绑定的本地code/tests/build与owned回环Host集成；不等于Root正式文档同步或本地总验收完成。",
+    "QA精确Gradle前Windows样本仍NOT_OBSERVED，晚约35秒样本不能追溯补记。",
+    "真实F03文本JNI/SMB冲突确认重建、父身份/no-replace竞态、恢复/committed warning设备矩阵仍未运行；人工触控/IME及真实NAS/用户验收不可由Host/Mock/Redroid/构建替代。",
+    "其它ABI、Release、Gated Candidate、RC/Final Integration和最终交付未获本报告PASS；预置第三方/test Native来源限制保留。",
+    "S5尚未准入，本报告未扩冻结范围或批准后续UI/切片。"
+  ],
+  "notGlobalAcceptance": true,
+  "localSliceAcceptance": "INDEPENDENT_LOCAL_REVIEW_PASSED_ROOT_DOCUMENT_SYNC_AND_LOCAL_ACCEPTANCE_PENDING",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "rcFinalIntegration": "NOT_COMPLETE",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "newEvidenceReferenceCount": 33,
+  "newEvidenceReferences": [
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/independent-evidence-review-progress-v1.json",
+      "bytes": 88674,
+      "sha256": "ABD4C0540C899B7DF569317410149FE0F06E2497A8887051972C3A9D8369E4FB"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/s4-local-test-closure-1022.json",
+      "bytes": 3912,
+      "sha256": "8F95B8DEC94FC75CA71689271074E7E202C2F4FCE784BCEE33E1C8D7F36231AE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-debug-output-metadata.json",
+      "bytes": 732,
+      "sha256": "4D9939CBF70513C53086BAAFE7AE8C8A949829351D8E73ED36C1D78634FA01C7"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-universal-debug-badging.txt",
+      "bytes": 5188,
+      "sha256": "3D7939C7BC8260A713794F493F526805EE6F2643DDF178FEA73B9A6DF489638F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-universal-debug-signer.txt",
+      "bytes": 15282,
+      "sha256": "5DF362B595DC44C6BD80258FA91A580BB21AF0CC1B47833A6C154DFE9BFA0DCE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-x86_64-debug-badging.txt",
+      "bytes": 5156,
+      "sha256": "6AECB275625CC2303C3C733B5EC3CADB93F537E1061F2933C92836AD9162B952"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-x86_64-debug-signer.txt",
+      "bytes": 15282,
+      "sha256": "5DF362B595DC44C6BD80258FA91A580BB21AF0CC1B47833A6C154DFE9BFA0DCE"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/app-default-x86_64-debug.apk",
+      "bytes": 45380934,
+      "sha256": "8F4AC7CA12DB92EF2B677F675942656C0E80CAC8E45A02EFE36D3BF15433AB86"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/artifacts.json",
+      "bytes": 16340,
+      "sha256": "9309AFFD5F39C1F38D50A993FA281481A7A1173F7D96822ACF8F6D7C52756F2B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/build-input-after-gradle.json",
+      "bytes": 122,
+      "sha256": "50522FF6B59EF846E12EEE8FC8724F14FA4435E30B2AD9ACBD07A6EA61C45196"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/build-input-before-gradle.json",
+      "bytes": 122,
+      "sha256": "50522FF6B59EF846E12EEE8FC8724F14FA4435E30B2AD9ACBD07A6EA61C45196"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/cache-after.json",
+      "bytes": 442027,
+      "sha256": "DA495BF09360548FEE8BE4F16AA019BD0F31E3CC27C94D5151BB83D86F56AC57"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/dependency-delta.json",
+      "bytes": 501,
+      "sha256": "05241EB4F17DE1B24E5811C4895B0797C4FC1A2014EA29DE8E13BE7E9770582E"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/gradle-command.json",
+      "bytes": 2867,
+      "sha256": "B92B10B3ADB1191995661C372A099CAAF03AC6D111C743D7256CE4D9851D2615"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/gradle-execution-result.json",
+      "bytes": 19,
+      "sha256": "7449FD72551048D79305CB6D97E56F952DDFA0D6C2DD76B4A30D8B7E85A0D337"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/gradle.log",
+      "bytes": 1963286,
+      "sha256": "A58AE031A06B7B883A74E5FBBE4227C189172164B13D53A526DCD18C8B3CF346"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/key-after.json",
+      "bytes": 109,
+      "sha256": "5340EB360B8CD24AE433110E64D8C17FC88F4649638132D2175D820A4B32F916"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/resources-before-gradle.json",
+      "bytes": 1851,
+      "sha256": "9C2B1EE94E2CED9896D61D3E397A1876F14FE7A6AAB7C67499E59FCA85BDB764"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/result.json",
+      "bytes": 17253,
+      "sha256": "0B8100860D5AD663B56F7E7F61C7DD5B3231314D772E9830B46652D1839B55F5"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/resume-preflight.json",
+      "bytes": 1108,
+      "sha256": "E178FE1C9555FBB7E9B422624706A07939865247301B53CD44122A8CE0B9AC11"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/android-debug-resume-01/test-native-source-binding.json",
+      "bytes": 291,
+      "sha256": "4C6A9EF427BAC3E1A91E1406D341DFF7A01FD9E723DF607FDBB635A562E7E073"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/business-launch.json",
+      "bytes": 219,
+      "sha256": "B8BE2C793C96BBFE4D48F6A814C3078FDE81192B0D5CA9A95AB5DB4D7D0985D9"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/resource-before-business.json",
+      "bytes": 156,
+      "sha256": "E6B2E436F2A87A4F1D677591B75E47DB5F5D78A059EC4A19AC0FF748ABF50147"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-command.json",
+      "bytes": 749,
+      "sha256": "2DFBC44D144D6B6E8C48A5A27DCA4650F0B7A90BA79E40F384AFEEADA753F83A"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-observed-smb.conf",
+      "bytes": 1210,
+      "sha256": "3A48471450D614FA4481C03F1C566C7CB8A85038CF93E12499577673C7A3436B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-preparation-result.json",
+      "bytes": 534,
+      "sha256": "F8CDFD4EAFE4BFDBEA73335F97905D6E9AFA04BD270FF0B35EA194A1B545ADF3"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-result.json",
+      "bytes": 1432,
+      "sha256": "BAFC8148156FE4647217ECB78437D91360F74841399E1746CD506559135048BA"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-runner-process.json",
+      "bytes": 225,
+      "sha256": "530A95D74756B9D70F41C0BDEFF360FA1A3A1A31D5A3713475B8A525E6006347"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-runner.log",
+      "bytes": 2837,
+      "sha256": "2BC8AB39CA7D3CF41081C6934FEB521653E1946E4B120D835A2ADE9F06CE7C7B"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-runtime-listener-evidence.json",
+      "bytes": 257691,
+      "sha256": "8BAEC67B7E30840CCBC0CBDF07FA5190CD0412347DAB02EC8CE707DF295C6522"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-source-mapping-manifest.json",
+      "bytes": 51380,
+      "sha256": "E6435A22AE92EED93B3D51B49BA17B7F369E201C4F0BB1A9AA182BBF6E7B09A5"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/samba-ext4-testparm-effective.json",
+      "bytes": 794,
+      "sha256": "BDD5E63C185B9D6E6B0AFADDB3685F1ADD7CFE6304A8EDEA2EB35BB551740D7F"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/s4-text-recreate/samba-loopback-02/short-path-preflight.json",
+      "bytes": 364,
+      "sha256": "6A029FCA7E6CEB487344A3CE0009ADEC20901B1C5AC8B34FA4B1D445FB88C2AD"
+    }
+  ],
+  "actions": {
+    "onlyWritten": "tmp/data/delivery-20261021/s4-text-recreate/independent-final-evidence-review-v1.json",
+    "previousReportsPreserved": true,
+    "sourceTestsFormalMarkdownEdited": false,
+    "graphInitSync": false,
+    "delegated": false,
+    "testsBuildsHeavyTasksRunByReviewer": false,
+    "gitDeviceNasCommands": "NOT_RUN",
+    "commitPush": "NOT_RUN"
+  }
+}

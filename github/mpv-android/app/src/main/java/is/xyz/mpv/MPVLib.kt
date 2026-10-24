@@ -79,14 +79,44 @@ object MPVLib {
     external fun smbGetCopyTotal(): Long
 
     // V1.8 SMB 归档：密码仅以临时 CharArray 传入，不写入任务或配置。
-    external fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String?
+    external fun smbInspectArchive(rootId: Long, archivePath: String, volumePaths: Array<String>, password: CharArray?, token: Long): String?
     external fun smbExtractArchive(
         rootId: Long,
         archivePath: String,
         dstDirectory: String,
-        entryIndices: IntArray,
-        outputPaths: Array<String>,
-        conflictModes: IntArray,
+        sourceIndices: IntArray,
+        sourceRawPaths: Array<String>,
+        sourceRelativePaths: Array<String>,
+        sourceTypes: IntArray,
+        sourceEncryptedFlags: IntArray,
+        sourceUnpackedSizes: LongArray,
+        sourcePackedSizes: LongArray,
+        volumePaths: Array<String>,
+        volumeTypes: IntArray,
+        volumeSizes: LongArray,
+        volumeFileIdentities: Array<String>,
+        volumeStorageIdentities: Array<String>,
+        volumeMtimeFlags: IntArray,
+        volumeMtimeTicks: LongArray,
+        volumeChangeTimeFlags: IntArray,
+        volumeChangeTimeTicks: LongArray,
+        directoryPaths: Array<String>,
+        directoryPresences: IntArray,
+        directoryTypes: IntArray,
+        directoryFileIdentities: Array<String>,
+        directoryStorageIdentities: Array<String>,
+        targetIndices: IntArray,
+        targetPaths: Array<String>,
+        targetModes: IntArray,
+        targetPresences: IntArray,
+        targetTypes: IntArray,
+        targetSizes: LongArray,
+        targetFileIdentities: Array<String>,
+        targetStorageIdentities: Array<String>,
+        targetMtimeFlags: IntArray,
+        targetMtimeTicks: LongArray,
+        targetChangeTimeFlags: IntArray,
+        targetChangeTimeTicks: LongArray,
         password: CharArray?,
         token: Long
     ): String?

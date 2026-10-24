@@ -1,0 +1,31 @@
+{
+  "run": "debug-03",
+  "gradleExitCode": 0,
+  "runnerExitCode": 1,
+  "executedTasks": 39,
+  "classification": "UNIVERSAL_APK_EXTRA_DEPENDENCY_ABIS_ACCEPTANCE_GUARD",
+  "firstPostcheck": "universal APK Native set includes 3 extra dependency ABIs",
+  "sourceNativeLibraries": 17,
+  "universalNativeLibraries": 20,
+  "universalExtraLibraries": [
+    "lib/arm64-v8a/libdatastore_shared_counter.so",
+    "lib/armeabi-v7a/libdatastore_shared_counter.so",
+    "lib/x86/libdatastore_shared_counter.so"
+  ],
+  "x86SplitNativeNameSet": "EXACT_17_PENDING_CONTENT_HASH",
+  "sourceWindowsUnchanged": true,
+  "sourceMirrorUnchanged": true,
+  "sourcePackageUnchanged": true,
+  "keyMetadataUnchanged": true,
+  "sourceWindowClosed": true,
+  "newDependencyCoordinateCount": 0,
+  "newJarCount": 1,
+  "newJarIdentity": "MATCH_REQUIRED",
+  "nativeRecompiled": false,
+  "apkAccepted": false,
+  "apkCopied": false,
+  "next": "PENDING_ROOT_READONLY_X86_SPLIT_POSTPROCESS_ADMISSION",
+  "buildRerun": "NOT_SCHEDULED",
+  "deviceGitNas": "NOT_RUN",
+  "delivery": "BLOCKED"
+}

@@ -1,0 +1,108 @@
+--- a/github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp
++++ b/github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp
+@@ -2277,6 +2277,96 @@
+     return true;
+ }
+ 
++
++// 新增控制只记GREEN_ONLY；旧product-host-01已保留原生产RED，不倒填新增用例历史。
++bool password_focus_case(const FormatSpec& spec, const std::string& project, const std::string& kind) {
++    if (kind == "correct-chinese") return format_case(spec, project, "positive");
++    if (kind == "wrong-chinese") return format_case(spec, project, "wrong-password");
++    if (kind == "plain-zip-null") {
++        ExtractionFixture fixture;
++        capture_fixture_identity(fixture);
++        const auto before = fixture.ops.file_bytes();
++        const auto stats = fixture.ops.object_stats();
++        const auto request = identity_request(fixture.ops, false, false, false);
++        const auto result = archive::Archive7zipBridge(fixture.ops).extract(request, nullptr, nullptr);
++        assert(result.code == archive::ARCHIVE_EXTRACT_OK && result.committed_items == 1 &&
++            result.committed_bytes == 1 && result.residual_paths.empty());
++        auto expected = before; assert(expected.emplace("output/a.txt", std::vector<uint8_t>(1, 'x')).second);
++        assert(fixture.ops.file_bytes() == expected && fixture_identity_unchanged(fixture));
++        assert(fixture.ops.object_stats().size() == stats.size() + 1 &&
++            !fixture.ops.mutation_without_parent_guard && fixture.ops.open_handle_count() == 0);
++        return true;
++    }
++    FormatFixture fixture; format_load(fixture, spec, project);
++    const auto listed = format_inspect(fixture, nullptr);
++    if (listed.code != archive::ARCHIVE_EXTRACT_OK) return false;
++    auto request = format_request(fixture, spec, listed);
++    request.targets.erase(std::remove_if(request.targets.begin(), request.targets.end(),
++        [](const archive::ArchiveTargetSnapshot& value) { return value.output_path != "output/binary.bin"; }), request.targets.end());
++    assert(request.targets.size() == 1);
++    archive::ArchivePassword empty(nullptr, 0);
++    const archive::ArchivePassword* password = kind == "empty-password" ? &empty : nullptr;
++    archive::ArchiveCancellationToken cancellation;
++    int expected = archive::ARCHIVE_EXTRACT_PASSWORD_REQUIRED;
++    if (kind == "invalid-structure") {
++        request.targets.front().native_index = UINT32_MAX;
++        expected = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
++    } else if (kind == "canceled-null") {
++        cancellation.cancel(); expected = archive::ARCHIVE_REMOTE_CANCELED;
++    } else if (kind == "pending-cancel-null") {
++        archive::Archive7zipBridge::cancel(request.operation_token);
++        expected = archive::ARCHIVE_REMOTE_CANCELED;
++    } else if (kind == "remote-network-first") {
++        fixture.ops.fail_read_path = fixture.source_path;
++        fixture.ops.read_error_code = archive::ARCHIVE_REMOTE_NETWORK;
++        expected = archive::ARCHIVE_REMOTE_NETWORK;
++    } else if (kind == "source-identity-first") {
++        ++fixture.ops.mutable_stat(fixture.source_path).index_number;
++        expected = archive::ARCHIVE_REMOTE_REMOTE_CHANGED;
++    } else if (kind == "foreign-storage-first") {
++        // 实际GetStream/事务先拒绝外来临时存储；不强造SDK首错后继续索密的顺序。
++        fixture.ops.foreign_temp_storage = true;
++        expected = archive::ARCHIVE_REMOTE_REMOTE_CHANGED;
++    } else if (kind == "empty-active-null") {
++        request.targets.clear(); expected = archive::ARCHIVE_EXTRACT_OK;
++    } else assert(kind == "null-password" || kind == "empty-password");
++    capture_fixture_identity(fixture); fixture.ops.reset_mutations();
++    const auto before = fixture.ops.file_bytes();
++    const auto identities = fixture.ops.object_stats();
++    const auto result = archive::Archive7zipBridge(fixture.ops).extract(request, password,
++        kind == "canceled-null" ? &cancellation : nullptr);
++    const bool code_ok = format_result(spec.id, kind.c_str(), fixture, result, expected);
++    // 先保全全部对象/新增集合，再返回比码结果，避免首错跳过收尾核对。
++    assert(result.committed_items == 0 && result.committed_bytes == 0 && result.residual_paths.empty());
++    assert(fixture.ops.file_bytes() == before && fixture.ops.object_stats().size() == identities.size());
++    for (const auto& object : fixture.ops.object_stats()) {
++        const auto& prior = identities.at(object.first);
++        assert(object.second.type == prior.type && object.second.is_directory == prior.is_directory &&
++            object.second.index_number == prior.index_number && object.second.storage_identity == prior.storage_identity &&
++            object.second.size == prior.size);
++    }
++    assert(!empty.is_present() && empty.size() == 0 && fixture.ops.open_handle_count() == 0);
++    if (kind == "invalid-structure" || kind == "canceled-null" || kind == "pending-cancel-null" ||
++            kind == "source-identity-first" || kind == "empty-active-null" || kind == "remote-network-first")
++        assert(fixture.ops.no_mutations());
++    return code_ok;
++}
++
++int test_password_callback_controls(const FormatSpec& spec, const std::string& project) {
++    const char* cases[] = {"null-password", "empty-password", "correct-chinese", "wrong-chinese",
++        "plain-zip-null", "invalid-structure", "canceled-null", "pending-cancel-null",
++        "remote-network-first", "source-identity-first", "foreign-storage-first", "empty-active-null"};
++    bool stopped = false;
++    for (const char* kind : cases) {
++        if (stopped) { std::printf("AUTH_FOCUS_CASE id=%s status=NOT_RUN provenance=GREEN_ONLY\n", kind); continue; }
++        std::printf("AUTH_FOCUS_CASE id=%s status=START provenance=GREEN_ONLY\n", kind); std::fflush(stdout);
++        const bool passed = password_focus_case(spec, project, kind);
++        std::printf("AUTH_FOCUS_CASE id=%s status=%s provenance=GREEN_ONLY\n", kind, passed ? "PASS" : "FAIL"); std::fflush(stdout);
++        if (!passed) stopped = true;
++    }
++    return stopped ? 1 : 0;
++}
++
+ int test_fixed_zip_rar_formats() {
+     std::printf("FORMAT_CASE id=F-R03 status=NOT_READY\nFORMAT_CASE id=F-R04 status=NOT_READY\n");
+     const char* root = std::getenv("NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT");
+@@ -2325,7 +2415,7 @@
+         if (!passed) stopped = true;
+     }
+     std::printf("FORMAT_MATRIX status=%s cases=%zu\n", stopped ? "FAIL_FIRST_ERROR" : "PASS", cases.size());
+-    return stopped ? 1 : 0;
++    return stopped ? 1 : test_password_callback_controls(specs.front(), root);
+ }
+ 
+ }  // namespace

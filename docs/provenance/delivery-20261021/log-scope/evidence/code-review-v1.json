@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "R1-LOG-SCOPE-CODE-INDEPENDENT-20261021-V1",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-21",
+      "change": "独立审核固定三命令只读日志脚本、少量Host行为验证及最终绑定。"
+    }
+  ],
+  "decision": "PASS_LOCAL_FIXED_READ_SCRIPT_AND_HOST_TESTS_ONLY",
+  "criticalCount": 0,
+  "requiredCount": 0,
+  "findings": [],
+  "sourceSha256": {
+    "tmp/data/delivery-20261021/r1-log-scope-01/read_log_scope_once.py": "4B45E8CF27A57118195203F44ED63EB3233EC42E5B1B54BB6D43BBA59037D463",
+    "tmp/data/delivery-20261021/r1-log-scope-01/test_read_log_scope_once.py": "E534CD03DB4DCB04630C84747B020790C0924DBA70CB2E93BA6B424FCA9EEDD9",
+    "tmp/data/delivery-20261021/r1-normal-reentry-01/normal_reentry_once.py": "4CC7F4761192473BF37903FD9F22DC2782CBF98195E92706DE2209A323C8BD53",
+    "tmp/data/delivery-20261021/r1-normal-reentry-01/result.json": "9A0EA65707D0C9B80674EA74927C14B7F2285EA3D3B7F83D4806199FD83F0205"
+  },
+  "planSha256": "CC369246E05A539BE76EAA85B5D7C8FA237CCC67E0BF3F1BFD8AAF9C4526847B",
+  "independentPlanReviewSha256": "24707B59951B899C45D5AB7F8DF03591113AB0D8CEFD566B04490102CEEA2008",
+  "interpreterSha256": "D932E5E2F324D57F392E8FD063DCF6D0185BE8A664C57C6D24E7762ED02C28CA",
+  "adbSha256": "957E46B8615F7AF5B7292A2DDABE98D2E61940C3FB2B0545756507F080613E71",
+  "checked": [
+    "实际入口在设备命令前校验计划、计划审核、原源码/结果及Python/ADB摘要；本审核独立重算均匹配。无新的admission、正常启动Freeze或通用执行层。",
+    "实际COMMANDS与已审计划fixedCommands精确比较后才能读取。只有固定5556的身份前检、原标签/原-T下界的一次logcat、身份后检三命令，未引入启动、Native、Registry、配置或NAS读取/写入。",
+    "固定user0、唯一PID5361、stat字段22的ticks13219078、四UID10100、cmdline和boot均验证；前检任何差异只发一条命令，后检失败batchConclusion保持UNKNOWN。",
+    "meta以独占x方式写入后才首读；meta/result任一存在不再发命令。monotonic总窗30秒，每命令min(8秒,剩余)，返回后校验晚返、非零、累计65536输出及总窗；首错停止，不重试或跟随新PID。",
+    "事件regex从锁定原_events AST读取，闭合逻辑仅加载原ObservationStopped/_require/_closed_recovery三个纯定义；未执行旧模块顶层、execute_once、main或transport。事件额外白名单字段不改变原_closed_recovery语义。",
+    "事件phase/code白名单与Service/Repository既有日志边界相容，PID、顺序、空/截断/未知事件、缺开始/缺return/第二批次均不能得到闭合结论。",
+    "原lower与新pre/post只按Decimal比较显示值，原upper永远None/UNKNOWN；早于原lower的显示值仅分类，不声称精度就是原错误原因。晚于newPost拒绝，完整单批次最多输出AS_OF_LOG_FACTS/LOGGED_SINGLE_BATCH_CLOSED。",
+    "只落白名单事件、receipt、摘要和meta；不持久化日志正文、stdout/stderr原文或异常消息，bytearray在finally尽力清理。错误仅固定码/类型及源位置。",
+    "原结果和原纯函数源码执行后再核摘要；originalWindow固定UNKNOWN、registryNasVerification固定NOT_EVALUATED，不回填旧GO、不关闭R1或推断NAS空闲。",
+    "结果新文件独占创建；保存跨总窗时将本次结论降为UNKNOWN。代码保持约240行单文件，未扩大到控制器框架。"
+  ],
+  "hostEvidence": {
+    "resultPath": "tmp/data/delivery-20261021/r1-log-scope-01/tests/host-test-result.json",
+    "resultSha256": "0226020738B6B70D74E126A7DAADC450E5B3A53E6FAEE722BC5C215CB36874B3",
+    "logPath": "tmp/data/delivery-20261021/r1-log-scope-01/tests/host-green.log",
+    "logSha256": "8ABCA0FE08C8CF981E53A371F6E2C50C3ECA8B76B7AC84D1DB756FB1ECD3ECE6",
+    "status": "HOST_ONLY_GREEN",
+    "tests": 8,
+    "elapsedSeconds": 0.687,
+    "exitCode": 0,
+    "assessedCoverage": "实际入口固定argv/一次消费，前后身份漂移，每命令非零/超时/晚返，解析耗尽总窗，时间分类/upper未知，PID/格式/未知phase/code/空/截断/超限，原纯函数缺开始/缺return/新批次拒绝，以及日志不落盘。",
+    "realTransportRejected": true,
+    "reviewerRerun": false,
+    "old47Rerun": false,
+    "originalSourceAndResultIndependentlyUnchanged": true
+  },
+  "codegraphEvidence": {
+    "path": "tmp/data/delivery-20261021/r1-log-scope-01/codegraph-sync-result.json",
+    "exitCode": 0,
+    "recordedAtUtc": "2026-10-21T03:25:42.0698470+00:00",
+    "performedBy": "root"
+  },
+  "executionConclusion": "0C/0R；root可沿既有只读授权按本计划执行固定脚本一次，无需新增审批、admission或Freeze。实际读取之后只按本次结果解释，旧UNKNOWN永久保留。",
+  "limits": {
+    "reviewerDeviceCommands": 0,
+    "reviewerBuilds": 0,
+    "reviewerGitOperations": 0,
+    "reviewerCodeEdits": 0,
+    "onlyWrittenFile": "tmp/data/delivery-20261021/r1-log-scope-plan/code-review-v1.json",
+    "decisionScope": "仅当前精确字节的本地脚本与离线Host验证。没有真实日志读取、Registry/NAS复核、恢复终态或最终产品验收证据。",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "rcFinal": "NOT_COMPLETE",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

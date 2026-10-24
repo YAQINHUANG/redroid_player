@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "python3",
+    "-u",
+    "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s5-timeline-window/run_s5_jvm_v1.py",
+    "green-target-01",
+    "is.xyz.mpv.timeline.TimelineMetricsTest",
+    "is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest"
+  ],
+  "pid": 15,
+  "starttime": "58645",
+  "epoch": 1792659672.0459268
+}

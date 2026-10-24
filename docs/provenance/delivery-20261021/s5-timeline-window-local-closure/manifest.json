@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "artifact": "S5_TIMELINE_WINDOW_LOCAL_RUNTIME_CLOSURE",
+  "createdAt": "2026-10-23T08:48:57.6966443Z",
+  "status": "INDEPENDENT_FINAL_REVIEW_PASS_PENDING_ROOT_LOCAL_ACCEPTANCE",
+  "scope": "仅归档S5本地已运行证据；不构成候选、RC、最终集成或最终交付通过",
+  "source": "tmp/data/delivery-20261021/s5-timeline-window/",
+  "runtimeSummary": {
+    "path": "evidence/session/runtime-validation-summary-v1.json",
+    "sha256": "6346E47716E7BEEE409419E156D8C0715538CF98182728A83D62167A0394975F"
+  },
+  "payloadIndex": {
+    "path": "payload-index.json",
+    "sha256": "899964117E7175F18273EA27F892BA10094F7309783988AA23AFB6C92A56DD7D",
+    "payloadCount": 289,
+    "payloadBytes": 1791422.0,
+    "rawXmlFiles": 221,
+    "indexedOnlyFiles": 30
+  },
+  "previousCheckpoint": {
+    "path": "docs/provenance/delivery-20261021/s5-software-progress-checkpoint/",
+    "manifestStatus": "ARCHIVED_FOR_INDEPENDENT_DOCUMENT_REVIEW_NOT_S5_RUNTIME_PASS",
+    "payloadCount": 21,
+    "payloadBytes": 488832,
+    "payloadIndexSha256": "556A6D439160B7B3B0EE678A09508EA3A5AD357ED61DCD7FA44689D3AEC6FEE5",
+    "note": "保留既有21项软件进度薄checkpoint，作为旧target01 UNKNOWN原件；本归档只引用，不替代或重命名。"
+  },
+  "s4ArchiveReference": {
+    "path": "docs/provenance/delivery-20261021/s4-text-recreate-local-closure/manifest.json",
+    "status": "ARCHIVED_FOR_INDEPENDENT_DOCUMENT_REVIEW_NOT_GLOBAL_DELIVERY",
+    "payloadIndexSha256": "3BA421B7AD3E443AFF3F5B38D70368BCB222538D0C1FB481598748461BD4E450",
+    "payloadCount": 663,
+    "payloadBytes": 57796918,
+    "note": "S5 Debug中的libplayer.so按S4闭合APK精确carry；未作为本轮新NDK产物。"
+  },
+  "independentFinalReview": {
+    "status": "PASS_LIMITED_S5_T01_LOCAL_SOFTWARE_SOURCE_AND_ORIGINAL_RUNTIME_EVIDENCE_0C_0R_0O",
+    "reviewDate": "2026-10-23T16:50:19.938997+08:00",
+    "findingCounts": {
+      "Critical": 0,
+      "Required": 0,
+      "Optional": 0
+    },
+    "sourcePath": "tmp/data/delivery-20261021/s5-timeline-window/independent-final-evidence-review-v1.json",
+    "archivePath": "evidence/session/independent-final-evidence-review-v1.json",
+    "sha256": "E3AA0FF76A62CBA44E003F7020FF8388EA39147BD6A26205C6C337B01C2642C8",
+    "included": true,
+    "rootLocalAcceptance": "PENDING_ROOT_DECISION"
+  },
+  "oldTarget01": "UNKNOWN_NOT_PASS_PRESERVED_IN_PRIOR_CHECKPOINT",
+  "governance": {
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "verification": {
+    "copySha256Matches": true,
+    "sourceFilesModified": false,
+    "gitActions": "NONE"
+  }
+}

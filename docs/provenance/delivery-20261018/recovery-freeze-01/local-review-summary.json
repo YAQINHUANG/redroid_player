@@ -1,0 +1,204 @@
+{
+  "record_date": "2026-10-18",
+  "user_workflow_override": "LOCAL_ASTRA_PLAN_REVIEW_ACCEPTED_WEB_MAJOR_STAGE_ONLY",
+  "evidence_note": "主编排转述 Astra 独立审查摘要，非原始工具转储；R0-RED 结果按其提供的 JSON/XML 绑定。",
+  "independent_review": {
+    "model": "Astra",
+    "reasoning_effort": "high",
+    "inputs": [
+      {
+        "path": "docs/superpowers/plans/2026-10-18-recovery-startup-design-draft.md",
+        "version": "V7",
+        "bytes": 20093,
+        "sha256": "CDDB9A932C198EA897C2CD89B018742A5199A38A3833ECA2BB8BA8CD1FF75A60"
+      },
+      {
+        "path": "tmp/data/delivery-20261018/resume-02/test-design.txt",
+        "version": "V5",
+        "bytes": 19272,
+        "sha256": "530EBDEADE8615FC242861B092A2CF166F156A2CBA2FB8646E8C181A4444C59D"
+      }
+    ],
+    "result": "PASS_PLAN_ONLY",
+    "critical": 0,
+    "required": 0,
+    "scope": "仅计划预审，不是实现、构建、测试或设备运行结果。",
+    "frozen_plan_followup": {
+      "model": "Astra",
+      "reasoning_effort": "high",
+      "input_path": "docs/superpowers/plans/2026-10-18-recovery-startup-remediation-plan.md",
+      "input_bytes": 13314,
+      "input_sha256": "E174E4D73883E9C4051F81B41D70320A7836F9C5ED2A9C4F246700F3E2849261",
+      "result": "PASS_FROZEN_PLAN_ONLY",
+      "critical": 0,
+      "required": 0,
+      "scope": "仅冻结计划审核，不代表实现、测试、构建或设备通过。"
+    }
+  },
+  "local_c4": "IMPLEMENTABLE",
+  "c5_freeze": {
+    "plan_path": "docs/superpowers/plans/2026-10-18-recovery-startup-remediation-plan.md",
+    "plan_version": "V1",
+    "plan_sha256": "E174E4D73883E9C4051F81B41D70320A7836F9C5ED2A9C4F246700F3E2849261",
+    "freeze_reference": "C5-RECOVERY-STARTUP-20261018-32db9a04-V1",
+    "implementation_scope_x": "X-RECOVERY-STARTUP-20261018-32db9a04-V1",
+    "original_scope_unchanged": true
+  },
+  "web_stage": {
+    "policy": "网页作为大阶段审核。",
+    "web_a": {
+      "result": "CHANGES_REQUIRED",
+      "output_integrity_checks": "13项检查完成",
+      "full_text_stability_checks": "三次核验一致",
+      "software_run": "NOT_ESTABLISHED"
+    },
+    "web_b": {
+      "formal_result": "NOT_ACCEPTED_OUTPUT_INCOMPLETE",
+      "latest_page_outputs": "最近两次输出不完整",
+      "retry2_input": "超时；未点Send；未确认发送",
+      "unknown_draft": "官方通道重绑并markHandoff保留",
+      "web_work": "STOPPED"
+    },
+    "prior_relay_state": {
+      "version": 96,
+      "fencing_token": 5,
+      "status": "BLOCKED",
+      "unchanged": true,
+      "temporary_fence6_released": true,
+      "next_web_fence_minimum": 7
+    },
+    "blocks_current_slice": false,
+    "future_role": "Major-stage and post-push review; current Web B output remains incomplete and has no formal verdict."
+  },
+  "current_slice": {
+    "phase": "RS01-GREEN / RS02-16 pending",
+    "case": "RS01 old API behavior regression",
+    "state": "RS01_TARGETED_TEST_GREEN_RS02_16_VALIDATION_PENDING",
+    "production_changes": {
+      "App": "20B50...5289",
+      "Service": "316833...098C",
+      "Repo": "7487FB...EBF4",
+      "status": "minimal fixes complete"
+    },
+    "test_counts": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "inputs_unchanged": 7,
+    "immutable_test_snapshot": {
+      "path": "tmp/data/delivery-20261018/recovery-startup/r0-green-01/SmbRecoveryServiceTest.green.kt",
+      "bytes": 7996,
+      "sha256": "52508BC0F30E8AA8E2AF21BA9B5287F3950120145DA54AE8EF6F4E8015440887"
+    },
+    "compiler_incident": "Kotlin incremental compilation had one DirtyData calculation exception; the same invocation automatically completed via full compilation. Trace preserved; no manual rerun or cache clearing.",
+    "compiler_trace": "tmp/data/delivery-20261018/recovery-startup/r0-green-01/compiler-incremental-first-error-trace.txt",
+    "business_outcome": "8 historical recovery traces, full matrix, complete related regression, and device acceptance not obtained",
+    "evidence": [
+      {
+        "path": "tmp/data/delivery-20261018/recovery-startup/r0-green-01/result.json",
+        "bytes": 657,
+        "sha256": "FF3AAC9F1E707EA227F5F1D608F694C93FCB439E3761BF90A1FE3843CD880F98",
+        "category": ""
+      },
+      {
+        "path": "tmp/data/delivery-20261018/recovery-startup/r0-green-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+        "bytes": 466,
+        "sha256": "8D1DDC00DE10043C089DF9BC45D41EE08AEDF4B41906024065E93859A0D5CD21",
+        "category": ""
+      },
+      {
+        "path": "tmp/data/delivery-20261018/recovery-startup/r0-green-01/SmbRecoveryServiceTest.green.kt",
+        "bytes": 7996,
+        "sha256": "52508BC0F30E8AA8E2AF21BA9B5287F3950120145DA54AE8EF6F4E8015440887",
+        "category": ""
+      },
+      {
+        "path": "tmp/data/delivery-20261018/recovery-startup/r0-green-01/compiler-incremental-first-error-trace.txt",
+        "bytes": 50610,
+        "sha256": "02D39942063649828F53D9C0D0BFF009E6BB2887F6345F694B6DE8C7DA8604CD",
+        "category": ""
+      }
+    ],
+    "authorized_follow_up": "Sol6.1 medium may implement RS02-16 and run targeted validation; matrix, related full regression, and device results remain pending.",
+    "current_static_review": "gpt-6.1-sol xhigh static pre-review of production changes and immutable RS01 only; not the final code gate."
+  },
+  "device_and_delivery": {
+    "eight_recovery_traces": "UNKNOWN",
+    "s2_trusted_empty_registry_idle_gate": "NOT_CLOSED",
+    "gated_candidate_sha": "NOT_CREATED",
+    "rc_final": "NOT_COMPLETED",
+    "build_install_git": "NOT_RUN",
+    "new_green": "RS01 targeted test only; no overall software pass",
+    "new_build": "No complete candidate build result",
+    "device_result": "NOT_RUN",
+    "git_actions": "ISSUE_22_CREATED; no git add/commit/push",
+    "rs02_16_matrix_related_full_regression_device": "PENDING"
+  },
+  "override_metadata": {
+    "path": ".ai/handoffs/c3-recovery-startup-20261018-web-workflow-override-v1.json",
+    "bytes": 2178,
+    "sha256": "E084940DFDB2FB888D0DF5BF41962545C3567891EBCB6F0655DF842DE93024DF"
+  },
+  "unattended_multi_endpoint_delivery": "CHANGES_REQUIRED",
+  "c6_issue": {
+    "number": 22,
+    "url": "https://github.com/YAQINHUANG/redroid_player/issues/22",
+    "deduplicated": true
+  },
+  "prior_rs01_red": {
+    "phase": "R0-RED",
+    "case": "RS-01旧API行为",
+    "state": "TERMINAL_TRUE_BEHAVIOR_RED_NOT_TEST_PASS",
+    "production_changes": "修复授权已生效；活动中的实现/测试输入哈希不重绑。",
+    "business_outcome": "NOT_OBTAINED",
+    "red_snapshot_sha256": "7B4766BE10D85C3A00F81DB917E014EBE0D8E41F9C35464EA944DA75DB5C1A27",
+    "test_counts": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 1
+    },
+    "preconditions": "编译、有效 JSON code 20/空残留、11 项参数断言通过。",
+    "observed_behavior": "实际仅调用 recover；可信旧记录仍为 1，digest 未变。",
+    "expected_behavior": "addRoot→recover，并可信清退。",
+    "classification": "真实行为 RED，不是测试通过。",
+    "evidence": [
+      {
+        "path": "tmp/data/delivery-20261018/recovery-startup/r0-red-01/result.json",
+        "bytes": 989,
+        "sha256": "62FC0225EFF785FA9A3CA5AB60C194622B2F461332B601FE780AAD84AB749950",
+        "category": "r0_red_result"
+      },
+      {
+        "path": "tmp/data/delivery-20261018/recovery-startup/r0-red-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+        "bytes": 4100,
+        "sha256": "FF733BAD9FAEA364FBA6D6783AC913F739C06E03E11DC36AB4F1ED4164E532A8",
+        "category": "r0_red_test_report"
+      }
+    ],
+    "authorized_follow_up": "Sol6.1 high 获准最小修复三份生产文件；Sol6.1 medium 仅准备 RS-01 GREEN 接线。"
+  },
+  "future_model_policy": {
+    "plans_and_independent_reviews": {
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "xhigh"
+    },
+    "code": {
+      "model_family": "Sol6.1",
+      "reasoning_effort": "high"
+    },
+    "tests": {
+      "model_family": "Sol6.1",
+      "reasoning_effort": "medium"
+    },
+    "documents_and_devices": {
+      "model": "Luna6",
+      "reasoning_effort": "max"
+    },
+    "prior_Astra_results": "Retain their original Astra attribution; do not rewrite as Sol6.1 results."
+  }
+}

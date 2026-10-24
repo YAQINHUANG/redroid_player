@@ -1,0 +1,627 @@
+[
+  {
+    "path": "fixtures/A-C01-41014/fixture.7z.001",
+    "bytes": 32991,
+    "sha256": "a426eef76c5fd8687bbffd17c79abf97301e071c6ac104fa5136d19f2e383878"
+  },
+  {
+    "path": "fixtures/A-C01-41014/manifest.txt",
+    "bytes": 1873,
+    "sha256": "fe7fc7bc394fca0762fd538d28942e7597d5cdde7b76f78e9d9f44036106c00f"
+  },
+  {
+    "path": "fixtures/A-C01-41014/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-C01-41014/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-C01-41014/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-C01-41014/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-C01-41014/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-C02-41018/fixture.7z.001",
+    "bytes": 32999,
+    "sha256": "e3916ffb921ed378534acaa10fcd4a4211daf50aa90f335a8ab42f0ea8b4a233"
+  },
+  {
+    "path": "fixtures/A-C02-41018/manifest.txt",
+    "bytes": 1873,
+    "sha256": "6890c0b2e0f15ae73dc01557fecf38836372d955a960b8ae32d497495e23cbc7"
+  },
+  {
+    "path": "fixtures/A-C02-41018/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-C02-41018/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-C02-41018/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-C02-41018/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-C02-41018/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-C04-41022/fixture.7z.001",
+    "bytes": 33138,
+    "sha256": "666a75b8e72af1156a45ccf24f1916ddf441e5f6ba9e65133260cfc17b9900ab"
+  },
+  {
+    "path": "fixtures/A-C04-41022/manifest.txt",
+    "bytes": 1873,
+    "sha256": "cf881186ee0e21274220cc10556a7dc0cc0686bbcafcdac262d8c041613df276"
+  },
+  {
+    "path": "fixtures/A-C04-41022/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-C04-41022/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-C04-41022/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-C04-41022/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-C04-41022/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-C05-41026/fixture.7z.001",
+    "bytes": 33138,
+    "sha256": "a206f4c26969b3585c96f206833935d4e666b6e8b53a88006112d5c6cbdf92cb"
+  },
+  {
+    "path": "fixtures/A-C05-41026/manifest.txt",
+    "bytes": 1873,
+    "sha256": "1640699b4d68571a45bdf8520e81ec19d84a18cb5ab7a432f95553ae58088373"
+  },
+  {
+    "path": "fixtures/A-C05-41026/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-C05-41026/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-C05-41026/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-C05-41026/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-C05-41026/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-S01-41044/fixture.7z.001",
+    "bytes": 33138,
+    "sha256": "a3d05a57826d5fc0ec1d34202d6680b3a1d995c42a9d0ec1ea5369cdbab4d767"
+  },
+  {
+    "path": "fixtures/A-S01-41044/manifest.txt",
+    "bytes": 1873,
+    "sha256": "4fefce28ede1b582639fbe45ffb4ba06d0a70ec20b4986a714533f1ece4329ab"
+  },
+  {
+    "path": "fixtures/A-S01-41044/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-S01-41044/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-S01-41044/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-S01-41044/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-S01-41044/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-S01-41048/fixture.7z.001",
+    "bytes": 33138,
+    "sha256": "bcb0d5a0c5665a2b58d7f49cbfbb03f6496e1d5cef64789bd838b3bbc0385479"
+  },
+  {
+    "path": "fixtures/A-S01-41048/manifest.txt",
+    "bytes": 1873,
+    "sha256": "b40e8a78ab4843cd1f53f514cb3d1d07669377840ce1d93ac1f9b8520b6fd800"
+  },
+  {
+    "path": "fixtures/A-S01-41048/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-S01-41048/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-S01-41048/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-S01-41048/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-S01-41048/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-S02-41052/fixture.7z.001",
+    "bytes": 8192,
+    "sha256": "b69376ae55df0e1df03605f30eaf22fb75f49d6c830c7c8c5953d9f50df1a7f3"
+  },
+  {
+    "path": "fixtures/A-S02-41052/fixture.7z.002",
+    "bytes": 8192,
+    "sha256": "8861e366d0958a8353555f738d31a6008054086903a4e77c985db3d739b7c5e0"
+  },
+  {
+    "path": "fixtures/A-S02-41052/fixture.7z.003",
+    "bytes": 8192,
+    "sha256": "c693fed7d932c8b64555f45ef63c7e7844b56298543b880943b0c31fe930d9b2"
+  },
+  {
+    "path": "fixtures/A-S02-41052/fixture.7z.004",
+    "bytes": 8192,
+    "sha256": "671e02d400c1dd434c00e1845124f9308bd54680c095ace5e1c59868924fb8ad"
+  },
+  {
+    "path": "fixtures/A-S02-41052/fixture.7z.005",
+    "bytes": 231,
+    "sha256": "be87c76eb3599df0913dab0e80a18774922798c26642395ab189848fe3b0e907"
+  },
+  {
+    "path": "fixtures/A-S02-41052/manifest.txt",
+    "bytes": 2699,
+    "sha256": "aa922a24c646791ea97f70833474c4059e39065fcd0325851c35e220b1b66f67"
+  },
+  {
+    "path": "fixtures/A-S02-41052/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-S02-41052/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-S02-41052/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-S02-41052/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-S02-41052/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-S02-41057/fixture.7z.001",
+    "bytes": 8192,
+    "sha256": "b69376ae55df0e1df03605f30eaf22fb75f49d6c830c7c8c5953d9f50df1a7f3"
+  },
+  {
+    "path": "fixtures/A-S02-41057/fixture.7z.002",
+    "bytes": 8192,
+    "sha256": "8861e366d0958a8353555f738d31a6008054086903a4e77c985db3d739b7c5e0"
+  },
+  {
+    "path": "fixtures/A-S02-41057/fixture.7z.003",
+    "bytes": 8192,
+    "sha256": "c693fed7d932c8b64555f45ef63c7e7844b56298543b880943b0c31fe930d9b2"
+  },
+  {
+    "path": "fixtures/A-S02-41057/fixture.7z.004",
+    "bytes": 8192,
+    "sha256": "671e02d400c1dd434c00e1845124f9308bd54680c095ace5e1c59868924fb8ad"
+  },
+  {
+    "path": "fixtures/A-S02-41057/fixture.7z.005",
+    "bytes": 231,
+    "sha256": "be87c76eb3599df0913dab0e80a18774922798c26642395ab189848fe3b0e907"
+  },
+  {
+    "path": "fixtures/A-S02-41057/manifest.txt",
+    "bytes": 2699,
+    "sha256": "aa922a24c646791ea97f70833474c4059e39065fcd0325851c35e220b1b66f67"
+  },
+  {
+    "path": "fixtures/A-S02-41057/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-S02-41057/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-S02-41057/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-S02-41057/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-S02-41057/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-S02-41062/fixture.7z.001",
+    "bytes": 8192,
+    "sha256": "b69376ae55df0e1df03605f30eaf22fb75f49d6c830c7c8c5953d9f50df1a7f3"
+  },
+  {
+    "path": "fixtures/A-S02-41062/fixture.7z.002",
+    "bytes": 8192,
+    "sha256": "8861e366d0958a8353555f738d31a6008054086903a4e77c985db3d739b7c5e0"
+  },
+  {
+    "path": "fixtures/A-S02-41062/fixture.7z.003",
+    "bytes": 8192,
+    "sha256": "c693fed7d932c8b64555f45ef63c7e7844b56298543b880943b0c31fe930d9b2"
+  },
+  {
+    "path": "fixtures/A-S02-41062/fixture.7z.004",
+    "bytes": 8192,
+    "sha256": "671e02d400c1dd434c00e1845124f9308bd54680c095ace5e1c59868924fb8ad"
+  },
+  {
+    "path": "fixtures/A-S02-41062/fixture.7z.005",
+    "bytes": 231,
+    "sha256": "be87c76eb3599df0913dab0e80a18774922798c26642395ab189848fe3b0e907"
+  },
+  {
+    "path": "fixtures/A-S02-41062/manifest.txt",
+    "bytes": 2699,
+    "sha256": "aa922a24c646791ea97f70833474c4059e39065fcd0325851c35e220b1b66f67"
+  },
+  {
+    "path": "fixtures/A-S02-41062/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-S02-41062/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-S02-41062/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-S02-41062/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-S02-41062/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-V01-41030/fixture.7z.001",
+    "bytes": 8192,
+    "sha256": "b69376ae55df0e1df03605f30eaf22fb75f49d6c830c7c8c5953d9f50df1a7f3"
+  },
+  {
+    "path": "fixtures/A-V01-41030/fixture.7z.002",
+    "bytes": 8192,
+    "sha256": "8861e366d0958a8353555f738d31a6008054086903a4e77c985db3d739b7c5e0"
+  },
+  {
+    "path": "fixtures/A-V01-41030/fixture.7z.003",
+    "bytes": 8192,
+    "sha256": "c693fed7d932c8b64555f45ef63c7e7844b56298543b880943b0c31fe930d9b2"
+  },
+  {
+    "path": "fixtures/A-V01-41030/fixture.7z.004",
+    "bytes": 8192,
+    "sha256": "671e02d400c1dd434c00e1845124f9308bd54680c095ace5e1c59868924fb8ad"
+  },
+  {
+    "path": "fixtures/A-V01-41030/fixture.7z.005",
+    "bytes": 231,
+    "sha256": "be87c76eb3599df0913dab0e80a18774922798c26642395ab189848fe3b0e907"
+  },
+  {
+    "path": "fixtures/A-V01-41030/manifest.txt",
+    "bytes": 2717,
+    "sha256": "f9b4709fdc639a10b18db0b85fefe0d427f2288a810a5212e80914a4167d8b01"
+  },
+  {
+    "path": "fixtures/A-V01-41030/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-V01-41030/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-V01-41030/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-V01-41030/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-V01-41030/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-V01-41031/manifest.txt",
+    "bytes": 766,
+    "sha256": "986bbb2533049645a10cf2bd3d446ccb2c874bce2dd76dfa1488dcf453e87d05"
+  },
+  {
+    "path": "fixtures/A-V01-41031/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-V01-41031/reference.7z",
+    "bytes": 32999,
+    "sha256": "e3916ffb921ed378534acaa10fcd4a4211daf50aa90f335a8ab42f0ea8b4a233"
+  },
+  {
+    "path": "fixtures/A-V02-41035/fixture.7z.001",
+    "bytes": 8192,
+    "sha256": "40cc22050c091caea6708b5c7f5a4166dca7b87c3e5d42c68d569f35bf157f84"
+  },
+  {
+    "path": "fixtures/A-V02-41035/fixture.7z.002",
+    "bytes": 8192,
+    "sha256": "a5aa9021c55b3d650b933eca02ff6df9450e1bca515cbe07dbb3c3c69c6188c7"
+  },
+  {
+    "path": "fixtures/A-V02-41035/fixture.7z.003",
+    "bytes": 8192,
+    "sha256": "6b87c14334b9cbb822f82c0bca880f10b66fdb94b4b6fd9f20ff94ad7977794f"
+  },
+  {
+    "path": "fixtures/A-V02-41035/fixture.7z.004",
+    "bytes": 8192,
+    "sha256": "daca5a4cfc74ef711fb90a470767b74bee5a0537fa3a5ee83f775e613a2dd458"
+  },
+  {
+    "path": "fixtures/A-V02-41035/fixture.7z.005",
+    "bytes": 370,
+    "sha256": "378cf63cd4a1b28472f751db324a61645508f74f1ea631f111ebe8379a815a80"
+  },
+  {
+    "path": "fixtures/A-V02-41035/manifest.txt",
+    "bytes": 2717,
+    "sha256": "0a2d35e5927fbeeabe2898dc6cbfc66a6e0fcb02da080bf4960f8a1a19de5b8d"
+  },
+  {
+    "path": "fixtures/A-V02-41035/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-V02-41035/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/A-V02-41035/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/A-V02-41035/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/A-V02-41035/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/A-V02-41036/manifest.txt",
+    "bytes": 766,
+    "sha256": "fa400848928c0002294b4ee36a75bd8d53a65f37164b562a53d00028cdd5d4bd"
+  },
+  {
+    "path": "fixtures/A-V02-41036/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/A-V02-41036/reference.7z",
+    "bytes": 33138,
+    "sha256": "4e2473c8ba5c0100ec4ab492ae0338bd1b7a2371c7eb15f6c348e70c94658a98"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/fixture.7z.001",
+    "bytes": 8192,
+    "sha256": "b69376ae55df0e1df03605f30eaf22fb75f49d6c830c7c8c5953d9f50df1a7f3"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/fixture.7z.002",
+    "bytes": 8192,
+    "sha256": "8861e366d0958a8353555f738d31a6008054086903a4e77c985db3d739b7c5e0"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/fixture.7z.003",
+    "bytes": 8192,
+    "sha256": "c693fed7d932c8b64555f45ef63c7e7844b56298543b880943b0c31fe930d9b2"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/fixture.7z.004",
+    "bytes": 8192,
+    "sha256": "671e02d400c1dd434c00e1845124f9308bd54680c095ace5e1c59868924fb8ad"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/fixture.7z.005",
+    "bytes": 231,
+    "sha256": "be87c76eb3599df0913dab0e80a18774922798c26642395ab189848fe3b0e907"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/manifest.txt",
+    "bytes": 2699,
+    "sha256": "aa922a24c646791ea97f70833474c4059e39065fcd0325851c35e220b1b66f67"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-40998/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/fixture.7z.001",
+    "bytes": 8192,
+    "sha256": "b69376ae55df0e1df03605f30eaf22fb75f49d6c830c7c8c5953d9f50df1a7f3"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/fixture.7z.002",
+    "bytes": 8192,
+    "sha256": "8861e366d0958a8353555f738d31a6008054086903a4e77c985db3d739b7c5e0"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/fixture.7z.003",
+    "bytes": 8192,
+    "sha256": "c693fed7d932c8b64555f45ef63c7e7844b56298543b880943b0c31fe930d9b2"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/fixture.7z.004",
+    "bytes": 8192,
+    "sha256": "671e02d400c1dd434c00e1845124f9308bd54680c095ace5e1c59868924fb8ad"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/fixture.7z.005",
+    "bytes": 231,
+    "sha256": "be87c76eb3599df0913dab0e80a18774922798c26642395ab189848fe3b0e907"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/manifest.txt",
+    "bytes": 2699,
+    "sha256": "aa922a24c646791ea97f70833474c4059e39065fcd0325851c35e220b1b66f67"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/protected-0.bin",
+    "bytes": 109,
+    "sha256": "1af38cbbc5ef1bc3698b87545db88ebab40f5b43f4ac6bab4ccaa5f21e84171d"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/protected-1.bin",
+    "bytes": 3,
+    "sha256": "2823a2d9ac185e41f7fee0ffd695c46ace00ccae3f45e6880264ef3531786d9b"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/protected-2.bin",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/protected-3.bin",
+    "bytes": 5,
+    "sha256": "776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465"
+  },
+  {
+    "path": "fixtures/RAW-IDENTITY-41001/protected-4.bin",
+    "bytes": 32768,
+    "sha256": "37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a"
+  }
+]

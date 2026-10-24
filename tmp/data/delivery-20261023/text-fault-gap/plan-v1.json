@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "planId": "TXT-FAULT-LOCAL-SOFTWARE-20261023-V1",
+  "date": "2026-10-23",
+  "author": "Sol 6.1 xhigh",
+  "status": "CANDIDATE_PENDING_INDEPENDENT_REVIEW_AND_NEW_C4_C5",
+  "purpose": "补齐既有TXT20个故障方法及8个恢复verifier的软件体和本地验证，复用Archive QA同一基础；不重做S4已闭能力，不以设备pending掩盖软件空体。",
+  "gapReference": "tmp/data/delivery-20261023/text-fault-gap/gap-adjudication-v1.json",
+  "authorization": {
+    "current": "仅写本候选JSON；implementationAdmission=false。",
+    "implementationAdmission": false,
+    "parentFreezeReference": "C5-DELIVERY-REMEDIATION-20261011-32db9a04-V1（背景，不授新hook权限）",
+    "newScope": "X-TXT-FAULT-LOCAL-SOFTWARE-20261023-V1_PENDING",
+    "newFreeze": "NOT_CREATED",
+    "risk": "三级：QA capability、真实TXT相位与进程死亡边界；保持生产恢复/权限/格式/锁合同。",
+    "notAuthorized": [ "生产/测试实现", "运行测试或构建", "设备/NAS/用户媒体写入", "Git操作", "修改第三方仓", "本任务写Markdown" ],
+    "futureRule": "每组独审Critical/Required归零，Root Local C4及精确C5后才准入；本候选不是Freeze，不批量放开以下白名单。"
+  },
+  "nonGoals": [
+    "不把全产品Ignore总数列为本任务目标",
+    "不因旧方法名IsPreserved改变较新S4恢复语义",
+    "不改Registry/key格式、JNI公开签名、恢复授权、生产desired_access/share或并发锁模型",
+    "不新增通用故障框架、外部IPC、Intent/Service/Receiver/socket/property或持久测试开关",
+    "不把测试软件、APK编译或owned Host结果当设备/实体手机/用户验收",
+    "不修改S4已闭代码仅为制造RED"
+  ],
+  "prerequisites": [
+    {
+      "id": "P0_CURRENT_BINDING",
+      "requirement": "Root先完成在途S6等共享源交接，精确绑定当前生产WIP、测试方法集合、已闭S4事实及唯一Native writer；保护已有代码/证据。当前不复用旧SHA作执行锁。"
+    },
+    {
+      "id": "P1_CONTRACT_MAPPING",
+      "requirement": "TG0先以较新已接纳S4 M01/V12为现行语义，计划独审确认CREATE与UPDATE的known/unknown/foreign边界。旧Aug文档/方法名与当前合同的差异由Root单列同步，不偷改旧证据。missing marker沿Native3及可信清退，unavailable沿真实错误码而非恒20。"
+    },
+    {
+      "id": "P2_OWNED_PERMISSION_EVIDENCE",
+      "requirement": "本地真实owned loopback先核当前WRITE-only temp原handle读/完整TXT保存路径，记录真实request mask、实际错误码、原件/残留。静态疑点不冒充RED；若出现生产失败，保首错并由Root另建窄修复独审/Freeze，本计划不自行改权限。"
+    },
+    {
+      "id": "P3_ARCHIVE_QA_FOUNDATION",
+      "currentState": "NOT_IMPLEMENTED；qa_seam.cpp现仅sentinel，ArchiveQaControl/qa_seam.h/runner selftest不存在。",
+      "sourcePlan": "tmp/data/delivery-20261021/remaining-fault-software/plan-v3.json",
+      "requiredOrder": [
+        "Archive G0：新scope/作者外计划审核/Local C4/C5，当前plan-v3的计划通过不等于Freeze",
+        "Archive G1：单轮进程内capability/arm/revoke、真实窄tamper、Host行为及三工件隔离",
+        "Archive G2：固定双marker copy/replay及missing/unavailable真实夹具",
+        "Archive G3：真实相位暂停、独立连接owned固定动作及有界resume",
+        "Archive G4：真实kill checkpoint、期待清单、新PID自动恢复归属及runner异常矩阵",
+        "Archive G5：跨工件恢复与共享Candidate隔离检查",
+        "Root核前述实际实现/独审/本地验收后，TXT按TG1→TG2→TG3→TG4串行；真实设备可继续独立NOT_RUN"
+      ],
+      "rule": "未完成的基础不能被TXT方案当现成能力；若提前抽取某项基础，必须先修订相应Archive组精确计划并独审/Freeze，不能在TXT另造平行基础。"
+    }
+  ],
+  "minimalDesign": {
+    "sharedQaControl": "复用ArchiveQaControl.kt与qa_seam.h/.cpp同一capability、watchdog、RAII borrowed-ops scope和runner；增加TEXT operation及必要的固定phase/action枚举，不新增TextQaControl/第二状态机。",
+    "binding": "至少128bit不落盘opaque能力；绑定ownerSession、kind=TEXT、root/config、目录index/storage、token/epoch/generation、确切phase/允许动作及真实记录状态。COMPRESSION能力打TEXT或相反、错token/目录/phase、重放/过期/revoke均零副作用。",
+    "realCall": "androidTest使用SmbNative by Default计数/arm委托与真实SmbRepository/Registry，逐字段委托既有方法；不得fake Native返回、伪造marker/授权、绕过D→C或外层再次持C。生产public API保持。",
+    "textHookPlacement": "main.cpp在TEXT read/save真实guard与ops作用域接入共享QA scope；smb_text_file.cpp只增加精确读持handle/身份授权/phase授权成功点；archive_transaction.cpp只在与当前TEXT ops匹配时挂exclusive-open、实际成功write、backup/final rename前后hook。其它归档/解压调用不消费TEXT能力。",
+    "partialCheckpoint": "TXT用固定合成UTF-8内容，输入足够大保证首成功write的actual严格小于总长度；在ops.write实际成功后且后续write/complete授权前暂停，固定offset=0、此前成功写0、actual>0、size=actual及真实index/storage。不得只在整个write()完成后选任意切片冒partial。预期摘要只算actual成功字节；暂停远端实读SHA若无权限则NOT_OBSERVED，不能倒填。",
+    "recoveryTruth": "unknown-index temp只保留/报告残留；known-index且type/storage/index匹配的本轮incomplete temp允许现行精确清退，CREATE和UPDATE原件均按现行合同保护；外来temp身份变化保留。恢复无结果时不得用空Registry或不存在temp反推成功。",
+    "automaticRecovery": "复用Archive O01单场景期待清单、新PID/启动时窗与原SmbRecovery日志归属协议；等待真实Application batch终态并联核可信Registry与owned目录/原件字节。旧PID/session变化、count或第二次recover均不能替代首次自动恢复。",
+    "expectationManifest": "只存本轮合成路径/文件identity、size、摘要、场景和PID时点；不存正文、capability、凭据/key或marker原文；原子写。本轮owned记录不得混入未知记录；不清真实Registry来制造单记录前提。",
+    "secondConnection": "复用G3的真实独立SMB连接，仅增加TXT固定对象write/truncate/rename/delete探针；目录仅current及直属owned祖先/固定sibling，验证原始NTSTATUS与映射码。不给自由路径/凭据/通用删除接口。",
+    "candidate": "Candidate verifier无QA类静态依赖；跨工件只在全部纯QA场景后最后准备TEXT PREPARED，再按授权安装相同applicationId/签名的无seam Candidate并验真实恢复。共享Candidate隔离方法只复用，不在TXT28重复计数。"
+  },
+  "groups": [
+    {
+      "id": "TG0",
+      "name": "现行合同映射与已有能力控制",
+      "dependsOn": [ "P0_CURRENT_BINDING", "P1_CONTRACT_MAPPING", "P2_OWNED_PERMISSION_EVIDENCE" ],
+      "cases": [ "CR01", "CR02" ],
+      "work": "补足当前恢复器TEXT CREATE/UPDATE known-index清退、unknown-index/foreign保留与原件真实字节控制；复用S4已有M01/M02及Service rs02/rs03，不重复写恢复实现。确定旧方法保留兼容名称还是按精确runner行改名，固定最终method集合并由Root/Luna同步正式文档。",
+      "exit": "作者外认可现行合同和反例；真实权限门有可归因结果。若无生产缺陷只记新增覆盖baseline，不强行造RED或回滚生产。"
+    },
+    {
+      "id": "TG1",
+      "name": "TXT INLINE五方法",
+      "dependsOn": [ "TG0", "Archive G1", "Archive G2" ],
+      "caseIds": [ "T01", "T02", "T03", "T04", "T05" ],
+      "work": "真实TEXT记录与G1/G2固定marker mutation；missing复用现有remove/recover；unavailable只用独立app-private owned父路径IO夹具且Native0调用，不碰App真实key/Registry。",
+      "exit": "五个方法有实际体、合法/错误kind等阴阳控制通过、零越界写、QA test APK可编译、普通工件无seam；设备执行NOT_RUN。"
+    },
+    {
+      "id": "TG2",
+      "name": "TXT HANDSHAKE七方法",
+      "dependsOn": [ "TG1", "Archive G3" ],
+      "caseIds": [ "T06", "T07", "T08", "T09", "T10", "T11", "T12" ],
+      "work": "精确TEXT初读后/读取中/首marker/单文件temp/backup/final/recovery相位；复用固定第二连接。Host先真实ops及owned loopback验证独立连接/共享拒绝/原件字节，无连接或不支持语义则保留阻断。",
+      "exit": "七个方法有实际体，READY/动作/resume/超时均有真实行为测试；不拿Archive卷事务hook冒TXT单文件hook。目标share结果仍待设备。"
+    },
+    {
+      "id": "TG3",
+      "name": "TXT QA KILL七injector和七verifier",
+      "dependsOn": [ "TG2", "Archive G4" ],
+      "caseIds": [ "T13", "T14", "T15", "T16", "T17", "T18", "T19" ],
+      "work": "在真实TEXT相位成功后发READY并有界阻塞；复用单PID kill/watchdog/EXPECTED_INSTRUMENTATION_ABORT及新进程verifier。partial按TG0现行合同断言；PREPARED/backup/final/COMMITTED各核原/新字节与残留，清退case核Native3及可信Registry终态。",
+      "exit": "14个方法有实际体且QA APK/test APK编译，真实Host生产调用链/恢复器控制及runner离线异常矩阵通过。设备kill、新Application恢复及服务器耐久性不能由Host替代。"
+    },
+    {
+      "id": "TG4",
+      "name": "TXT CROSS一injector和一verifier",
+      "dependsOn": [ "TG3", "Archive G5" ],
+      "caseIds": [ "T20" ],
+      "work": "复用共享G5跨工件状态与Candidate隔离流程，只加TEXT固定映射及真实TEXT PREPARED来源/期待内容。",
+      "exit": "20+8方法全部实际实现并编译；无seam Candidate/ReleaseCheck隔离及作者外代码/证据复核通过。本地可闭，实际跨工件设备与最终产品验收单列未运行。"
+    }
+  ],
+  "preciseCandidateAllowlist": {
+    "rule": "以下仅是待审候选路径。每组新Freeze只授该组必要行及依赖已完成文件增量；不授整文件重构。全Native由同一writer串行，测试writer与其交接，不并写共享核心。",
+    "qaSharedAfterArchiveFoundation": [
+      "github/mpv-android/app/src/qa/java/is/xyz/mpv/archive/ArchiveQaControl.kt",
+      "github/mpv-android/app/src/qa/jni/qa_seam.h",
+      "github/mpv-android/app/src/qa/jni/qa_seam.cpp"
+    ],
+    "conditionalMainQaHooksOnly": [
+      "github/mpv-android/app/src/main/jni/main.cpp",
+      "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+      "github/mpv-android/app/src/main/jni/archive_transaction.cpp",
+      "github/mpv-android/app/src/main/jni/smb_stream.cpp"
+    ],
+    "androidTests": [
+      "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/text/TextSaveFaultInjectionInstrumentedTest.kt",
+      "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/text/TextRecoveryVerifierInstrumentedTest.kt",
+      "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/text/TextFaultFixture.kt"
+    ],
+    "localTestsAndRunners": [
+      "github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp",
+      "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+      "github/mpv-android/app/src/test/cpp/archive_transaction_test.cpp",
+      "github/mpv-android/app/src/test/cpp/archive_qa_seam_host_test.cpp",
+      "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "github/mpv-android/app/src/test/cpp/smb_stream_real_samba_test.cpp",
+      "github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRecoveryRegistryTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRecoveryServiceTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTextRecoveryTest.kt",
+      "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1",
+      "github/mpv-android/app/src/test/scripts/archive_fault_runner_selftest.ps1",
+      "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1"
+    ],
+    "conditionalNewFiles": {
+      "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/text/TextFaultFixture.kt": "仅必要时新建，限owned合成fixture及期待清单；无独立能力/相位/runner框架。",
+      "github/mpv-android/app/src/test/cpp/archive_qa_seam_host_test.cpp": "Archive G1先创建；TXT只复用已独审接纳的同一测试基础。",
+      "github/mpv-android/app/src/test/scripts/archive_fault_runner_selftest.ps1": "Archive G1先创建；TXT只补同一runner的固定Text场景反例。"
+    },
+    "documentationMappingRootSeparateLunaTask": [
+      "docs/superpowers/specs/2026-08-05-smb-7z-compress-text-editor-design.md",
+      "docs/superpowers/plans/2026-08-05-smb-text-editor-test-plan.md",
+      "docs/PROJECT-PROGRESS.md",
+      "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md"
+    ],
+    "readOnlyExcluded": [
+      "github/mpv-android/app/src/main/jni/archive_recovery_marker.cpp",
+      "github/mpv-android/app/src/main/jni/archive_recovery_marker.h",
+      "github/mpv-android/app/src/main/jni/smb_text_file.h",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryRegistry.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbNative.kt",
+      "github/mpv-android/app/src/main/jni/Android.mk",
+      "github/mpv-android/app/build.gradle",
+      "github/libmpv",
+      "github/libsmb2",
+      "github/mpvKt"
+    ],
+    "changeBoundary": "任何生产恢复/权限修复、额外path或公共API变更都不受本表授权，先由Root按实际证据新建窄计划/独审/Freeze。"
+  },
+  "localVerification": {
+    "RED": "每组先实际运行可编译业务行为测试。缺新接口只算编译准备，不算行为RED；真实helper未消费能力/漏相位/错误dispatch等可形成RED。已有正确missing/清退行为保留新增覆盖baseline，不为造RED破坏生产。",
+    "host": [
+      "真实SmbTextFile→ArchiveSingleFileTransaction及ArchiveRecoveryMarker调用链，Fake只替代远端存储，handle必须绑定对象",
+      "TEXT/COMPRESSION跨kind、错目录/token/phase/generation、TTL/revoke/reuse、超时及零副作用反例",
+      "CREATE/UPDATE known-index清退、unknown/foreign保留、原件/外来对象字节和身份不变；不只assert存在或字符串",
+      "本机owned loopback实际权限/独立连接共享拒绝；不接真实NAS",
+      "当前源完整run_archive_host_tests.sh，必要精确目标先跑；不能只用旧16目标数写PASS"
+    ],
+    "jvm": "复用已审Linux ext4当前源镜像与既有工具链/依赖。先SmbRepositoryTextRecoveryTest/SmbRecoveryRegistryTest/SmbRecoveryServiceTest及受影响TXT测试；scope最终完整:app:testDefaultQaUnitTest --offline --no-daemon --rerun-tasks --no-build-cache --max-workers=1。保原始XML和方法身份多重集，未删旧测试、未掩盖Ignore。",
+    "runnerSelftest": "同一个真实runner/命令记录器/fake自有子进程测试Text固定20行及verifier映射；零真实ADB。拒错serial/5555/未知method/旧PID/缺READY/kill失败/未消失/超时/0 tests/Ignore/截断/多OK/来源漂移/安装回读或配置不等。合法一例须实际输出精确argv和结构化结果。",
+    "build": "串行QaSeam app+DefaultQaAndroidTest APK，再无seam Candidate及ReleaseCheck。fresh第一方Native和当前源绑定；不拿S4旧APK或旧prefix代替新hook编译。",
+    "noSeam": "QA宏/类/JNI/hook阳性；普通Debug/Candidate/ReleaseCheck的预处理、全部APK/DEX/manifest、Native符号及QA入口扫描阴性。保生成仅既定build/generated/.../qa/x86_64/libplayer.so、非build SO集合不变；不扩大生产desired_access/share，不清用户缓存。",
+    "review": "组前作者外计划审核、Local C4/C5；组后代码/测试/证据作者外审核0C/0R，必要整改重测。正式文档由Root另派Luna max，Markdownlint只用脚本或Luna max。",
+    "resources": "每次重任务前重新读资源/进程，物理可用内存>=4GiB、磁盘足够；一个Host/Gradle/NDK/Samba重任务，Gradle workers1。项目内唯一owned run目录，首错保留并归因，不反复盲重试。",
+    "evidence": "每轮精确命令/exit/首错/完整日志/XML、当前白名单输入与实际工件绑定、新增方法清单及前后差异；普通JSON不反复hash/复审。"
+  },
+  "deviceGateSeparate": {
+    "current": "NOT_RUN_NOT_AUTHORIZED_BY_THIS_PLAN",
+    "entry": "只由Root最终工件/Freeze绑定后正式派发测试Agent；先原R1/idle/可信Registry/配置不变前置，不能借TXT新计划重开旧有界设备预算。",
+    "scope": "仅另有授权的精确5556 serial及新建owned隔离SMB目录；5555永远只读。先保五阶段配置/安装身份快照，不卸载、不清数据、不清Registry或SMB配置。",
+    "execution": "按固定20场景运行QA、真实第二客户端、七个精确PID kill+新进程verifier，最后TEXT跨工件Candidate恢复与共享隔离检查；首错/超时停止，不能删Ignore或只输出OK凑PASS。",
+    "reporting": "CONTROLLED_REDROID、实体Android、真实NAS、人工IME/触控及用户最终验收分门。Host/编译/Redroid都不替代实体手机或真实NAS结果；不可用写BLOCKED/NOT_RUN/UNKNOWN。"
+  },
+  "rollbackAndStop": {
+    "rollback": "仅逆向本组可识别增量，基于精确片前字节和WIP归属；共享文件异步变化先交接，禁止整文件回退或覆盖他人改动。只处理本组owned路径，失败证据保留。",
+    "stop": "合同/真实权限/恢复反例失败、未知记录、能力越界、无seam失效、需要新生产写或范围外三级风险时停止受影响组，返回Root技术裁决和新独审/Freeze；不找用户作技术选择。"
+  },
+  "completionBoundary": {
+    "softwareImplementation": "NOT_STARTED",
+    "hostJvmBuild": "NOT_RUN",
+    "independentPlanReview": "PENDING",
+    "C4C5": "NOT_CREATED",
+    "device": "NOT_RUN",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL": "NOT_COMPLETED",
+    "wholeSoftwareComplete": false,
+    "scopeRule": "本地20+8实际体、真实验证和独审闭合后只记有限TXT软件完成；保R1、Archive、其它软件、设备及最终交付原门。"
+  }
+}

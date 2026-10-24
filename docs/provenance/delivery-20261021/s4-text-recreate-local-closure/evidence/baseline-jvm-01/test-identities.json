@@ -1,0 +1,147 @@
+[
+  [
+    "is.xyz.mpv.text.TextCodecTest",
+    "is.xyz.mpv.text.TextCodecTest",
+    "invalid utf8 falls back to strict gb18030"
+  ],
+  [
+    "is.xyz.mpv.text.TextCodecTest",
+    "is.xyz.mpv.text.TextCodecTest",
+    "utf16 and binary controls are rejected without replacement"
+  ],
+  [
+    "is.xyz.mpv.text.TextCodecTest",
+    "is.xyz.mpv.text.TextCodecTest",
+    "encoded bom and edit growth cannot cross the 2 mib save limit"
+  ],
+  [
+    "is.xyz.mpv.text.TextCodecTest",
+    "is.xyz.mpv.text.TextCodecTest",
+    "invalid utf8 with bom never falls back to another encoding"
+  ],
+  [
+    "is.xyz.mpv.text.TextCodecTest",
+    "is.xyz.mpv.text.TextCodecTest",
+    "mixed line endings are readable but not editable"
+  ],
+  [
+    "is.xyz.mpv.text.TextCodecTest",
+    "is.xyz.mpv.text.TextCodecTest",
+    "edited text restores original crlf and cr line endings"
+  ],
+  [
+    "is.xyz.mpv.text.TextCodecTest",
+    "is.xyz.mpv.text.TextCodecTest",
+    "utf8 bom is removed once and restored once"
+  ],
+  [
+    "is.xyz.mpv.text.TextEditorWiringTest",
+    "is.xyz.mpv.text.TextEditorWiringTest",
+    "save survives activity recreation and binds conflict version"
+  ],
+  [
+    "is.xyz.mpv.text.TextEditorWiringTest",
+    "is.xyz.mpv.text.TextEditorWiringTest",
+    "text watcher does not copy full document on every key"
+  ],
+  [
+    "is.xyz.mpv.text.TextFilePolicyTest",
+    "is.xyz.mpv.text.TextFilePolicyTest",
+    "only txt suffix is eligible regardless of case"
+  ],
+  [
+    "is.xyz.mpv.text.TextFilePolicyTest",
+    "is.xyz.mpv.text.TextFilePolicyTest",
+    "mutation depth stops at sixty four path components"
+  ],
+  [
+    "is.xyz.mpv.text.TextFilePolicyTest",
+    "is.xyz.mpv.text.TextFilePolicyTest",
+    "read and edit limits are byte limits"
+  ],
+  [
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "wire preserves file identities whose unsigned high bit is set"
+  ],
+  [
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "remote deletion conflict preserves absent actual version"
+  ],
+  [
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "malformed wire fails closed without exposing payload"
+  ],
+  [
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "residual paths reject malformed utf8 unsafe paths and trailing bytes"
+  ],
+  [
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "committed flag survives missing post commit fingerprint"
+  ],
+  [
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "non success code remains stable and does not return body"
+  ],
+  [
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "save wire requires fingerprint for success and keeps committed flag"
+  ],
+  [
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "is.xyz.mpv.text.TextNativeWireTest",
+    "valid read wire preserves stable fingerprint and bytes"
+  ],
+  [
+    "is.xyz.mpv.text.TextReadOnlyChunkerTest",
+    "is.xyz.mpv.text.TextReadOnlyChunkerTest",
+    "chunks preserve text and do not split surrogate or crlf"
+  ],
+  [
+    "is.xyz.mpv.text.TextReadOnlyChunkerTest",
+    "is.xyz.mpv.text.TextReadOnlyChunkerTest",
+    "long line is split into bounded chunks"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "canceled save releases saving state and preserves dirty content"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "saving sends no more than one gateway call"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "committed warning clears dirty state to prevent duplicate overwrite"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "failed save preserves dirty session and duplicate save is busy"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+    "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+    "uncommitted remote deletion keeps absent conflict version"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+    "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+    "committed result without reread fingerprint is warning not failure"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+    "is.xyz.mpv.text.TextSaveOutcomeMapperTest",
+    "committed cleanup failure remains saved warning"
+  ]
+]

@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "ROOT-DEBUG-DEPENDENCY-ENVIRONMENT-20261021-V1",
+  "reviewedUtc": "2026-10-21T12:43:07.410260+00:00",
+  "reviewer": "gpt-6.1-sol xhigh 作者外独立审核",
+  "reviewMode": "窄环境方案与既有JVM证据只读审核；仅新写本JSON",
+  "verdict": "PASS_ENVIRONMENT_SUPPLEMENT_ONLY_0C_0R",
+  "critical": [],
+  "required": [],
+  "optional": [],
+  "classification": "相同冻结源码与同一DefaultDebug目标的依赖解析环境补充；不是产品实现、依赖声明、版本或仓库配置变更。Root可作Local环境补充接纳，不由本审核授予构建以外权限。",
+  "selectedApproach": "新debug-03 owned运行目录与GradleUserHome；沿同一固定snapshot和已审签名映射，仅从原构建argv移除--offline，正常解析既有仓库中的固定坐标；只运行一次。无需另建极小解析项目。",
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/settings.gradle",
+      "sha256": "B9B212B003A6F82E4920941A2B752AE8B29180A4D7538F7832B40F5F8F0698B4"
+    },
+    {
+      "path": "github/mpv-android/build.gradle",
+      "sha256": "FF55E816DEBE60773794BBDC8B2A0AAA91DEF97DA5C60A594457ACF078C5B8DF"
+    },
+    {
+      "path": "github/mpv-android/app/build.gradle",
+      "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03"
+    },
+    {
+      "path": "github/mpv-android/gradle.properties",
+      "sha256": "53F58DD0F1552D14E5FAF1E4F9051154C42DBC26F5171588BB2EE930D8179F84"
+    },
+    {
+      "path": "github/mpv-android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "5D974DA23C1E708448F6ABE5CCBB719A2FA8BFD5BD5351EAA41678875DF5C0E4"
+    }
+  ],
+  "configurationChecks": {
+    "settings": "settings.gradle仅include :app，无仓库或插件重定向。",
+    "repositories": [
+      "mavenCentral()",
+      "google()"
+    ],
+    "directDependencies": "直接依赖均为具体版本；Kotlin 2.2.21、AGP 9.1.1、Gradle 9.3.1。未发现+、latest或SNAPSHOT声明。",
+    "localJars": "fileTree app/libs/*.jar沿源manifest固定输入。",
+    "limit": "直接声明固定不等于已证明全部传递解析输入不变；新增metadata、坐标/变体和artifact必须后验记录并复核，不把联网解析成功或相同签名当作依赖向量相同。"
+  },
+  "retainedFailures": {
+    "debug01": {
+      "exitCode": 1,
+      "task": ":app:mergeDefaultDebugJavaResource",
+      "configuration": ":app:defaultDebugRuntimeClasspath",
+      "error": "No cached version available for offline mode",
+      "executedTasks": 16,
+      "apk": "NOT_BUILT"
+    },
+    "debug02": {
+      "exitCode": 1,
+      "task": ":app:mergeDefaultDebugJavaResource",
+      "configuration": ":app:defaultDebugRuntimeClasspath",
+      "error": "No cached version available for offline mode",
+      "executedTasks": 16,
+      "approvedSingleArtifactPresentAndHashMatched": true,
+      "apk": "NOT_BUILT"
+    },
+    "interpretation": "离线解析不可用已实证；仅复制artifact不足亦已实证。二进制缓存metadata或repository绑定的具体根因证据不足，不继续逆向或手工修补。原日志/result/classification保持原字节。"
+  },
+  "requiredArtifactIdentity": {
+    "coordinate": "com.google.guava:listenablefuture:1.0",
+    "bytes": 3149,
+    "sha1": "C949A840A6ACBC5268D088E47B04177BF90B3CAD",
+    "sha256": "E4AD7607E5C0477C6F890EF26A49CB8D1BB4DFFB650BAB4502AFEE64644E3069"
+  },
+  "preExecutionConditions": [
+    "Root显式接纳本环境补充，确认无活动重任务且Windows/WSL资源采样满足原至少4GiB与磁盘门。",
+    "生产/测试/Progress及1926项源向量、ZIP和snapshot保持既有固定身份；输出目录尚无此次APK，使用新owned运行目录。",
+    "保持Gradle9.3.1、现有SDK/JDK和所有原构建参数；只移除--offline，不传--refresh-dependencies，不升级、不新增repo、不改app、Gradle文件或共享缓存。",
+    "HOME、GRADLE_USER_HOME、ANDROID_USER_HOME、XDG、TMP和JVM临时目录保持项目owned目录；不加载或复制用户init脚本；正常外部写入仅本次owned缓存/临时与构建输出。",
+    "保留既有4项AGP签名CLI及只读现存debug.keystore引用，不复制/生成/改权限或口令，不改用其他signer。",
+    "单次执行；网络或Gradle失败保留首错、完整日志和exit并停止，不自动重试。"
+  ],
+  "postExecutionAcceptance": [
+    "记录实际命令、工具、退出码、任务、仓库下载来源及解析所得坐标/变体；对新建或变化的POM/module/artifact记录SHA256，artifact另记SHA1。",
+    "listenablefuture-1.0.jar实际解析输入须3149字节，SHA1和SHA256精确匹配requiredArtifactIdentity；不匹配立即停止并保留证据，不能宣称APK通过。",
+    "比较前后解析输入向量；出现非既定坐标、版本或来源变化须停止对应接受并独立复核，不能仅靠直接声明固定推定依赖未变。",
+    "1926项Windows/ZIP/snapshot前后核验全部一致，原key resolvedPath/长度/mtime一致。",
+    "实际新APK须通过apksigner验证且唯一证书SHA256为09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347；逐ABI内嵌Native绑定现存合法源输入，本轮未重编Native不得声称Native fresh build。"
+  ],
+  "jvmEvidence": [
+    {
+      "run": "related-02",
+      "rawSuites": 10,
+      "tests": 145,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "rawMethodIdentitiesMatchStored": true,
+      "originalSourceValidation": true,
+      "identityValidationSha256": "D714207FC5B7211740905EC566C8BF02411E9712208702BCEB95961CB5EA6FDB"
+    },
+    {
+      "run": "full-01",
+      "rawSuites": 173,
+      "tests": 1184,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "rawMethodIdentitiesMatchStored": true,
+      "originalSourceValidation": true,
+      "identityValidationSha256": "23692EEFAC09113826AD4F79AE082A65DDB287BC232F122D7440AA1725A91A18"
+    }
+  ],
+  "fullIdentityReconciliation": {
+    "baseline": "tmp/data/delivery-20261021/s3-compression/amendment-full-01",
+    "baselineTests": 1173,
+    "newMethods": 11,
+    "renamedDiagnosticMethods": 1,
+    "fullTests": 1184,
+    "fullIdentitySha256": "23692EEFAC09113826AD4F79AE082A65DDB287BC232F122D7440AA1725A91A18",
+    "firstVerifierError": "误选旧s3/full-01的1171方法；补充记录改用已接纳amendment-full-01，不重跑Gradle或改写原XML。"
+  },
+  "immutableInputEvidence": {
+    "sourceManifestSha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944",
+    "packageBindingFileSha256": "56B3ACC08AB8DE612DF83B408298A559697CE797A223412837B2142087EFF38A",
+    "sourceZipSha256": "C9BBD38875D8C8044A779EC63A8DD6D9B9E1CD616FD2E3D90BD39CE7D3600C3D",
+    "currentWindowsFilesChecked": 1926,
+    "currentWindowsAllMatch": true,
+    "keyMetadataReadOnlyCurrentMatchesDebug02After": true,
+    "keyBytes": 2602,
+    "keyMtimeNs": 1779848724144271700,
+    "currentVector": [
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+        "sha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt",
+        "sha256": "991190E6B7DB356A1BBCD8EBCB3407C6FB0D00AF884118B161CDC033269FD20B"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+        "sha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98"
+      },
+      {
+        "path": "docs/PROJECT-PROGRESS.md",
+        "sha256": "187FCAE084EB49FFBC897F2C1A9D80B0E615DD7EC5C282ABE8171A6989CB70D1"
+      }
+    ]
+  },
+  "executionStatus": {
+    "gradleOrNetworkRunByReviewer": false,
+    "cacheEditedByReviewer": false,
+    "sourceOrMdEditedByReviewer": false,
+    "keyContentsReadCopiedOrModifiedByReviewer": false,
+    "nativeBuild": "NOT_RUN",
+    "debug03": "NOT_RUN",
+    "apkSignerNativeBinding": "PENDING_REAL_DEBUG_SUCCESS",
+    "finalRootCodeTestReview": "PENDING_REAL_DEBUG_SUCCESS_AND_SOURCE_WINDOW_CLOSURE",
+    "gitDeviceNasSync": "NOT_RUN",
+    "onlyNewFile": "tmp/data/delivery-20261021/root-directory-identity/debug-dependency-environment-review-v1.json"
+  },
+  "remainingGates": {
+    "gatedCandidateSha": "NOT_CREATED",
+    "rcFinal": "NOT_COMPLETED",
+    "delivery": "BLOCKED",
+    "scope": "本审核只认环境补充可实施及既有JVM结果；不等于Debug构建、设备、正式候选或交付成功。"
+  }
+}

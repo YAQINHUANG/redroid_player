@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T15:08:27.2505255Z",
+  "scope": "X-7Z-SPLIT-STREAM-20261021-V1",
+  "freezeReference": "C5-7Z-SPLIT-STREAM-20261021-V1",
+  "admission": "LOCAL_C4_EXACT_READ_ONLY_TEST_HEADER_MAPPING",
+  "previousFailure": "n-full-01 missing mpv/client.h; classification3D0D75CC1871B1F8E38ED9FDD746352C85E5F857CB9625E3FF6CB626F170C5B8",
+  "reason": "Unmodified runner app_root is snapshot/github/mpv-android/app; ../../libmpv/include resolves snapshot/libmpv/include. The 1926-file app package deliberately does not contain this sibling dependency.",
+  "files": [
+    {
+      "origin": "github/libmpv/include/mpv/client.h",
+      "sha256": "159E2B0B924239932E36D244BF56B59D79AAF116E662D4394242C67513A80530",
+      "bytes": 88169,
+      "copy": "include/mpv/client.h",
+      "runDestination": "snapshot/libmpv/include/mpv/client.h",
+      "originalUnchanged": true
+    },
+    {
+      "origin": "github/libmpv/include/mpv/stream_cb.h",
+      "sha256": "7AE14573FEDD735B56B8A891D219CC51E6DEAB9AAF06255146DB1292176DB9F1",
+      "bytes": 9836,
+      "copy": "include/mpv/stream_cb.h",
+      "runDestination": "snapshot/libmpv/include/mpv/stream_cb.h",
+      "originalUnchanged": true
+    }
+  ],
+  "source1926": "UNCHANGED_SEPARATELY_GUARDED",
+  "runnerSha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331",
+  "constraints": [
+    "Copy only these two existing local headers into each new owned ext4 snapshot expected include path, with separate before/after manifest",
+    "No symlink, runner change, include flag change, third-party repository write, install/download or dependency version change",
+    "Before next heavy verify all remaining runner source/header/archive dependencies actually exist; preserve this support source and copied bytes/hash",
+    "Preserve n-full-01; use a fresh run, actual exit and all16 HOST_PASS targets required; no skip/filter for full run"
+  ]
+}

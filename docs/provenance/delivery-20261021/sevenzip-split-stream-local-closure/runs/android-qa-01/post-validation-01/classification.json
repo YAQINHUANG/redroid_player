@@ -1,0 +1,16 @@
+{
+  "status": "POSTVALIDATION_FAILED_STOPPED",
+  "exitCode": 1,
+  "classification": "HELPER_NATIVE_SOURCE_SET_SELECTION_ERROR",
+  "cause": "generic jniLibs selection includes original androidTest retained library",
+  "mainNativeCount": 17,
+  "androidTestNativeCount": 1,
+  "testNativePath": "lib/x86_64/libr1_retained_readonly.so",
+  "testNativeSha256": "D69FBCEA7C123771FD5A5BC55E03F7E346EB64D9A67BB8332EB65A7C3D389448",
+  "testNativeBytes": 313152,
+  "source1926WindowsUnchanged": true,
+  "sourceWindow": "CLOSED",
+  "apkAccepted": false,
+  "debug": "NOT_RUN",
+  "devices": "NOT_RUN"
+}

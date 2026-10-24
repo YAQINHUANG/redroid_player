@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.fileoperation.TransferRefreshWiringTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:28:12.654Z" hostname="PC-Qin" time="0.0">
+  <properties/>
+  <testcase name="全部任务终态后停止周期刷新且新活跃任务可重新启动" classname="is.xyz.mpv.fileoperation.TransferRefreshWiringTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 1,
+  "archiveId": "ROOT-DIRECTORY-IDENTITY-LOCAL-CLOSURE-20261021-V1",
+  "createdLocal": "2026-10-21T20:37:16.2563328+08:00",
+  "owner": "Local Codex root-scope evidence preparation",
+  "modelAssignment": "GPT-6 Luna max; no Fast switching claim",
+  "scope": "X-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1",
+  "freezeReference": "C5-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1",
+  "status": "ROOT_LOCAL_CODE_TEST_AND_DEBUG_X86_64_ACCEPTED_AUTHOR_DOCUMENT_REVIEW_PENDING",
+  "delivery": {
+    "Final": "NOT_COMPLETED",
+    "RC": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED"
+  },
+  "historicalPlanningArchive": {
+    "atHistoricalTime": {
+      "tests": "NOT_RUN",
+      "c5State": "FROZEN_EXECUTION_PREREQUISITES_PENDING",
+      "implementation": "NOT_STARTED"
+    },
+    "originalC6Issue": {
+      "number": 23,
+      "recordPath": "tmp/data/delivery-20261021/root-directory-identity/c6-issue-created.json",
+      "recordSha256": "8A8BC99CED1DA0C8DCFBAB3B4C5EE5C6A7422CBE9DA81F0D8CBD66A7EA493364",
+      "url": "https://github.com/YAQINHUANG/redroid_player/issues/23",
+      "state": "OPEN",
+      "bodySha256": "7538CEB08DEED94A0A64440EA8142E0083840FF9DCFDEF64405148DFD9773D19",
+      "bodyPath": "tmp/data/delivery-20261021/root-directory-identity/c6-issue-body.txt"
+    },
+    "sha256": "DF3D5857FB3B977768B8BEF8649F3781C752BF385916D1E3E80B5FFA34034819",
+    "path": "docs/provenance/delivery-20261021/root-directory-identity/manifest.json",
+    "role": "保留既有计划/独立计划审核/Local C4-C5 Freeze/C6归档的原字节与历史归属；本closure不覆盖该manifest。"
+  },
+  "sourceDocuments": [
+    {
+      "role": "本轮读取的动态状态原始基线（V320）；当前正式文档已同步为V321。",
+      "sha256": "187FCAE084EB49FFBC897F2C1A9D80B0E615DD7EC5C282ABE8171A6989CB70D1",
+      "path": "docs/PROJECT-PROGRESS.md",
+      "revision": "V320"
+    },
+    {
+      "role": "本轮读取的治理主计划原始基线（V14）；当前正式文档已同步为V15。",
+      "sha256": "45A27A55D92642A9858EEB8B94144779BF304C80AA97555C6BDF942D9BC2EEA4",
+      "path": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+      "revision": "V14"
+    },
+    {
+      "sha256": "769E7F2D70CD8F0D6E5BC72542B8E01A8588908D8DBF5FA64019B3AE79E2F3E3",
+      "path": "docs/provenance/delivery-20261021/s3-compression/manifest.json",
+      "role": "仅作S3前置事实引用；S3归档未复制或修改。"
+    },
+    {
+      "verdict": "PASS_LIMITED_S3_DOCUMENT_SYNC_0C_0R",
+      "sha256": "CACA646FABDB91A50238C36597CF0A4738981ED046979F137AD35127D8EC8C4B",
+      "path": "tmp/data/delivery-20261021/s3-document-sync-draft/independent-document-review-v2.json",
+      "role": "仅作前置文档复审事实引用。"
+    },
+    {
+      "sha256": "C5FBE5F29DA3E54A0AB9FEAF1327FA9F60AA06A6D0EFE1FAD70ED3A45C0A6946",
+      "path": "tmp/data/delivery-20261021/s3-compression/local-acceptance-v1.json",
+      "role": "C7所引用的S3局部验收记录；不改写S3来源。"
+    },
+    {
+      "role": "广域恢复基线保留在原路径，本归档只引用，不复制。",
+      "archived": false,
+      "sha256": "DF3030D07746451A550CE0353BE4CB42545BE02A802456CD43DBA349069391CE",
+      "path": "tmp/data/delivery-20261021/local-remediation-resume-02/baseline.json",
+      "bytes": 2715837
+    }
+  ],
+  "executionAdmission": {
+    "debugSigningMapping": {
+      "verdict": "PASS_ENVIRONMENT_MAPPING_ONLY_0C_0R",
+      "required": 0,
+      "sourceSha256": "6CB6C0ED5EB57CD3F703C65D8D4B9936AB42D35A71B56B17A06C1C4C55C188A7",
+      "archivePath": "context/root-directory-identity/debug-signing-mapping-review-v1.json",
+      "critical": 0,
+      "scope": "只记录本次DefaultDebug环境路径映射；不包含keystore二进制或密码。"
+    },
+    "issue23StateAtAdmission": "OPEN_BODY_READBACK_MATCH",
+    "c7HistoricalState": "C7_ADMITTED_FOR_BEHAVIOR_RED_FIRST",
+    "c7ArchivePath": "context/root-directory-identity/c7-execution-entry-v1.json",
+    "c7SourceSha256": "059FDF19D38F45A578F5E2F57BAB02E4C40C2D4E47A41D3B3699A722743185F1"
+  },
+  "sourceWindows": {
+    "testedFull01": {
+      "validatedTestInputs": [
+        {
+          "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+          "bytes": 72800,
+          "sha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt",
+          "bytes": 20685,
+          "sha256": "991190E6B7DB356A1BBCD8EBCB3407C6FB0D00AF884118B161CDC033269FD20B"
+        },
+        {
+          "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserCompressionSubmissionTest.kt",
+          "bytes": 29762,
+          "sha256": "B594AB0B5CA5F3912BBEDAE7FC7B886883B22651B3BCC00422BFCF9BEEF9BC98"
+        }
+      ],
+      "inputManifestArchivePath": "runs/full-01/source-before.json",
+      "allThreeMatchedCurrentFiles": true,
+      "inputManifestSha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944"
+    },
+    "before01": {
+      "sourceState": "片前原始快照；保留为RED前历史，不改写。",
+      "manifestSha256": "286011E7FFF33D06BB604968D62596EF27061EB50BEC870E6F09E95880DA486C",
+      "manifestPath": "tmp/data/delivery-20261021/root-directory-identity/source-before-01/manifest.json",
+      "archivePath": "sources/before-01/"
+    }
+  },
+  "closedRuns": [
+    {
+      "run": "red-01",
+      "resultArchivePath": "runs/red-01/result.json",
+      "originalResultSha256": "0FEB222B89555EB1ED499A7D9771C325E606AAC3DEF043DC4FB459D5C2CAB195",
+      "rawResult": {
+        "exitCode": 1,
+        "counts": {
+          "tests": 2,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sourceFiles": 1926,
+        "sourceUnchanged": "PENDING_WINDOWS_POST_HASH",
+        "packageUnchanged": true,
+        "mirrorUnchanged": true,
+        "endEpoch": 1792571679.1351628,
+        "status": "FAILED_REQUIRES_CLASSIFICATION"
+      },
+      "evidenceInterpretation": "原始真实Fragment RED有效；原Repo RED受普通JUnit mockable JSON stub环境混杂，原classification与新增supplement均原样保留。"
+    },
+    {
+      "run": "green-first-01",
+      "resultArchivePath": "runs/green-first-01/result.json",
+      "originalResultSha256": "7154B265EBBE5DCCED40D880AD9C0789731BECF9DFE782D102CA4EBB8D927570",
+      "rawResult": {
+        "exitCode": 1,
+        "counts": {
+          "tests": 2,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sourceFiles": 1926,
+        "sourceUnchanged": "PENDING_WINDOWS_POST_HASH",
+        "packageUnchanged": true,
+        "mirrorUnchanged": true,
+        "endEpoch": 1792572127.8625867,
+        "status": "FAILED_REQUIRES_CLASSIFICATION"
+      },
+      "evidenceInterpretation": "Fragment通过；Repo协议控制结果保留原分类与原始XML，不把整个2项run改称通过。"
+    },
+    {
+      "run": "green-first-02",
+      "resultArchivePath": "runs/green-first-02/result.json",
+      "originalResultSha256": "491255BC55090518144379FD05C8088C9F5621994275E17C29BD58CA7D1953EB",
+      "rawResult": {
+        "exitCode": 1,
+        "counts": {
+          "tests": 2,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sourceFiles": 1926,
+        "sourceUnchanged": "PENDING_WINDOWS_POST_HASH",
+        "packageUnchanged": true,
+        "mirrorUnchanged": true,
+        "endEpoch": 1792572527.5691466,
+        "status": "FAILED_REQUIRES_CLASSIFICATION"
+      },
+      "evidenceInterpretation": "Fragment通过；Repo single-count fixture失败，保留原始失败。"
+    },
+    {
+      "run": "green-first-03",
+      "resultArchivePath": "runs/green-first-03/result.json",
+      "originalResultSha256": "75D7084D812DD821D81B00492E87B197D10FC7B0579283E9004B8BB48A7CB8F3",
+      "rawResult": {
+        "exitCode": 0,
+        "counts": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sourceFiles": 1926,
+        "sourceUnchanged": "PENDING_WINDOWS_POST_HASH",
+        "packageUnchanged": true,
+        "mirrorUnchanged": true,
+        "endEpoch": 1792585115.2611961,
+        "status": "PASS_PENDING_ORIGINAL_VALIDATION"
+      },
+      "evidenceInterpretation": "错误Fragment filter导致仅Repo单项运行且PASS；不能记作两项通过。"
+    },
+    {
+      "run": "related-01",
+      "resultArchivePath": "runs/related-01/result.json",
+      "originalResultSha256": "85E2A6B53B5DA2EC6CFBB9F64696922F57D159A005F24A86CC3836E4087842B9",
+      "rawResult": {
+        "exitCode": 1,
+        "counts": {
+          "tests": 145,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sourceFiles": 1926,
+        "mirrorUnchanged": true,
+        "packageUnchanged": true,
+        "originalSource": "PENDING_WINDOWS_POST_HASH",
+        "sourceSnapshot": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/root-directory-identity/green-first-03/snapshot",
+        "endedEpoch": 1792585258.5065494
+      },
+      "evidenceInterpretation": "145项/1失败：Root UI初始化listDir一次，确认capture身份再一次，原fixture只期待一次；密码终态未到达。"
+    },
+    {
+      "run": "related-02",
+      "resultArchivePath": "runs/related-02/result.json",
+      "originalResultSha256": "513E3834D8F579770A568426F9DB66D1365EACCD8346C2CCB929FDCFCA11C640",
+      "rawResult": {
+        "exitCode": 0,
+        "counts": {
+          "tests": 145,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sourceFiles": 1926,
+        "sourceUnchanged": "PENDING_WINDOWS_POST_HASH",
+        "packageUnchanged": true,
+        "mirrorUnchanged": true,
+        "endEpoch": 1792585551.7549977,
+        "status": "PASS_PENDING_ORIGINAL_VALIDATION"
+      },
+      "evidenceInterpretation": "10类145项通过；两项旧方法与45个目标源码/XML方法身份精确对应；保留Windows 1926源文件与ZIP/mirror后验。"
+    },
+    {
+      "run": "full-01",
+      "resultArchivePath": "runs/full-01/result.json",
+      "originalResultSha256": "2DA095885E1301F505364AB3472BC98A76BA8AC87F8F155F10196F541C3BE3D5",
+      "rawResult": {
+        "exitCode": 0,
+        "counts": {
+          "tests": 1184,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sourceFiles": 1926,
+        "mirrorUnchanged": true,
+        "packageUnchanged": true,
+        "originalSource": "PENDING_WINDOWS_POST_HASH",
+        "sourceSnapshot": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/root-directory-identity/related-02/snapshot",
+        "endedEpoch": 1792585713.8336387
+      },
+      "evidenceInterpretation": "完整JVM 173 suites/1184 tests通过；原identity verifier首版错误绑定S3旧1171基线，补充改指已接纳amendment-full-01的1173并核对新增11方法及rename；保留原件与supplement，不重跑Gradle。"
+    }
+  ],
+  "fullJvmClosure": {
+    "run": "full-01",
+    "targetIdentityExact": true,
+    "multisetMatchesOldPlus11AndRename": true,
+    "gradleRunRepeatedForVerifierCorrection": false,
+    "targetedMethods": 45,
+    "suites": 173,
+    "failures": 0,
+    "tests": 1184,
+    "identityValidationArchivePath": "runs/full-01/identity-validation.json",
+    "identityValidationSha256": "23692EEFAC09113826AD4F79AE082A65DDB287BC232F122D7440AA1725A91A18",
+    "xmlFiles": 173,
+    "resultArchivePath": "runs/full-01/result.json",
+    "skipped": 0,
+    "errors": 0
+  },
+  "handling": {
+    "payloadCount": 396,
+    "oldRootPlanArchiveModified": false,
+    "sourceZipCacheGradleHomePrivateKeystoreAndBinaryDuplicatesCopied": false,
+    "codegraphManualSyncRun": false,
+    "deviceNasGitWrites": false,
+    "formalMarkdownModified": true,
+    "s3ArchiveModified": false,
+    "payloadBytes": 24605685,
+    "rawRunFilesCopiedWithoutRewrite": true
+  },
+  "interpretiveBoundary": "本归档当前记录 Root full-01 完整 JVM 173 suites/1184 tests/0FES、Debug-03 与独立后验仅接受 x86_64 Debug，以及最终独立代码/测试复审 PASS_LIMITED_ROOT_LOCAL_CODE_TEST_AND_DEBUG_X86_64_ONLY（0C/0R/1 Optional）；V321/V15 正式文档已同步，作者外文档复审仍待完成。该结果不构成 Universal、Release、候选、RC、Final、设备/NAS验收或整体交付 PASS。",
+  "archiveRevision": 2,
+  "updatedLocal": "2026-10-21T21:23:33+08:00",
+  "historySnapshots": {
+    "previousManifest": {
+      "path": "history/manifest-before-debug-closeout-v1.json",
+      "sha256": "26B57C7D582CE2CF6DF063309B562B4B9FECF8E8BACBE1CAE814AB0F56F310D0",
+      "byteExact": true
+    },
+    "previousPayloadIndex": {
+      "path": "history/sha256-manifest-before-debug-closeout-v1.json",
+      "sha256": "F26C21B874C17AB593707403B3283B9868E5D3BE3ACCABC40BDFF566E90E70C3",
+      "byteExact": true
+    }
+  },
+  "payloadIndex": {
+    "path": "hashes/sha256-manifest.json",
+    "algorithm": "SHA-256",
+    "sha256": "037B2C4A5BEE9F8E3B6D648DCFAF613859C8ACBCD8124E40D5C1508CEE3768E8",
+    "payloadCount": 396,
+    "payloadBytes": 24605685.0,
+    "includesCurrentManifest": false,
+    "includesCurrentIndex": false
+  },
+  "finalLocalAcceptance": {
+    "path": "context/root-directory-identity/local-code-test-build-acceptance-v1.json",
+    "sha256": "76BB803839A186DF135DDC5DDB0B45E33EAFC4810132F9B9DCE020BD59DB31D0",
+    "scopeComplete": false,
+    "localC4": "ACCEPT_LIMITED_CODE_TEST_DEBUG_X86_64_ONLY",
+    "documentGate": "AUTHOR_DOCUMENTS_SYNCED_AND_AUTHOR_EXTERNAL_DOCUMENT_REVIEW_PENDING"
+  },
+  "finalIndependentReview": {
+    "path": "context/root-directory-identity/independent-code-test-review-v1.json",
+    "sha256": "D4DEE6539D288118D9F0AB44C266ABD4A4CF574CC02D84D3C8869687B2AD29C9",
+    "verdict": "PASS_LIMITED_ROOT_LOCAL_CODE_TEST_AND_DEBUG_X86_64_ONLY",
+    "critical": 0,
+    "required": 0,
+    "optional": 1,
+    "originalFailedDraftPath": "context/root-directory-identity/independent-code-test-review-v1.original-E022CC95.json",
+    "originalFailedDraftSha256": "E022CC95CB5703805D5FCEEBFC25C9DE993554EFF77CED56DD6A426EAB65021B",
+    "counterConstructionFirstErrorPath": "context/root-directory-identity/reviewer-evidence-verifier-first-error-v1.json",
+    "counterConstructionFirstErrorSha256": "A42E5D430A5611C26C4C7F4B3464FBDA4AAF33F8F1240C062F5759DC9671A2AF",
+    "correctedVerifierSupplementPath": "context/root-directory-identity/reviewer-evidence-verifier-script-fix-supplement-v1.json",
+    "correctedVerifierSupplementSha256": "7D7ACCB003C513C5703A52744E75D34047B2CCDEE9AE6F486C8FD37D642FD0E7",
+    "identityEquation": "1173 - 34 + 45 = 1184; missing=0; extra=0; related/full current 45 methods each once"
+  },
+  "debugClosure": {
+    "debug01": {
+      "classification": "ENV_OFFLINE_DEPENDENCY_CACHE_MISSING",
+      "gradleExitCode": 1,
+      "firstFailedTask": ":app:mergeDefaultDebugJavaResource",
+      "evidence": "runs/debug-01/classification.json and runs/debug-01/gradle.log"
+    },
+    "debug02": {
+      "classification": "ENV_OFFLINE_DEPENDENCY_ARTIFACT_PRESENT_BUT_CACHE_RESOLUTION_UNAVAILABLE",
+      "gradleExitCode": 1,
+      "firstFailedTask": ":app:mergeDefaultDebugJavaResource",
+      "artifact": "com.google.guava:listenablefuture:1.0",
+      "bytes": 3149,
+      "sha1": "c949a840a6acbc5268d088e47b04177bf90b3cad",
+      "sha256": "e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069",
+      "evidence": "runs/debug-02/classification.json, cache-one-artifact-supplement.json and gradle.log",
+      "artifactExists": true,
+      "rawError": "No cached version available for offline mode",
+      "mechanismEvidence": "INSUFFICIENT_EVIDENCE; Gradle metadata or repository binding is only a possible explanation and is not established as the root cause."
+    },
+    "debug03": {
+      "gradleExitCode": 0,
+      "executedTasks": 39,
+      "duration": "2m34s",
+      "nativeRecompiled": false,
+      "newDependencyCoordinates": 0,
+      "newJarCoordinates": 1,
+      "newJar": "com.google.guava:listenablefuture:1.0 (3149 bytes; SHA-1/SHA-256 match)",
+      "changedCacheMetadataFiles": 3,
+      "universalStatus": "UNIVERSAL_NOT_ACCEPTED",
+      "universalExtraAbis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86"
+      ],
+      "independentPostValidationExitCode": 0,
+      "postValidationCalledGradle": false,
+      "acceptedAbi": "x86_64",
+      "apkSha256": "73393F178890A5F92018586440A5AD8BC6FB125052E95E64C36DF59AF46AB065",
+      "apkBytes": 45375099,
+      "versionCode": 4046,
+      "versionName": "2026-04-25-release",
+      "debuggable": true,
+      "signerCertificateSha256": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "artifactBindingSha256": "F9D621F3CEA3121D59B1249BAD1D9C6D89543F7426A5F45B624B78A2249B3E4E",
+      "apkCopied": false,
+      "deviceInstall": "NOT_RUN",
+      "releaseOrCandidate": "NOT_ESTABLISHED",
+      "evidence": "runs/debug-03 and runs/debug-03/post-validation-01; APK deliberately excluded",
+      "runnerExitCode": 1,
+      "runnerClassification": "UNIVERSAL_APK_EXTRA_DEPENDENCY_ABIS_ACCEPTANCE_GUARD",
+      "runnerFirstPostcheck": "Universal APK Native set includes 3 extra dependency ABIs",
+      "resultCodes": {
+        "gradle": 0,
+        "originalPostRunner": 1,
+        "independentSplitPostValidation": 0
+      }
+    },
+    "sourceInvariant": {
+      "sourceManifestSha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944",
+      "sourceFiles": 1926,
+      "windowsSourceZipMirrorKeyMetadataUnchanged": true,
+      "nativeRecompiled": false
+    }
+  },
+  "excludedPayloads": [
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/cache-inputs.json",
+      "bytes": 427711,
+      "reason": "Gradle cache输入清单留在原run目录，不复制缓存相关清单"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/red-01/source.zip",
+      "bytes": 166645624,
+      "reason": "原始完整source ZIP留在tmp，避免重复归档大型二进制"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/cache-inputs.json",
+      "bytes": 427711,
+      "reason": "Gradle cache输入清单留在原run目录，不复制缓存相关清单"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-01/source.zip",
+      "bytes": 166656797,
+      "reason": "原始完整source ZIP留在tmp，避免重复归档大型二进制"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/cache-inputs.json",
+      "bytes": 427711,
+      "reason": "Gradle cache输入清单留在原run目录，不复制缓存相关清单"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-02/source.zip",
+      "bytes": 166656979,
+      "reason": "原始完整source ZIP留在tmp，避免重复归档大型二进制"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/cache-inputs.json",
+      "bytes": 427711,
+      "reason": "Gradle cache输入清单留在原run目录，不复制缓存相关清单"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/green-first-03/source.zip",
+      "bytes": 166657044,
+      "reason": "原始完整source ZIP留在tmp，避免重复归档大型二进制"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/cache-inputs.json",
+      "bytes": 427711,
+      "reason": "Gradle cache输入清单留在原run目录，不复制缓存相关清单"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/related-02/source.zip",
+      "bytes": 166657226,
+      "reason": "原始完整source ZIP留在tmp，避免重复归档大型二进制"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/debug-03/post-validation-01/app-default-x86_64-debug.apk",
+      "bytes": 45375099,
+      "sha256": "73393F178890A5F92018586440A5AD8BC6FB125052E95E64C36DF59AF46AB065",
+      "reason": "仅保留原tmp产物路径和身份，不复制到正式证据归档。"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/root-directory-identity/debug-03/dependency-cache-before.json and dependency-cache-after.json",
+      "reason": "Gradle缓存状态快照不复制；保留小型dependency-resolution-delta.json与完整gradle.log。"
+    },
+    {
+      "sourcePath": "debug-01/debug-02/debug-03 source-before.json and source-original-after.json",
+      "bytes": 403457,
+      "sha256": "53407E8345CFB68EB6A9E5016463EF038E29D685ED42A930F63AE871FB76D944",
+      "reason": "三轮均与full-01 1926文件清单字节相同；复用已归档full-01清单。"
+    },
+    {
+      "sourcePath": "private debug keystore / Gradle home / cached artifact payloads / original ZIP",
+      "reason": "私钥、缓存和大型二进制不复制。"
+    }
+  ],
+  "currentDownstreamState": {
+    "priority": "Root author-external document review 0R; then execute tests-only Archive Stage A under the recorded conditional C4/C5 Freeze; then S4/F03, S5/T01, S6/T02 in approved order.",
+    "archiveStageA": {
+      "planV3Path": "tmp/data/delivery-20261021/archive-feature-coverage/plan-v3.json",
+      "planV3Sha256": "C04650CF9D40ACED2197DF78FB53440D49A8E2CB8FDE715338F25DFFBE233AB8",
+      "reviewV2Path": "tmp/data/delivery-20261021/archive-feature-coverage/independent-plan-review-v2.json",
+      "reviewV2Sha256": "0C5D1A46AFFDDD09B22F836C32CD704799BF254B2D8C1A68C3CC916BE8724851",
+      "reviewV2Verdict": "PASS_PLAN_ONLY_0C_0R",
+      "historicalPlanV2Sha256": "F4239FD618F8AAB491EFA6ED779A92A4472F0507A559DDAB9C41F3BCCABE88E4",
+      "historicalReviewV1Sha256": "7FBC0F9822C137974C487B5CC7B02B92F427A49705DA82330BC4FE1F852AB5C5",
+      "historicalReviewV1Verdict": "CHANGES_REQUIRED_PLAN_ONLY_0C_2R",
+      "requiredClosedInPlanOnly": 2,
+      "localC4": "CONDITIONAL_C4_C5_FREEZE_RECORDED",
+      "freeze": "CONDITIONAL_C4_C5_FREEZE_RECORDED_EXECUTION_BLOCKED_PENDING_ROOT_AUTHOR_EXTERNAL_DOCUMENT_REVIEW_0R",
+      "implementation": "NOT_STARTED",
+      "scope": "tests-only; focus on multivolume and Chinese-password decompression; Creator only prepares fixtures",
+      "conditionalFreezePath": "tmp/data/delivery-20261021/archive-feature-coverage/local-c4-c5-freeze-v1.json",
+      "conditionalFreezeSha256": "42DA76EE47EC2CF4B4DB45FCDA3EE65600EE66700E73DE9BC720CE320EBC0352",
+      "executionGate": "Root author-external document review 0R required before execution; production zero-write; two test files only; stop on first error."
+    },
+    "S4": "plan-v2 design/review only, 0R; NOT_IMPLEMENTED",
+    "S5": "plan-v1/review-v2 279468...3508, 0C/0R/1 Optional; design only, NOT_IMPLEMENTED, NOT_LOCAL_ADMITTED",
+    "S6": "NOT_IMPLEMENTED",
+    "faults19": "NOT_IMPLEMENTED; plan-v1 awaits author-external review and new Freeze",
+    "UI": "separate later scope; NOT_IMPLEMENTED",
+    "deviceAgent": "01a15cfc-bf49-7ce3-b509-a635b4cd12ba; STANDBY; no task assigned; no device test executed",
+    "devicePlanRequest": "User requested full Redroid/device test plan and prompts after software remediation; NOT_YET_PREPARED",
+    "longMedia80to100GB": "DEFERRED",
+    "HWC": "DEFERRED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "Final": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "pendingGates": [
+    {
+      "gate": "Root formal document review",
+      "state": "PENDING_AUTHOR_EXTERNAL_REVIEW",
+      "note": "V321/V15 author sync and specified markdownlint/diffcheck are complete; author-external document review remains the next Root-scope gate."
+    },
+    {
+      "gate": "Archive Stage A",
+      "state": "CONDITIONAL_C4_C5_FREEZE_RECORDED_EXECUTION_BLOCKED_PENDING_ROOT_AUTHOR_EXTERNAL_DOCUMENT_REVIEW_0R_NO_IMPLEMENTATION",
+      "note": "Conditional C4/C5 Freeze record is recorded at tmp/data/delivery-20261021/archive-feature-coverage/local-c4-c5-freeze-v1.json (SHA-256 42DA76EE47EC2CF4B4DB45FCDA3EE65600EE66700E73DE9BC720CE320EBC0352); execution remains blocked until Root author-external document review reaches 0R. When admitted: production zero-write, two test files only, stop on first error. No implementation or tests have run."
+    },
+    {
+      "gate": "S4/F03, S5/T01, S6/T02 and 19 fault tests",
+      "state": "NOT_IMPLEMENTED",
+      "note": "Each separate plan/review/Freeze and execution gate remains required."
+    },
+    {
+      "gate": "Device, Redroid, NAS, upgrade-preservation and long-media/HWC acceptance",
+      "state": "NOT_RUN_OR_DEFERRED",
+      "note": "No device or external acceptance was run in this scope."
+    },
+    {
+      "gate": "GATED_CANDIDATE_SHA",
+      "state": "NOT_CREATED"
+    },
+    {
+      "gate": "RC / Final",
+      "state": "NOT_COMPLETED"
+    },
+    {
+      "gate": "UNATTENDED_MULTI_ENDPOINT_DELIVERY",
+      "state": "BLOCKED"
+    }
+  ]
+}

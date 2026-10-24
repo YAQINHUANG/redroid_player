@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.fileoperation.FileOperationManagerTest" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:41:16.217Z" hostname="PC-Qin" time="0.347">
+  <properties/>
+  <testcase name="committedOverwriteWithBackupResidual_completesAndReportsExactPath" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.003"/>
+  <testcase name="cancel_directoryMove_doesNotDeleteCopiedOrRemainingSource" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.004"/>
+  <testcase name="cancel_awaitingConflictTask_marksCanceled" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="move_crossRoot_dir_mixedCopyAndSkip_deletesOnlyCopiedSource" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="move_sameRoot_samePath_rejectedWithoutWrites" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="move_crossRoot_copyThenUnlink" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="copyDir_depthExceedsMax_fails" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.003"/>
+  <testcase name="cancel_atOverwriteCopyReturn_commitsInsteadOfLeavingCanceled" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="cancel_duringMoveSourceDelete_doesNotReleaseCompletionEarly" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.053"/>
+  <testcase name="move_sameRoot_usesRename_notCopyFile" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="move_sameRoot_directoryIntoDescendant_rejectedWithoutWrites" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="submit_serializesNativeCopyTasks" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.203"/>
+  <testcase name="move_sameRoot_directoryIntoItself_rejectedWithoutWrites" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.0"/>
+  <testcase name="failedCopyWithTempCleanupFailure_recordsExactResidualPath" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="move_dirContainingPlayedFile_returnsFileInUse" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.0"/>
+  <testcase name="copyDir_recurses_mkdirAndCopyEachFile" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="move_sameRoot_conflict_skip_keepsSource" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.0"/>
+  <testcase name="resolve_afterCancel_doesNotRememberConflictDecision" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="networkError_marksFailed_noRetry" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.0"/>
+  <testcase name="cancel_directoryCopy_cleansOnlyCreatedTargets" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.002"/>
+  <testcase name="cancel_atDirectoryOverwriteCopyReturn_keepsMoveSource" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="conflict_skip_proceedsWithoutCopy" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="cancel_afterSingleFileCopy_returns_cleansNewTarget" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="cancel_beforeNativeStart_usesTheSameCopyTokenForDeferredNativeCancellation" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="conflict_rename_usesSuggestedPath" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="conflict_applyToAll_overwrite_autoOverwrites_noSuspend" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="sourceNotExists_marksFailed" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="destinationStatTimeout_marksTimeoutWithoutStartingCopy" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.0"/>
+  <testcase name="copy_singleFile_sameRoot_callsCopyFile_andCompletes" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="move_fileInUse_returnsFileInUse" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.0"/>
+  <testcase name="sourceStatTimeout_marksTimeoutRatherThanNotFound" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="cancel_duringSameRootRename_doesNotOverrideCompletedTask" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="cancel_copyWithTempCleanupFailure_recordsExactResidualPath" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="directoryTargetCleanupFailure_recordsResidualPath" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="cancel_queuedTask_neverStartsNativeCopy" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.052"/>
+  <testcase name="move_crossRoot_skip_keepsSource" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="progress_accumulates_acrossFilesInDir_singleListDirEnqueue" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="conflict_noApplyToAll_suspends_and_callsOnConflict" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <testcase name="renameRaceWithResidual_stopsBeforeTryingAnotherName" classname="is.xyz.mpv.fileoperation.FileOperationManagerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

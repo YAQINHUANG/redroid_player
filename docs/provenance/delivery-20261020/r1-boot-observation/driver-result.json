@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "freezeReference": "C5-R1-NORMAL-BOOT-OBSERVATION-20261020-32db9a04-V1",
+  "campaignDirectory": "tmp/data/delivery-20261020/r1-normal-boot-observation-01",
+  "status": "LAUNCH_OBSERVED",
+  "launchAttemptsConsumed": 1,
+  "spawnAttempted": true,
+  "exitCode": 0,
+  "timedOut": false,
+  "command": [
+    "D:\\Dev\\Python\\uv\\cpython-3.11.15-windows-x86_64-none\\python.exe",
+    "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-normal-boot-observation-01\\launch\\launch-home-once.py"
+  ],
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "recoveryTerminal": "NOT_EVALUATED",
+  "nasIdle": "NOT_EVALUATED",
+  "launchBudget": 1,
+  "admissionSha256": "BC357885F9399AFA4B259AB90BA602E08B25EDD007A58F2EC20863B7E5CC4A23",
+  "driverSha256": "BBD9676A996DB60425CAE738AA4426CBDE3F3EFF424AB873386FD39A50B49B35",
+  "templateSha256": "EAB5D0051E2F4BE797C20045261814BBCDA05302DBBA6B6253B0B53C03760882",
+  "observationStartedAtEpochSeconds": 1792483129.421172,
+  "observationDeadlineEpochSeconds": 1792483309.421172,
+  "stdout": {
+    "path": "driver.stdout.bin",
+    "bytes": 456,
+    "sha256": "5D717BD54DA6BD87A4053AA34CE522475C5620F7D35C85A87EA7A1A7915A1779",
+    "truncated": false
+  },
+  "stderr": {
+    "path": "driver.stderr.bin",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "truncated": false
+  },
+  "templateResult": {
+    "phase": "single_normal_launcher_cold_start",
+    "route": "100.66.1.2:5556",
+    "commandCategory": "am_start_main_launcher_component",
+    "component": "is.xyz.mpv/.home.HomeActivity",
+    "action": "android.intent.action.MAIN",
+    "category": "android.intent.category.LAUNCHER",
+    "startedAtUtc": "2026-10-20T07:58:49Z",
+    "startedAtEpochSeconds": 1792483129.530475,
+    "endedAtUtc": "2026-10-20T07:58:50Z",
+    "exitCode": 0,
+    "timedOut": false,
+    "errorType": null,
+    "statusOkMarker": true,
+    "elapsedMs": 1312,
+    "stdout": {
+      "path": "home-launch.stdout.bin",
+      "bytes": 239,
+      "sha256": "1dee7ba1bf47fcd5518bbd553a3d844fe2fcc56dd5d0b04390b983df76991da7"
+    },
+    "stderr": {
+      "path": "home-launch.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "endedAtEpochSeconds": 1792483130.8538961
+}

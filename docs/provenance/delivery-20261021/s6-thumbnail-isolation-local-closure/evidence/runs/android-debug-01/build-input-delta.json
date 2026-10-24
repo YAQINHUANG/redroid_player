@@ -1,0 +1,14 @@
+[
+  {
+    "before": {
+      "path": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+      "bytes": 2315104,
+      "sha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3"
+    },
+    "after": {
+      "path": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+      "bytes": 2326048,
+      "sha256": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2"
+    }
+  }
+]

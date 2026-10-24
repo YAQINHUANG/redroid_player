@@ -1,0 +1,12 @@
+[
+  {
+    "path": "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1",
+    "sha256": "D08DB0677F9BE3D9C2E04A12F577A5A3F6B9DF288F4F978F2750C099383E241F",
+    "bytes": 14258
+  },
+  {
+    "path": "github/mpv-android/app/src/test/scripts/archive_fault_runner_selftest.ps1",
+    "sha256": "87E9EB163D4ECAF4A3A20367FE61F406089489F4BA3F716A9AD3E949CA7F2400",
+    "bytes": 10365
+  }
+]

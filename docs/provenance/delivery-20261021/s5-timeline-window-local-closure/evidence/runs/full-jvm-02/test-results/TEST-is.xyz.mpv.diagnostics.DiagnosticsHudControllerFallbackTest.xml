@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:41:15.022Z" hostname="PC-Qin" time="0.008">
+  <properties/>
+  <testcase name="autoMode_actualMediacodec_noFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.003"/>
+  <testcase name="mediacodecCopyMode_actualVaapi_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="mediacodecCopyMode_actualMediacodecCopy_noFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="caseInsensitiveMatching" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="vaapiCopyMode_actualVaapiCopy_noFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="vaapiCopyMode_actualMediacodec_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="softwareMode_neverShowsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.001"/>
+  <testcase name="vaapiCopyMode_actualNo_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="autoMode_actualVaapi_noFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="autoMode_actualNo_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="vaapiMode_actualVaapiCopy_noFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="mediacodecCopyMode_actualMediacodec_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="mediacodecMode_actualVaapi_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="vaapiMode_actualMediacodec_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.001"/>
+  <testcase name="mediacodecCopyMode_actualNo_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="mediacodecMode_actualMediacodec_noFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="mediacodecMode_actualNo_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="vaapiCopyMode_actualVaapi_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="vaapiMode_actualVaapi_noFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.0"/>
+  <testcase name="vaapiMode_actualNo_showsFallback" classname="is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

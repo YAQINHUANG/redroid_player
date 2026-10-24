@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-19",
+  "scope": "5556 一次保留数据升级及单次正常启动后的 R1 观察；不是完整恢复验收。",
+  "firstPrimaryStreamInstall": {
+    "startedAtUtc": "2026-10-19T09:12:06Z",
+    "endedAtUtc": "2026-10-19T09:13:14Z",
+    "exitCode": 1,
+    "status": "UNKNOWN_OR_FAILED",
+    "successMarker": false,
+    "stdoutPersisted": false,
+    "stderrPersisted": false,
+    "captureGapReason": "The install runner retained only whitelisted progress/success lines. Its process ended; original stdout/stderr are no longer available in memory. No retry was made.",
+    "result": "UNKNOWN_OR_FAILED; original stdout/stderr and cause were not preserved."
+  },
+  "correlatedInstallerSession": {
+    "sessionId": 114287446,
+    "createdAtUtc": "2026-10-19T09:12:07Z",
+    "user": 0,
+    "installerUid": 2000,
+    "bytes": 45380405,
+    "progress": 0.0577659,
+    "committed": false,
+    "destroyed": true,
+    "finalStatus": -115,
+    "failureFlag": false,
+    "errorCode": 0,
+    "appPackageName": null,
+    "active": false,
+    "oldSummaryCorrection": "Original target summary says NO_TARGET_SESSION_IN_DUMP because appPackageName was null; append this correlation without overwriting old summary or asserting root cause."
+  },
+  "boundedFailureLogWindow": {
+    "windowUtc": "2026-10-19T09:11:06Z/09:13:30Z",
+    "matchingLines": 0,
+    "cause": "UNKNOWN"
+  },
+  "primaryRoute": {
+    "fullPushExitCode": null,
+    "timedOut": true,
+    "elapsedMs": 180067,
+    "ownedFileAfterAttempt": "MISSING",
+    "postPushReadOnlyStatus": "UNKNOWN",
+    "postPushKeyAfter": "TIMEOUT_15S",
+    "overall": "UNKNOWN",
+    "256ByteZProbe": "PASS",
+    "256ByteDefaultProbe": "PASS",
+    "compressionAttribution": "NOT_SUPPORTED"
+  },
+  "alternateRoute": {
+    "endpoint": "100.66.1.2:5556",
+    "sameAuthorizedDevice": true,
+    "freshPreflightStatus": "READ_ONLY_EVIDENCE_COMPLETE",
+    "commands": 15,
+    "allExit0": true,
+    "postUploadPreinstallStatus": "READ_ONLY_EVIDENCE_COMPLETE",
+    "postUploadCommands": 15,
+    "apkSha256": "ABC6AA7C0A0921459D5DF5AF8F721BE764C385A616C2732F192644528463080D",
+    "apkBytes": 45380405,
+    "uploadExitCode": 0,
+    "uploadElapsedMs": 89105,
+    "remoteSizeAndShaMatch": true,
+    "pmInstallExitCode": 0,
+    "pmSuccess": true,
+    "installedBaseSha256": "abc6aa7c0a0921459d5df5af8f721be764c385a616c2732f192644528463080d",
+    "installedBaseBytes": 45380405,
+    "versionCode": 8046,
+    "firstInstallTime": "2026-07-30 08:37:54",
+    "lastUpdateTime": "2026-10-19 09:51:52",
+    "installationSubgate": "PASS",
+    "installationSubgateCritical": 0,
+    "installationSubgateRequired": 0,
+    "overallR1Review": "CHANGES_REQUIRED"
+  },
+  "singleNormalLaunch": {
+    "launcher": "is.xyz.mpv/.home.HomeActivity",
+    "startedAtUtc": "2026-10-19T09:54:43Z",
+    "exitCode": 0,
+    "statusOk": true,
+    "launchState": "COLD",
+    "pid": "9073",
+    "pidCount": 1
+  },
+  "recoveryLog": {
+    "source": {
+      "path": "tmp/data/delivery-20261019/r1-install-recovery-5556-20261019-01/logs/postlaunch-smbrecovery-pid9073-epoch1792403680.stdout.raw",
+      "sha256": "39AE74D1AA72866FB0F2F0D1E512643E18E447AD77BF7F71CE9DAF00702E1531",
+      "bytes": 4692
+    },
+    "events": 54,
+    "preparationCode0": 8,
+    "nativeCallCode0": 8,
+    "nativeReturnCode0": 8,
+    "responses": [
+      {
+        "phase": "response",
+        "code": 0,
+        "count": 0
+      },
+      {
+        "phase": "response",
+        "code": 20,
+        "count": 1
+      },
+      {
+        "phase": "response",
+        "code": 20,
+        "count": 1
+      },
+      {
+        "phase": "response",
+        "code": 20,
+        "count": 1
+      },
+      {
+        "phase": "response",
+        "code": 20,
+        "count": 1
+      },
+      {
+        "phase": "response",
+        "code": 0,
+        "count": 0
+      },
+      {
+        "phase": "response",
+        "code": 0,
+        "count": 0
+      },
+      {
+        "phase": "response",
+        "code": 0,
+        "count": 0
+      }
+    ],
+    "cleanupConfirmedCount": 4,
+    "residualRetainedCount": 4,
+    "batchComplete": {
+      "phase": "batch_complete",
+      "code": 0,
+      "count": 4
+    },
+    "interpretation": "仅四条记录有 cleanup_confirmed；batch_complete count=4 不表示八条均已清退。用户授权的旧八条正常恢复已实际访问 NAS 并执行对应远端收尾；没有全 record NAS 快照，不能推断所有对应远端对象均未变化或均已清理。剩余四条未手工清理；未修改 key 或 SMB 配置，未额外执行 S2 夹具业务写入。原压缩业务成功仍 UNKNOWN。"
+  },
+  "retainedSnapshot": {
+    "status": "TRUSTED_RETAINED_SNAPSHOT",
+    "sampledAtUtc": "2026-10-19T10:07:40Z",
+    "installedApkSha256": "abc6aa7c0a0921459d5df5af8f721be764c385a616c2732f192644528463080d",
+    "installedApkSizeBytes": 45380405,
+    "registrySizeBytes": 583,
+    "registrySha256": "4cc74259c6c4ba93ea3af5f5d91d51214248b62cd7b65dfe54cd3b1139e728f4",
+    "registryRawStable": true,
+    "keyStableAndValid": true,
+    "hmacValid": true,
+    "schemaValid": true,
+    "recordCount": 4,
+    "records": [
+      {
+        "recordSha256": "6b006a96d6bf709482383ab5ec46f080e85d2e94480744ff1ddaae9da02c5612",
+        "kind": "COMPRESSION",
+        "phase": "WRITING",
+        "generation": 2,
+        "mappingCount": 1
+      },
+      {
+        "recordSha256": "99b4ae83cade3f49bcae9ea7159c52de4088d0609a06e6b21d5e0d5a904fd8ca",
+        "kind": "COMPRESSION",
+        "phase": "WRITING",
+        "generation": 3,
+        "mappingCount": 1
+      },
+      {
+        "recordSha256": "c114edb614c4cd25d4d33d84f18a5a5a77789991ec0bb753a1c80a2334a8e81a",
+        "kind": "COMPRESSION",
+        "phase": "WRITING",
+        "generation": 4,
+        "mappingCount": 1
+      },
+      {
+        "recordSha256": "f35869eefbe51a52846140686eea84a0b1e95537c1fae090a7de150b55ce2ad7",
+        "kind": "COMPRESSION",
+        "phase": "WRITING",
+        "generation": 5,
+        "mappingCount": 1
+      }
+    ],
+    "smbConfigSizeBytes": 939,
+    "smbConfigSha256": "e484bb3362d021e7fb154c03f170ba71b3f3f209a3bcb530faa5b21d64584998",
+    "smbConfigStable": true,
+    "subsetMembership": "UNKNOWN",
+    "rootOrNasBinding": "NOT_EVALUATED",
+    "idle": "NOT_EVALUATED",
+    "r1BusinessOutcome": "NOT_EVALUATED",
+    "authorizedDefinition": "NONZERO_MARKER_DIGEST_ONLY_NOT_RECOVERY_AUTHORIZATION_PROOF"
+  },
+  "limitedReviews": {
+    "installReview": {
+      "verdict": "INSTALLATION_PASS_R1_CHANGES_REQUIRED",
+      "critical": 0,
+      "required": 1,
+      "installationSubgate": "PASS"
+    },
+    "retainedCollectorReview": {
+      "verdict": "PASS_LIMITED_RETAINED_COLLECTOR_REVIEW",
+      "critical": 0,
+      "required": 0,
+      "scope": "只审核采集器，不确认设备当前事实或 R1 通过。"
+    }
+  },
+  "readOnlyMarkerDiagnosis": {
+    "planV1Verdict": "CHANGES_REQUIRED",
+    "critical": 0,
+    "required": 1,
+    "finding": "R1-DIAG-PLAN-READ-TXT-FILTER",
+    "reason": "现有 smbReadText 路径通过 safe_text_path，只允许 .txt；WRITING marker 名不满足该过滤，读取会在正文解析前被拒。",
+    "implementation": "NOT_IMPLEMENTED",
+    "instrumentation": "NOT_RUN",
+    "nativeFactoryAndGuardExports": "PASS_EXPORTED_SYMBOLS_ONLY_NOT_WRAPPER_BUILD_OR_DEVICE_LOAD",
+    "limitations": [
+      "导出不证明test APK native namespace允许关联现有libplayer实例",
+      "必须固定同NDK/同头文件ABI/同shared libc++且不打包第二份libplayer",
+      "不得重编smb_stream.cpp产生另一套root表或凭据连接实现",
+      "本轮仅原包字节/动态符号核对，未构建wrapper或操作设备"
+    ],
+    "v2TestOnlyWrapper": "UNDER_REVIEW_NOT_ACCEPTED_AS_USABLE"
+  },
+  "notRunOrUnknown": {
+    "postEmptyHelper": "NOT_RUN because retained trusted Registry count is 4",
+    "instrumentation": "NOT_RUN",
+    "secondLaunch": "NOT_RUN",
+    "qaInstall": "NOT_RUN",
+    "s2": "BLOCKED_NOT_ACCEPTED; R1_TYPED_JNI_FAULT_MATRIX_GATES_OPEN",
+    "typedJni": "NOT_RUN",
+    "originalCompressionSuccess": "UNKNOWN",
+    "subsetMembership": "UNKNOWN",
+    "nasBinding": "NOT_EVALUATED",
+    "amHelpExitCode": 255,
+    "amHelpNoRestart": "Exact --no-restart was not shown; this does not prove unsupported.",
+    "pidAtLastCheck": 9073,
+    "s3ToS8": "NOT_ENTERED_IMPLEMENTATION_OR_ACCEPTANCE",
+    "s2F01SourceWip": "EXISTS_NOT_ACCEPTED"
+  },
+  "releaseGates": {
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "INCOMPLETE",
+    "Final": "INCOMPLETE",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "redaction": "未复制 APK、缓存、原 Registry/key/config 正文或 SMB 凭据；仅保留脱敏摘要和源文件路径/SHA。",
+  "recoveryEffects": {
+    "authorizedScope": "User-authorized normal recovery of the existing eight Registry records.",
+    "nasAccessed": true,
+    "trustedRegistryCleanupConfirmed": 4,
+    "remainingFourManuallyCleared": false,
+    "additionalS2FixtureBusinessWrites": false,
+    "keyOrSmbConfigModified": false,
+    "fullPerRecordNasSnapshot": "NOT_AVAILABLE",
+    "allRemoteObjectsUnchangedOrCleaned": "NOT_EVALUATED",
+    "originalCompressionBusinessSuccess": "UNKNOWN"
+  }
+}

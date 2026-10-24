@@ -1,0 +1,37 @@
+--- postvalidate_qa_02.py
++++ postvalidate_qa_03.py
+@@ -4,7 +4,7 @@
+ ROOT=Path('/mnt/e/Qin/ai/redroid_player')
+ ARCHIVE=ROOT/'tmp/data/delivery-20261021/sevenzip-split-stream'
+ BASE=ARCHIVE/'android-qa-01'
+-OUT=BASE/'post-validation-02'
++OUT=BASE/'post-validation-03'
+ SNAP=Path('/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/sevenzip-split-stream/android-qa-01/snapshot')
+ APP=SNAP/'github/mpv-android'
+ REVIEW=ARCHIVE/'qa-dependency-admission-review-v1.json'
+@@ -56,19 +56,24 @@
+         certs=re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)',sign.stdout);assert len(certs)==1 and certs[0].upper()==CERT
+         badge=subprocess.run([str(tools/'aapt'),'dump','badging',str(apk)],env=env,capture_output=True,text=True)
+         (OUT/(apk.stem+'-badging.txt')).write_text(badge.stdout+badge.stderr);assert badge.returncode==0
+-        version=re.search(r"versionCode='(\d+)'",badge.stdout);assert version and int(version[1])==meta['element']['versionCode']
++        version=re.search(r"versionCode='([^']*)'",badge.stdout);version_name=re.search(r"versionName='([^']*)'",badge.stdout)
++        assert version and version_name
+         manifest=subprocess.run([str(tools/'aapt'),'dump','xmltree',str(apk),'AndroidManifest.xml'],env=env,capture_output=True,text=True)
+         (OUT/(apk.stem+'-manifest.txt')).write_text(manifest.stdout+manifest.stderr);assert manifest.returncode==0
+         with zipfile.ZipFile(apk) as z:
+             inventory={n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+             test=meta['variant']=='defaultQaAndroidTest'
+             if test:
++                assert meta['element']['versionCode']==0 and meta['element']['versionName']=='' and version[1]=='' and version_name[1]==''
++                assert not any('android:versionCode' in line or 'android:versionName' in line for line in manifest.stdout.splitlines())
+                 assert "name='is.xyz.mpv.test'" in badge.stdout and inventory=={'lib/x86_64/libr1_retained_readonly.so':testso[0]['sha256']}
+                 assert len(z.read('lib/x86_64/libr1_retained_readonly.so'))==313152
+                 assert 'androidx.test.runner.AndroidJUnitRunner' in manifest.stdout
+                 assert any('targetPackage' in line and '="is.xyz.mpv"' in line for line in manifest.stdout.splitlines())
+                 reason='QA_TEST_MATCHING_CERT';accepted=True
+             else:
++                assert version[1].isdigit() and int(version[1])>0 and int(version[1])==meta['element']['versionCode']
++                assert version_name[1] and version_name[1]==meta['element']['versionName']
+                 assert "name='is.xyz.mpv'" in badge.stdout and 'application-debuggable' in badge.stdout
+                 assert all(inventory.get(p)==h for p,h in expected.items())
+                 player=z.read('lib/x86_64/libplayer.so');assert b'NASPLAYER_TEST_SEAMS' in player and b'archive_host_probe_raw_input' not in player

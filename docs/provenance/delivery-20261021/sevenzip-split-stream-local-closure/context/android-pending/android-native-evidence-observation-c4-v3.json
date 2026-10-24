@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T15:17:28.5783974Z",
+  "scope": "X-7Z-SPLIT-STREAM-20261021-V1",
+  "classification": "LOCAL_C4_READ_ONLY_BUILD_EVIDENCE_OBSERVATION_DELTA",
+  "parentExecutionC4Sha256": "9C76A350BD9B929CDF9B7117AD88BAFBB91E1E2E84440503AEFBA58E6A52CBE1",
+  "parentInputDeltaSha256": "0E425967899FB9837737DBB11D71D9BE1BB258186BACFC72232B562F83683D0C",
+  "conflict": "The existing nativeScript success cleanup removes unstripped objects. A path alone cannot establish the required unstripped-to-packaged identity chain.",
+  "decision": "Preserve real Native products before the original successful publish/cleanup. No weaker path-only proof.",
+  "allowedDelta": [
+    "In the copied execution helper block only, after successful NDK and existing Native presence/seam checks, before original publish/cleanup, read actual unstripped obj/local/x86_64/libplayer.so and packaged libs/x86_64/libplayer.so. Record actual path,size,SHA256.",
+    "Copy the actual unstripped product into this unique owned run evidence directory and verify the copy SHA equals the original observed SHA before cleanup. Retain it locally; formal archive carries identity metadata and exact commands, not large SO binaries.",
+    "Record original and instrumented helper block hashes plus exact instrumentation diff. All original NDK command/flags, failure handling, seam/sentinel checks, same-filesystem publish and cleanup remain unchanged."
+  ],
+  "forbidden": "No change to SDK/production/runner/build_archive_variants.ps1/build flags/guard or fallback binary. No install/device or Windows workspace library replacement.",
+  "authority": "Normal technical evidence handling within frozen H3; not new product behavior or a user approval gate.",
+  "state": "READY_AFTER_NATIVEFULL_AND_JVM_GREEN_RESOURCE_GATE"
+}

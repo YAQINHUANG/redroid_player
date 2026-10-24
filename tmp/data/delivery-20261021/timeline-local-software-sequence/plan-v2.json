@@ -1,0 +1,746 @@
+{
+  "schemaVersion": 1,
+  "planId": "TIMELINE-LOCAL-SOFTWARE-SEQUENCE-20261022-V2",
+  "date": "2026-10-22",
+  "language": "zh-CN",
+  "status": "PROPOSED_ONLY_PENDING_INDEPENDENT_REVIEW_AND_NEW_SUPPLEMENT_FREEZE",
+  "executeNow": false,
+  "revisions": [
+    {
+      "version": "V1",
+      "date": "2026-10-22",
+      "change": "提出本地软件链与目标设备正式出口分账的精确补充候选；仅详细设计Stage2首片与后续依赖，不授编码/设备/Freeze。"
+    },
+    {
+      "version": "V2",
+      "date": "2026-10-22",
+      "change": "仅回应R01/R02：撤回七个孤立main协议文件首片，改为现Worker帧投递/取消/局部静默的真实纵向小片；撤回已可复用RFC8785能力的无证断言，Native公共证据哈希留给实际消费片的未准入硬前置。其他六项补充合同和正式保护保留。"
+    }
+  ],
+  "authorBoundary": {
+    "newFiles": [
+      "tmp\\data\\delivery-20261021\\timeline-local-software-sequence\\plan-v2.json"
+    ],
+    "otherFiles": "原源码/测试/MD/旧Freeze和刚完成的设备草案两文件均不修改",
+    "actions": "只读原生终端/rg和本新JSON；未测试/构建/设备/Git/Graph/LSP/下载/派发/delegate",
+    "activeWriter": "本轮按Root状态恢复计划修订；S4生产/测试与构建由其他角色处理，本作者不核为最终候选。S5/S6未改Timeline源；所有读绑定仍仅as-of，未来实施前须rebind。"
+  },
+  "premise": {
+    "product": "用户要求全部软件整改交付；视频播放优先；主decoder/硬解/画质/主缓存/Surface及正常控制语义保持。",
+    "parentFreeze": "C5-TL-REALTIME-RENDER-V2-CANVAS-A-20260827-4d779f3d-V1",
+    "scope": "X-TL-REALTIME-RENDER-V2-CANVAS-A-20260827-V1，仅1/2/3/4/5/6/9/10",
+    "deliverySequence": "先完成当前S4及S5/T01、S6/T02各自本地门；既有S3→S4→S5→S6补充不自动授权本JSON。V2不改变此顺序。",
+    "baseline": "Root当前报告branch/head/upstream仍32db9a0440f7a5ba237477dafdacb7399239a961、staged0；本作者未执行Git核实。未来Root锁live HEAD/tree/WIP/snapshot与允许范围。",
+    "candidate": "全部最终源码、commit/tree、Native/APK/ABI/签名、具体hook与review身份PENDING。历史40c5113/Stage0C/旧APK不是当前候选PASS。",
+    "ui": "三项新UI仍在当前交付后的独立scope，不能混入Timeline本地顺序或Stage2。"
+  },
+  "decision": {
+    "conclusion": "技术上可条件分账：真实现有路径的纯本地TDD/Host/build/独审可不依赖80–100GB/HWC完成，但这是原冻结顺序与Gate的显式补充，必须作者外审查、Local C4和新的补充Freeze后才生效。当前Stage1正式出口继续BLOCKED，Stage2仍未准入。02A只提Worker帧投递资源边界的局部改进，不宣完整Stage2或settled。",
+    "whyFeasible": [
+      "原Stage1专项计划已分别定义LOCAL_RESULT、BENCHMARK_FOUNDATION NOT_IMPLEMENTED、RUNTIME/DEVICE/SMB/SURFACE状态，不要求用设备结果伪造本地complete。",
+      "permit/identity/reducer/Gate的纯函数与真实first-party Native read-close-release Host行为可用确定性夹具在本地验证；实际设备、打包API适用性与真SMB另有更高门。",
+      "当前Stage1 formalEvidenceComplete固定false，Scene/native/benchmark等后续指标尚未实现；用全局formal complete当后续纯本地编码前置会混淆依赖。应增设明确本地门，绝不能把getter改true或把unavailable置0。"
+    ],
+    "cannotDo": [
+      "不能自称旧合同本来已允许，不能把Stage1 BLOCKED抹成PASS。",
+      "不能以拆分免除Native静态API/provenance身份前门；Native2B缺此证据不得开工，需独立补证/复审。",
+      "本地阶段完成不能宣Canvas A sufficient、quiescence目标设备PASS、零卡顿或正式Release eligible；80–100GB/HWC保持DEFERRED。",
+      "本JSON只详细提出Stage2首片；后续片必须各自精确计划/独审/Issue-scope/Freeze，不一次放开整个架构。"
+    ]
+  },
+  "amendmentsRequired": [
+    {
+      "id": "AM01",
+      "source": ".ai/handoffs/c5-requirements-architecture-plan-freeze.md §6；c5-implementation-scope-x.md §3/§6；canonical开发计划§5",
+      "existing": "固定1→2→3→4→5→6→9→10，各入口有ADVERSARIAL/CURRENT_LOCAL/ROOT_CAUSE/ISSUE/USER_SLICE/BASELINE六门。",
+      "proposed": "在新补充Freeze中引入LOCAL_IMPLEMENTATION_GATE与TARGET_FORMAL_EXIT两本账；本地顺序按软件依赖推进，外部正式出口保持原阶段/证据级别。S5/S6当前窄修通过不算原Stage1正式通过。"
+    },
+    {
+      "id": "AM02",
+      "source": "2026-08-27 Stage1专项§5:192-204；2026-09-03 Stage1R1:43；Progress:821",
+      "existing": "Stage1本地结果分层，但TL-PERF02/03明确不自动进入；当前正式出口BLOCKED。",
+      "proposed": "新审明确：当前输入Stage1/S5测量本地回归通过+S6代次保护本地闭环后，可申请Stage2A现Worker帧投递/取消的纯本地纵向实施门；保留Stage1正式BLOCKED及getter=false。不得沿用旧local PASS当本日重跑。"
+    },
+    {
+      "id": "AM03",
+      "source": "canonical开发计划§2.1/§5的逐片授权，现行workflow与C5 scope",
+      "existing": "每slice必须独审/Local/根因Freeze/Issue scope/用户scope授权/基线重锁。",
+      "proposed": "Root可按既有全软件产品授权技术裁定纳入新补充scope的具体本地slice集合；作者不自授。每一slice仍独立计划0C/0R、Local可实施、精确allowlist/单owner和baseline绑定；不把父路线存在当六门已成立。"
+    },
+    {
+      "id": "AM04",
+      "source": "canonical开发计划§2.2/§2.3与架构§13.4的Native sub-slice",
+      "existing": "smb_stream共享核心须单独批准唯一writer；实际打包MPV_PROVENANCE_MANIFEST及外部envelope/hash对为前置。",
+      "proposed": "保留此Native门。2A只修改现Kotlin Worker帧投递/取消与测试，不新增Native调用、公共settled envelope或Gate。2B前单独核实际预编libmpv API静态适用性/来源及稳定输入包，绑定原manifest/envelope/hash对，并先解决canonicalEvidenceBoundary的RFC8785未准入前置。最终新APK/strip后验在构建后生成，不能要求未构建产物先哈希，也不能拿任意旧APK顶替。缺静态前证据先独立补证scope。"
+    },
+    {
+      "id": "AM05",
+      "source": "开发计划Stage5出口、Stage6产品停止门、Stage9/10入口",
+      "existing": "Stage5后提请Stage6目标裁定；Stage6正式A裁定后才提请9/10，A不足也不自动B。",
+      "proposed": "允许在新的本地补充顺序中先完成Stage6测量脚本/判定器本地软件，再审Stage9策略与Stage10工具链的本地实现；Stage6真实目标裁定仍PENDING，Stage9/10正式出口不提前，RenderNode7/8永不借此打开。"
+    },
+    {
+      "id": "AM06",
+      "source": "测试合同§5/§9.8与Stage1registry",
+      "existing": "required case只有PASS贡献聚合0，missing/unavailable不能以0替代。",
+      "proposed": "每片建立明确LOCAL required-set及TARGET required-set引用，使用原稳定CaseVerdict/FailureReasonCode。LOCAL门不消费global complete或遗漏的target PASS；本地证据新ledger/manifest显式NO_TARGET_ACCEPTANCE，原Registry保护不改。formalEvidenceComplete任何未来扩展须另独审Freeze，本补充不授权。"
+    }
+  ],
+  "gateLedgers": {
+    "local": {
+      "entry": [
+        "S4/S5/S6本地闭环和文档/独审已被Root实际接纳",
+        "新补充方案作者外0C/0R、Local C4、补充Freeze及该片具体Issue/scope/allowlist/owner",
+        "本次源输入/依赖/工具/资源/项目tmp和无设备副作用边界重锁"
+      ],
+      "exit": [
+        "真实业务RED（现代码已正确的对照只记GREEN，不伪造RED）→最小实现→定向/完整相关回归",
+        "实际Host/JVM/Native/QA-Candidate构建按该片影响执行，runner/产物身份绑定",
+        "作者外代码/测试/工件0C/0R，文档/registry真实同步，本地接纳记录与仍缺target门并列"
+      ],
+      "name": "LOCAL_SOFTWARE_VERIFIED_NO_TARGET_ACCEPTANCE"
+    },
+    "target": {
+      "entry": "另行Root精确设备GO、R1/typedJNI/恢复与数据安全、实际包/Native/provenance/设备/媒体身份及全部原required门",
+      "exit": "原Stage1/2/3/4/5/6/9/10目标矩阵、人工Pinch、实际read/close/release、OFF/A/SLO/Release均按各自证据；80GB/HWC仍Deferred不得换名",
+      "name": "TARGET_FORMAL_EXIT；当前NOT_RUN/BLOCKED"
+    },
+    "retained": [
+      "Stage1正式BLOCKED",
+      "formalEvidenceComplete=false",
+      "unavailable→value null，UNKNOWN与FAIL不隐藏",
+      "80–100GB/HWC DEFERRED",
+      "GATED_CANDIDATE_SHA未建立；RC/Final BLOCKED"
+    ]
+  },
+  "sourceFindings": [
+    {
+      "id": "SF01",
+      "path": "timeline/MpvCommandGate.kt:14-31,47-108",
+      "observed": "已有单线程executor、mediaGeneration、gestureEpoch和gestureExecutionLock；最终代次检查与实际block在锁内，阻止旧queued命令。",
+      "implication": "复用队列与代次；但它不是完整permit/active/ack协议，现锁内可能执行媒体block，不能把长I/O搬进新的全局状态锁。"
+    },
+    {
+      "id": "SF02",
+      "path": "timeline/FilmstripThumbnailWorker.kt:69-99,158-182,192-257",
+      "observed": "cancelPending先发请求，queue清空；decode在所属串行drain返回后releaseSession再通知；有wait/release与late generation保护。",
+      "implication": "不能称没有取消。缺口是catch吞release错误、无typed settled身份结果、已post资源回调未计入quiescence。"
+    },
+    {
+      "id": "SF03",
+      "path": "timeline/MpvHeadlessFilmstripFrameSource.kt:26-99；MPVLib.kt:31-36",
+      "observed": "复用全局headless thumbCreate/load/seek/grab；releaseSession忽略thumbLoadFile空串返回；cancel/destroy为void且catch；无owner token。",
+      "implication": "用薄HeadlessNativeAdapter包住原功能，不新建第二套解码器；必须保留真实失败和owner身份。"
+    },
+    {
+      "id": "SF04",
+      "path": "jni/thumbnail_headless.cpp:33-77,196-232",
+      "observed": "g_thumb单全局；取消flag+async stop+wakeup已有；空URI stop忽略mpv_command返回后返回0；destroy直接terminate。",
+      "implication": "现取消不是终态；新增owner-inflight/checked stop/stream完成点，不能在同context在途API时并发destroy。仅静态风险，不声称已复现实际并发崩溃。"
+    },
+    {
+      "id": "SF05",
+      "path": "jni/smb_stream.cpp:883-1010,1246-1318",
+      "observed": "真实cancel_fn置cancelled并socket shutdown；pread返回与close已有；注册user_data=null，cookie无显式headless/origin身份。",
+      "implication": "复用原回调与连接，不重写SMB。只给headless owned registration加观测身份/计数；主播放器smb_stream_register路径不变。"
+    },
+    {
+      "id": "SF06",
+      "path": "browser/BrowserVideoThumbnailLoader.kt:139-179；browser/FileBrowserFragment.kt:1267-1271",
+      "observed": "browser已有串行decode与closeAndWait；onPause调用后忽略Boolean。",
+      "implication": "需显式独占handoff结果；旧owner未release成功时Timeline placeholder/禁fill。不能因无同名Broker文件就说没有资源管理。"
+    },
+    {
+      "id": "SF07",
+      "path": "timeline/TimelineController.kt:411-496",
+      "observed": "Pinch已有requestId/timeout/cancel等待和禁止补图；endDensityGesture直接恢复wasPlaying，quiescence确认只设置Boolean。",
+      "implication": "保留现保护并加完整PlayResumeGate/PinchActivationGate，late ack不能重激活取消手势；未证明实际设备已经错误恢复。"
+    },
+    {
+      "id": "SF08",
+      "path": "timeline/TimelineStripView.kt:240-260；TimelineController.kt:725-765",
+      "observed": "View自己applyPendingZoomFrame改model，finish也可能先apply；Controller exact确认/失败直接setPaused(false)。",
+      "implication": "ack前仅缓存raw samples，UP/CANCEL不能应用；所有Timeline发起恢复统一经Gate，FrameOwner迁移留Stage3。"
+    },
+    {
+      "id": "SF09",
+      "path": "MPVActivity.kt:435,2347-2350,2944-2945,3460-3471,3567-3574；NotificationButtonReceiver.kt:17-20",
+      "observed": "UI/按键cyclePause、MediaSession直接paused=false，pause属性稍后传onHostPauseChanged；通知已有CommandGate但直接cycle pause。",
+      "implication": "不能只改Controller内部恢复就声称所有play请求覆盖。2C须覆盖这些精确来源的Timeline有活动时等待门，其他播放语义不重构。"
+    },
+    {
+      "id": "SF10",
+      "path": "timeline/RetrieverFilmstripFrameSource.kt:39-110,132-140；CurrentFrameThumbnailSource.kt:14-36",
+      "observed": "Retriever本地与smbj fallback、releaseQuietly与120s超时已有；main current-frame grab/seek fallback入口仍存在。",
+      "implication": "生产Activity当前注入MpvHeadless source（MPVActivity:3010-3014）；2B/2C对未证settle的fallback优先禁用并placeholder，不能偷偷由主seek/grab替代headless。USER_SCRUB仍独立MAIN_PLAYER，不误禁正常用户Scrub。"
+    },
+    {
+      "id": "SF11",
+      "path": "TimelineMetricSnapshot.kt:54-56；TimelineMetricRegistry.kt:130-155；Progress:821",
+      "observed": "formalEvidenceComplete恒false，native.settled/scene/正式benchmark unavailable，Stage1正式BLOCKED。",
+      "implication": "这是保护不是Bug；不能改true、value0或重标not-applicable开门。"
+    },
+    {
+      "id": "SF12",
+      "path": "src/test/cpp/thumbnail_headless_native_cancel_test.cpp:116-159；run_archive_host_tests.sh:92-113；TimelineDensityQuiescenceTest.kt:46-80",
+      "observed": "已有真实cancel/read quiescence Host夹具与相关worker测试；旧密度测试host开始已paused并含poll/sleep。",
+      "implication": "重用Native夹具与runner。它们只覆盖局部，不是完整settled链；新用例用phase barrier/虚拟时钟，并保留原结果类别。"
+    },
+    {
+      "id": "SF13",
+      "path": "定向rg：main/java及thumbnail_headless.cpp/smb_stream.cpp",
+      "observed": "未找到HeadlessResourceBroker/HeadlessNativeAdapter/AdmissionHandle/QuiesceResult/公共ack同名定义；现有global handle、worker和command gate均已核。",
+      "implication": "仅定向未证正式协议，不做全仓绝对不存在声明。候选七文件内承载最小broker/adapter，不新造通用任务框架。"
+    }
+  ],
+  "continuousLocalSequence": [
+    {
+      "id": "L0",
+      "stage": 1,
+      "work": "S5/T01与S6/T02已完成后重跑当前Stage1测量/模式/来源与媒体代次本地回归；仅形成可依赖的local结果",
+      "depends": "S4/S5/S6本地接纳+新补充Freeze",
+      "target": "Stage1正式仍BLOCKED；HWC/80GB不变"
+    },
+    {
+      "id": "L2A",
+      "stage": 2,
+      "work": "在真实FilmstripThumbnailWorker中闭合帧投递记录的post/撤回/消费/唯一完成及局部取消确认，现Controller经isBusy和cancelAndNotifyQuiesced直接消费；不创建独立协议生产层。",
+      "depends": "L0、02A独立计划/新补充Freeze与两文件精确写白名单；不是V2已授实施。",
+      "target": "只有Kotlin帧投递边界LOCAL结论；Native settled、完整Play/Pinch门与设备NOT_RUN。"
+    },
+    {
+      "id": "L2B",
+      "stage": 2,
+      "work": "实际Native/source/Worker消费者接线时按需引入permit/identity/request reducer及owner协议，完成checked release/SMB settle观测与RFC8785公共证据封存；Host相位barrier、QA seam与Candidate隔离本地验证。",
+      "depends": "L2A；实际packaged libmpv静态API/provenance前证据；RFC8785运行域/实现/固定schema/相互校验设计已落实且独审；2B独立L3精确scope/Freeze；当前Native writer先退出。当前上述2B条件尚未成立。",
+      "target": "真实QA read/close/release与SMB另门"
+    },
+    {
+      "id": "L2C",
+      "stage": 2,
+      "work": "在2B真实协议上完成其余worker/browser handoff/Controller/View/play来源的完整接线、原子InteractionGate、真实pause ack与USER_SCRUB settle，禁未证fallback；02A已有真实帧回调接线不再整批推迟。",
+      "depends": "L2A+L2B本地接纳+2C独立allowlist/审查Freeze",
+      "target": "PLAYING/Pinch全窗零副作用与真实人工门仍待设备"
+    },
+    {
+      "id": "L3",
+      "stage": 3,
+      "work": "抽TimelineClock并将coalescer、Controller playhead与View Pinch收敛唯一FrameOwner/token/host迁移",
+      "depends": "Stage2全部local合同保持，独立片审查",
+      "target": "目标clock/视觉对齐与lifecycle待实测"
+    },
+    {
+      "id": "L4",
+      "stage": 4,
+      "work": "MediaInstance/content版本置信度、Repository/Lease强所有权与stale/double-close；承接S6同URI隔离，不重做它",
+      "depends": "L3+Stage2local，独立片审查",
+      "target": "真实同URI/内存压力/渲染所有权待实测"
+    },
+    {
+      "id": "L5",
+      "stage": 5,
+      "work": "immutable SceneModel/水平L-C-R tile/有界latest-wins build/active-pending swap与热路径",
+      "depends": "L3唯一frame+L4lease，独立片审查",
+      "target": "Canvas A实际jank/alloc/swap门待实测"
+    },
+    {
+      "id": "L6",
+      "stage": 6,
+      "work": "仅补现有OFF/A runner、对照/判定/有效性及停止表的软件能力；不做目标结论",
+      "depends": "L5，必要benchmark工具接口只做本地准备",
+      "target": "CANVAS_A_SUFFICIENT PENDING；严禁B"
+    },
+    {
+      "id": "L9",
+      "stage": 9,
+      "work": "Timeline-only性能链与fill链独立滞回/压力/占位OFF；固定benchmark不自动转换",
+      "depends": "L5/L6本地及单独策略阈值计划Freeze；此提前本地顺序须AM05明确",
+      "target": "无主cache/decoder/硬解/Surface变化；实机压力待测"
+    },
+    {
+      "id": "L10",
+      "stage": 10,
+      "work": "既有sidecar上补正式Benchmark工具锁/真实task/runner/来源与ReleaseCheck软件；不虚构模块任务",
+      "depends": "L6/L9local；官方工具链适用性与精确Gradle范围另审",
+      "target": "正式Benchmark/Release/签名/RC/C14/C15均独立"
+    },
+    {
+      "id": "TARGET",
+      "stage": "1/2/3/4/5/6/9/10",
+      "work": "Root绑定最终包后使用现有全软件设备矩阵按原门实测，处理Deferred处置和Release",
+      "depends": "全部适用local门+另行设备准入",
+      "target": "本JSON绝不自动PASS"
+    }
+  ],
+  "stage2FirstSlice": {
+    "id": "TL-PERF-02A-WORKER-FRAME-DELIVERY",
+    "risk": "三级中的局部纵向首片候选；须按原六门新审/Local C4/补充Freeze。不是孤立main协议片。",
+    "goal": "直接约束现FilmstripThumbnailWorker：携带Bitmap/消费者闭包的帧回调，从投递直到撤回或消费结束均有唯一归属；取消不得在目标帧回调仍可执行或仍在执行时发出本片的局部完成通知。复用现队列/Executor/Handler/代次/source，不增加媒体工作、线程、公共协议或新框架。",
+    "productionModifyAllowlist": [
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripThumbnailWorker.kt"
+    ],
+    "testModifyAllowlist": [
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/FilmstripThumbnailWorkerTest.kt"
+    ],
+    "productionNewAllowlist": [],
+    "testNewAllowlist": [],
+    "existingFileWrites": "仅上述一生产文件与其现有行为测试；不存在minimumTdd另改旧路径的隐含许可。Controller/CommandGate/source/Native/UI均只读；确有必要扩大时先停并修精确slice再审。",
+    "owner": "Root指定单一生产writer；测试按项目既有Sol6.1角色路由；共享Worker及测试顺序交接，作者外独审。本作者不派发、不编码、不授Freeze。",
+    "actualConsumers": [
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "lines": "995-1018,1022-1036",
+        "relationship": "maybeSchedulePausedCacheFill把真实source交给现Worker，onFrame直接进入applyCacheFillFrame，随后memoryCache.put/publishSlotBitmap。不是新协议自调用测试。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "lines": "962-973,435-437,479-488",
+        "relationship": "cancelCacheFill当前依赖cacheFillActive或w.isBusy决定是否调用cancelAndNotifyQuiesced。isBusy包含待完成帧投递后，旧drain已停但帧仍在主队列时也会经过真实Worker取消边界；无需新增Controller适配文件。原Controller requestId保护保留。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "lines": "1309-1315",
+        "relationship": "后台awaitMediaAccessQuiesced继续调用原cancelAndWait(timeout)。本片不改变其公开Boolean为完整Native证明，不引UI线程等待。"
+      }
+    ],
+    "sourceCounterexample": {
+      "current": "Worker:33-34只看running/queue；253-255投递捕获Bitmap和frameCb的Runnable；自然drain在releaseSession返回后设running=false；69-96在非running时可直接onQuiesced。于是可以确定性安排drain已结束、主队列帧未消费，旧isBusy已false且局部确认已返回，但Runnable仍携帧资源。旧代次检查会阻止迟到调用，这是已有正确保护，不能说完全无取消。",
+      "evidenceLevel": "静态可构造调用顺序；本次未运行RED，未证明设备误恢复或卡顿。未来必须由真实Worker测试先取得所列行为RED。"
+    },
+    "minimumTypes": "零新main文件。只在Worker内部按实际需要定义私有FrameDelivery记录和局部CancelWaiter/批次身份字段；不公开OperationPermit、NativeAck、InteractionGate、canonical envelope，不先造七文件API。局部ID仅作同进程对象/整型身份匹配，不代替canonical证据hash。",
+    "implementation": [
+      "保留现SHARED_EXECUTOR、queue、source注入点和Handler。帧Runnable只引用本Worker的投递记录；Bitmap、ThumbSlot及onFrame闭包仅存该可原子清空记录中，避免另一个lambda再次捕获原Bitmap或消费者。不得为撤回直接recycle可能共享的Bitmap，也不改变Stage4未来ownership合同。",
+      "投递记录只有PENDING→DELIVERING→FINISHED或PENDING→RETRACTED两个终态路径；post被拒绝时也唯一撤销。记录注册、最终代次校验、Handler.post返回的归属和取消的代次失效/目标冻结在同一现有短状态锁边界完成。Handler.post/removeCallbacks只调度或撤回，不在锁内执行消费者；decode、source cancel/release、I/O和UI回调均不持此锁。",
+      "Handler执行时在锁内最终匹配批次/代次并领取一次payload，锁外调用真实onFrame，finally清空本次持有引用并唯一完成记录；消费者抛异常也不漏完成，保持原异常传播策略。取消先赢时清空尚未执行记录的Bitmap/slot/闭包并撤回其Runnable。若主队列仍残留空记录，它只能no-op，不能带资源、复活旧帧或启动副作用。",
+      "isBusy在running/queue之外包含尚未唯一完成的帧投递记录。这样既约束真实Controller取消分支，也对普通Worker调用者可观察；不是仅新增一个测试可调计数器。",
+      "每次cancel在同一锁边界冻结其本地目标：当时的在途批次/source-release屏障与该批次已注册的帧投递记录。旧批次之后不得再注册帧。等待完成绑定此私有目标，不能用全局pending--或notify-all把新批次记入旧结果；新enqueue只能沿原串行drain继续，不能让旧callback完成新请求。",
+      "PENDING目标在cancel中同步清空/撤回，不依赖主队列再idle；已DELIVERING目标不能强行减数，须等真实消费者finally结束。只有目标decode已返回、所需source.releaseSession返回且无本次可见异常、目标帧记录全完成，才调用原onQuiesced一次，并在锁外调用。cancelPending/releaseSession抛出的异常对本地请求保持失败，不catch后发成功；异步接口不发成功、现timeout路径保持，cancelAndWait按原有限超时返回false。source自身吞错/Native返回值缺失仍超出此证明。",
+      "取消的局部目标可以为空：没有本次在途批次且没有携资源/执行中帧记录时沿原路径完成；不创建公共operation ID、空集hash或Native成功。重复cancel和release均逐请求最多一次通知，计数不负，不清除前一请求失败记录。普通enqueue替代旧批次也撤销尚未执行的旧帧记录，保留原late-generation保护。",
+      "cancelAndWait不以主线程执行待撤回帧为成功前提；同一onFrame内重入同步等待自身时直接false，不能锁住主队列等待自身finally。后台等待保留既有有界超时/中断恢复语义。release沿同一撤回路径处理旧帧；现串行source destroy顺序不改，不把releaseDone升级为完整Native settled。"
+    ],
+    "explicitNonGoals": [
+      "不实现/声明OperationPermit.enter、全局active/request reducer、Headless owner handoff、公共envelope、NativeSettledAcknowledgement或两个完整Gate。",
+      "旧onDone通知保持现调用合同；它的完整身份/副作用归约仍留真实Stage2公共协议接线片。本片只核onFrame资源投递，不把本地帧记录计数冒充canonical pendingOperationCallbackCount的全部来源。",
+      "不修改Controller的恢复/Pinch model/FrameOwner/手势UI，不修改MpvCommandGate的现有最终调用锁，不新增decode/seek/grab/SMB工作，不改变主decoder/画质/cache/Surface。",
+      "不把source.releaseSession正常返回当Native read/close/checked release完整ack；Native吞错、真实owner/operation identity及全部play来源仍为02B/02C硬门。"
+    ],
+    "redBehaviorTests": [
+      {
+        "id": "W01",
+        "fixture": "现Worker+可控Executor+Robolectric暂停主Looper+真实Bitmap；一slot drain及source.releaseSession完整返回，主Looper保持不消费。",
+        "operation": "先观察isBusy，再cancelAndNotifyQuiesced；不推进主Looper，随后才idle。",
+        "expected": "投递未消费前isBusy=true（旧代码预期RED）；取消同步撤回后局部通知恰一次，idle零旧onFrame；取消后不需等待空Runnable被执行。",
+        "proof": "真实Worker公开行为和事件序列；引用仅在记录内且终态清空由代码独审核对。不用GC/WeakReference推断已回收内存。"
+      },
+      {
+        "id": "W02",
+        "fixture": "同一真实Worker已投递onFrame；真实onFrame回调内部调用cancelAndNotifyQuiesced，并在回调返回前检查通知标志。",
+        "operation": "逐任务驱动主Looper；在真实consumer进入/退出处记录有序事件。",
+        "expected": "consumer内部尚未返回时零quiesced，finally之后恰一次（旧代码预期RED）；无持锁调用consumer、无重入死锁。"
+      },
+      {
+        "id": "W03",
+        "fixture": "旧批次帧已post未消费，cancel后enqueue新批次；用可控Executor交错运行旧drain完成与新drain。",
+        "operation": "驱动新旧各一次并推进主Looper；重复执行撤回后残留no-op路径的调度若夹具可观察。",
+        "expected": "旧帧零交付、新帧至多一次且可正常交付；旧目标完成不清新批次busy、不关闭新请求，不重复通知。旧generation拦截作为原本GREEN对照保留。"
+      },
+      {
+        "id": "W04",
+        "fixture": "真实onFrame内提出局部cancel后按原语义抛出测试异常。",
+        "operation": "驱动该Handler任务并捕获预期异常；再执行一正常新批次。",
+        "expected": "真实finally恰一次释放投递归属并在退出后完成局部通知，异常不洗成成功回调、不漏busy；新批次不被旧异常关闭。"
+      },
+      {
+        "id": "W05",
+        "fixture": "source.decode和releaseSession用明确相位回调/锁存器控制；两组：正常返回、releaseSession抛异常。",
+        "operation": "在decode尚未返回时请求cancel，分别推进decode-return与release-return；不使用sleep证明尚未完成。",
+        "expected": "正常组在release-return前零通知，返回后才一次；异常组零成功通知且有界cancelAndWait=false（旧异常吞后成功预期RED）。旧在途decode→release串行保护是GREEN控制。"
+      },
+      {
+        "id": "W06",
+        "fixture": "同一在途旧批次连续两个cancel waiter；第一完成回调里enqueue并取消新批次，精确控制各source-return。",
+        "operation": "按固定事件顺序推进旧release、新decode、新release及主Looper。",
+        "expected": "每一请求仅自己的目标完成后通知一次，旧notify快照不能完成新请求；新pending不能被旧记录终态减掉，无负计数。"
+      },
+      {
+        "id": "W07",
+        "fixture": "A组只有未执行帧记录且source已返回；B组真实onFrame内重入cancelAndWait。",
+        "operation": "A不idle主队列直接调用有界cancelAndWait；B在真实consumer内调用并继续返回。",
+        "expected": "A能同步撤回并完成，不能等主Looper执行旧任务；B直接false不等待自身（旧代码可能错误true，按实际RED记录）；不新加主线程长等待。测试deadline仅防挂死，不作尚未完成的业务oracle。"
+      },
+      {
+        "id": "W08",
+        "fixture": "本测试自有已退出Looper/Handler使post返回false；另有正常交付、空slots、重复release和取消后新enqueue对照。",
+        "operation": "按原API执行enqueue/cancel/release并收拢本测试自有线程。",
+        "expected": "被拒post无残留busy/资源记录、零onFrame；正常交付一次且Bitmap未被本Worker擅自recycle；原公共入口/输出尺寸/串行destroy等行为保持GREEN。此组不预设旧代码存在Bug。"
+      }
+    ],
+    "minimumTdd": "新审/Local/补充Freeze后，只在上述现有WorkerTest通过现有构造器、source和Executor/Handler注入点写确定性行为；先用旧Worker取得W01/W02/W05异常组的真实RED，再修改同一个Worker最小实现GREEN。无新符号编译失败不算行为RED；其余现有正确保护原本GREEN就照实记录。测试私有helper放同一个测试文件，不新造协议fake reducer、scheduler框架或运行时可调PID/count开关。",
+    "fullRegression": {
+      "targeted": "先真实FilmstripThumbnailWorkerTest全部原+新case；再现有TimelineDensityQuiescenceTest、TimelinePausedCacheFillTest、TimelinePausedAdjacentFillTest与MpvCommandGateMediaGenerationTest/GestureEpochTest、TimelineControllerScrubTest；消费路径行为不能以源码字符串断言替代。",
+      "complete": "受影响Timeline/播放器命令相关JVM后执行app全部DefaultDebug JVM；实际Debug/QA编译与静态检查按当前工具/资源门。只复用现有Gradle/测试体系；纯Kotlin本片不为它重编Native或重建无影响包。",
+      "evidence": "未来绑定实际CLI、工具/输入、旧源RED与新源GREEN、task/filter/case集合/XML/exit/日志；本次均NOT_RUN。保留RED、失败和NOT_RUN，不以通过局部测试宣Stage2完成。",
+      "requiredLocalOutcome": "WORKER_FRAME_DELIVERY_BOUNDARY_VERIFIED_NO_NATIVE_OR_TARGET_ACCEPTANCE"
+    },
+    "rollback": "只回退本片两文件的自有精确差异；保留他人WIP与RED。回退不得删除新片引入却仍被后片消费的引用，须先停后片并审依赖。若局部完成无法可靠给出则保持取消/timeout和placeholder，不旁路恢复、切软解或降低主缓存。",
+    "deviceAcceptance": "NOT_GRANTED；没有设备或产品流畅度PASS。现API名称含Quiesced不代表本片完成canonical QuiesceResult；后续仍须完整Native、request identity、onDone/其他callback、play/pinch来源和真实目标测试。",
+    "currentStatus": "NOT_STARTED_NOT_FROZEN"
+  },
+  "stage2LaterSubSlices": [
+    {
+      "id": "02B",
+      "risk": "独立L3 Native唯一writer",
+      "preconditions": "02A仅Worker帧投递局部接纳，不提供公共协议；当前Native writer交接退出；原packaged MPV静态API/manifest/envelope/hash前证据保留；canonicalEvidenceBoundary.consumerSlice未准入硬前置落实后，2B自身精确计划/独审/Local/Freeze才可开工。",
+      "modifyAllowlist": [
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/MpvHeadlessFilmstripFrameSource.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripFrameSource.kt",
+        "github/mpv-android/app/src/main/jni/thumbnail_headless.cpp",
+        "github/mpv-android/app/src/main/jni/smb_stream.cpp",
+        "github/mpv-android/app/src/main/jni/smb_stream.h"
+      ],
+      "newAllowlist": [
+        "github/mpv-android/app/src/main/jni/thumbnail_settled_state.h",
+        "github/mpv-android/app/src/test/cpp/timeline_native_settled_contract_test.cpp",
+        "github/mpv-android/app/src/test/scripts/run_timeline_native_contract_tests.ps1",
+        "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/timeline/TimelineNativeSettledInstrumentedTest.kt"
+      ],
+      "noBuildExpansion": "复用NASPLAYER_TEST_SEAMS=1的现QA条件；相位barrier放在两已审first-party Native文件同宏边界。默认不改Android.mk/Application.mk/Gradle/qa_seam.cpp；确需打包入口变更，单列精确修订再审，不顺手扩。Candidate/Release同源无宏分支与符号/string隔离验证。",
+      "design": [
+        "薄HeadlessNativeAdapter首次真实接入现source/Worker时才按需引入owner/permit/identity协议，不预设02A已有七个类型；复用现executor/CommandGate。Native context只允许一个broker授予的HEADLESS token+ownerEpoch，cancel可跨线程仅发请求，所有context操作由唯一owner串行。timeout后owner未退不能destroy/复用。",
+        "复用smb_read_cb/cancel/close；新增typed headless registration，不改变主player smb_stream_register调用/主player计数或SMB认证/格式。stream cookie捕获稳定owner/origin/operation-session身份与受控生命周期引用，不能用可变全局current owner事后归属。",
+        "实际open/read-enter/read-return/close-complete、checked stop/release及context owner in-flight逐项由真实完成点更新。文件session跨decode时保持其原身份/依赖，未关闭session不能因单个decode返回而移除目标；不能重贴token消账。",
+        "thumbLoadFile空URI必须返回真实stop结果；close/release各失败进入RELEASE_FAILED，不能catch后计success。read取消沿原socket shutdown，再等pread/close；阻塞Native API若缺可证明上限则该owner STUCK_QUARANTINED，UI异步退出，不能恢复播放凑闭环。",
+        "Native typed snapshot→实际Kotlin adapter→按RFC8785封存的完整公共ack→request reducer→active唯一close；具体canonical实现/运行域/字段类型尚未闭合，按canonicalEvidenceBoundary硬停，不能以弱ack或占位hash接线。主player与browser owner不计入Timeline active，但browser交接仍必须独占成功；headless不能误关主session。",
+        "QA只确定性阻塞read-enter/return/close/release的本轮typed相位，Host测试编译真实first-party回调加可控外部函数；不用手写mock完整恢复流程顶Native真实逻辑。"
+      ],
+      "reds": [
+        "QUI10–17/19–21/23–31真实source/Host barrier控制read、close、stop失败/迟到/owner destroy；cancel先返回时active不减。",
+        "API在途destroy被拒；owner安全退出destroy后才QUIESCED_AFTER_OWNER_DESTROY；STUCK不伪成功。",
+        "main player、browser和timeline不同owner/epoch读计数隔离，stale cookie/ack不能关闭新owner；close后生命周期无悬挂引用。",
+        "复用旧thumbnail_headless_native_cancel_test/SMB session测试为回归，不将原read-quiescence覆盖假称完整settled。"
+      ],
+      "regression": "新canonical专用Host runner真实执行→原完整Native Host/真实owned loopback相关（仅有新范围授权时）→相关JVM→QA与无seamCandidate/ReleaseCheck实际构建/DEX-ELF/JNI/依赖来源；不是设备验证。",
+      "targetReserved": "QA打包真实JNI在目标阻塞read/close/release及samecontext错误路径；实际SMB后端行为、Native映射和owner/counter时序另设备门。",
+      "pendingScopeAddition": "原02B列表只是待审候选：实际Worker消费、按需最少协议类型及schema专用codec/对应测试须在该片独立计划明确精确first-party路径、owner、RED和Runtime调用点后复审；当前列表并非完整已准入实施白名单。不得因V1七类型曾列候选就自动全部落main。"
+    },
+    {
+      "id": "02C",
+      "risk": "独立接线L3/单owner",
+      "preconditions": "02A真实帧投递局部接纳、02B真实公共协议/Native/canonical能力全部local接纳；S5/S6最终输入重锁；02C独审精确slice和Freeze。原完整InteractionGate与play/pinch接线在本片实际消费者处按需定义，不能把02A局部结果当现成完整协议。",
+      "modifyAllowlist": [
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripThumbnailWorker.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/MpvCommandGate.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/CurrentFrameThumbnailSource.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/BrowserVideoThumbnailLoader.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/NotificationButtonReceiver.kt"
+      ],
+      "testModifyAllowlist": [
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineDensityQuiescenceTest.kt",
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineControllerScrubTest.kt",
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/FilmstripThumbnailWorkerTest.kt",
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/MpvCommandGateMediaGenerationTest.kt",
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/MpvCommandGateGestureEpochTest.kt",
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePausedCacheFillTest.kt",
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePausedAdjacentFillTest.kt"
+      ],
+      "testNewAllowlist": [
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePlayResumeGateWiringTest.kt",
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineHeadlessOwnerHandoffTest.kt"
+      ],
+      "design": [
+        "复用原worker队列/executor、command gate与Controller请求生命周期及02A已接的真实帧投递记录；在02B公共协议上把所有timeline真实媒体边界纳入permit/enter，把onDone等其他有副作用callback也完整归约，不仅stale过滤。状态锁只管短状态/enter，不持全局锁执行I/O或在UI线程Future/latch。Native owner边界与Kotlin enter/close竞态须通过真实phase证明，不能仅加if。",
+        "Pinch第一有效frame以前仅保存raw samples，applyPendingZoomFrame与end UP/CANCEL均受token/Gate控制；既有Viewframe循环本片不迁移，留Stage3，但不得在ack前改正式model。",
+        "Timeline exact成功/失败/Pinch结束恢复统一请求PlayResumeGate；从真实pause属性回调与本请求观察序列建立PauseAcknowledgement，setter返回/host布尔快照不当ack。PLAYBACK_RESTART必须匹配USER_SCRUB request+media，普通全局事件不能释放新operation。",
+        "Activity按钮/按键/MediaSession/通知已列play源在Timeline有活动时先close/admission并请求完整Gate；不能等pause=false之后才撤销工作。普通无Timeline活动时经合法zero-target结果保持原行为；不改主decoder/cache/Surface或队列语义。未覆盖来源不能宣完整Stage2。",
+        "Browser closeAndWait现阻塞调用不能继续忽略Boolean；用同broker异步release/acquire，失败timeline禁fill/placeholder。浏览媒体配置不变，不增加新NAS会话框架。",
+        "主seek/current-grab仅用户USER_SCRUB可用其独立MAIN_PLAYER合同；Timeline idle/main-seek fallback未证明settle时禁用并placeholder，不用主Surface截图/遮罩冒充headless。Retriever未提供checked cancel/release时不准入Timeline远程fallback，不在此重写smbj/凭据或手工recycle改造，正式ownership归Stage4。"
+      ],
+      "tests": "复用02A真实Worker帧投递行为回归；现initially-paused密度测试、immediate-resume旧断言与字符串wiring改为真实行为/可控main queue。覆盖initial PLAYING、异步pause ack、read/close/release各阻塞、UP前取消、false ack、notification/MediaSession按钮正常play与media替换、handoff失败；旧正确防护与用户Scrub保持GREEN。",
+      "regression": "真实新协议+Controller/Worker/CommandGate/Browser行为→所有Timeline/播放器命令/回退相关JVM→app全量→完整Native回归与QA/Candidate构建隔离；不以源码字符串检查替代动态契约。",
+      "targetReserved": "实际完整Pinch T0–T4和PlayResume R0–R3计数、Native settle、真实Surface/人工触控/目标4K SMB；当前均NOT_RUN。"
+    }
+  ],
+  "downstreamSlicesPendingReview": [
+    {
+      "stage": 3,
+      "required": "Clock/Anchor/Discontinuity纯数学 + 唯一FrameLoop/Scheduler/token；保留coalescer/postOnAnimation基础，Controller/View双路合一，hidden/detach/OFF撤回真实pending，100request同帧一次；先新片计划，不能只靠no-op回调。"
+    },
+    {
+      "stage": 4,
+      "required": "MediaInstance与ContentVersion分开；每真实file-loaded即使同URI仍新代次；SESSION_ONLY不跨会话disk；Repository唯一入口/Lease强owner与disposer；生产共享Bitmap不手工recycle。继承S6，涉及源内局部recycle转移也要精确allowlist再审。"
+    },
+    {
+      "stage": 5,
+      "required": "L/C/R有界tiles、immutableScene/纯build有界latest-wins、active/pending swap、pending miss placeholder、hot path无集合/format/IO。依赖Stage3/4；Canvas公共Scene lifecycle不能延期到B。"
+    },
+    {
+      "stage": 6,
+      "required": "OFF_FIXED/A同包同布局runner/有效性/真实SLO判定器；Stage10工具前置如需最小前移须新精确工具子片，不声称不存在的timelineBenchmark task已可执行。目标停止门仍后续。"
+    },
+    {
+      "stage": 9,
+      "required": "FULL→THIRTY_HZ→MINIMAL→PRODUCT_OFF与fill-disable分链；压力只降Timeline/headless，短尖峰不振荡/连续稳定逐级恢复。数值压力阈值/滞回待目标基线，不编数；B故障链不适用。"
+    },
+    {
+      "stage": 10,
+      "required": "锁实际官方Benchmark/runner/JankStats/Tracing/Perfetto与query schema版本；独立com.android.test/profileable非debuggable优化对照、真实task/来源/运行器、最终Release签名与设备门。无新大依赖/升级AGP暗门；formalEvidenceComplete保护改变不在本计划授权。"
+    }
+  ],
+  "sharedSafetyAndVerification": {
+    "source": "所有as-of源码SHA只供本计划反证导航；S5/S6后未来Freeze与开工前逐字节rebind，测试/工件绑定最终候选；计划不生成TARGET_SHA或GATED候选。",
+    "ownership": "当前S4单Native writer优先；02B与故障软件任何Native writer串行交接，02A/02C/Stage3..共享Timeline文件也只一writer。单heavy/现有资源门/项目tmp/UTF8；不改用户系统/缓存设置，不killall/卸载清数据。",
+    "rollback": "仅回退本片自有差异和明确owned临时物；运行门关闭暂停fill/Pinch、placeholder/OFF维持，仍不旁路permit/lease或改主播放器能力。",
+    "evidence": "每片源/WIP/实际CLI/工具/测试case-set/日志/XML/Native/APK/独审SHA分别绑定。缺测试NOT_RUN、失败FAIL、未实现NOT_IMPLEMENTED、来源不足INCONCLUSIVE；不把计划review当代码review。",
+    "external": "本地顺序不授设备/NAS、5555、marker/instrument或人工触控权限。mesh/owned写边界仍由Root当次设备GO；旧8仅原正常恢复，不手清。80GB/HWC Deferred不转PASS。",
+    "report": "S4/S5/S6→每Timeline local小片→独审/文档/Root接纳分别列；Stage1正式BLOCKED和目标门未完始终并列。全软件测试草案仍独立非执行，不由本JSON调度。"
+  },
+  "readBindings": [
+    {
+      "path": ".ai/handoffs/c5-requirements-architecture-plan-freeze.md",
+      "sha256": "EB22F2F044FB9DE9505D5F716FF663321BB481AE27FC038518FCDBF22D17F547",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": ".ai/handoffs/c5-implementation-scope-x.md",
+      "sha256": "77C6A9D47B48390880E77C1351B7B60AA3B5A9C4936AB56A5E08445955F48F31",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "docs/timeline-realtime-rendering-architecture-v2.md",
+      "sha256": "19816DD29987462CEF6A43E3C506885E4DB1B254AF0479F2366A63A760745318",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "docs/timeline-realtime-rendering-development-plan-v2.md",
+      "sha256": "E7C5AAB2A58C636192E10724417259E270892BEB8A95A4B52063BB43FCA3C44C",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "docs/timeline-realtime-rendering-test-plan-v2.md",
+      "sha256": "51FD65BB8703B09EC9C292E4C1A9A3E9DA09BDB07059F2FDD456110A2A1A7CB7",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-08-27-tl-perf-01-measurement-foundation.md",
+      "sha256": "1709D6B0A1339F91D790AF93D4D1CF8868E991835E233150A71465D6A3E2136B",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-09-03-tl-perf-01-stage1r1-measurement-integrity.md",
+      "sha256": "4AFB1929D1BFE3037D9BC7198865F63D6AAB84D2669F4C8550BBE7F1CE135BDD",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "docs/PROJECT-PROGRESS.md",
+      "sha256": "1F7EA0961D1D227D00D434DFEFCB1810AE138F85B1A2078BDC5DE81140056770",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/remaining-local-software-inventory-v1.json",
+      "sha256": "ED0C856507395E7130FCCF324C62806004C58059680D9D6461628DC395F63B44",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+      "sha256": "554D78FCE8E23498CBD49ECC217968E5AF39BC2B53749F3147C0A91B607EB9ED",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+      "sha256": "3E93E36005A21E3248DC6B3D684BBFED145D47B13B2025763AEA2501EFC7FF56",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/MpvCommandGate.kt",
+      "sha256": "403F30ED155A602A3C803F15BBF17307456B0BD2282520C4BA96BED09CA9F253",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripThumbnailWorker.kt",
+      "sha256": "D74181741783CF5AB06E7AED794C17F8AB05AAFE441662C6A340A016F91D7061",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/MpvHeadlessFilmstripFrameSource.kt",
+      "sha256": "C3D23F0A3C3A53BC6F676E7BA1288E451C7BD381FA423DDE6064643523A27995",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/CurrentFrameThumbnailSource.kt",
+      "sha256": "3D8BCDF33A27C11FDD0EB785152E902CB40BABD60B4F46CEA216EDCCD3C3DCE5",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripFrameSource.kt",
+      "sha256": "D5F7EEEED5842700F56A8F6C82E3BE81E90AFFBBE837DD46BE44F1DE609B6CF0",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/RetrieverFilmstripFrameSource.kt",
+      "sha256": "02183D4132DF05AB49D8A273C3EAD51A6EDAD3DAC5BD6CB48F2E23E052F4B2C1",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/BrowserVideoThumbnailLoader.kt",
+      "sha256": "BA5235461FD304D307AF02D70D51C3483BB4EFA6316616E7D225CC2E7401FCB8",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+      "sha256": "9111465529BF34E4CC91F1890BB177542AF7C490CDD343E96FFA7A43162937A3",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "sha256": "E38D9758AC086375C53DF65287A261FBA2CDDD218CE7062878AFB9B3177A6A2D",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/NotificationButtonReceiver.kt",
+      "sha256": "644568286A3BE165699FB383CAB4F029ADAD2E94C3EB0BA212EE87B630B6EF87",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+      "sha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/thumbnail_headless.cpp",
+      "sha256": "0B8679A5FE5BEDD44E195EFDA62434A458D9C928164CFDC18296908EB6E9AB47",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/thumbnail_cancel_state.h",
+      "sha256": "E2FD050B44C9A259C0F80EAE402E859467A9F53B0AE58A6E0B68C5C62C8C4F63",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_stream.cpp",
+      "sha256": "92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_stream.h",
+      "sha256": "281067D501E4A1C0FCF122B6E5D85988CFE59BEA7B80E9B8FD2896B6124441BF",
+      "role": "AS_OF_READ_NAVIGATION_ONLY_EXECUTION_REBIND_REQUIRED"
+    }
+  ],
+  "currentOutcome": {
+    "implementationAuthorized": false,
+    "freezeCreated": false,
+    "codeChanged": false,
+    "testsBuildDevicesGitGraphLsp": "NOT_RUN",
+    "planReview": "V1_CHANGES_REQUIRED_0C2R_V2_PENDING_AUTHOR_EXTERNAL_REVIEW",
+    "stage1FormalExit": "BLOCKED_RETAINED",
+    "stage2Entry": "NOT_ADMITTED_BY_THIS_DRAFT",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL": "BLOCKED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+    "localSliceClaim": "02A_PROPOSED_REAL_WORKER_BOUNDARY_ONLY_NOT_COMPLETE_STAGE2_OR_SETTLED"
+  },
+  "predecessor": {
+    "plan": {
+      "path": "tmp\\data\\delivery-20261021\\timeline-local-software-sequence\\plan-v1.json",
+      "sha256": "23C2401B05EC1E750250076DAC0FA81387A2DE34A8CA051263B3E8F20D1489A3",
+      "preserveOriginalBytes": true
+    },
+    "review": {
+      "path": "tmp\\data\\delivery-20261021\\timeline-local-software-sequence\\independent-plan-review-v1.json",
+      "sha256": "EFD989701D283A594C93975329738C8555A0D1EE485BCC2B6E1802B1FC06631E",
+      "verdict": "CHANGES_REQUIRED_PLAN_ONLY",
+      "critical": 0,
+      "required": 2
+    }
+  },
+  "canonicalEvidenceBoundary": {
+    "requirementRetained": "canonical架构§13.4:1008-1029/1062-1065和§14:1168-1170/1199-1212的RFC8785、完整公共envelope、无符号ID集合排序与大写SHA256原合同不删不降。",
+    "implementationFact": {
+      "status": "NO_REUSABLE_APP_JVM_RFC8785_IMPLEMENTATION_LOCATED_IN_INSPECTED_SCOPE",
+      "inspectedScopes": [
+        "github/mpv-android/app/src（kt/java/py/kts/gradle/toml）",
+        "github/mpv-android/gradle",
+        "github/mpv-android/build.gradle",
+        "github/mpv-android/app/build.gradle",
+        ".ai（同扩展名）"
+      ],
+      "patterns": "RFC.?8785|JsonCanonicalizer|jsoncanonicalizer|\\bjcs\\b|rfc8785|canonicalize\\(",
+      "successfulSearchExit": 1,
+      "meaning": "定向rg未命中，不是I/O错误；不声称全仓/机器没有任何工具。未核到实际可由App/JVM消费的实现路径/依赖，撤回V1已可复用的无证断言。",
+      "invalidSubstitutes": "普通json.dumps(sort_keys=True)、JSONObject/Map key排序、外部脚本可用、canonicalResourceId路径字段、历史合同文字均不证明RFC8785实现。"
+    },
+    "02A": "局部帧投递只用内存身份/状态守恒，不生成公共ack、target/ack集合hash、公共QuiesceResult或JSON证据，不新增JCS代码/依赖。新计划文件的raw byte SHA只绑定该文件，不自称RFC8785输出；不在此片伪造空hash或占位hash。",
+    "consumerSlice": {
+      "id": "02B真实Native/source/Worker公共ack及request归约接线片",
+      "admission": "HARD_PRECONDITION_UNRESOLVED_NOT_ADMITTED",
+      "whyHere": "该片真实MpvHeadlessFilmstripFrameSource/Native adapter与Worker首次形成Native payload、公共envelope和request target/ack集合，才需要canonical字节。不能要求02A提供未消费的七类型或codec，也不能让2B先输出占位hash再以后修。",
+      "finiteDesignCandidate": [
+        "Native owner仅在真实read-return/close/checked-release完成点采集原typed payload和完整operation身份，经原JNI返回不可变snapshot；不在read/cancel热路径拼JSON、算hash或调用外部进程。Kotlin现owner/executor上的实际adapter消费它，身份与失败先按typed值核对，不把Kotlin finally当Native成功。",
+        "在2B独立精确计划中只提出一个schema专用证据codec候选timeline/TimelineSettledEvidenceCodec.kt及对应现测试域TimelineSettledEvidenceCodecTest.kt（当前不存在、未核实现，不属于02A白名单）。它只处理该片实际消费的Native payload、完整envelope、按原无符号ID排序的target数组和完整envelope数组，不提供任意Map/JSON通用序列化框架。",
+        "实施Freeze前必须落实该codec具体可复算实现/来源、语言与App/JVM运行位置，逐字段核原schema实际类型、可取值范围及RFC8785适用性；仅允许按RFC8785生成UTF8字节和标准SHA-256。若当前固定输入可用RFC8785的有限scalar/schema子集，则以明确拒绝域和独立golden vectors证明，不能自行创造Unicode/转义/数字规则；若存在任意JSON或无法正确覆盖的number域，则此简化候选不可冻结，先修精确实现方案再审。",
+        "尤其不得把64位无符号ID或elapsed nanos先转Double丢精度后比较、静默转字符串、NFC规范化公共payload或用sortKeys冒称JCS。先从原冻结schema落实表示合同；现文档若不足以唯一确定表示，记架构/实现前置未闭合，由Root走独审补充，而不是实施者自行改schema。此项未闭合时2B不发实施GO。",
+        "非热路径封存责任明确：actual adapter冻结payload→codec产生canonical payload bytes并SHA256→完整公共envelope→request reducer冻结target与完整ack数组、按原ID排序后codec/hash→形成原公共QuiesceResult；结果封存前不得以单ack或未哈希结果放行完整Gate。hash失败/缺项维持失败或未知，不能填0/空串/历史hash。",
+        "同一App/JVM codec被实际运行时和Host/JVM测试直接调用；Host runner/QA报告/registry只引用同一封存字节/envelope，不另写弱字段。Host独立参考实现只作交叉校验，不能替代运行时能力。参考实现的实际路径/版本/hash/运行域同样须在2B Freeze前绑定，目前PENDING。",
+        "有限验收必须覆盖RFC字符串转义/Unicode属性排序和非规范输入拒绝、实际schema数字边界/负零或小数若适用、属性输入次序扰动、完整envelope缺/错字段拒绝、ID无符号排序、空数组固定hash、duplicate/missing/stale/non-target/失败粘性，以及JNI snapshot→真实adapter→归约器→报告的同字节同hash链。没有已核符合性向量/实际实现或运行域，不能以自制同算法互验给PASS。"
+      ],
+      "freezeChecklist": [
+        "真正消费者/最小codec/实际类型与范围/拒绝域/原schema无削弱均有精确路径及独审",
+        "实际实现与独立符合性参考向量/路径/版本/SHA已绑定，无未证已复用假设",
+        "Native静态API与packaged libmpv provenance原门仍成立；公共envelope与target/ack-set不可降为子集",
+        "实现后的真实RED/GREEN/完整回归/作者外代码审/最终工件必须按时序取得；实施前不要求尚不存在的新源码或APK最终hash"
+      ],
+      "notClosedByThisRevision": "本V2只把能力归属和禁止提前准入写清楚，不宣codec已存在、设计已独审或2B可立即编码。完整02B精确计划仍待后续，且不得将其缺口反向阻断不消费canonical证据的02A本地帧投递修复。"
+    }
+  },
+  "reviewResponses": [
+    {
+      "id": "R01",
+      "authorDisposition": "REVISED_PENDING_AUTHOR_EXTERNAL_REVIEW",
+      "changes": "撤回TL-PERF-02A-LOCAL-PROTOCOL七main/三协议测试首片。V2首片只改现Worker及现WorkerTest，真实Controller经原isBusy/取消API消费；无额外旧路径适配隐权。",
+      "actualBehavior": "直接约束真实post/取消/在执行consumer/完成通知，W01/W02/W05异常组拟取真实RED；保留旧generation/串行release的GREEN反证，不用抽象fake reducer GREEN当产品闭环。",
+      "scopeLimit": "只有帧投递资源边界局部收益，完整operation/Native/Play/Pinch和onDone公共归约未完成。后片类型仅随实际消费者和独立Freeze按需引入，不预落孤立协议层。"
+    },
+    {
+      "id": "R02",
+      "authorDisposition": "REVISED_PENDING_AUTHOR_EXTERNAL_REVIEW",
+      "changes": "撤回已可复用RFC8785的无证断言，记录定向检索范围和无命中事实。02A不消费/生成canonical证据，不新增通用JCS/依赖。",
+      "hardGate": "Native envelope、payload、target/ack-set的RFC8785哈希明确归02B实际consumer，运行域/具体实现/原字段类型/独立符合性向量未绑定前该片不得准入。",
+      "finiteDesign": "提出typed Native snapshot→App/JVM schema专用codec→完整公共envelope与request归约→同字节报告的有限链；原RFC8785/空数组hash/ID排序/完整字段全部保留。不能用sortKeys、外部工具或自制互验冒实现。"
+    }
+  ],
+  "revisionReadBindings": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+      "role": "AS_OF_READ_ONLY_FUTURE_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/FilmstripThumbnailWorkerTest.kt",
+      "sha256": "E9F62405E34BB6ED2B678ABEE2505DA1B87476EF8929E5726599790322659AB0",
+      "role": "AS_OF_READ_ONLY_FUTURE_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/build.gradle",
+      "sha256": "FF55E816DEBE60773794BBDC8B2A0AAA91DEF97DA5C60A594457ACF078C5B8DF",
+      "role": "AS_OF_READ_ONLY_FUTURE_EXECUTION_REBIND_REQUIRED"
+    },
+    {
+      "path": "github/mpv-android/app/build.gradle",
+      "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03",
+      "role": "AS_OF_READ_ONLY_FUTURE_EXECUTION_REBIND_REQUIRED"
+    }
+  ],
+  "revisionBindingVerification": {
+    "originalPlanAndReview": "EXACT_SHA_MATCH_BEFORE_WRITE",
+    "inheritedBindings": 26,
+    "currentMatches": 26,
+    "mismatches": 0,
+    "additionalReadBindings": 4,
+    "meaning": "只读as-of源/合同绑定；不构成candidate锁、代码审、测试或执行授权。S5/S6后及未来Freeze前必须rebind。"
+  }
+}

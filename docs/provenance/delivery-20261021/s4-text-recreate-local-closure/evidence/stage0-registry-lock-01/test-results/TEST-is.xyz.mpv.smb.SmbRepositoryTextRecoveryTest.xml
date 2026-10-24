@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-21T16:33:55.201Z" hostname="PC-Qin" time="2.044">
+  <properties/>
+  <testcase name="registrySidecarLockStage0" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="2.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

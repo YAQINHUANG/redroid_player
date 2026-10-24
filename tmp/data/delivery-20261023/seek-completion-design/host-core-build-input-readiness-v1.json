@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "recordId": "SEEK-COMPLETION-HOST-CORE-BUILD-INPUT-READINESS-20261023-V1",
+  "date": "2026-10-23",
+  "author": {
+    "task": "s6_review_sol61_xhigh_1023_resume",
+    "modelRequested": "gpt-6.1-sol xhigh",
+    "role": "D05 作者外只读可实施性输入补充；不写实现/runner，不签 C4/C5"
+  },
+  "status": "SOURCE_BOUND_FINITE_HOST_BUILD_CANDIDATE_ADDITIONAL_INPUT_ADMISSION_PENDING",
+  "answer": {
+    "onlyFfmpegAndLibplaceboExportsAreSufficient": false,
+    "finiteExistingSourceRouteIdentified": true,
+    "newSystemInstallRequiredByObservedClosure": false,
+    "newDownloadPerformedOrProposedAsFirstChoice": false,
+    "actualHostConfigureBuildOrRuntimeVerified": false,
+    "conclusion": "现有工具与本机源码支持一个真实 Linux Host Core V02 的有限构建候选，但当前系统 pkg-config 域不能直接链接它。除 FFmpeg/libplacebo，还必须纳入 libass 及 FreeType/FriBidi/HarfBuzz；后四项需补精确来源/快照准入。这里证明有源解决路线，不证明实际配置/链接或 V02 已通过。"
+  },
+  "inputs": [
+    "tmp/data/delivery-20261023/seek-completion-design/current-c4-source-binding-v1.json",
+    "tmp/data/delivery-20261023/seek-completion-design/host-core-tool-preflight-v1.json",
+    "tmp/data/delivery-20261023/seek-completion-design/host-existing-dependency-inputs-v1.json",
+    "tmp/data/delivery-20261023/seek-completion-design/host-source-query-qualification-v1.json"
+  ],
+  "retainedBindingAndLimits": {
+    "mpv": "沿 Root 已核 clean github/libmpv e5486b96d7d06dd148337899bfdc46bf25101663、12 新 patch 目标及现有 VAAPI patch 绑定；本轮不重哈或重做 D01-D03/VO 证明。",
+    "sourceOrder": "未来 owned 无 .git source：固定基底→已有获准 VAAPI/产品 patch→新增 seek completion patch。既有 patch 的来源与新增 patch 12 路径分别记账，不借旧 patch 开放任意新源。",
+    "qualification": "系统 pkg-config 缺开发元数据不等于无本地源码/全局无输入；Root 先前 rg 不存在可选文件的独立退出码缺口保持原分类。本轮只读存在文件或捕获实际退出，不补造旧查询 PASS。",
+    "appIdentity": "Git HEAD 导出和下述 Host 编译选项是新 Host 输入；不证明与原 App 预编译库同源、同配置或同二进制，不替 Android/JNI/ABI/包证据。"
+  },
+  "mandatoryDependencyEvidence": {
+    "mpvSource": "github/libmpv/meson.build:22-44",
+    "minimums": {
+      "libavcodec": ">=60.31.102",
+      "libavfilter": ">=9.12.100",
+      "libavformat": ">=60.16.100",
+      "libavutil": ">=58.29.100",
+      "libswresample": ">=4.12.100",
+      "libswscale": ">=7.5.100",
+      "libplacebo": ">=7.360.1",
+      "libass": ">=0.12.2"
+    },
+    "newFindingForD05InputScope": "libass 是硬依赖，不是可用 auto_features=disabled 跳过的选项。系统 libass/freetype2/fribidi/harfbuzz pkg-config 本轮均实际 exit=1；不能只建两个 deps 就宣已闭合。",
+    "finiteAssClosure": "现 libass HEAD meson.build:96-119 硬依赖 freetype2>=9.17.3（pkg-config 库版本口径，不等于 FreeType 项目 9.x）、fribidi>=0.19.1、harfbuzz>=1.2.3。fontconfig/libunibreak 等是可选；本片 Core Host 不需为字体系统/字幕显示扩闭包。"
+  },
+  "sourceInputsActuallyObserved": [
+    {
+      "name": "FFmpeg",
+      "path": "/home/huang/build/mpv-android/buildscripts/deps/ffmpeg",
+      "gitRootConfirmed": true,
+      "head": "90436de5e10ebeac98a3c5e1fb8b2f509e3f96e5",
+      "versionEvidence": "HEAD RELEASE=8.0.git；libavcodec=63.6.100、libavformat=63.4.100、libavutil=61.4.100 等版本头已读；具体新库实际 pc/version 与 mpv 最低要求仍由未来配置核验，不以版本下界代替编译兼容性。",
+      "worktree": "tracked diff 为空；原记录有 untracked _build_x86_64，保留，不将它当 Linux Host build/prefix 或导出输入。",
+      "candidate": "只读从固定 commit archive/export 到新 owned source，不拷当前构建目录，不修改原树。"
+    },
+    {
+      "name": "libplacebo",
+      "path": "/home/huang/build/mpv-android/buildscripts/deps/libplacebo",
+      "gitRootConfirmed": true,
+      "head": "a7a18af88ff0a17c04840dcb3246047bb6b46df3",
+      "versionEvidence": "HEAD meson.build 定义 7.371.0、Meson>=1.3.0、C++20。",
+      "worktreeDiffAttribution": {
+        "rawNumstatRows": 233,
+        "rowsRemainingWithIgnoreSpaceAtEol": 4,
+        "qualification": "229 项差异可被 ignore-space-at-eol 消除；这不是丢弃/修复它们的授权，也不将当前树宣为干净。另四项是确切 gitlink 变化并带 dirty。",
+        "gitlinks": [
+          {"path": "3rdparty/Vulkan-Headers", "headCommit": "74d8a6cb930c68ef617b202c3ff3c59d919e086b", "worktreeCommit": "8d6039a455a7ecc7d2a592ff97f62db4e59b70bf", "dirty": true},
+          {"path": "3rdparty/glad", "headCommit": "73db193f853e2ee079bf3ca8a64aa2eaf6459043", "worktreeCommit": "e3c14f906127dea49ead20ff4d5878294d08b7ab", "dirty": true},
+          {"path": "3rdparty/jinja", "headCommit": "15206881c006c79667fe5154fe80c01c65410679", "worktreeCommit": "5ef70112a1ff19c05324ff889dd30405b1002044", "dirty": true},
+          {"path": "3rdparty/markupsafe", "headCommit": "297fc8e356e6836a62087949245d09a28e9f1b13", "worktreeCommit": "b2e4d9c7687be25695fffbe93a37622302b24fb1", "dirty": true}
+        ]
+      },
+      "candidate": "仅导出 superproject 固定 HEAD，不复制这些漂移子模块，不 reset/clean/checkout 原树。Host 关闭 Vulkan/OpenGL/D3D11 等后不需要 Vulkan-Headers/glad；GLSL 源预处理仍需要 Jinja，使用下列已存系统 Python 模块。Git archive 本身不会填子模块，不能假称导出了完整递归子模块树。"
+    },
+    {
+      "name": "libass",
+      "path": "/home/huang/build/mpv-android/buildscripts/deps/libass",
+      "gitRootConfirmed": true,
+      "head": "f9fd3d20dff1cd84b7c74c8ae7f79711ad7736fa",
+      "versionEvidence": "HEAD RELEASEVERSION=0.17.5，Meson>=0.64.0。",
+      "worktree": "status 只有 untracked _build_x86_64，保留且排除。",
+      "candidate": "新增为精确 Host 依赖输入，固定 HEAD 导出；不用已有 Android 静态库/构建产物冒 Linux Host ABI。"
+    },
+    {
+      "name": "FreeType",
+      "path": "/home/huang/build/mpv-android/buildscripts/deps/freetype2",
+      "gitRootConfirmed": true,
+      "head": "0a0221a1347e2f1e07c395263540026e9a0aa7c7",
+      "versionEvidence": "HEAD include/freetype/freetype.h:5170-5172 为 2.14.3；Meson>=0.55.0。",
+      "worktree": "本次 statusShort 为空。",
+      "candidate": "新增为固定 HEAD 导出输入；未来核所建 freetype2.pc 的实际版本口径与 libass 要求。"
+    },
+    {
+      "name": "FriBidi",
+      "path": "/home/huang/build/mpv-android/buildscripts/deps/fribidi",
+      "gitRootConfirmed": false,
+      "versionEvidence": "现 meson.build:1 定义 1.0.16、Meson>=0.54；实际目录有源码/生成表/许可文件，并非空目录。",
+      "sourceRecipe": "现 buildscripts/include/depinfo.sh 定 v_fribidi=1.0.16；download-deps.sh:30-34 使用 https://github.com/fribidi/fribidi/releases/download/v1.0.16/fribidi-1.0.16.tar.xz 流式展开。只读配方不是原 tar 字节认证。",
+      "gitQualification": "git -C rev-parse 实际上溯至父 /home/huang/build/mpv-android；ee9082a4... 是父仓 HEAD，不是 FriBidi HEAD，必须丢弃该错误归属，不可据它 archive。",
+      "candidate": "优先对现有非 Git 源另锁来源为本机目录、版本/许可证、精确相对路径与全部输入 bytes/hash，再仅复制到新 owned source；保原目录不变。Root 新 D05 输入表须明示这是 local-source snapshot、上游原 tar identity 尚未证明。若该有限来源依据不获接纳，再另列精确官方 release 包取得方案；本轮不下载，不无界找替代。"
+    },
+    {
+      "name": "HarfBuzz",
+      "path": "/home/huang/build/mpv-android/buildscripts/deps/harfbuzz",
+      "gitRootConfirmed": false,
+      "versionEvidence": "现 meson.build:1-3 定义 14.2.1、Meson>=0.60；含实际 src/meson.build 与预生成 ragel 源清单。",
+      "sourceRecipe": "现 depinfo.sh 定 v_harfbuzz=14.2.1；download-deps.sh:37-41 对 https://github.com/harfbuzz/harfbuzz/releases/download/14.2.1/harfbuzz-14.2.1.tar.xz 流式展开。",
+      "gitQualification": "同样不是独立 Git 仓；父 ee9082a4... 不能充该源码 HEAD/commit 证据。",
+      "candidate": "同 FriBidi：新准入精确 local-source manifest 和 owned copy，版本文本/已有下载配方不冒原包 SHA。保预生成源以免引入 ragel/bootstrap 闭包，禁 wrap 自动下载。"
+    }
+  ],
+  "toolAndPythonMetadata": {
+    "nativeCompiler": "cc/c++ 均 Ubuntu GCC 15.2.0，路径 /usr/bin/cc、/usr/bin/c++；ld/ar/make/ninja/pkg-config/python3/nasm/yasm 均可见。Ninja 1.13.2。未跑编译探针。",
+    "systemPython": {"path": "/usr/bin/python3", "version": "3.14.4", "mesonModule": "1.10.1", "jinja2": "3.1.6", "markupsafe": "3.0.3", "mako": "1.3.10.dev0"},
+    "defaultMesonQualification": "PATH 中 /usr/local/bin/meson 是转发 /home/huang/mesonvenv/bin/meson 的 wrapper；该实际 Meson=1.11.2，venv Python 3.14.4，但其中 Jinja2/MarkupSafe 不可 import。不能只用系统 Python find_spec 的成功推定该 venv 也有模块。",
+    "minimumNoInstallResolution": "直接固定现有 /usr/bin/meson=1.10.1（已实际 --version exit0），配系统 Python/Jinja2/MarkupSafe；所有本次 Meson 最低版本均满足。Host helper 后续还须记录实际 Meson 所选 python，禁默认又落回缺 Jinja 的 wrapper；无需 pip/apt/venv 修理或导出 dirty Jinja 子模块。",
+    "otherObserved": "gperf/autoconf/automake/libtoolize 存在；bison/flex 不在 PATH。候选统一用现 Meson/已有生成源，不因此引入 autotools/bootstrap。libplacebo fast_float 子模块未物化头，但 src/convert.cc 有 C++标准 from_chars/to_chars 路径，当前 GCC15/C++20 可作为最小候选；实际编译若不能采用该路径就停并精确补输入，不能当前凭头缺失要求下载它。",
+    "systemPkgConfig": "libass/freetype2/fribidi/harfbuzz/lcms2/libunwind/fast_float 的查询 exit1；zlib=1.3.1。非所选闭包的 optional 库关闭，不将这些查询合称测试失败或全局无源码。",
+    "oldPrefix": "/home/huang/build/prefix-x86_64 有 include/lib，但本次未见 lib/pkgconfig 下 pc 文件；不借其名称或旧 Android产物证明本次 Linux Host 开发输入。用全新私有 prefix。"
+  },
+  "candidateBuildProfileNotExecuted": {
+    "ownership": "沿既有计划 tmp/data/seek-completion-build/<Root-approved-runId>/host/{src,build,prefix,fixtures,logs} 的新空 owned 树；Root 可指定已核 ext4 映射，保存 host/guest 路径对应。libdir 固定 lib、唯一 private prefix；不向 /usr 或旧 prefix 安装。",
+    "export": "四个独立 Git 源以明确 commit 只读 archive/export，排 .git/原 build/WIP；两个非 Git 源按新准 manifest owned copy。路径安全、CreateNew、原件前后不变均由未来 helper 实施，先准入再写。gitlink 不能偷偷从当前 dirty checkout 补齐。",
+    "environment": "仅本构建进程的 PATH/PKG_CONFIG_PATH 或 native-file 指向私有 prefix/lib/pkgconfig，记录系统基础搜索域；--wrap-mode=nofallback 禁下载。固定 /usr/bin/meson/系统 Python，私有库搜索路径/RPATH 绑定本 prefix；不改全局 PATH/环境。owned source 无 .git 但可能位于父仓下，限制 Git 向父仓发现，例如仅进程设置恰当 GIT_CEILING_DIRECTORIES，防 version.py/git describe 把外层 HEAD 当依赖版本。来源 commit 另存 receipt。",
+    "FFmpeg": "固定 HEAD，configure 候选 --prefix=<private> --libdir=<private>/lib --enable-shared --disable-static --enable-pic --disable-autodetect --disable-programs --disable-doc --disable-network --disable-avdevice。保实际 libavcodec/libavfilter/libavformat/libavutil/libswresample/libswscale 及原生 codec/demux/filter，避免手裁必需音视频滤镜；这些选项存在于所读 configure。保现 nasm 路径，不修系统。实际配置/编译为后续门，非本轮 PASS。",
+    "libplacebo": "Meson default_library=shared、libdir=lib，auto_features=disabled，demos/tests/bench/fuzz=false；明确 Vulkan/OpenGL/D3D11/shaderc/glslang/lcms/dovi/libdovi/unwind/xxhash 不启用。其现 stubs/dummy 与实际公共实现仍构建，GLSL 预处理使用系统 Jinja，不依赖漂移子模块。实际库与 pc 仍须后续真实链接核验。",
+    "FreeType": "Meson shared/libdir=lib；harfbuzz=disabled，brotli/bzip2/png=disabled、zlib=disabled、tests=disabled，避免与 HarfBuzz 循环及字体外部压缩库闭包。仅本私有 Host profile，不修改 App 能力。",
+    "FriBidi": "现 Meson shared/libdir=lib，docs=false、bin=false、tests=false；用既有源和生成表，保正常库代码。",
+    "HarfBuzz": "现 Meson shared/libdir=lib，auto_features=disabled；另显式关当前默认 enabled 的 raster/vector/gpu/subset/tests/utilities，docs=disabled、ragel_subproject=false；freetype/glib/gobject/cairo/icu/introspection 等不启用。保实际 shaping 库和 release 预生成源，无 Rust/ragel 下载。",
+    "libass": "最后建实际 shared 库，使用同 private prefix 的 FreeType/FriBidi/HarfBuzz；auto_features=disabled、fontconfig/coretext/directwrite/libunibreak/test/compare/profile/fuzz/checkasm=disabled、require-system-font-provider=false。该范围不验证字幕/系统字体呈现，不为了纯 Core V02另拉 Fontconfig/unibreak。",
+    "mpv": "固定 e548+既有获准 patch+新 Core patch；Meson cplayer=false、libmpv=true、libdir=lib、auto_features=disabled、gl=disabled、lua=disabled 等只为可重复私有 Host profile。硬依赖仍从真实已建六份输入找到；不编假 libav/libplacebo/libass 函数替身，不删核心代码凑链接。",
+    "order": "FFmpeg、libplacebo、FreeType、FriBidi、HarfBuzz 可各自先建；HarfBuzz 与 FreeType互不反向依赖，三者齐后建 libass，最后真实 mpv/libmpv 与 Host harness。所有构建串行/资源窗由 Root 交接，未来 High/Medium 写 helper 和运行，不在本报告代写。",
+    "applicationBoundary": "以上裁掉的是独立 Host 测试的可选平台/GUI/字体/外部脚本构建闭包；绝不修改 App 用户配置、原 seek、缓存、硬解、画质或生产构建选项。不能从此 Host profile声称 Android GPU/字幕/脚本等价性。"
+  },
+  "realCoreV02Boundary": {
+    "realExecutionRequired": "未来 harness 链到这次真正构建的 libmpv，真实 mpv_create/initialize、独立 clients、命令执行、load、demux/seek/decode、playloop、VO queue/render/reset 和 callback/ctx 生命周期。自有本地 WAV/无压缩 AVI等确定性输入可由小型 helper 准备，不需系统 ffmpeg CLI；参考/容器合法性与实际 codec 支持要真实核验。",
+    "voBoundary": "现 mpv meson.build:250-256 确实包含 vo.c 与 vo_null.c，真实 null VO 的 driver 调用可走原 VO 队列/锁外边界；未来门控只能观察/阻住实际位置，不能以假 restart/假计数/替换整个 VO/core 模型当 V02。此 Host 不证明 GPU/HWC/屏幕呈现。",
+    "noCircularAdmission": "Root 可独立冻结 Core S1：固定源/owned patch/真实 Host V02 和核心协议测试。D06 的 Android q/op/media/generation/closeFence、payload consumer、JNI/唯一 reader及恢复门属于后续新 02C 集成范围；它们不作为 Core S1 开始构建和核心行为验证的前置条件。Core 成功也不提前接纳 02C。",
+    "retainedDesign": "D01/D03/O01 与 V3 VO 设计独审 0R 沿用，本报告不重开。Core 层 API/结果与客户端销毁用真实 Host clients 先证；02C 消费层在核心来源/协议闭合后另审/另 Freeze，不形成 Core 等 02C、02C 又等 Core。"
+  },
+  "remainingMinimumGates": [
+    "Root 把 libass/FreeType 具体 Git HEAD 及 FriBidi/HarfBuzz 的非 Git 源快照、许可证/版本/来源限定与实际 manifest 纳入新 D05输入表；不能误把父仓 HEAD当后两者身份。当前六份仅有源候选，未建立新 source-lock 或快照。",
+    "新 Core S1 C4/C5 只授具体 owned 导出/patch/build/prefix/Host helper和日志路径；原 app/thirdparty 源只读，原未知 WIP与子模块漂移完整保留。",
+    "后续先真实 configure 与编译/链接，再核 pc 版本、Linux Host ABI/库实际加载路径及全部启用项；当前最低版本/工具 metadata 不能替它们。首个真实缺项精确分类，不 apt/下载/补系统或无限试参数。",
+    "真实 V02 RED→最小 owned patch→GREEN、完整核心正反例及独立代码/证据审核后再接纳 Core S1；无纯 stub/常量计数或历史 App SO替代。Android/02C/JNI/包、正式网页、设备/人工/Release/RC 仍各自后续门。"
+  ],
+  "execution": {
+    "onlyNewFile": "tmp/data/delivery-20261023/seek-completion-design/host-core-build-input-readiness-v1.json",
+    "gitReadOnly": "仅 show/rev-parse/diff/status/ls-tree，GIT_OPTIONAL_LOCKS=0；无 mutation。对非 Git 目录上溯父仓的结果已明确剔除为依赖 HEAD 证据，不再扩查父仓。",
+    "readOnlyMetadata": "既存源码片段、精确目录元数据、pkg-config 版本查询、工具 --version 与 Python import availability；子进程失败均有实际退出/输出分类，不当测试 RED。",
+    "exportCopyConfigureCompileLinkTestDownloadInstall": "NOT_RUN",
+    "appThirdPartySourceTestHelperMdFreezeDeviceNasWrites": 0,
+    "oldHashReplay": "NOT_RUN",
+    "subagentsSpawned": 0,
+    "jsonParse": "写入后一次解析核结构与六份闭包输入；结果另报"
+  },
+  "c4Signed": false,
+  "freezeCreated": false,
+  "implementationAdmission": false,
+  "D06IntegrationAdmission": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

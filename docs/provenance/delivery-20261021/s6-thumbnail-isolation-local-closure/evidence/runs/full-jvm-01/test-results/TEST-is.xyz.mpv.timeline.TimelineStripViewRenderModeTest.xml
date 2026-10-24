@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineStripViewRenderModeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:39.432Z" hostname="PC-Qin" time="0.117">
+  <properties/>
+  <testcase name="productOffGone_hidesView" classname="is.xyz.mpv.timeline.TimelineStripViewRenderModeTest" time="0.017"/>
+  <testcase name="renderNodeRequest_recordsUnavailable_andUsesCanvasFallback" classname="is.xyz.mpv.timeline.TimelineStripViewRenderModeTest" time="0.031"/>
+  <testcase name="fixedOff_preservesFingerprint_andSkipsTimelineContentDraw" classname="is.xyz.mpv.timeline.TimelineStripViewRenderModeTest" time="0.019"/>
+  <testcase name="productOffGone_preservesVisibilityOwnedByController" classname="is.xyz.mpv.timeline.TimelineStripViewRenderModeTest" time="0.015"/>
+  <testcase name="productOffGone_repeatedApply_restoresOriginalVisibility" classname="is.xyz.mpv.timeline.TimelineStripViewRenderModeTest" time="0.015"/>
+  <testcase name="renderNodeFallback_recordsModeDrift_andBlocksCompleteSnapshot" classname="is.xyz.mpv.timeline.TimelineStripViewRenderModeTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

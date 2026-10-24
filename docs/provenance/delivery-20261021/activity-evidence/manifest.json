@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-10-21",
+  "archiveId": "R1-ACTIVITY-EVIDENCE-20261021",
+  "status": "UNKNOWN_IDENTITY_SCHEMA_OR_USER_PID",
+  "scope": "单次只读 Activity 证据入口；在 identity_before 失败，未读取 activity",
+  "summary": {
+    "path": "summary.json",
+    "sha256": "94B9C9D18675AF8AA74DB2F0B0509B8E3A9906A7EE76910A24F0219836E8F71E"
+  },
+  "copiedEvidence": [
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-activity-evidence-01/meta.json",
+      "archivedPath": "evidence/meta.json",
+      "role": "本次入口元数据",
+      "bytes": 1951,
+      "sha256": "5B1E52E09DE1B4EF35752A10C37ED07BAFC8BE6EC36E8A829622AC1BA2E20A60",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-activity-evidence-01/result.json",
+      "archivedPath": "evidence/result.json",
+      "role": "本次原始分类结果",
+      "bytes": 1606,
+      "sha256": "DE5E30D40D163EA5C1B5A79DD66907A1C9F463CCC5E57024DFEB90F83D9EFA4F",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-activity-evidence-01/identity-prefix-local-adjudication.json",
+      "archivedPath": "evidence/identity-prefix-local-adjudication.json",
+      "role": "stdout 前缀离线比对裁定；不读取设备",
+      "bytes": 682,
+      "sha256": "B691F30BFDF3F764F2B1E77B91FFCDFF3FB60F044521BC2225626DA3B1EC62CA",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-activity-evidence-01/independent-review-v1.json",
+      "archivedPath": "evidence/independent-review-v1.json",
+      "role": "作者外只读方法与代码复审",
+      "bytes": 3881,
+      "sha256": "E9AC6945C9C0FDE05102492497E7A0F0BFEB0A09C4405BA1D0E149019633C400",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-activity-evidence-01/host-invocation-01/host-invocation-result.json",
+      "archivedPath": "evidence/host-invocation-result.json",
+      "role": "唯一入口外层收据",
+      "bytes": 1012,
+      "sha256": "FC807B6CBDAD8820CA3377AB5355FCD521FB36DE87D06125C684401772B8ADA8",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-activity-evidence-01/tests/host-test-result.json",
+      "archivedPath": "evidence/host-test-result.json",
+      "role": "4项纯Host测试摘要",
+      "bytes": 962,
+      "sha256": "6B067DC5750E3135689DDB33F52F03365349508C4F17A14B58A9A889CA0F3940",
+      "byteExact": true
+    }
+  ],
+  "sourceReviewOnlyCopies": [
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-activity-evidence-01/read_activity_once.py",
+      "archivedPath": "source-review-only/read_activity_once.py.source-review-only",
+      "role": "只读证据方法源码，仅供审阅",
+      "bytes": 11895,
+      "sha256": "5097D45BE18E20CBA3D04E3BE25E5F1DE31FD1653841CE014280210F7DD35415",
+      "byteExact": true,
+      "reviewOnly": true,
+      "executeFromArchiveProhibited": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-activity-evidence-01/test_read_activity_once.py",
+      "archivedPath": "source-review-only/test_read_activity_once.py.source-review-only",
+      "role": "纯Host测试源码，仅供审阅",
+      "bytes": 4966,
+      "sha256": "A7D5192AE4FA1FE4069E48E75F51855CE4C6C07A3E2FD28EB2FA28E7A56B2722",
+      "byteExact": true,
+      "reviewOnly": true,
+      "executeFromArchiveProhibited": true
+    }
+  ],
+  "omissions": {
+    "rawStdoutAndStderr": "NOT_COPIED",
+    "rawActivityDumps": "NOT_COPIED",
+    "apkBinaries": "NOT_COPIED",
+    "screenshotsAndVideo": "NOT_COPIED",
+    "rawRegistry": "NOT_COPIED",
+    "keys": "NOT_COPIED",
+    "credentials": "NOT_COPIED",
+    "deviceCommandsByThisDocumentationTask": 0,
+    "buildsByThisDocumentationTask": 0,
+    "gitOperationsByThisDocumentationTask": 0
+  }
+}

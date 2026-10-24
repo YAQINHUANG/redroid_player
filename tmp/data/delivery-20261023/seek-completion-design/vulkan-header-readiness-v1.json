@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "recordId": "CORE-S1-VULKAN-HEADER-READINESS-20261023-V1",
+  "createdUtc": "2026-10-23T15:38:52.183257+00:00",
+  "status": "LOCAL_PURE_HEADER_SOURCE_FOUND_PENDING_SUPPLEMENT_REVIEW_NOT_ADMITTED",
+  "scope": "Read-only targeted local Git object/header inventory; only this JSON written. No copy/export/configure/compile/link/download/install/profile or source-lock changes.",
+  "observedFailure": {
+    "result": "tmp/data/delivery-20261023/seek-completion-design/build-execution-02/result-v1.json",
+    "summary": "4 PASS / 1 FAIL / 16 NOT_RUN; first failure libplacebo-compile",
+    "log": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host/logs/build-v1/libplacebo-compile-stdout.log",
+    "excerpt": [
+      "[50/52] Compiling C object src/libplacebo.so.371.p/vulkan_stubs.c.o",
+      "FAILED: [code=1] src/libplacebo.so.371.p/vulkan_stubs.c.o ",
+      "/usr/bin/cc -Isrc/libplacebo.so.371.p -Isrc -I../../src/libplacebo/src -Isrc/include -I../../src/libplacebo/src/include -Isrc/shaders -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -Wall -Winvalid-pch -Wextra -std=c11 -O2 -g -Wundef -Wshadow -Wparentheses -Wpointer-arith -fno-math-errno -fno-signed-zeros -fno-trapping-math -D_ISOC99_SOURCE -D_ISOC11_SOURCE -D_GNU_SOURCE -U__STRICT_ANSI__ -Wmissing-prototypes -Wno-sign-compare -Wno-unused-parameter -Wno-missing-field-initializers -Wno-type-limits -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Wundef -Wshadow -Wparentheses -Wpointer-arith -fno-math-errno -fno-signed-zeros -fno-trapping-math -fPIC -pthread -DPL_HAVE_PTHREAD -DPTHREAD_HAS_SETCLOCK -DPL_EXPORT -MD -MQ src/libplacebo.so.371.p/vulkan_stubs.c.o -MF src/libplacebo.so.371.p/vulkan_stubs.c.o.d -o src/libplacebo.so.371.p/vulkan_stubs.c.o -c ../../src/libplacebo/src/vulkan/stubs.c",
+      "In file included from ../../src/libplacebo/src/vulkan/stubs.c:21:",
+      "../../src/libplacebo/src/include/libplacebo/vulkan.h:21:10: fatal error: vulkan/vulkan.h: No such file or directory",
+      "   21 | #include <vulkan/vulkan.h>",
+      "      |          ^~~~~~~~~~~~~~~~~",
+      "compilation terminated.",
+      "[51/52] Compiling C object src/libplacebo.so.371.p/utils_frame_queue.c.o"
+    ],
+    "originalCompilerCommand": "/usr/bin/cc -Isrc/libplacebo.so.371.p -Isrc -I../../src/libplacebo/src -Isrc/include -I../../src/libplacebo/src/include -Isrc/shaders -fvisibility=hidden -fdiagnostics-color=always -D_FILE_OFFSET_BITS=64 -Wall -Winvalid-pch -Wextra -std=c11 -O2 -g -Wundef -Wshadow -Wparentheses -Wpointer-arith -fno-math-errno -fno-signed-zeros -fno-trapping-math -D_ISOC99_SOURCE -D_ISOC11_SOURCE -D_GNU_SOURCE -U__STRICT_ANSI__ -Wmissing-prototypes -Wno-sign-compare -Wno-unused-parameter -Wno-missing-field-initializers -Wno-type-limits -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Wundef -Wshadow -Wparentheses -Wpointer-arith -fno-math-errno -fno-signed-zeros -fno-trapping-math -fPIC -pthread -DPL_HAVE_PTHREAD -DPTHREAD_HAS_SETCLOCK -DPL_EXPORT -MD -MQ src/libplacebo.so.371.p/vulkan_stubs.c.o -MF src/libplacebo.so.371.p/vulkan_stubs.c.o.d -o src/libplacebo.so.371.p/vulkan_stubs.c.o -c ../../src/libplacebo/src/vulkan/stubs.c",
+    "platformMacroFlagsObserved": [],
+    "interpretation": "Disabled Vulkan backend still builds src/vulkan/stubs.c which includes public libplacebo/vulkan.h and unconditionally <vulkan/vulkan.h>. This is a real header input gap; no Vulkan runtime/loader requirement demonstrated by this error."
+  },
+  "parentLibplacebo": {
+    "repo": "/home/huang/build/mpv-android/buildscripts/deps/libplacebo",
+    "fixedCommit": "a7a18af88ff0a17c04840dcb3246047bb6b46df3",
+    "gitlinksAtFixedCommit": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/huang/build/mpv-android/buildscripts/deps/libplacebo",
+        "ls-tree",
+        "a7a18af88ff0a17c04840dcb3246047bb6b46df3",
+        "3rdparty/"
+      ],
+      "exitCode": 0,
+      "stdout": "160000 commit 74d8a6cb930c68ef617b202c3ff3c59d919e086b\t3rdparty/Vulkan-Headers\n160000 commit 97b54ca9e75f5303507699d27c6b4f4efe4641a1\t3rdparty/fast_float\n160000 commit 73db193f853e2ee079bf3ca8a64aa2eaf6459043\t3rdparty/glad\n160000 commit 15206881c006c79667fe5154fe80c01c65410679\t3rdparty/jinja\n160000 commit 297fc8e356e6836a62087949245d09a28e9f1b13\t3rdparty/markupsafe\n",
+      "stderr": ""
+    },
+    "vulkanHeadersGitlink": "74d8a6cb930c68ef617b202c3ff3c59d919e086b",
+    "gitmodulesSource": "fixed commit .gitmodules: https://github.com/KhronosGroup/Vulkan-Headers",
+    "currentHead": "a7a18af88ff0a17c04840dcb3246047bb6b46df3",
+    "worktree": "Dirty tracked files and changed submodule worktrees observed. Not copied or changed; no claim current tree equals fixed parent Git input."
+  },
+  "system": {
+    "vulkanDirectory": "/usr/include/vulkan",
+    "exists": false,
+    "vkVideoDirectory": "/usr/include/vk_video",
+    "vkVideoExists": false
+  },
+  "independentGitCandidate": {
+    "repo": "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers",
+    "topAndGitDir": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers",
+        "rev-parse",
+        "--show-toplevel",
+        "--absolute-git-dir"
+      ],
+      "exitCode": 0,
+      "stdout": "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers\n/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers/.git\n",
+      "stderr": ""
+    },
+    "publicUpstreamFromParentGitmodules": "https://github.com/KhronosGroup/Vulkan-Headers",
+    "parentGitlink": "74d8a6cb930c68ef617b202c3ff3c59d919e086b",
+    "parentGitlinkObject": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers",
+        "cat-file",
+        "-t",
+        "74d8a6cb930c68ef617b202c3ff3c59d919e086b"
+      ],
+      "exitCode": 128,
+      "stdout": "",
+      "stderr": "fatal: git cat-file: could not get object info\n"
+    },
+    "candidateCommit": "8d6039a455a7ecc7d2a592ff97f62db4e59b70bf",
+    "candidateCommitObject": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers",
+        "cat-file",
+        "-t",
+        "8d6039a455a7ecc7d2a592ff97f62db4e59b70bf"
+      ],
+      "exitCode": 0,
+      "stdout": "commit\n",
+      "stderr": ""
+    },
+    "candidateCommitMetadata": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers",
+        "show",
+        "-s",
+        "--format=%H%n%cs%n%s",
+        "8d6039a455a7ecc7d2a592ff97f62db4e59b70bf"
+      ],
+      "exitCode": 0,
+      "stdout": "8d6039a455a7ecc7d2a592ff97f62db4e59b70bf\n2026-07-03\nUpdate for Vulkan-Docs 1.4.356\n",
+      "stderr": ""
+    },
+    "currentHead": "8d6039a455a7ecc7d2a592ff97f62db4e59b70bf",
+    "currentTrackedAndUntrackedStatus": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers",
+        "status",
+        "--short",
+        "--untracked-files=normal"
+      ],
+      "exitCode": 0,
+      "stdout": " M registry/apiconventions.py\n M registry/base_generator.py\n M registry/cgenerator.py\n M registry/generator.py\n M registry/parse_dependency.py\n M registry/reg.py\n M registry/spec_tools/conventions.py\n M registry/spec_tools/util.py\n M registry/stripAPI.py\n M registry/vkconventions.py\n M registry/vulkan_object.py\n",
+      "stderr": ""
+    },
+    "headerAndLicenseWorktreeDiff": {
+      "argv": [
+        "git",
+        "-C",
+        "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers",
+        "diff",
+        "--name-only",
+        "8d6039a455a7ecc7d2a592ff97f62db4e59b70bf",
+        "--",
+        "include/vulkan",
+        "include/vk_video",
+        "LICENSE.md",
+        "LICENSES"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "provenanceQualification": "Candidate is its own locally readable fixed Vulkan-Headers Git commit, NOT the parent libplacebo Gitlink. Parent Gitlink object is absent in this repo. Future owned export must read commit blobs/archive, never copy dirty worktree. This readiness does not approve the additional fixed input.",
+    "headerVersion": "VK_HEADER_VERSION 356; VK_HEADER_VERSION_COMPLETE 1.4.356",
+    "genericCClosure": {
+      "condition": "Host C includes vulkan/vulkan.h with no VK_USE_PLATFORM_* or VK_ENABLE_BETA_EXTENSIONS macros. Original failed command contains none. Future changed flags require closure recheck.",
+      "headerCount": 15,
+      "headerBytes": 1449680,
+      "standardHeadersOutsideExport": [
+        "stddef.h",
+        "stdint.h"
+      ],
+      "entries": [
+        {
+          "path": "LICENSE.md",
+          "mode": "100644",
+          "gitBlob": "17cf4a17d6208dad41b88124d417e0af1d29736d",
+          "bytes": 495,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "LICENSES/Apache-2.0.txt",
+          "mode": "100644",
+          "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "bytes": 11358,
+          "SPDX": []
+        },
+        {
+          "path": "LICENSES/MIT.txt",
+          "mode": "100644",
+          "gitBlob": "8495fe9e901b430947d54980af7c77c0bb8a6221",
+          "bytes": 1084,
+          "SPDX": []
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_av1std.h",
+          "mode": "100644",
+          "gitBlob": "5347b3639505d7ae7104d014b62a8ec0e680db50",
+          "bytes": 16694,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_av1std_decode.h",
+          "mode": "100644",
+          "gitBlob": "e262e961ac04d00f5452c29f4ddf285f654a447c",
+          "bytes": 4257,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_av1std_encode.h",
+          "mode": "100644",
+          "gitBlob": "8afb2537f165a9c543b2f5b332cb09192f1c6b60",
+          "bytes": 5986,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_h264std.h",
+          "mode": "100644",
+          "gitBlob": "3db81affc7e7de147072c3ab3ac3ec69e120b6fe",
+          "bytes": 13868,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_h264std_decode.h",
+          "mode": "100644",
+          "gitBlob": "fa1140586bbde4fc4add06605d18f0dffb26b23a",
+          "bytes": 2730,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_h264std_encode.h",
+          "mode": "100644",
+          "gitBlob": "aba6fbf3a1d0b8a64061263072dc70cd3d3cacb2",
+          "bytes": 6885,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_h265std.h",
+          "mode": "100644",
+          "gitBlob": "cf0cbefc088c670b3e7283ec4bfb85bf96b54886",
+          "bytes": 23446,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_h265std_decode.h",
+          "mode": "100644",
+          "gitBlob": "7cfe54f284340b0f5559a8171721bcb58832a478",
+          "bytes": 2436,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_h265std_encode.h",
+          "mode": "100644",
+          "gitBlob": "fd8ee03b6980f391dcff226c4e5ea0ce9c1310c2",
+          "bytes": 7469,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_vp9std.h",
+          "mode": "100644",
+          "gitBlob": "312a78574ef80010507cb92c32db7e00623cf7d2",
+          "bytes": 5391,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codec_vp9std_decode.h",
+          "mode": "100644",
+          "gitBlob": "2a7ecdc9776375b0fc088b30eaed35c998887b96",
+          "bytes": 2378,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vk_video/vulkan_video_codecs_common.h",
+          "mode": "100644",
+          "gitBlob": "faedbef4673c1071a104c2de6c6270bec9ce657b",
+          "bytes": 667,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vulkan/vk_platform.h",
+          "mode": "100644",
+          "gitBlob": "bbe60245d0f6f054782782b4de390193837e569c",
+          "bytes": 2832,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vulkan/vulkan.h",
+          "mode": "100644",
+          "gitBlob": "934d9b1ecbd3f34984365ed55e1d5fd2cf9c5804",
+          "bytes": 1620,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        },
+        {
+          "path": "include/vulkan/vulkan_core.h",
+          "mode": "100644",
+          "gitBlob": "913006e238b36ecfd3d96dd7a5b4aac1dbedd1d6",
+          "bytes": 1353021,
+          "SPDX": [
+            "Apache-2.0 OR MIT"
+          ]
+        }
+      ],
+      "licensePaths": [
+        "LICENSE.md",
+        "LICENSES/Apache-2.0.txt",
+        "LICENSES/MIT.txt"
+      ],
+      "licenseBytes": 12937,
+      "excluded": "C++ .hpp/.cppm, optional platform wrappers/system platform headers, registry generators, tools/tests/runtime/loader libraries. No symlinks in listed closure; all fixed Git regular mode100644 blobs.",
+      "relativeLayout": "Keep include/vulkan/{vulkan.h,vk_platform.h,vulkan_core.h} and include/vk_video/* listed, using only their owned include root. Nested vk_video includes resolve through that root; standard stddef/stdint remain native Host."
+    },
+    "mesonSourceObservation": {
+      "source": "fixed libplacebo src/vulkan/meson.build lines 7-14,28,30 onward",
+      "fact": "If its owned 3rdparty/Vulkan-Headers/include exists, original Meson declares that include dependency; build_deps includes it even with backend disabled. registry/vk.xml is referenced as a path, but generator use is inside vulkan_build.allowed() branch. No configure/rebuild was attempted and final exact owned export/injection method remains review scope."
+    }
+  },
+  "ndkInventory": [
+    {
+      "root": "/home/huang/android-sdk/ndk/29.0.14206865",
+      "resolvedRoot": "/home/huang/android-sdk/ndk/29.0.14206865",
+      "properties": "Pkg.Desc = Android NDK\nPkg.Revision = 29.0.14206865\nPkg.BaseRevision = 29.0.14206865\nPkg.ReleaseName = r29\n",
+      "includeRoot": "/home/huang/android-sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include",
+      "directories": {
+        "vulkan": {
+          "exists": true,
+          "headers": 20,
+          "bytes": 1075207,
+          "relativePaths": [
+            "vulkan/vk_icd.h",
+            "vulkan/vk_layer.h",
+            "vulkan/vk_platform.h",
+            "vulkan/vulkan.h",
+            "vulkan/vulkan_android.h",
+            "vulkan/vulkan_beta.h",
+            "vulkan/vulkan_core.h",
+            "vulkan/vulkan_directfb.h",
+            "vulkan/vulkan_fuchsia.h",
+            "vulkan/vulkan_ggp.h",
+            "vulkan/vulkan_ios.h",
+            "vulkan/vulkan_macos.h",
+            "vulkan/vulkan_metal.h",
+            "vulkan/vulkan_screen.h",
+            "vulkan/vulkan_vi.h",
+            "vulkan/vulkan_wayland.h",
+            "vulkan/vulkan_win32.h",
+            "vulkan/vulkan_xcb.h",
+            "vulkan/vulkan_xlib.h",
+            "vulkan/vulkan_xlib_xrandr.h"
+          ]
+        },
+        "vk_video": {
+          "exists": true,
+          "headers": 7,
+          "bytes": 57419,
+          "relativePaths": [
+            "vk_video/vulkan_video_codec_h264std.h",
+            "vk_video/vulkan_video_codec_h264std_decode.h",
+            "vk_video/vulkan_video_codec_h264std_encode.h",
+            "vk_video/vulkan_video_codec_h265std.h",
+            "vk_video/vulkan_video_codec_h265std_decode.h",
+            "vk_video/vulkan_video_codec_h265std_encode.h",
+            "vk_video/vulkan_video_codecs_common.h"
+          ]
+        }
+      },
+      "existingNoticeCandidates": [
+        "/home/huang/android-sdk/ndk/29.0.14206865/NOTICE",
+        "/home/huang/android-sdk/ndk/29.0.14206865/NOTICE.toolchain"
+      ],
+      "scope": "Inventory only; no claim these NDK files are the Git source above or Host-compatible whole sysroot"
+    },
+    {
+      "root": "/home/huang/build/mpv-android/buildscripts/sdk/android-ndk-r29",
+      "resolvedRoot": "/home/huang/android-sdk/ndk/29.0.14206865",
+      "properties": "Pkg.Desc = Android NDK\nPkg.Revision = 29.0.14206865\nPkg.BaseRevision = 29.0.14206865\nPkg.ReleaseName = r29\n",
+      "includeRoot": "/home/huang/build/mpv-android/buildscripts/sdk/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include",
+      "directories": {
+        "vulkan": {
+          "exists": true,
+          "headers": 20,
+          "bytes": 1075207,
+          "relativePaths": [
+            "vulkan/vk_icd.h",
+            "vulkan/vk_layer.h",
+            "vulkan/vk_platform.h",
+            "vulkan/vulkan.h",
+            "vulkan/vulkan_android.h",
+            "vulkan/vulkan_beta.h",
+            "vulkan/vulkan_core.h",
+            "vulkan/vulkan_directfb.h",
+            "vulkan/vulkan_fuchsia.h",
+            "vulkan/vulkan_ggp.h",
+            "vulkan/vulkan_ios.h",
+            "vulkan/vulkan_macos.h",
+            "vulkan/vulkan_metal.h",
+            "vulkan/vulkan_screen.h",
+            "vulkan/vulkan_vi.h",
+            "vulkan/vulkan_wayland.h",
+            "vulkan/vulkan_win32.h",
+            "vulkan/vulkan_xcb.h",
+            "vulkan/vulkan_xlib.h",
+            "vulkan/vulkan_xlib_xrandr.h"
+          ]
+        },
+        "vk_video": {
+          "exists": true,
+          "headers": 7,
+          "bytes": 57419,
+          "relativePaths": [
+            "vk_video/vulkan_video_codec_h264std.h",
+            "vk_video/vulkan_video_codec_h264std_decode.h",
+            "vk_video/vulkan_video_codec_h264std_encode.h",
+            "vk_video/vulkan_video_codec_h265std.h",
+            "vk_video/vulkan_video_codec_h265std_decode.h",
+            "vk_video/vulkan_video_codec_h265std_encode.h",
+            "vk_video/vulkan_video_codecs_common.h"
+          ]
+        }
+      },
+      "existingNoticeCandidates": [
+        "/home/huang/build/mpv-android/buildscripts/sdk/android-ndk-r29/NOTICE",
+        "/home/huang/build/mpv-android/buildscripts/sdk/android-ndk-r29/NOTICE.toolchain"
+      ],
+      "scope": "Inventory only; no claim these NDK files are the Git source above or Host-compatible whole sysroot"
+    }
+  ],
+  "nextGate": "Root/xhigh supplemental review must explicitly bind any added fixed Git header input, exact export/include scope and private Host closure. No new Freeze/dependency/profile acceptance signed here; retain first build failure without retry.",
+  "execution": {
+    "GitReadOnly": "READ_ONLY_OBJECT_AND_STATUS_COMMANDS",
+    "copyExport": "NOT_RUN",
+    "configureCompileLinkHost": "NOT_RUN",
+    "downloadInstallSystemChange": "NOT_RUN",
+    "threeAssetsTestThirdPartyEdits": "NONE",
+    "deviceNAS": "NOT_RUN"
+  },
+  "freezeCreated": false,
+  "implementationAdmission": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "CoreBusinessRED": "NOT_RUN"
+}

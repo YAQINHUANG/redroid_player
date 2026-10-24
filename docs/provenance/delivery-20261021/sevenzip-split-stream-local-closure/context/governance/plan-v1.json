@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "planId": "SEVENZIP-SPLIT-STREAM-20261021-V1",
+  "status": "READ_ONLY_DESIGN_PENDING_INDEPENDENT_REVIEW_LOCAL_C4_C5",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-21",
+      "change": "基于StageA合法五卷产品RED，提出复用SDK CMultiStream并在Bridge窄包装的最小生产修复；只写计划，不实施、不运行。"
+    }
+  ],
+  "intent": {
+    "binding": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/product-intent-v1.json",
+      "sha256": "8C98D6A8C0ECBA1B56A824A3B5D84999DD99FB57F12A0B9049513C68BFB69079"
+    },
+    "pId": "P-7Z-SPLIT-STREAM-20261021-V1",
+    "proposedScope": "X-7Z-SPLIT-STREAM-20261021-V1",
+    "proposedFreeze": "C5-7Z-SPLIT-STREAM-20261021-V1",
+    "freezeReference": "pending",
+    "risk": 3,
+    "userGoal": "解压多卷、中文密码及二者组合；本片修合法raw .7z.NNN跨卷逻辑输入。",
+    "currentAuthority": "仅只读源码/SDK/证据并唯一新增本JSON；生产、测试、构建、Issue、Git、设备/NAS、正式MD和Graph均不执行。不得借A tests-only或旧Timeline/TXT范围写生产。",
+    "independentFindingReview": "A正式作者外独审已封：archive-feature-coverage/independent-code-test-review-v1.json SHA256 68436C294F15F5F6A678927F61A358C66DA60F29C0B62EEE864527EF99F41D9F；test/runner 0C/0R/0O，产品Required A-F01确认。本片将A-F01映射为A-7Z-01_MULTIVOLUME_7Z_STREAM_SIZE，禁止与历史覆盖授权F-01混用。方案仍需新独审与Root C4/C5，不产生生产写权。",
+    "models": {
+      "planReview": "Sol6.1 xhigh",
+      "production": "Sol6.1 high，独立新Freeze后唯一Nativewriter",
+      "tests": "Sol6.1 medium",
+      "documents": "Luna max，后续单独窗口"
+    },
+    "noExpansion": "不新增格式、压缩功能、SDK修改、第三方仓修改、新依赖、全量落盘拼卷、线程/全局状态架构或新恢复机制；RAR5独立候选不混入。"
+  },
+  "evidence": {
+    "readHashes": [
+      {
+        "path": "tmp/data/delivery-20261021/sevenzip-split-stream/product-intent-v1.json",
+        "sha256": "8C98D6A8C0ECBA1B56A824A3B5D84999DD99FB57F12A0B9049513C68BFB69079"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-03/classification.json",
+        "sha256": "14E1701DA028B428073527706B67F63335D9B0A7D42E39A089610CA13F006EBF"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-03/result.json",
+        "sha256": "1BC7B77D9A5750D297B18EC18E48B5F46822CAF1DBC2E2E371A971A5F65ADDDE"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-03/fixture-manifest.json",
+        "sha256": "F201A550E9532FF42E03D9CF8EEDB005E6A484BD78FD1BD4382CC253A9C2321E"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-03/archive_inspect.log",
+        "sha256": "168D87CF13ECCD2229A8909BC05C88CC1C1DC0F91D1F684618AA5BE183E0E8BE"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+        "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+        "sha256": "004585C6CBF793E19F5B4BB13F4D0DB12DE72770CD35FE851154C4473E36F6D6"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_extract.h",
+        "sha256": "A2F872844477F6F87D1A81B24054037507023C9E197E74B39D832283423841F4"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_smb_io.cpp",
+        "sha256": "B1282B4688C7B76E93728C5ED9DBC53EC1277C7D475FBA7BE2E7CAEA164CAFCE"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_transaction.cpp",
+        "sha256": "71546D072F4E5C36894F6C6ABBBB1079F1BF04B5F1EFFBA3E2D05D658F010C5C"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/Android.mk",
+        "sha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/Android.sources.mk",
+        "sha256": "7F9FB2C43409C08603CA742194AD37A22E4E25A5725253C89494C27BA73063B4"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Common/MultiStream.h",
+        "sha256": "36E304F92BCD186ADECF80B31ED47252563803FB574FF647A3DF92D4EE7FAD21"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Common/MultiStream.cpp",
+        "sha256": "92E62BA59493764C1B70B4C63B449D916F429B870C9A3593024E7AADE437FE4C"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/SplitHandler.cpp",
+        "sha256": "455836A0C46BAE13159B2A4338E8E0D13F9AE4E588628BA92C402C00EAE54B08"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/7z/7zHandler.cpp",
+        "sha256": "CB56E475AA6857734FD5BAFFBE20F29D89B63CC4213866E1711B32760F0A7F52"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/7z/7zIn.cpp",
+        "sha256": "F091CB063DF2533D2A4195A69990A5A7900E153D149D52543CABA1525B5ECBA8"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/IStream.h",
+        "sha256": "C0C8F8DF90EC555B5FB73658638EDCAF2029C684D7E0A341D048008B5B25BD47"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "sha256": "7D304D64A6BA911B34044B7C33A9EEB2E08E975F00AFB742C7EAB6474381E8D4"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "sha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveVolumeResolver.kt",
+        "sha256": "02B744D01B5BC7BE3B696F8DBDC522D645272559DCFD32520A0050FDB3AB9C59"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/archive-feature-coverage/independent-code-test-review-v1.json",
+        "sha256": "68436C294F15F5F6A678927F61A358C66DA60F29C0B62EEE864527EF99F41D9F"
+      }
+    ],
+    "run": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-03",
+    "result": "exit1；旧identity56/0；A-H01/C01 COPY/C02 LZMA2/C04 ASCII密码/C05 BMP中文密码单卷与V01/V02 reference均真实PASS；C03原始五卷inspect返回103，期望0；C06/S01/S02 NOT_RUN。",
+    "fixtureValidity": {
+      "plain": {
+        "volumes": 5,
+        "bytes": 32999,
+        "reference": "E3916FFB921ED378534ACAA10FCD4A4211DAF50AA90F335A8AB42F0EA8B4A233"
+      },
+      "chinese": {
+        "volumes": 5,
+        "bytes": 33138,
+        "reference": "A54DEBD2DADCDC1E35D3A700ADEA535F98C970C15FBE1D6F12BBCE16DF036B5A"
+      },
+      "both": "原卷按Creator返回顺序逐字节等于独立reference；两reference真实单卷Bridge解压5items/32773B/0残留。原卷/reference/input/stranger字节及身份hash已由Root保全；本子任务仅读记录，未再运行验证。"
+    },
+    "testInput": {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "sha256": "7D304D64A6BA911B34044B7C33A9EEB2E08E975F00AFB742C7EAB6474381E8D4"
+    },
+    "runnerInput": {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "sha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331"
+    },
+    "preservedFailures": "run01链接闭包遗漏、run02 C/C++ Z7_ST布局不一致原件保留；run03已修Host配置，SDK和生产未改。本计划不抹掉准备失败或把它们作为产品RED。",
+    "remainingInference": "作者外已确认A-F01为当前raw多卷产品Required，并映射本P的A-7Z-01_MULTIVOLUME_7Z_STREAM_SIZE；源码根因链已核。完整修复仍需同输入GREEN及边界验证，方案不等于修复已生效。"
+  },
+  "rootCause": {
+    "observedPath": [
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+        "lines": "557-580,588-625",
+        "fact": "ArchiveOpenCallback预开所有允许卷并保存同对象流，但initial_stream只返回held_streams.front，即源.001物理流。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+        "lines": "471-528,1262-1326",
+        "fact": "ArchiveInputStreamCom的GetSize与Archive7zipInputStream的SeekEND都取单个已打开handle的stat.size，Read只读该卷。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/7z/7zHandler.cpp",
+        "lines": "677-715",
+        "fact": "CHandler::Open直接archive.Open(stream)及ReadDatabase；这里对callback查询密码，不负责把raw分片变成一个连续源。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/7z/7zIn.cpp",
+        "lines": "406-410,1689-1737",
+        "fact": "7z从逻辑流取得文件结束位置，按StartHeader里的nextHeaderOffset/Size检查范围并seek/read尾部头；首卷8192小于完整32999/33138，尾部头不可达而S_FALSE，被Bridge映射103。"
+      }
+    ],
+    "counterEvidence": "Callback的GetStream与预开全卷不能自行改变交给7z的首流字节/长度；同批独立reference成功排除了“仅Creator返回OK但逻辑归档损坏”的主要替代解释。不能泛化为所有密码/所有ZIP/RAR分卷失败。",
+    "requiredBehavior": "只对raw .7z.数字分卷给7z handler一个真正连续、可seek且GetSize为逻辑总长的只读视图；数据仍从已验证各卷同对象handle按需读。"
+  },
+  "confirmedFindingBinding": {
+    "reviewPath": "tmp/data/delivery-20261021/archive-feature-coverage/independent-code-test-review-v1.json",
+    "reviewSha256": "68436C294F15F5F6A678927F61A358C66DA60F29C0B62EEE864527EF99F41D9F",
+    "reviewedTestRunner": "0C/0R/0O",
+    "reviewFindingId": "A-F01",
+    "currentScopeFindingId": "A-7Z-01_MULTIVOLUME_7Z_STREAM_SIZE",
+    "notHistoricalFinding": "历史F-01覆盖/目标身份契约保持独立，不混用编号或授权。"
+  },
+  "reuseDecision": {
+    "selected": "复用vendored SDK Archive/Common/CMultiStream；在本项目Bridge.cpp内加最薄安全COM包装，不自己重写拼流算法。CSubStreamInfo按SDK示例默认构造，再分别赋Stream/Size后Streams.Add；不假设存在两参数构造或聚合brace构造。",
+    "actualApi": [
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Common/MultiStream.h",
+        "fact": "CMultiStream实现IInStream；public Streams为CObjectVector<CSubStreamInfo>；每项公开Stream(CMyComPtr<IInStream>)、Size、GlobalOffset、LocalPos；Init()返回HRESULT并计算偏移。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Common/MultiStream.cpp",
+        "fact": "Read按当前位置二分子流、必要时Seek本地偏移、按当前卷剩余字节限制一次Read；可以返回短读，调用者继续读即可跨卷。Seek支持SET/CUR/END。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/SplitHandler.cpp",
+        "lines": "332-342",
+        "fact": "SDK自带示例new CMultiStream→CSubStreamInfo.Stream/Size赋值→Streams.Add→Init，证明可直接封装既有子流，无需路径重开或新文件。"
+      }
+    ],
+    "whyNotUseBareSdk": "Init的total+=Size未检查溢出；Seek CUR/END直接加当前位置/总长；类未实现IStreamGetSize，也不自带本项目稳定远端错误/取消接口。因此只在Bridge外层补范围/取消/GetSize/首错，不改SDK源码。",
+    "compileProof": {
+      "android": "github/mpv-android/app/src/main/jni/third_party/7zip/Android.sources.mk的Archive/Common/*.cpp已包含正确目录MultiStream.cpp",
+      "host": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh也编Archive/Common/*.cpp且whole-archive链接当前SDK；保留run03 C/C++ Z7_ST一致配置。",
+      "sdkOrBuildListWritesNeeded": false,
+      "duplicateDirectory": "使用CPP/7zip/Archive/Common/MultiStream.h/.cpp，不使用树内重复的Archive/Archive/Common副本。"
+    },
+    "fallback": "当前实际API可以承载已验证子流与强身份边界，无需自行实现多卷映射adapter。若实施发现不可由薄包装解决的新契约，先交独审补计划，不静默切换自写框架。",
+    "thirdPartyBoundary": "Android.sources.mk位于root-owned vendored目录但本方案无需修改；SDK/独立第三方仓/任何构建清单保持原字节。若后续确需清单变化，须Root单独判定授权并补精确路径，不能凭本计划写入。"
+  },
+  "design": {
+    "rawSelection": "在Bridge现有raw7z入口内识别source basename的.7z.+ASCII正整数后缀（大小写识别沿现逻辑），普通.7z单卷继续原物理流；ZIP/RAR及其callbacks维持现有选择，不启用SDK SplitHandler或实验Z7_7Z_VOL。",
+    "volumeOrder": {
+      "contract": "使用已经由Kotlin按数字排序并进入inspect/冻结snapshot的volume_paths原顺序，不内部排序、改写路径或刷新授权。Native窄校验原列表为同目录/同basename raw .7z.数字族、首卷数字1且source=第一卷、后续编号严格递增且连续；数字转换检查溢出，拒绝重复编号/混族/跨目录/缺中卷。后缀宽度不新增限制，兼容Kotlin现有数字解析；不把新999上限强加给解压。",
+      "snapshots": "允许列表和volume_snapshots仍逐path索引一致，保持每个原始path与stat完整记录。原始卷缺失/身份未知按现inspect/extract错误合同拒绝；不请求任何未冻结新卷。",
+      "extent": "所有卷继续预开且持有，逻辑子流按原路径位置引用已存在CMyComPtr，Size从同handle验证过的initial_stats取得。逐项安全累加总长且总长<=INT64_MAX（IInStream Seek绝对目标可表示）；先校验再Init。零长度卷仍保留身份/快照/最终复核，但不放入CMultiStream的正长度区间表，避免零区间查找；总长为0不能伪造有效7z。"
+    },
+    "wrapper": {
+      "placement": "archive_7zip_bridge.cpp匿名namespace内一个仅raw7z使用的IInStream+IStreamGetSize包装；持有CMultiStream COM引用、逻辑position/total、取消token、已持有子流及初始stat/共享首错状态。没有全量buffer、文件拼接或新后台线程。",
+      "read": "委托CMultiStream::Read；尊重IStream.h允许短读，一次到当前卷边界即可返回，后续Read自然读下一卷，不另重写选卷循环。校验processed<=requested且不超过冻结总长剩余；逻辑EOF或seek到末尾以外时0字节成功，零长度Read成功；逻辑末尾前出现非零请求却0字节按源提前EOF/协议失败保留首错，不能无限重试或静默补零。每次真实child pread仍走原ArchiveRemoteInputStream。",
+      "seek": "先依SET/CUR/END在wrapper安全计算目标：负方向检查下溢和INT64_MIN，正方向检查加法且目标<=INT64_MAX；错误不改变当前position。允许Seek到EOF之后（IStream合同允许），之后Read返回0。只把已验证的非负绝对值委托CMultiStream.Seek(target,STREAM_SEEK_SET)，不进入SDK未经检查的CUR/END加法。",
+      "getSize": "IStreamGetSize返回已验证逻辑总长；同一包装的GetSize/SeekEND先从仍持有的每个原handle取得stat并复核类型/身份/初始size及可用时间，变动按现阶段稳定拒绝；不以path重开或路径缓存代替same-handle stat。总和仍安全校验，不能动态接受增长/截断刷新冻结尺寸。",
+      "cancelAndErrors": "Read/Seek/GetSize入口检查同一operation cancellation，包括无需子I/O的Seek/EOF路径。raw子流和包装共享局部首错状态（可用shared_ptr<atomic<int>>，初始OK、compare_exchange仅记录首错），child Read/Seek/GetSize/同handle检查把原ArchiveRemoteStatus代码保存后映射HRESULT；callback volume_error_code/open_context_code/extract收尾优先读取该首错，再用原password/unsupported兜底，防止网络/取消/REMOTE_CHANGED被掩成103或错密码。ZIP/RAR/普通单卷原行为不顺手改。",
+      "lifetime": "Callback保留原held_streams/stream_objects及额外logical-stream COM引用；CMultiStream对每个child AddRef；SDK archive可持有logical COM引用。共享首错状态只被COM对象/Callback持有，不指向Callback裸地址，不引用已销毁stack或ops副本，不持反向callback避免环。正常/异常/取消/早退通过现有RAII释放，最后一个child引用释放才关闭handle；原g_operations/token注册和撤销规则不变。"
+    },
+    "integration": "ArchiveOpenCallback准备raw逻辑流后initial_stream只在raw组返回logical；ZIP/RAR/普通.7z仍返回原物理source。原inspect enumerate_entries→finalize_snapshots，以及extract重新开冻结卷→entry/nativeIndex逐字段复核→root/parent/target校验→首写前finalize_snapshots保留。原GetStream仍只允许冻结列表中的同对象流；raw7z不靠惰性重开卷。",
+    "integrityAndData": "保留同对象file/index/storage/type/size/mtime/ctime、entry metadata及其既有摘要、snapshot/path对应、取消和SMB session/generation链。当前ArchiveVolumeSnapshot只有path+stat，不新增生产全卷内容hash或承诺识别同身份/同时间内容篡改；fixture字节SHA证据继续保留。no-replace、rollback、partial-commit、目录guard、密码传递/清零不改；缺/坏卷遵现错误/CRC/未提交临时输出回滚语义。",
+    "noNewFinalizationContract": "保留现有inspect枚举后与extract首写前的逐卷最终复核位置；不借本片发明解压完成后再推翻已提交文件的新事务/回滚合同。运行中损坏由读错误/CRC及现有逐文件提交边界处理，不虚称所有破坏都在零写前可知。"
+  },
+  "proposedWriteAllowlist": {
+    "production": [
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+        "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4",
+        "purpose": "唯一生产行为文件；include正确MultiStream.h、raw列表校验/SDK组合薄包装/错误传播/初始流选择；不改其他格式、事务或JNI参数。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+        "sha256": "004585C6CBF793E19F5B4BB13F4D0DB12DE72770CD35FE851154C4473E36F6D6",
+        "purpose": "仅NASPLAYER_HOST_TEST守卫下的窄COM流探针声明，供直接Read/Seek/GetSize边界行为测试；不增加Android导出/JNI/产品API。若集成测试足够且无需探针可保持未改，实施前独审确定。"
+      }
+    ],
+    "tests": [
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "sha256": "7D304D64A6BA911B34044B7C33A9EEB2E08E975F00AFB742C7EAB6474381E8D4",
+        "purpose": "保留run03 fake/原11A及56identity行为；追加raw logical-stream边界/错误/取消/身份/生命周期定向行为，复用现有对象fake与合法原卷。"
+      }
+    ],
+    "runnerWrite": [],
+    "buildListWrite": [],
+    "explicitExcluded": "SDK/third_party全部源码和Android.sources.mk、Android.mk/Application.mk、archive_smb_io/transaction/volume_transaction、main.cpp/JNI、Kotlin/UI/Gradle、S8版本/ABI/签名及正式MD均不在本片生产写范围。runner已闭包正确，不顺手改。若发现必须改排除路径，回独审补Freeze。",
+    "preserveWip": "Root执行前锁当前精确输入和本片前快照；当前A两文件已接受WIP保留，只基于7D304D64...与93B4C040...追加本片差异，禁止整文件覆盖、reset、clean或借旧版本回填。原run01/02/03与原fixture不改。"
+  },
+  "verificationPlan": {
+    "present": "本计划没有运行任何测试；run03产品RED由原记录引用，作者外最终Finding记录仍由Root绑定。",
+    "red": "保留同一run03原始A-C03 expected0/actual103及5卷fixture/hash作为修复前行为RED。新边界测试先在锁定旧生产输入运行，实际RED或已有控制PASS各自记录；不得把编译/Host布局/链接缺失算产品RED。",
+    "originalElevenA": "修复后原顺序A-H01/C01/C02/C04/C05/V01/V02/C03/C06/S01/S02完整运行；C03必须从原始五卷成功inspect+extract5items/32773B，C06必须原始中文五卷同样成功。reference仅验证fixture合法性，不能用于产品主测。负例必须对应正例PASS，首错停止后续NOT_RUN。",
+    "boundaryCases": [
+      "真实logical COM层：GetSize总长、SeekEND0及-1、SET/CUR、跨一卷/多卷/末卷边界的连续Read；对允许短读循环取足并核字节；读0/EOF/Seek超EOF后Read0。",
+      "一卷raw后缀与2/5卷、尾卷不足、零长度中间卷的区间处理；保留每个原卷snapshot/handle而不合成身份。逻辑构造拒绝缺号/重复编号/同目录混basename/source非canonical/非法后缀/转换溢出，不内部排序偷修授权。",
+      "尺寸累加UInt64/Int64边界、INT64_MIN/负seek、CUR/END正溢出及失败位置不变；用fake宣称尺寸而不分配巨大buffer；SDK Init前即稳定拒绝，不跑到未检查加法。",
+      "inspect后替换/删除/截断任何非首卷、index/storage/mtime/ctime变动，extract首写前拒绝并核mkdir/openCREATE/rename/unlink为0；GetSize/SeekEND same-handle和路径替换复核，冻结快照不更新。",
+      "跨第二卷pread注入原稳定网络/权限/取消错误，确认上层不是103/WRONG_PASSWORD；提前EOF不可无限读/静默零填。取消在init/read/跨卷/Seek/GetSize、旧token迟到及任务收尾不重开源或残留handle。",
+      "缺中/尾卷、损坏/截断真实卷、错/无中文密码、中文文件名/空目录；按既有预检或解码CRC阶段区分，源/stranger字节不变，当前未提交临时输出回滚，已提交前项按原partial-commit保持。",
+      "正常/早退/取消/异常重复生命周期的所有child/logical引用释放，handles=0，无ASan/UBSan/leak；任一卷不得按path重新打开以绕过held-object identity。",
+      "既有ZIP真实提取、56identity/未列卷GetStream拒绝、普通单卷7z/ASCII/中文密码、原transaction与volume_transaction矩阵均保持。ZIP/RAR callback选择通过源调用链与已有用例复核；无真实RAR fixture时不声称RAR全矩阵PASS。"
+    ],
+    "probeScope": "只在NASPLAYER_HOST_TEST下通过现有Bridge真实COM包装入口做定向探针，可新增一个窄probe接收真实request及seek/read参数并返回code/size/position/bytes，函数名/签名实施前锁定；不得给Android产物导出，不新增测试dispatcher或mock逻辑流。",
+    "commandsAndScope": [
+      {
+        "kind": "target",
+        "entry": "bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh --filter archive_inspect",
+        "scope": "原11A+旧identity+新增逻辑流边界；沿既有ext4映射，精确cwd/输入/输出由Root Freeze绑定",
+        "state": "NOT_RUN"
+      },
+      {
+        "kind": "fullNativeHost",
+        "entry": "bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "scope": "完整现有archive/SMB IO/transaction/volume/recovery/text等所有目标，保留ASan/UBSan/detect_leaks=1与Z7_ST布局一致；输出实际数量",
+        "state": "NOT_RUN"
+      },
+      {
+        "kind": "relatedJVM",
+        "entry": ":app:testDefaultQaUnitTest，过滤现有ArchiveVolumeResolverTest/ArchiveManifestParserTest/ArchiveExecutionPayloadTest/ArchiveExtractionPlannerTest/SmbRepositoryArchiveTest",
+        "scope": "虽然不改Kotlin/JNI schema，复核既有numeric顺序、完整列表/snapshot/nativeIndex与Repo载荷约束；不把JVM代替Native。主任务S7最终再统一全量JVM，本片不无理由重复1184旧全量。",
+        "state": "NOT_RUN"
+      },
+      {
+        "kind": "ndkQa",
+        "entry": "现有build_archive_variants.ps1 -Mode QaSeam",
+        "scope": "从本片最终冻结源码NDK -B x86_64重编libplayer/内置SDK，QA app+androidTest构建、JNI签名与seam/证书身份；既有预编第三方hash分类保留",
+        "state": "NOT_RUN"
+      },
+      {
+        "kind": "ndkDebug",
+        "entry": "现有build_archive_variants.ps1 -Mode Candidate，产生当前模式定义的无seam Debug测试候选",
+        "scope": "NDK -B最终源码、无seam、唯一已支持x86_64实际APK与libplayer来源hash；当前脚本Universal额外ABI问题按S8待实施策略，不能因Gradle成功接受未支持ABI Universal。必要用Root已审核x86_64 split后核验做有限Debug证据，不擅改版本/打包。",
+        "state": "NOT_RUN"
+      }
+    ],
+    "buildIdentity": "Host GREEN不能代替Android源码Native重编。A/S4此前任何Native变动均纳入最终source lock；记录source/tree或HEAD_PLUS_WORKTREE_SNAPSHOT、工具/命令/exit、NDK unstripped→打包/strip→APK哈希与ABI/签名。仅复用预编第三方不得声称全部.so本轮源码重编。",
+    "exactInputGate": "所有命令由Root执行前写唯一run目录、当前绝对ext4 cwd与输入manifest、资源和守卫；此计划不给现任务立刻运行或假定旧SHA PASS。"
+  },
+  "sequence": [
+    "Root绑定run03与作者外Finding最终0Required意见及本计划作者外设计审核，处理R/C；Local C4确认可实施，C5建立独立X/精确写范围与资源/验收，必要C6依项目流程由Root处理。本轮不建Issue/Freeze。",
+    "唯一Nativewriter Sol6.1 high按新X写最小Bridge生产修复；Sol6.1 medium在受控交接后写指定测试，不能多writer并行共享文件；新代码均先真实RED再最小GREEN。",
+    "依次定向、原11A和边界、完整NativeHost、相关JVM、必要NDK QA/Debug身份；首错留证/归因，不反复盲重跑或放宽断言。",
+    "作者之外独立code/test/生命周期/数据边界及工件身份审核，先闭Critical/Required；Luna max在另有窗口同步正式事实文档并作者外文档审核。本片不自己占正式MD写权。",
+    "本片有限本地门闭合后再按Root重新准入S4/S5/S6/S7/S8与软件交付；设备/真实SMB/人工验收、RC/Final和Git最终门保留，不自动扩权。"
+  ],
+  "safety": {
+    "concurrency": "单Nativewriter、单heavy；每次heavy前可用内存>=4GiB；不与任何A/其他重任务并发，不新增资源探针/线程框架。",
+    "temporaries": "仅项目tmp/data/delivery-20261021/sevenzip-split-stream下唯一run及既有ext4映射；生产禁止全量落盘/内存复制拼卷。测试reference只用于独立oracle，不进产品。",
+    "reading": "最新AGENTS：原生终端配合rg/rg --files，不初始化/sync CodeGraph，保留已有.codegraph；不使用LSP/Windows诊断旁支。",
+    "secrets": "测试合成密码uint16_t/CharArray所有权与清零照旧；日志/证据不写密码值，只有类别/长度/成功错误状态与公开fixture内容hash。不读取真实密码或签名密钥。",
+    "rollback": "生产/测试只逆转本片可归属diff，不恢复整文件覆盖WIP。保留RED与原始run、失败工作目录/fixture manifest；按owned清单精确收尾。不触设备/NAS/用户媒体/SMB配置/registry。",
+    "halt": "新生命周期/错误/安全契约超本方案、SDK或排除路径需修改、必需安全门失败、输入漂移未归属、资源不足或无法获取唯一writer时先保存证据回Root独审，禁止自行扩项。"
+  },
+  "outcome": {
+    "thisTaskWrites": [
+      "tmp/data/delivery-20261021/sevenzip-split-stream/plan-v1.json"
+    ],
+    "productionChanges": false,
+    "testChanges": false,
+    "sdkChanges": false,
+    "tests": "NOT_RUN",
+    "builds": "NOT_RUN",
+    "devices": "NOT_RUN",
+    "gitIssue": "NOT_RUN",
+    "graph": "NOT_RUN",
+    "planReview": "PENDING_AUTHOR_EXTERNAL_REVIEW",
+    "localC4C5": "NOT_ISSUED",
+    "proposedScope": "X-7Z-SPLIT-STREAM-20261021-V1_PENDING",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "rcFinal": "BLOCKED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.ActivityUiGateTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:12.138Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="播放器命令token跨暂停恢复保持有效但销毁后永久失效" classname="is.xyz.mpv.player.ActivityUiGateTest" time="0.0"/>
+  <testcase name="销毁永久关闭UI手势和token" classname="is.xyz.mpv.player.ActivityUiGateTest" time="0.0"/>
+  <testcase name="重复生命周期通知不额外恢复已销毁状态" classname="is.xyz.mpv.player.ActivityUiGateTest" time="0.0"/>
+  <testcase name="暂停关闭UI和手势并使旧token失效" classname="is.xyz.mpv.player.ActivityUiGateTest" time="0.0"/>
+  <testcase name="初始状态允许前台UI和手势" classname="is.xyz.mpv.player.ActivityUiGateTest" time="0.0"/>
+  <testcase name="恢复重新允许UI但不复活旧token" classname="is.xyz.mpv.player.ActivityUiGateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

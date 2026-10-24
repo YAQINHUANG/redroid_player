@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.PlayerPanelIndigoTokenTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:13:41.973Z" hostname="PC-Qin" time="0.081">
+  <properties/>
+  <testcase name="aspectAndSpeedSources_haveNoIndigoOrUnselectedHardcode" classname="is.xyz.mpv.player.PlayerPanelIndigoTokenTest" time="0.025"/>
+  <testcase name="selectedColor_matchesUiAccToken" classname="is.xyz.mpv.player.PlayerPanelIndigoTokenTest" time="0.025"/>
+  <testcase name="subtitleSource_hasNoIndigoHardcode" classname="is.xyz.mpv.player.PlayerPanelIndigoTokenTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

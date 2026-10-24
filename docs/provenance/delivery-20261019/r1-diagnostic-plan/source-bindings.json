@@ -1,0 +1,258 @@
+{
+  "recordedAtUtc": "2026-10-19T10:56:19.9426712Z",
+  "kind": "CURRENT_WORKTREE_READONLY_SOURCE_BINDINGS_NOT_COMMIT_ATTESTATION",
+  "branch": "codex/tl-perf-01-stage1-20260903",
+  "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_smb_io.h",
+      "bytes": 6881,
+      "sha256": "20118C0D4A0D24A162BC8C8B554608D61E31C4085BFCBF51E568AAAE35CD02FA"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_directory_handle_guard.h",
+      "bytes": 1848,
+      "sha256": "30D94DD9D6D202EA4A79BD21E7779A6BE213EACFECA5BD7B70B46FBA94882747"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_directory_handle_guard.cpp",
+      "bytes": 5299,
+      "sha256": "8C0BDCB45A87512394073D40D679BDDB05D4919BEB3F7760DF7FC3AA9631186E"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_utf8.h",
+      "bytes": 1878,
+      "sha256": "619995777E9527D51ADCC1243B0939428AB3DCC7DBA88ABBB87B339EF862EBAF"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_stream.h",
+      "bytes": 4916,
+      "sha256": "281067D501E4A1C0FCF122B6E5D85988CFE59BEA7B80E9B8FD2896B6124441BF"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_stream.cpp",
+      "bytes": 153491,
+      "sha256": "92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_recovery_marker.h",
+      "bytes": 2498,
+      "sha256": "2EAA742693D7D41C06315986D6384266EADA7182558CEBB8461F786A66FB71BA"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_recovery_marker.cpp",
+      "bytes": 44523,
+      "sha256": "2EA2A3E46E56AE325212D20152D274BA8154FB3431EBE06A52E6E2A757126EEA"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_text_file.cpp",
+      "bytes": 22439,
+      "sha256": "F0540F4C8A2670535B94E708729766CA10D4B7993B7E585895952090F8EB1166"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Android.mk",
+      "bytes": 5356,
+      "sha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Application.mk",
+      "bytes": 307,
+      "sha256": "278EEBD3D5D4F5D16F33E03616531A60ED6861CA64B90BBD18C5D8CD7977AF88"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt",
+      "bytes": 3023,
+      "sha256": "20B50B2C50CB6D9EE652C3866EF61C7BF9A77ECDFD13CF7E2D7C972A5DD15289"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+      "bytes": 13677,
+      "sha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryRegistry.kt",
+      "bytes": 30469,
+      "sha256": "89A8FBC60DCDA72D6EEDB672A3514C818F24870B12C06271260A7BC78012D3D4"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbMutationCoordinator.kt",
+      "bytes": 815,
+      "sha256": "FA86B55B51D780EDFAA70D659BC81DD5C9EC7C60859069D8C2752AD9C06157F9"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbConfigRuntimeGate.kt",
+      "bytes": 607,
+      "sha256": "3765ECDA8777582C0780801EB18664BE81A668DD0AE7849562E8FA63EF3E8E03"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/data/dao/ManualSmbRootDao.kt",
+      "bytes": 3675,
+      "sha256": "9319B9C782CC6AEB385E92C690303874191F1407D4DCFC02C71D0D4CA9F0BC8D"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbNative.kt",
+      "bytes": 18432,
+      "sha256": "4D136E13BA83AE476DC14570425C76DB3152ECBFEF7F3EFA4A9C04E660ACA82E"
+    },
+    {
+      "path": "github/mpv-android/app/build.gradle",
+      "bytes": 5345,
+      "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03"
+    },
+    {
+      "path": "github/mpv-android/build.gradle",
+      "bytes": 648,
+      "sha256": "FF55E816DEBE60773794BBDC8B2A0AAA91DEF97DA5C60A594457ACF078C5B8DF"
+    }
+  ],
+  "implementationAllowlist": [
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+    "github/mpv-android/app/src/androidTest/AndroidManifest.xml",
+    "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.h",
+    "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.cpp",
+    "github/mpv-android/app/src/test/cpp/r1_retained_readonly_test.cpp",
+    "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+    "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1"
+  ],
+  "implementationExistenceAtFreeze": [
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+      "exists": false
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+      "exists": false
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/AndroidManifest.xml",
+      "exists": false
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.h",
+      "exists": false
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.cpp",
+      "exists": false
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/r1_retained_readonly_test.cpp",
+      "exists": false
+    },
+    {
+      "path": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+      "exists": false
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+      "exists": false
+    }
+  ],
+  "stagedPaths": [],
+  "gitWriteActions": "NONE",
+  "statusShortAfterPlanCreationBeforeImplementation": [
+    " M docs/PROJECT-PROGRESS.md",
+    " M docs/design/06-产品需求规格PRD.md",
+    " M docs/design/12-缓存与4K性能设计.md",
+    " M github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/ArchiveFaultInjectionInstrumentedTest.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveExecutionPayload.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveExtractionPlanner.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveManifestParser.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveModels.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/browser/FileBrowserFragment.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationRepo.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbNative.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt",
+    " M github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+    " M github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+    " M github/mpv-android/app/src/main/jni/archive_7zip_bridge.h",
+    " M github/mpv-android/app/src/main/jni/archive_extract.h",
+    " M github/mpv-android/app/src/main/jni/archive_transaction.cpp",
+    " M github/mpv-android/app/src/main/jni/archive_transaction.h",
+    " M github/mpv-android/app/src/main/jni/main.cpp",
+    " M github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+    " M github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+    " M github/mpv-android/app/src/test/cpp/archive_transaction_test.cpp",
+    " M github/mpv-android/app/src/test/cpp/archive_volume_transaction_test.cpp",
+    " M github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+    " M github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh",
+    " M github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveExecutionPayloadTest.kt",
+    " M github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveExtractionPlannerTest.kt",
+    " M github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveManifestParserTest.kt",
+    " M github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchivePreflightControllerTest.kt",
+    " M github/mpv-android/app/src/test/java/is/xyz/mpv/fileoperation/FakeFileOperationRepo.kt",
+    " M github/mpv-android/app/src/test/java/is/xyz/mpv/fileoperation/FileOperationManagerArchiveTest.kt",
+    " M github/mpv-android/app/src/test/java/is/xyz/mpv/smb/FakeNative.kt",
+    " M github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryArchiveTest.kt",
+    " M github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+    " M github/mpv-android/app/src/test/scripts/capture_device_provenance.ps1",
+    " M github/mpv-android/app/src/test/scripts/capture_device_scenario.ps1",
+    " M github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1",
+    "?? .gitattributes",
+    "?? .worktrees/",
+    "?? docs/provenance/delivery-20261011/",
+    "?? docs/provenance/delivery-20261018/",
+    "?? docs/provenance/delivery-20261019/",
+    "?? docs/provenance/timeline-v2-stage0c/__pycache__/",
+    "?? docs/provenance/timeline-v2-stage0c/c7-tl-perf-01-hwc-frame-binding-contract.md",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T084743Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T084847Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T085803Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T085928Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T090024Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T090304Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T091201Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T091500Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T092903Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T092958Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T093141Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T093221Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T094522Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T094607Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T094640Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T094741Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T100012Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T101246Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T101853Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T102500Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T102952Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T103535Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T103839Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T104151Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T110500Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T111300Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T111800Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T112400Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T112800Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T113300Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T113900Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T121700Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T122100Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T122700Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T123200Z/",
+    "?? docs/provenance/timeline-v2-stage0c/runs/20260824T124100Z/",
+    "?? docs/provenance/timeline-v2-stage0c/stage0c_common.py",
+    "?? docs/provenance/timeline-v2-stage0c/stage0c_finalize_evidence.py",
+    "?? docs/provenance/timeline-v2-stage0c/stage0c_rebuild.py",
+    "?? docs/provenance/timeline-v2-stage0c/stage0c_verify_apk.py",
+    "?? docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+    "?? docs/superpowers/plans/2026-10-18-jvm-host-environment-mapping-plan.md",
+    "?? docs/superpowers/plans/2026-10-18-recovery-startup-design-draft.md",
+    "?? docs/superpowers/plans/2026-10-18-recovery-startup-intent.md",
+    "?? docs/superpowers/plans/2026-10-18-recovery-startup-remediation-plan.md",
+    "?? docs/superpowers/plans/2026-10-19-r1-retained-readonly-diagnosis-plan.md",
+    "?? docs/superpowers/plans/2026-10-19-s2-fault-matrix-supplement-plan.md",
+    "?? docs/superpowers/reviews/2026-09-08-delivery-blockers-audit.md",
+    "?? docs/superpowers/reviews/2026-09-23-delivery-readiness-audit.md",
+    "?? docs/superpowers/reviews/2026-10-11-delivery-remediation-design-review.md",
+    "?? docs/superpowers/reviews/2026-10-17-s2-validation-review.md",
+    "?? docs/superpowers/reviews/2026-10-18-s2-device-recovery-review.md",
+    "?? github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserArchiveConflictTest.kt",
+    "?? github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRecoveryServiceTest.kt",
+    "?? tmp/"
+  ]
+}

@@ -1,0 +1,464 @@
+{
+  "status": "AS_OF_LOG_FACTS",
+  "batchConclusion": "LOGGED_SINGLE_BATCH_CLOSED",
+  "originalUpperEpoch": null,
+  "originalUpperRelation": "ORIGINAL_UPPER_RELATION_UNKNOWN",
+  "originalWindow": "UNKNOWN",
+  "registryNasVerification": "NOT_EVALUATED",
+  "receipts": [
+    {
+      "category": "identity_and_epoch_before",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "printf 'USER\\n' && am get-current-user && printf '\\nPID\\n' && pidof is.xyz.mpv && printf '\\nSTAT\\n' && cat /proc/5361/stat && printf '\\nUID\\n' && grep '^Uid:' /proc/5361/status && printf '\\nCMDLINE\\n' && cat /proc/5361/cmdline && printf '\\nBOOT_ID\\n' && cat /proc/sys/kernel/random/boot_id && printf '\\nEPOCH\\n' && date +%s.%N"
+      ],
+      "timeoutSeconds": 8,
+      "startedMonotonicOffsetSeconds": 0.0020039999999426072,
+      "exitCode": 0,
+      "timedOut": false,
+      "stdoutBytes": 570,
+      "stdoutSha256": "544ceee2807e4457dfd8045e3364703c569247b2504810710a4d0bbdd2c888b9",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 0.5707489999986137
+    },
+    {
+      "category": "one_existing_smbrecovery_log_read",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "shell",
+        "logcat",
+        "-d",
+        "-v",
+        "epoch",
+        "--pid=5361",
+        "-T",
+        "1792550046.746829949",
+        "SmbRecovery:I",
+        "*:S"
+      ],
+      "timeoutSeconds": 8,
+      "startedMonotonicOffsetSeconds": 0.5707511000000522,
+      "exitCode": 0,
+      "timedOut": false,
+      "stdoutBytes": 2276,
+      "stdoutSha256": "cf36280deed1b2fda5dcf8332f008f4b20d5a64429d61596e97c658e0cb8e1b4",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 1.0576481999996759
+    },
+    {
+      "category": "identity_and_epoch_after",
+      "argv": [
+        "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+        "-s",
+        "100.89.227.112:5556",
+        "exec-out",
+        "su",
+        "0",
+        "sh",
+        "-o",
+        "pipefail",
+        "-c",
+        "printf 'USER\\n' && am get-current-user && printf '\\nPID\\n' && pidof is.xyz.mpv && printf '\\nSTAT\\n' && cat /proc/5361/stat && printf '\\nUID\\n' && grep '^Uid:' /proc/5361/status && printf '\\nCMDLINE\\n' && cat /proc/5361/cmdline && printf '\\nBOOT_ID\\n' && cat /proc/sys/kernel/random/boot_id && printf '\\nEPOCH\\n' && date +%s.%N"
+      ],
+      "timeoutSeconds": 8,
+      "startedMonotonicOffsetSeconds": 1.057650199998534,
+      "exitCode": 0,
+      "timedOut": false,
+      "stdoutBytes": 570,
+      "stdoutSha256": "f17ffb8eb05ca83895822be37565382390730461de474bbafa2e7ada159cdae6",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "endedMonotonicOffsetSeconds": 1.5268211999991763
+    }
+  ],
+  "newPreEpoch": "1792553531.905056940",
+  "events": [
+    {
+      "epoch": "1792550048.039",
+      "pid": "5361",
+      "phase": "registry_load",
+      "code": 0,
+      "count": 4,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550048.039",
+      "pid": "5361",
+      "phase": "record_begin",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550048.098",
+      "pid": "5361",
+      "phase": "preparation",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550048.098",
+      "pid": "5361",
+      "phase": "native_call",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.082",
+      "pid": "5361",
+      "phase": "native_return",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.082",
+      "pid": "5361",
+      "phase": "response",
+      "code": 20,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.082",
+      "pid": "5361",
+      "phase": "residual_retained",
+      "code": 20,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.082",
+      "pid": "5361",
+      "phase": "record_begin",
+      "code": 0,
+      "count": 2,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.085",
+      "pid": "5361",
+      "phase": "preparation",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.085",
+      "pid": "5361",
+      "phase": "native_call",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.174",
+      "pid": "5361",
+      "phase": "native_return",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.175",
+      "pid": "5361",
+      "phase": "response",
+      "code": 20,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.175",
+      "pid": "5361",
+      "phase": "residual_retained",
+      "code": 20,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.175",
+      "pid": "5361",
+      "phase": "record_begin",
+      "code": 0,
+      "count": 3,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.177",
+      "pid": "5361",
+      "phase": "preparation",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.177",
+      "pid": "5361",
+      "phase": "native_call",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.249",
+      "pid": "5361",
+      "phase": "native_return",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.250",
+      "pid": "5361",
+      "phase": "response",
+      "code": 20,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.250",
+      "pid": "5361",
+      "phase": "residual_retained",
+      "code": 20,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.250",
+      "pid": "5361",
+      "phase": "record_begin",
+      "code": 0,
+      "count": 4,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.252",
+      "pid": "5361",
+      "phase": "preparation",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.252",
+      "pid": "5361",
+      "phase": "native_call",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.327",
+      "pid": "5361",
+      "phase": "native_return",
+      "code": 0,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.328",
+      "pid": "5361",
+      "phase": "response",
+      "code": 20,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.328",
+      "pid": "5361",
+      "phase": "residual_retained",
+      "code": 20,
+      "count": 1,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    },
+    {
+      "epoch": "1792550050.328",
+      "pid": "5361",
+      "phase": "batch_complete",
+      "code": 0,
+      "count": 0,
+      "fractionDigits": 3,
+      "rangeClassification": [
+        "PID_MATCH",
+        "DISPLAY_EPOCH_AT_OR_AFTER_ORIGINAL_LOWER",
+        "ORIGINAL_UPPER_RELATION_UNKNOWN",
+        "AT_OR_BEFORE_NEW_PRE_EPOCH"
+      ]
+    }
+  ],
+  "originalLogDigestMatches": false,
+  "newPostEpoch": "1792553532.904108122",
+  "clearedRecordIndexes": [],
+  "retainedRecordIndexes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "elapsedSeconds": 1.5271260999998049
+}

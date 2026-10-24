@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:47:37.910Z" hostname="PC-Qin" time="0.193">
+  <properties/>
+  <testcase name="pinchNearCenterline_smallSpanDelta_updatesDensityWithoutDetectorSlop" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.038"/>
+  <testcase name="pinchHotPath_attachedController_doesNotRebindDuringGesture" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.02"/>
+  <testcase name="changingMediaUri_clearsProvisionalFrames" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.026"/>
+  <testcase name="realMotionEvent_scrubThenSecondFingerStartsPinchWithoutScrubCancel" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.038"/>
+  <testcase name="pinchHotPath_usesMediaTimeProvisionalFrameAfterDensityBucketChanges" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.021"/>
+  <testcase name="setSlotBitmaps_copiesCallerMapOwnership" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.017"/>
+  <testcase name="pinchHotPath_appliesSpanVelocityWithoutDensityChangedCallback" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.016"/>
+  <testcase name="pinchHotPath_sameFrameCoalescesToLatestVelocity" classname="is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T12:40:21.629272+00:00",
+  "status": "UI3_MINIMAL_IMPLEMENTATION_GO_AFTER_REAL_RED",
+  "freezeReference": "C5-PLAYER-CONTROL-UI-20261023-32db9a04-V1",
+  "issue": 25,
+  "rawXmlRootCheck": [
+    {
+      "run": "red-layout-01",
+      "counts": {
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failures": [
+        {
+          "class": "is.xyz.mpv.player.PlayerControlLayoutTest",
+          "name": "normalTimeline_isLastActualRowBelowSeekContainer",
+          "message": "java.lang.AssertionError: 普通时间线必须是最后一个实际控件行 expected:<is.xyz.mpv.timeline.TimelineStripView{27457fa6 VFED..C.. ......ID 12,80-348,148 #7f0902e7 app:id/timelineMiniStrip}> but was:<android.widget.FrameLayout{29a9f5e4 V.E...... ......ID 12,152-348,176 #7f09026e app:id/seekContainer}>",
+          "xml": "tmp/data/delivery-20261023/player-control-ui-validation/red-layout-01/test-results/TEST-is.xyz.mpv.player.PlayerControlLayoutTest.xml"
+        },
+        {
+          "class": "is.xyz.mpv.player.PlayerControlLayoutTest",
+          "name": "normalControls_measuredHeightFitsCompactBudget",
+          "message": "java.lang.AssertionError: 普通控制区实测高度不得超过 132dp 加实际 seek 高：actual=192 budget=156.0",
+          "xml": "tmp/data/delivery-20261023/player-control-ui-validation/red-layout-01/test-results/TEST-is.xyz.mpv.player.PlayerControlLayoutTest.xml"
+        }
+      ]
+    },
+    {
+      "run": "red-draw-routing-01",
+      "counts": {
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failures": [
+        {
+          "class": "is.xyz.mpv.player.PlayerControlTouchRoutingTest",
+          "name": "detailHeaderBlank_rootDispatchReachesRealPlayerExactlyOnce",
+          "message": "java.lang.AssertionError: 详情外框空白必须向实际 player 透传一组 DOWN/UP expected:<[0, 1]> but was:<[]>",
+          "xml": "tmp/data/delivery-20261023/player-control-ui-validation/red-draw-routing-01/test-results/TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml"
+        },
+        {
+          "class": "is.xyz.mpv.timeline.TimelineControlChromeDrawTest",
+          "name": "miniAndDetail_actualDrawDoesNotPaintFullWidthBlankBackground",
+          "message": "java.lang.NullPointerException: getStyle(...) must not be null",
+          "xml": "tmp/data/delivery-20261023/player-control-ui-validation/red-draw-routing-01/test-results/TEST-is.xyz.mpv.timeline.TimelineControlChromeDrawTest.xml"
+        }
+      ]
+    },
+    {
+      "run": "red-draw-02",
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failures": [
+        {
+          "class": "is.xyz.mpv.timeline.TimelineControlChromeDrawTest",
+          "name": "miniAndDetail_actualDrawDoesNotPaintFullWidthBlankBackground",
+          "message": "java.lang.AssertionError: 时间线非信息背景不得整幅涂色，实际 drawRect=[RectCall(bounds=RectF(0.0, 0.0, 800.0, 16.0), paint=PaintCall(color=-937681894, rawAlphaGetter=0)), RectCall(bounds=RectF(0.0, 16.0, 800.0, 68.0), paint=PaintCall(color=1291845632, rawAlphaGetter=0)), RectCall(bounds=RectF(-32.0, 18.0, 15.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(15.0, 18.0, 16.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(16.0, 18.0, 63.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(63.0, 18.0, 64.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(64.0, 18.0, 111.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(111.0, 18.0, 112.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(112.0, 18.0, 159.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(159.0, 18.0, 160.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(160.00002, 18.0, 207.00002, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(207.00002, 18.0, 208.00002, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(208.00002, 18.0, 255.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(255.0, 18.0, 256.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(256.0, 18.0, 303.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(303.0, 18.0, 304.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(304.0, 18.0, 351.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(351.0, 18.0, 352.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(352.00003, 18.0, 399.00003, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(399.00003, 18.0, 400.00003, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(400.00003, 18.0, 447.00003, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(447.00003, 18.0, 448.00003, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(448.00003, 18.0, 495.00003, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(495.00003, 18.0, 496.00003, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(496.0, 18.0, 543.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(543.0, 18.0, 544.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(544.0, 18.0, 591.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(591.0, 18.0, 592.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(592.0, 18.0, 639.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(639.0, 18.0, 640.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(640.0, 18.0, 687.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(687.0, 18.0, 688.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(688.0, 18.0, 735.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(735.0, 18.0, 736.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0)), RectCall(bounds=RectF(736.0, 18.0, 783.0, 66.0), paint=PaintCall(color=1714170922, rawAlphaGetter=0)), RectCall(bounds=RectF(783.0, 18.0, 784.0, 66.0), paint=PaintCall(color=-1728053248, rawAlphaGetter=0))]",
+          "xml": "tmp/data/delivery-20261023/player-control-ui-validation/red-draw-02/test-results/TEST-is.xyz.mpv.timeline.TimelineControlChromeDrawTest.xml"
+        }
+      ]
+    },
+    {
+      "run": "red-r01-01",
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failures": [
+        {
+          "class": "is.xyz.mpv.player.PlayerControlTouchRoutingTest",
+          "name": "detailVisible_realHideControlsHidesAllPanels",
+          "message": "java.lang.AssertionError: 真实隐藏入口必须同时移除详情的显示与输入 expected:<8> but was:<0>",
+          "xml": "tmp/data/delivery-20261023/player-control-ui-validation/red-r01-01/test-results/TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml"
+        }
+      ]
+    }
+  ],
+  "classification": "5个独立业务方法真实失败；首draw/routing轮draw recorder style getter NPE是夹具失败，仅route为业务RED。修recorder与ARGB正控后draw-only取得实际整幅背景RED；R01实际hideControls无Window/JNI阻点，零生产提取。",
+  "oldSourceGuard": "Medium确认4旧生产均同Root C4 backup，全部RED原源/镜像/package前后稳定；High尚未写。",
+  "windows": {
+    "High": "现在唯一6生产writer，最小实现UI01-UI04及完整12转换/9轨迹；不需要UI2原行为提取，不改旧tests/Controller/Native/第三方/MD",
+    "Medium": "3新增test和ownedhelper独占，可补完整真实行为/边界；写源与High路径互斥，双方稳定后才能打GREEN包/重测试",
+    "Root": "阶段技术裁决/必要旧源码assert冲突先精确补项",
+    "Luna": "当前MD窗口已闭，下一次正式同步需Root单独交接"
+  },
+  "required": "真生产入口/Views/Gate/Controller路径；保按钮48dp/strip68-82/slot48；保S5测量S6隔离；同代fade身份+UiToken/唯一pending；锁/PiP/后台即GONE及真实CANCEL一次；无假源码字符串兼容或降断言。",
+  "nextOrder": "High完整交接且Medium测试稳定→定向GREEN→完整相关→全QA→freshDebug→作者外独审→整改/文档/Root接纳；测试首错停。",
+  "devicesNasGit": "不设备/NAS、不stage/commit/push，既定全局前置门未满足",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

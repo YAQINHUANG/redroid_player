@@ -1,0 +1,279 @@
+{
+  "title": "R1 phaseTwo：现有进程55760的固定四记录只读诊断补充计划",
+  "revision": "V2",
+  "date": "2026-10-20",
+  "author": "Sol6.1 xhigh / r1_skip_old_plan_sol61_xhigh_1020",
+  "status": "PROPOSED_PENDING_AUTHOR_EXTERNAL_REVIEW_LOCAL_C4_AND_NEW_C5",
+  "recordedAtUtc": "2026-10-20T08:42:36.3047462Z",
+  "recordedAtMeaning": "仅表示本草案生成时间，绝不表示任何设备事实的采样时间或重新变新。",
+  "executeNow": false,
+  "actionsByAuthor": "只读本地计划、源码、helper和窗口02证据，并新增本JSON；无实现、测试、构建、ADB或Git动作。",
+  "authority": {
+    "latestUserQuote": "正常触发就触发，只是不能取消么",
+    "launcher": "原一次正常Launcher已执行，启动预算永久已消费；本片不再启动、不重启、不重装App、不强制取消或清记录。",
+    "originalFreeze": "C5-R1-RETAINED-READONLY-DIAG-20261019-32db9a04-V1",
+    "originalFreezeScope": "原9073/startTicks、四条记录、原8路径上界；不能用新PID参数直接套原Freeze。",
+    "supplementFreeze": "PENDING_AFTER_THIS_PLAN_INDEPENDENT_REVIEW_AND_LOCAL_C4",
+    "scope": "新Freeze仅允许精确新进程绑定、时限和无业务活动检查的最小诊断接线，以及同一组合执行入口；不泛化计数/子集，不改变生产恢复/锁/格式/队列。"
+  },
+  "actualEvidence": {
+    "window02": {
+      "path": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/readonly-window-summary-01.json",
+      "sha256": "7A0DE923DA2E5824E546FEFDA1711BAB55128E00B340242E310DAA55D2C63886",
+      "actualReadWindowStartUtc": "2026-10-20T08:15:43.174620Z",
+      "windowDeadlineUtc": "2026-10-20T08:18:43.174620Z",
+      "identityReceipt": "tmp/data/delivery-20261020/r1-normal-boot-observation-01/readonly-evidence-02/final-process-identity-01.json",
+      "identityReadStartedAtUtc": "2026-10-20T08:15:43.833302Z",
+      "identityReadEndedAtUtc": "2026-10-20T08:15:44.047560Z",
+      "pid": 55760,
+      "startTicks": "6527092",
+      "uid": 10100,
+      "androidUser": 0,
+      "cmdline": "is.xyz.mpv",
+      "bootId": "4c69afd1-16e1-4c18-8509-8c1903427cde",
+      "originalLogQuery": "-T 1792482821",
+      "logLines": 0,
+      "logConclusion": "没有行不能证明未运行、终态、无未结束Native调用或idle；此窗口不能倒补原启动观察窗口。"
+    },
+    "lastCryptographicSnapshot": {
+      "actualAsOfUtc": "2026-10-20T08:01:58Z",
+      "reference": "tmp/data/delivery-20261020/r1-process-rebind-review/boot-runtime-window-adjudication-03.json",
+      "count": 4,
+      "registryBytes": 583,
+      "registrySha256": "4cc74259c6c4ba93ea3af5f5d91d51214248b62cd7b65dfe54cd3b1139e728f4",
+      "meaning": "仅08:01:58的密码学/配置/App事实；既不在窗口02，也不证明key身份历史连续、批次终态或当前准入。",
+      "freshAdmission": "MUST_BE_RESAMPLED_IN_THE_SINGLE_COMBINED_ENTRY_AFTER_BUILD_AND_REVIEW"
+    },
+    "app": {
+      "applicationId": "is.xyz.mpv",
+      "versionCode": 8046,
+      "bytes": 45380405,
+      "sha256": "ABC6AA7C0A0921459D5DF5AF8F721BE764C385A616C2732F192644528463080D"
+    },
+    "presentInterpretation": "原R1/typedJNI/S2未过，四marker根因UNKNOWN；不追认incomplete/index0，不把本计划写成phaseTwo准入通过。"
+  },
+  "fixedBinding": {
+    "serial": "100.66.1.2:5556",
+    "androidUser": 0,
+    "package": "is.xyz.mpv",
+    "uid": 10100,
+    "pid": 55760,
+    "startTicks": "6527092",
+    "bootId": "4c69afd1-16e1-4c18-8509-8c1903427cde",
+    "cmdline": [
+      "is.xyz.mpv"
+    ],
+    "exactRegistryCount": 4,
+    "exactRegistryBytes": 583,
+    "exactRegistrySha256": "4cc74259c6c4ba93ea3af5f5d91d51214248b62cd7b65dfe54cd3b1139e728f4",
+    "orderedRecordSha256": [
+      "6b006a96d6bf709482383ab5ec46f080e85d2e94480744ff1ddaae9da02c5612",
+      "99b4ae83cade3f49bcae9ea7159c52de4088d0609a06e6b21d5e0d5a904fd8ca",
+      "c114edb614c4cd25d4d33d84f18a5a5a77789991ec0bb753a1c80a2334a8e81a",
+      "f35869eefbe51a52846140686eea84a0b1e95537c1fae090a7de150b55ce2ad7"
+    ],
+    "configBytes": 939,
+    "configSha256": "e484bb3362d021e7fb154c03f170ba71b3f3f209a3bcb530faa5b21d64584998",
+    "keyAndLock": "仅从新鲜组合采样得到实际key摘要和key/lock的dev/inode/size/mtime/ctime等身份；样本内前后相同，再传入本次诊断。缺失、非普通文件、软链、替换、漂移均拒绝；不打印key或复制原文件。",
+    "identityChange": "PID不存在、复用、startTicks/boot/UID/cmdline变化即本片BLOCKED；不选新PID继续、不重启补证。"
+  },
+  "sourceFindings": [
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+      "lines": "71-83,147-184,190-245",
+      "finding": "硬绑定9073，现只验user0，不验精确UID/boot/cmdline；其余四条/583/原RegistrySHA/四recordSHA及每条重读可原样保留。"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-device-preflight-01/verify_retained_snapshot.py",
+      "lines": "29-57,121-196,199-291",
+      "finding": "原parser可复用且trustedRetainedSnapshot明确count4；main不采进程身份/lock身份，first_error只记不立即停，sampledAtUtc是末尾时间。不能原样运行后用新summary假装整组fresh或fail-fast。"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt",
+      "lines": "39-57,95-109",
+      "finding": "启动恢复持D，Repository在D内持C，Registry清退在C外/D内；在同目录持D可排除该条恢复和已知压缩/TXT，但不证明所有记录/全NASidle。"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "lines": "270-313",
+      "finding": "普通delete/rename/mkdir不持D；不得将D+C夸成全业务写入屏障。"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationService.kt",
+      "lines": "145-165",
+      "finding": "managerInstance是现存可空单例，getManager会新建Repo/Manager；诊断只能读现存字段，禁止调用getManager/start。"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/fileoperation/FileOperationManager.kt",
+      "lines": "96-122,312-339,358-360",
+      "finding": "activeTaskId为Volatile，executeTask的finally才清空；cancel会先标CANCELED，所以只看终态快照会漏掉仍在执行的取消任务，必须同时要求activeTaskId为空。"
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.cpp",
+      "lines": "20-22,120,140-150,208-210",
+      "finding": "Native deadline以steady_clock即MONOTONIC核验；Android uptimeMillis同类时基，/proc/uptime属含suspend的BOOTTIME，不能直接拿两者数值互换。Native现有只读/guard/close/wipe保持。"
+    }
+  ],
+  "scopeAndRisk": {
+    "risk": "L2_BOUNDED_READONLY_TEST_INFRASTRUCTURE",
+    "originalEightPathUpperBoundUnchanged": true,
+    "allowedApplicationTestSourceDelta": [
+      {
+        "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+        "change": "只改精确新进程身份、时限转换、已有manager非初始化观察和本次准入绑定；保留4条循环、所有既有身份/Native/只读护栏。"
+      },
+      {
+        "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+        "change": "在现有纯Kotlin文件内增加小型internal进程/预算/只读业务快照判定，供Instrumentation和既有Host main真实共用；原marker解析行为不改。"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+        "change": "增加共用准入函数实际行为反例，原43例marker测试仍真实运行。"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+        "change": "仅补充本次新Freeze/输入摘要绑定及相应Kotlin/APK证据输出；保留原冻结生产来源检查、标准任务图/实际UP-TO-DATE及产物保护。"
+      }
+    ],
+    "otherFourOfOriginalEight": "原androidTest Manifest、r1_retained_readonly.h/.cpp、Native Host测试源码不改；原NDK/wrapper字节和其相关通过范围只有哈希未变才可沿用。",
+    "explicitLocalExecutionFiles": [
+      "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py",
+      "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py"
+    ],
+    "executionFilesLimit": "单个固定命令序列和其离线行为测试，不建立通用捕获/重试/子集框架；这些路径须在新Freeze明确加入执行辅助范围，不能靠旧8路径默许。",
+    "forbidden": "生产App/QA App/Native核心/Registry/Gate/锁/并发/持久化/Gradle/普通runner/第三方均不改；不新增取消入口，不改四条数量与摘要约束。",
+    "countChange": "实际count不是4、583/原SHA/四摘要任一不符即本片停止。0..3/子集包括0条，都不能进入本片诊断或改称PASS；若确需支持须另立精确范围。"
+  },
+  "minimalIdentityChange": {
+    "exactNotGeneric": "纯共用判定同时要求实际身份、参数身份、源码冻结身份三者等于固定55760/6527092/10100/user0/boot/cmdline；不开放任意正整数PID。",
+    "argumentRules": "规范十进制、不接受符号/空白/溢出/非整数字符；boot UUID严格规范；nonce32位小写hex；审核清单hash64位hex；未知参数拒绝。",
+    "actualReads": "Process.myPid/myUid、/proc/self/stat真实startTicks、/proc/self/cmdline唯一is.xyz.mpv和/proc/sys/kernel/random/boot_id；每个原processIdentity检查点仍执行，不只信参数回显。",
+    "existingObjectGuards": "MpvApp实例、targetContext.applicationContext、classloader parent、Registry对象与app.recoveryRegistry同一性、borrowed DAO/唯一172 root、Native maps/实例来源等原检查保留。"
+  },
+  "localSafetyAdmission": {
+    "selectedMode": "LOCAL_SERIALIZED_READ_ONLY_OBSERVATION_WITH_RECOVERY_TERMINAL_SEPARATELY_UNKNOWN_UNLESS_PROVEN",
+    "explicitNewScope": "本次独立审核/Freeze若接受，可在缺少可信历史batch终态时，仅凭当下局部锁和只读稳定性执行原四条观察；这是新有限准入，不是悄悄把旧freeze的idle门改PASS。",
+    "terminal": "后续window03若以合法-T小数秒读取获得可信同PID/epoch完整batch终态，可独立标记终态事实；零行/截断/缺call-return仍UNKNOWN。无论哪种都不得写全NASidle。",
+    "businessObservation": "首次Native调用前、每条持D→C后以及marker到temp调用前，反射只读现有managerInstance；为null只表明本进程未创建该业务manager，不创建它。若有实例，读snapshot并要求无QUEUED/RUNNING/AWAITING_CONFLICT，且activeTaskId为空；activeTaskId前后读取一致。读不到、类型不符、实例变化或任何活动即失败停轮。",
+    "canceledCounterexample": "snapshot全CANCELED但activeTaskId仍非空必须拒绝，防止把同步Native仍在返回途中当业务空闲。",
+    "localLock": "逐条在原SmbMutationCoordinator.global D后进入原SmbConfigRuntimeGate C；等待只限既定剩余预算，不修改锁，不持Registry文件锁跨挂起/Native，不在诊断外层再持C。",
+    "nativeProtection": "持锁后重新核进程、四原记录/原本地事实和root，再经原目录guard/同句柄身份和marker鉴权读取。D只排除对应恢复/已知事务；其他目录清退若改变Registry使本片失败，不阻止它或重建状态。",
+    "racesAndLimit": "manager快照不是持久禁入，新用户/外部客户端仍可能并发；本片不声称全局原子快照。约束操作窗口不引入新用户业务；读取间的改变由原identity/guard/SHA/前后稳定性拒绝，不能据此证明未观测路径没变。",
+    "externalNoBusinessEvidence": "组合入口只读目标包活动Service/任务/播放可见状态；不足不能用空日志替代。最终局部安全仍要在真实目标进程内上述检查通过；不能在Host阶段预写设备准入PASS。"
+  },
+  "budgetAndFreshness": {
+    "totalWindowSeconds": 180,
+    "anchor": "主入口在第一次真实设备读取前保存host monotonic起点及UTC；此后绝不因重写summary、复制文件、阶段完成或时钟回拨而重置。",
+    "maxCommandSeconds": 15,
+    "combinedPreflightSeconds": 60,
+    "maxOldestFactAgeAtAttachSeconds": 60,
+    "instrumentationMaxMs": 120000,
+    "reservedPostcheckSeconds": 20,
+    "perStep": "普通查询timeout=min(15000,该阶段及主窗口剩余毫秒)，单条实际等待不超过15秒。唯一am instrument -w仅按nativeBudgetMs+5000的明确例外等待，且不得超过主窗口剩余减20000；所有创建前/返回后核真实monotonic。首失败、输出超限、漂移或预算不足即停，不执行后续设备步骤。",
+    "recordsForTime": "每条实际命令独立记录startedAtUtc/endedAtUtc和monotonic相对偏移、实际argv摘要、退出码/超时/输出字节数/摘要；组合facts引用各自最早开始与最晚结束，不只一个sampledAtUtc。",
+    "ageRejection": "只能信本次同一进程入口直接持有的实际采样receipts；旧文件08:01:58、窗口02/03报告、文件mtime、summary生成时刻均不供fresh准入。复制旧result或改summary时间必须真实拒绝。",
+    "deadlineClockConversion": "外部用最终新鲜/proc/uptime的BOOTTIME、同一主窗口R及上述已准入nativeBudgetMs生成绝对deadlineElapsedRealtimeMs。目标首次准入用SystemClock.elapsedRealtime计算remaining，要求0<remaining<=nativeBudgetMs<=120000，一次换算nativeDeadlineUptimeMs=SystemClock.uptimeMillis()+remaining。下一JNI调用前/返回后核elapsed与uptime，Native原接口仅收到同MONOTONIC的nativeDeadlineUptimeMs；不把/proc/uptime数值直接当uptimeMillis，不修改Native。",
+    "noExtension": "重新读device uptime只是核事实，不延长最早冻结的窗口；本机与设备clock只作边界/差值使用，不把UTC相减代替monotonic预算。",
+    "suspendCounterexample": "外部BOOTTIME elapsed guard只承诺不启动下一次JNI或下一设备步骤。Native保持原MONOTONIC deadline；已进入JNI后若设备suspend导致BOOTTIME截止而MONOTONIC尚未到，JNI内部后续ops可能继续，不能声称具有在途JNI内部硬BOOTTIME截止、已取消或即时停止。晚返一律UNKNOWN，继续必要handle/缓冲清理，不开始temp或下一记录JNI；有限5秒收尾也不构成取消保证。",
+    "lockWait": "以剩余elapsed/monotonic最小预算有界等待D/C；等待超时或BOOTTIME截止后不得启动下一JNI。协程/本地ADB超时均不能宣称中断已进入的同步JNI。",
+    "endOfWindow": "主窗口或对应elapsed截止后不发下一设备读取/下一JNI；Native内部只保留既有MONOTONIC检查，已经进入的同步调用及必要清理可能晚于BOOTTIME边界。缺终态/缺预算内后验均UNKNOWN，不另开窗口延长或轮询刷结果。",
+    "ordinaryQueryTimeoutScope": "maxCommandSeconds=15仅适用于普通ADB查询及其他既定短命令；唯一am instrument -w有下列明确例外，不套15秒等待上限。",
+    "nativeBudgetFormula": "在唯一am instrument创建前，以主180秒窗口同一monotonic起点计算实际remainingMs=R。固定postReserveMs=20000、finishGraceMs=5000；nativeBudgetMs=min(120000,R-postReserveMs-finishGraceMs)，必须>0。Required中的R-20000为未扣收尾预留的上界，本式扣全预留后更严格且不额外引入最小可行窗口。",
+    "instrumentationFinishAllowanceMs": 5000,
+    "uniqueInstrumentWaitFormula": "唯一am instrument -w的本地等待上限instrumentWaitMs=nativeBudgetMs+5000，并且<=R-20000。只在nativeBudgetMs<=0、实际剩余时间已不满足上述关系或其他既定准入失败时停轮；不引入R>=145000或启动35秒内附加硬门。预算不足不重采样、不延长主180秒窗或60秒age；参数构造耗时仍从同一R扣除，spawn前只作时间核验。",
+    "instrumentWaitTimeoutMeaning": "am等待超时仅结束本地等待/记录UNKNOWN，不证明Instrumentation或同步JNI被取消；不补发am、不杀App、不另开设备窗口。5秒是有限结果传递/收尾等待额，不保证阻塞的远端调用会在该时限返回。"
+  },
+  "singleEntrySequence": [
+    {
+      "step": 0,
+      "meaning": "本地静态准备",
+      "detail": "新计划作者外审核、Local C4/C5、共用行为RED→GREEN、标准test APK构建与独立代码/工件复审0C0R。核原App/QA/Native文件原摘要稳定；仅新test APK有新身份。此步无设备。"
+    },
+    {
+      "step": 1,
+      "meaning": "一次准入预算消费",
+      "detail": "固定run目录内x独占创建attempt-consumed，绑定新Freeze/plan/source/test APK/helper/独审摘要和nonce。已有或损坏文件均拒绝，不换目录/并发/重跑；在第一次设备读取前锁定180秒起点。"
+    },
+    {
+      "step": 2,
+      "meaning": "同入口组合前验",
+      "detail": "按固定argv只读核设备/Android user/Android ID、原包UID/8046/唯一base路径/ABC6、唯一PID与stat/startTicks/精确四UID列/cmdline/boot、原key/lock普通文件身份、配置939/固定SHA、Registry583/固定SHA/HMAC/schema/原四有序摘要；raw/key/config/文件身份前后稳定。加受限活动业务外部观察及既有Native文件/maps dev/inode/load bias。任一步失败不再读取其他阶段。"
+    },
+    {
+      "step": 3,
+      "meaning": "只装新test APK",
+      "detail": "只有第2步全过且预算足够，单次安装已复审的新is.xyz.mpv.test；不安装或重装is.xyz.mpv。安装前后必须同55760/startTicks/UID/boot/ABC6/本地事实。安装若杀目标/失败/超时，记录UNKNOWN并停止，不重启或换安装方式。"
+    },
+    {
+      "step": 4,
+      "meaning": "附加前精确重验",
+      "detail": "同入口固定一次重读进程+key/lock/config/Registry对第2步全部身份/摘要；不复用旧window02。最旧事实到附加必须<=60秒。按主窗口实际R计算nativeBudgetMs=min(120000,R-20000-5000)>0，am-w等待nativeBudgetMs+5000<=R-20000；不足立即停，不重采/延长，不加145秒最小门。以新鲜BOOTTIME和这个已准入预算产生固定elapsed截止；spawn前核同一起点剩余预算，参数构造不重置预算。"
+    },
+    {
+      "step": 5,
+      "meaning": "唯一no-restart诊断",
+      "detail": "命令显式user0、--no-restart、精确component=is.xyz.mpv.test/is.xyz.mpv.archive.R1RetainedReadOnlyInstrumentation、新nonce/manifestHash、55760/startTicks/UID/boot、key/lock摘要、APK路径、Native八项身份和绝对elapsed截止。仅此一次am instrument -w允许按nativeBudgetMs+5000等待，且<=主窗口R-20000；普通ADB查询仍<=15秒。目标仅一次将elapsed剩余换算为Native MONOTONIC截止；每次JNI前与返回后查elapsed，已进入JNI不承诺内部BOOTTIME硬截止。只一次附加，无普通runner/Launcher/新Application/恢复fallback。"
+    },
+    {
+      "step": 6,
+      "meaning": "组合后验",
+      "detail": "在原主预算内，用预留20秒固定一次复核同进程/App/Registry四条/key/lock/config、Native身份与诊断终态/nonce/4结果；普通后验查询每条<=15秒且不超剩余主窗。晚返、am等待超时、缺预算内后验或任何变化均UNKNOWN，不补发；本地等待结束不证明在途JNI取消。"
+    }
+  ],
+  "reuseOfExistingHelper": {
+    "originalSource": "tmp/data/delivery-20261020/r1-device-preflight-01/verify_retained_snapshot.py",
+    "sha256": "C2C74F2BA6A78FFE795D1E85E65761916B7C421E537DC964C6179EDB893019D7",
+    "parserReuse": "原文件/旧result不改；新小入口只取被摘要锁定的clear_buffer和validate_retained_registry两个原函数定义，通过标准库AST限定提取执行纯函数，不import原模块（其底部会直接main连设备）。不重写第二套Registry格式解析器。",
+    "newSmallControlFlow": "原12读取的固定语义复用，但由新入口顺序fail-fast、实际时间预算、精确UID/process/lock/maps与原四摘要组合；原collector总PASS仍count==4，不能变成0..3框架。",
+    "doNotTrust": "原status=TRUSTED_RETAINED_SNAPSHOT/first_error为空不单独证明进程、文件身份、新鲜窗口或idle。",
+    "privacy": "key/Registry原文只在内存做鉴权，owned bytearray及时清零；不在JSON/命令回显/磁盘放原key、凭据、完整Registry或marker原文。非敏感proc/日志按原有限范围存证。"
+  },
+  "testsRequired": [
+    "真实共用Kotlin准入函数：精确55760/6527092/10100/user0/boot/cmdline通过；旧9073、PID复用、错ticks/boot/UID/user/cmdline、多cmdline、非规范数值/溢出/缺参拒绝且零JNI。",
+    "实际共用deadline换算与预算关系：postReserveMs=20000、finishGraceMs=5000，nativeBudgetMs=min(120000,R-25000)>0，instrumentWaitMs=nativeBudgetMs+5000<=R-20000。覆盖R=25000拒绝、25001仅公式正预算但实际已过期仍拒绝、R=140000得到115000/120000、R=145000得到120000/125000及更大R封顶；不得新增145秒最小门，不重采样/延长。普通ADB每条<=15秒，唯一am按上述例外等待。BOOTTIME与MONOTONIC大偏移、执行中suspend、host回拨/旧summary刷新均实际测试；只断言过期后零下一JNI/设备步骤。模拟已在JNI内suspend后ops继续/晚返回，结果必须UNKNOWN并完成必要清理，不断言Native内部硬BOOTTIME截止或已取消。",
+    "业务准入：manager为null不调用工厂；存在无活动通过；QUEUED/RUNNING/AWAITING_CONFLICT、CANCELED但activeTaskId非空、实例变化/反射失败拒绝；首次Native前与每条/marker到temp前确有调用此同一判定。",
+    "小入口离线fake transport真实执行：首条/任一步失败之后零后续设备命令；180秒总窗、60秒age、native预算/5秒收尾/20秒后验严格关系、普通15秒与唯一am等待例外均覆盖。元信息改时间/复制08:01旧result拒绝；安装杀PID/错APK/多PID/未知UID/key/lock变化/坏HMAC/schema/count!=4/四摘要重排或改变均拒绝；重复/并发attempt只有一个入口且无重发。am超时、JNI晚返或缺预算内后验均UNKNOWN，不能补发/杀App。",
+    "AST复用测试确实调用原parser函数；不执行原module顶层main；固定4/583/原SHA/四完整有序摘要保持，0/1/2/3条虽结构可解析仍本片拒绝。",
+    "原43例marker parser真实重跑；既有Native源码/ELF/依赖和未受影响Host结果仅在逐字节不变时保留范围；任何相关Native变化返回计划审，不默许扩大。",
+    "标准:app:assembleDefaultQaAndroidTest --dry-run→审核真实任务图→同入口实际构建；原App packaging实际UP-TO-DATE且原QA/App/全部Native摘要保持，任何需重建App即停；新APK Manifest普通runner第一/R1第二、DEX、签名、唯一wrapper、零libplayer/libmpv/libc++条目和来源全部核实。",
+    "作者外代码/原始测试/工件/固定argv复审0C0R之后，才允许一次设备组合入口；Host/构建通过不替代设备classloader/namespace/ABI/NOLOAD/目录guard/只读实测。"
+  ],
+  "retainedReadBoundaries": {
+    "marker": "仅固定4条精确marker，≤2MiB，≤256KiB分块，SHA/HMAC/字段/同目录/temp角色全部通过后才查该temp元数据。",
+    "noTempContent": true,
+    "noFinalBackupAccess": true,
+    "noDirectoryListing": true,
+    "noMutationForwarding": true,
+    "native": "原只READ适配、目录guard精确flags、同句柄stat/前后身份/超限/短读/close/release错误处理和所有缓冲/handle清理保持；不删WRITE位改变guard合同。",
+    "loader": "仅借已加载同一libplayer及同一libc++，NOLOAD/dlsym/dladdr/ELF PT_LOAD规范load bias/唯一实例/classloader检查；不另造客户端/Native root表，不普通dlopen补路。",
+    "output": "只固定phase/code/count、鉴权后complete/indexZero及temp元数据；不泄露token/完整路径/凭据/key/marker。",
+    "successMeaning": "READ_ONLY_OBSERVATION_COMPLETE_OF_EXACT_FOUR_ONLY；每条为当前观测，不能倒推启动时零写或原压缩成功。"
+  },
+  "deliveryAndRollback": {
+    "requiredNext": "本V1作者外计划审核→整改V2（若有）→主编排C4→单独phaseTwo C5，再实施测试构建；当前没有phaseTwo执行授权。",
+    "firstFailure": "保留首错、真实argv/time/exit和本地结果，停止本轮；不改时间重开、轮询、安装/启动fallback或降低count/身份断言。",
+    "rollback": "只按精确源码差异回撤本片测试接线；新test APK/设备状态保留待处置，不卸载App、不覆盖原Registry/key/config、不删除旧证据。目标进程消失或改变不恢复它。",
+    "R1": "CHANGES_REQUIRED_NOT_CLOSED",
+    "typedJni": "NOT_RUN",
+    "S2": "BLOCKED_NOT_PASSED",
+    "gatedCandidateSha": "NOT_CREATED",
+    "rcAndFinal": "NOT_COMPLETED",
+    "git": "本计划/有限只读诊断不能开启原commit/push交付门；本子任务未执行Git。"
+  },
+  "currentEvidenceGates": {
+    "implementation": "NOT_STARTED_BY_THIS_PLAN",
+    "sharedBehaviorTests": "NOT_RUN_FOR_PHASE_TWO",
+    "newTestApk": "NOT_BUILT",
+    "independentImplementationReview": "NOT_RUN",
+    "freshCombinedDeviceAdmission": "NOT_RUN",
+    "markerDiagnosis": "NOT_RUN",
+    "rootCause": "UNKNOWN",
+    "unattendedMultiEndpointDelivery": "BLOCKED"
+  },
+  "predecessor": {
+    "path": "tmp/data/delivery-20261020/r1-process-rebind-plan/phase-two-exact-four-current-process-proposed-v1.json",
+    "sha256": "80AC8E3F4B9885C3E2663CB2B3B926D0FB885A6AB5E97EC6AD9C5F726B5DAE65",
+    "preserved": true
+  },
+  "revisionScope": "仅修订作者外Required的预算/唯一am等待例外和BOOTTIME在途边界；保留V1、固定四记录与其余原边界，不新增Native修改或计数泛化。"
+}

@@ -1,0 +1,78 @@
+{
+  "status": "PASS_BUILD_AND_LOCAL_ARTIFACT_POSTCHECK_ONLY",
+  "gradleExitCode": 0,
+  "buildDuration": "1m19s",
+  "taskGraph": "taskgraph-01 approved by root; no target App package/assemble/Native build tasks",
+  "qaFinalTaskStatuses": {
+    "processDefaultQaResources": "UP-TO-DATE",
+    "processDefaultQaNavigationResources": "UP-TO-DATE",
+    "processDefaultQaManifest": "UP-TO-DATE",
+    "mergeDefaultQaNativeLibs": "UP-TO-DATE",
+    "generateDefaultQaBuildConfig": "UP-TO-DATE",
+    "compileDefaultQaNavigationResources": "UP-TO-DATE",
+    "checkDefaultQaAarMetadata": "UP-TO-DATE",
+    "javaPreCompileDefaultQa": "UP-TO-DATE",
+    "processDefaultQaMainManifest": "UP-TO-DATE",
+    "compileDefaultQaKotlin": "UP-TO-DATE",
+    "bundleDefaultQaClassesToCompileJar": "UP-TO-DATE",
+    "generateDefaultQaResources": "UP-TO-DATE",
+    "createDefaultQaCompatibleScreenManifests": "UP-TO-DATE",
+    "packageDefaultQaResources": "UP-TO-DATE",
+    "parseDefaultQaLocalResources": "UP-TO-DATE",
+    "mapDefaultQaSourceSetPaths": "UP-TO-DATE",
+    "mergeDefaultQaJniLibFolders": "UP-TO-DATE",
+    "extractDeepLinksDefaultQa": "UP-TO-DATE",
+    "processDefaultQaManifestForPackage": "UP-TO-DATE",
+    "compileDefaultQaJavaWithJavac": "UP-TO-DATE",
+    "mergeDefaultQaResources": "UP-TO-DATE",
+    "generateDefaultQaRFile": "UP-TO-DATE",
+    "preDefaultQaBuild": "UP-TO-DATE",
+    "dataBindingMergeDependencyArtifactsDefaultQa": "UP-TO-DATE",
+    "dataBindingGenBaseClassesDefaultQa": "UP-TO-DATE"
+  },
+  "protectedFileCount": 2207,
+  "protectedBeforeAfterEqual": true,
+  "wrapperSha256": "D69FBCEA7C123771FD5A5BC55E03F7E346EB64D9A67BB8332EB65A7C3D389448",
+  "apk": {
+    "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\build\\outputs\\apk\\androidTest\\default\\qa\\app-default-qa-androidTest.apk",
+    "bytes": 717160,
+    "sha256": "96DEEA41258BCDB722551C47D76D71300C2B8E65CF4379117F4520964B2E2EA8"
+  },
+  "sourceBindings": [
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+      "sha256": "0B98BAA3400228FF16AC943BE2584D30BB1B0098B24162F954D21419FA8C1BAA"
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+      "sha256": "47669E84F0D764BD37B2A454CEEB1EC3E92D7A03591BFF8E9DEB3933840C6958"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+      "sha256": "9B4886380A3BA3CED810036A536EF5E3FA683D972C1A47DD11E530B530120B56"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+      "sha256": "E6189A00FA66F00AB84F65D9F8D2954A0C05AC8C4941B7F5C80AFB095829B76C"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py",
+      "sha256": "E32D677B1E2A7BDBFA4A8130540EB7F0B3FF3A31C01ECD6405B2A91E547818B0"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py",
+      "sha256": "B4EA64D03678FB8364BFDE3A48C01FABA80BD1DFE72D87D87CEE2BA44BF85CA6"
+    }
+  ],
+  "verified": [
+    "two precise Manifest components and order/targetPackage",
+    "four DEX classes includes actual R1RetainedAdmission",
+    "same certificate09105",
+    "only x86_64 wrapper, no libplayer/libmpv/libc++",
+    "wrapper actual packed SHA same standard Gradle source/input",
+    "original App/QA/Native/Gradle inputs unchanged"
+  ],
+  "independentFinalReview": "PENDING",
+  "device": "NOT_RUN",
+  "R1_TYPED_JNI_S2": "NOT_PASSED"
+}

@@ -1,0 +1,62 @@
+[
+  [
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "confirmedAbsentCreatesWithNoOriginalAuthorization"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "confirmedPresentUsesOnlyConfirmedRecoveryFingerprint"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "firstAbsentCreatesWithNoOriginalAuthorization"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "ordinaryUpdateRetainsItsRecoveryFingerprint"
+  ],
+  [
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
+    "registrySidecarLockStage0"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "canceled save releases saving state and preserves dirty content"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "confirmedAbsentIsTheOnlyEffectiveAuthorization"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "saving sends no more than one gateway call"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "committed warning clears dirty state to prevent duplicate overwrite"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "failed save preserves dirty session and duplicate save is busy"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "confirmedPresentNeverFallsBackToBaselineAcrossOutcomes"
+  ],
+  [
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "is.xyz.mpv.text.TextSaveCoordinatorTest",
+    "ordinaryUpdateKeepsItsSingleBaselineAuthorization"
+  ]
+]

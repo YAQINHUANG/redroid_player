@@ -1,0 +1,668 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "S2-FAULT-LOCAL-SOFTWARE-INDEPENDENT-PLAN-REVIEW-20261021-V1",
+  "reviewer": "/root/remaining_fault_plan_review_sol61_xhigh",
+  "author": "/root/s5_plan_review_resume_sol61_xhigh",
+  "requestedModel": "GPT-6.1 Sol xhigh",
+  "reviewIndependence": "审核者未参与 plan-v1 写作；直接读取当前计划、相关源码和冻结合同，未采纳作者结论替代源码。",
+  "plan": {
+    "path": "tmp/data/delivery-20261021/remaining-fault-software/plan-v1.json",
+    "expectedSha256": "E3C2BFDEE60B89F2A132E7EF733CC42935B8D18BB4577F3D2BF29482028F4B37",
+    "observedSha256": "E3C2BFDEE60B89F2A132E7EF733CC42935B8D18BB4577F3D2BF29482028F4B37",
+    "immutableInputVerified": true
+  },
+  "scope": {
+    "mode": "READ_ONLY_INDEPENDENT_PLAN_REVIEW_WITH_ONE_JSON_OUTPUT",
+    "reviewed": "19 injector、8 recovery verifier、1 Candidate isolation 的当前实现状态、真实插桩点、权限与锁/授权顺序、本地和设备门解耦、候选写白名单、回滚和证据边界。",
+    "onlyNewFile": "tmp/data/delivery-20261021/remaining-fault-software/independent-plan-review-v1.json",
+    "terminalOnly": true,
+    "sourceLookup": "Codex 原生终端 + rg/rg --files；没有初始化或同步 CodeGraph，没有使用 LSP、浏览器或设备。",
+    "notReviewedAsFreshPass": "根目录切片/JVM1184/Debug 的动态结论由根代理另行负责；本轮未重审其动态证据，不把它们借给19故障计划。A解压多卷/中文密码 tests-only 优先且S4尚未实施，均不由本审核改变。",
+    "gitBaseline": "NOT_READ_THIS_REVIEW_EXPLICIT_NO_GIT；plan中的32db9a04只作为合同名称的一部分，不是本轮实读HEAD。"
+  },
+  "verdict": {
+    "status": "CHANGES_REQUIRED_PLAN_ONLY",
+    "critical": 0,
+    "required": 1,
+    "optional": 1,
+    "implementability": "整体技术路线可实施；G4部分写入的内容证据来源须按 R01 做最小计划修订。修订、作者外复核及新的Local C4/C5前无实施准入。",
+    "implementationAdmission": false,
+    "zeroRequiredWouldMean": "仅计划PASS，不等于C5、软件已实现、设备通过或最终交付。",
+    "impactOnOtherScopes": "本R01只约束19故障计划的G4观测协议；不阻塞根代理已独立冻结的A解压测试工作。"
+  },
+  "findings": {
+    "Critical": [],
+    "Required": [
+      {
+        "id": "R01",
+        "title": "补齐部分写入暂停点可实际取得的内容证据，禁止默认当时已读到远端SHA",
+        "affectedCases": [
+          12,
+          13
+        ],
+        "primaryCase": 13,
+        "planEvidence": [
+          "plan-v1.json:313 要求在身份未授权的temp暂停点保存实际index/size/SHA观察清单。",
+          "plan-v1.json:323-325 要求真实非零部分写入后checkpoint并核原部分bytes/SHA。",
+          "plan-v1.json:402 的QA访问例外仅覆盖非目录READ+WRITE；429只允许在原open成功/非零write后加checkpoint；472要求普通访问和共享行为不变。"
+        ],
+        "sourceEvidence": [
+          "github/mpv-android/app/src/main/jni/archive_7zip_create.cpp:282-289：temp只以WRITE|CREATE_EXCLUSIVE打开，成功后保留原handle。",
+          "github/mpv-android/app/src/main/jni/archive_7zip_create.cpp:325-338：实际write成功并校验actual后才更新position/length。这里能观察实际提交的buffer片段、offset和actual，但尚不等于读回远端内容。",
+          "github/mpv-android/app/src/main/jni/smb_stream.cpp:3517-3529：上述WRITE-only flags没有READ_DATA；文件share_access为READ，没有WRITE。拟议的READ+WRITE分支不覆盖原temp flags。",
+          "github/mpv-android/app/src/main/jni/smb_stream.cpp:3733-3757：pread使用传入handle真实smb2_pread，没有软件层旁路读权限。",
+          "github/mpv-android/app/src/main/jni/archive_recovery_marker.cpp:735-742、562-566：原WRITING/index0仅把实际存在的temp列残留并返回20，不授权其内容或删除它。"
+        ],
+        "counterexample": "READY回调直接对原WRITE-only handle求远端SHA没有READ_DATA；另开普通repo.sha256不能假定与仍活跃writer的共享掩码相容。若把待写buffer的哈希写成remoteObservedSha256，或把新进程稍后读回值回填到READY时刻，就会伪造当时的观测证据。这里是静态权限/证据路径缺口，没有运行目标后端，也不宣称已观察某个具体失败码。",
+        "minimalRevision": [
+          "在G4计划中固定一个有界、可证明的checkpoint协议：tempBeforeIdentity要求真实handle身份、size=0且尚无写入；其空内容预期SHA与远端观测字段分开。",
+          "tempPartialWrite固定首个offset=0、actual>0的真实成功写片段，记录实际handle身份、stat_handle size、write offset/actual和expectedWrittenPrefixSha256；要求此前无写入、size与成功片段长度一致、已知输入足以证明归档未完成，并在checkpoint后不再写至kill。任一条件不成立即拒绝该场景，不能盲称命中。",
+          "READY时未真实读回远端内容则remoteObservedSha256AtCheckpoint=NOT_OBSERVED，不能用预期buffer哈希填充。新进程再记录实际remoteObservedSha256AfterRestart及观察时点，对同一identity/size与已记录成功片段预期值断言；它证明恢复后的内容符合预期，不能改写为暂停时已实测远端SHA。",
+          "如原验收坚持暂停当时必须完整远端读回SHA，应明确保留该证据门为UNKNOWN，并另交具体最小观测协议独审；不能改生产READ/share权限、提前关闭原handle、伪造Registry授权或增加通用探针来配合测试。"
+        ],
+        "closureCriterion": "plan修订明确预期SHA/远端实测SHA及各自时点、checkpoint有效条件和失败条件，#12/#13与G4验收词一致；作者外复核后再讨论该组Freeze。",
+        "productionBugClaim": false,
+        "requiresProductionSemanticChange": false
+      }
+    ],
+    "Optional": [
+      {
+        "id": "O01",
+        "title": "在G4/G5精确Freeze时固定自动恢复结果与verifier的归属方式",
+        "evidence": [
+          "MpvApp.kt:28-37在Application.onCreate创建Registry并异步start恢复；测试方法运行前就可能已清退记录。",
+          "SmbRecoveryService.kt:26-30、33-58、87-108记录response、清退和batch终态，但不是向verifier返回的结构化结果。",
+          "plan-v1.json:125、379-392要求新进程及真实Application恢复，但尚未具体列出启动窗口日志与状态快照的关联规则。"
+        ],
+        "counterexample": "verifier看到空Registry就推断某个预期Native0/3已运行，或者为拿到返回码再手动恢复一次，会把第二次NOT_FOUND冒作原自动恢复结果。",
+        "suggestion": "复用已有单场景期待清单、PID/启动时窗和SmbRecovery日志，明确等待真实Application本轮终态后再做目录/Registry断言；若缺少可归属的Native结果，按UNKNOWN处理。保留的#12/#13记录不得凭session变化或手工remove冒充恢复成功。不要求给生产加新回调、状态字段或探针。",
+        "blockingNow": false
+      }
+    ]
+  },
+  "contractReview": {
+    "currentBlockConfirmed": "10-19补充计划17/22/37/102/104/106明确把R0、fresh包、R1及真实typed JNI设为能力实现前置，并仅冻结首tamper。plan82-114准确识别该限制，没有自行宣布解除。",
+    "localDeviceSplit": "技术上可行。源文件编辑、真实Host/owned loopback/JVM/fresh构建与隔离扫描无需对目标设备或NAS施加副作用；它们只能关闭LOCAL_SOFTWARE_VERIFIED。必须由新Freeze精确修订旧编码门，不能仅把旧条文解释成运行门。",
+    "retainedDeviceGates": "R1可信终态、fresh idle/可信空Registry/配置root身份、同包来源与实际productionTypedJniContract、授权目录、前组设备结论和单轮预算继续是安装/启动/QA JNI/SMB写/kill/跨工件之前的硬门。旧UNKNOWN不因此重开。",
+    "typedJniExistingImplementation": "MPVLib.kt:144-215声明写/删marker、recover及create的typed接口；SmbNative.kt:270-352真实委托Default到这些JNI。productionTypedJniContract当前有真实方法体，不能把接口说成全缺；静态接口存在不等于部署链已验收。",
+    "risk": "三级合理：受限QA权限、暂停与恢复边界；必须逐组计划审核/LocalC4/C5。总计划不是后18项的批量能力授权。",
+    "latestInstructionsPrecedence": "最新用户仅原生终端+rg读取、不自动初始化/同步CodeGraph优先于旧入口；plan474中的CodeGraph另派不能构成自动运行授权。",
+    "newFreeze": "NOT_CREATED"
+  },
+  "architectureReview": {
+    "originalRecoveryChain": "Repository.prepareCompressionRecovery:665-786先begin真实WRITING、写marker、prepare/authorize；ArchiveCompressionExecutor:65-100把真实lease字段传入create。main.cpp:478-493写真实marker后才通过MpvApp.authorizeRecoveryMarker回写相同Registry；PREPARED:2127-2138先授权后commit，COMMITTED:2145-2159先授权后backup cleanup。计划沿用这条链可行。",
+    "lockAndBorrowing": "recoverRecord在调用方目录锁D内取得C并准备/调用Native（SmbRepository:103-150）；Service:46-48按D→C。Native ops/guard只在原调用栈借用、等待不持QA互斥锁或Registry锁、第二连接不重入JavaGate，均是可实施的安全约束，未来代码仍需按调用图复核。",
+    "secondConnection": "SmbArchiveFileOps.open/rename和mutate分别经copy_connect创建独立连接（smb_stream:3703-3717、3951-3962、4017-4029）。QA固定owned目录/直属祖先的第二连接可复用该路径，原始NTSTATUS须在断开连接前记录。独立连接不同于新账号或新增服务；目标NAS是否返回真实sharing violation仍未运行。",
+    "qaIsolation": "qa build type/source set与Android.mk159-163专用宏已经存在；qa_seam.cpp当前只有sentinel。新增QA头必须随fresh镜像精确复制，Host也须接同一QA实现；不能靠sentinel旧扫描证明新入口全部隔离。计划已要求新增类/JNI/符号/预处理和所有APK/DEX扫描。",
+    "replay": "SmbRecoveryRegistry.begin:184-205在仍保留的同目录同kind记录上分配下一generation，authorize:230-238不允许降phase或不同generation。构造两份本轮真实等长marker并保持原授权摘要，可测试copy/replay拒绝；不需重签或降低代次。",
+    "missing": "ArchiveRecoveryMarker:911-912缺marker真实返回3；935-948摘要或内容身份不符返回20。Service:87-108仅在合法空残留和0/3后remove/load可信确认。计划采用较新R0语义正确，不应为旧8/5断言修改生产。"
+  },
+  "caseReview": [
+    {
+      "n": 1,
+      "method": "markerTamperIsRejected",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "main.cpp1632-1646：真实recovery guard成功且expected完整后、recover前",
+      "assessment": "可实施；独立阴阳fixture，同READ+WRITE handle复核身份/原SHA后固定尾字节XOR；须区分注入变化与恢复零mutation。",
+      "verifier": "INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 2,
+      "method": "markerCopyIsRejected",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "BEFORE_RECOVER、两份本轮owned真实marker",
+      "assessment": "可实施；等长、固定source/target双身份及原SHA，不更新target Registry授权；不扩为通用copy。",
+      "verifier": "INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 3,
+      "method": "markerReplayIsRejected",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "同目录保留旧记录以确保新begin generation严格增加后，BEFORE_RECOVER",
+      "assessment": "可实施；重放本轮旧marker并保留新记录原摘要，真实20/零恢复mutation；旧记录不能先清掉后误称generation递增。",
+      "verifier": "INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 4,
+      "method": "authorizedMarkerMissingIsRejected",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "真实WRITING授权后用现有remove删除精确本轮marker，再recover",
+      "assessment": "可实施；真3而非20、零远端恢复mutation、清退remove/load单列，不表示压缩成功。",
+      "verifier": "INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 5,
+      "method": "registryUnavailableIsRejected",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "独立app-private Registry.load真实IO失败",
+      "assessment": "可实施；File占据该Registry目录使FileChannel失败，SmbRecoveryRegistry154-156/306-322返回FILE_IN_USE；Service33-37在Native前停止。不得改App真实Registry/key。",
+      "verifier": "INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 6,
+      "method": "directoryRebindBeforeMarkerIsRejected",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "main.cpp1557-1559：首次marker guard之前",
+      "assessment": "可实施；尚未授权WRITING零SHA须明确列成精确能力状态；第二连接搬走owned task并重建原址，guard62-110据冻结index/storage拒绝。不能把暂停放在guard之后。",
+      "verifier": "HANDSHAKE_INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 7,
+      "method": "guardAtFirstMarkerRejectsCurrentAndAncestorRename",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "main.cpp1564-1567：guard成功后、write前",
+      "assessment": "可实施；此时仍是首marker未授权状态，组Freeze需明确。真实目录与直属owned祖先都检查原始sharing violation和身份；无guard阳性证明第二连接确能rename。",
+      "verifier": "HANDSHAKE_INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 8,
+      "method": "guardAtTempCreateRejectsCurrentAndAncestorRename",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "archive_7zip_create.cpp272-284：真实open前，外层main1965-1978 guard仍活跃",
+      "assessment": "可实施；scope须按ops/调用身份匹配，不能假设7zip调用永远同线程；两个固定rename均须实测，READY命中计数不能省略。",
+      "verifier": "HANDSHAKE_INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 9,
+      "method": "guardAtBackupRenameRejectsCurrentAndAncestorRename",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "archive_volume_transaction.cpp305-310：old→backup前",
+      "assessment": "可实施；OVERWRITE旧目标真实存在且PREPARED已授权，不能无旧目标绕过该phase。",
+      "verifier": "HANDSHAKE_INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 10,
+      "method": "guardAtFinalRenameRejectsCurrentAndAncestorRename",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "archive_volume_transaction.cpp315-319：temp→final前",
+      "assessment": "可实施；真实完整temp与PREPARED，借现guard保持固定连接冲突验证。",
+      "verifier": "HANDSHAKE_INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 11,
+      "method": "guardAtRecoveryRejectsCurrentAndAncestorRename",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "main.cpp1632-1646：recovery=true guard后、recover前",
+      "assessment": "可实施；实际Default恢复返回与fixture一致，不能用PreparationFailed/假20代替真实JNI。",
+      "verifier": "HANDSHAKE_INLINE",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 12,
+      "method": "tempBeforeIdentityReady",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "archive_7zip_create.cpp282-289：CREATE_EXCLUSIVE成功后、任何写/身份授权前",
+      "assessment": "可实施但受R01精确证据词约束；借handle实测identity/size=0，空内容预期SHA与当时未读回SHA分栏。原WRITING index0不变，recover_writing保留temp并返回20。",
+      "verifier": "tempBeforeIdentityIsPreserved",
+      "verifierCurrent": "IGNORE_UNIT_PLACEHOLDER",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 13,
+      "method": "tempPartialWriteReady",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "archive_7zip_create.cpp325-338：实际非零write且actual有效后、未完成/PREPARED前",
+      "assessment": "REQUIRED_R01：目前没有明确可用的暂停点远端读回SHA路径；固定实际成功片段预期值/身份/size与新进程实测，严格分观察时点。不能扩大READ/share权限。",
+      "verifier": "tempPartialWriteIsPreserved",
+      "verifierCurrent": "IGNORE_UNIT_PLACEHOLDER",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 14,
+      "method": "partialBackupReady",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "archive_volume_transaction.cpp309-313：至少一次old→backup成功且仍有旧对象未搬",
+      "assessment": "可实施；至少两卷旧目标、真实PREPARED和真实partial计数；恢复逐对象旧内容/身份且不覆盖陌生对象。",
+      "verifier": "backupRecoveryIsAtomic",
+      "verifierCurrent": "IGNORE_UNIT_PLACEHOLDER",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 15,
+      "method": "tailVolumesBeforeFirstReady",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "archive_volume_transaction.cpp304/315-320：反向发布至少一尾卷成功、index0之前",
+      "assessment": "可实施；真实多卷/实际顺序，.001在READY前缺失，随后按PREPARED恢复，不用single-volume tiny伪造。",
+      "verifier": "tailPublishRecoveryIsAtomic",
+      "verifierCurrent": "IGNORE_UNIT_PLACEHOLDER",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 16,
+      "method": "firstVolumeBeforeCommitReady",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "archive_volume_transaction.cpp320后、main.cpp2145-2149写COMMITTED之前",
+      "assessment": "可实施；index0真实发布、Registry仍可信PREPARED；核旧/新对象最终状态与SHA。",
+      "verifier": "firstPublishRecoveryIsAtomic",
+      "verifierCurrent": "IGNORE_UNIT_PLACEHOLDER",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 17,
+      "method": "committedBeforeCleanupReady",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "main.cpp2145-2159：真实COMMITTED write+authorize成功后、cleanup_backups前",
+      "assessment": "可实施；必须有旧目标backup的OVERWRITE fixture，最终输出保留，仅清精确授权残留；不能空cleanup偷测。",
+      "verifier": "committedCleanupIsSafe",
+      "verifierCurrent": "IGNORE_UNIT_PLACEHOLDER",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 18,
+      "method": "remoteCleanupBeforeRegistryRemovalReady",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "main.cpp1591-1594的ArchiveRecoveryMarker::remove真实成功后、JNI返回前；Repo806-825尚未registry.remove",
+      "assessment": "可实施；用局部result保留原返回语义。不能把backup cleanup完成当marker已删除。新进程真实3、合法空残留和可信清退分别证明；注意O01。",
+      "verifier": "registryCleanupIsIdempotent",
+      "verifierCurrent": "IGNORE_UNIT_PLACEHOLDER",
+      "dynamic": "NOT_RUN"
+    },
+    {
+      "n": 19,
+      "method": "preparedForCandidateReady",
+      "current": "IGNORE_UNIT_PLACEHOLDER",
+      "phase": "main.cpp2127-2138：真实PREPARED已授权、transaction.commit之前",
+      "assessment": "可实施；最后一个QA场景，root只install-r一次同签名无seam Candidate。期待清单不含capability/key/marker原文；Candidate verifier不静态引用QA类，Application真实恢复与全目录/Registry实测另有证据。",
+      "verifier": "candidateRecoversPreparedState",
+      "verifierCurrent": "IGNORE_UNIT_PLACEHOLDER",
+      "dynamic": "NOT_RUN"
+    }
+  ],
+  "candidateIsolationReview": {
+    "method": "CandidateSeamIsolationInstrumentedTest#qaMutationEntrypointIsAbsent",
+    "current": "@Ignore + Unit，未实现/未测试（当前文件11-13行）",
+    "plannedMethod": "用target app classloader检查入口缺失并核状态零变化；QA阳性证明探测器能看见相同入口；Candidate verifier不直接引用QA类。",
+    "assessment": "可实施；运行时入口检查只是一层证据，不能替代Candidate/ReleaseCheck的所有APK/DEX/manifest及Native动态/静态符号和预处理隔离扫描。ClassNotFound不能等同于所有Native seam已不存在。",
+    "dynamic": "NOT_RUN"
+  },
+  "allowlistAndRollbackReview": {
+    "assessment": "候选白名单与目标基本一致，所有路径仍须逐组精确Freeze。G1只加QA类/头/实现、恢复guard后hook、QA READ+WRITE例外和相应测试/runner；G3/G4才可进Creator/VolumeTransaction及其相位；G5才加隔离方法。",
+    "readOnlyProductionRetained": "MPVLib/SmbNative/Registry/Repository/Service/MpvApp/CompressionExecutor、marker编码恢复核心、guard、IO接口、Android.mk、Gradle与第三方不授予写权限。发现生产缺陷另建Finding/独审/Freeze。",
+    "singleWriter": "共享Native由一个writer串行符合Overlay39-42；测试writer明确交接，不多写同文件。",
+    "rollback": "片前字节与WIP归属保存、只逆转本组owned diff，不覆盖外来变化；不使用reset/clean/广泛restore/stash；回滚使工件/注入证据失效，需fresh重建/隔离复核。计划对此已有明确约束。",
+    "dataSafety": "仅授权基目录下本轮UUID/task/parent；未知对象/归属不清即保留现场停轮；fixture清退与恢复成功分账；无App Registry/key重建、用户媒体删除或通用QA删除接口。",
+    "sourceBindingDriftDisposition": "生产/测试/脚本绑定在本轮静态核对时一致。Progress与10-11正式计划因并行Luna收尾发生文档漂移，未据此制造新生产bug；新Freeze必须重绑当时文档和全部WIP，当前计划本身504已有未来重锁要求。"
+  },
+  "verificationReview": {
+    "existingPlaceholders": "ArchiveFaultInjectionInstrumentedTest329-347/440为19个Ignore/blocked=Unit；RecoveryVerifier11-20为8个Ignore/Unit；CandidateIsolation11-13同样Ignore/Unit。旧Ignore/空方法不算覆盖。",
+    "host": "现有run_archive_host_tests支持--filter并编译真实marker/transaction/Creator；新QA target必须链接真实QA及相应生产实现并显式宏，仅对该闭包启用。当前既有Host targets宏默认关，不能只运行它们就声称hook命中。",
+    "realSmb": "run_smb_real_host_fixture.sh已有owned本机Samba和真实smb_stream编译入口；计划需在允许的同脚本/test文件接QA头/宏和独立连接行为。仅本机结果，目标NAS READ+WRITE/共享语义仍NOT_RUN。",
+    "runner": "现runner120-122及155-158仍Run-BlockedSuite，152只是Capture-State；现有SelfTest只验证有限serial/-s。计划新增真实dispatch/parser、安装回读、逐字段比较和fake adb行为阴阳控制是必要实现，没有把旧selftest当完整门。",
+    "build": "fresh NDK隔离目录复制当前main源，现脚本304只复制qa_seam.cpp；头复制与新入口扫描在白名单内可补，不必改Gradle或Android.mk。必须核当前第一方输入、第三方摘要、app/test签名和唯一universal，不借旧Native。",
+    "tdd": "新增接口缺失的编译准备不得当业务RED；missing/unavailable本来已正确，不强造缺陷求RED。每组真实行为、边界拒绝、零越界副作用和当前方法身份多重集要求合理。",
+    "notRun": [
+      "任何业务/Host/JVM测试",
+      "任何脚本selftest或动态解析器",
+      "Gradle/NDK/APK构建",
+      "ADB或端口探针",
+      "设备/真实NAS/第二客户端动作",
+      "Git/CodeGraph/LSP"
+    ],
+    "performed": [
+      "只读源码与文档检索",
+      "计划SHA-256及sourceBindings字节/hash核对",
+      "指定审核JSON的写入与可解析性/最终摘要完整性核对"
+    ],
+    "limitations": "没有以本轮静态审查证明网络权限结果、7zip实际回调/线程、目标phase真实命中、Android进程死亡恢复、隔离扫描通过、设备sharing violation或最终产品行为。它们均须按后续冻结组实测。"
+  },
+  "truthfulState": {
+    "softwareImplementation": "NOT_IMPLEMENTED_BY_THIS_REVIEW",
+    "newFreeze": "NOT_CREATED",
+    "C5Admission": "NOT_GRANTED",
+    "tests": "NOT_RUN",
+    "builds": "NOT_RUN",
+    "device": "NOT_RUN_NOT_DISPATCHED",
+    "appMarkdownAgentsDeviceNasGitGraphChanges": "NONE_BY_THIS_REVIEW",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "BLOCKED_NOT_COMPLETED",
+    "FINAL": "BLOCKED_NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "reviewAtUtc": "2026-10-21T13:24:46.6043746Z",
+  "sourceBindings": [
+    {
+      "path": "AGENTS.md",
+      "planSha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+      "planBytes": 15044,
+      "observedSha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84",
+      "observedBytes": 15044,
+      "matchesPlan": true
+    },
+    {
+      "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+      "planSha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1",
+      "planBytes": 45170,
+      "observedSha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1",
+      "observedBytes": 45170,
+      "matchesPlan": true
+    },
+    {
+      "path": "docs/PROJECT-AGENT-OVERLAY.md",
+      "planSha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0",
+      "planBytes": 3386,
+      "observedSha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0",
+      "observedBytes": 3386,
+      "matchesPlan": true
+    },
+    {
+      "path": "docs/PROJECT-PROGRESS.md",
+      "planSha256": "187FCAE084EB49FFBC897F2C1A9D80B0E615DD7EC5C282ABE8171A6989CB70D1",
+      "planBytes": 263887,
+      "observedSha256": "E5040544D3EEF4741286765CE206CAE89CE679FC1552EC90FECC3C4B5C8F78C8",
+      "observedBytes": 267202,
+      "matchesPlan": false
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+      "planSha256": "45A27A55D92642A9858EEB8B94144779BF304C80AA97555C6BDF942D9BC2EEA4",
+      "planBytes": 63917,
+      "observedSha256": "38046B3A9B7E4BC25147A5AA1C8F5F82D247A04CE8671A361F7E29F1750E5AA4",
+      "observedBytes": 70179,
+      "matchesPlan": false
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-19-s2-fault-matrix-supplement-plan.md",
+      "planSha256": "A4674698FF4EB02718F8BE8531B6B7ED79EB8E260FB22F2468166BF32182A18B",
+      "planBytes": 20987,
+      "observedSha256": "A4674698FF4EB02718F8BE8531B6B7ED79EB8E260FB22F2468166BF32182A18B",
+      "observedBytes": 20987,
+      "matchesPlan": true
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-18-recovery-startup-remediation-plan.md",
+      "planSha256": "E174E4D73883E9C4051F81B41D70320A7836F9C5ED2A9C4F246700F3E2849261",
+      "planBytes": 13314,
+      "observedSha256": "E174E4D73883E9C4051F81B41D70320A7836F9C5ED2A9C4F246700F3E2849261",
+      "observedBytes": 13314,
+      "matchesPlan": true
+    },
+    {
+      "path": "docs/superpowers/specs/2026-08-05-smb-7z-compress-text-editor-design.md",
+      "planSha256": "AFFF992196F44B27BA4EEB3C60F272FA2B1190282AE5A140CAE761B51EF7AA69",
+      "planBytes": 45110,
+      "observedSha256": "AFFF992196F44B27BA4EEB3C60F272FA2B1190282AE5A140CAE761B51EF7AA69",
+      "observedBytes": 45110,
+      "matchesPlan": true
+    },
+    {
+      "path": "docs/superpowers/plans/2026-08-05-smb-7z-compress-test-plan.md",
+      "planSha256": "03A687F088D888C38D4E949AC83F0C7B376A11DE751805D107C4A6D110188CFA",
+      "planBytes": 74020,
+      "observedSha256": "03A687F088D888C38D4E949AC83F0C7B376A11DE751805D107C4A6D110188CFA",
+      "observedBytes": 74020,
+      "matchesPlan": true
+    },
+    {
+      "path": "tmp/data/delivery-20261021/remaining-local-software-inventory-v1.json",
+      "planSha256": "ED0C856507395E7130FCCF324C62806004C58059680D9D6461628DC395F63B44",
+      "planBytes": 12413,
+      "observedSha256": "ED0C856507395E7130FCCF324C62806004C58059680D9D6461628DC395F63B44",
+      "observedBytes": 12413,
+      "matchesPlan": true
+    },
+    {
+      "path": "tmp/data/delivery-20261021/local-completion-plan/plan-v2.json",
+      "planSha256": "BF7AC6664BE77AF98859F27DC961A97E2F45F936C39C9A4740EAC491D7EDD2D9",
+      "planBytes": 29522,
+      "observedSha256": "BF7AC6664BE77AF98859F27DC961A97E2F45F936C39C9A4740EAC491D7EDD2D9",
+      "observedBytes": 29522,
+      "matchesPlan": true
+    },
+    {
+      "path": "tmp/data/delivery-20261021/local-completion-plan/local-c4-c5-freeze-v2.json",
+      "planSha256": "B908BF892E1A62C354D04C4AB9E31DC8350700F99A30AD9E579F22581FB22D35",
+      "planBytes": 1392,
+      "observedSha256": "B908BF892E1A62C354D04C4AB9E31DC8350700F99A30AD9E579F22581FB22D35",
+      "observedBytes": 1392,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/ArchiveFaultInjectionInstrumentedTest.kt",
+      "planSha256": "97CCEA33F3FB737C65529B0FB5C4B1D6ECAFF151FFC3D1C38FB75326F113DA06",
+      "planBytes": 29243,
+      "observedSha256": "97CCEA33F3FB737C65529B0FB5C4B1D6ECAFF151FFC3D1C38FB75326F113DA06",
+      "observedBytes": 29243,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/ArchiveRecoveryVerifierInstrumentedTest.kt",
+      "planSha256": "34CCA74D7E08F7F612F59B2270CA8D6122CFA4D81BEBC2EF3FD02B206DFE897C",
+      "planBytes": 1082,
+      "observedSha256": "34CCA74D7E08F7F612F59B2270CA8D6122CFA4D81BEBC2EF3FD02B206DFE897C",
+      "observedBytes": 1082,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/CandidateSeamIsolationInstrumentedTest.kt",
+      "planSha256": "D96048A8716CFCFCF83EEF52A93F26AA6DED0049958EE7BC611E235807A3A414",
+      "planBytes": 479,
+      "observedSha256": "D96048A8716CFCFCF83EEF52A93F26AA6DED0049958EE7BC611E235807A3A414",
+      "observedBytes": 479,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVLib.kt",
+      "planSha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+      "planBytes": 13677,
+      "observedSha256": "10E7620041C7EEB0F5423D18ABEAFEB66AC9C9FEF57B4E76667196BDAFDA1570",
+      "observedBytes": 13677,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbNative.kt",
+      "planSha256": "4D136E13BA83AE476DC14570425C76DB3152ECBFEF7F3EFA4A9C04E660ACA82E",
+      "planBytes": 18432,
+      "observedSha256": "4D136E13BA83AE476DC14570425C76DB3152ECBFEF7F3EFA4A9C04E660ACA82E",
+      "observedBytes": 18432,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryRegistry.kt",
+      "planSha256": "89A8FBC60DCDA72D6EEDB672A3514C818F24870B12C06271260A7BC78012D3D4",
+      "planBytes": 30469,
+      "observedSha256": "89A8FBC60DCDA72D6EEDB672A3514C818F24870B12C06271260A7BC78012D3D4",
+      "observedBytes": 30469,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt",
+      "planSha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "planBytes": 72800,
+      "observedSha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+      "observedBytes": 72800,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt",
+      "planSha256": "31683307AB59708E2054016F82167E901C81F0649670EF777C6031A36178098C",
+      "planBytes": 5814,
+      "observedSha256": "31683307AB59708E2054016F82167E901C81F0649670EF777C6031A36178098C",
+      "observedBytes": 5814,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveCompressionExecutor.kt",
+      "planSha256": "56CD21347443567040D2391C42D93A0643439288A1F00FE2632464F476EA9E1A",
+      "planBytes": 7978,
+      "observedSha256": "56CD21347443567040D2391C42D93A0643439288A1F00FE2632464F476EA9E1A",
+      "observedBytes": 7978,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt",
+      "planSha256": "20B50B2C50CB6D9EE652C3866EF61C7BF9A77ECDFD13CF7E2D7C972A5DD15289",
+      "planBytes": 3023,
+      "observedSha256": "20B50B2C50CB6D9EE652C3866EF61C7BF9A77ECDFD13CF7E2D7C972A5DD15289",
+      "observedBytes": 3023,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/main.cpp",
+      "planSha256": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "planBytes": 117294,
+      "observedSha256": "6EBFF954677659381DF3D3D33E9CDF0F60A96879D72D4EA06C939D8581092645",
+      "observedBytes": 117294,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_stream.cpp",
+      "planSha256": "92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B",
+      "planBytes": 153491,
+      "observedSha256": "92301D1FAFB34183B5B0191F0247A9643569613D5BBD0C8417B6E94DD7EDCD8B",
+      "observedBytes": 153491,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_recovery_marker.cpp",
+      "planSha256": "2EA2A3E46E56AE325212D20152D274BA8154FB3431EBE06A52E6E2A757126EEA",
+      "planBytes": 44523,
+      "observedSha256": "2EA2A3E46E56AE325212D20152D274BA8154FB3431EBE06A52E6E2A757126EEA",
+      "observedBytes": 44523,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_volume_transaction.cpp",
+      "planSha256": "4AAC6695EEC873AB07056C327B9A0BE60844C269D4F4B516CCE27A91C4E5D3EF",
+      "planBytes": 18868,
+      "observedSha256": "4AAC6695EEC873AB07056C327B9A0BE60844C269D4F4B516CCE27A91C4E5D3EF",
+      "observedBytes": 18868,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_create.cpp",
+      "planSha256": "1E7EDFDFE539939105CDC84B58114D6F69A8FE81DD418645F2913CC667EFB6A2",
+      "planBytes": 25312,
+      "observedSha256": "1E7EDFDFE539939105CDC84B58114D6F69A8FE81DD418645F2913CC667EFB6A2",
+      "observedBytes": 25312,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_directory_handle_guard.cpp",
+      "planSha256": "8C0BDCB45A87512394073D40D679BDDB05D4919BEB3F7760DF7FC3AA9631186E",
+      "planBytes": 5299,
+      "observedSha256": "8C0BDCB45A87512394073D40D679BDDB05D4919BEB3F7760DF7FC3AA9631186E",
+      "observedBytes": 5299,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Android.mk",
+      "planSha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80",
+      "planBytes": 5356,
+      "observedSha256": "9EEA3FE6A1EA3C1C73A38530606CC5B993EE884DA3CA1DD896E66A0E04BF9D80",
+      "observedBytes": 5356,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/qa/jni/qa_seam.cpp",
+      "planSha256": "656F2C538BA12FCE36258A18FCB25A2B2936C398B107DC5F5901BD6E844E172F",
+      "planBytes": 153,
+      "observedSha256": "656F2C538BA12FCE36258A18FCB25A2B2936C398B107DC5F5901BD6E844E172F",
+      "observedBytes": 153,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/build.gradle",
+      "planSha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03",
+      "planBytes": 5345,
+      "observedSha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03",
+      "observedBytes": 5345,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+      "planSha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC",
+      "planBytes": 18062,
+      "observedSha256": "D2196E54810CEFB2BFD4944765F059F933B224F234A12070B9A7A5AF9DF37ABC",
+      "observedBytes": 18062,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1",
+      "planSha256": "9FF8EAEC964CC60FF130BF9ED252D3D3E6189E770FDF0A5DF38618D83D342090",
+      "planBytes": 6638,
+      "observedSha256": "9FF8EAEC964CC60FF130BF9ED252D3D3E6189E770FDF0A5DF38618D83D342090",
+      "observedBytes": 6638,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "planSha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D",
+      "planBytes": 8893,
+      "observedSha256": "BD7A277AE84B0123F5D018ABCF5D991E6FF94BDB7A141BD06A3D0791737D618D",
+      "observedBytes": 8893,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh",
+      "planSha256": "40CFCD6AA6B18DE43C4BB918CDBB17DCB2D7A7502587F73B8AC0ED704B53E491",
+      "planBytes": 5865,
+      "observedSha256": "40CFCD6AA6B18DE43C4BB918CDBB17DCB2D7A7502587F73B8AC0ED704B53E491",
+      "observedBytes": 5865,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+      "planSha256": "0EDEF220BD8361ECCE915CF573FECC614E73DDB23B73621C9B150F96DA128504",
+      "planBytes": 24677,
+      "observedSha256": "0EDEF220BD8361ECCE915CF573FECC614E73DDB23B73621C9B150F96DA128504",
+      "observedBytes": 24677,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_volume_transaction_test.cpp",
+      "planSha256": "B22B752B767AD3E4EDFACE622D6D64E627E4A950C69E5E59C2AB6FEFCC2FE94B",
+      "planBytes": 16543,
+      "observedSha256": "B22B752B767AD3E4EDFACE622D6D64E627E4A950C69E5E59C2AB6FEFCC2FE94B",
+      "observedBytes": 16543,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_compress_test.cpp",
+      "planSha256": "49C762BBE24961AE543028C403028F7A2F9B9420FD86C47D215679B8ABF9E4F0",
+      "planBytes": 12408,
+      "observedSha256": "49C762BBE24961AE543028C403028F7A2F9B9420FD86C47D215679B8ABF9E4F0",
+      "observedBytes": 12408,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/smb_stream_real_samba_test.cpp",
+      "planSha256": "92F596E129E0FB655F6541E3E197EB46F5D37E9FC4D66CFF1DE1A14F2E4567B7",
+      "planBytes": 4820,
+      "observedSha256": "92F596E129E0FB655F6541E3E197EB46F5D37E9FC4D66CFF1DE1A14F2E4567B7",
+      "observedBytes": 4820,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRecoveryServiceTest.kt",
+      "planSha256": "6A34D96D24A11C1B6D6C57186BF19318C194188CB6B11202D74D8558267B8E06",
+      "planBytes": 37938,
+      "observedSha256": "6A34D96D24A11C1B6D6C57186BF19318C194188CB6B11202D74D8558267B8E06",
+      "observedBytes": 37938,
+      "matchesPlan": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRecoveryRegistryTest.kt",
+      "planSha256": "879D1F9D590FEA298AC7F36278747764911321A98FAD5B47301F3A914A0265A0",
+      "planBytes": 5629,
+      "observedSha256": "879D1F9D590FEA298AC7F36278747764911321A98FAD5B47301F3A914A0265A0",
+      "observedBytes": 5629,
+      "matchesPlan": true
+    }
+  ],
+  "sourceBindingSummary": {
+    "count": 41,
+    "matching": 39,
+    "drift": 2,
+    "note": "正式文档并行收尾漂移单列；未来Freeze仍需再次绑定"
+  }
+}

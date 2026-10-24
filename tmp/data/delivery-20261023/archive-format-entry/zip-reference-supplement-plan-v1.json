@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "planId": "ARCHIVE-ZIP-REFERENCE-SUPPLEMENT-20261023-V1",
+  "date": "2026-10-23",
+  "status": "MINIMUM_ZIP_REFERENCE_DELTA_PENDING_AUTHOR_EXTERNAL_REVIEW_AND_ROOT_C4_NEW_FREEZE",
+  "author": {"task": "timeline_seek_completion_plan_sol61_xhigh_1023", "modelRequested": "gpt-6.1-sol xhigh", "role": "补充计划作者，不自审/签C4/Freeze"},
+  "revisionHistory": [{"version": "V1", "date": "2026-10-23", "change": "保全7za生成/参考首错；单卷改已核zip4j，增加仅固定AES256/STORE夹具的.NET完整字节交叉oracle，精确提出新副本EOCD字段修正。"}],
+  "authority": {
+    "onlyWriteNow": "tmp/data/delivery-20261023/archive-format-entry/zip-reference-supplement-plan-v1.json",
+    "allowedNow": "指定证据/固定夹具元数据/已核jar公开方法的只读检查；现有平台原语的无文件内存readiness；新增本JSON和一次解析。",
+    "forbiddenNow": "不写helper/app/tests/runner/MD，不生成/解密/修正ZIP或回读jar夹具，不下载/安装/构建/heavy/Git/设备/NAS；360候选未审不扩，RARLAB许可未确认不运行。",
+    "parentScope": "Issue26、已审archive-format-coverage/plan-v2.json及原C5；仅调整F-Z01/F-Z02工具/参考/输入派生，不扩大2ZIP+条件4RAR或生产功能。旧Freeze不自动授权本增量。"
+  },
+  "inputs": {
+    "basePlan": "tmp/data/delivery-20261021/archive-format-coverage/plan-v2.json",
+    "oldFreeze": "tmp/data/delivery-20261023/archive-format-entry/local-c5-freeze-v1.json",
+    "referenceAdmission": "tmp/data/delivery-20261021/archive-format-coverage/runs/g0-g3-reference-01/reference-admission-v1.json",
+    "failedEvidenceRoot": "tmp/data/delivery-20261021/archive-format-coverage/runs/g0-g3-reference-01",
+    "plaintextManifest": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/plaintext-manifest.json"
+  },
+  "composition": {
+    "algorithm": "只读basePlan，按operations顺序应用RFC6902 add/replace到内存，不写effective或旧计划。未列路径继承原V2；新增executionAfterExternalReviewFreeze.zipReferenceOverride只对F-Z01/F-Z02优先替代旧sequence中的7za生成/参考要求，RAR与其它门完整保留。本文件其余设计/只读事实及门是该override的明确组成。",
+    "preservation": "g0-g3-reference-01、原PrepareSplitZip.java、全部原卷/原plaintext/旧manifest不修改。新结果只在新run并列记账，不改旧失败或把其状态回填PASS。"
+  },
+  "observedFacts": {
+    "F-Z01": "7za26.01生成exit2，参数错误，无归档；不继续试参数/改密码/生成ASCII替代。",
+    "F-Z02": "已核zip4j2.11.5生成exit0；7za列出Multivolume+及3卷，t对3entry均Wrong password/exit2，x按首错未运行。静态CP_ACP解释仍仅候选，不等于已绑定外部7za源码或生产bug。",
+    "jarIdentityFromActualAdmission": {"path": "D:/Dev/redroid-player-fixture-tools/zip4j/2.11.5/zip4j-2.11.5.jar", "bytes": 210027, "sha256": "fee9a941f286166d4a19719d818f20e9f3addb3cbd7291c08b67f0e0ce75a9fd", "officialSha1Matched": true, "officialSha256": "原取得记录为HTTP404_NOT_PUBLISHED；本轮不重取/hash"},
+    "existingFZ02Volumes": [
+      {"name": "native.z01", "bytes": 65512, "sha256": "7c4bd9bcbcccbe5a57cbe44abc88499d3581b03e5a1cf7b054e9b64c5f29feb5"},
+      {"name": "native.z02", "bytes": 65536, "sha256": "01a5412a81a9b0a12dac92916bd934ab1e4ae17c971acb81ff297fa3ddcb973b"},
+      {"name": "native.zip", "bytes": 33279, "sha256": "675e79bbef87503c57d294069e1215125ef6f64be9233d9d472d84cc8f45020c"}
+    ],
+    "boundedFZ02MetadataRead": "首卷504B0708；3个普通文件、无目录；central/local flags均0x0801、method99、AES extra=0x9901/version2/vendorAE/strength3/actualMethod0；无data descriptor、无ZIP64；3条local header均startDisk0，offset为4/108/186。中文名UTF8hex=E4B8ADE696872E747874。此为静态格式事实，不是解密/参考PASS。",
+    "crcMeaning": "实际是AE-2，3条ZIP CRC字段均0符合其约定；不把0当已验明文CRC，仍须独立计算完整明文CRC并核前置oracle。",
+    "eocdIssue": "末卷EOCD在33257，disk=2、cdStartDisk=2、entriesOnThisDisk=0、totalEntries=3、cdSize=200、cdOffset=33057、commentLen=0；200 bytes实际是全部3条CD记录且全在disk2。APPNOTE4.4.21定义本盘CD条数，故不能静默把0算规范正确。"
+  },
+  "readinessThisRound": {
+    "platform": "PowerShell7.6.4、.NET10.0.10；不需要安装crypto包/运行库。",
+    "tinyInMemoryChecks": {"Aes256EcbProvider": "System.Security.Cryptography.AesImplementation", "AES256_standard_block_vector": "MATCH", "PBKDF2_HMAC_SHA1_RFC6070_c1_vector": "MATCH", "HMAC_SHA1_RFC2202_case1_vector": "MATCH"},
+    "crc": "System.IO.Hashing.Crc32类型本环境不可用，不加NuGet。后续窄校验器使用小型CRC32表循环，并以123456789→CBF43926、空bytes→0及前置JDK java.util.zip.CRC32逐项交叉核；不实现AES/SHA/PBKDF2本体。",
+    "existingJarApi": "仅javap读取已核jar类声明：ZipFile.addFiles(List,ZipParameters)、extractAll、getFileHeaders、setCharset、setUseUtf8CharsetForPasswords以及ZipParameters.setAesVersion和AesVersion.TWO均存在。没有运行zip4j生成/读archive。",
+    "limit": "只证平台原语/公开接口和当前固定元数据就绪；没有运行ZIP交叉oracle、生成/派生新输入或取得fixture/产品PASS。"
+  },
+  "operations": [
+    {"op": "replace", "path": "/zipPreparation/F_Z01", "value": {"tool": "同一已核zip4j2.11.5单jar+既有JDK21", "helper": "tools/PrepareZipReference.java的新createSingle分支", "futureCall": "cwd=原shared-zip-payload，ZipFile(newOwnedSingleZip,原中文char[])，显式setCharset(UTF8)、setUseUtf8CharsetForPasswords(true)，ZipParameters STORE/encryptFiles/AES256/AesVersion.TWO，再addFiles固定中文.txt、empty.bin、binary.bin；只创建单卷，不调用split writer。", "reference": "必须同时通过独立只读.NET窄oracle、同jar真实extractAll和生成前自有完整bytes；不再要求/重试7za，本补充链不得只有生成器自读。"}},
+    {"op": "replace", "path": "/zipPreparation/F_Z02/reference", "value": "原zip4j三卷保不变并保原7za失败；有本盘CD计数字段矛盾，原件只作真实兼容诊断，不准静默规范化成PASS。新Freeze若接纳本计划的精确EOCD派生副本，按新身份对派生三卷运行独立只读.NET oracle和同jarextractAll，核生成前完整plaintext、目录/CRC/UTF8密码/AES认证和全部disk身份。派生件结果不代表未修改原件通过。"},
+    {"op": "replace", "path": "/zipPreparation/F_Z02/afterGeneration", "value": "原生成现场已存在，本案不重生成或再试7za。旧卷、旧命令/错误/manifest保全；仅可在新Root run按下述EOCD定位/0→3规则派生，不改jar、第三方或生产。新输入由Root独立准入后才能用于两tests。"},
+    {"op": "add", "path": "/exactFutureLocalWrites/ownedPreparationHelpers/-", "value": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/PrepareZipReference.java"},
+    {"op": "add", "path": "/exactFutureLocalWrites/ownedPreparationHelpers/-", "value": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/verify_zip_aes_fixture.ps1"},
+    {"op": "add", "path": "/exactFutureLocalWrites/fixtureAndRunDirectories/-", "value": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/<Root-approved-unique-run-id>/zip-reference"},
+    {"op": "add", "path": "/executionAfterExternalReviewFreeze/zipReferenceOverride", "value": "F-Z01/F-Z02仅按本补充newPipeline和independentOracle准入；F-Z02另须eocdDerivedFixture精确新源身份。旧sequence中的7za生成/t/x不再是这两项参考门，失败原证据完整保留。其它来源、RAR、tests-only、单writer/heavy、Host全回归及设备/发布门不变。"}
+  ],
+  "eocdDerivedFixture": {
+    "rootDirection": "Root已同意把精确合规派生副本列为补充候选；仅技术方向，尚非独审/C4/Freeze或实施授权。",
+    "input": "现F-Z02/raw/native.z01、native.z02、native.zip的上述完整身份；新Root run生成F-Z02/derived-raw/同名3卷。",
+    "producerSeparation": "由PrepareZipReference.java的显式deriveFixedSplit分支只作此固定记录修正；独立.NET verifier只读、绝不修输入或自动重试。来源账写zip4j原始生成+第一方EOCD字段派生，不能仍标未经修改的zip4j原包。",
+    "uniqueLocatorAndPreconditions": "先绑定全部原卷size/hash且拒同名输出；末卷长度33279、唯一合法EOF EOCD位于len-22=33257、签名PK0506且commentLen0，cdStartDisk2、offset33057、size200，CD终点恰EOCD起点；独立遍历得到正好3条完整CD、都在disk2、总数3。本例无ZIP64/SFX/额外comment/data descriptor；任一前提不符即停，不扫描到另一个相似magic后继续修。",
+    "onlyChange": "新副本末卷EOCD+8的2-byte小端entriesOnThisDisk字段，即末卷offset33265..33266，从0000写0300；实际改变仅offset33265。第一/二卷逐byte同原，末卷除该字段外逐byte同原，长度/全部偏移/盐/密文/MAC保持不变。单独新manifest/hash并记录before/after字段及唯一差异，不把3写到totalEntries或CD startDisk字段。",
+    "admission": "独立oracle必须拒绝原0计数的规范准入，并用实际各disk上的CD记录位置重新求计数，验派生值3。派生件crypto和全bytes也必须通过；不能因只改2-byte就免验。若此规则不能获独审/Root接纳，F-Z02保持NOT_ADMITTED，不以放松规则或重新生成掩盖。"
+  },
+  "independentOracle": {
+    "narrowProfile": "一个小型owned只读PowerShell校验器，仅本两组普通三文件、AE-2/AES256/STORE、单卷或已绑定三原生卷、无ZIP64/descriptor/comment/SFX/中央目录加密。不是通用ZIP reader/writer、生产依赖或任意路径解压器；遇表外结构直接NOT_ADMITTED，不自动扩实现。",
+    "isolation": "只调用.NET公开AES/PBKDF2/HMAC/SHA原语及标准二进制读取，独立解析本固定profile；不加载jar/7zip/Bridge/其crypto或共享其解析函数，不抄其AES实现。Windows已有平台原语满足，不装包。",
+    "topologyAndPaths": "从规范末卷唯一EOCD读取全部disk/count/size/offset，按每卷实际长度和diskNumber+diskRelativeOffset定位CD/local/data；首卷65512不能假定65536。支持本大entry密文跨三卷的分段读取，保首卷spanning marker原位；不合卷重命名、不写joined.zip。逐CD记录核归属disk和本盘/总计数、范围不越界/重叠/漏字节；local和CD的name/flags/method/AES extra/size/CRC一致。header记录不跨disk；CD目录区可逐记录过disk，记录所在disk决定计数，不能用文件local-start-disk代替。当前CD实际全在末卷，不能宣称已覆盖目录跨卷动态样本。",
+    "entrySet": "严格UTF8解码名并核原字节（中文.txt=E4B8ADE696872E747874），exact三普通文件且目录集合为空；拒绝额外项、路径跳转、链接/目录属性或冲突。名称UTF8 bit11不声明密码编码；密码明确使用测试密码甲的15 UTF8 bytes E6B58BE8AF95E5AF86E7A081E794B2，不走ACP/规范化/编码fallback。",
+    "aesAuthentication": "核method99、extra9901/AE/version2/strength3/actualMethod0及加密flag；每entry从16-byte盐、2-byte verifier、全密文和10-byte认证值切分，size含28-byte开销。用平台PBKDF2-HMAC-SHA1/1000输出66bytes，依序32-byte AES key/32-byte MAC key/2-byte verifier；verifier匹配不足以成功，必须全密文HMAC-SHA1前10bytes匹配。空文件也验盐/verifier/HMAC，不跳过。",
+    "aesBytes": "通过认证后用平台AES-256 ECB/NoPadding加密计数块生成CTR keystream：每entry从1开始、低32bit小端，余12bytes为0，16-byte块，末块按真实长度截取；本数据远低于计数回绕。该映射按固定上游公开实现核对，作为格式事实记录，不调用该实现。逐byte XOR全密文得到STORE明文，核长度、全部bytes、SHA256与前置原plaintext完全相同，不能只抽样/比MAC。",
+    "crcAndDirectory": "AE-2 local/CD CRC应0，不谎称与非空明文CRC相等；独立对完整明文算IEEE CRC32，核前置JDK标准CRC32和原bytes，三项含零长度。核全部文件集合/无目录/无多余结果；本fixture不证明任意嵌套目录或AE-1支持。",
+    "output": "只在新run写每entry的身份/flags/AES/size/认证/完整bytes比较/CRC/SHA和disk范围报告，可全程内存解密而不解压任意路径；不会修改archive。jar回读另在新reference-zip4j目录产真实文件，全文再比原plaintext。"
+  },
+  "independenceAndLimits": {
+    "ledgers": ["GENERATOR：zip4j单卷或既有三卷生成；F-Z02字段派生是另记第一方步骤", "SAME_JAR_READBACK：同zip4j按原中文密码extractAll，非第二供应商/独立解密实现", "CROSS_ORACLE：自有固定格式解析+.NET密码原语与完整自有plaintext，独立于被测7zip SDK/Bridge", "PRODUCT：准入后真实SDK/Bridge完整阴阳结果，不能由前3账代签"],
+    "whyAcceptableCandidate": "同jar自读单独不够；现加平台不同密码实现、独立disk/目录解析及生成前确定的全部原bytes，能把错误密码编码/密文/认证/偏移与同jar共同错误分开检查。该证据只覆盖两固定profile，不能称全ZIP互操作或双供应商ZIP库。",
+    "counterLayoutSourceLimit": "nonce的具体小端布局另核固定zip4j作者源码；因此不声称格式知识完全来自不同供应商，但.NET不执行或复制jar密码实现，最终expected来自归档前自有bytes，不靠解压结果自证。"
+  },
+  "newPipeline": [
+    "作者外独审本delta，重点攻击EOCD字段语义/唯一定位、全disk offset/目录过盘计数、UTF8密码和完整认证；Root C4/新Freeze精确2helper/run/source后，交唯一writer及资源窗。旧日志、工具cache、plain/raw不改。",
+    "新helper先绑定工具与原三项plaintext，按配方/原SHA核完整bytes，写新oracle含JDK标准CRC32；原manifest无CRC不回写它。只有这些前置bytes定义expected。",
+    "F-Z01只用已核jar新addFiles生成single.zip；F-Z02按获准精确规则新派生，保旧未改三卷兼容诊断。各新输出CreateNew和新身份，不能改变旧run结论。",
+    "先验证校验器原语/CRC已知答案、真实原0计数拒绝与新派生字段关系；再对正例运行只读.NET全认证/全bytes和同jar完整readback。两者都通过且源保护/完整目录一致，才交Root新的ZIP reference-admission。任何一项失败保首错停对应链，不修生产、不再试7za/换密码。",
+    "校验器自身须有小量有区分力的clone控制：一处密文或MAC位变更应在认证处失败；错中文密码拒绝；CD/local名/offset/disk计数冲突拒绝；缺/错序卷拒绝。为检验实际解析/认证，标记已知突变clone身份而不只靠baseline hash早退；不把clone当产品正例或修改oracle/原卷。",
+    "Root接纳合法新输入后仅在原两tests文件接当前真实Archive7zipBridge inspect→extract，先正确中文密码全bytes/CRC/路径阳性，再沿V2原有无/错密码、缺/损卷、取消/冲突/foreign保护和完整相关Host回归。若合法输入下SDK仍错误，记最小生产Finding，另审Freeze；本补充不改Bridge/密码处理/稳定错误码。",
+    "作者外代码/fixture/报告审核后Root有限接纳。JNI/QA/JVM/Debug按实际改动范围、当前源/包绑定及独立设备/人工/Release门照旧；不以工具readiness、reference或派生件通过冒产品/原件PASS。"
+  ],
+  "futureExactWriteQualification": {
+    "newHelpers": ["E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/PrepareZipReference.java", "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/verify_zip_aes_fixture.ps1"],
+    "newRunContents": "新zip-reference run的payload-oracle/tool-source/命令原始stdout-stderr-exit、F-Z01/raw/single.zip、F-Z02/derived-raw/同名3卷、各reference-zip4j/受控oracle-clones/报告及新reference-admission；全部已解析绝对owned根且CreateNew，不覆盖未知WIP。",
+    "existingTestsOnlyLater": ["github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp", "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh"],
+    "noOtherSource": "不改原PrepareSplitZip.java/旧证据/既有卷/生产/第三方/MD，不写原run或默认打包产物；两tests路径虽已Freeze，新输入仍须本补充门。"
+  },
+  "sources": [
+    {"url": "https://www.winzip.com/en/support/aes-encryption/", "use": "AE-2、AES extra、盐/verifier/认证、PBKDF2和CRC语义"},
+    {"url": "https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT", "use": "4.3.16/4.4.13/4.4.16/4.4.19-24及8节：disk offset、EOCD计数和分卷目录边界；仅引用，不复制全文"},
+    {"url": "https://raw.githubusercontent.com/srikanth-lingala/zip4j/8e2b74980b0f12a6fe6a4a8cdbfed626782a15c8/src/main/java/net/lingala/zip4j/crypto/AESEncrypter.java", "use": "nonce从1开始、块XOR与密文认证，非App SDK实现"},
+    {"url": "https://raw.githubusercontent.com/srikanth-lingala/zip4j/8e2b74980b0f12a6fe6a4a8cdbfed626782a15c8/src/main/java/net/lingala/zip4j/crypto/AesCipherUtil.java", "use": "具体小端计数布局与key切分；tag源码不是jar可重复构建证明"},
+    {"url": "https://www.rfc-editor.org/rfc/rfc6070", "use": "PBKDF2原语readiness向量"},
+    {"url": "https://www.rfc-editor.org/rfc/rfc2202", "use": "HMAC-SHA1原语readiness向量"}
+  ],
+  "resourcesAndRollback": {
+    "resources": "沿Root主线优先和一次一个制备/Host/Gradle重任务；执行前Win/WSL各可用内存>=4GiB、D>=10GiB及项目盘空间/进程门。本固定数据<1MiB/组、每entry上限1MiB/3entry，crypto只用有界内存；每命令60秒/首错即停，不安装包或杀无关进程。",
+    "rollback": "拒绝补充则保旧失败/NOT_ADMITTED并继续独立RAR已准入批；未来只撤新增helper/新run引用和本补充两tests精确差异，保原卷/原源码/首错及他人WIP。无系统改动/真实媒体/SMB写入，不广泛删除或Git恢复。"
+  },
+  "currentExecution": {"newJsonOnly": true, "tinyPlatformPrimitiveReadiness": "MATCH_ONLY_NOT_FIXTURE_OR_PRODUCT_PASS", "jarPublicApiAndFZ02MetadataReadOnly": true, "zipGenerationDerivationDecryptionJarReadback": "NOT_RUN", "helperAppTestsRunnerMdWrites": 0, "downloadInstallBuildHeavyGitDeviceNas": "NOT_RUN", "jsonParse": "写后一次解析与7项delta路径/范围/身份自查，实际结果另报"},
+  "independentPlanReview": "PENDING_AUTHOR_EXTERNAL_REVIEW",
+  "implementationAdmission": false,
+  "c4Signed": false,
+  "newFreezeCreated": false,
+  "F-Z01": "OLD_GENERATOR_FAILED_NEW_REFERENCE_NOT_RUN",
+  "F-Z02": "ORIGINAL_NOT_ADMITTED_DERIVED_CANDIDATE_NOT_CREATED",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED_FOR_THIS_ZIP_INPUT_SUPPLEMENT"
+}

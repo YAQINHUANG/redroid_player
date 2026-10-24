@@ -1,0 +1,64 @@
+{
+  "status": "READ_ONLY_PREPARED_NOT_ADMITTED",
+  "planSha256": "C247CEBE07F789D73993FF5072314CC57901D71A1FEE3C24E6508A4FB57A4EB1",
+  "reviewSha256": "57EEF461E72FBB157FE3DBC7FF96B4A82C8BAF093AF791A6098D0FAD2BB5A4DD",
+  "beforeManifestSha256": "9974D28EE47E90334D47D4D0F52AC37EFA95D7462E4449445FCECD418B02F9B6",
+  "beforeBindingsMatch": true,
+  "repoCurrentSha256": "C2729595E65E7FFA96EDFA5A5993BA13215B553EFD4EB5592751BF02A06A48FF",
+  "tests": [
+    {
+      "path": "github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp",
+      "exists": true,
+      "sha256": "7E622D47D1410AA22F113B79FA8BB8EC2F8AC59BBD7153D0CC49FBCFE7A7CB02"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+      "exists": true,
+      "sha256": "0EDEF220BD8361ECCE915CF573FECC614E73DDB23B73621C9B150F96DA128504"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt",
+      "exists": true,
+      "sha256": "E696D24AD1F40B964BAAAA0A56EE601B3302254F5EBDF706E0F2BCAD06D0DCFE"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt",
+      "exists": true,
+      "sha256": "6E51885C4FDBE1123DD77243A10BD12B5CC793DE60A91841D9459B7D6043CCC1"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt",
+      "exists": true,
+      "sha256": "6709C23D691BB366AAB9C3FED6447D2A66B304DABE0D56D25881794503F6046F"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTextRecoveryTest.kt",
+      "exists": false,
+      "sha256": null
+    }
+  ],
+  "baselineJvmSelector": "is.xyz.mpv.text.*",
+  "baselineJvmExistingClasses": 7,
+  "baselineNativeTargets": [
+    "smb_text_file",
+    "archive_recovery_marker"
+  ],
+  "stage0": "Real owned registry begin/register; lock recovery-registry.lock using FileChannel+FileLock; remove=FILE_IN_USE; finally release/close; load=OK and token retained; remove=OK then NOT_FOUND. Fixture failure is not business RED.",
+  "firstBehaviorBatch": [
+    "Coordinator K01/K02 single effective expected and force=null",
+    "Repository R01/R02 actual Registry marker digest/wire mapping",
+    "Native shared object bound handles, unique identity; original A reappears rejection then persistent absence"
+  ],
+  "helperReuse": {
+    "sourcePackage": "root-directory-identity/package_source.ps1; fresh S4 manifest/ZIP, actual file count including new test; no old1926/hash hardcode",
+    "jvm": "new owned copy of approved run_jvm.py; S4 namespace/selectors; QA task and no-config-cache; isolated HOME/TMP/Gradle/Robolectric; exact source and XML guard",
+    "native": "new owned copy of existing host orchestration; only S4 target ledger, immutable runner93B4; full later requires exact V2 two-header realpath mapping",
+    "build": "only after later gate: approved v3 observation and main17/test1 typed verification, replace Raw literals with current S4 manifest and actual fresh NDK output"
+  },
+  "noSourceOrTestChanges": true,
+  "heavyRun": "NOT_RUN",
+  "stage0Run": "NOT_RUN",
+  "businessRed": "NOT_RUN",
+  "gitDevicesGraph": "NOT_RUN",
+  "gate": "WAIT_ROOT_C4_AND_RAW_FINAL_DOCUMENT_GATE"
+}

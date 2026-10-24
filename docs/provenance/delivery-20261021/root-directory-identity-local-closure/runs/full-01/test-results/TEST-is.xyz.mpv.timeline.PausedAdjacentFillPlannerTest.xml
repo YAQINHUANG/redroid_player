@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:28:24.710Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="pick_playheadEmptyFirst" classname="is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest" time="0.0"/>
+  <testcase name="pick_emptyWhenAllCached" classname="is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest" time="0.0"/>
+  <testcase name="pick_whenPlayheadCached_capsThreeNeighbors" classname="is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest" time="0.001"/>
+  <testcase name="pick_highMax_fillsAllEmptyVisibleAlternating" classname="is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest" time="0.0"/>
+  <testcase name="pick_skipsCachedAndCapsAtMax" classname="is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

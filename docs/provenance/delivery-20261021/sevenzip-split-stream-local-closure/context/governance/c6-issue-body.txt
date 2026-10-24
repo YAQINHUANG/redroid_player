@@ -1,0 +1,22 @@
+冻结范围：X-7Z-SPLIT-STREAM-20261021-V1
+冻结引用：C5-7Z-SPLIT-STREAM-20261021-V1（C4C23D5B1A4DF0AC9A2F04D4E971C6797453B03CAF80BC1D3DFDEA4610810097）
+作者外方案审核：FDB7134C32258CC306D2E8456B0B61009A5B9A8B8BD239A87F25834994D0FDC8，0C/0R/0O；Local C4可实施、C5已冻结。
+
+## 问题与影响
+
+合法 raw `.7z.001` 分卷已被全部打开，但 7z handler 实际只收到首卷的物理流。多卷尾部目录越过首卷时，inspect 返回 `103 / ARCHIVE_EXTRACT_UNSUPPORTED_FORMAT`，正常分卷解压被阻断。本项为 P2，跟踪标识 `A-7Z-01_MULTIVOLUME_7Z_STREAM_SIZE`，对应本次独立审核中的 A-F01，不是历史覆盖授权问题 F-01。
+
+## 当前证据
+
+- 分支 `codex/tl-perf-01-stage1-20260903`，HEAD `32db9a0440f7a5ba237477dafdacb7399239a961` 加明确 WIP；Native Bridge 源文件 SHA-256 `F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4`。
+- `stage-a-run-03` 退出 1：7 PASS、1 FAIL、3 NOT_RUN；COPY、LZMA2、ASCII 密码、BMP 中文密码单卷及两个独立 reference 真解码通过。原始五卷 A-C03 inspect 期望 0、实际 103。
+- 无密五卷总长 32999，首卷 8192，nextHeader 位于 32813～32999；每卷串接字节与独立 reference 完全相同，头部 CRC 与真实参考解码均成立。参考成功只证明夹具有效，不算原始多卷通过。
+- 独立代码/测试/Finding 审核 SHA-256 `68436C294F15F5F6A678927F61A358C66DA60F29C0B62EEE864527EF99F41D9F`，测试与 runner 0 Critical/0 Required/0 Optional，真实产品 Required 已确认。
+- 可提交证据归档 `docs/provenance/delivery-20261021/archive-extraction-coverage/manifest.json`，SHA-256 `77D6B79EAF9F0C237FE0474A0A084006666D8A794DD00978AB8A59A5DBCE16FE`。此为本地已保存证据，须随后续 C8 提交推送后才成为远端可读文件。
+
+## 最小修复范围与验收
+
+本 Issue 在新独立 raw7z Native 流方案完成作者外审核与 Root C4/C5 后创建；C7 仍需 Root 显式交接唯一 writer 和测试源锁。复用已编译的 SDK `CMultiStream`，仅 Bridge cpp、必要的 Host-only header 探针及既有 archive_inspect_test.cpp；不修改 SDK、第三方仓、JNI wire、事务或其他格式回调。保留逐卷同对象句柄、完整快照、取消、稳定错误、目录与目标身份、no-replace 和回滚，不落盘拼卷。
+
+修复后运行原 11 A（含原始中文五卷与密码、坏卷负例）、真实流边界和相关完整 Native Host、相关 JVM、当前源码 NDK QA/无 seam Debug 及独立代码/文档门。首错停止，UNKNOWN/NOT_RUN 不计 PASS。后续真实 SMB/设备与完整产品、RC/Final 门单列，Issue 只按 C15 关闭。
+

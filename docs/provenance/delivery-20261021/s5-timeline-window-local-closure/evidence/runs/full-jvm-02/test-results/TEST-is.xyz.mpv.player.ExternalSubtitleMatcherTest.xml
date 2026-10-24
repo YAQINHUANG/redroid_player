@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.ExternalSubtitleMatcherTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-10-22T12:41:17.389Z" hostname="PC-Qin" time="0.466">
+  <properties/>
+  <testcase name="dedupe空已加载集合返回全部候选" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.009"/>
+  <testcase name="subAdd命令把语言后缀传给mpv轨道" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.002"/>
+  <testcase name="smbRepo为null时nassmb返回空" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.069"/>
+  <testcase name="nassmb目录列表含子目录时跳过" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.351"/>
+  <testcase name="file协议扫描同目录字幕文件" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.003"/>
+  <testcase name="dedupe全部已加载返回空" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.0"/>
+  <testcase name="nassmb同目录完全匹配优先于包含匹配" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.005"/>
+  <testcase name="nassmb无r前缀URI返回空" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.004"/>
+  <testcase name="绝对路径扫描同目录字幕文件" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.002"/>
+  <testcase name="nassmb扫描失败返回空不抛异常" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.005"/>
+  <testcase name="contentURI返回空不扫描" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.003"/>
+  <testcase name="dedupe保留候选顺序" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.0"/>
+  <testcase name="dedupe过滤掉已加载的外挂字幕URI" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.0"/>
+  <testcase name="无语言后缀的subAdd命令不伪造语言" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.001"/>
+  <testcase name="file协议文件不存在时返回空" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.002"/>
+  <testcase name="forced等修饰词不覆盖真实语言后缀" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.001"/>
+  <testcase name="短文件名不匹配无关字幕前缀" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.004"/>
+  <testcase name="nassmb支持ass_ssa_sub_vtt扩展名" classname="is.xyz.mpv.player.ExternalSubtitleMatcherTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

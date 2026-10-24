@@ -1,0 +1,11 @@
+{
+  "hostDFreeBytes": 17782173696,
+  "wsl": {
+    "memKiB": 15399288,
+    "diskFree": 968291246080,
+    "heavy": []
+  },
+  "windowsHeavy": [],
+  "utc": "2026-10-23T14:52:38.8453896+00:00",
+  "windowsFreeKiB": 8660224
+}

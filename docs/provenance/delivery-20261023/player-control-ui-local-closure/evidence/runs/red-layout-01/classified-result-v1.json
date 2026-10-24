@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "status": "REAL_ORIGINAL_SOURCE_LAYOUT_RED",
+  "run": "red-layout-01",
+  "freezeReference": "C5-PLAYER-CONTROL-UI-20261023-32db9a04-V1",
+  "counts": {
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "gradleExit": 1,
+  "rawHelperExit": 1,
+  "terminalExit": 1,
+  "sourceBinding": {
+    "sourceFiles": 1929,
+    "sourceBytes": 166352869,
+    "manifestSha256": "f2882658457570890345c67f7d5068e96fb30a1f7522da25fd2e2dcc2ddd17a8",
+    "packageSha256": "633696965abfb02c4f42323579cc16ca13c923702ecadba7732d679de9b533b2",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "originalSourceUnchanged": true,
+  "fourOriginalProductionInputs": [
+    {
+      "path": "github/mpv-android/app/src/main/res/layout/player.xml",
+      "sha256": "ecdc34884252be52009b5de3c9f257f9514672f1149ba7a12b06d25692af10dd",
+      "matchesC4Original": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/res/values/styles.xml",
+      "sha256": "b61e8ae97dd2bec683a735681f15e153f0aee3a4319ef4dcdc0406cd3eddf44c",
+      "matchesC4Original": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "sha256": "e38d9758ac086375c53df65287a261fba2cddd218ce7062878afb9b3177a6a2d",
+      "matchesC4Original": true
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+      "sha256": "e041931069110d962ba8d6d3d745fd59b0e6ababbceabd255424807059bf9c68",
+      "matchesC4Original": true
+    }
+  ],
+  "observed": {
+    "viewportPx": [
+      360,
+      800
+    ],
+    "density": 1.0,
+    "fontScale": 1.0,
+    "bottomControlsHeightPx": 192,
+    "seekHeightPx": 24,
+    "compactBudgetPx": 156,
+    "miniLocalTopBottom": [
+      80,
+      148
+    ],
+    "seekLocalTopBottom": [
+      152,
+      176
+    ],
+    "lastActualChild": "seekContainer"
+  },
+  "businessFailures": [
+    {
+      "test": "normalTimeline_isLastActualRowBelowSeekContainer",
+      "line": 33,
+      "finding": "mini is not the last actual normal control row"
+    },
+    {
+      "test": "normalControls_measuredHeightFitsCompactBudget",
+      "line": 47,
+      "finding": "measured normal controls 192px exceeds 132dp+24px=156px"
+    }
+  ],
+  "classification": "Two executed assertions on real PlayerBinding/View measure/layout; not compile/environment failures. Unattached real MPVView was confirmed before first failure.",
+  "stopped": "No production changes or GREEN/full regression/Debug started; Root notified for next writer handoff.",
+  "notRun": [
+    "draw RED",
+    "touch routing RED",
+    "R01 behavior RED",
+    "GREEN",
+    "full related",
+    "full QA",
+    "fresh Debug",
+    "device",
+    "Native",
+    "Git"
+  ],
+  "evidence": [
+    "command.json",
+    "failures.json",
+    "test-results/TEST-is.xyz.mpv.player.PlayerControlLayoutTest.xml",
+    "gradle.log",
+    "raw-helper-exit.json",
+    "source-before.json",
+    "source-original-after.json",
+    "original-source-validation.json"
+  ]
+}

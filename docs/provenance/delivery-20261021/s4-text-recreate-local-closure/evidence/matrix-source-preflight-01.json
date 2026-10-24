@@ -1,0 +1,26 @@
+[
+  {
+    "path": "github/mpv-android/app/src/test/cpp/smb_text_file_test.cpp",
+    "sha256": "8B7639FB853D3A7CCE240B721C94138929DB82DDACDE24BAEAE74538E6DF22A2"
+  },
+  {
+    "path": "github/mpv-android/app/src/test/cpp/archive_recovery_marker_test.cpp",
+    "sha256": "1154387C8D1039E681AB54A8EBFF733E3F981E7632A916C461145799D3FDFA64"
+  },
+  {
+    "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveCoordinatorTest.kt",
+    "sha256": "AB3EB891CF173DEEFBA3655EABB3808F892AA6EF0D0DCA14244ACD934F80A4CB"
+  },
+  {
+    "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextSaveOutcomeMapperTest.kt",
+    "sha256": "9FF211AC1BA1CEFD54EF7DE88EE87EDB33E2B8E568BCAC8AFA22B0CC50D65DAA"
+  },
+  {
+    "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextNativeWireTest.kt",
+    "sha256": "610691952F03CCCE5DD7225450E50A165890C07AF913E298375E80EDB9665A83"
+  },
+  {
+    "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTextRecoveryTest.kt",
+    "sha256": "8430D3AAF7B2F22308739622230EAF355B3C822FB25929E6DD3B25FA8CC7C4B2"
+  }
+]

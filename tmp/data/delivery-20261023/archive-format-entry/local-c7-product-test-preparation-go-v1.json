@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T14:38:28.792686+00:00",
+  "status": "GO_PRODUCT_TEST_CODE_PREPARATION_IN_TWO_OWNED_COPIES_ONLY",
+  "freezeReference": "C5-ARCHIVE-FORMAT-COVERAGE-20261023-32db9a04-V2",
+  "sourceAdmissions": [
+    "tmp/data/delivery-20261023/archive-format-entry/root-rar-source-admission-v1.json",
+    "tmp/data/delivery-20261023/archive-format-entry/root-zip-source-admission-v2.json"
+  ],
+  "writer": "zip_reference_sol61_medium_1023 gpt-6.1-sol medium",
+  "stagedTwoSources": [
+    {
+      "actualPath": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "stagedPath": "tmp\\data\\delivery-20261021\\archive-format-coverage\\runs\\product-tests-preparation-01\\source\\archive_inspect_test.cpp",
+      "baselineBytes": 112972,
+      "baselineSha256": "1d71c314ad5685c56237e0b73954f345c39ae76189ca2457d18969a5e1fbdb81"
+    },
+    {
+      "actualPath": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "stagedPath": "tmp\\data\\delivery-20261021\\archive-format-coverage\\runs\\product-tests-preparation-01\\source\\run_archive_host_tests.sh",
+      "baselineBytes": 9822,
+      "baselineSha256": "77f37d6954a4152411a16444748e19c30c1e887efa10d21a299e9e5376c0a813"
+    }
+  ],
+  "preparation": "在这2个owned tmp副本落实已冻真实Bridge/SDK测试和最小RAR链接/fixture输入，生成逐路径unified patch/源锁；不是新app源路径，不新增框架或依赖，不实现生产fix",
+  "actualRepositoryTwoPaths": "仍只读/未交接，G1 Medium独占实际runner与源码输入锁；不得应用patch或启动编译/Host/Gradle/NDK/Samba。准备好Root在G1安全边界精确核基线再交接应用/实际测试，不手覆可能已变的文件",
+  "tests": "先合法正例正确中文密码单卷/派生分盘ZIP、两RAR3与RAR5无密码控制完整bytes/CRC/目录，真实callback原卷不拼接；再原plan无错密码/缺坏卷/取消/冲突/foreign等；元数据plain且无密码可inspect不是密码被绕过，实际extract必须按冻结保密意图与字节保护。原始zip4j未改卷只兼容诊断，派生PASS不冒原件PASS。",
+  "limits": [
+    "只准备测试代码，不把未编译/未跑/缺符号/参考PASS当产品RED或GREEN",
+    "不改原CPP/runner/生产/第三方/MD/旧工具helper/旧样本/旧run/cache/设备/NAS/Git",
+    "原测试/断言/ASANUBSAN/Z7_ST/wholearchive/tee首错/QA target全部保，RAR只补现SDK Archive/Rar/*.cpp",
+    "中文RAR03/04仍无合法源，不编造/ASCII替代，不擅自运行RARLAB/360",
+    "后续实际Bridge合法输入失败则保首错/原件，报告具体finding另审Freeze，不偷修main"
+  ],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

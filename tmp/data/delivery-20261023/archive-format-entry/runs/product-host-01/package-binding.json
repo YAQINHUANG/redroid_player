@@ -1,0 +1,11 @@
+{
+  "sourceFiles": 1341,
+  "sourceBytes": 17074455,
+  "manifestSha256": "a70c9a0d53a352ce97cc071f9ee306e69368116059a8096110aae64d815e9d4d",
+  "packageSha256": "9774015cf62482ac73ce6510548599f4a2103b7875aa189e58b5ba61ab3a3d33",
+  "excluded": [
+    "github/mpv-android/app/src/main/obj"
+  ],
+  "allCurrentSource": false,
+  "scope": "当前Host实际JNI-SDK/cpp/QA/libmpv include与固定25输入行去重；非全app状态"
+}

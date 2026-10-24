@@ -1,0 +1,26 @@
+{
+  "utc": "2026-10-21T12:22:13.8178008Z",
+  "run": "related-01",
+  "exitCode": 1,
+  "counts": {
+    "skipped": 0,
+    "errors": 0,
+    "failures": 1,
+    "tests": 145
+  },
+  "classification": "FIXTURE_ROOT_INJECTION_CARDINALITY_ASSUMPTION",
+  "failure": "FileBrowserCompressionSubmissionTest.真实根目录压缩确认保留密码选项和原身份至Manager终态",
+  "line": 366,
+  "actualRawMessage": "expected:<[]> but was:<[, ]>",
+  "sourceWindowsUnchanged": true,
+  "sourcePackageUnchanged": true,
+  "sourceMirrorUnchanged": true,
+  "firstInjection": "Fixture Fragment initialization -> loadWithInitialPath -> loadCurrentDir -> repo.listDir -> ensureNativeRoot -> smbAddRoot",
+  "secondInjection": "real compression confirm -> captureDirectoryIdentity -> statWithResult -> ensureNativeRoot -> smbAddRoot",
+  "proposedChange": "Before beginEncrypted awaitDirectoryRow, snapshot initialSubpaths and assert exact listOf(subpath); after acceptance assert exact initialSubpaths + subpath. Preserve complete options/secret/identity/terminal assertions. Do not clear call list.",
+  "otherNewTestsReview": "No other injectedSubpaths assertion; Repo exact two calls already corrected; payload/task/request single assertions reflect separate ownership contracts.",
+  "nextRun": "NOT_STARTED_PENDING_ROOT_ADMISSION",
+  "full": "NOT_RUN",
+  "debug": "NOT_RUN",
+  "sourceWindow": "CLOSED_AFTER_TERMINAL_AND_WINDOWS_POST_HASH"
+}

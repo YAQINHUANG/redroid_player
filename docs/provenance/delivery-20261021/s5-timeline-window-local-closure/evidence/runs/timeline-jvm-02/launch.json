@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "python3",
+    "-u",
+    "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s5-timeline-window/run_s5_jvm_v2.py",
+    "timeline-jvm-02",
+    "is.xyz.mpv.timeline.*"
+  ],
+  "pid": 16,
+  "starttime": "234282",
+  "epoch": 1792672567.6567056
+}

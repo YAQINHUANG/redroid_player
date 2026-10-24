@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "D:\\Dev\\Tools\\7zip-extra\\x64\\7za.exe",
+    "l",
+    "-slt",
+    "-p测试密码甲",
+    "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\F-Z02\\raw\\native.zip"
+  ],
+  "cwd": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\fixtures\\F-Z02",
+  "temporaryDirectory": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\runs\\g0-g3-reference-01\\zip2\\tmp"
+}

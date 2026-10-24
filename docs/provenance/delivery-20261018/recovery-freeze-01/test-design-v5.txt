@@ -1,0 +1,85 @@
+恢复启动补充切片测试设计（只读准备，2026-10-18）
+
+设计历史：V1 初始宽清单；V2 对齐正式方案 draft V4，收敛精确路径、旧API行为RED、取消边界和R1门；V3 补足断言失败时的清理顺序、有界join和目录锁→配置Gate重取约束；V4 对齐draft V6旧ELF/DEX静态证据，固定RS-01未注册根返回有效JSON code=20，排除解析失败导致RED；V5 对齐draft V7及正式Web A的D1—D4必要修订，补同步addRoot取消、普通解密失败的会话fallback阳性控制、可信清退确认和批次停止边界。既往Astra预审仍仅归属原版本，不代表V5已审核。V1保留在本文末尾仅供追溯，其路径建议及未明确的取消承诺全部废弃，不可冻结、不可照其实施。
+
+V5 当前唯一有效测试候选（2026-10-18；对齐未冻结V7的必要修订）
+依据：docs/superpowers/plans/2026-10-18-recovery-startup-design-draft.md V7；该草案尚未冻结。DESIGN_ONLY；FREEZE_REFERENCE=pending；IMPLEMENTATION_SCOPE_X=NOT_CREATED；V5_ASTRA_REVIEW=NOT_RUN；V5_WEB_B_REVIEW=NOT_RUN；新增用例/RED/GREEN/回归/构建/R1均NOT_RUN；实际8笔运行轨迹UNKNOWN。正式Web A结论为CHANGES_REQUIRED，V7/V5是待独立审核的修订候选，不冒用V6/V4的旧预审。旧ELF与DEX静态链为未注册root→open 3→guard 20=RECOVERY_UNTRUSTED，字段code/residualPaths与Service匹配，Service仅0/3且空残留才进入清退；不能把该静态链当作实际8笔已发生的运行证据。
+
+精确候选修改清单（根仓相对路径）：
+生产仅 github/mpv-android/app/src/main/java/is/xyz/mpv/MpvApp.kt、github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt、github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt。
+测试仅新增 github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRecoveryServiceTest.kt。
+不改共享FakeNative；不新增MpvAppRecoveryStartupTest；不改SmbRecoveryRegistryTest/SmbRepositoryTest；不改Registry/Gate/Gradle/Native/第三方/设备脚本。已有测试只运行。所需条件超出清单先修订审核，不能静默扩围。
+
+组件构造与状态机：
+单新增测试文件内定义私有 SmbNative by FakeNative() 委托fake，覆盖addRoot/recover，使用线程安全事件日志与参数快照；recover若未注册根则明确拒绝，注册后才可按配置返回OK空残留。不可用默认null或永远成功fake。真实Service/Repository/Registry；DAO/Encryptor可fake，不能mock上述三个被测对象。Robolectric runner + @Config(sdk=[34], application=android.app.Application::class)，防止manifest MpvApp自动启动；显式传Registry，禁止依赖App全局默认值。临时目录设在项目tmp/data/唯一测试子目录，仅清理自建目录。
+清理合同（包括任意断言失败路径）：finally先cancel所有自建任务，再release所有latch及测试自己占锁者，最后有界join；不得先join仍被latch阻塞的同步fake，不得让finally无限挂起。必要时只在测试清理上下文确保上述有限清理可运行，不改变生产取消合同。锁重取验证前先释放并有界join测试自身持锁任务，再按目录锁D→配置Gate C的顺序在withTimeout内重取，禁止C→D；失败保留为测试失败，不能因清理异常覆盖原始断言证据。
+旧会话夹具：Registry A注册并authorize，Registry B读取相同目录；检查sessionEpoch不同才执行。使用实际签名/持久化，不伪造load结果。每例核对registry.load.code、记录集合与文件前后摘要；不能只断言内存返回值。
+清退与批次合同：仅真实Native返回OK/NOT_FOUND且合法空残留才尝试清退；remove必须返回OK，随后load必须返回OK且目标token不存在，才增加已确认清退计数并记录成功。remove的NOT_FOUND或其他非OK、load非OK或目标仍在均属清退未确认，零成功计数/日志并终止整批。remove与load是各自加锁的两次非原子调用；可信重读仅证明该时刻目标不存在，不保证断电耐久，也不证明其他合作任务未变化。普通单条准备/调用/响应失败保留该条并继续；取消、可信性不成立或清退未确认则终止批次。清退前ensureActive已观察到取消时不调用remove；最后检查之后、同步remove开始或进行时到达的取消，不保证阻止或回滚；已完成清退不恢复，不以重建记录补偿。
+
+精确用例ID / 输入和预期 / 当前状态：
+RS-01-RED：旧API SmbRecoveryService(registry,nativeFake).recoverAll()可编译；fake未收到addRoot时必须返回非null有效JSON {"code":20,"residualPaths":[]}，即RECOVERY_UNTRUSTED；注册后才返回有效JSON {"code":0,"residualPaths":[]}。禁止用null/坏JSON模拟本例前置失败，以保证RED不是解析原因。期望事件严格addRoot→recover、11项参数等于授权记录、可信Registry为空。当前旧实现实际只有recover且记录保留，必须留下行为断言失败证据，编译错误不算RED。状态NOT_RUN。
+RS-01-GREEN：仅更换新依赖必要构造接线至真实Repo；保留RS-01事件/参数/落盘断言和同一fake状态机，追加DAO最新配置读取断言，不先手工注入根。状态NOT_RUN。
+RS-02：DAO根不存在或addRoot返回NOT_FOUND；零recover、记录及配置保留。与RS-03明确分域。状态NOT_RUN。
+RS-03：准备成功且Native marker NOT_FOUND、空残留；可信记录清退；准备失败绝不能伪装该控制组。状态NOT_RUN。
+RS-04：非法subpath、decrypt普通失败且无会话凭证、addRoot AUTH_FAILED/NETWORK/NATIVE_UNAVAILABLE；逐项零recover、记录保留。另加decrypt普通失败且有有效session fallback的阳性控制：真实Repo须使用对应会话凭证完成addRoot→recover，Native返回OK空残留后按remove OK、load OK且token不存在确认清退，证明取消修订没有破坏原普通失败fallback。会话使用唯一host并清理自身测试状态。状态NOT_RUN。
+RS-05：decrypt抛CancellationException，即使同host已有有效会话fallback也必须传播取消、零addRoot/零recover且记录保留；与RS-04普通解密失败+有效fallback的阳性控制配对，不能把所有decrypt异常都禁止fallback当作通过；DAO准备挂起时取消也传播。检查catch(Exception)之前重抛取消。状态NOT_RUN。
+RS-06：Native null、ULE、坏JSON、缺residualPaths、超上限或不安全残留、合法非空残留、RECOVERY_UNTRUSTED/NETWORK均保留；NOT_FOUND加残留仍保留。RS-01/03为清退阳性控制。状态NOT_RUN。
+RS-07：真实Registry篡改/截断导致不可信；零addRoot/零recover，bin原字节不变。状态NOT_RUN。
+RS-08：同时放当前session与旧session记录；当前跳过且原样保留，旧记录确实恢复，避免全部跳过假绿。状态NOT_RUN。
+RS-09：八条本地合成旧记录，单recoverAll依序逐条处理，最大并发1；前一条失败保留、后续允许成功条清退，核对精确剩余集合。非真实设备八条记录，不能冒称业务恢复。状态NOT_RUN。
+RS-10：同root/规范化同目录的mutation先占锁，恢复不能进入DAO/addRoot/recover；释放后完成。目录锁先于配置Gate，禁止反向获取。状态NOT_RUN。
+RS-11：恢复进入Native阻塞时配置Gate竞争者不得进入；释放后才进入；DAO最新快照→addRoot→recover同Gate无夹缝。用deferred/latch明确先后，不靠sleep。状态NOT_RUN。
+RS-12：分别等待目录锁、等待配置Gate时取消并join；零Native恢复、记录保留；withTimeout证明取消任务持有/等待的锁均不泄漏，后续可获取。状态NOT_RUN。
+RS-13：保留取得Gate后、Native调用前通过可挂起DAO准备的确定性信号取消子例，不靠调度竞态；另加同步addRoot子例：等待fake已进入addRoot且持有配置Gate C，先cancel恢复Job，再release latch使addRoot返回OK，最后有界join；传播取消、零recover、可信记录保留，释放并有界join自建占锁者后在withTimeout内按D→C重取。该子例直接验证同步根注册返回后、恢复JNI前的显式取消检查，不能用DAO挂起自己抛取消代替；不承诺中断已进入的同步addRoot。状态NOT_RUN。
+RS-14：同步Native fake进入后latch阻塞；测试先cancel恢复Job，再释放latch返回OK且空残留，最后join；必须记录仍在、目录锁与Gate可重取。不要先cancelAndJoin再放latch导致死锁；不得靠其他错误保留或依赖withContext碰巧抛取消。验证JNI返回后且本地清退前的取消检查。状态NOT_RUN。
+RS-15：正常OK空残留已按remove OK、随后load OK且token不存在确认清退，并且recoverAll完成后再取消其Job，记录继续为空；明确清退前最后ensureActive之后、同步remove开始或进行时到达的取消无阻止或回滚保证，已完成清退不恢复，不要求Registry同步修改中途可取消。该例不冒称覆盖该同步竞争窗口。状态NOT_RUN。
+RS-16：准备失败/Native失败/残留/坏响应/不可信Registry/清退产生固定阶段日志，限phase/code/count，不含token、目录、凭据、密钥、原始响应、异常消息。用唯一敏感哨兵检查日志；日志不能替代落盘断言。增加真实Registry清退未确认负例：至少两条自建旧记录，在首条Native fake返回OK空残留前破坏该自建Registry的可信条件，使真实remove/load拒绝确认；断言该条零成功清退计数/日志、停止整批、不进入下一条。随后仅恢复自建夹具的已存快照并可信load核对原记录，不增加Registry hook，不操作真实Registry/key/设备，不声称底层IO或断电故障矩阵通过。任意remove非OK（含本地NOT_FOUND）、或remove OK后load非OK/仍有token，合同均要求停止且不计成功；本破坏夹具只证明实际触发的失败路径，不冒称已逐一注入全部分支。状态NOT_RUN。
+R1-START：独立真实冷启动门，不是新增JVM测试。冻结并通过组件/回归/构建/独立复审后由设备owner绑定新APK/Native/签名/进程、已授权设备和8条可信快照；无预先浏览、无手工注入根地正常冷启动，用脱敏阶段日志与可信Registry前后状态核对实际App接线。保留配置及残留事实；清退不等于业务压缩成功。状态NOT_RUN。
+
+最小命令（仅冻结后可执行，本轮未执行）：
+工作目录 github/mpv-android；设置JAVA_HOME=D:/Dev/Tools/MicrosoftOpenJDK21/jdk-21.0.11+10、ANDROID_HOME及ANDROID_SDK_ROOT=D:/Dev/Android/sdk；已有Robolectric/JUnit/coroutines-test依赖，无新依赖；串行workers=1，所有临时文件落项目内。
+RED与GREEN复用相同定向命令：.\gradlew.bat :app:testDefaultQaUnitTest --tests 'is.xyz.mpv.smb.SmbRecoveryServiceTest' --max-workers=1
+相关已有测试（不改文件）：.\gradlew.bat :app:testDefaultQaUnitTest --tests 'is.xyz.mpv.smb.*' --max-workers=1
+完整JVM与Debug构建：.\gradlew.bat :app:testDefaultDebugUnitTest :app:assembleDefaultDebug --max-workers=1
+testDefaultDebugUnitTest是依赖testDefaultQaUnitTest的别名，不能把--tests传给别名；RED/GREEN记录失败或通过用例数及原始报告，不用任务exit=0单独认定。
+无MpvAppStartupTest命令，无共享FakeNative改动，无R1设备命令；R1由新Freeze和唯一设备owner合同规定。现有Archive JNI instrument不覆盖恢复启动，不能代替R1。
+
+本次V5只修改本临时交接正文，未写测试/生产/正式文档，未执行测试/Gradle/构建/设备/SMB/Git操作。所有ID当前状态NOT_RUN；实际8笔运行轨迹UNKNOWN。Plan V7未冻结，本V5未获Astra或Web B审核；既有预审仅保留原版本归属。
+
+以下为V1历史原文：全部旧路径建议与取消未决表述已废弃，不可冻结或执行；与上文V5冲突时只以上文为准。
+
+状态：DESIGN_ONLY；全部新增用例未编写、未运行。P-RECOVERY-STARTUP-20261018-V1 尚未正式网页审核/Freeze，不得运行 Gradle、写生产代码或操作设备。旧包 DEX/rootId 匹配由设备 owner 定位，本设计不宣称旧包根因成立。
+
+源码依据：MpvApp.onCreate 直接构造 Service(registry) 并 start；Service 持目录锁后直接 Native 恢复。FakeNative 未覆盖 smbRecoverRecovery，其接口默认返回 null。现有 RegistryTest 只有真实持久化/HMAC/容量/代次测试，没有 Service/启动组合验证。build.gradle 的单测 returnDefaultValues=true，不可依赖 Android stub JSON/Log 的默认行为判绿。
+
+冻结后建议路径（仅测试计划）：
+1. 复用 app/src/test/java/is/xyz/mpv/smb/SmbRecoveryRegistryTest.kt，保留现有签名/代次回归。
+2. 新增 app/src/test/java/is/xyz/mpv/smb/SmbRecoveryServiceTest.kt：真实 Registry + 真实 Repository + DAO/Encryptor 假实现 + 明确覆盖 recover 的 NativeFake；不要 mock Service/Repo/Registry。
+3. 扩展 app/src/test/java/is/xyz/mpv/smb/SmbRepositoryTest.kt：新增恢复准备/调用入口用例；使用 Robolectric runner 或放入新 ServiceTest 统一运行，避免纯 JVM Android stub 误绿。
+4. 复用 app/src/test/java/is/xyz/mpv/smb/FakeNative.kt，显式新增恢复参数/调用记录/可配置返回；默认恢复调用应抛测试异常，不能默认 null/OK。并发用例可用独立委托式 SmbNative fake，所有共享调用日志用线程安全结构。
+5. 启动组合：优先新建 app/src/test/java/is/xyz/mpv/MpvAppRecoveryStartupTest.kt，前提是冻结的现有三文件实现允许确定性注入/等待；若没有合法 seam，不为单测扩大生产范围，改为冻结后的真实启动设备验证。普通组件测试不能替代真实 MpvApp.onCreate 组合证据。
+
+最小矩阵（每组检查调用日志及落盘 Registry，不只断言返回码）：
+A 核心真实 RED：预先用 Registry A 注册并 authorize 旧记录，关闭后用同目录 Registry B（sessionEpoch 不同）；真实 Service→Repo→NativeFake。fake 在未 smbAddRoot 时拒绝 recover；验证调用顺序 getById→decrypt→addRoot→recover、11项恢复参数逐项等于记录、OK 且 residualPaths=[] 才落盘清退。当前代码应因未注册根保留记录，构成真实失败；不得把编译错误当 RED。
+B 双 NOT_FOUND 分流：DAO 找不到根/准备返回 NOT_FOUND 时零 recover、原记录/签名/配置不变；注册成功后 Native 返回 marker NOT_FOUND 且 residualPaths=[] 才可清退。假根注册 NOT_FOUND 也保留。必须分组，不能用单一整数承接准备失败与 marker 缺失。
+C 准备失败：非法 subpath、decrypt 抛异常且无会话凭证、addRoot AUTH_FAILED/NETWORK/NATIVE_UNAVAILABLE；零 recover、记录保留、无配置写入。会话 fallback 用唯一假 host，finally 清理本测试会话，避免全局状态串扰。
+D Native 保留：null、ULE、坏 JSON、缺 residualPaths、超上限/不安全残留、合法非空残留、RECOVERY_UNTRUSTED/NETWORK 均不清退；Native NOT_FOUND+非空残留仍保留。OK 空残留为阳性控制，避免所有分支都保留造成假绿。
+E Registry 保护：篡改/截断真实 bin 后 recoverAll 零 addRoot/零 recover、文件字节不变；当前会话记录跳过，同时放一条旧会话记录确实被处理，证明过滤未把全部工作跳过。
+F 锁/Gate：同 root/规范化同目录已有 mutation 占锁时，恢复不得开始 getById/addRoot/recover；释放后恢复完成。恢复 fake 进入 recover 并阻塞时，并发配置 Gate 写操作不得进入；直到返回后才进入，并且记录的 addRoot 快照等于同一次 Gate 内 DAO 最新值。用 CompletableDeferred/CountDownLatch 明确建立先后，不靠 Thread.sleep。
+G 取消/异常释放：分别在等待目录锁、等待配置 Gate、持 Gate 的可挂起 DAO 准备中 cancelAndJoin；用有界 withTimeout 证明随后目录锁和 Gate 均可重新获取，原记录保留。Native 接口是同步函数，取消不能承诺中断 JNI；用 latch 控制先取消再释放 Native，检验不误清退，实际承诺须写入 Freeze，不能把 runTest 虚拟时间当同步 JNI 中断证据。
+H 启动组合：真实 MpvApp.onCreate 使用生产 DAO/配置装载链，后台恢复完成前不可先打开播放器触发 loadSmbConfig；验证旧 registry、启动、根注入、恢复终态的同一进程日志及前后 hash。组件 fake 只证明控制流，真实 JNI/远端 marker 清理由独立设备门验证。测试中不能先手动 repo.listDir/注入根再称启动修复通过。
+
+避免启动副作用：组件 Robolectric 明确 @Config(sdk=[34], application=android.app.Application::class)，不自动创建 manifest 中 MpvApp；显式传 registry，避免 Repo 默认读取 MpvApp 全局实例。Registry 临时目录限定项目 tmp/data 下测试唯一子目录，finally 只删自建目录。无 NAS/真实凭证/真实 JNI。真实启动组合单独隔离运行，避免 Application 单例、全局 Gate/目录锁、SessionStore 污染后续测试；每次退出需 join 自建协程，无后台工作泄漏。
+
+RED/GREEN顺序：Freeze 后先新增 A/B/F 的行为断言并在未改实现上运行，保存断言失败及相同输入身份；再最小三文件实现，同批定向用例 GREEN；运行全部 SMB 相关单测及全单测、Debug 构建；独立审核后才到设备门。其他本来正确的保护用例可先 GREEN，不必伪造 RED。若新增 API 不存在，先冻结最小可编译连接方式；编译失败不计行为 RED。
+
+现有 runner/资源（仅备查，当前均未执行）：
+工作目录 github/mpv-android；JAVA_HOME=D:/Dev/Tools/MicrosoftOpenJDK21/jdk-21.0.11+10；ANDROID_HOME/ANDROID_SDK_ROOT=D:/Dev/Android/sdk；JDK21、Android SDK34、现有 Gradle 缓存及 Robolectric android-all；无新依赖。资源紧张时串行 workers=1；test/registry temp 均放项目内。
+定向真实 Test task：.\gradlew.bat :app:testDefaultQaUnitTest --tests 'is.xyz.mpv.smb.SmbRecoveryServiceTest' --tests 'is.xyz.mpv.smb.SmbRecoveryRegistryTest' --tests 'is.xyz.mpv.smb.SmbRepositoryTest' --max-workers=1
+启动组合若冻结且实现 seam 可行：同 task 加 --tests 'is.xyz.mpv.MpvAppRecoveryStartupTest'，单独进程运行。
+回归：.\gradlew.bat :app:testDefaultDebugUnitTest :app:assembleDefaultDebug --max-workers=1
+注意 testDefaultDebugUnitTest 是 dependsOn(testDefaultQaUnitTest) 的别名，不直接把 --tests 参数传给别名。
+现有 Native marker runner：bash app/src/test/cpp/run_archive_host_tests.sh --filter archive_recovery_marker（需 Linux/WSL clang++、ASan/UBSan，候选未改 Native 时按 Freeze 决定是否复跑；不能代替启动组合）。
+现有设备 JNI 入口见 tmp/data/delivery-20261018/tests-owner-handoff.txt，只覆盖现存 ArchiveFaultInjectionInstrumentedTest#productionTypedJniContract，不覆盖本次启动恢复；不得将其 PASS 冒称恢复 PASS。新旧 APK/hash/签名/Native/维护门均须重新绑定。
+
+本轮仅新增此临时交接文件；没有改源码/测试/正式文档，没有测试、构建、设备、SMB 或 Git 操作。所有测试结果=未运行。

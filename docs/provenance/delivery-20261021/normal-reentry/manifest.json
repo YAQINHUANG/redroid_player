@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "status": "SINGLE_NORMAL_REENTRY_ATTEMPT_UNKNOWN",
+  "recordedDate": "2026-10-21",
+  "purpose": "归档 2026-10-21 normal-reentry 单次执行与必要计划、审核、准入及源码证据；原始历史和恢复终态按各自时点保留。",
+  "freezeReference": "C5-R1-NORMAL-REENTRY-20261021-32db9a04-V1",
+  "plan": {
+    "path": "tmp/data/delivery-20261021/r1-normal-reentry-plan/plan-v2.json",
+    "sha256": "9C21AF8B915EAF89DFBEFB2C3CA4D2FC77ECE5EEC678066B156CB93CF256C036",
+    "status": "REVIEWED_PASS_PLAN_FOR_IMPLEMENTATION_FREEZE_ONLY; IMPLEMENTATION_FREEZE_CREATED",
+    "executeNow": false
+  },
+  "planReview": {
+    "path": "tmp/data/delivery-20261021/r1-normal-reentry-plan/review-v2.json",
+    "sha256": "23AFE3E073CF28BC23FCB74FAEF168194C2DE3C5D1F403BCD346977785357090",
+    "decision": "PASS_PLAN_FOR_IMPLEMENTATION_FREEZE_ONLY",
+    "criticalCount": 0,
+    "requiredCount": 0,
+    "R01": "CLOSED"
+  },
+  "implementationFreeze": {
+    "path": "tmp/data/delivery-20261021/r1-normal-reentry-plan/local-c4-c5-implementation-freeze-v1.json",
+    "sha256": "04200700D5DA60C5D2BEC3B7D9FA1DD1092D82826625FB58497657343D92291B",
+    "scope": [
+      "tmp/data/delivery-20261021/r1-normal-reentry-01/normal_reentry_once.py",
+      "tmp/data/delivery-20261021/r1-normal-reentry-01/test_normal_reentry_once.py"
+    ],
+    "deviceExecution": "FORBIDDEN_UNTIL_SEPARATE_ROOT_GO"
+  },
+  "testSummary": {
+    "sha256": "1DEB7168DFD3120FB83812B2099D3EB6180E89553810EA57F8FF8401B5D082B2",
+    "status": "GREEN",
+    "tests": 47,
+    "elapsedSeconds": 25.433,
+    "exitCode": 0,
+    "controllerSha256": "4CC7F4761192473BF37903FD9F22DC2782CBF98195E92706DE2209A323C8BD53",
+    "testSourceSha256": "F2E064AAF3385C7BB60A9445EFC5EEA0D9AD3A18631343DDC86AAE3946196149"
+  },
+  "implementationReview": {
+    "sha256": "29C1720B463941588A1A303C839BABC321B262A3483CDDE018D8FC75A6BB9FE4",
+    "decision": "PASS_LOCAL_NORMAL_REENTRY_HOST_CODE_AND_BINDINGS_ONLY",
+    "criticalCount": 0,
+    "requiredCount": 0
+  },
+  "execution": {
+    "rootGo": {
+      "decision": "GO_SINGLE_NORMAL_REENTRY_COMBINED_WINDOW",
+      "sha256": "CFA00BA419413F4FC41DA230F76B8E5AFFDFE0B382694E021A3B809A99472047"
+    },
+    "admission": {
+      "sha256": "123E385AB0A5EAD029A42411380DCC545DA89413E9C7DEF296FA0F245B038A79",
+      "deviceExecutionApproved": true
+    },
+    "attempt": {
+      "sha256": "76C9B9AEF4052166D3E0A3EDFAD696CBA9544B2C7EFAFA4F0DB5501A209C3BA0",
+      "launchBudget": 1,
+      "launchAttemptsConsumed": 1
+    },
+    "preReceiptSha256": "F6189BA45E489AAB1CCCB2D94E3D109F8A346A446090D0F1561B7E90414C7942",
+    "outerReceipt": {
+      "sha256": "8DD6A3E23D88A5CA8F225981E2A4DC93B2CBFB1F07587D6560D76152DE476983",
+      "startedAtUtc": "2026-10-21T02:33:47.4426103Z",
+      "endedAtUtc": "2026-10-21T02:34:10.5813881Z",
+      "elapsedMs": 23134,
+      "exitCode": 1,
+      "status": "UNKNOWN"
+    },
+    "result": {
+      "sha256": "9A0EA65707D0C9B80674EA74927C14B7F2285EA3D3B7F83D4806199FD83F0205",
+      "status": "UNKNOWN",
+      "launchAttempted": true,
+      "launchAttemptsConsumed": 1,
+      "recoveryTerminal": "UNKNOWN",
+      "nasIdle": "NOT_EVALUATED",
+      "firstErrorCode": "RECOVERY_LOG_SCOPE",
+      "firstErrorStage": "post0_logs",
+      "currentProcess": {
+        "pid": "5361",
+        "startTicks": "13219078",
+        "uid": "10100",
+        "boot": "4c69afd1-16e1-4c18-8509-8c1903427cde",
+        "scope": "AS_OF_ONLY"
+      },
+      "postRegistryPresent": false
+    }
+  },
+  "oldHistory": {
+    "recheckSha256": "E84AD949734A230ECD6B617F4C9ABB4A94A9EEB4D89C9435BEF74940CB8D48EC",
+    "checked": 10,
+    "allUnchanged": true,
+    "previousPhaseTwoResultSha256": "CBF23E155E770099B4D4CF60B7A08833C5EC875076FD113C45CBB35D5440C5B6"
+  },
+  "nextScope": "仅筹备一次针对 PID 5361 的同 PID 精确日志范围只读补充计划，最多 3 条命令、30 秒；计划评审与实现未完成，未新建 admission 或 normal-launch Freeze，尚未执行；不重启、不复活旧预算、不重跑 47 项、未准入 Native。",
+  "gates": {
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "rcFinal": "NOT_COMPLETE",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "copiedEvidence": [
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-plan/plan-v2.json",
+      "archivedPath": "evidence/plan-v2.json",
+      "bytes": 15235,
+      "sha256": "9C21AF8B915EAF89DFBEFB2C3CA4D2FC77ECE5EEC678066B156CB93CF256C036",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-plan/review-v2.json",
+      "archivedPath": "evidence/plan-review-v2.json",
+      "bytes": 2343,
+      "sha256": "23AFE3E073CF28BC23FCB74FAEF168194C2DE3C5D1F403BCD346977785357090",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-plan/local-c4-c5-implementation-freeze-v1.json",
+      "archivedPath": "evidence/implementation-freeze-v1.json",
+      "bytes": 2165,
+      "sha256": "04200700D5DA60C5D2BEC3B7D9FA1DD1092D82826625FB58497657343D92291B",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/admission.json",
+      "archivedPath": "evidence/admission.json",
+      "bytes": 1535,
+      "sha256": "123E385AB0A5EAD029A42411380DCC545DA89413E9C7DEF296FA0F245B038A79",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/attempt-consumed.json",
+      "archivedPath": "evidence/attempt-consumed.json",
+      "bytes": 1194,
+      "sha256": "76C9B9AEF4052166D3E0A3EDFAD696CBA9544B2C7EFAFA4F0DB5501A209C3BA0",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/pre-receipt.json",
+      "archivedPath": "evidence/pre-receipt.json",
+      "bytes": 14494,
+      "sha256": "F6189BA45E489AAB1CCCB2D94E3D109F8A346A446090D0F1561B7E90414C7942",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/tests/final-test-result-v2.json",
+      "archivedPath": "evidence/final-test-result-v2.json",
+      "bytes": 2322,
+      "sha256": "1DEB7168DFD3120FB83812B2099D3EB6180E89553810EA57F8FF8401B5D082B2",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/independent-code-review.json",
+      "archivedPath": "evidence/independent-code-review.json",
+      "bytes": 6788,
+      "sha256": "29C1720B463941588A1A303C839BABC321B262A3483CDDE018D8FC75A6BB9FE4",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/root-go.json",
+      "archivedPath": "evidence/root-go.json",
+      "bytes": 2597,
+      "sha256": "CFA00BA419413F4FC41DA230F76B8E5AFFDFE0B382694E021A3B809A99472047",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/result.json",
+      "archivedPath": "evidence/result.json",
+      "bytes": 17687,
+      "sha256": "9A0EA65707D0C9B80674EA74927C14B7F2285EA3D3B7F83D4806199FD83F0205",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/host-invocation-01/host-invocation-result.json",
+      "archivedPath": "evidence/host-invocation-result.json",
+      "bytes": 1495,
+      "sha256": "8DD6A3E23D88A5CA8F225981E2A4DC93B2CBFB1F07587D6560D76152DE476983",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/tests/old-history-recheck-v2.json",
+      "archivedPath": "evidence/old-history-recheck-v2.json",
+      "bytes": 46,
+      "sha256": "E84AD949734A230ECD6B617F4C9ABB4A94A9EEB4D89C9435BEF74940CB8D48EC",
+      "byteExact": true
+    }
+  ],
+  "sourceReviewOnlyCopies": [
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/normal_reentry_once.py",
+      "archivedPath": "source-review-only/normal_reentry_once.py",
+      "role": "final normal reentry controller",
+      "bytes": 26606,
+      "sha256": "4CC7F4761192473BF37903FD9F22DC2782CBF98195E92706DE2209A323C8BD53",
+      "byteExact": true,
+      "reviewOnly": true,
+      "executeFromArchiveProhibited": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/r1-normal-reentry-01/test_normal_reentry_once.py",
+      "archivedPath": "source-review-only/test_normal_reentry_once.py",
+      "role": "final offline behavior test source",
+      "bytes": 37862,
+      "sha256": "F2E064AAF3385C7BB60A9445EFC5EEA0D9AD3A18631343DDC86AAE3946196149",
+      "byteExact": true,
+      "reviewOnly": true,
+      "executeFromArchiveProhibited": true
+    }
+  ],
+  "omissions": {
+    "rawLogBodies": "NOT_COPIED",
+    "scrcpyScreenshotsAndVideo": "NOT_COPIED",
+    "apkBinaries": "NOT_COPIED",
+    "rawRegistry": "NOT_COPIED",
+    "key": "NOT_COPIED",
+    "credentials": "NOT_COPIED",
+    "nativeArtifacts": "NOT_COPIED"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "currentHead": "NOT_REQUERIED_NO_GIT_ACTION_IN_HELPER_SCOPE",
+  "baselineHead": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "KAT": "PASS_AES256_PBKDF2_SHA1_HMAC_SHA1_CRC32",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "limitations": [
+    "派生PASS不代表原三卷PASS",
+    "仅三普通文件/无目录AE2 AES256 STORE固定profile",
+    "无目录跨卷动态样本/不证明一般ZIP互操作",
+    "同jar回读不是第二供应商验证",
+    "reference不是产品或设备PASS"
+  ],
+  "branchFromRootBaseline": "codex/tl-perf-01-stage1-20260903",
+  "derivedChange": {
+    "fieldLength": 2,
+    "beforeHex": "0000",
+    "volume": "native.zip",
+    "actualChangedBytes": 1,
+    "producer": "zip4j2.11.5原始3卷+第一方精确EOCD字段派生",
+    "otherVolumesByteIdentical": true,
+    "fieldOffset": 33265,
+    "allOtherLastVolumeBytesIdentical": true,
+    "afterHex": "0300"
+  },
+  "originalProtection": "PASS_BYTES_SHA_CREATION_LASTWRITE_UNCHANGED",
+  "executionTiming": "所有实际命令均在60秒内完成；日志中的timeoutSeconds为预算，未触发超时",
+  "freezeReference": "C5-ARCHIVE-FORMAT-COVERAGE-20261023-32db9a04-V2",
+  "validatorControls": "PASS_NINE_EXPECTED_REJECTIONS_ACTUAL_PARSER_AUTH_NOT_BASELINE_HASH",
+  "noEdits": [
+    "app源码或tests或共享runner",
+    "第三方",
+    "旧raw/plain/cache/run",
+    "正式MD"
+  ],
+  "notRun": [
+    "真实SDK/Bridge及产品阴阳测试",
+    "Gradle/NDK/Host/Samba",
+    "设备/NAS/SMB",
+    "中文RAR03/04",
+    "正式Pro大阶段审核",
+    "Candidate/RC/Final/Git"
+  ],
+  "runRoot": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference",
+  "helpers": [
+    {
+      "sha256": "5e4b6df58b6ca28267359306fdaa3682971c2d69ac420f35c4a0cff80e6d5c84",
+      "creationUtc": "2026-10-23T14:12:04.2462283Z",
+      "lastWriteUtc": "2026-10-23T14:12:04.2544222Z",
+      "bytes": 5242,
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\PrepareZipReference.java"
+    },
+    {
+      "sha256": "cb3b29c1412d9b449ae40d600cf0536d431bbde4175f80d58dc64f3630992e38",
+      "creationUtc": "2026-10-23T14:13:54.0983818Z",
+      "lastWriteUtc": "2026-10-23T14:14:15.8813422Z",
+      "bytes": 12101,
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\verify_zip_aes_fixture.ps1"
+    }
+  ],
+  "ledgers": {
+    "sameJarReadback": {
+      "independentSupplier": false,
+      "F_Z01": "PASS_ACTUAL_EXTRACTALL_ALL_BYTES",
+      "F_Z02_derived": "PASS_ACTUAL_EXTRACTALL_ALL_BYTES"
+    },
+    "product": "NOT_RUN_TEST_WRITE_WINDOW_CLOSED",
+    "generator": {
+      "F_Z02": "EXISTING_ZIP4J_ORIGINAL_PLUS_FIRST_PARTY_EXACT_EOCD_DERIVATION_NOT_NATIVE_ORIGINAL_PASS",
+      "F_Z01": "PASS_SAME_ADMITTED_ZIP4J_SINGLE_AE2_AES256_STORE_UTF8_PASSWORD"
+    },
+    "crossOracle": {
+      "F_Z02_original": "REJECTED_EOCD_DISK_CD_COUNT_0_VS_ACTUAL_3",
+      "originalCompatibility": "NOT_RUN_NO_7ZA_RETRY",
+      "F_Z01": "PASS_FULL_HMAC_ALL_PLAINTEXT_BYTES_CRC_SHA_PATHS",
+      "F_Z02_derived": "PASS_FULL_HMAC_ALL_PLAINTEXT_BYTES_CRC_SHA_PATHS"
+    }
+  },
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "status": "REFERENCE_PREPARATION_PASS_PENDING_ROOT_AND_AUTHOR_EXTERNAL_REVIEW",
+  "sourceWriteWindow": "CLOSED_AFTER_THIS_REFERENCE_HELPER_RUN",
+  "expectedPlaintext": [
+    {
+      "relativePath": "中文.txt",
+      "bytes": 25,
+      "sha256": "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4",
+      "crc32": "275846d0"
+    },
+    {
+      "relativePath": "empty.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "crc32": "00000000"
+    },
+    {
+      "relativePath": "binary.bin",
+      "bytes": 163840,
+      "sha256": "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea",
+      "crc32": "33715c17"
+    }
+  ],
+  "schemaVersion": 1,
+  "preparationErrorsPreserved": [
+    "preparation-first-errors-v1.json",
+    "protection-script-first-error.json"
+  ],
+  "newVolumes": [
+    {
+      "lastWriteUtc": "2026-10-23T14:14:38.7090571Z",
+      "sha256": "5c8fc8c7e6dff78368f35b36928d515e5a8b8c874c97d92cc646c23c171b4f49",
+      "creationUtc": "2026-10-23T14:14:38.5568612Z",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z01\\raw\\single.zip",
+      "bytes": 164323
+    },
+    {
+      "lastWriteUtc": "2026-10-23T14:14:39.5451309Z",
+      "sha256": "7c4bd9bcbcccbe5a57cbe44abc88499d3581b03e5a1cf7b054e9b64c5f29feb5",
+      "creationUtc": "2026-10-23T14:14:39.5451309Z",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\derived-raw\\native.z01",
+      "bytes": 65512
+    },
+    {
+      "lastWriteUtc": "2026-10-23T14:14:39.5562258Z",
+      "sha256": "01a5412a81a9b0a12dac92916bd934ab1e4ae17c971acb81ff297fa3ddcb973b",
+      "creationUtc": "2026-10-23T14:14:39.5556970Z",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\derived-raw\\native.z02",
+      "bytes": 65536
+    },
+    {
+      "lastWriteUtc": "2026-10-23T14:14:39.5583487Z",
+      "sha256": "5d78954ed0deade955030df551527401a6b9796d4d457a690294380ac2b49084",
+      "creationUtc": "2026-10-23T14:14:39.5583487Z",
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\F-Z02\\derived-raw\\native.zip",
+      "bytes": 33279
+    }
+  ]
+}

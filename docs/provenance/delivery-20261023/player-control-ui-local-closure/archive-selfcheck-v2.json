@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "checkedDate": "2026-10-23",
+  "status": "PASS_ARCHIVE_INTEGRITY_AND_LINKS_ONLY",
+  "scope": "Validated manifest-indexed archive paths and byte counts without rehashing existing payloads, README relative links, the exact three-file Markdownlint gate, and two-file formal-document diff-check. This does not add test, build, device, or overall acceptance claims.",
+  "payload": {
+    "indexedFiles": 434,
+    "indexedBytes": 6464445,
+    "missingPaths": 0,
+    "byteMismatches": 0
+  },
+  "indexes": {
+    "manifestPath": "manifest-v2.json",
+    "manifestSha256": "8efdee5c2cb7d8a8804d92910c7fefe5fdd77d8b551ecdf91bd167b8a0c5caf2",
+    "readmeSha256": "3b03b20de58d9e9b06fba84fbaa71d4cf6967e1872a1db73b6d325f74fb7f8d4",
+    "resolvedReadmeLinks": 10,
+    "brokenReadmeLinks": 0,
+    "selfcheckLinkTarget": "archive-selfcheck-v2.json"
+  },
+  "checks": {
+    "manifestFileCountMatches": true,
+    "manifestBytesMatchActual": true,
+    "allIndexedPathsExist": true,
+    "allReadmeRelativeLinksResolveExceptSelfcheckOutput": true,
+    "READMEPayloadSummaryMatches": true,
+    "markdownlint": {
+      "errorCount": 0,
+      "method": "markdownlint sync API script",
+      "files": [
+        "docs/PROJECT-PROGRESS.md",
+        "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+        "docs/provenance/delivery-20261023/player-control-ui-local-closure/README.md"
+      ]
+    },
+    "gitDiffCheck": {
+      "exit": 0,
+      "paths": [
+        "docs/PROJECT-PROGRESS.md",
+        "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md"
+      ]
+    }
+  },
+  "newEvidenceCopies": [
+    {
+      "archivePath": "evidence/governance/independent-final-evidence-review-v1.json",
+      "sourcePath": "tmp/data/delivery-20261023/player-control-ui-entry/independent-final-evidence-review-v1.json",
+      "bytes": 11927,
+      "sha256": "1f1bb639a627007a64d90a67f4c2bdebc3288c49e63210b8a9d16a3b4d922f3d",
+      "byteIdenticalAtCopy": true
+    },
+    {
+      "archivePath": "evidence/governance/root-preacceptance-check-v1.json",
+      "sourcePath": "tmp/data/delivery-20261023/player-control-ui-entry/root-preacceptance-check-v1.json",
+      "bytes": 5354,
+      "sha256": "ea0a01948036bee22575a855c01472ac206092d8e8b218b10a234cd6f6682734",
+      "byteIdenticalAtCopy": true
+    },
+    {
+      "archivePath": "evidence/governance/codegraph-check-v1.json",
+      "sourcePath": "tmp/data/delivery-20261023/player-control-ui-entry/codegraph-check-v1.json",
+      "bytes": 2395,
+      "sha256": "d8a6dbae3be6d778b9016fd447a7a4a222d475ec06a1c1cfe7a8615deb371250",
+      "byteIdenticalAtCopy": true
+    },
+    {
+      "byteIdenticalAtCopy": true,
+      "archivePath": "evidence/governance/local-acceptance-final-v1.json",
+      "sourcePath": "tmp/data/delivery-20261023/player-control-ui-entry/local-acceptance-final-v1.json",
+      "sha256": "ca73f81791353297ec9bbd0403c7e5e8c2c499c63b4cf8e79e2cfcadfa331df7",
+      "bytes": 4348
+    },
+    {
+      "byteIdenticalAtCopy": true,
+      "archivePath": "evidence/governance/apk-sha-correction-v1.json",
+      "sourcePath": "tmp/data/delivery-20261023/player-control-ui-docs/apk-sha-correction-v1.json",
+      "sha256": "fc808eef61cd92c224cfd343cae15b6de2547fec87b838dd33565158bef85b12",
+      "bytes": 4337
+    }
+  ],
+  "pending": [
+    "Issue #27 G1 remains open; counterexamples, complete Host, runner, JVM, three artifacts and independent review are pending.",
+    "ZIP supplemental plan awaits a new Root Freeze after author-external review 0R; RAR source-reference admission is not product PASS and Chinese RAR is NOT_READY.",
+    "No device/manual UI acceptance, GATED_CANDIDATE_SHA, or RC_FINAL integration; overall software delivery remains BLOCKED."
+  ]
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.AudioTrackPanelPrototypeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:47:22.627Z" hostname="PC-Qin" time="0.624">
+  <properties/>
+  <testcase name="仅内嵌音轨时不添加类型前缀" classname="is.xyz.mpv.player.AudioTrackPanelPrototypeTest" time="0.281"/>
+  <testcase name="非当前音轨不高亮" classname="is.xyz.mpv.player.AudioTrackPanelPrototypeTest" time="0.117"/>
+  <testcase name="点击音轨行触发onSelect" classname="is.xyz.mpv.player.AudioTrackPanelPrototypeTest" time="0.091"/>
+  <testcase name="音轨按原型扁平显示且外挂使用行内前缀" classname="is.xyz.mpv.player.AudioTrackPanelPrototypeTest" time="0.059"/>
+  <testcase name="当前音轨使用V3_5蓝文字并标记选中" classname="is.xyz.mpv.player.AudioTrackPanelPrototypeTest" time="0.076"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.trash.RecycleBinManagerTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:47:38.441Z" hostname="PC-Qin" time="0.405">
+  <properties/>
+  <testcase name="未过期项不清理" classname="is.xyz.mpv.trash.RecycleBinManagerTest" time="0.388"/>
+  <testcase name="过期项清理时调purge" classname="is.xyz.mpv.trash.RecycleBinManagerTest" time="0.007"/>
+  <testcase name="无trashRelativePath时永久删除" classname="is.xyz.mpv.trash.RecycleBinManagerTest" time="0.001"/>
+  <testcase name="trashVerified为true时回收删除" classname="is.xyz.mpv.trash.RecycleBinManagerTest" time="0.001"/>
+  <testcase name="目录回收项使用rmdir策略并保留NOT_EMPTY" classname="is.xyz.mpv.trash.RecycleBinManagerTest" time="0.002"/>
+  <testcase name="恢复时原路径已存在文件返回ALREADY_EXISTS" classname="is.xyz.mpv.trash.RecycleBinManagerTest" time="0.002"/>
+  <testcase name="trash未验证时永久删除" classname="is.xyz.mpv.trash.RecycleBinManagerTest" time="0.001"/>
+  <testcase name="恢复时原文件正在播放返回FILE_IN_USE" classname="is.xyz.mpv.trash.RecycleBinManagerTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,94 @@
+{
+  "observedAtUtc": "2026-10-21T01:12:55.0553503Z",
+  "priorReview": "tmp/data/delivery-20261020/r1-process-rebind-review/phase-two-implementation-review-01.json",
+  "priorReviewSha256": "A84CC1B82E6F0D12447EE539A2FE22F11BA97405D092E62EC2B4F24670AE5C5F",
+  "sources": [
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+      "priorSha256": "0b98baa3400228ff16ac943be2584d30bb1b0098b24162f954d21419fa8c1baa",
+      "currentSha256": "0B98BAA3400228FF16AC943BE2584D30BB1B0098B24162F954D21419FA8C1BAA",
+      "unchanged": true
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+      "priorSha256": "47669e84f0d764bd37b2a454ceeb1ec3e92d7a03591bff8e9deb3933840c6958",
+      "currentSha256": "47669E84F0D764BD37B2A454CEEB1EC3E92D7A03591BFF8E9DEB3933840C6958",
+      "unchanged": true
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/AndroidManifest.xml",
+      "priorSha256": "05b91bf61de3e77ba6104e16fbacd9b899699f34ff18d2679d87ce96eb74fb6f",
+      "currentSha256": "05B91BF61DE3E77BA6104E16FBACD9B899699F34FF18D2679D87CE96EB74FB6F",
+      "unchanged": true
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.h",
+      "priorSha256": "7fbf6dadf1bfe1200685fc0059a99dcda38711e0835673aef5bc40e70ee411a0",
+      "currentSha256": "7FBF6DADF1BFE1200685FC0059A99DCDA38711E0835673AEF5BC40E70EE411A0",
+      "unchanged": true
+    },
+    {
+      "path": "github/mpv-android/app/src/androidTest/jni/r1_retained_readonly.cpp",
+      "priorSha256": "785a18b5fd49735b0cdd099abce63fed528571f0d34b9679fb0bc251610cf203",
+      "currentSha256": "785A18B5FD49735B0CDD099ABCE63FED528571F0D34B9679FB0BC251610CF203",
+      "unchanged": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/r1_retained_readonly_test.cpp",
+      "priorSha256": "e3acc8a0e8846e3cf0d2ebbc2b5e5bda0248c828949df8cde23b1f166d234e03",
+      "currentSha256": "E3ACC8A0E8846E3CF0D2EBBC2B5E5BDA0248C828949DF8CDE23B1F166D234E03",
+      "unchanged": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+      "priorSha256": "9b4886380a3ba3ced810036a536ef5e3fa683d972c1a47dd11e530b530120b56",
+      "currentSha256": "9B4886380A3BA3CED810036A536EF5E3FA683D972C1A47DD11E530B530120B56",
+      "unchanged": true
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+      "priorSha256": "e6189a00fa66f00ab84f65d9f8d2954a0c05ac8c4941b7f5c80afb095829b76c",
+      "currentSha256": "E6189A00FA66F00AB84F65D9F8D2954A0C05AC8C4941B7F5C80AFB095829B76C",
+      "unchanged": true
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py",
+      "priorSha256": "e32d677b1e2a7bdbfa4a8130540eb7f0b3ff3a31c01ecd6405b2a91e547818b0",
+      "currentSha256": "616AC6E60DBE8C1845F4D5CF0804E5BEA5C829C765105BAEA2F7326B11194F5B",
+      "unchanged": false
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py",
+      "priorSha256": "b4ea64d03678fb8364bfde3a48c01faba80bd1dfe72d87d87cee2ba44bf85ca6",
+      "currentSha256": "2B854391F81130807227770DA4C621E75BC113F28E73ED99251A5626084FDDDA",
+      "unchanged": false
+    },
+    {
+      "path": "tmp/data/delivery-20261018/resume-02/capture-terminal-device-summary.ps1",
+      "priorSha256": "5c88cfb3ded5cf8952e44b93b55fc73c6d805b7e269d9bce8f7e92a06b9269ab",
+      "currentSha256": "5C88CFB3DED5CF8952E44B93B55FC73C6D805B7E269D9BCE8F7E92A06B9269AB",
+      "unchanged": true
+    }
+  ],
+  "sourceCount": 11,
+  "unchangedCount": 9,
+  "changedPaths": [
+    "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py",
+    "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py"
+  ],
+  "artifacts": [
+    {
+      "path": "github/mpv-android/app/build/outputs/apk/androidTest/default/qa/app-default-qa-androidTest.apk",
+      "unchanged": true,
+      "sha256": "96DEEA41258BCDB722551C47D76D71300C2B8E65CF4379117F4520964B2E2EA8",
+      "bytes": 717160
+    },
+    {
+      "path": "github/mpv-android/app/build/outputs/apk/default/debug/app-default-universal-debug.apk",
+      "unchanged": true,
+      "sha256": "ABC6AA7C0A0921459D5DF5AF8F721BE764C385A616C2732F192644528463080D",
+      "bytes": 45380405
+    }
+  ],
+  "conclusion": "Only Host controller/test changed; original unchanged-source build evidence is reused, not re-executed; device and delivery NOT PASSED"
+}

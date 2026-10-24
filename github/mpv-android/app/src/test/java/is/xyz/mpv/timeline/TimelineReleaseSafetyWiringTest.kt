@@ -68,8 +68,10 @@ class TimelineReleaseSafetyWiringTest {
 
         assertTrue(source.contains("private var commandMediaGeneration"))
         assertTrue(
-            setUriBody.indexOf("commandMediaGeneration = MpvCommandGate.currentMediaGeneration()") in
-                0 until setUriBody.indexOf("if (playbackUri != uri)")
+            setUriBody.contains("val currentCommandGeneration = MpvCommandGate.currentMediaGeneration()") &&
+                setUriBody.contains("commandMediaGeneration != currentCommandGeneration") &&
+                setUriBody.indexOf("commandMediaGeneration != currentCommandGeneration") in
+                0 until setUriBody.indexOf("commandMediaGeneration = currentCommandGeneration")
         )
         assertTrue(source.contains("MpvCommandGate.executeForMediaAndGestureGeneration("))
         assertTrue(source.contains("val gestureEpoch = MpvCommandGate.currentGestureEpoch()"))

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "planId": "R1-MARKER-EXACT-FOUR-REBIND-20261021-V1",
+  "status": "PLAN_ONLY_PENDING_AUTHOR_OUT_REVIEW",
+  "executeNow": false,
+  "goal": "同一生产App/Native，仅把既有test-only精确身份绑定改为已实测5361/13219078；复用原组合入口的一次fresh前检、唯一instrument和post，观察原四条marker。",
+  "decision": "不需要独立postRegistry采样。现有日志和pre只冻结候选，是否仍为原四条由新180秒窗口在安装/JNI前实测；非原四条立即拒绝且零install/JNI，不放宽count/HMAC/schema或硬身份。",
+  "authorization": "用户现有正常恢复及精确诊断授权覆盖范围内普通技术步骤，无需重复询问。须先新实施Freeze、局部RED/GREEN、作者外代码及工件0C0R，再由root绑定最终CLI/admission并发唯一设备GO；本计划本身不允许设备命令。",
+  "campaign": "tmp/data/delivery-20261021/r1-marker-rebind-01",
+  "fixedIdentity": {
+    "endpoint": "100.89.227.112:5556",
+    "package": "is.xyz.mpv",
+    "pid": "5361",
+    "startTicks": "13219078",
+    "uid": "10100",
+    "user": "0",
+    "boot": "4c69afd1-16e1-4c18-8509-8c1903427cde",
+    "cmdline": ["is.xyz.mpv"],
+    "appSha256": "abc6aa7c0a0921459d5df5af8f721be764c385a616c2732f192644528463080d",
+    "appBytes": 45380405,
+    "libplayerSha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3",
+    "libcxxSha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3"
+  },
+  "contractInputs": [
+    {"path": "tmp/data/delivery-20261020/r1-process-rebind-plan/local-c4-and-phase-two-freeze-v1.json", "sha256": "1CD023EA697DDFE3A0CDB4082F232E7BA2D46F508DF52D9B5E35AADB1E51E332", "role": "复用原exact4、HMAC、无重启、180秒及一次instrument契约；旧身份/端点/预算不能直接复用"},
+    {"path": "tmp/data/delivery-20261021/activity-gate-plan/code-review-v1.json", "sha256": "A9BBAB0DE0F0E56974412EE9A9AE9ACBF2BE47C89C23758EA4721050FFC91E10", "role": "616AC控制器的business修订及43项局部审核，复制时必须完整保留"},
+    {"path": "tmp/data/delivery-20261021/r1-normal-reentry-01/pre-receipt.json", "sha256": "F6189BA45E489AAB1CCCB2D94E3D109F8A346A446090D0F1561B7E90414C7942", "role": "可信原四条、HMAC及key/lock/config候选基线；不冒充本次fresh样本"},
+    {"path": "tmp/data/delivery-20261021/r1-normal-reentry-01/result.json", "sha256": "9A0EA65707D0C9B80674EA74927C14B7F2285EA3D3B7F83D4806199FD83F0205", "role": "实际新身份来源，UNKNOWN/RECOVERY_LOG_SCOPE永久保留"},
+    {"path": "tmp/data/delivery-20261021/r1-log-scope-01/result.json", "sha256": "B1DCDC50794D3683FF49EA7B9AE33432E5203D32CB96444530C0B9E573DEC502", "role": "独立AS_OF_LOG_FACTS/LOGGED_SINGLE_BATCH_CLOSED，retained[1,2,3,4]；registryNas未验证，不推断原upper或失败原因"},
+    {"path": "tmp/data/delivery-20261020/r1-device-preflight-01/verify_retained_snapshot.py", "sha256": "C2C74F2BA6A78FFE795D1E85E65761916B7C421E537DC964C6179EDB893019D7", "role": "原exact4/HMAC纯解析函数保持原字节"}
+  ],
+  "implementationAllowlist": [
+    {"path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt", "beforeSha256": "47669E84F0D764BD37B2A454CEEB1EC3E92D7A03591BFF8E9DEB3933840C6958", "change": "仅process固定Identity中55760/6527092改5361/13219078；actual==frozen且expected==frozen原判定保留"},
+    {"path": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt", "beforeSha256": "9B4886380A3BA3CED810036A536EF5E3FA683D972C1A47DD11E530B530120B56", "change": "同步精确身份fixture并补拒绝旧身份/混合PID与ticks；保留全部原断言"},
+    {"path": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1", "beforeSha256": "E6189A00FA66F00AB84F65D9F8D2954A0C05AC8C4941B7F5C80AFB095829B76C", "change": "仅evidenceRoot/linuxOutput、phaseInputs/Freeze和execution-sources固定绑定到本次scope及新目录；复用现有runner，不新造runner"},
+    {"path": "tmp/data/delivery-20261021/r1-marker-rebind-01/phase_two_once.py", "copyFrom": "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py", "beforeSha256": "616AC6E60DBE8C1845F4D5CF0804E5BEA5C829C765105BAEA2F7326B11194F5B", "change": "固定新CAMPAIGN/SERIAL/PID/ticks及_snapshot四处/proc/55760路径，更新Freeze/审核/工件/FROZEN_INPUTS/SOURCE_PATHS绑定；其它流程和门原样复制"},
+    {"path": "tmp/data/delivery-20261021/r1-marker-rebind-01/test_phase_two_once.py", "copyFrom": "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py", "beforeSha256": "2B854391F81130807227770DA4C621E75BC113F28E73ED99251A5626084FDDDA", "change": "仅同步新固定路径/身份fixture及必要绑定反例，原43项断言保留"}
+  ],
+  "preservation": [
+    "修改三个现有文件前，按上述SHA保存byte-exact旧副本到新campaign/source-before；旧Python/controller/test及旧结果、admission、attempt锁不修改。",
+    "instrumentation Kotlin、AndroidManifest、Native .h/.cpp、C++测试、生产App/Native、Gradle和第三方源均不改；不删除fixedIdentity，不引入自动PID发现/配置化身份。",
+    "旧PhaseTwo UNKNOWN及旧正常启动UNKNOWN永久保留，新结果只属于本次新scope。旧96DE测试APK绑定55760，不能直接用于5361。"
+  ],
+  "sequence": [
+    "作者外计划0C0R后，root先冻结五文件白名单、上述旧源/候选/契约哈希、固定新身份和一次180秒规则；此实施Freeze仍禁止设备操作，不提前要求尚不存在的最终源/APK SHA。",
+    "串行完成最小重绑定。先保留旧源实际拒绝新身份的RED，再运行受影响Kotlin parser+HostTest和新Python入口全套离线GREEN；保留旧失败证据，不删断言。无需重跑未改normal的47项或Native/C++/Wrapper测试。",
+    "运行现有runner的Kotlin及TaskGraph，作者外核对实际dry-run后才允许TestApk；标准测试APK重编与独立工件审核完成后，最终代码0C0R绑定真实源、测试和CLI。",
+    "root另封最终Freeze补充/工件审核/CLI/source与APK SHA/admission及一次预算，复核全部门真后发唯一设备GO。任何未决项或身份漂移都不发GO，不用旧GO/目录重试。"
+  ],
+  "build": {
+    "runner": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+    "calls": [
+      "pwsh -NoProfile -File <runner> -Stage Kotlin -EvidenceDirectory <campaign>/tests-build/kotlin-01",
+      "pwsh -NoProfile -File <runner> -Stage TaskGraph -EvidenceDirectory <campaign>/tests-build/taskgraph-01",
+      "pwsh -NoProfile -File <runner> -Stage TestApk -EvidenceDirectory <campaign>/tests-build/test-apk-01 -ReviewedTaskGraph <reviewed-current-taskgraph>"
+    ],
+    "gradleTask": ":app:assembleDefaultQaAndroidTest --offline --no-daemon --max-workers=1 --console=plain --stacktrace",
+    "rules": "<runner>/<campaign>在最终CLI中替换为本计划固定绝对路径；ReviewedTaskGraph须为本次真实审核文件，不传旧报告。物理空闲内存>=4GiB且构建串行；无clean/rerun/exclude/降低门槛。TaskGraph不得触发生产Native重建，生产App任务须UP-TO-DATE；保留原protected source/工件SHA检查。Host与Wrapper阶段不运行。",
+    "artifactReview": "新测试APK须绑定实际新SHA、签名、双instrumentation节点及target is.xyz.mpv、DEX中5361/13219078硬绑定；原生产APK ABC6/Native及测试wrapper来源和打包SHA不变。独审未过不得安装。"
+  },
+  "singleDeviceWindow": {
+    "entry": "仅新campaign/phase_two_once.py原main组合入口，root最终绑定实际CLI；独占创建新attempt，存在即拒绝。",
+    "budget": "首读同一monotonic起点连续180秒，不续窗；原pre<=60秒、最老事实<=60秒、native_budget=min(120000,remaining-25000)、wait=native+5000及post保留20秒不变。",
+    "pre": "原_snapshot在install前真实验证固定进程/boot/UID/user/cmdline、ABC6/Native maps、精确原四条有序SHA/count4/header/schema/HMAC、双读稳定性、原key/lock/config、business/service/media/manager。原Registry SHA4cc742...与config e484bb...及四记录完整常量原样保留；缺失/冲突/漂移拒绝。",
+    "business": "仅同一Activity record明确STOPPED且可见/请求可见字段明确false可忽略非Home；真实RESUMED/跨record摘要/未知/缺失/冲突仍拒绝，沿616AC已审逻辑不改。",
+    "installAndAttach": "仅pre全真才允许一次install -r -t新测试APK；再执行原attach全快照并要求与before一致，重新核admission/源/工件/时限后，唯一am instrument --user 0 --no-restart -w精确测试组件与全部原身份/nonce/deadline参数。",
+    "post": "仅原及时且完整终态允许原post同窗快照；任非0/超时/晚返/解析失败/输出超限/数据或身份变化首错停止，UNKNOWN，不补救重采、不重发instrument。",
+    "resultBoundary": "完整通过只可报告READ_ONLY_OBSERVATION_COMPLETE_OF_EXACT_FOUR_ONLY及四条实测诊断，不表示恢复成功/NAS空闲/R1/S2/RC通过；新窗口不能救旧UNKNOWN，也不使用缺失原upper。"
+  },
+  "forbidden": "启动/重启/强停/clear/重装生产App，改SMB配置，写/清Registry或key/lock，新增NAS/marker/temp，媒体写入/删除，放宽身份/count/schema，修改生产Native，旧预算复用/重置，失败后换目录再试，Git。只允许经最终root GO的一次测试APK安装及既有只读instrument。",
+  "deliveryState": {
+    "standalonePostRegistryPlan": "SUPERSEDED_BEFORE_REVIEW_NOT_FOR_EXECUTION",
+    "codeImplementedByAuthor": false,
+    "deviceCommandsByAuthor": 0,
+    "buildsByAuthor": 0,
+    "gitOperationsByAuthor": 0,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "R1_S2_RC_FINAL": "BLOCKED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

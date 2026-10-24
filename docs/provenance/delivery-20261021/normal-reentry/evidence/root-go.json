@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "issuedUtc": "2026-10-21T02:24:18.343164+00:00",
+  "decision": "GO_SINGLE_NORMAL_REENTRY_COMBINED_WINDOW",
+  "freezeReference": "C5-R1-NORMAL-REENTRY-20261021-32db9a04-V1",
+  "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "sourceSha256": {
+    "tmp/data/delivery-20261021/r1-normal-reentry-01/normal_reentry_once.py": "4cc7f4761192473bf37903fd9f22dc2782cbf98195e92706de2209a323c8bd53",
+    "tmp/data/delivery-20261021/r1-normal-reentry-01/test_normal_reentry_once.py": "f2e064aaf3385c7bb60a9445efc5eea0d9ad3a18631343ddc86aae3946196149",
+    "tmp/data/delivery-20261020/r1-device-preflight-01/verify_retained_snapshot.py": "c2c74f2ba6a78ffe795d1e85e65761916b7c421e537dc964c6179edb893019d7",
+    "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRecoveryService.kt": "31683307ab59708e2054016f82167e901c81f0649670ef777c6031a36178098c",
+    "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbRepository.kt": "7487fb165fa1223e1758667a625a6133565afe25b8952a7db20b698fe7a2ebf4",
+    "github/mpv-android/app/src/main/java/is/xyz/mpv/smb/SmbErrorCode.kt": "fe108f2cefab8918f50086a23ae11d7b47a18deab9d154a9883fc872ea78c7d5"
+  },
+  "independentReviewSha256": "29c1720b463941588a1a303c839babc321b262a3483cdde018d8fc75a6bb9fe4",
+  "offlineTestResultSha256": "1deb7168dfd3120fb83812b2099d3eb6180e89553810ea57f8ff8401b5d082b2",
+  "admissionPath": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\r1-normal-reentry-01\\admission.json",
+  "admissionSha256": "123e385ab0a5ead029a42411380dcc545da89413e9c7def296fa0f245b038a79",
+  "argv": [
+    "C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "-B",
+    "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\r1-normal-reentry-01\\normal_reentry_once.py",
+    "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\r1-normal-reentry-01\\admission.json",
+    "123e385ab0a5ead029a42411380dcc545da89413e9c7def296fa0f245b038a79"
+  ],
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "localAdmissionValidation": "PASS_NO_TRANSPORT_NO_ATTEMPT",
+  "constraints": [
+    "one execution only",
+    "180 seconds from first actual read",
+    "fresh preflight and exact original four records required",
+    "at most one ordinary launcher",
+    "first error stops; no manual extra device query or retry",
+    "preserve SMB configuration and recovery records",
+    "no install, instrumentation, marker, force-stop or clear"
+  ],
+  "outerEvidenceDirectory": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\r1-normal-reentry-01\\host-invocation-01",
+  "delivery": "NOT_COMPLETED"
+}

@@ -1,0 +1,33 @@
+{
+  "authority": "LOCAL_CODEX_ROOT",
+  "decision": "IMPLEMENTABLE_BOUNDED_EXACT_FOUR_READONLY_DIAGNOSIS_C5_FROZEN",
+  "freezeReference": "C5-R1-EXACT-FOUR-PROCESS-REBIND-20261020-32db9a04-V1",
+  "implementationScopeX": "X-R1-EXACT-FOUR-PROCESS-REBIND-20261020-32db9a04-V1",
+  "risk": "L2_BOUNDED_TEST_INFRASTRUCTURE",
+  "branch": "codex/tl-perf-01-stage1-20260903",
+  "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "sourcePlanV2Sha256": "3D92D40B28A72E4E67E2DAF9DE434CB955C6B7F53B3EA676B83030DA6C6EA90A",
+  "c4ClockAdjudicationSha256": "D490B6B5A67A2870CC9B4441B0666F68DD523D35AF8C49549A05109096F34411",
+  "independentPlanReviewSha256": "4387E32A7F80695112E28BEE2B9A9E8320810E0E9899B812FEB8EA455A90BD1D",
+  "independentPlanReview": "PASS_V2_PLUS_C4_PHASE_DEADLINE_CLARIFICATION_0C_0R",
+  "allowedSourcePaths": [
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedReadOnlyInstrumentation.kt",
+    "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+    "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+    "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+    "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py",
+    "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py"
+  ],
+  "archiveScope": "Formal plan/progress/review and minimal byte-exact necessary source/test/evidence provenance, with revision history and real lint; original sealed sources/results remain unchanged",
+  "fixedDevice": "100.66.1.2:5556 user0 PID55760 startTicks6527092 UID10100 cmdline is.xyz.mpv boot4c69afd1-16e1-4c18-8509-8c1903427cde",
+  "fixedData": "Exactly original four ordered authenticated records, Registry583 bytes/original SHA and SMB config939 bytes/original SHA; no count/subset relaxation",
+  "mode": "Local D-then-C serialized exact marker reads and authenticated temp metadata; no claim of historical recovery terminal or global NAS idle",
+  "budget": "Main180s from first real device read; oldest fact age<=60s; ordinary query<=15s; native=min(120000,R-20000-5000)>0; unique am-w wait=native+5000<=R-20000; stage6 only after timely complete successful diagnosis, original main-window 20s reserve",
+  "inFlightLimit": "Unchanged Native MONOTONIC only; elapsed prevents next JNI/diagnosis step, not in-flight Native operations after suspend. Late/timeout is UNKNOWN and first-failure stop, no postcheck salvage or repeat",
+  "implementationGates": "Behavior regression/RED, minimal fix, targeted and relevant full tests, source/artifact bindings, standard AndroidTest build/task graph/unchanged target App, independent implementation review 0C0R, then separate one-shot combined fresh device admission",
+  "deviceAuthorizationNow": "NOT_GRANTED_BY_PLAN_PASS_ALONE; wait for implementation tests/build/independent review and root execution GO",
+  "forbidden": "Production App/Native/core/locks/Registry format/Gradle/third-party edits, new cancel feature, launch/recovery/stop/clear/fallback, original four record mutation, automatic business initialization, arbitrary PID/count, bypassing ABI/namespace/classloader/NOLOAD/guard/close/wipe gates",
+  "originalLaunchBudget": "CONSUMED_PERMANENTLY_NO_SECOND_LAUNCH",
+  "parentSequence": "R0 -> R1 -> original S2 -> original S3-S8; T01 order exception not enabled",
+  "deliveryGates": "R1/S2/RC/Final not passed; GATED_CANDIDATE_SHA NOT_CREATED; no commit/push gate opened by this plan-only freeze"
+}

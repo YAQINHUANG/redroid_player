@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "status": "FORMAL_ACTIVITY_GATE_EVIDENCE_ARCHIVE",
+  "recordedDate": "2026-10-21",
+  "purpose": "归档 2026-10-21 独立 Host-only activity gate、原 phaseTwo UNKNOWN 结果和当日只读设备事实。",
+  "predecessorDraft": {
+    "path": "docs/provenance/delivery-20261020/r1-phase-two-local-verification/manifest-draft.json",
+    "status": "DRAFT_PENDING_FINAL_IMPLEMENTATION_REVIEW_AND_DEVICE_RESULT",
+    "sha256": "2C000C322F3BC343AE2854248B5EE4EC467C58EE2785B1389DA2CBCC056799AF",
+    "modifiedByThisArchive": false
+  },
+  "originalAttempt": {
+    "freezeReference": "C5-R1-EXACT-FOUR-PROCESS-REBIND-20261020-32db9a04-V1",
+    "attemptConsumedSha256": "3AF4EEA05B3230E38C4CAC1E0B84CC6D268CFE41FCFCD8DBAA982C933C8E8AAB",
+    "admissionSha256": "DECFC0E196789703074A00A713DEDE7E16FB6184AFBE673E3BD58ABF477F65DA",
+    "resultSha256": "CBF23E155E770099B4D4CF60B7A08833C5EC875076FD113C45CBB35D5440C5B6",
+    "status": "UNKNOWN/BUSINESS_ACTIVITY_ACTIVE",
+    "launchPerformed": false,
+    "readsBeforeStop": 15,
+    "markerRead": false,
+    "testInstall": false,
+    "instrumentationAttach": false,
+    "oldAttemptLockChanged": false
+  },
+  "hostGate": {
+    "freezeReference": "C5-R1-BUSINESS-ACTIVITY-HOST-GATE-20261021-32db9a04-V1",
+    "implementationScopeX": "X-R1-BUSINESS-ACTIVITY-HOST-GATE-20261021-32db9a04-V1",
+    "freezeSha256": "0F2D3E59981B6CDBAF04C7576A6162C5333DF7EA415C7F201017CB5FE9F23CFC",
+    "controllerSha256": "616AC6E60DBE8C1845F4D5CF0804E5BEA5C829C765105BAEA2F7326B11194F5B",
+    "testSha256": "2B854391F81130807227770DA4C621E75BC113F28E73ED99251A5626084FDDDA",
+    "red": {
+      "case": "A03",
+      "exitCode": 1,
+      "result": "BUSINESS_ACTIVITY_ACTIVE",
+      "expected": true
+    },
+    "green": {
+      "tests": 43,
+      "originalTests": 31,
+      "originalAssertionsPreserved": true,
+      "elapsedSeconds": 1.548,
+      "exitCode": 0,
+      "interpreter": "Python 3.13.7"
+    },
+    "codeReview": {
+      "sha256": "A9BBAB0DE0F0E56974412EE9A9AE9ACBF2BE47C89C23758EA4721050FFC91E10",
+      "decision": "PASS_LOCAL_HOST_CODE_REVIEW_ONLY",
+      "criticalCount": 0,
+      "requiredCount": 0,
+      "reviewerDidNotRunTests": true
+    },
+    "unchangedSources": 9,
+    "totalBoundSources": 11,
+    "appDebugApkSha256": "ABC6AA7C0A0921459D5DF5AF8F721BE764C385A616C2732F192644528463080D",
+    "testApkSha256": "96DEEA41258BCDB722551C47D76D71300C2B8E65CF4379117F4520964B2E2EA8",
+    "rebuiltApk": false,
+    "deviceExecutionAuthorized": false
+  },
+  "deviceFacts": {
+    "rebindEndpoint": "100.89.227.112:5556",
+    "rebindStatus": "NO_PID",
+    "oldPid55760Reusable": false,
+    "packageIdentityStatus": "READONLY_FACTS_CAPTURED",
+    "packageIdentityWindowSpanMsApprox": 43500,
+    "packageIdentityRequestedMaxWindowSpanMs": 40000,
+    "packageIdentityIsFreshAdmission": false,
+    "scrcpyObserved": "Android launcher frame",
+    "touchOrKeyEvents": false,
+    "temporaryScrcpyServerUploadBytes": 90980,
+    "binariesCopied": false,
+    "priorHealthWrapperResult": "INVALID_FOR_DEVICE_STATE_INFERENCE_DUE_TO_ARGS_ARGUMENT_FORWARDING_ERROR",
+    "python311LocalPreparation": "uv trampoline child process failure; device reads=0; Python 3.13.7 used for local offline tests"
+  },
+  "remaining": {
+    "newNormalReentryPlan": {
+      "path": "tmp/data/delivery-20261021/r1-normal-reentry-plan/plan-v2.json",
+      "sha256": "9C21AF8B915EAF89DFBEFB2C3CA4D2FC77ECE5EEC678066B156CB93CF256C036",
+      "reviewPath": "tmp/data/delivery-20261021/r1-normal-reentry-plan/review-v2.json",
+      "reviewSha256": "23AFE3E073CF28BC23FCB74FAEF168194C2DE3C5D1F403BCD346977785357090",
+      "reviewStatus": "PASS_PLAN_FOR_IMPLEMENTATION_FREEZE_ONLY",
+      "reviewFindings": "0 Critical/0 Required; R01 CLOSED",
+      "implementationFreezePath": "tmp/data/delivery-20261021/r1-normal-reentry-plan/local-c4-c5-implementation-freeze-v1.json",
+      "implementationFreezeSha256": "04200700D5DA60C5D2BEC3B7D9FA1DD1092D82826625FB58497657343D92291B",
+      "freezeReference": "C5-R1-NORMAL-REENTRY-20261021-32db9a04-V1",
+      "implementationScope": "仅两个新 Python 文件和离线测试",
+      "newSourceHashes": "PENDING_IMPLEMENTATION_AND_BEHAVIOR_REVIEW_NOT_DEVICE_ADMISSION",
+      "deviceExecution": "FORBIDDEN_UNTIL_SEPARATE_ROOT_GO"
+    },
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "rcFinal": "NOT_COMPLETE",
+    "unattendedMultiEndpointDelivery": "BLOCKED"
+  },
+  "copiedEvidence": [
+    {
+      "sourcePath": "tmp/data/delivery-20261020/r1-phase-two-01/result.json",
+      "archivedPath": "evidence/original-phase-two-result.json",
+      "bytes": 10885,
+      "sha256": "CBF23E155E770099B4D4CF60B7A08833C5EC875076FD113C45CBB35D5440C5B6",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/activity-gate-plan/local-c4-c5-host-only-freeze-v1.json",
+      "archivedPath": "evidence/host-only-freeze-v1.json",
+      "bytes": 1846,
+      "sha256": "0F2D3E59981B6CDBAF04C7576A6162C5333DF7EA415C7F201017CB5FE9F23CFC",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/activity-gate-tests/final-test-result.json",
+      "archivedPath": "evidence/final-test-result.json",
+      "bytes": 1570,
+      "sha256": "F162B334DFFD1211F15AA8CBCDB8DDBE2CFB4D64A63CD7304F72B5006B19718D",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/activity-gate-plan/code-review-v1.json",
+      "archivedPath": "evidence/independent-code-review-v1.json",
+      "bytes": 5570,
+      "sha256": "A9BBAB0DE0F0E56974412EE9A9AE9ACBF2BE47C89C23758EA4721050FFC91E10",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/activity-gate-tests/unchanged-artifact-bindings.json",
+      "archivedPath": "evidence/unchanged-artifact-bindings.json",
+      "bytes": 4651,
+      "sha256": "517E37AD08BC98C7DE3F092762E6AD5AE807007BB932425A0D8C1585604C8B27",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/device-rebind-readonly-01/device-rebind-readonly-result.json",
+      "archivedPath": "evidence/device-rebind-readonly-result.json",
+      "bytes": 667,
+      "sha256": "1B4C613CADD5B9727D77C03FB17F0528771D0677276596CFD5744CE3839C9556",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/device-package-identity-01/device-package-identity-result.json",
+      "archivedPath": "evidence/device-package-identity-result.json",
+      "bytes": 3701,
+      "sha256": "4880AE2F0F28B09F46BF389DF105AFF343A0E72DEEE8CFA6C4B37FF6C1A01613",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/scrcpy-5556-readonly-01-receipt.json",
+      "archivedPath": "evidence/scrcpy-readonly-receipt.json",
+      "bytes": 2957,
+      "sha256": "B385A27C0E1BBB75ABC1407D617A869C7B373FF9F19B453CA65F7B370FB59B3F",
+      "byteExact": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/activity-gate-tests/codegraph-sync-result.json",
+      "archivedPath": "evidence/codegraph-sync-result.json",
+      "bytes": 159,
+      "sha256": "AA1A4F92B73A6E9136E36592693EB62AE3228DE7FD9864B64139CA91FAAE32EF",
+      "byteExact": true
+    }
+  ],
+  "sourceReviewOnlyCopies": [
+    {
+      "sourcePath": "tmp/data/delivery-20261021/activity-gate-tests/green-controller-source.py",
+      "archivedPath": "source-review-only/phase_two_once.py",
+      "role": "final Host controller source",
+      "bytes": 34877,
+      "sha256": "616AC6E60DBE8C1845F4D5CF0804E5BEA5C829C765105BAEA2F7326B11194F5B",
+      "byteExact": true,
+      "reviewOnly": true,
+      "executeFromArchiveProhibited": true
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261021/activity-gate-tests/green-test-source.py",
+      "archivedPath": "source-review-only/test_phase_two_once.py",
+      "role": "final offline behavior test source",
+      "bytes": 38043,
+      "sha256": "2B854391F81130807227770DA4C621E75BC113F28E73ED99251A5626084FDDDA",
+      "byteExact": true,
+      "reviewOnly": true,
+      "executeFromArchiveProhibited": true
+    }
+  ],
+  "omissions": {
+    "apkBinaries": "NOT_COPIED",
+    "scrcpyPng": "NOT_COPIED",
+    "scrcpyMkv": "NOT_COPIED",
+    "rawRegistry": "NOT_COPIED",
+    "key": "NOT_COPIED",
+    "credentials": "NOT_COPIED",
+    "updatedMarkdown": "NOT_INCLUDED_IN_SOURCE_HASHES"
+  }
+}

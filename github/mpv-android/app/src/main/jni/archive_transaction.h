@@ -2,7 +2,11 @@
 #define ARCHIVE_TRANSACTION_H
 
 #include "archive_smb_io.h"
+#include "archive_extract.h"
+#include "smb_directory_handle_guard.h"
 
+#include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -89,14 +93,24 @@ private:
 /* 只跟踪本任务成功 mkdir 的目录；清理只调用 rmdir，绝不递归删除。 */
 class ArchiveTaskDirectoryTracker {
 public:
-    explicit ArchiveTaskDirectoryTracker(ArchiveRemoteFileOps& ops);
+    ArchiveTaskDirectoryTracker(ArchiveRemoteFileOps& ops,
+            const ArchivePathSnapshot& root, const std::vector<ArchivePathSnapshot>& parents);
 
+    ArchiveRemoteStatus validate_before_write();
     ArchiveRemoteStatus ensure_directory(const std::string& path);
     ArchiveTransactionResult cleanup_empty_created_directories();
 
 private:
+    struct DirectoryBinding {
+        std::shared_ptr<SmbDirectoryHandleGuard> guard;
+        ArchiveRemoteHandle handle;
+    };
     ArchiveRemoteFileOps& ops_;
+    std::map<std::string, ArchivePathSnapshot> expectations_;
+    std::map<std::string, DirectoryBinding> guards_;
+    std::map<std::string, ArchiveRemoteStat> created_identities_;
     std::vector<std::string> created_directories_;
+    ArchiveRemoteStatus hold_directory(const std::string& path, const ArchiveRemoteStat& expected);
 };
 
 }  // namespace archive

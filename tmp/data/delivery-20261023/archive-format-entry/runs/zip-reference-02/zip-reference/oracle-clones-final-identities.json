@@ -1,0 +1,79 @@
+[
+  {
+    "sha256": "0317d0bfb1c6839f5168572eb8594e95eff243a24912a71dbaf0a3c03f6f0163",
+    "creationUtc": "2026-10-23T14:15:55.0492719Z",
+    "lastWriteUtc": "2026-10-23T14:15:55.0497974Z",
+    "bytes": 164323,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\cd-name\\single.zip"
+  },
+  {
+    "sha256": "1a4dd75aec7bb70ad727dbed99c171dc0077cac23e1540ea2b50352e4efbd600",
+    "creationUtc": "2026-10-23T14:15:54.9752648Z",
+    "lastWriteUtc": "2026-10-23T14:15:54.9768354Z",
+    "bytes": 164323,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\cipher-bit\\single.zip"
+  },
+  {
+    "sha256": "e32c189b667e165df00aeaa7ea95e1af3307d3feef5547811cb0928ff9312f62",
+    "creationUtc": "2026-10-23T14:15:55.0509618Z",
+    "lastWriteUtc": "2026-10-23T14:15:55.0514722Z",
+    "bytes": 164323,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\disk-count\\single.zip"
+  },
+  {
+    "sha256": "e35b9213996b17acc8d930ad0ed7cf3aca52355d4af2947d18556cba3828a9b8",
+    "creationUtc": "2026-10-23T14:15:55.0471163Z",
+    "lastWriteUtc": "2026-10-23T14:15:55.0471163Z",
+    "bytes": 164323,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\local-name\\single.zip"
+  },
+  {
+    "sha256": "d0fa5cc846ba535b629b93c7d0e7514a7b7df94f7f264d9135ee2209074048df",
+    "creationUtc": "2026-10-23T14:15:55.0504080Z",
+    "lastWriteUtc": "2026-10-23T14:15:55.0504080Z",
+    "bytes": 164323,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\local-offset\\single.zip"
+  },
+  {
+    "sha256": "fdd67be46a0372042e830734c029398563c95f22e153c38281bfcb6bfc591689",
+    "creationUtc": "2026-10-23T14:15:55.0460769Z",
+    "lastWriteUtc": "2026-10-23T14:15:55.0466046Z",
+    "bytes": 164323,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\mac-bit\\single.zip"
+  },
+  {
+    "sha256": "7c4bd9bcbcccbe5a57cbe44abc88499d3581b03e5a1cf7b054e9b64c5f29feb5",
+    "creationUtc": "2026-10-23T14:16:22.9259376Z",
+    "lastWriteUtc": "2026-10-23T14:16:22.9259376Z",
+    "bytes": 65512,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\missing\\native.z01"
+  },
+  {
+    "sha256": "5d78954ed0deade955030df551527401a6b9796d4d457a690294380ac2b49084",
+    "creationUtc": "2026-10-23T14:16:22.9269363Z",
+    "lastWriteUtc": "2026-10-23T14:16:22.9269363Z",
+    "bytes": 33279,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\missing\\native.zip"
+  },
+  {
+    "sha256": "01a5412a81a9b0a12dac92916bd934ab1e4ae17c971acb81ff297fa3ddcb973b",
+    "creationUtc": "2026-10-23T14:16:23.5339538Z",
+    "lastWriteUtc": "2026-10-23T14:16:23.5339538Z",
+    "bytes": 65536,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\swapped\\native.z01"
+  },
+  {
+    "sha256": "7c4bd9bcbcccbe5a57cbe44abc88499d3581b03e5a1cf7b054e9b64c5f29feb5",
+    "creationUtc": "2026-10-23T14:16:23.5346283Z",
+    "lastWriteUtc": "2026-10-23T14:16:23.5346283Z",
+    "bytes": 65512,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\swapped\\native.z02"
+  },
+  {
+    "sha256": "5d78954ed0deade955030df551527401a6b9796d4d457a690294380ac2b49084",
+    "creationUtc": "2026-10-23T14:16:23.5346283Z",
+    "lastWriteUtc": "2026-10-23T14:16:23.5351332Z",
+    "bytes": 33279,
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261023\\archive-format-entry\\runs\\zip-reference-02\\zip-reference\\oracle-clones\\swapped\\native.zip"
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "status": "TARGETED_FIXTURE_FAILURES_STOPPED",
+  "counts": {
+    "tests": 21,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "gradleExit": 1,
+  "rawHelperExit": 1,
+  "terminalExit": 1,
+  "sourceBinding": {
+    "sourceFiles": 1933,
+    "sourceBytes": 166408266,
+    "manifestSha256": "f617f6e9c6e4e5e9678d2ff07dab6b224388116d7235c7fa4ee8b326fd2a2e3e",
+    "packageSha256": "b470cd44a9990466d009100bd362a24d8ac3dc921ffa5b087c49d05fcb639164",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "originalSourceUnchanged": true,
+  "failures": [
+    {
+      "test": "presentation_normalDetailHideShowFade_keepsRealDispatchAndMediaBoundary",
+      "kind": "TEST_INCREMENT_BASELINE_ERROR",
+      "cause": "Three intentionally hidden-control probes already forwarded six player events; header adds two. Assertion compared entire accumulated list to two instead of exact post-baseline increment.",
+      "fix": "Keep all prior events and compare drop(preHeaderBaseline)."
+    },
+    {
+      "test": "visibleControlsAndStrip_consumeRealRootTouchWithoutFallingThroughToPlayer",
+      "kind": "UNATTACHED_VIEW_DEFERRED_CLICK",
+      "cause": "Real root DOWN/UP leaves PerformClick in Android View private HandlerActionQueue until attach; no immediate click callback. Exact android14 runtime jar confirms View.getRunQueue/mRunQueue and HandlerActionQueue.executeActions(Handler).",
+      "fix": "Forward the actual View queue via executeActions to real main Handler, then drain actual Looper; retain true click assertion. No performClick or manual listener call."
+    }
+  ],
+  "otherTestsPassed": 19,
+  "followup": "New VIDEO listener lock/PiP cancellation RED required by independent reviewer before production fix. Old target failure inputs preserved.",
+  "notRun": [
+    "related package",
+    "full QA",
+    "fresh Debug",
+    "device",
+    "Native",
+    "Git"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T08:27:08.6482233Z",
+  "step": "Root C7执行记录准备",
+  "commandFragment": "@($r.critical).Count -ne 0 -or @($r.required).Count -ne 0",
+  "exitCode": 1,
+  "firstError": "审核仍有必改：tmp/data/delivery-20261021/s3-compression/review/final-code-test-review-v1.json",
+  "trace": "PowerShell Line11，记录准备前置检查抛异常",
+  "cause": "审核字段是数字0，误按数组计数得到1；实际三个审核critical/required均为数字0",
+  "effect": "在写任何S3验收或C7记录前停止，两个目标文件已核实不存在；未运行测试/构建/源码修改",
+  "correction": "按已核实的整数0检查，不修改审核或降低门"
+}

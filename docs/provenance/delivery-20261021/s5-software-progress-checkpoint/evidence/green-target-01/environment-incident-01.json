@@ -1,0 +1,20 @@
+{
+  "utc": "2026-10-22T09:04:37.9023137Z",
+  "status": "ENVIRONMENT_BLOCKED_ORIGINAL_EXEC_SESSION_STILL_RUNNING",
+  "execSession": 1600,
+  "helperPid": 15,
+  "helperStartTime": "58645",
+  "gradleExit": "NOT_OBSERVED",
+  "testResult": "NOT_OBSERVED",
+  "firstWslError": "getpwnam(huang) failed 5; getpwuid(1000) failed 5; fopen(/etc/default/locale) failed 5; I/O error UtilInitGroups",
+  "rootReadCommand": "wsl -d Ubuntu --user root -- /bin/cat /proc/meminfo",
+  "rootReadExit": 1,
+  "rootReadError": "getpwnam(root) failed 5; WSL_E_USER_NOT_FOUND",
+  "wslList": "Ubuntu Running 2; docker-desktop Running 2",
+  "logLastWriteTime": "2026-10-22T17:01:59.4886769+08:00",
+  "logBytes": 635261,
+  "logSha256": null,
+  "noRestartOrKillOrSettingsChange": true,
+  "sourceWindow": "LOCKED",
+  "subsequentRuns": "NOT_RUN"
+}

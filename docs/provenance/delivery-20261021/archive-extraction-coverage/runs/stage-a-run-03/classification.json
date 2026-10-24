@@ -1,0 +1,113 @@
+{
+  "run": "stage-a-run-03",
+  "exitCode": 1,
+  "classification": "VALIDATED_RAW_MULTIVOLUME_INSPECT_PRODUCT_RED_CANDIDATE",
+  "rootCause": "PENDING_INDEPENDENT_FINDING_REVIEW_NO_PRODUCTION_AUTHORITY",
+  "legacyIdentityCases": 56,
+  "legacyIdentityFailures": 0,
+  "passed": [
+    "A-H01",
+    "A-C01",
+    "A-C02",
+    "A-C04",
+    "A-C05",
+    "A-V01",
+    "A-V02"
+  ],
+  "failed": {
+    "case": "A-C03",
+    "phase": "original_split_inspect",
+    "expected": 0,
+    "actual": 103,
+    "error": "ARCHIVE_EXTRACT_UNSUPPORTED_FORMAT"
+  },
+  "notRun": [
+    "A-C06",
+    "A-S01",
+    "A-S02"
+  ],
+  "fixtureProof": [
+    {
+      "case": "A-V01",
+      "volumes": [
+        {
+          "path": "fixtures/A-V01-40978/fixture.7z.001",
+          "bytes": 8192,
+          "sha256": "b69376ae55df0e1df03605f30eaf22fb75f49d6c830c7c8c5953d9f50df1a7f3"
+        },
+        {
+          "path": "fixtures/A-V01-40978/fixture.7z.002",
+          "bytes": 8192,
+          "sha256": "8861e366d0958a8353555f738d31a6008054086903a4e77c985db3d739b7c5e0"
+        },
+        {
+          "path": "fixtures/A-V01-40978/fixture.7z.003",
+          "bytes": 8192,
+          "sha256": "c693fed7d932c8b64555f45ef63c7e7844b56298543b880943b0c31fe930d9b2"
+        },
+        {
+          "path": "fixtures/A-V01-40978/fixture.7z.004",
+          "bytes": 8192,
+          "sha256": "671e02d400c1dd434c00e1845124f9308bd54680c095ace5e1c59868924fb8ad"
+        },
+        {
+          "path": "fixtures/A-V01-40978/fixture.7z.005",
+          "bytes": 231,
+          "sha256": "be87c76eb3599df0913dab0e80a18774922798c26642395ab189848fe3b0e907"
+        }
+      ],
+      "reference": "fixtures/A-V01-40979/reference.7z",
+      "referenceBytes": 32999,
+      "referenceSha256": "e3916ffb921ed378534acaa10fcd4a4211daf50aa90f335a8ab42f0ea8b4a233",
+      "concatenatedRawVolumesExactlyMatchReference": true,
+      "actualSingleStreamDecode": "PASS_5_ITEMS_32773_BYTES_0_RESIDUALS",
+      "productMultiVolumeAcceptance": "FAIL_INSPECT_103"
+    },
+    {
+      "case": "A-V02",
+      "volumes": [
+        {
+          "path": "fixtures/A-V02-40983/fixture.7z.001",
+          "bytes": 8192,
+          "sha256": "ec9bd2841e96f325a619c148c0e6d3a7509bd631db6e08b04d15f1d929deda79"
+        },
+        {
+          "path": "fixtures/A-V02-40983/fixture.7z.002",
+          "bytes": 8192,
+          "sha256": "578065ab327d4c6dd80a6f1ecfdd505e4f3e047f260f5931215b52b7ee7c841c"
+        },
+        {
+          "path": "fixtures/A-V02-40983/fixture.7z.003",
+          "bytes": 8192,
+          "sha256": "5e75a05c702a8fc26a375f37a8b96446ab7416c221a48a5f23033a806990279c"
+        },
+        {
+          "path": "fixtures/A-V02-40983/fixture.7z.004",
+          "bytes": 8192,
+          "sha256": "a7b23d8f26b17f6aff9739f561e721b1b5e339b5154f2e3f805724fd0f9fedce"
+        },
+        {
+          "path": "fixtures/A-V02-40983/fixture.7z.005",
+          "bytes": 370,
+          "sha256": "65fd48be41dc381db984e7257dce1968a4348a663c3842aec0641d5a2e06c3f0"
+        }
+      ],
+      "reference": "fixtures/A-V02-40984/reference.7z",
+      "referenceBytes": 33138,
+      "referenceSha256": "a54debd2dadcdc1e35d3a700adea535f98c970c15fbe1d6f12bbce16df036b5a",
+      "concatenatedRawVolumesExactlyMatchReference": true,
+      "actualSingleStreamDecode": "PASS_5_ITEMS_32773_BYTES_0_RESIDUALS",
+      "productMultiVolumeAcceptance": "NOT_RUN_AFTER_FIRST_FAILURE"
+    }
+  ],
+  "sourceFiles": 1926,
+  "sourceWindowsMirrorZip": "UNCHANGED",
+  "sourceWindowClosed": true,
+  "activeHeavy": false,
+  "asanUbsanDiagnostics": "NONE_REPORTED_IN_THIS_RUN",
+  "singleChineseEvidence": "HOST_NATIVE_ONLY_NOT_JNI_UI_SMB_DEVICE",
+  "productionChanged": false,
+  "next": "INDEPENDENT_FINDING_PLAN_REVIEW_NEW_PRODUCTION_FREEZE_REQUIRED",
+  "devicesGitFormalMd": "NOT_RUN",
+  "delivery": "BLOCKED"
+}

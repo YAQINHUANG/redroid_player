@@ -1,0 +1,65 @@
+[
+  {
+    "path": "local-acceptance-final-v1.json",
+    "bytes": 2184,
+    "sha256": "FA97D1C9CEA5314977EBAFF503612BC3648443392ABFE520DB65076D87CB0DB2",
+    "originalPath": "tmp/data/delivery-20261021/s4-text-recreate/local-acceptance-final-v1.json",
+    "mode": "BYTE_EXACT"
+  },
+  {
+    "path": "independent-document-archive-review-v1.json",
+    "bytes": 14094,
+    "sha256": "121D2065626B75C2CAE2864B6A6EEE576D06DDC05744BEC9FE569F50D2597FF6",
+    "originalPath": "tmp/data/delivery-20261021/s4-text-recreate/independent-document-archive-review-v1.json",
+    "mode": "BYTE_EXACT"
+  },
+  {
+    "path": "markdownlint-exact-files-v3.json",
+    "bytes": 1077,
+    "sha256": "AE72F23B2A6AB352C30E84464485C8CC04A6C1BE19A97D4DECDF2F8B9CB953F9",
+    "originalPath": "tmp/data/delivery-20261021/s4-text-recreate/doc-sync-preparation-1022/markdownlint-exact-files-v3.json",
+    "mode": "BYTE_EXACT"
+  },
+  {
+    "path": "markdownlint-config.jsonc",
+    "bytes": 119,
+    "sha256": "AF0A45DEBED29561415C33DC9AF1CE273667B1544AAFBEC2BEF8A7341C39A1A0",
+    "originalPath": ".markdownlint-cli2.jsonc",
+    "mode": "BYTE_EXACT"
+  },
+  {
+    "path": "PROJECT-PROGRESS.md.snapshot.txt",
+    "bytes": 275978,
+    "sha256": "C8E004BE8C3EC73D7BF386F1A6455BEE22542341739556D8D27726D3BE3747ED",
+    "originalPath": "docs/PROJECT-PROGRESS.md",
+    "mode": "BYTE_EXACT"
+  },
+  {
+    "path": "delivery-remediation-plan.md.snapshot.txt",
+    "bytes": 80473,
+    "sha256": "6B2BEA4AC88D28F8D00D21BBF15F6AA3BF8B000AF03951B9DC0CC8C430B918C5",
+    "originalPath": "docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md",
+    "mode": "BYTE_EXACT"
+  },
+  {
+    "path": "diff-check-s4-local-1022-v2.json",
+    "bytes": 2324,
+    "sha256": "5D0D36951156833D92CED06559F44A33099951B78151FF69EC231732BEA6FCBA",
+    "originalPath": "tmp/data/delivery-20261021/s4-text-recreate/diff-check-s4-local-1022-v2.json",
+    "mode": "BYTE_EXACT"
+  },
+  {
+    "path": "local-gate-helper-error-1022.json",
+    "bytes": 665,
+    "sha256": "6C1D3359F6BA469CC3D3899BA99D507305246F57734139E1F625DF2B1608F8B5",
+    "originalPath": "tmp/data/delivery-20261021/s4-text-recreate/local-gate-helper-error-1022.json",
+    "mode": "BYTE_EXACT"
+  },
+  {
+    "path": "finalize_s4_and_admit_s5_1022.py",
+    "bytes": 9457,
+    "sha256": "E26FA6FEB098575D63703DE78B129EDB539B831AA1E40F5B3A4F2519494FF72A",
+    "originalPath": "tmp/data/delivery-20261021/s4-text-recreate/finalize_s4_and_admit_s5_1022.py",
+    "mode": "BYTE_EXACT"
+  }
+]

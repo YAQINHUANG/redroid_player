@@ -1,0 +1,678 @@
+{
+  "schemaVersion": 2,
+  "planId": "ARCHIVE-FORMAT-COVERAGE-20261022-V2",
+  "author": "/root/remaining_fault_plan_review_sol61_xhigh",
+  "requestedModel": "GPT-6.1 Sol xhigh",
+  "status": "PLAN_ONLY_PENDING_AUTHOR_EXTERNAL_REVIEW_AND_ROOT_C4_C5",
+  "purpose": "复用B v1最小2ZIP+条件4RAR测试矩阵，补能执行的工具/原卷获取及独立oracle路径；不新开大计划或扩一般压缩功能。",
+  "parentRecords": [
+    {
+      "path": "tmp\\data\\delivery-20261021\\archive-format-coverage\\plan-v1.json",
+      "bytes": 26431,
+      "sha256": "47A599B935210F75DBA278010DDAFCE10DB4A71BD8E9CB6A160F0EF90F5A0E6E"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261021\\archive-format-coverage\\fixture-source-readiness-v1.json",
+      "bytes": 12004,
+      "sha256": "76E343723F83FA0F01ADC715D76B51B5667E066C18EBF4A09F1C5C91E36E0715"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261021\\archive-format-coverage\\fixture-source-readiness-v2.json",
+      "bytes": 24742,
+      "sha256": "58C579A9313055DEB098BAECEBD20B08BE6DB9002553E3F57EFD61FE99EDA408"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261021\\archive-format-coverage\\fixture-source-text-evidence-v2.json",
+      "bytes": 62838,
+      "sha256": "D09EDFD2A8762BAE778276E10F6DD804660D204B752A31ACEF35B7420398B1F2"
+    },
+    {
+      "path": "tmp\\data\\delivery-20261021\\archive-format-coverage\\independent-plan-review-v1.json",
+      "bytes": 13476,
+      "sha256": "B19CA4DDAD3F98FE1B88C7100AA0271B3741A3E766BA08907D336CF5F8327314"
+    }
+  ],
+  "deltaFromV1": [
+    "把原本只列候选的fixture准备写为可冻结的精确取得/本机工具调用范围；本轮仍没有下载或执行权限。",
+    "Z01沿用已有7za；Z02在Info-ZIP缺失后改用既有JDK+受控固定zip4j单jar的小型自有fixture脚本，创建真正.z01+.zip，不编完整CLI、不加App依赖。",
+    "固定rarfile commit实际为src/rarfile多文件包，精确列12个.py与3个许可/说明文本；stored三组9卷由DirectReader独立导出全bytes/size/CRC/SHA，不要求原作者plaintext。",
+    "Repo ISC+MANIFEST作为已读许可/分发依据；逐fixture作者未另列不自动成为法律禁止或独立硬门。",
+    "中文RAR仅完成一次限定源码核查，未找到非ASCII密码合法oracle，F-R03/F-R04保留NOT_READY，不用ASCII或7z替代。",
+    "工具checksum文本获取失败、标签/POM版本差异如实记录，未来正常HTTPS取官方校验文本并锁实际jarSHA；不把网页工具能否打开当永久产品门。"
+  ],
+  "authorization": {
+    "now": "只读原站/已知库存和新写此JSON；不下载jar/归档binary/reader包到工具缓存，不解压、不运行工具脚本/测试/build/heavy、不改app/tests/MD/AGENTS/第三方仓、不Git/设备/NAS/Graph、不delegate或创建Freeze。",
+    "review": "由作者外审核计划；Root判C4/C5并明确一批fixture/tool/source-input后才实施。作者不能自审接纳；V1已审不自动覆盖本修订。",
+    "ordering": "S4 Medium当前独占heavy；本计划不占其writer或资源窗。B执行须由Root确认主线及共享test/runner交接，前后重锁当前源/WIP，不能覆盖Raw/A/S4变化。",
+    "proposedFutureScope": "仅下列精确工具缓存、fixed来源原卷及self-owned fixture准备、两测试文件和相关验证。正常工具/fixture取得也是后续可冻结动作，不把本轮只读限制写成产品永久禁止。",
+    "sourceInputRights": [
+      {
+        "kind": "GET_TOOL_TEXT",
+        "after": "Root批准的精确取得窗口",
+        "allowed": "本计划列明的固定commit reader .py/ISC/README/MANIFEST；zip4j LICENSE/POM/官方checksum文本；保留原文/URL/返回状态与hash。",
+        "excluded": "不clone、不pip/apt/maven/Gradle安装或自动解析依赖，不写第三方仓。"
+      },
+      {
+        "kind": "GET_BINARY",
+        "after": "B Freeze明确source-input/tool清单且校验前置满足",
+        "allowed": "一个固定GAV zip4j jar；rarfile固定commit列出的9个原始RAR卷，可按F-R01→F-R02→RAR5控制分批取得，不额外下载其他格式样本。下载统一入D:/Dev指定cache，再按identity核验复制至project owned fixture目录。",
+        "excluded": "无最新版本漂移、镜像替换、用户私有媒体、额外runtime/CLI/付费工具或中文RAR未知候选的下载。"
+      },
+      {
+        "kind": "RUN_PREPARE",
+        "after": "工具/来源/输入字节核对及Root准入",
+        "allowed": "已有Python读取12py DirectReader；已有JDK执行本JSON12行source-launcher；已有7za只对owned输入a/t/x。自有Python标准库生成payload及全bytes manifest。",
+        "excluded": "不调用外部RAR backend/被测7zip产RAR expected，不编第三方库/完整CLI，不触NAS/设备。"
+      },
+      {
+        "kind": "WRITE_TEST_SOURCE",
+        "after": "fixture positive reference准入及本计划作者外审/Root C4C5",
+        "allowed": "仅archive_inspect_test.cpp及run_archive_host_tests.sh；RAR批最小链接现有SDK Rar/*.cpp。",
+        "excluded": "全部main/Native产品文件、Gradle/version/signing、正式MD、第三方源均排除；真实生产失败另Finding/Freeze。"
+      }
+    ]
+  },
+  "sourceLock": {
+    "observedUtc": "2026-10-21T17:06:29.2576176Z",
+    "liveGit": "NOT_OBSERVED_TASK_PROHIBITS_GIT；不把父HEAD当实时字节",
+    "bindings": [
+      {
+        "path": "AGENTS.md",
+        "bytes": 15044,
+        "sha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84"
+      },
+      {
+        "path": "docs/superpowers/plans/2026-08-05-smb-multipart-archive-extraction.md",
+        "bytes": 31497,
+        "sha256": "6647E2F443FC4ACF3430F7E7261EC02737641A95E4BE0961E858C04185B050B8"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "bytes": 112972,
+        "sha256": "1D71C314AD5685C56237E0B73954F345C39AE76189CA2457D18969A5E1FBDB81"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "bytes": 9374,
+        "sha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+        "bytes": 83928,
+        "sha256": "E6B7AEBFF6BC311B5C3FB23300B0F974691BEA9A9847F42AD428C28C8B3CDCF8"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/jni/third_party/7zip/Android.sources.mk",
+        "bytes": 2132,
+        "sha256": "7F9FB2C43409C08603CA742194AD37A22E4E25A5725253C89494C27BA73063B4"
+      }
+    ],
+    "tools": [
+      {
+        "path": "D:/Dev/Tools/MicrosoftOpenJDK21/jdk-21.0.11+10/bin/java.exe",
+        "exists": true,
+        "bytes": 50208,
+        "sha256": "E4C702AB4D11CC094144FF91C91371ED9B35A38A2E54ED1E032A628CC5BD40F3"
+      },
+      {
+        "path": "D:/Dev/Tools/7zip-extra/x64/7za.exe",
+        "exists": true,
+        "bytes": 1335296,
+        "sha256": "5BEA5AF5215089D97749D438351D7288310D0B8A472616EDBE1B34168AD1001C"
+      },
+      {
+        "path": "C:/Users/huang/AppData/Local/Programs/Python/Python313/python.exe",
+        "exists": true,
+        "bytes": 105816,
+        "sha256": "D932E5E2F324D57F392E8FD063DCF6D0185BE8A664C57C6D24E7762ED02C28CA"
+      }
+    ],
+    "rebindBeforeExecution": "当前as-of不授执行锁。Raw/A与S4合法变化按真实归属；B开始前重绑所有test/runner/Bridge/SDK、fixture工具与输入，独立审实际差异，不把无关合法漂移当新bug。"
+  },
+  "localInventory": {
+    "ubuntu": {
+      "commandLookup": {
+        "zip": null,
+        "unzip": "/usr/bin/unzip"
+      },
+      "dpkg": {
+        "zip": "NOT_INSTALLED；dpkg-query -s明确未安装",
+        "unzip": "install ok installed，6.0-29ubuntu1，amd64"
+      },
+      "limits": "只查command-v和dpkg metadata，未运行zip/unzip。首次格式化metadata命令引号错误已被直接dpkg-query -s事实替代；不将失败当包缺失证据。"
+    },
+    "windows": {
+      "knownDirectDirectory": "D:/Dev/Tools",
+      "directSubdirs": [
+        "7zip-extra",
+        "FFmpeg",
+        "go",
+        "MicrosoftOpenJDK21",
+        "MicrosoftOpenJDK21_extract",
+        "Perfetto"
+      ],
+      "commandLookupZipUnzip": [],
+      "checkedDirectZipUnzipPaths": [
+        "D:/Dev/Tools/zip.exe",
+        "D:/Dev/Tools/unzip.exe",
+        "D:/Dev/Tools/7zip-extra/zip.exe",
+        "D:/Dev/Tools/7zip-extra/unzip.exe",
+        "D:/Dev/Tools/7zip-extra/x64/zip.exe",
+        "D:/Dev/Tools/7zip-extra/x64/unzip.exe",
+        "D:/Dev/Tools/FFmpeg/bin/zip.exe",
+        "D:/Dev/Tools/FFmpeg/bin/unzip.exe"
+      ],
+      "result": "均未发现；不再搜Info-ZIP、不排查Windows。"
+    },
+    "meaning": "缺现存zip不永久阻断Z02；执行路径改为下列受控zip4j工具。Unzip6.0包说明不支持multi-volume，且本轮没有确认其AES能力，不选它验证本B AES分盘。"
+  },
+  "zip4jTool": {
+    "GAV": "net.lingala.zip4j:zip4j:2.11.5",
+    "officialCentralPage": "https://central.sonatype.com/artifact/net.lingala.zip4j/zip4j/2.11.5",
+    "binaryUrl": "https://repo.maven.apache.org/maven2/net/lingala/zip4j/zip4j/2.11.5/zip4j-2.11.5.jar",
+    "pomUrl": "https://repo.maven.apache.org/maven2/net/lingala/zip4j/zip4j/2.11.5/zip4j-2.11.5.pom",
+    "checksumUrls": {
+      "sha1": "https://repo.maven.apache.org/maven2/net/lingala/zip4j/zip4j/2.11.5/zip4j-2.11.5.jar.sha1",
+      "sha256OptionalIfPublished": "https://repo.maven.apache.org/maven2/net/lingala/zip4j/zip4j/2.11.5/zip4j-2.11.5.jar.sha256"
+    },
+    "checksumObservedNow": "NOT_OBSERVED；没有jar下载、本地实际SHA256或伪造checksum数值。",
+    "textFetchResult": "web未能打开官方checksum/POM直链；fetch工具因域名解析为保留地址而拒绝，未更改其网络策略或绕过。官方Central页面可读，确认GAV/POM2.11.5及Apache2.0。此处收束，不再网络排错。",
+    "futureIdentityGate": "未来Root明确的正常终端HTTPS取得窗口，先从上述官方endpoint取得checksum/POM原文并保存，再取得唯一jar至CreateNew缓存，核官方sha1与实际文件sha1一致，另计算实际SHA256/bytes并锁manifest，作者外核验后使用。若官方sha256存在也核；未发布不伪填。checksum/内容/来源不符或取不到时只停该工具取得，保留证据，不能把jar记READY，也不把网页可访问性升级为产品永久硬门。",
+    "destination": "D:/Dev/redroid-player-fixture-tools/zip4j/2.11.5/zip4j-2.11.5.jar",
+    "textDestinations": [
+      "D:/Dev/redroid-player-fixture-tools/zip4j/2.11.5/zip4j-2.11.5.pom",
+      "D:/Dev/redroid-player-fixture-tools/zip4j/2.11.5/zip4j-2.11.5.jar.sha1",
+      "D:/Dev/redroid-player-fixture-tools/zip4j/2.11.5/LICENSE.txt"
+    ],
+    "license": "Apache License2.0；官方Central POM和仓库LICENSE一致声明。取得后保留LICENSE/NOTICE（若jar中有）及来源；不额外制造逐源码作者硬门。",
+    "release": {
+      "tag": "v2.11.5",
+      "commit": "8e2b74980b0f12a6fe6a4a8cdbfed626782a15c8",
+      "url": "https://github.com/srikanth-lingala/zip4j/releases/tag/v2.11.5",
+      "assets": []
+    },
+    "sourceVersionLimit": "官方tag v2.11.5指向上述commit，但该tag的pom.xml写2.11.4、README依赖示例为2.11.5-SNAPSHOT；与Central已发布2.11.5 POM分开记录。tag源码用于API/格式静态证据，不能冒称jar与tag字节可重复构建。jar取得后先核identity，再核实际API可用，不为fixture工具建立App生产二进制可重复构建证明。",
+    "apiEvidence": [
+      {
+        "path": "ZipFile.java",
+        "url": "https://github.com/srikanth-lingala/zip4j/blob/8e2b74980b0f12a6fe6a4a8cdbfed626782a15c8/src/main/java/net/lingala/zip4j/ZipFile.java",
+        "lines": "169-183,1211-1220,1240-1245",
+        "fact": "createSplitZipFile；setCharset只控制名称/注释，必须另显式setUseUtf8CharsetForPasswords(true)。"
+      },
+      {
+        "path": "SplitOutputStream.java",
+        "url": "https://github.com/srikanth-lingala/zip4j/blob/8e2b74980b0f12a6fe6a4a8cdbfed626782a15c8/src/main/java/net/lingala/zip4j/io/outputstream/SplitOutputStream.java",
+        "lines": "99-107",
+        "fact": "真实分盘输出.z01/.z02...及末卷.zip，不是改名raw切片。"
+      },
+      {
+        "path": "Zip4jUtil.java",
+        "url": "https://github.com/srikanth-lingala/zip4j/blob/8e2b74980b0f12a6fe6a4a8cdbfed626782a15c8/src/main/java/net/lingala/zip4j/util/Zip4jUtil.java",
+        "lines": "104-107,206-213",
+        "fact": "显式UTF8密码路径用UTF8编码char[]；与文件名charset不同。"
+      },
+      {
+        "path": "README.md",
+        "url": "https://github.com/srikanth-lingala/zip4j/blob/8e2b74980b0f12a6fe6a4a8cdbfed626782a15c8/README.md",
+        "lines": "170-200",
+        "fact": "文档给原生split及AES split调用，最小splitLength65536。"
+      }
+    ],
+    "dependencies": "Central/tag POM所列JUnit/AssertJ/Mockito/PowerMock均test scope，计划只用单jar和既有JDK，不用Maven/Gradle拉依赖或装runtime。若实际已核jar执行仍需额外runtime，停工具准入再审，不自动下载。",
+    "toolRole": "只制备自有fixture；不纳App classpath/Gradle/生产依赖，不改zip4j源，不编完整CLI。"
+  },
+  "rarIndependentReader": {
+    "repository": "markokr/rarfile",
+    "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+    "correction": "此固定commit已是src/rarfile多文件包，不能只下载根rarfile.py。__init__.py星导入cli，因此完整最小import集合为下列12py。",
+    "python": "已有Windows Python3.13.7；以现存C:/Users/huang/AppData/Local/Programs/Python/Python313/python.exe为主。前次两个环境没有已装rarfile/unrar并不永久阻断：受控原文缓存+显式sys.path即可，无安装。",
+    "cacheFiles": [
+      {
+        "upstreamPath": "src/rarfile/__init__.py",
+        "upstreamDeclaredBytes": 1306,
+        "upstreamGitBlobSha1": "f2cd7d542feb5ca60a85d05d19caa6e28ff7905e",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/__init__.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/__init__.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/archive.py",
+        "upstreamDeclaredBytes": 17118,
+        "upstreamGitBlobSha1": "c3a7866ed339c1dc3d93491c41da617fb3987b21",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/archive.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/archive.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/backend.py",
+        "upstreamDeclaredBytes": 8363,
+        "upstreamGitBlobSha1": "840cdac92af54630df791e5dc15129358f1e6706",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/backend.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/backend.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/bits.py",
+        "upstreamDeclaredBytes": 8331,
+        "upstreamGitBlobSha1": "dfea5fe87f510548e4dd43da672144c65ef2ea49",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/bits.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/bits.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/cli.py",
+        "upstreamDeclaredBytes": 1008,
+        "upstreamGitBlobSha1": "a70102cb38b577d299ede79dbf978775e762cbde",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/cli.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/cli.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/config.py",
+        "upstreamDeclaredBytes": 1463,
+        "upstreamGitBlobSha1": "68ad266bddf6e158c8261c90fb6c5a99fb7c458b",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/config.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/config.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/crypto.py",
+        "upstreamDeclaredBytes": 10885,
+        "upstreamGitBlobSha1": "9969e4e3311ece588f744737a0d45ba518b4ad33",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/crypto.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/crypto.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/errors.py",
+        "upstreamDeclaredBytes": 2643,
+        "upstreamGitBlobSha1": "6305effdeb8aa6f2d8f3703b0aacf33cc0e14f51",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/errors.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/errors.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/format.py",
+        "upstreamDeclaredBytes": 56854,
+        "upstreamGitBlobSha1": "61a214a604e925e35efd1503156d65060d03b962",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/format.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/format.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/info.py",
+        "upstreamDeclaredBytes": 11350,
+        "upstreamGitBlobSha1": "a6f52cf00e10f5634824a413c65b7a22a8381733",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/info.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/info.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/stream.py",
+        "upstreamDeclaredBytes": 14232,
+        "upstreamGitBlobSha1": "e2c1b5a006524a0b0f6b30925a8f2c11572acdb8",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/stream.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/stream.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      },
+      {
+        "upstreamPath": "src/rarfile/utils.py",
+        "upstreamDeclaredBytes": 12395,
+        "upstreamGitBlobSha1": "22ca19cdb33ce40126a0ca74423a6ddb1ea08d1f",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/utils.py",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/utils.py",
+        "actualSha256": "TO_BE_OBSERVED_AFTER_AUTHORIZED_ACQUISITION"
+      }
+    ],
+    "notices": [
+      {
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/LICENSE",
+        "gitBlobSha1": "42fbf5493fcdd7d3e6bd587e256c429d3144b879",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/LICENSE"
+      },
+      {
+        "path": "README.rst",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/README.rst",
+        "gitBlobSha1": "203bfefb250a9ac704c4f65d343e19de6c74bb52",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/README.rst"
+      },
+      {
+        "path": "MANIFEST.in",
+        "url": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/MANIFEST.in",
+        "gitBlobSha1": "5419ddb2390ab418d1711a2bf2548e77c781f047",
+        "destination": "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/MANIFEST.in"
+      }
+    ],
+    "identityAndRights": "文件原样CreateNew写指定工具cache并核UTF8 bytes+Git blob SHA1，额外记实际SHA256；不写任何现有第三方仓，不安装pip/crypto/C扩展、不改源。已有文件仅可在精确hash一致时复用，否则停止、不覆盖。",
+    "storedBranch": {
+      "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/src/rarfile/format.py",
+      "lines": "421-435",
+      "fact": "RAR_M0且无PASSWORD、无redir进入_open_clear；FORCE_TOOL false返回DirectReader。stream.py DirectReader逐原卷读取，未走被测7zip。crypto.py的可选C扩展ImportError有纯Pythonfallback；stored无加密/Blake要求不需安装额外crypto。"
+    },
+    "acquisitionAndOracle": [
+      "后续Freeze允许取得12py+3文本和选定组原始卷；先验已锁Git blob/metadata，核每卷实际size/SHA256与只读原件，缓存与project副本身份一致。逐文件作者未另列不是阻断，保留Repo ISC+MANIFEST及有限推断。",
+      "只用小型owned prepare_rar_oracle.py，Python -I -B显式加入固定cache/src路径，核rarfile.__file__确在该cache；配置FORCE_TOOL=false，禁止外部子进程（在导入前用标准库mock拒绝Popen），不调用.rarfile CLI。",
+      "真实RarFile分别打开三组规范首卷；先断言完整volumelist、无密码、所有entry为预期普通文件/目录且compress_type=RAR_M0、无redirect，再open并断言DirectReader，逐entry完整read至EOF；意外backend/模块依赖/未知entry立即停，不安装或改parser。",
+      "先核两项实际大小205000/2050和CRC32 509AD74C/D08A1F86；保存全部相对路径/类型/完整bytes，再算每项SHA256。来源标INDEPENDENTLY_EXTRACTED_FROM_FIXED_UPSTREAM_VOLUMES，不倒填成作者原始SHA。",
+      "三组若导出相同两项bytes，可将全bytes/sha manifest复用作独立oracle，但原卷集合/名字/9份actualhash各自锁定；不以同size/CRC先假定相同。",
+      "reference仅夹具合法性。被测Bridge仍分别读原始三卷，不拼接，不用Python参考通过替代App通过。"
+    ],
+    "statusNow": "SOURCE_PATH_STATICALLY_IMPLEMENTABLE_AFTER_CONTROLLED_ACQUISITION；NOT_DOWNLOADED/NOT_IMPORTED/NOT_EXTRACTED"
+  },
+  "exactRawRarAcquisition": [
+    {
+      "id": "F-R01_RAR3_NEW_NAMES",
+      "canonicalSource": "test/files/rar3-vols.part1.rar",
+      "volumes": [
+        {
+          "path": "test/files/rar3-vols.part1.rar",
+          "declaredBytes": 102400,
+          "upstreamGitBlobSha1": "483812fcb1c3630bdaa006dac709a4327862b8f6",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part1.rar",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part1.rar",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part1.rar"
+        },
+        {
+          "path": "test/files/rar3-vols.part2.rar",
+          "declaredBytes": 102400,
+          "upstreamGitBlobSha1": "0fa8f87fae09ce30ac1e25b2b1f5610fdc706ea0",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part2.rar",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part2.rar",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part2.rar"
+        },
+        {
+          "path": "test/files/rar3-vols.part3.rar",
+          "declaredBytes": 2572,
+          "upstreamGitBlobSha1": "5d32e160fded21ab5cd2a34a91d13305419c30dd",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part3.rar",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part3.rar",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-vols.part3.rar"
+        }
+      ]
+    },
+    {
+      "id": "F-R02_RAR3_OLD_NAMES",
+      "canonicalSource": "test/files/rar3-old.rar",
+      "volumes": [
+        {
+          "path": "test/files/rar3-old.rar",
+          "declaredBytes": 102400,
+          "upstreamGitBlobSha1": "962d8b6f4b9d7e60396c1b5366f8962868c71fe1",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.rar",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.rar",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.rar"
+        },
+        {
+          "path": "test/files/rar3-old.r00",
+          "declaredBytes": 102400,
+          "upstreamGitBlobSha1": "0ba628367eaae36c92a648217e9baf96125c2acb",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.r00",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.r00",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.r00"
+        },
+        {
+          "path": "test/files/rar3-old.r01",
+          "declaredBytes": 2572,
+          "upstreamGitBlobSha1": "9bc19dde8cb2e46d3e064b83074c7fc4e7e5c3da",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.r01",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.r01",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar3-old.r01"
+        }
+      ]
+    },
+    {
+      "id": "RAR5_UNENCRYPTED_DIAGNOSTIC_ONLY",
+      "canonicalSource": "test/files/rar5-vols.part1.rar",
+      "volumes": [
+        {
+          "path": "test/files/rar5-vols.part1.rar",
+          "declaredBytes": 102400,
+          "upstreamGitBlobSha1": "0926f2f8f6d74bd1a7e8c4c1ebe74432c0b8d4e2",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part1.rar",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part1.rar",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part1.rar"
+        },
+        {
+          "path": "test/files/rar5-vols.part2.rar",
+          "declaredBytes": 102400,
+          "upstreamGitBlobSha1": "d4f55a2f859d0c7b422b99e111db4fc5e8b7e34f",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part2.rar",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part2.rar",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part2.rar"
+        },
+        {
+          "path": "test/files/rar5-vols.part3.rar",
+          "declaredBytes": 11384,
+          "upstreamGitBlobSha1": "ba6e9924a6db984d321364b8788301cda8c3bfba",
+          "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part3.rar",
+          "actualBinarySha256": "NOT_OBSERVED_BINARY_NOT_READ",
+          "rawUrl": "https://raw.githubusercontent.com/markokr/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part3.rar",
+          "downloadCache": "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/rar5-vols.part3.rar"
+        }
+      ]
+    }
+  ],
+  "sharedSelfOwnedZipPayload": {
+    "directory": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload",
+    "files": [
+      {
+        "relativePath": "中文.txt",
+        "bytesRecipe": "UTF-8 without BOM of 多卷中文密码夹具\\n；脚本固定真实LF，不写字面反斜杠n。"
+      },
+      {
+        "relativePath": "empty.bin",
+        "bytesRecipe": "空byte数组，长度0。"
+      },
+      {
+        "relativePath": "binary.bin",
+        "bytesRecipe": "163840 bytes；第i字节=i%251 (0<=i<163840)。自有确定性数据，以STORE避免压缩使native split实际至少3卷。"
+      }
+    ],
+    "password": {
+      "literal": "测试密码甲",
+      "codePoints": [
+        "U+6D4B",
+        "U+8BD5",
+        "U+5BC6",
+        "U+7801",
+        "U+7532"
+      ],
+      "utf8Hex": "E6B58BE8AF95E5AF86E7A081E794B2",
+      "kind": "公开合成fixture值，非用户凭证"
+    },
+    "expectedOracle": "生成plaintext时先写完整路径/type/bytes/SHA manifest；ZIP expected来自这些自有bytes，不由被测库或解压结果自证。实际archive有随机salt等，逐次锁hash，不预设不同生成轮binary hash相同。"
+  },
+  "zipPreparation": {
+    "F_Z01": {
+      "tool": "既有7za26.01",
+      "workdir": "shared-zip-payload",
+      "futureInvocation": "7za.exe a -tzip -mx=0 -mem=AES256 -p<上述合成密码> <owned/F-Z01/raw/single.zip> 中文.txt empty.bin binary.bin",
+      "verification": "捕获真实Unicode argv/encoding、archive method/AES与独立7za t/x结果，对照原始三项完整bytes，原件/输出hash逐项一致；本轮没有调用。"
+    },
+    "F_Z02": {
+      "tool": "已核identity的zip4j2.11.5 jar+既有JDK21",
+      "helperSource": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/PrepareSplitZip.java",
+      "source": "import java.io.File; import java.nio.charset.StandardCharsets; import java.util.Arrays;\nimport net.lingala.zip4j.ZipFile; import net.lingala.zip4j.model.ZipParameters;\nimport net.lingala.zip4j.model.enums.*;\nclass PrepareSplitZip { public static void main(String[] args) throws Exception {\n  ZipFile z = new ZipFile(args[0], \"\\u6D4B\\u8BD5\\u5BC6\\u7801\\u7532\".toCharArray());\n  z.setCharset(StandardCharsets.UTF_8); z.setUseUtf8CharsetForPasswords(true);\n  ZipParameters p = new ZipParameters(); p.setCompressionMethod(CompressionMethod.STORE);\n  p.setEncryptFiles(true); p.setEncryptionMethod(EncryptionMethod.AES);\n  p.setAesKeyStrength(AesKeyStrength.KEY_STRENGTH_256);\n  z.createSplitZipFile(Arrays.asList(new File(\"\\u4E2D\\u6587.txt\"),\n      new File(\"empty.bin\"), new File(\"binary.bin\")), p, true, 65536);\n}}",
+      "invocation": "在shared-zip-payload为cwd，用已有JDK21 source launcher：java --class-path <exact verified jar> <owned tools/PrepareSplitZip.java> <owned F-Z02/raw/native.zip>；不编zip4j/完整CLI，不装runtime。",
+      "expectedNativeOutputs": [
+        "native.z01",
+        "native.z02",
+        "native.zip"
+      ],
+      "fixtureAdmission": "先核实际卷集合/顺序、至少3卷、原生disk元数据及完整自有payload；仅列表/magic不够。源码API差异或产物不合原生分盘先判工具/fixture不合格，不判App bug，不改名/拼卷补救。",
+      "reference": "既有7za26.01对规范末卷.zip直接t/x，保持原始.z01/.z02/.zip同目录不改名，完整比对原始3项bytes/paths；这是generator之外的fixture参考。它与App SDK同属7zip家族，原始self-owned bytes才是最终oracle。Unzip6.0未证明支持本AES/分盘，不把它记作通过。",
+      "afterGeneration": "fixture与工具身份由作者外核验/Root接纳后，再进Host主测；若7za对合格native split参考失败先保留证据、核工具/格式，不放宽到raw改名，不用同zip4j自己解出当唯一独立参考。"
+    }
+  },
+  "minimalPositiveMatrix": [
+    {
+      "id": "F-Z01",
+      "input": "单卷ZIP AES中文密码",
+      "state": "可受控制备；未生成/未运行",
+      "oracle": "sharedSelfOwnedZipPayload全bytes"
+    },
+    {
+      "id": "F-Z02",
+      "input": "原生ZIP .z01+.z02+.zip AES中文密码",
+      "state": "zip4j单jar受控取得/校验后可制备；checksum/实际jar未知",
+      "oracle": "同一自有payload，7za原卷reference后准入"
+    },
+    {
+      "id": "F-R01",
+      "input": "RAR3新式3卷无密码",
+      "state": "固定source-input清单，12py DirectReader原卷完整导出后准入",
+      "oracle": "独立导出bytes/size/CRC/SHA，非原作者plaintext硬门"
+    },
+    {
+      "id": "F-R02",
+      "input": "RAR3旧式.rar+.r00+.r01无密码",
+      "state": "同上，各自原卷/导出身份锁定",
+      "oracle": "独立导出，不因size/CRC相同就预填SHA"
+    },
+    {
+      "id": "F-R03",
+      "input": "RAR多卷+中文数据密码",
+      "state": "NOT_READY：限定查未找到中文密码合法oracle/原卷",
+      "oracle": "缺；不以ASCII/7z替代，不执行相应正负例"
+    },
+    {
+      "id": "F-R04",
+      "input": "RAR5中文头部密码，优先多卷",
+      "state": "NOT_READY；先用已准入RAR5 stored3卷作诊断控制，非独立新增矩阵",
+      "oracle": "中文样本缺；RAR5无密码控制仅独立导出准备，不凭static handler推断bug"
+    }
+  ],
+  "oneNarrowChineseRarCheck": {
+    "completed": true,
+    "noFurtherSearchInThisTask": true,
+    "rarfile": {
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "paths": [
+        "test/test_format.py",
+        "test/test_reading.py",
+        "test/test_api.py",
+        "test/test_crypto.py"
+      ],
+      "observed": "已核头部/数据样本password为ASCII password；wrong control为password222。未找到对应真实归档的非ASCII密码全bytes正例，test_crypto里的非ASCII随机bytes不证明中文归档密码。"
+    },
+    "libarchive": {
+      "commit": "b6b3053178ebe6ae86a3ff131c3a2a685d002213",
+      "paths": [
+        "libarchive/test/test_read_format_rar_encryption.c",
+        "libarchive/test/test_read_format_rar_encryption_data.c",
+        "libarchive/test/test_read_format_rar_encryption_header.c",
+        "libarchive/test/test_read_format_rar_encryption_partially.c"
+      ],
+      "observed": "这些实际加密RAR测试源码只列password/password2或12345678。部分有完整英文content说明，但无非ASCII密码；不转成中文RAR证据。"
+    },
+    "limit": "仅此限定源码范围，不声称整个上游或全网不存在；不继续泛搜、安装付费RAR、下载私有样本或新增矩阵。"
+  },
+  "behavioralAcceptance": {
+    "positiveFirst": "每个格式/样本先正确密码或无密码阳性通过真实Archive7zipBridge.inspect→extract，核所有输出路径、目录/空文件、完整expected bytes/SHA、卷集合/顺序和原始卷identity/bytes不变；该阳性未过时该样本错/缺/损负例全部NOT_RUN，不把失败结果冒作阴性通过。",
+    "pathAndVolume": "ZIP source为规范末卷.zip，volume_paths按Resolver z01...zip；RAR source为part1或.rar，列表严格原始集合。已有Resolver JVM命名测试保留，Host不伪造‘选择任意卷已走JVM’，后续真实调用方/设备另验。",
+    "wrongAndAbsentPassword": "仅对已通过中文密码阳性的相同合法fixture克隆运行。数据加密档可能允许无密码inspect列元数据，应在真正解码处断言PASSWORD_REQUIRED/WRONG_PASSWORD；头部加密则可能在inspect失败。按真实合同阶段精确断言，不为凑码改生产、不接受零字节成功。",
+    "missingVolume": "每个已过多卷正例只加一个缺中卷代表负例；原件不删，独立clone缺卷并声明完整预期集合。现Bridge枚举缺副卷已映射MISSING_VOLUME；无输出/无用户对象变化。",
+    "damagedVolume": "每个已过多卷正例选一个已记录的损坏clone；优先可证payload/CRC位置，不能把任意头部破坏一律叫CRC错误。按当前稳定错误和阶段验证拒绝、无越界/陌生覆盖；原始输入hash及全部已有目标bytes/identity不变。",
+    "negativeTargets": "用独立owned输出目录与sentinel，核心负例选首个受损/错误密码项避免前序已提交混淆；既有部分完成语义不被改为强求整归档回滚。仍核当前目标与残留精确状态，不放宽数据护栏。",
+    "uncorruptedState": "每例记录所有源卷、夹具plaintext及preexisting输出全集的前后bytes/hash/identity、打开handle归零；变坏的是本轮clone，baseline不改。",
+    "notEnough": "magic、卷数、列表或reference成功单独均不能当App真实解压通过；所有阴阳对照都要求真实生产Bridge路径和输出bytes。"
+  },
+  "sourceImplementationAfterAdmission": {
+    "afterReviewFreezeOnly": true,
+    "sourceWriteAllowlist": [
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "use": "复用现有ArchiveRemoteFileOps fixture与extract bytes oracle，增加固定case输入/manifest加载及最小阴阳行为；不新建通用归档框架。"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "use": "既有archive_inspect真实SDK target接入fixture输入；只为RAR批加入当前仓内Archive/Rar/*.cpp并保留whole-archive注册，不改第三方源码。保持C/C++均Z7_ST/相同SDK布局、ASan/UBSan及既有首错保全/项目owned目录。"
+      }
+    ],
+    "sdkLinkList": "现有Common/Windows/CPP7zip Common/Compress/Crypto/Archive Common/7z/Zip/C与ArchiveExports/guids；RAR批仅补现有Archive/Rar/*.cpp。自研Bridge/extract/transaction/SHA/SMBio/guard照原archive_inspect target，不增加ZIP/RAR writer、外部库或新依赖。",
+    "fixtureInputs": "仅获准owned tmp/data fixture+manifest+payload输入及命令/原日志证据；精确获取清单和hash在该批Freeze时建立，不用本草稿通配授权外部二进制。未来若确需仓内test/resources样本先另补精确路径/许可独审，不在本计划自动写。",
+    "readOnlyExcluded": [
+      "ArchiveVolumeResolver.kt及其现有JVM命名测试（当前无需改）",
+      "archive_7zip_bridge.cpp/.h与全部main生产源码",
+      "Android.mk/Application.mk",
+      "第三方SDK及github/libmpv/libsmb2/mpvKt",
+      "Gradle/版本/签名/设备脚本/正式MD/Progress"
+    ],
+    "singleWriter": "两test文件与A/raw7z后续写者串行交接，重锁最终源与WIP；原测试不得删除/放宽，不覆盖A变更。"
+  },
+  "exactFutureLocalWrites": {
+    "repositoryTestFiles": [
+      "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh"
+    ],
+    "ownedPreparationHelpers": [
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/prepare_zip_payload.py",
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/PrepareSplitZip.java",
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/tools/prepare_rar_oracle.py"
+    ],
+    "toolAndSourceCaches": [
+      "D:/Dev/redroid-player-fixture-tools/zip4j/2.11.5/（仅本计划列名jar/POM/checksum/LICENSE/若含NOTICE）",
+      "D:/Dev/redroid-player-fixture-tools/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/（仅12py+LICENSE/README.rst/MANIFEST.in）",
+      "D:/Dev/redroid-player-fixture-tools/inputs/rarfile/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/files/（仅列明9卷）"
+    ],
+    "fixtureAndRunDirectories": [
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload",
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-Z01",
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-Z02",
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R01",
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/fixtures/F-R02",
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control",
+      "E:/Qin/ai/redroid_player/tmp/data/delivery-20261021/archive-format-coverage/runs/<Root-approved-unique-run-id>"
+    ],
+    "boundaries": "这些是精确未来操作权利/路径提案，不是本轮写入授权。F-R03/R04因无来源未列下载路径。所有目录先核绝对归属，文件CreateNew或精确hash复用，不覆盖未知WIP，不改系统/第三方仓。",
+    "testsOnlySDK": "现Host target已有Common/Windows/7zip Common/Compress/Crypto/Archive Common/7z/Zip/C/ArchiveExports与whole-archive，RAR批只补当前现存Archive/Rar/*.cpp。C/C++均Z7_ST、ASan/UBSan、现有自研Bridge/extract/transaction/SHA/SMBio/guard不变。不引入App ZIP writer或外部库。"
+  },
+  "executionAfterExternalReviewFreeze": {
+    "sequence": [
+      "Root作者外审计划、C4/C5精确工具/source-input与本地作用域；本作者不能自签。当前S4 heavy优先。",
+      "按批执行受控取得→canonical来源/Blob或官方checksum+本地SHA256→source/tool准入；cache未知/不符不覆盖，停止对应工具/输入，不扩大安装。",
+      "先生成自有ZIP plaintext与manifest，再F-Z01已有7za；zip4j准入后F-Z02原生分盘；同时12py reader仅为三组stored RAR独立导出oracle，不运行被测库来产expected。",
+      "每个fixture来源/全部原卷/参考完整bytes/工具hash齐并获Root接纳后才写两测试文件；真实SDK先正确密码/无密码正例。合法reference未通过则不是产品RED，保存首错停该fixture。",
+      "当前源执行bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh --filter archive_inspect；使用已有项目owned ext4镜像/唯一TMPDIR与同源manifest。RAR只最小补source链接；布局/编译失败先分为环境/链接准备失败，不伪作业务RED。",
+      "该fixture阳性通过后才做同份clone最小错/无密码、缺中卷、单损坏负例，按behavioralAcceptance完整验证。F-R03/R04不具样本就NOT_RUN，不能借现有Ignore/空方法或其他格式过关。",
+      "执行相关archive_inspect全部原有+新增、原run_archive_host_tests.sh完整相关Host回归，保留现有A/Raw条目与断言；每轮源前后一致、XML/完整log/exit/场景身份与实际计数/fixture全manifest分别锁。无排除、跳过或放宽数据/错误码护栏。",
+      "作者外代码/fixture/证据复审后Root有限本地接纳；Android/JNI/设备/SMB端到端、用户人工验收与最终候选门仍独立pending。Host不冒称Resolver真实用户任选卷/设备通过。"
+    ],
+    "resources": "一次仅一个Host/Native/Gradle heavy，按Root资源门（可用内存>=4GiB、磁盘/进程前置）及max-workers策略执行；不启动S4并行heavy、不杀用户进程。",
+    "sourceConsumer": "现A harness尚无这些B外部原卷/oracle输入入口，可在白名单test内加仅面向本固定manifest的最小加载；无B输入时保留原A回归，启用B时缺声明文件必须硬失败，不静默跳过。不建通用fixture/资源框架。",
+    "rawVolumeIdentity": "9RAR及每个ZIP原始卷全部pre/post size/hash/identity比对；缺/损只操作owned clone，打开handle最终归零。所有输出对照完整expected bytes/paths/目录集合，不只magic/数量/CRC。",
+    "failureRule": "真实合法输入/参考通过、当前source锁定、实际handler已链接后，Bridge失败才记录最小生产Finding；当前RAR5 lower(name)==format仍只静态疑点，不借tests-only改生产。源码/状态所有权/错误码/Native流变化另审Freeze。",
+    "noExistingPassReuse": "旧A7z通过不代表ZIP/RAR；旧RED、reference通过、Source/test静态检查、工具制备都不代替本B实际产品正例或设备门。"
+  },
+  "rollbackAndLimits": {
+    "rollback": "只撤销本B owned两测试差异及已登记自有helper/clone输出；保留原卷、工具校验、首错证据及他人WIP。无真实媒体/SMB配置或Registry修改。禁止广泛restore/reset/clean、覆盖第三方或抹失败。",
+    "sourceToolCleanup": "不卸载/重装系统；reader/jar cache只在精确归属核实后按Root清理，不递归误删D:/Dev其它目录，不删已有工具。参考代码不进入App。",
+    "preservedGates": "无新Freeze，未创建candidate；设备/NAS/Git/Graph/正式MD、原19fault软件与S4/S5/S6及全局软件/发布门不由本B关闭。"
+  },
+  "currentOutcome": {
+    "planPreparedOnly": true,
+    "v1AndReadinessPreserved": true,
+    "jarChecksumNumeric": "NOT_OBSERVED",
+    "jarReaderArchiveDownloads": "NOT_RUN",
+    "fixtureGenerationOracleExtraction": "NOT_RUN",
+    "testsBuildHeavyDeviceGitGraph": "NOT_RUN",
+    "F_Z01": "具体既有工具路径可在批准后执行",
+    "F_Z02": "具体小型zip4j工具路径可在受控取得/校验/独审后执行；不是永久zip缺失阻断",
+    "storedRar": "具体12py DirectReader路径可在受控取得后独立导出；不是永久缺原作者plaintext阻断",
+    "chineseRar": "NOT_READY；本轮限定核查封窗",
+    "independentPlanReview": "PENDING_AUTHOR_EXTERNAL_REVIEW",
+    "B_FREEZE": "NOT_CREATED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_UNATTENDED": "BLOCKED"
+  },
+  "readAtUtc": "2026-10-21T17:11:29.336Z"
+}

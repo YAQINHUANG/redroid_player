@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "freezeReference": "C5-R1-MARKER-EXACT-FOUR-REBIND-20261021-32db9a04-V1",
+  "scope": "X-R1-MARKER-EXACT-FOUR-REBIND-20261021",
+  "issuedUtc": "2026-10-21T03:49:01.298287+00:00",
+  "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+  "decision": "IMPLEMENTATION_FREEZE_ONLY",
+  "planPath": "tmp/data/delivery-20261021/r1-marker-rebind-plan/plan-v1.json",
+  "planSha256": "1052a7b18ca6d94dfaaa13959243e919fbf15274e7ebfbb1a6a72550f44cbcab",
+  "reviewSha256": "a2ef55adde33633cc9b549bba94c3861f904561552c0ced974e2541615bc770b",
+  "risk": "LEVEL_2_TEST_ONLY_EXACT_IDENTITY_REBIND_NO_NATIVE_OR_APP_CHANGE",
+  "fixedIdentity": {
+    "endpoint": "100.89.227.112:5556",
+    "package": "is.xyz.mpv",
+    "pid": "5361",
+    "startTicks": "13219078",
+    "uid": "10100",
+    "user": "0",
+    "boot": "4c69afd1-16e1-4c18-8509-8c1903427cde",
+    "cmdline": [
+      "is.xyz.mpv"
+    ],
+    "appSha256": "abc6aa7c0a0921459d5df5af8f721be764c385a616c2732f192644528463080d",
+    "appBytes": 45380405,
+    "libplayerSha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3",
+    "libcxxSha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3"
+  },
+  "implementationAllowlist": [
+    {
+      "path": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+      "beforeSha256": "47669E84F0D764BD37B2A454CEEB1EC3E92D7A03591BFF8E9DEB3933840C6958",
+      "change": "仅process固定Identity中55760/6527092改5361/13219078；actual==frozen且expected==frozen原判定保留"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+      "beforeSha256": "9B4886380A3BA3CED810036A536EF5E3FA683D972C1A47DD11E530B530120B56",
+      "change": "同步精确身份fixture并补拒绝旧身份/混合PID与ticks；保留全部原断言"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+      "beforeSha256": "E6189A00FA66F00AB84F65D9F8D2954A0C05AC8C4941B7F5C80AFB095829B76C",
+      "change": "仅evidenceRoot/linuxOutput、phaseInputs/Freeze和execution-sources固定绑定到本次scope及新目录；复用现有runner，不新造runner"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/r1-marker-rebind-01/phase_two_once.py",
+      "copyFrom": "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py",
+      "beforeSha256": "616AC6E60DBE8C1845F4D5CF0804E5BEA5C829C765105BAEA2F7326B11194F5B",
+      "change": "固定新CAMPAIGN/SERIAL/PID/ticks及_snapshot四处/proc/55760路径，更新Freeze/审核/工件/FROZEN_INPUTS/SOURCE_PATHS绑定；其它流程和门原样复制"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/r1-marker-rebind-01/test_phase_two_once.py",
+      "copyFrom": "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py",
+      "beforeSha256": "2B854391F81130807227770DA4C621E75BC113F28E73ED99251A5626084FDDDA",
+      "change": "仅同步新固定路径/身份fixture及必要绑定反例，原43项断言保留"
+    }
+  ],
+  "contractInputs": [
+    {
+      "path": "tmp/data/delivery-20261020/r1-process-rebind-plan/local-c4-and-phase-two-freeze-v1.json",
+      "sha256": "1CD023EA697DDFE3A0CDB4082F232E7BA2D46F508DF52D9B5E35AADB1E51E332",
+      "role": "复用原exact4、HMAC、无重启、180秒及一次instrument契约；旧身份/端点/预算不能直接复用"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/activity-gate-plan/code-review-v1.json",
+      "sha256": "A9BBAB0DE0F0E56974412EE9A9AE9ACBF2BE47C89C23758EA4721050FFC91E10",
+      "role": "616AC控制器的business修订及43项局部审核，复制时必须完整保留"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/r1-normal-reentry-01/pre-receipt.json",
+      "sha256": "F6189BA45E489AAB1CCCB2D94E3D109F8A346A446090D0F1561B7E90414C7942",
+      "role": "可信原四条、HMAC及key/lock/config候选基线；不冒充本次fresh样本"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/r1-normal-reentry-01/result.json",
+      "sha256": "9A0EA65707D0C9B80674EA74927C14B7F2285EA3D3B7F83D4806199FD83F0205",
+      "role": "实际新身份来源，UNKNOWN/RECOVERY_LOG_SCOPE永久保留"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/r1-log-scope-01/result.json",
+      "sha256": "B1DCDC50794D3683FF49EA7B9AE33432E5203D32CB96444530C0B9E573DEC502",
+      "role": "独立AS_OF_LOG_FACTS/LOGGED_SINGLE_BATCH_CLOSED，retained[1,2,3,4]；registryNas未验证，不推断原upper或失败原因"
+    },
+    {
+      "path": "tmp/data/delivery-20261020/r1-device-preflight-01/verify_retained_snapshot.py",
+      "sha256": "C2C74F2BA6A78FFE795D1E85E65761916B7C421E537DC964C6179EDB893019D7",
+      "role": "原exact4/HMAC纯解析函数保持原字节"
+    }
+  ],
+  "sourceBefore": [
+    {
+      "sourcePath": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+      "implementationPath": "github/mpv-android/app/src/androidTest/java/is/xyz/mpv/archive/R1RetainedMarkerParser.kt",
+      "archivePath": "tmp/data/delivery-20261021/r1-marker-rebind-01/source-before/01-R1RetainedMarkerParser.kt",
+      "sha256": "47669e84f0d764bd37b2a454ceeb1ec3e92d7a03591bff8e9deb3933840c6958"
+    },
+    {
+      "sourcePath": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+      "implementationPath": "github/mpv-android/app/src/test/kotlinHost/is/xyz/mpv/archive/R1RetainedMarkerParserHostTest.kt",
+      "archivePath": "tmp/data/delivery-20261021/r1-marker-rebind-01/source-before/02-R1RetainedMarkerParserHostTest.kt",
+      "sha256": "9b4886380a3ba3ced810036a536ef5e3fa683d972c1a47dd11e530b530120b56"
+    },
+    {
+      "sourcePath": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+      "implementationPath": "github/mpv-android/app/src/test/scripts/build_r1_retained_readonly.ps1",
+      "archivePath": "tmp/data/delivery-20261021/r1-marker-rebind-01/source-before/03-build_r1_retained_readonly.ps1",
+      "sha256": "e6189a00fa66f00ab84f65d9f8d2954a0c05ac8c4941b7f5c80afb095829b76c"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261020/r1-phase-two-01/phase_two_once.py",
+      "implementationPath": "tmp/data/delivery-20261021/r1-marker-rebind-01/phase_two_once.py",
+      "archivePath": "tmp/data/delivery-20261021/r1-marker-rebind-01/source-before/04-phase_two_once.py",
+      "sha256": "616ac6e60dbe8c1845f4d5cf0804e5bea5c829c765105baea2f7326b11194f5b"
+    },
+    {
+      "sourcePath": "tmp/data/delivery-20261020/r1-phase-two-01/test_phase_two_once.py",
+      "implementationPath": "tmp/data/delivery-20261021/r1-marker-rebind-01/test_phase_two_once.py",
+      "archivePath": "tmp/data/delivery-20261021/r1-marker-rebind-01/source-before/05-test_phase_two_once.py",
+      "sha256": "2b854391f81130807227770da4c621e75bc113f28e73ed99251a5626084fddda"
+    }
+  ],
+  "executionSequence": [
+    "作者外计划0C0R后，root先冻结五文件白名单、上述旧源/候选/契约哈希、固定新身份和一次180秒规则；此实施Freeze仍禁止设备操作，不提前要求尚不存在的最终源/APK SHA。",
+    "串行完成最小重绑定。先保留旧源实际拒绝新身份的RED，再运行受影响Kotlin parser+HostTest和新Python入口全套离线GREEN；保留旧失败证据，不删断言。无需重跑未改normal的47项或Native/C++/Wrapper测试。",
+    "运行现有runner的Kotlin及TaskGraph，作者外核对实际dry-run后才允许TestApk；标准测试APK重编与独立工件审核完成后，最终代码0C0R绑定真实源、测试和CLI。",
+    "root另封最终Freeze补充/工件审核/CLI/source与APK SHA/admission及一次预算，复核全部门真后发唯一设备GO。任何未决项或身份漂移都不发GO，不用旧GO/目录重试。"
+  ],
+  "deviceExecutionApproved": false,
+  "deviceGate": "Kotlin/Python behavior tests, reviewed current dry-run, standard TestApk build, independent final code and artifact review 0C0R, final hashes/admission and explicit single root GO required",
+  "limits": [
+    "original four/HMAC/config/Native/identity protections unchanged",
+    "fresh preflight within one180s before install or JNI",
+    "no standalone postRegistry sampling",
+    "no source or budget overwrite from old campaigns",
+    "no launcher or production install",
+    "no Native/core/third-party changes",
+    "no Git before applicable delivery gates"
+  ],
+  "delivery": "BLOCKED"
+}

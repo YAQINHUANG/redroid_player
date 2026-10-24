@@ -1,0 +1,50 @@
+{
+  "classification": "PRODUCT_BEHAVIOR_RED_CONFIRMED",
+  "scope": "X-ROOT-DIRECTORY-STAT-IDENTITY-20261021-V1",
+  "actualTask": ":app:testDefaultQaUnitTest",
+  "tests": 2,
+  "failures": 2,
+  "errors": 0,
+  "skipped": 0,
+  "actualFailures": [
+    {
+      "classname": "is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest",
+      "test": "真实Repository合法根与非根身份均应成功",
+      "message": "java.lang.AssertionError: 真实根空名目录身份必须成功 expected:<0> but was:<8>"
+    },
+    {
+      "classname": "is.xyz.mpv.smb.SmbRepositoryTest",
+      "test": "合法配置根空名目录必须保留原始身份",
+      "message": "java.lang.AssertionError: 合法根目录stat必须成功 expected:<0> but was:<8>"
+    }
+  ],
+  "expectedCode": 0,
+  "actualCode": 8,
+  "actualCodeName": "PROTOCOL",
+  "productionUnchanged": true,
+  "projectProgressUnchanged": true,
+  "originalSourceUnchanged": true,
+  "packageUnchanged": true,
+  "mirrorUnchanged": true,
+  "windowClosed": true,
+  "heavyTaskActive": false,
+  "bindings": [
+    {
+      "Path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\main\\java\\is\\xyz\\mpv\\smb\\SmbRepository.kt",
+      "Hash": "7487FB165FA1223E1758667A625A6133565AFE25B8952A7DB20B698FE7A2EBF4"
+    },
+    {
+      "Path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\java\\is\\xyz\\mpv\\smb\\SmbRepositoryTest.kt",
+      "Hash": "E874F86061022BC053590DEB00F80EB6C56708537BE808C82A362ED54C6A7922"
+    },
+    {
+      "Path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\java\\is\\xyz\\mpv\\browser\\FileBrowserCompressionSubmissionTest.kt",
+      "Hash": "ECAA5C236643B92B917F1AF834DA595580CED63CD9448D7983DE8A7706FAC14C"
+    },
+    {
+      "Path": "E:\\Qin\\ai\\redroid_player\\docs\\PROJECT-PROGRESS.md",
+      "Hash": "187FCAE084EB49FFBC897F2C1A9D80B0E615DD7EC5C282ABE8171A6989CB70D1"
+    }
+  ],
+  "next": "等待root显式生产修复交接，不擅改Repo"
+}

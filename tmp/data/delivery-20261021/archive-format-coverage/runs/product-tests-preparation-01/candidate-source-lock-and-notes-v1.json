@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "status": "PREPARED_OWNED_CANDIDATE_ONLY_NOT_COMPILED_OR_RUN",
+  "freezeReference": "C5-ARCHIVE-FORMAT-COVERAGE-20261023-32db9a04-V2",
+  "sourceLock": [
+    {
+      "ownedPath": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\runs\\product-tests-preparation-01\\source\\archive_inspect_test.cpp",
+      "actualRepositoryPath": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "baselineSha256": "1d71c314ad5685c56237e0b73954f345c39ae76189ca2457d18969a5e1fbdb81",
+      "candidateBytes": 134711,
+      "candidateSha256": "80fee488a87476edea985e8324c45bf40756f8673db239e19342e3cdd91d772a"
+    },
+    {
+      "ownedPath": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\runs\\product-tests-preparation-01\\source\\run_archive_host_tests.sh",
+      "actualRepositoryPath": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "baselineSha256": "77f37d6954a4152411a16444748e19c30c1e887efa10d21a299e9e5376c0a813",
+      "candidateBytes": 11285,
+      "candidateSha256": "b3bdbfb0d2601e8d481d39676fcabaf86abcaaad172184afb0255823855dc289"
+    }
+  ],
+  "finalPatches": [
+    "archive_inspect_test.cpp.final.patch",
+    "run_archive_host_tests.sh.patch"
+  ],
+  "supersededPreparationPatches": [
+    "archive_inspect_test.cpp.patch",
+    "archive_inspect_test.cpp.v2.patch"
+  ],
+  "runtimeEntry": {
+    "enableEnvironmentVariable": "NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT",
+    "value": "Root应用后实际Host/WSL项目根绝对路径，固定JSON清单中的相对路径保持不变",
+    "disabledBehavior": "保留旧A批执行并打印FORMAT_MATRIX NOT_RUN INPUT_DISABLED",
+    "enabledMissingInputBehavior": "硬失败，不跳过"
+  },
+  "matrixCases": [
+    "F-Z01/positive",
+    "F-Z01/missing-password",
+    "F-Z01/wrong-password",
+    "F-Z01/cancel",
+    "F-Z01/conflict",
+    "F-Z01/foreign",
+    "F-Z02/positive",
+    "F-Z02/missing-password",
+    "F-Z02/wrong-password",
+    "F-Z02/missing-volume",
+    "F-Z02/damaged-volume",
+    "F-Z02/cancel",
+    "F-Z02/conflict",
+    "F-Z02/foreign",
+    "F-R01/positive",
+    "F-R01/missing-volume",
+    "F-R01/damaged-volume",
+    "F-R01/cancel",
+    "F-R01/conflict",
+    "F-R01/foreign",
+    "F-R02/positive",
+    "F-R02/missing-volume",
+    "F-R02/damaged-volume",
+    "F-R02/cancel",
+    "F-R02/conflict",
+    "F-R02/foreign",
+    "rar5-stored-control/positive",
+    "rar5-stored-control/missing-volume",
+    "rar5-stored-control/damaged-volume",
+    "rar5-stored-control/cancel",
+    "rar5-stored-control/conflict",
+    "rar5-stored-control/foreign"
+  ],
+  "matrixCount": 32,
+  "expectedSources": "fixed-input-specs.json：由已Root准入ZIP/RAR manifest机械导出，C++固定表，不添加JSON依赖",
+  "phaseRules": [
+    "每组先阳性，随后同格式负例；首错后剩余NOT_RUN",
+    "ZIP source为末卷.zip，RAR为首卷，原卷独立逐路径回调",
+    "ZIP无密码inspect只核合法明文目录，真正extract精确期待PASSWORD_REQUIRED/WRONG_PASSWORD",
+    "损坏为owned内存中卷offset4096一位；重inspect绑定损坏clone身份，避免旧快照早退；只选binary或bigfile，避免前序成功混入",
+    "负例预有owned父目录；取消/冲突无写，foreign在正文首写时注入外来同名文件，要求保留该字节且清理任务临时文件",
+    "全部原磁盘卷/oracle和内存旧对象前后完整bytes/identity/时间保护；所有handle归零",
+    "阳性完整文件/目录全集、全bytes/CRC/SHA，清除前置摘要读计数后断言每卷真实读调用"
+  ],
+  "damageMetadataEvidence": {
+    "toolChunk": "77cc5a",
+    "rarStoredData": "3组均为RAR_M0；中卷offset4096处32bytes实际存在于已独立导出bigfile，远离卷头",
+    "zip": "已准入独立oracle证明中卷全盘属于binary.bin加密数据"
+  },
+  "staticChecks": "PASS_AUTHORED_CANDIDATE_ONLY_OLD_PREFIX_AND_REQUIRED_RUNNER_GUARDS",
+  "testsCompileHostNDKGradleSamba": "NOT_RUN_FORBIDDEN_IN_PREPARATION",
+  "actualRepositoryEdits": false,
+  "productionThirdPartyMdGitDeviceNasWrites": false,
+  "F_R03_F_R04": "NOT_READY_NOT_RUN",
+  "originalZip4jThreeVolumes": "DIAGNOSTIC_ONLY_NOT_IN_POSITIVE_TABLE_NOT_RUN",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "next": "Root独审候选，核G1实际两路径基线再精确应用；应用后的源与输入锁固定后另交接唯一重任务窗口，首次真实Bridge失败保原件首错另审，不修main"
+}

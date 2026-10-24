@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1",
+  "name": "process-identity-01",
+  "command": [
+    "D:\\Dev\\Android\\sdk\\platform-tools\\adb.exe",
+    "-s",
+    "100.66.1.2:5556",
+    "exec-out",
+    "su",
+    "0",
+    "sh",
+    "-c",
+    "printf 'STAT\\n' && cat /proc/55760/stat && printf '\\nUID\\n' && grep '^Uid:' /proc/55760/status && printf '\\nCMDLINE\\n' && cat /proc/55760/cmdline && printf '\\nBOOT_ID\\n' && cat /proc/sys/kernel/random/boot_id && printf '\\nUPTIME\\n' && cat /proc/uptime && printf '\\nDEVICE_EPOCH\\n' && date +%s"
+  ],
+  "startedAtUtc": "2026-10-20T08:36:00.012296Z",
+  "endedAtUtc": "2026-10-20T08:36:00.272539Z",
+  "timeoutSeconds": 15,
+  "timedOut": false,
+  "exitCode": 0,
+  "firstError": null,
+  "stdout": {
+    "path": "process-identity-01.stdout.bin",
+    "observedBytes": 582,
+    "storedBytes": 582,
+    "sha256": "EFB8AD3823101BD7828AB0E15570604F2B0B07E10CB32D1AF932E874F4456C7C",
+    "truncatedAtOutputLimit": false
+  },
+  "stderr": {
+    "path": "process-identity-01.stderr.bin",
+    "observedBytes": 0,
+    "storedBytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "truncatedAtOutputLimit": false
+  },
+  "combinedStoredOutputBytesTotal": 605
+}

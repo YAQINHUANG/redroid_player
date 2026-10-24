@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:28:26.284Z" hostname="PC-Qin" time="0.33">
+  <properties/>
+  <testcase name="densityGesture_cancelsCacheFill_zeroDecodeAfter" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="0.065"/>
+  <testcase name="pauseEvent_publishesCachedWindowBeforeStartingFill" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="0.02"/>
+  <testcase name="pausedCacheFill_publishesEachFrameWithoutFullRefresh" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="0.066"/>
+  <testcase name="nassmbUri_noSource_fallsBackToSeekFill" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="0.022"/>
+  <testcase name="killSwitch_useMainSeekFill_stillSeeks" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="0.02"/>
+  <testcase name="pausedFill_usesCacheWorker_zeroMainSeek" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="0.06"/>
+  <testcase name="nassmbUri_withSource_usesCacheFillNotSeek" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="0.06"/>
+  <testcase name="repeatedPauseEvents_publishCachedWindowOnce" classname="is.xyz.mpv.timeline.TimelinePausedCacheFillTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

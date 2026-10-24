@@ -1,0 +1,44 @@
+{
+  "source": "FULL_QA_JVM_CURRENT_INPUT",
+  "inputs": [
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/player-control-ui-validation/full-jvm-01/result.json",
+      "bytes": 320,
+      "sha256": "5686c4a2059502f30b6bae09e462732f2f1c4c945ac95f20dec82a8cf081629e"
+    },
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/player-control-ui-validation/full-jvm-01/raw-helper-exit.json",
+      "bytes": 15,
+      "sha256": "47b8b6b49d4695fe6e036bd916538aff4f46773e212ca0d429db80f3963e2cfe"
+    },
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/player-control-ui-validation/full-jvm-01/original-source-validation.json",
+      "bytes": 24,
+      "sha256": "a0cd59247e2f69c862e529c947551a658ce4c72bcfa9e70028a07b6f7d66254c"
+    },
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/player-control-ui-validation/full-jvm-01/package-binding.json",
+      "bytes": 328,
+      "sha256": "45807a369c698e705473d01e0ee5ecdc984c00ea289abc916781cacb5c243d30"
+    },
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/player-control-ui-validation/full-jvm-01/source-before.json",
+      "bytes": 404919,
+      "sha256": "ca5c482c484722d9071c0e16e6461aee0f86250cff5bff135507ff62ea4fa4e0"
+    },
+    {
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261023/player-control-ui-validation/full-jvm-01/source.zip",
+      "bytes": 166867873,
+      "sha256": "273d7fc06468384d496aee8c80bb28fcb634bf800ab8f0bb33aa70678b0adc99"
+    }
+  ],
+  "manifestSha256": "ca5c482c484722d9071c0e16e6461aee0f86250cff5bff135507ff62ea4fa4e0",
+  "packageSha256": "273d7fc06468384d496aee8c80bb28fcb634bf800ab8f0bb33aa70678b0adc99",
+  "counts": {
+    "tests": 1244,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sourceUnchanged": true
+}

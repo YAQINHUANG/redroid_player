@@ -1,0 +1,32 @@
+{
+  "epoch": 1792656452.7012482,
+  "cacheBeforeMatchesCurrent": true,
+  "cacheFiles": 1298,
+  "keyBeforeMatchesCurrent": true,
+  "key": {
+    "path": "/mnt/c/Users/huang/.android/debug.keystore",
+    "bytes": 2602,
+    "mtimeNs": 1779848724144271700
+  },
+  "nativeCurrent": [
+    {
+      "label": "packaged",
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/snapshot/github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+      "bytes": 2326048,
+      "sha256": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2",
+      "matches": true
+    },
+    {
+      "label": "unstripped",
+      "path": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/s4-text-recreate/android-debug-01/libplayer-unstripped.so",
+      "bytes": 16139928,
+      "sha256": "5ca408cd3faed8e97a97d39fdd416c5058419d8a59d18babe7d345248ad69265",
+      "matches": true
+    }
+  ],
+  "originalErrorSha256": "5af43e48bcb178a2c4a9c68f42c33565d5a0518c75fb5a98ea077510d4cfee82",
+  "gradleCommandExists": false,
+  "gradleResultExists": false,
+  "gradleLogExists": false,
+  "snapshotApkOutputExists": false
+}

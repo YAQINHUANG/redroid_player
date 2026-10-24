@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:39:22.029Z" hostname="PC-Qin" time="0.585">
+  <properties/>
+  <testcase name="invalidAuthorizationWithRegistryDisabledNeverCallsNative" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.129"/>
+  <testcase name="remoteCleanupFailureRetainsCommittedWarning" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.057"/>
+  <testcase name="confirmedAbsentCreatesWithNoOriginalAuthorization" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.034"/>
+  <testcase name="localCleanupLockRetainsCommittedWarning" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.032"/>
+  <testcase name="invalidAuthorizationNeverWritesMarkerOrBody" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.019"/>
+  <testcase name="confirmedPresentUsesOnlyConfirmedRecoveryFingerprint" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.035"/>
+  <testcase name="uncommittedBodyFailureRetainsRegistryAndDirtySession" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.034"/>
+  <testcase name="cleanupSuccessAndLocalNotFoundAreIdempotent" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.073"/>
+  <testcase name="firstAbsentCreatesWithNoOriginalAuthorization" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.066"/>
+  <testcase name="markerFailureOrInvalidDigestNeverSavesBody" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.044"/>
+  <testcase name="ordinaryUpdateRetainsItsRecoveryFingerprint" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.031"/>
+  <testcase name="registrySidecarLockStage0" classname="is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest" time="0.029"/>
+  <system-out><![CDATA[S4_R03 expectedCode=7 actual=Saved(fingerprint=TextFileFingerprint(type=REGULAR_FILE, size=15, mtime=SmbTimestamp(available=true, ticksSince1601=103), changeTime=SmbTimestamp(available=true, ticksSince1601=203), fileIdentity=SmbFileIdentity(available=true, indexHex=0000000000000003), storageIdentity=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, sha256=9e07ada9b3d4441a4049822bc52d17e040442be388e051c0ca31bbe436d52fa7), encoding=UTF8, utf8Bom=false, committedWithResidual=true, residualPaths=[], warningCode=7) markerPresent=true registryCode=0 records=1 dirty=false saveCalls=1 removeCalls=1
+S4_R03 expectedCode=10 actual=Saved(fingerprint=TextFileFingerprint(type=REGULAR_FILE, size=15, mtime=SmbTimestamp(available=true, ticksSince1601=103), changeTime=SmbTimestamp(available=true, ticksSince1601=203), fileIdentity=SmbFileIdentity(available=true, indexHex=0000000000000003), storageIdentity=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, sha256=9e07ada9b3d4441a4049822bc52d17e040442be388e051c0ca31bbe436d52fa7), encoding=UTF8, utf8Bom=false, committedWithResidual=true, residualPaths=[], warningCode=10) markerPresent=false registryCode=0 records=1 dirty=false saveCalls=1 removeCalls=1
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

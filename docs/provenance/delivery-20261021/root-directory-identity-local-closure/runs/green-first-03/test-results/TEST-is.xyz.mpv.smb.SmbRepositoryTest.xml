@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbRepositoryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:18:29.315Z" hostname="PC-Qin" time="3.842">
+  <properties/>
+  <testcase name="合法配置根空名目录必须保留原始身份" classname="is.xyz.mpv.smb.SmbRepositoryTest" time="3.84"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

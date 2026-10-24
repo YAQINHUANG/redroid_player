@@ -1,0 +1,186 @@
+{
+  "status": "PASS_DEBUG_X86_64_ONLY_PENDING_ROOT_REVIEW",
+  "selectedArtifact": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/root-directory-identity/debug-03/post-validation-01/app-default-x86_64-debug.apk",
+  "selectionBasis": "Frozen runnable ABI x86_64; universal extra ABI output remains unaccepted; no rebuild, package alteration or test omission",
+  "artifacts": [
+    {
+      "name": "app-default-universal-debug.apk",
+      "sourceApk": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/root-directory-identity/related-02/snapshot/github/mpv-android/app/build/outputs/apk/default/debug/app-default-universal-debug.apk",
+      "sha256": "60576a0b45226797faf099016c10ea3abb49e034cc55a8fd502657c04baf0da6",
+      "bytes": 45383239,
+      "signerCertificateSha256": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "package": "package: name='is.xyz.mpv' versionCode='8046' versionName='2026-04-25-release' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+      "nativeCode": "native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'",
+      "debuggable": true,
+      "status": "UNIVERSAL_NOT_ACCEPTED",
+      "nativeSet": [
+        "lib/arm64-v8a/libdatastore_shared_counter.so",
+        "lib/armeabi-v7a/libdatastore_shared_counter.so",
+        "lib/x86/libdatastore_shared_counter.so",
+        "lib/x86_64/iHD_drv_video.so",
+        "lib/x86_64/libavcodec.so",
+        "lib/x86_64/libavdevice.so",
+        "lib/x86_64/libavfilter.so",
+        "lib/x86_64/libavformat.so",
+        "lib/x86_64/libavutil.so",
+        "lib/x86_64/libc++_shared.so",
+        "lib/x86_64/libdatastore_shared_counter.so",
+        "lib/x86_64/libdrm.so",
+        "lib/x86_64/libdrm_intel.so",
+        "lib/x86_64/libigdgmm.so",
+        "lib/x86_64/libmpv.so",
+        "lib/x86_64/libplayer.so",
+        "lib/x86_64/libswresample.so",
+        "lib/x86_64/libswscale.so",
+        "lib/x86_64/libva-drm.so",
+        "lib/x86_64/libva.so"
+      ],
+      "verifiedSourceNative": []
+    },
+    {
+      "name": "app-default-x86_64-debug.apk",
+      "sourceApk": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261021/root-directory-identity/related-02/snapshot/github/mpv-android/app/build/outputs/apk/default/debug/app-default-x86_64-debug.apk",
+      "sha256": "73393f178890a5f92018586440a5ad8bc6fb125052e95e64c36df59af46ab065",
+      "bytes": 45375099,
+      "signerCertificateSha256": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+      "package": "package: name='is.xyz.mpv' versionCode='4046' versionName='2026-04-25-release' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+      "nativeCode": "native-code: 'x86_64'",
+      "debuggable": true,
+      "status": "PASS_DEBUG_X86_64_ONLY",
+      "nativeSet": [
+        "lib/x86_64/iHD_drv_video.so",
+        "lib/x86_64/libavcodec.so",
+        "lib/x86_64/libavdevice.so",
+        "lib/x86_64/libavfilter.so",
+        "lib/x86_64/libavformat.so",
+        "lib/x86_64/libavutil.so",
+        "lib/x86_64/libc++_shared.so",
+        "lib/x86_64/libdatastore_shared_counter.so",
+        "lib/x86_64/libdrm.so",
+        "lib/x86_64/libdrm_intel.so",
+        "lib/x86_64/libigdgmm.so",
+        "lib/x86_64/libmpv.so",
+        "lib/x86_64/libplayer.so",
+        "lib/x86_64/libswresample.so",
+        "lib/x86_64/libswscale.so",
+        "lib/x86_64/libva-drm.so",
+        "lib/x86_64/libva.so"
+      ],
+      "verifiedSourceNative": [
+        {
+          "apkPath": "lib/x86_64/iHD_drv_video.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/iHD_drv_video.so",
+          "bytes": 41893520,
+          "sourceMirrorApkSha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362"
+        },
+        {
+          "apkPath": "lib/x86_64/libavcodec.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavcodec.so",
+          "bytes": 16564752,
+          "sourceMirrorApkSha256": "557dac1b802b396bde39355a742e25bf17f05e7d2448f887c7bb41b6c97ee8c5"
+        },
+        {
+          "apkPath": "lib/x86_64/libavdevice.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavdevice.so",
+          "bytes": 9080,
+          "sourceMirrorApkSha256": "34712337e697619f2aff874954ea432a99a9096b9c8335121d74683dcbfd4636"
+        },
+        {
+          "apkPath": "lib/x86_64/libavfilter.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavfilter.so",
+          "bytes": 5433104,
+          "sourceMirrorApkSha256": "2fa620ce443243d4e1868f0253fde1aa3b34086dc24a2e3f542ddb9742336cca"
+        },
+        {
+          "apkPath": "lib/x86_64/libavformat.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavformat.so",
+          "bytes": 3441248,
+          "sourceMirrorApkSha256": "2ee4b63e612f1546eb69e9e8265511c55650c477a0a44fdc501c9df91131602f"
+        },
+        {
+          "apkPath": "lib/x86_64/libavutil.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libavutil.so",
+          "bytes": 918888,
+          "sourceMirrorApkSha256": "fd38efa5a2094ed26db6ce8316a274164eaea65d2320a4797914b32a037878e2"
+        },
+        {
+          "apkPath": "lib/x86_64/libc++_shared.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libc++_shared.so",
+          "bytes": 9015544,
+          "sourceMirrorApkSha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3"
+        },
+        {
+          "apkPath": "lib/x86_64/libdatastore_shared_counter.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdatastore_shared_counter.so",
+          "bytes": 6224,
+          "sourceMirrorApkSha256": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105"
+        },
+        {
+          "apkPath": "lib/x86_64/libdrm_intel.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdrm_intel.so",
+          "bytes": 145912,
+          "sourceMirrorApkSha256": "2a33235900a1dcf54513e2bbe4e66f971d7fda25f0560219404455956c3a9ff5"
+        },
+        {
+          "apkPath": "lib/x86_64/libdrm.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libdrm.so",
+          "bytes": 90768,
+          "sourceMirrorApkSha256": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe"
+        },
+        {
+          "apkPath": "lib/x86_64/libigdgmm.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libigdgmm.so",
+          "bytes": 683928,
+          "sourceMirrorApkSha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277"
+        },
+        {
+          "apkPath": "lib/x86_64/libmpv.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libmpv.so",
+          "bytes": 8224912,
+          "sourceMirrorApkSha256": "d06b50b33123e64c54f4190a97ef34e6b24be2e029383d4aa11595aacebab30d"
+        },
+        {
+          "apkPath": "lib/x86_64/libplayer.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libplayer.so",
+          "bytes": 2315104,
+          "sourceMirrorApkSha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3"
+        },
+        {
+          "apkPath": "lib/x86_64/libswresample.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libswresample.so",
+          "bytes": 138256,
+          "sourceMirrorApkSha256": "9814682f72c6f4eff1ad3ed743059a302dfaeaf44d72d6fdb334e3b5e076c5b8"
+        },
+        {
+          "apkPath": "lib/x86_64/libswscale.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libswscale.so",
+          "bytes": 1662992,
+          "sourceMirrorApkSha256": "d863da77fa5eb88aa09532e67f32138cc330779428eee574b2b4752a9715216c"
+        },
+        {
+          "apkPath": "lib/x86_64/libva-drm.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libva-drm.so",
+          "bytes": 7144,
+          "sourceMirrorApkSha256": "fc115a9a6b40645849c6b111c0243eda6af9a4c9388f85602ff9f679b5372d82"
+        },
+        {
+          "apkPath": "lib/x86_64/libva.so",
+          "sourcePath": "github/mpv-android/app/src/main/jniLibs/x86_64/libva.so",
+          "bytes": 237128,
+          "sourceMirrorApkSha256": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f"
+        }
+      ]
+    }
+  ],
+  "sourceManifestSha256": "53407e8345cfb68eb6a9e5016463ef038e29d685ed42a930f63ae871fb76d944",
+  "sourcePackageSha256": "c9bbd38875d8c8044a779ec63a8dd6d9b9e1cd616fd2e3d90bd39ce7d3600c3d",
+  "dependencyDeltaSha256": "7c71fd09213394001ba88cb0c2a3ae062f129f7f0cb21cca3f5907ac0bef9e53",
+  "keyMetadataUnchanged": true,
+  "apkBeforeAfterUnchanged": true,
+  "nativeRecompiled": false,
+  "gradleCalledByPostprocessor": false,
+  "candidate": "NOT_CREATED",
+  "release": "NOT_BUILT",
+  "device": "NOT_RUN",
+  "epoch": 1792587136.9336455
+}

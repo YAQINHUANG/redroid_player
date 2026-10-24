@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "record": "Evidence through FULL_JVM_FAILED; diagnosis pending.",
+  "entries": [
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-green-matrix-01/result.json",
+      "bytes": 1815,
+      "sha256": "76451122DB86CDBBF12EEE689447176EB9EC0552AF49FC009AF2FFF667BF6889",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-green-matrix-01/result.json",
+      "source_bytes": 1815,
+      "source_sha256": "76451122DB86CDBBF12EEE689447176EB9EC0552AF49FC009AF2FFF667BF6889",
+      "transform": "byte-identical copy"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-green-matrix-01/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "bytes": 3294,
+      "sha256": "8847B69117F1FA011E0E0121AC55601B68E3244D898429FFF90F4347C65C6249",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-green-matrix-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "source_bytes": 3312,
+      "source_sha256": "E8CB86F007D4AF6B2260267F9C4893F565AC90B8794FDB9F5D9998A6BC988F87",
+      "transform": "removed root hostname attribute"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-smb-regression-01/result.json",
+      "bytes": 410,
+      "sha256": "59C3C6FE2BECE47AE9F35E07A7D1CC2E0CC350F18AF4C881F51A3D6C2620B400",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-smb-regression-01/result.json",
+      "source_bytes": 410,
+      "source_sha256": "59C3C6FE2BECE47AE9F35E07A7D1CC2E0CC350F18AF4C881F51A3D6C2620B400",
+      "transform": "byte-identical copy"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-smb-regression-01/suite-counts.json",
+      "bytes": 1989,
+      "sha256": "9FB3A04048529ABDFCD4FAF5BDECF7C9AB68360D16AAAF42CD564A479F6100FB",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-smb-regression-01/suites.json",
+      "source_bytes": 5050,
+      "source_sha256": "11CFC67B97A9051C2A31673A2B4A7117F1B6176BF1B7D291A8154BE3D31782D1",
+      "transform": "sanitized suite counts; removed local Path fields"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/result.json",
+      "bytes": 589,
+      "sha256": "A191C737EF82355304D3AFE2E195738F8E4D0799B456F720F902EF7FB6C3E07B",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-jvm-full-01/result.json",
+      "source_bytes": 589,
+      "source_sha256": "A191C737EF82355304D3AFE2E195738F8E4D0799B456F720F902EF7FB6C3E07B",
+      "transform": "byte-identical copy"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/suite-counts.json",
+      "bytes": 23657,
+      "sha256": "F603565A2143782BD94CD4B5C7CE7EC765D8093E6232562B93C582F756906244",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-jvm-full-01/suites.json",
+      "source_bytes": 55147,
+      "source_sha256": "C49366F446BD28A1E0B0EA88FD43518C132C8A1423EFAB4A7C0FE248F7599B50",
+      "transform": "sanitized suite counts; removed local Path fields"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/failures.json",
+      "bytes": 8987,
+      "sha256": "159FD30EDF9B9334DEF3838FBAEE1558FE6AC769C224BAFEF74285BF4B837826",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-jvm-full-01/failures.json",
+      "source_bytes": 8987,
+      "source_sha256": "159FD30EDF9B9334DEF3838FBAEE1558FE6AC769C224BAFEF74285BF4B837826",
+      "transform": "byte-identical copy"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/first-error.txt",
+      "bytes": 53,
+      "sha256": "F58CAF1634EE30F1AFC7980C4D377A7E2E4D536673CD95E8D3DE7728E7F4121F",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-jvm-full-01/first-error.txt",
+      "source_bytes": 53,
+      "source_sha256": "F58CAF1634EE30F1AFC7980C4D377A7E2E4D536673CD95E8D3DE7728E7F4121F",
+      "transform": "byte-identical copy"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/traceback.txt",
+      "bytes": 2827,
+      "sha256": "81C4124FDE9E695218591C69B85FF8726A5358127D4EC1060E34A9FCD6B6F466",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-jvm-full-01/traceback.txt",
+      "source_bytes": 2827,
+      "source_sha256": "81C4124FDE9E695218591C69B85FF8726A5358127D4EC1060E34A9FCD6B6F466",
+      "transform": "byte-identical copy"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r0-jvm-full-01/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "bytes": 12138,
+      "sha256": "3FD8BE54B521786FC45D83216E3DEC16D18DBF9DB876E321176554E860C0BAE8",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r0-jvm-full-01/test-results/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "source_bytes": 12156,
+      "source_sha256": "8EFDA28972DF5BAF6F39B30FC9906F5640E965E151165BDE75220836BD4766A4",
+      "transform": "removed root hostname attribute"
+    },
+    {
+      "path": "docs/provenance/delivery-20261018/recovery-validation-01/r1-readonly-preflight-01/device-preflight-summary.json",
+      "bytes": 725,
+      "sha256": "0373F07CA6EFC6E953CB7E8BFBB32D91FB6A3925B4EC238064BB0CFC04BA1806",
+      "source": "tmp/data/delivery-20261018/recovery-startup/r1-readonly-preflight-01/device-preflight.json",
+      "source_bytes": 3445,
+      "source_sha256": "22A49C4744124B1AB560341CDA1F35D8F72E2AF41424BEC25125159D05108EF5",
+      "transform": "redacted summary; omitted network addresses, IDs, and command strings"
+    }
+  ]
+}

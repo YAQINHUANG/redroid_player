@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T12:06:15.074637+00:00",
+  "kind": "LOCAL_C4_FEASIBILITY_AND_PRODUCT_ENVELOPE",
+  "verdict": "IMPLEMENTABLE_C5_AND_S6_DOCUMENT_GATE_PENDING",
+  "productIntentEnvelope": "P-PLAYER-CONTROL-UI-20261023-V1",
+  "scopeCandidate": "X-PLAYER-CONTROL-UI-20261023-V1",
+  "baseline": {
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399239a961"
+  },
+  "plan": {
+    "path": "tmp/data/delivery-20261021/player-control-ui/plan-v2.json",
+    "sha256": "2AF4853FC33DBE0602AED55B067F36DA0E73EDA6ACEDA58661D0422C41A4B541"
+  },
+  "independentPlanReview": {
+    "path": "tmp/data/delivery-20261021/player-control-ui/independent-plan-review-v2.json",
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "conclusion": "PLAN_DELTA_REVIEW_0C0R0O_NOT_IMPLEMENTATION_AUTHORIZATION"
+  },
+  "rootFeasibility": "Root已读V2完整验收/呈现转换/九轨迹、实际player布局、Activity入口及Strip绘制；现有View/XML/Canvas和同文件internal函数足够，不新增Surface或媒体框架。High只读可实施性反馈一致。",
+  "rebinding": {
+    "rootLiveCheck": "本轮一次核26项：24同；仅Controller=S6和Strip=S5合法漂移。不存在路径缺失或5个新路径冲突，不复用旧源覆盖。",
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "bytes": 15044,
+        "sha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84"
+      },
+      {
+        "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+        "bytes": 45170,
+        "sha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1"
+      },
+      {
+        "path": "docs/PROJECT-AGENT-OVERLAY.md",
+        "bytes": 3386,
+        "sha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/layout/player.xml",
+        "bytes": 13730,
+        "sha256": "ECDC34884252BE52009B5DE3C9F257F9514672F1149BA7A12B06D25692AF10DD"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/styles.xml",
+        "bytes": 5849,
+        "sha256": "B61E8AE97DD2BEC683A735681F15E153F0AEE3A4319EF4DCDC0406CD3EDDF44C"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/colors.xml",
+        "bytes": 3401,
+        "sha256": "A8650F669F5AB7BF579F26C81D47954228E7B0BF318ED7F37418FE1A11BA2D07"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/dimens.xml",
+        "bytes": 392,
+        "sha256": "D0BD08B1C436AC42B0F4AA569F9BF2AEBC370BD4743C3367721FF63237242AA7"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/AndroidManifest.xml",
+        "bytes": 16466,
+        "sha256": "E2D92BFBB8E12E02F217872DA39B1C232F910BDC2BB7A1141CEDA3D3FCECFAC0"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "bytes": 176845,
+        "sha256": "E38D9758AC086375C53DF65287A261FBA2CDDD218CE7062878AFB9B3177A6A2D"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt",
+        "bytes": 20188,
+        "sha256": "7C930C25362A3F086A18810F984E7475E0A91FF42475F5637C59E30D7F446902"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt",
+        "bytes": 10012,
+        "sha256": "3857AC093EAA4322356402507D31D9EBCAA8051005A914744580FC772A14ACE6"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/TouchGestures.kt",
+        "bytes": 12173,
+        "sha256": "EDF9881B933135F20F1849A70AEC7784B7D7CD476CDDA44F877D8D6AF1B33521"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "bytes": 66877,
+        "sha256": "220D6B73683F2ACEDCFDCB535A654F03A23806085063180EA27A83B34E3EAF5E",
+        "rebindReason": "S6 T02已独审最终输入"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+        "bytes": 26566,
+        "sha256": "E041931069110D962BA8D6D3D745FD59B0E6ABABBCEABD255424807059BF9C68",
+        "rebindReason": "S5 T01已接纳测量修复"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripSlotGeometry.kt",
+        "bytes": 4369,
+        "sha256": "57FF3CC768372060E445609B714E8A2242CA103C6B2B7041B6BF71DF3CCA783A"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineDetailLayoutTest.kt",
+        "bytes": 2037,
+        "sha256": "53FEBA50B5C604E1BBB733A7DA9F6740CB4CA00E7030BDCFE7D2835764E31908"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineSurfaceIsolationTest.kt",
+        "bytes": 4411,
+        "sha256": "592D9E965DD01F9EE0E65363C9DC47DCAEAAD3C8FC8B629FA0B5F5C4F2300182"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePinchZoomZeroSideEffectTest.kt",
+        "bytes": 15211,
+        "sha256": "B6E6BF0D26439320E917F48BA5CC4B60C714E04F8C4B38CEDE52EA83904C6CA7"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/ActivityUiWiringTest.kt",
+        "bytes": 14859,
+        "sha256": "59E51CB955F0C640A9B7D8A108E400AC8E103553A84166101780C5C53AAE3C93"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerDeleteWiringTest.kt",
+        "bytes": 16728,
+        "sha256": "32514993C309A758580B3AC098633717A71A62633D1E7790461B96756B6EBC8A"
+      },
+      {
+        "path": "github/mpv-android/app/build.gradle",
+        "bytes": 5345,
+        "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s5-timeline-window/plan-v1.json",
+        "bytes": 23862,
+        "sha256": "1E48AF94BE95825E8BF72123B72CAAE4FEE70E626B729FC1E3511591910A3EEB"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s6-thumbnail-isolation/plan-v2.json",
+        "bytes": 43974,
+        "sha256": "892F0C875150A8712C4FE7D4700DF7CC528AD94FBBBCCD8C0F4FC086361DB84C"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/player/ActivityUiGate.kt",
+        "bytes": 2102,
+        "sha256": "DC3EBEEE37B92F48A0DB6866C4DC930F3F54D4D4FC1A3B2D804FB23A607F90F7"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/PlayerBackNavigation.kt",
+        "bytes": 475,
+        "sha256": "E51354B5C2BFEE32CDBF7A3A64F3937B39A6C904B6BB2AEA1933B33C5E8D464D"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineGestureLock.kt",
+        "bytes": 1040,
+        "sha256": "0DF7CF475881ECD910071A70F1239C68CD5F5A060229DFD92BC1603F56CD8F40"
+      }
+    ],
+    "productionBackups": [
+      {
+        "path": "github/mpv-android/app/src/main/res/layout/player.xml",
+        "backup": "tmp/data/delivery-20261023/player-control-ui-entry/pre-entry/github/mpv-android/app/src/main/res/layout/player.xml",
+        "bytes": 13730,
+        "sha256": "ECDC34884252BE52009B5DE3C9F257F9514672F1149BA7A12B06D25692AF10DD"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/styles.xml",
+        "backup": "tmp/data/delivery-20261023/player-control-ui-entry/pre-entry/github/mpv-android/app/src/main/res/values/styles.xml",
+        "bytes": 5849,
+        "sha256": "B61E8AE97DD2BEC683A735681F15E153F0AEE3A4319EF4DCDC0406CD3EDDF44C"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "backup": "tmp/data/delivery-20261023/player-control-ui-entry/pre-entry/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "bytes": 176845,
+        "sha256": "E38D9758AC086375C53DF65287A261FBA2CDDD218CE7062878AFB9B3177A6A2D"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+        "backup": "tmp/data/delivery-20261023/player-control-ui-entry/pre-entry/github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+        "bytes": 26566,
+        "sha256": "E041931069110D962BA8D6D3D745FD59B0E6ABABBCEABD255424807059BF9C68"
+      }
+    ]
+  },
+  "boundaries": {
+    "production": [
+      {
+        "path": "github/mpv-android/app/src/main/res/layout/player.xml",
+        "action": "MODIFY",
+        "scope": "只改控制区外框透明、局部背景/样式引用、顺序和间距；botRow5直接子id及按钮映射不变；不动player/playerFillFreeze/outside insets结构。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/styles.xml",
+        "action": "MODIFY",
+        "scope": "只新增播放器按钮/信息的局部style；复用现有平台/AppCompat；不得改AppTheme、AppTheme.Player和其它页面style。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "action": "MODIFY",
+        "scope": "只改chrome选择/显示事实及normal/detail/hidden呈现；覆盖show/hide/fade/toggle/触摸续期/Host/锁/PiP/Back/lifecycle呈现入口与DPAD合法候选/选中/按下保护。沿原Controller close/cancel、唯一fade/UiToken与媒体协议。同文件少量可测内部函数，无新Controller/框架。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+        "action": "MODIFY",
+        "scope": "只移除整幅ruler/track及空槽/gap底色，保持缩略图信息区和局部文字可读；不动测量、media/model/cache、手势、调度或性能框架。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/drawable/player_control_button_bg.xml",
+        "action": "ADD",
+        "scope": "局部按钮背景，含pressed/focused/selected可见状态；复用现有色值及平台state/ripple，不生成全栏scrim。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/drawable/player_control_info_bg.xml",
+        "action": "ADD",
+        "scope": "只贴文字/信息内容范围的可读背景；不向父容器扩张、不可点击。"
+      }
+    ],
+    "newTests": [
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlLayoutTest.kt",
+        "action": "ADD"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+        "action": "ADD"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineControlChromeDrawTest.kt",
+        "action": "ADD"
+      }
+    ],
+    "readOnly": [
+      "github/mpv-android/app/src/main/res/values/colors.xml",
+      "github/mpv-android/app/src/main/res/values/dimens.xml",
+      "github/mpv-android/app/src/main/AndroidManifest.xml",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/TouchGestures.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/MpvCommandGate.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripSlotGeometry.kt",
+      "所有Native/SDK/第三方仓/Gradle/scripts/正式MD/旧Freeze",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/player/ActivityUiGate.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/PlayerBackNavigation.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineGestureLock.kt"
+    ],
+    "oldTests": "只读；实际旧形状冲突须精准补项/独审，不伪兼容不降断言",
+    "helpers": "新Freeze后仅项目内owned UI helpers沿已审S6最小迁移，single heavy",
+    "git": "当前仅C4，不授stage/commit/push",
+    "devicesNas": "本阶段不执行，保配置/旧任务/媒体"
+  },
+  "rootTechnicalRulings": [
+    "普通栈mini置底且保bottom_controls偏好、安全边界与48dp target",
+    "去大幅底色而保局部信息/按钮plate、实际图片与S5测量",
+    "先旧源码可编译layout/draw/dispatch RED；确有JNI限制则按V2原行为提取且锁提取身份取得R01行为RED，不能编译失败代替",
+    "保12转换和9轨迹、纯chrome与close/CANCEL媒体动作分组、现UiGate/唯一fade/旧callback身份保护",
+    "S6只局部缓存身份，不冒正式Stage4；Controller/Gate/Worker均只读"
+  ],
+  "web": {
+    "userOverride": "用户明确允许本地独立审核推进；网页版作为大阶段及推送后最新Pro复审",
+    "currentPreflight": "getState初始化os error3，无网页/账号/模型结论；正式网页审NOT_RUN",
+    "evidence": "tmp/data/delivery-20261023/resume-s6-20261023T112720Z/browser-tool-preflight-v1.json"
+  },
+  "entryConditions": {
+    "S6CodeJvmDebugIndependent": "0C0R0O已出",
+    "S6DocumentsAndRootAcceptance": "PENDING_LUNA_CANDIDATE_AND_ROOT",
+    "C5": "NOT_CREATED",
+    "C6": "NOT_CREATED",
+    "implementationGo": false
+  },
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

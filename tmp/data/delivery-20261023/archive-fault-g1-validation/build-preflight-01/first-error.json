@@ -1,0 +1,7 @@
+{
+  "firstError": "初始Win进程门把adb server一律列为heavy，未打包/未构建",
+  "status": "PREPARATION_GATE_REJECTED",
+  "exitCode": 1,
+  "windowsFreeKiB": 9952272,
+  "hostDFreeBytes": 18628382720
+}

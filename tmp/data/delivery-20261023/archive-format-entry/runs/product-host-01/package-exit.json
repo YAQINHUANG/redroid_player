@@ -1,0 +1,6 @@
+{
+  "reusedFrom": "archive-fault-g1-validation/package_g1_source_v1.ps1",
+  "exitCode": 0,
+  "G1OriginalUnmodified": true,
+  "adaptation": "仅owned副本定向输出与精确Host输入范围，新增固定25输入行去重"
+}

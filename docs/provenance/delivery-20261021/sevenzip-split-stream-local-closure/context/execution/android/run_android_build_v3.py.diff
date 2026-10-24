@@ -1,0 +1,39 @@
+--- run_android_build_v2.py
++++ run_android_build_v3.py
+@@ -136,6 +136,10 @@
+     tools=Path('/home/huang/android-sdk/build-tools/36.0.0');artifacts=[]
+     native=[x for x in newrows if x['path'].startswith('github/mpv-android/app/src/main/jniLibs/x86_64/') and x['path'].endswith('.so')];assert len(native)==17
+     expected_so={'lib/x86_64/'+Path(x['path']).name:(sha(destination) if Path(x['path']).name=='libplayer.so' else x['sha256']) for x in native}
++    metadata={}
++    for mp in (APP/'app/build/outputs/apk').rglob('output-metadata.json'):
++        value=json.loads(mp.read_text())
++        for element in value['elements']:metadata[str(mp.parent/element['outputFile'])]={'variant':value['variantName'],'element':element}
+     for apk in sorted((APP/'app/build/outputs/apk').rglob('*.apk')):
+         sign=subprocess.run([str(tools/'apksigner'),'verify','--verbose','--print-certs',str(apk)],env=process_env,capture_output=True,text=True)
+         (OUT/(apk.stem+'-signer.txt')).write_text(sign.stdout+sign.stderr);assert sign.returncode==0
+@@ -143,13 +147,24 @@
+         badge=subprocess.run([str(tools/'aapt'),'dump','badging',str(apk)],env=process_env,capture_output=True,text=True)
+         (OUT/(apk.stem+'-badging.txt')).write_text(badge.stdout+badge.stderr);assert badge.returncode==0
+         test_apk='androidTest' in str(apk)
++        meta=metadata[str(apk)]
++        version=re.search(r"versionCode='([^']*)'",badge.stdout)
++        version_name=re.search(r"versionName='([^']*)'",badge.stdout)
++        assert version and version_name
++        if not test_apk:
++            assert version[1].isdigit() and int(version[1])>0 and int(version[1])==meta['element']['versionCode']
++            assert version_name[1] and version_name[1]==meta['element']['versionName']
++            assert meta['variant']==('defaultQa' if MODE=='qa' else 'defaultDebug')
+         with zipfile.ZipFile(apk) as z:
+             inventory={n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')}
+             if test_apk:
+-                assert "name='is.xyz.mpv.test'" in badge.stdout and not inventory
++                assert "name='is.xyz.mpv.test'" in badge.stdout and inventory=={'lib/x86_64/libr1_retained_readonly.so':'d69fbcea7c123771fd5a5bc55e03f7e346eb64d9a67bb8332eb65a7c3d389448'}
++                assert len(z.read('lib/x86_64/libr1_retained_readonly.so'))==313152
++                assert meta['element']['versionCode']==0 and meta['element']['versionName']=='' and version[1]=='' and version_name[1]==''
+                 xml=subprocess.run([str(tools/'aapt'),'dump','xmltree',str(apk),'AndroidManifest.xml'],env=process_env,capture_output=True,text=True)
+                 (OUT/(apk.stem+'-manifest.txt')).write_text(xml.stdout+xml.stderr)
+                 assert xml.returncode==0 and 'androidx.test.runner.AndroidJUnitRunner' in xml.stdout and 'is.xyz.mpv' in xml.stdout
++                assert 'android:versionCode' not in xml.stdout and 'android:versionName' not in xml.stdout
+                 accepted=True
+             elif 'x86_64' in apk.name:
+                 assert inventory==expected_so and 'application-debuggable' in badge.stdout

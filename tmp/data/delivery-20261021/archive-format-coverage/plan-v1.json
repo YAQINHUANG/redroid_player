@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "planId": "ARCHIVE-FORMAT-COVERAGE-20261021-V1",
+  "author": "/root/remaining_fault_plan_review_sol61_xhigh",
+  "requestedModel": "GPT-6.1 Sol xhigh",
+  "status": "NARROW_INVENTORY_AND_MINIMAL_TEST_PLAN_PENDING_EXTERNAL_REVIEW_NOT_FROZEN",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-21",
+      "change": "只读盘点ZIP/RAR分卷与中文密码兼容性、已有工具及样本；提出最小tests-only分批计划，未实施或运行。"
+    }
+  ],
+  "authorization": {
+    "current": "仅新增本plan-v1.json；目录可建。未改app/test/SDK/正式MD，未运行归档工具、测试/build/Gradle/ADB/Git/Graph，不下载或clone第三方，不找用户私有媒体。",
+    "sourceRule": "原生终端rg/rg --files核对源码，不初始化/同步CodeGraph，不查LSP/Windows问题。",
+    "parentPriority": "root优先处理已确认raw7z五卷真实RED及独立risk3方案，本计划不阻塞、不授予该生产修复权。",
+    "futureAdmission": "需作者外计划审核、各批精确输入/样本许可和Local C4/C5；本计划不Freeze、不派开发、不运行。",
+    "modelCapacity": "根代理已保存model-capacity-attempt-01.json；本轮沿已完成静态盘点续做，未换模型或循环重试。"
+  },
+  "scopeAndContract": {
+    "contract": "docs/superpowers/plans/2026-08-05-smb-multipart-archive-extraction.md15-20、43-51、232-247：承诺ZIP/7z/RAR单卷，.z01+.zip/.7z.001/.part1.rar/.rar+.r00常见分卷，密码含数据及头部加密，同目录安全输出。",
+    "currentPurpose": "先补用户重点的多卷解压、中文密码解压及组合的真实格式证据；首批7z不代表ZIP/RAR既有承诺已测。",
+    "boundedExpansion": "最多两项ZIP正例与四项RAR有条件正例，不做全部格式/算法/命名/编码的笛卡尔积，不建通用压缩新功能或28组合。RAR5仅诊断候选，不以静态名字判已确认bug。",
+    "notFullAcceptance": "这份小矩阵不关闭全部旧支持合同、JNI/SMB设备、Runtime、secure-window、长片、发布或最终产品验收。",
+    "oldWorkflowOverrides": "旧合同的CodeGraph sync及旧Git/设备操作不构成本任务授权，遵守最新用户限制。"
+  },
+  "currentEvidence": [
+    {
+      "id": "E1",
+      "source": "ArchiveVolumeResolver.kt6-9、46-65、68-105；ArchiveVolumeResolverTest.kt10-27、66-93",
+      "fact": "Kotlin识别ZIP zNN并按z01...zip排序且zip为规范入口；新式RAR partN排序首卷、旧RAR rar/r00/r01顺序。已有测试证明命名/集合函数，不证明真实分卷可解码。",
+      "level": "SOURCE_AND_EXISTING_TEST_CODE_ONLY_THIS_RUN"
+    },
+    {
+      "id": "E2",
+      "source": "archive_7zip_bridge.cpp109-146、562-575、735-811",
+      "fact": "Bridge扩展名映射zip/7z/rar；只接受同族安全枚举卷并预打开，缺枚举卷映射MISSING_VOLUME；handler按lower(name)==format选择。原始ZIP/RAR主测必须按Resolver提供规范入口/完整卷集合逐个提供原文件，不能先拼接伪装。",
+      "level": "SOURCE_ONLY"
+    },
+    {
+      "id": "E3",
+      "source": "archive_inspect_test.cpp218-237、813-824、721-769",
+      "fact": "已有源码内小型stored ZIP，注明标准库生成、a.txt=x/b.txt=y；已有Bridge真实ZIP解出a.txt=x的断言。所谓companion z01枚举测试主要测预打开/身份约束，不等于ZIP规范分盘文件内容真实解出。",
+      "level": "EXISTING_CODE_NOT_RERUN",
+      "availableLegalInput": "源码内自有无密码单卷ZIP可复用；无现成中文密码ZIP或原生ZIP分卷证据。"
+    },
+    {
+      "id": "E4",
+      "source": "stage-a-run-03/result.json、fixture-manifest.json；当前archive_inspect_test.cpp1278-1283、1328-1388、1614-1634",
+      "fact": "已有A实际记录A-C05单卷中文密码通过，A-C03原始raw7z分卷失败，后续部分场景NOT_RUN。A输入为合成内容并已保存原始卷与独立reference，记录56个fixture/evidence文件。root正在独立修raw7z；本任务未重跑或重新独立验收A。",
+      "limitation": "A-C05由当前case映射指向中文密码加密单卷7z；不能升级为ZIP/RAR/全部组合已通过，reference.7z也不能替代原始分卷主测。"
+    },
+    {
+      "id": "E5",
+      "source": "run_archive_host_tests.sh129-196；Android.sources.mk16-23；RarHandler.cpp1791-1796；Rar5Handler.cpp3399-3404",
+      "fact": "当前Host真实SDK编译目录含7z/Zip但不含Archive/Rar，使用whole-archive保留注册；Android源清单已包括Rar目录。RAR3注册名Rar、RAR5注册名Rar5，Bridge只精确匹配rar，因此存在RAR5路由静态疑点。",
+      "disposition": "先补Host RAR链接准备，再用独立合法RAR3/RAR5正例实测；缺Host handler是测试准备缺口，不当生产RED。RAR5只列待实测候选，不凭宏/Issue/注册名认定已确认产品bug，不在本计划改生产路由。"
+    }
+  ],
+  "localFixtureInventory": {
+    "searched": [
+      "app/src/test的归档相关文件",
+      "app/src/test/resources/archive是否存在",
+      "tmp/data/delivery-20261021/archive-feature-coverage的已知A工件",
+      "D:/Dev根与Tools直接子目录名称",
+      "D:/Dev/Tools/7zip-extra及x64直接文件",
+      "D:/Dev/7zip-26.02内归档扩展名候选"
+    ],
+    "found": [
+      "源码内自有无密码单卷stored ZIP",
+      "A的自有单卷7z/原始7z.001..005与reference.7z",
+      "已存在7zip-extra26.01工具及License/readme",
+      "D:/Dev/7zip-26.02源码目录"
+    ],
+    "notFoundInBoundedSearch": [
+      "项目内ZIP/RAR二进制fixture集合",
+      "中文密码ZIP实际输入",
+      "原生.z01+.zip输入",
+      "RAR partN或rar/rNN本地合法输入",
+      "RAR中文密码/头部加密本地输入",
+      "D:/Dev已知Tools直接目录中的WinRAR/RAR或Info-ZIP zip工具"
+    ],
+    "limits": "只说明以上有限范围未找到，不声称全D盘或本机绝对不存在。没有大扫D盘、搜索用户媒体、执行where/version/tool探针。",
+    "hasReadyChineseZipOrRarSplitFixture": false,
+    "hasExistingSelfOwnedBaselineFixture": true
+  },
+  "knownTools": [
+    {
+      "path": "D:/Dev/Tools/7zip-extra/x64/7za.exe",
+      "sha256": "5BEA5AF5215089D97749D438351D7288310D0B8A472616EDBE1B34168AD1001C",
+      "declaredVersion": "readme.txt标26.01；本轮未执行版本探针",
+      "evidence": "readme15/37-56列reduced formats，含7z/ZIP pack/unpack与AES-256；未列RAR。License.txt含LGPL/BSD条款。",
+      "futureUse": "优先用既有工具对自有确定性输入生成单卷ZIP中文密码测试夹具，并独立t/x校验内容；仅test fixture制备，不加入App功能。实际Unicode argv与加密方法必须在获准运行时记录并核验。",
+      "cannotAssume": "7za不是支持所有格式的7z.exe+7z.dll；不能拿它当RAR decoder/generator，也不能把-tzip -v生成的raw .zip.001改名成.z01+.zip冒作ZIP规范分盘。",
+      "executedNow": false
+    },
+    {
+      "path": "D:/Dev/7zip-26.02",
+      "kind": "既有源码，不是已验证的归档CLI",
+      "futureUse": "不为本小矩阵新建完整CLI、下载依赖或改第三方。App测试复用仓内固定26.02源码。",
+      "executedNow": false
+    }
+  ],
+  "remoteFixtureCandidates": [
+    {
+      "ownerRepository": "markokr/rarfile",
+      "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+      "licenseUrl": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/LICENSE",
+      "licenseGitBlobSha1": "42fbf5493fcdd7d3e6bd587e256c429d3144b879",
+      "license": "维护者项目ISC；未来获取前仍须确认各测试二进制来源/归属与随附声明，不能把仓库主许可证无条件当每个外来样本已核。",
+      "evidenceUrl": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_format.py",
+      "testSourceGitBlobSha1": "bea2d75b01d3b3566469891a2eb93d0d40c908b9",
+      "candidates": [
+        "test/files/rar3-vols.part1.rar、part2.rar、part3.rar：上游test_rar3_vols明确完整卷集、无密码，含vols/bigfile.txt与smallfile.txt。",
+        "test/files/rar3-old.rar、rar3-old.r00、rar3-old.r01：test_rar3_oldvols明确旧命名完整卷集。",
+        "test/files/rar5-vols.part1.rar、part2.rar、part3.rar：test_rar5_vols明确RAR5无密码卷集合，可作为RAR5路由诊断控制。",
+        "test/files/rar3-comment-hpsw.rar与rar5-hpsw.rar：上游头部加密测试以ASCII password成功列目录，不是中文密码证据，也不是本项目解出字节证据。"
+      ],
+      "status": "TEXT_METADATA_AND_TEST_SOURCE_READ_ONLY；未下载binary，binarySHA256=NOT_OBSERVED，预期plaintext全字节/生成依据尚需补，非READY夹具。",
+      "noInference": "Unicode文件名和ASCII password不能当中文密码；现成ASCII样本不能通过重命名变成中文密码样本。"
+    },
+    {
+      "ownerRepository": "ssokolow/rar-test-files",
+      "readmeUrl": "https://github.com/ssokolow/rar-test-files/blob/master/README.md",
+      "readmeGitBlobSha1": "d8a765f557655e57dd69baf0b5ada2dade4c5781",
+      "maintainerStatement": "维护者说明样本由其合法WinRAR许可生成并可再分发，含build与sources和可重复制备说明。",
+      "use": "可作为许可清楚的单卷RAR3/RAR5或payload来源候选；本轮未确认所需中文密码、多卷或头部加密组合，不把候选当已具备。",
+      "status": "NOT_PINNED_TO_COMMIT_NOT_DOWNLOADED；未来先pin commit、核精确sample/sources许可与payload，binary SHA256当前UNKNOWN。缺COPYING路径的404没有被解释成许可不存在。"
+    },
+    {
+      "ownerRepository": "srikanth-lingala/zip4j",
+      "commit": "717216683203a692f5384a79e89b60f40b378ff9",
+      "sourceUrl": "https://github.com/srikanth-lingala/zip4j/blob/717216683203a692f5384a79e89b60f40b378ff9/src/main/java/net/lingala/zip4j/io/inputstream/ZipStandardSplitFileInputStream.java",
+      "use": "维护者源码明确标准ZIP分盘是.z01/.z02.../.zip，可用来约束样本类型。",
+      "status": "仅格式/来源导航，未定位可直接复用且许可/payload齐全的精确二进制sample；不新增zip4j依赖或clone以制备。"
+    }
+  ],
+  "controlledFixtureAdmission": {
+    "priority": "先复用自有输入/已有工具；原生ZIP分盘与RAR样本缺失时，root在独立获准窗口选择最少维护者样本或合法既有RAR工具生成，不要求用户交私有媒体。",
+    "beforeAcquire": "锁维护者精确commit/路径、各卷和plaintext权利/许可证及记录方式；明确本次小样本获取权限。当前禁止下载仍有效，这份计划不授权fetch二进制、clone、安装、付费或动第三方仓。",
+    "ownedLocation": "tmp/data/delivery-20261021/archive-format-coverage/fixtures/<frozen-case-id>/；不放main assets、不读用户媒体，原始样本只读保留。",
+    "manifest": "逐卷原始文件名/顺序/size/SHA256、格式代际/加密方式/头部加密标志、生成工具hash/版本/参数或上游来源及license、原始plaintext相对路径/字节数/SHA256/可重建bytes、密码仅标测试合成值及明确Unicode code units、获取和reference合法性结果。Git blob SHA1和二进制SHA256分开，不伪填未知值。",
+    "reference": "完整原始卷先由已授权独立reader或来源明确的维护者payload/生成记录验证合法性与全字节，不只看magic/卷数/列表/CRC字段；reference仅夹具合法性，不能代替App SDK主测。缺RAR reader或payload就保留FIXTURE_NOT_READY，不能以7za无RAR能力冒验证。",
+    "noConcatenation": "ZIP native、RAR native的主测始终原始卷；不拼接/重签/改内部disk编号/仅重命名raw分片。独立reference若有转换物，单独命名记录，只用于fixture辨别，不送入被测主路径。"
+  },
+  "minimalPositiveMatrix": [
+    {
+      "id": "F-Z01",
+      "priority": 1,
+      "input": "单卷ZIP，合成中文BMP密码、AES数据加密；中文路径/空文件/小binary的确定性payload",
+      "source": "未来既有7za生成自有夹具，当前尚未生成",
+      "status": "FIXTURE_PREPARATION_NOT_RUN",
+      "purpose": "补ZIP真实中文密码基础正例；无密码源码ZIP仅控制，不顶替本项。"
+    },
+    {
+      "id": "F-Z02",
+      "priority": 2,
+      "input": "ZIP规范分盘.z01+.zip，至少3卷，中文密码数据加密与同一确定性payload",
+      "source": "当前缺合法本地输入及已确认规范ZIP分盘生成工具；未来受控维护者样本或已存在合法工具",
+      "status": "FIXTURE_NOT_READY",
+      "purpose": "多卷+中文密码组合主测；ZIP头部加密不从7z/RAR照搬，未确认支持的不强行承诺。"
+    },
+    {
+      "id": "F-R01",
+      "priority": 3,
+      "input": "RAR3 .part1/2/3.rar原始无密码组",
+      "source": "rarfile固定commit候选，待许可/二进制SHA/plaintext全字节准入",
+      "status": "FIXTURE_NOT_READY",
+      "purpose": "先证明新命名RAR基本完整读取，不让密码问题掩盖handler/链接准备。"
+    },
+    {
+      "id": "F-R02",
+      "priority": 3,
+      "input": "RAR3 .rar+.r00+.r01原始无密码组",
+      "source": "rarfile同commit旧命名候选，待相同准入",
+      "status": "FIXTURE_NOT_READY",
+      "purpose": "覆盖既有旧命名合同；不要求另开稀有压缩算法。"
+    },
+    {
+      "id": "F-R03",
+      "priority": 4,
+      "input": "RAR3 partN中文密码数据加密组，确定性payload",
+      "source": "当前没有确认合法样本；未来合法已有RAR/WinRAR或维护者明确合成中文密码组，不能擅自使用试用/付费或新增工具",
+      "status": "FIXTURE_NOT_READY",
+      "purpose": "RAR多卷+中文密码数据加密组合。"
+    },
+    {
+      "id": "F-R04",
+      "priority": 4,
+      "input": "RAR5头部加密中文密码组，优先多卷；只有合法单卷时明确只覆盖单卷，不冒组合",
+      "source": "当前没有中文密码合法样本；先以已确认合法RAR5无密码最小控制诊断路由，控制也待样本准入",
+      "status": "CANDIDATE_PENDING_FIXTURE_AND_CONTROL",
+      "purpose": "头部加密/中文密码边界与RAR5实际handler选择；不凭静态疑点先改生产，不无限扩RAR变体。"
+    }
+  ],
+  "behaviorOracleAndOrder": {
+    "positiveFirst": "每个格式/样本先正确密码或无密码阳性通过真实Archive7zipBridge.inspect→extract，核所有输出路径、目录/空文件、完整expected bytes/SHA、卷集合/顺序和原始卷identity/bytes不变；该阳性未过时该样本错/缺/损负例全部NOT_RUN，不把失败结果冒作阴性通过。",
+    "pathAndVolume": "ZIP source为规范末卷.zip，volume_paths按Resolver z01...zip；RAR source为part1或.rar，列表严格原始集合。已有Resolver JVM命名测试保留，Host不伪造‘选择任意卷已走JVM’，后续真实调用方/设备另验。",
+    "wrongAndAbsentPassword": "仅对已通过中文密码阳性的相同合法fixture克隆运行。数据加密档可能允许无密码inspect列元数据，应在真正解码处断言PASSWORD_REQUIRED/WRONG_PASSWORD；头部加密则可能在inspect失败。按真实合同阶段精确断言，不为凑码改生产、不接受零字节成功。",
+    "missingVolume": "每个已过多卷正例只加一个缺中卷代表负例；原件不删，独立clone缺卷并声明完整预期集合。现Bridge枚举缺副卷已映射MISSING_VOLUME；无输出/无用户对象变化。",
+    "damagedVolume": "每个已过多卷正例选一个已记录的损坏clone；优先可证payload/CRC位置，不能把任意头部破坏一律叫CRC错误。按当前稳定错误和阶段验证拒绝、无越界/陌生覆盖；原始输入hash及全部已有目标bytes/identity不变。",
+    "negativeTargets": "用独立owned输出目录与sentinel，核心负例选首个受损/错误密码项避免前序已提交混淆；既有部分完成语义不被改为强求整归档回滚。仍核当前目标与残留精确状态，不放宽数据护栏。",
+    "uncorruptedState": "每例记录所有源卷、夹具plaintext及preexisting输出全集的前后bytes/hash/identity、打开handle归零；变坏的是本轮clone，baseline不改。",
+    "notEnough": "magic、卷数、列表或reference成功单独均不能当App真实解压通过；所有阴阳对照都要求真实生产Bridge路径和输出bytes。"
+  },
+  "minimalTestsOnlyScopeProposal": {
+    "afterReviewFreezeOnly": true,
+    "sourceWriteAllowlist": [
+      {
+        "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+        "use": "复用现有ArchiveRemoteFileOps fixture与extract bytes oracle，增加固定case输入/manifest加载及最小阴阳行为；不新建通用归档框架。"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+        "use": "既有archive_inspect真实SDK target接入fixture输入；只为RAR批加入当前仓内Archive/Rar/*.cpp并保留whole-archive注册，不改第三方源码。保持C/C++均Z7_ST/相同SDK布局、ASan/UBSan及既有首错保全/项目owned目录。"
+      }
+    ],
+    "sdkLinkList": "现有Common/Windows/CPP7zip Common/Compress/Crypto/Archive Common/7z/Zip/C与ArchiveExports/guids；RAR批仅补现有Archive/Rar/*.cpp。自研Bridge/extract/transaction/SHA/SMBio/guard照原archive_inspect target，不增加ZIP/RAR writer、外部库或新依赖。",
+    "fixtureInputs": "仅获准owned tmp/data fixture+manifest+payload输入及命令/原日志证据；精确获取清单和hash在该批Freeze时建立，不用本草稿通配授权外部二进制。未来若确需仓内test/resources样本先另补精确路径/许可独审，不在本计划自动写。",
+    "readOnlyExcluded": [
+      "ArchiveVolumeResolver.kt及其现有JVM命名测试（当前无需改）",
+      "archive_7zip_bridge.cpp/.h与全部main生产源码",
+      "Android.mk/Application.mk",
+      "第三方SDK及github/libmpv/libsmb2/mpvKt",
+      "Gradle/版本/签名/设备脚本/正式MD/Progress"
+    ],
+    "singleWriter": "两test文件与A/raw7z后续写者串行交接，重锁最终源与WIP；原测试不得删除/放宽，不覆盖A变更。"
+  },
+  "executionPlanPendingAdmission": [
+    {
+      "step": "B0",
+      "work": "root raw7z主修复与其必要门优先；作者外审本计划、决定一批精确case、fixture许可和bytes准入，另C4/C5。未有样本只完成盘点，不假装tests implemented。"
+    },
+    {
+      "step": "B1",
+      "work": "先F-Z01：获准后用已有7za制备自有ZIP中文密码输入，reference核全bytes；源码内plain ZIP为控制，真实Bridge正确密码先正例，再错/无密码。"
+    },
+    {
+      "step": "B2",
+      "work": "F-Z02仅在原生ZIP分盘合法输入就绪后实施；正确密码原始卷解出全部bytes，再单个缺/损/错/无密码；不以raw .zip.001改名替代。"
+    },
+    {
+      "step": "B3",
+      "work": "RAR批先Host链接准备（不记业务RED），再已准入F-R01/F-R02无密码完整bytes正例及最小缺/损负例；未有合法样本不为消除BLOCKED自造RAR格式writer。"
+    },
+    {
+      "step": "B4",
+      "work": "只有合法中文密码/头部加密输入及RAR5无密码控制齐备才进F-R03/F-R04；逐例正例先行，遇真实生产失败保存不可变fixture/source/commands/first-error，停对应批交root Finding，不改生产。"
+    },
+    {
+      "step": "B5",
+      "work": "每批相关现有Host回归和独立代码/证据审核；核心缺口与NOT_RUN逐项报，再由root合入后续JNI/Android/SMB设备全量计划。单heavy、资源准入与首错停用原政策，本轮未执行。"
+    }
+  ],
+  "productionFindingAndFreezeBoundary": {
+    "trigger": "合法原始fixture的正确密码+expected bytes与独立合法性证据已齐、Host实际handler已链接、当前输入不漂移后，真实Bridge主测失败；或需改变Native流/handler选择/错误码/密码转换/状态所有权/数据边界。",
+    "handling": "记录最小稳定复现与原输入hash/目录集合/确切SDK和被测源码，不把缺样本/缺Host注册/错误fixture/参考失败当生产bug。root先独立验证候选，再按风险建Finding/计划/独审/C4/C5，三级更改不得借tests-only准入。",
+    "rar5": "Rar5登记名与rar精确路由只是待证候选；先合法RAR5/普通RAR3控制与真实handler表/结果，不凭Issue、宏或静态名字升级confirmed。",
+    "rollback": "只逆转本批owned测试差异和fixture克隆；保留首错、原件与hash，不重置其他WIP、不动用户媒体或第三方。"
+  },
+  "currentOutcome": {
+    "newFile": "tmp/data/delivery-20261021/archive-format-coverage/plan-v1.json",
+    "inventoryCompleteForBoundedScope": true,
+    "readyLocalBaseline": "自有无密码ZIP源码/7z合成夹具存在",
+    "readyChineseZipOrRarMultipart": false,
+    "legalRemoteCandidates": "已读维护者源码/许可/说明，有候选URL；二进制未获取、中文密码组合和payload证据缺失，不能记READY或PASS。",
+    "testsBuildToolsDevicesGitGraph": "NOT_RUN",
+    "newFreeze": "NOT_CREATED",
+    "implementationAdmission": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_UNATTENDED": "BLOCKED",
+    "nextSafeAction": "root继续raw7z主修复；本计划另行作者外审核。优先在未来获准窗口仅用既有7za生成F-Z01自有输入；其余fixture按精确许可/来源受控准入，不等待它们阻塞已确认主修复。"
+  },
+  "readAtUtc": "2026-10-21T14:17:10.0750670Z",
+  "sourceBindings": [
+    {
+      "path": "docs/superpowers/plans/2026-08-05-smb-multipart-archive-extraction.md",
+      "bytes": 31497,
+      "sha256": "6647E2F443FC4ACF3430F7E7261EC02737641A95E4BE0961E858C04185B050B8",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/archive/ArchiveVolumeResolver.kt",
+      "bytes": 5593,
+      "sha256": "02B744D01B5BC7BE3B696F8DBDC522D645272559DCFD32520A0050FDB3AB9C59",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/archive/ArchiveVolumeResolverTest.kt",
+      "bytes": 4707,
+      "sha256": "EB9CFC73DF1F2563E090EA896FBA0090A5DB36BFC84955FCD685005968DD7481",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+      "bytes": 70209,
+      "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/Android.sources.mk",
+      "bytes": 2132,
+      "sha256": "7F9FB2C43409C08603CA742194AD37A22E4E25A5725253C89494C27BA73063B4",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Rar/RarHandler.cpp",
+      "bytes": 49737,
+      "sha256": "2EE0402CF532E7A79CD304034B2F011D415EA68B84911C05F41E534A33D4BCBF",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Rar/Rar5Handler.cpp",
+      "bytes": 89458,
+      "sha256": "B5EDD943D1A5D3E757FF8043CBC3A7D2ED1EA3D66805BA77981527977517EE50",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+      "bytes": 89486,
+      "sha256": "7D304D64A6BA911B34044B7C33A9EEB2E08E975F00AFB742C7EAB6474381E8D4",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+      "bytes": 9374,
+      "sha256": "93B4C0401E876A2ED1F94BA9A9C2AA4611D70300F0B3AB5F9564AB8B1CD8B331",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-03/result.json",
+      "bytes": 1297,
+      "sha256": "1BC7B77D9A5750D297B18EC18E48B5F46822CAF1DBC2E2E371A971A5F65ADDDE",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "tmp/data/delivery-20261021/archive-feature-coverage/stage-a-run-03/fixture-manifest.json",
+      "bytes": 8920,
+      "sha256": "F201A550E9532FF42E03D9CF8EEDB005E6A484BD78FD1BD4382CC253A9C2321E",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "D:/Dev/Tools/7zip-extra/x64/7za.exe",
+      "bytes": 1335296,
+      "sha256": "5BEA5AF5215089D97749D438351D7288310D0B8A472616EDBE1B34168AD1001C",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "D:/Dev/Tools/7zip-extra/readme.txt",
+      "bytes": 4471,
+      "sha256": "D1ECFE0C4C1CD62C7AC020DD11B748AD98FB8548763ED9944D8F596A67ED79FB",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    },
+    {
+      "path": "D:/Dev/Tools/7zip-extra/License.txt",
+      "bytes": 5188,
+      "sha256": "39D2187B942CC88818DD959E53C6B7DDDD152097A42061467C4D56050168D646",
+      "meaning": "本轮只读as-of；未来Freeze前重锁实际归属，不覆盖A或raw7z改动"
+    }
+  ]
+}

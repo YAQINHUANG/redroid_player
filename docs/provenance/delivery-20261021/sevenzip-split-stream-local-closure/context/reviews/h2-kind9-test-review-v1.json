@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-10-21T14:55:23.736932+00:00",
+  "reviewer": {
+    "model": "Sol 6.1",
+    "reasoningEffort": "xhigh",
+    "testAuthor": false
+  },
+  "verdict": "REQUIRED_TEST_EXPECTATION_CORRECTION_PRESERVE_PRODUCTION_GUARD",
+  "scope": "Root指定RAW-INVALID kind8/9的源码与原始终态裁决，不扩展生产修复",
+  "counts": {
+    "critical": 0,
+    "requiredTestFix": 1,
+    "requiredProductionFixForThisFailure": 0,
+    "optional": 0
+  },
+  "sourceBinding": {
+    "oldGuardCpp": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/source-before-01/archive_7zip_bridge.cpp",
+      "sha256": "F55C60A1B394D20E2C45D8E981E2E78DF85A4B417A5AC7E008EE5ED3FB2406D4"
+    },
+    "failedRunTestSha256": "055194DCEB344FB67E99A976788C40F40F498624B92E11F20B18E08D25B03050",
+    "productionSha256": "E6B7AEBFF6BC311B5C3FB23300B0F974691BEA9A9847F42AD428C28C8B3CDCF8",
+    "productionStaticV2": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-code-static-review-v2.json",
+      "sha256": "58EB17B16D5A4A78AA0B4A862A44A0F795EE3905F8F79AA48155173D17BFA0D1"
+    }
+  },
+  "actualFailure": {
+    "run": "h2-green-02",
+    "hostExitCode": 134,
+    "outerExitCode": 1,
+    "raw": "RAW_INVALID kind=9 first=8 repeat=8 observations=0；1816要求TOO_LARGE=14而assert失败",
+    "classification": "TEST_PRECONDITION_ERROR_SINGLE_UNTRUSTED_SIZE_VS_LOGICAL_TOTAL_OVERFLOW",
+    "classificationBinding": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-02/classification.json",
+      "sha256": "B6647B8108B60BA4E8C90B571F29A234DACEB20A6CAF35495FD18797A2EC041F"
+    },
+    "hostLog": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-02/host.log",
+      "sha256": "92321186B7AA32AB42F81035141796A3F9B330BE118A95C5D67D5E8ADE07A7F9"
+    },
+    "execution": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-02/execution-result.json",
+      "sha256": "E0738D42E320314A933763F7F2D44265C39A2BF85322D3F6ADA7EC36E393020B"
+    },
+    "aLedger": {
+      "path": "tmp/data/delivery-20261021/sevenzip-split-stream/h2-green-02/case-ledger.json",
+      "sha256": "7D7766BF312FE9C01E80DC81EEAFC4E8AC0319E739F2E40457B9221CB80724C7"
+    }
+  },
+  "independentReasoning": [
+    "F55C before原is_trusted_volume_stat即把任何单卷size>INT64_MAX视为不可信；same_volume_stat先要求两侧stat可信；open_volume因此返回PROTOCOL。该边界是已存在且冻结要求保留的身份保护，不是H2新增累加行为。",
+    "kind9设首卷UINT64_MAX，尚未到CMultiStream initialize即被旧open_volume拒绝，所以精确合法期望为ARCHIVE_REMOTE_PROTOCOL=8。",
+    "kind8两卷INT64_MAX与1分别通过旧trusted-stat门，到新initialize时总长溢出，精确合法期望为ARCHIVE_REMOTE_TOO_LARGE=14。",
+    "原日志分别真实显示kind8=14、kind9=8，符合两条不同控制链；把两者统一要求14是测试前置条件与原合同冲突，不能为了GREEN放宽生产可信stat门。"
+  ],
+  "required": {
+    "id": "H2-T01",
+    "file": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+    "failedLine": 1816,
+    "minimumChange": "将合并条件拆为kind8严格assert(a == ARCHIVE_REMOTE_TOO_LARGE)与kind9严格assert(a == ARCHIVE_REMOTE_PROTOCOL)。只修这一错误码期望。",
+    "mustPreserve": [
+      "a != ARCHIVE_EXTRACT_OK",
+      "a == b",
+      "first.empty() && second.empty()",
+      "kind10全零严格INVALID_REQUEST",
+      "ops.open_handle_count()==0",
+      "ops.no_mutations()",
+      "ops.old_bytes_preserved(bytes)",
+      "所有原业务、内容、身份、错误、取消和终态断言"
+    ],
+    "forbidden": "不改生产/SDK，不换输入绕开旧门，不以a!=0或任选8/14放宽精确断言，不覆盖本次失败原件",
+    "authorization": "Root已明确授权medium单点修正并唯一新run03；本审查不修改源码或启动重跑"
+  },
+  "executionLimits": {
+    "passedBeforeFailure": [
+      "legacy IDENTITY56/0",
+      "RAW-H1-SIZE-READ",
+      "RAW-READ",
+      "RAW-SEEK",
+      "RAW-INVALID kinds0–7=106",
+      "RAW-INVALID kind8=14"
+    ],
+    "notRun": [
+      "RAW-INVALID kind10",
+      "RAW-ERROR",
+      "RAW-CANCEL",
+      "RAW-IDENTITY",
+      "RAW-LIFETIME",
+      "ALL_A11",
+      "fullNative"
+    ],
+    "guardAssertionAtKind9": "1815非OK/重复一致/空observations断言已越过；1818句柄/无副作用/bytes断言位于失败断言之后，本次未执行到，不能称该项动态保护已PASS。修后须保留并实际到达。",
+    "overall": "FAILED_STOPPED；该失败不是新增产品行为RED，也不是测试通过。"
+  },
+  "reviewerActions": "只读旧守卫、测试原行、真实枚举及02原日志/终态；唯一新增本JSON，不改产品/测试/SDK/MD/原档案，不测试/build/probe/Git/设备/Graph。"
+}

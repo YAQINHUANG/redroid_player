@@ -1,0 +1,21 @@
+{
+  "status": "READONLY_CAPTURE_COMPLETE",
+  "pid": 55760,
+  "startTicks": "6527092",
+  "uidStatusLine": "Uid:\t10100\t10100\t10100\t10100",
+  "cmdlineArguments": [
+    "is.xyz.mpv"
+  ],
+  "bootId": "4c69afd1-16e1-4c18-8509-8c1903427cde",
+  "uptime": "66284.67 474593.11",
+  "deviceEpochAtIdentityRead": 1792484141,
+  "epochLowerBoundForLog": 1792482821,
+  "logHistoricalOnly": true,
+  "logRecord": "smb-recovery-logcat-01.json",
+  "finalSamePidAndStartTicksUidCmdline": true,
+  "windowStartUtcBeforeFirstDeviceRead": "2026-10-20T08:15:43.174620Z",
+  "windowDeadlineUtc": "2026-10-20T08:18:43.174620Z",
+  "nasIdle": "NOT_EVALUATED",
+  "recoveryTerminal": "NOT_EVALUATED",
+  "noLauncherOrMutationInvoked": true
+}

@@ -1,0 +1,16 @@
+{
+  "authority": "LOCAL_CODEX_ROOT",
+  "decision": "C4_PHASE_SPECIFIC_DEADLINE_CLARIFICATION_FOR_INDEPENDENT_REVIEW",
+  "sourcePlan": "phase-two-exact-four-current-process-proposed-v2.json",
+  "sourcePlanSha256": "3D92D40B28A72E4E67E2DAF9DE434CB955C6B7F53B3EA676B83030DA6C6EA90A",
+  "freezeStatus": "NOT_ESTABLISHED_BY_THIS_CLARIFICATION",
+  "mainWindow": "180 seconds from immediately before first actual device read; never reset",
+  "diagnosisBudgetFormula": "At attach creation let R be main-window remaining milliseconds: nativeBudget=min(120000,R-20000-5000)>0; am wait=nativeBudget+5000<=R-20000",
+  "ordinaryQueryWait": "At most 15 seconds per ordinary command and never beyond remaining main-window budget",
+  "diagnosisDeadlineMeaning": "The converted elapsed deadline prevents the next JNI or diagnosis step. It does not forbid the separately reserved stage6 postcheck reads solely because a successful diagnosis used its own allotted budget.",
+  "postcheckDeadlineMeaning": "Only after a timely successful diagnosis and complete terminal result, stage6 may issue the fixed ordinary postcheck reads within the original main 180-second window and reserved 20-second budget. Those reads do not extend the diagnosis deadline or main window.",
+  "failureMeaning": "Late JNI return, am timeout, missing terminal result, identity drift, failed command or exceeded diagnosis budget is UNKNOWN and first-failure stop; do not issue stage6 reads to salvage the outcome, do not retry, and do not create a new window.",
+  "inFlightNativeLimit": "Unchanged Native checks MONOTONIC only. An already-entered JNI can continue internal operations after a BOOTTIME deadline if the device suspends. Do not claim hard in-flight BOOTTIME cancellation. Late return is UNKNOWN; necessary handle/buffer cleanup remains required.",
+  "unchanged": "Fixed PID55760/startTicks6527092/UID10100/boot/cmdline, four records/583 bytes/original ordered digests, age60s, D then C local read-only protections, no production or Native changes, no launch/recovery/clear/fallback",
+  "implementationOrDeviceAuthorization": "NONE_UNTIL_AUTHOR_EXTERNAL_REVIEW_AND_SEPARATE_C5"
+}

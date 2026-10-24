@@ -1,0 +1,41 @@
+{
+  "effectiveFileWritten": false,
+  "operationPaths": [
+    "/zipPreparation/F_Z01",
+    "/zipPreparation/F_Z02/reference",
+    "/zipPreparation/F_Z02/afterGeneration",
+    "/exactFutureLocalWrites/ownedPreparationHelpers/-",
+    "/exactFutureLocalWrites/ownedPreparationHelpers/-",
+    "/exactFutureLocalWrites/fixtureAndRunDirectories/-",
+    "/executionAfterExternalReviewFreeze/zipReferenceOverride"
+  ],
+  "status": "PASS_7_OPERATIONS_IN_MEMORY_ONLY",
+  "retainBaseOtherGates": true,
+  "newPipeline": [
+    "作者外独审本delta，重点攻击EOCD字段语义/唯一定位、全disk offset/目录过盘计数、UTF8密码和完整认证；Root C4/新Freeze精确2helper/run/source后，交唯一writer及资源窗。旧日志、工具cache、plain/raw不改。",
+    "新helper先绑定工具与原三项plaintext，按配方/原SHA核完整bytes，写新oracle含JDK标准CRC32；原manifest无CRC不回写它。只有这些前置bytes定义expected。",
+    "F-Z01只用已核jar新addFiles生成single.zip；F-Z02按获准精确规则新派生，保旧未改三卷兼容诊断。各新输出CreateNew和新身份，不能改变旧run结论。",
+    "先验证校验器原语/CRC已知答案、真实原0计数拒绝与新派生字段关系；再对正例运行只读.NET全认证/全bytes和同jar完整readback。两者都通过且源保护/完整目录一致，才交Root新的ZIP reference-admission。任何一项失败保首错停对应链，不修生产、不再试7za/换密码。",
+    "校验器自身须有小量有区分力的clone控制：一处密文或MAC位变更应在认证处失败；错中文密码拒绝；CD/local名/offset/disk计数冲突拒绝；缺/错序卷拒绝。为检验实际解析/认证，标记已知突变clone身份而不只靠baseline hash早退；不把clone当产品正例或修改oracle/原卷。",
+    "Root接纳合法新输入后仅在原两tests文件接当前真实Archive7zipBridge inspect→extract，先正确中文密码全bytes/CRC/路径阳性，再沿V2原有无/错密码、缺/损卷、取消/冲突/foreign保护和完整相关Host回归。若合法输入下SDK仍错误，记最小生产Finding，另审Freeze；本补充不改Bridge/密码处理/稳定错误码。",
+    "作者外代码/fixture/报告审核后Root有限接纳。JNI/QA/JVM/Debug按实际改动范围、当前源/包绑定及独立设备/人工/Release门照旧；不以工具readiness、reference或派生件通过冒产品/原件PASS。"
+  ],
+  "independentOracle": {
+    "narrowProfile": "一个小型owned只读PowerShell校验器，仅本两组普通三文件、AE-2/AES256/STORE、单卷或已绑定三原生卷、无ZIP64/descriptor/comment/SFX/中央目录加密。不是通用ZIP reader/writer、生产依赖或任意路径解压器；遇表外结构直接NOT_ADMITTED，不自动扩实现。",
+    "isolation": "只调用.NET公开AES/PBKDF2/HMAC/SHA原语及标准二进制读取，独立解析本固定profile；不加载jar/7zip/Bridge/其crypto或共享其解析函数，不抄其AES实现。Windows已有平台原语满足，不装包。",
+    "topologyAndPaths": "从规范末卷唯一EOCD读取全部disk/count/size/offset，按每卷实际长度和diskNumber+diskRelativeOffset定位CD/local/data；首卷65512不能假定65536。支持本大entry密文跨三卷的分段读取，保首卷spanning marker原位；不合卷重命名、不写joined.zip。逐CD记录核归属disk和本盘/总计数、范围不越界/重叠/漏字节；local和CD的name/flags/method/AES extra/size/CRC一致。header记录不跨disk；CD目录区可逐记录过disk，记录所在disk决定计数，不能用文件local-start-disk代替。当前CD实际全在末卷，不能宣称已覆盖目录跨卷动态样本。",
+    "entrySet": "严格UTF8解码名并核原字节（中文.txt=E4B8ADE696872E747874），exact三普通文件且目录集合为空；拒绝额外项、路径跳转、链接/目录属性或冲突。名称UTF8 bit11不声明密码编码；密码明确使用测试密码甲的15 UTF8 bytes E6B58BE8AF95E5AF86E7A081E794B2，不走ACP/规范化/编码fallback。",
+    "aesAuthentication": "核method99、extra9901/AE/version2/strength3/actualMethod0及加密flag；每entry从16-byte盐、2-byte verifier、全密文和10-byte认证值切分，size含28-byte开销。用平台PBKDF2-HMAC-SHA1/1000输出66bytes，依序32-byte AES key/32-byte MAC key/2-byte verifier；verifier匹配不足以成功，必须全密文HMAC-SHA1前10bytes匹配。空文件也验盐/verifier/HMAC，不跳过。",
+    "aesBytes": "通过认证后用平台AES-256 ECB/NoPadding加密计数块生成CTR keystream：每entry从1开始、低32bit小端，余12bytes为0，16-byte块，末块按真实长度截取；本数据远低于计数回绕。该映射按固定上游公开实现核对，作为格式事实记录，不调用该实现。逐byte XOR全密文得到STORE明文，核长度、全部bytes、SHA256与前置原plaintext完全相同，不能只抽样/比MAC。",
+    "crcAndDirectory": "AE-2 local/CD CRC应0，不谎称与非空明文CRC相等；独立对完整明文算IEEE CRC32，核前置JDK标准CRC32和原bytes，三项含零长度。核全部文件集合/无目录/无多余结果；本fixture不证明任意嵌套目录或AE-1支持。",
+    "output": "只在新run写每entry的身份/flags/AES/size/认证/完整bytes比较/CRC/SHA和disk范围报告，可全程内存解密而不解压任意路径；不会修改archive。jar回读另在新reference-zip4j目录产真实文件，全文再比原plaintext。"
+  },
+  "eocdDerivedFixture": {
+    "rootDirection": "Root已同意把精确合规派生副本列为补充候选；仅技术方向，尚非独审/C4/Freeze或实施授权。",
+    "input": "现F-Z02/raw/native.z01、native.z02、native.zip的上述完整身份；新Root run生成F-Z02/derived-raw/同名3卷。",
+    "producerSeparation": "由PrepareZipReference.java的显式deriveFixedSplit分支只作此固定记录修正；独立.NET verifier只读、绝不修输入或自动重试。来源账写zip4j原始生成+第一方EOCD字段派生，不能仍标未经修改的zip4j原包。",
+    "uniqueLocatorAndPreconditions": "先绑定全部原卷size/hash且拒同名输出；末卷长度33279、唯一合法EOF EOCD位于len-22=33257、签名PK0506且commentLen0，cdStartDisk2、offset33057、size200，CD终点恰EOCD起点；独立遍历得到正好3条完整CD、都在disk2、总数3。本例无ZIP64/SFX/额外comment/data descriptor；任一前提不符即停，不扫描到另一个相似magic后继续修。",
+    "onlyChange": "新副本末卷EOCD+8的2-byte小端entriesOnThisDisk字段，即末卷offset33265..33266，从0000写0300；实际改变仅offset33265。第一/二卷逐byte同原，末卷除该字段外逐byte同原，长度/全部偏移/盐/密文/MAC保持不变。单独新manifest/hash并记录before/after字段及唯一差异，不把3写到totalEntries或CD startDisk字段。",
+    "admission": "独立oracle必须拒绝原0计数的规范准入，并用实际各disk上的CD记录位置重新求计数，验派生值3。派生件crypto和全bytes也必须通过；不能因只改2-byte就免验。若此规则不能获独审/Root接纳，F-Z02保持NOT_ADMITTED，不以放松规则或重新生成掩盖。"
+  }
+}

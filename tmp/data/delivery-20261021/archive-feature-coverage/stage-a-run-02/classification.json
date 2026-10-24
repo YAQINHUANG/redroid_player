@@ -1,0 +1,41 @@
+{
+  "utc": "2026-10-21T13:40:29.9364104Z",
+  "run": "stage-a-run-02",
+  "exitCode": 1,
+  "classification": "HARNESS_C_CPP_Z7_ST_ABI_MISMATCH_NOT_PRODUCT_RED",
+  "legacyIdentity": "56_CASES_0_FAILURES",
+  "passed": [
+    "A-H01",
+    "A-C01"
+  ],
+  "failed": "A-C02_FAIL_UNTERMINATED",
+  "notRun": [
+    "A-C04",
+    "A-C05",
+    "A-V01",
+    "A-V02",
+    "A-C03",
+    "A-C06",
+    "A-S01",
+    "A-S02"
+  ],
+  "actual": "LZMA2 Creator OK and inspect OK; extract ASan allocation-size-too-big requested 0x723394902080",
+  "staticRootCause": "SDK C++ compiled Z7_ST but C compiled without it; CLzma2DecMtProps layout differs; non-ST C Init writes extra fields into ST caller object",
+  "sourceEvidence": [
+    "run_archive_host_tests.sh g++ SDK lines149/157/164 have -DZ7_ST; gcc180 lacks it",
+    "C/Lzma2DecMt.h CLzma2DecMtProps conditional fields",
+    "C/Lzma2DecMt.c35-47 Init writes conditional fields and825/996 copies props",
+    "CPP/7zip/Compress/Lzma2Decoder.cpp ST local props invokes C Init",
+    "Android.mk114/115 and122/123 production C and C++ both use Z7_ST"
+  ],
+  "proposedFix": "Only add -DZ7_ST to Host gcc SDK command; pending Root admission",
+  "sourceFiles": 1926,
+  "sourceWindowsMirrorZip": "UNCHANGED",
+  "sourceWindowClosed": true,
+  "activeHeavy": false,
+  "productionChanges": "NONE",
+  "sanitizerRelaxed": false,
+  "retries": "NONE_SCHEDULED",
+  "devicesGitMd": "NOT_RUN",
+  "delivery": "BLOCKED"
+}

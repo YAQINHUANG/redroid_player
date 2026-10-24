@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T15:44:02.5477731Z",
+  "kind": "USER_REQUESTED_PAUSE_CHECKPOINT",
+  "resumePolicy": "PAUSED_UNTIL_EXPLICIT_USER_RESUMPTION",
+  "snapshot": {
+    "source": "machine-snapshot.json",
+    "capturedUtc": "2026-10-23T15:42:32.745991+00:00",
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "upstream": "origin/codex/tl-perf-01-stage1-20260903",
+    "upstreamSha": "32db9a0440f7a5ba237477dafdacb7399239a961",
+    "stagedPaths": [],
+    "status": {
+      "modified": 65,
+      "untracked": 25408,
+      "totalLines": 25473,
+      "source": "git-status-short.txt"
+    },
+    "startupWipUnknownSmbAndHistoricalEvidence": "PROTECT_IN_PLACE_NO_DELETE_NO_OVERWRITE_NO_REATTRIBUTION",
+    "gitMutation": "NONE"
+  },
+  "coordination": {
+    "allChildrenCompleted": true,
+    "activeWriter": false,
+    "coreFinalHeavy": [],
+    "formatProductHost02": "TERMINAL",
+    "pauseOrKillPerformed": false
+  },
+  "uiLocalAcceptance": {
+    "status": "PASS_LIMITED_PLAYER_CONTROL_UI_LOCAL_SOFTWARE",
+    "source": "tmp/data/delivery-20261023/player-control-ui-entry/local-acceptance-final-v1.json",
+    "scope": "本地软件有限接纳；不代表Release、设备/人工验收或整体交付通过"
+  },
+  "format": {
+    "source": "tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02/product-readback-and-finding-v1.json",
+    "productHost02": {
+      "pass": 6,
+      "fail": 1,
+      "notRun": 25
+    },
+    "singleVolumeProtection": "CJK、null100、wrong101、cancel、conflict、foreign 均完成保护验证",
+    "derivedMultivolumeInspect": "FZ02 派生 inspect 103",
+    "authCases": {
+      "count": 12,
+      "status": "ALL_NOT_RUN"
+    },
+    "fullHost": "NOT_RUN",
+    "authProductionCodeReview": "0R",
+    "cppReview": "1R_REMOTE_NETWORK_FIRST_PHASE_CONTRADICTION",
+    "networkAdjudication": {
+      "source": "tmp/data/delivery-20261023/archive-format-entry/auth-network-priority-test-adjudication-v1.json",
+      "expected": "精确 source OPEN NETWORK 同期待测试",
+      "status": "NOT_IMPLEMENTED"
+    },
+    "archiveSourceReadErrorMapping": {
+      "finding": "AF-SOURCE-READ-ERROR-MAPPING-01",
+      "status": "STATIC_GAP_REQUIRES_REAL_REPRODUCTION_OR_NEW_SCOPE"
+    }
+  },
+  "nativeZip": {
+    "planAndIndependentReview": "0C0R0O",
+    "rootC4C5AndIssue26ExactReadback": "COMPLETE",
+    "c7GoPath": "tmp/data/delivery-20261023/archive-format-entry/local-c7-native-zip-multivolume-go-v1.json",
+    "c7GoExists": false,
+    "highMediumImplementation": "NOT_STARTED",
+    "resume": "先重核基线，再完成C7；之后仅按冻结范围处理最小kpidName basename UTF/BSTR与CPP整改/重测"
+  },
+  "seekCompletion": {
+    "coreBuildFinal": "tmp/data/delivery-20261023/seek-completion-design/build-execution-02/result-v1.json",
+    "mat7SourceCommands": {
+      "sourceFiles": 7,
+      "actualCommands": 20,
+      "actualRun": 0
+    },
+    "build": {
+      "pass": 4,
+      "fail": 1,
+      "notRun": 16
+    },
+    "failure": "libplacebo disabled Vulkan stub 缺 vulkan/vulkan.h；未改选项重试",
+    "vulkanHeaderReadiness": {
+      "source": "vulkan-header-readiness-v1.json",
+      "independentCommit": "8d6039",
+      "headerAndLicenseClosure": 18,
+      "parentGitlink": "74d8",
+      "status": "未补审/冻结/复制/修改profile"
+    },
+    "resume": "先由 xhigh 做最窄补充计划与独审，再由 High 修 3 assets、Medium 执行",
+    "testPreparationReview": "core-s1-test-preparation-independent-review-v2.json: 2R 已闭为 0R；未编译",
+    "actualAppCTest": "NOT_CREATED",
+    "newCommandPhysicalSettlementFullMatrix": "NOT_IMPLEMENTED_OR_NOT_READY",
+    "preserve": "Core 实际 owned02 与旧01失败证据保留"
+  },
+  "rarAndWeb": {
+    "cjk03": "NOT_READY",
+    "cjk04": "NOT_READY",
+    "rarlabLicenseConfirmation": "NONE",
+    "userKnownTool": "360 only",
+    "rarExecution": "NOT_RUN",
+    "proToolPreflight": "OS_ERROR_3; no Pro review"
+  },
+  "otherGates": {
+    "status": "02A/02B/02C、Stage 3、正式 Stage 4 等待后续冻结",
+    "longRemux": "80-100GB/HWC DEFERRED_NOT_PASS"
+  },
+  "delivery": {
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "actionsThisPause": [
+    "只读取指定 machine-snapshot.json 与 git-status-short.txt",
+    "只新增本文件；未改正式MD",
+    "未执行产品工作、测试、构建、Git、设备、NAS或清理",
+    "未重哈大型产物或遍历全仓"
+  ]
+}

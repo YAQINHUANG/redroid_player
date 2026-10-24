@@ -1,0 +1,16 @@
+{
+  "classification": "ROOT_IDENTITY_CAPTURE_REJECTED_REQUIRES_SEPARATE_ADJUDICATION",
+  "counts": {
+    "tests": 62,
+    "failures": 7,
+    "skipped": 0,
+    "errors": 0
+  },
+  "commonBoundary": "7项均根目录身份返回后未构造payload，等待接收超时",
+  "evidence": "fixture root name为空；SmbRepository.parseEntry拒绝空name；Native根路径basename也可能为空，不能仅当fixture错误掩盖产品根目录缺口",
+  "originalSourceUnchanged": true,
+  "f02OwnershipFailureConfirmed": false,
+  "next": "保持根目录空name→PROTOCOL控制组；F02主矩阵明确改用/parent非根隔离目录和合法parent basename，保持所有密码/所有权断言",
+  "productionModified": false,
+  "pendingRootIdentityIssue": true
+}

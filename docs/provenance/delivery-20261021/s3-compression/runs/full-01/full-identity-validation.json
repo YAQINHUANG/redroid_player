@@ -1,0 +1,19 @@
+{
+  "identityMultisetMatch": true,
+  "expectedMethods": 1171,
+  "actualMethods": 1171,
+  "actualSuites": 173,
+  "expectedSuites": 173,
+  "noMissingAdditionalOrDuplicateDifference": true,
+  "fullTask": ":app:testDefaultDebugUnitTest alias→:app:testDefaultQaUnitTest",
+  "qaTaskExecuted": true,
+  "fullCommandHasNoTestsFilter": true,
+  "exitCode": 1,
+  "failures": 1,
+  "errors": 0,
+  "skipped": 0,
+  "originalSourceUnchanged": true,
+  "mirrorUnchanged": true,
+  "packageUnchanged": true,
+  "windowClosed": true
+}

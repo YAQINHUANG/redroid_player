@@ -1,0 +1,68 @@
+{
+  "recordedAtUtc": "2026-10-20T07:07:39.2255334Z",
+  "review": {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-independent-review\\final-local-tool-review-01.json",
+    "bytes": 19398,
+    "sha256": "774F09908548B2AD7197D00DA36D1D997AFE4ADAB956A570304C3E0BAFF10F7A"
+  },
+  "qaAdjudication": {
+    "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261020\\r1-independent-review\\qa-task-gate-independent-adjudication-01.json",
+    "bytes": 3844,
+    "sha256": "28874EA8738A424916704EEC9F3310E7543E0F809C8DD2DD1E664E149A5A3819"
+  },
+  "sources": [
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\androidTest\\java\\is\\xyz\\mpv\\archive\\R1RetainedReadOnlyInstrumentation.kt",
+      "bytes": 17414,
+      "sha256": "C9EFEFD97324B70B89A5655D611E84B11513DAF0218AD2A5999B4008B6E2907C"
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\androidTest\\java\\is\\xyz\\mpv\\archive\\R1RetainedMarkerParser.kt",
+      "bytes": 6869,
+      "sha256": "0FB4F34AA4022C41DB041B805B23CCD33AB142F4A2D8F74E9F11886BAF8F872F"
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\androidTest\\AndroidManifest.xml",
+      "bytes": 664,
+      "sha256": "05B91BF61DE3E77BA6104E16FBACD9B899699F34FF18D2679D87CE96EB74FB6F"
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\androidTest\\jni\\r1_retained_readonly.h",
+      "bytes": 2005,
+      "sha256": "7FBF6DADF1BFE1200685FC0059A99DCDA38711E0835673AEF5BC40E70EE411A0"
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\androidTest\\jni\\r1_retained_readonly.cpp",
+      "bytes": 23181,
+      "sha256": "785A18B5FD49735B0CDD099ABCE63FED528571F0D34B9679FB0BC251610CF203"
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\cpp\\r1_retained_readonly_test.cpp",
+      "bytes": 18268,
+      "sha256": "E3ACC8A0E8846E3CF0D2EBBC2B5E5BDA0248C828949DF8CDE23B1F166D234E03"
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\kotlinHost\\is\\xyz\\mpv\\archive\\R1RetainedMarkerParserHostTest.kt",
+      "bytes": 6521,
+      "sha256": "8FCC786069E1C55690803E3AABB49AFAAFA053513B3D80B99B92D294122941CD"
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\scripts\\build_r1_retained_readonly.ps1",
+      "bytes": 20796,
+      "sha256": "4EBC8AACB17F6237A05F6289C4BA35A8A699D8E37CD5D2C36B5E1B451E5A2154"
+    }
+  ],
+  "artifactBindings": [
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\androidTest\\jniLibs\\x86_64\\libr1_retained_readonly.so",
+      "bytes": 313152,
+      "sha256": "D69FBCEA7C123771FD5A5BC55E03F7E346EB64D9A67BB8332EB65A7C3D389448"
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\build\\outputs\\apk\\androidTest\\default\\qa\\app-default-qa-androidTest.apk",
+      "bytes": 623916,
+      "sha256": "5752408AAEBB223F1DF5AE4705175F542423735B160B107F244C3DB13E7201D2"
+    }
+  ],
+  "scope": "LOCAL_TOOL_ONLY_DEVICE_BLOCKED"
+}

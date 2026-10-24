@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "utc": "2026-10-21T13:59:56.4439334Z",
+  "activity": "Additional ZIP/RAR extraction compatibility inventory plan",
+  "model": "gpt-6.1-sol xhigh",
+  "attempt": 1,
+  "status": "NOT_COMPLETED_MODEL_CAPACITY",
+  "exactError": "Selected model is at capacity. Please try a different model.",
+  "receivedFrom": "/root/remaining_fault_plan_review_sol61_xhigh",
+  "productTestResult": "NOT_RUN",
+  "planCreated": "NOT_CONFIRMED",
+  "decision": "Keep user-selected model, no silent model fallback. Main confirmed raw7z repair design and evidence preparation continue. Retry only after current xhigh design completes and capacity condition may change",
+  "productionOrDeviceEffects": "NONE",
+  "delivery": "BLOCKED_GATES_STILL_OPEN"
+}

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "ARCHIVE-NATIVE-ZIP-MULTIVOLUME-INDEPENDENT-PLAN-REVIEW-20261023-V1",
+  "date": "2026-10-23",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-23",
+      "change": "作者外有界核对多卷ZIP回调元数据修复计划、真实首错与当前SDK调用路径；未实现或运行产品。"
+    }
+  ],
+  "reviewer": "/root/timeline_seek_completion_plan_sol61_xhigh_1023",
+  "modelRequested": "gpt-6.1-sol xhigh",
+  "independence": "本审查者不是被审native-zip-multivolume-fix-plan-v1.json作者，也未编写其候选实现。本轮只写本报告。此前缺密码方案作者身份不替代本次多卷计划作者外审查，亦不据此自审或追认缺密码生产代码。",
+  "reviewedPlan": {
+    "path": "tmp/data/delivery-20261023/archive-format-entry/native-zip-multivolume-fix-plan-v1.json",
+    "planId": "ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-V1",
+    "bytes": 19683,
+    "sha256": "da75532cb65520d4d90319177f17a4c9a7543a71a4966733d8998d9a262834d3",
+    "identityOperation": "本轮只对被审计划做一次内容身份核对；两CPP按Root已闭窗状态读取实际相关函数，未重新计算1341项源输入锁、SDK或全部参考样本哈希。"
+  },
+  "result": {
+    "critical": 0,
+    "required": 0,
+    "optional": 0,
+    "verdict": "PLAN_REVIEW_0C0R0O",
+    "conclusion": "未发现需要修订的确定缺口。实际自有GetProperty始终VT_EMPTY与SDK ParseArcName所需VT_BSTR之间存在明确不匹配；保存真实初始源basename并用现SDK UTF转换和独立BSTR返回，是本范围内可实施的最小候选。其是否足以闭合F-Z02及是否改变RAR探卷结果，仍由新Freeze后的同源运行判定。",
+    "notGranted": "不是Root C4、C5/Freeze、实施许可、代码审核通过、业务GREEN、完整Host或Android/设备PASS。"
+  },
+  "critical": [],
+  "required": [],
+  "optional": [],
+  "evidenceRead": {
+    "plan": "完整读取被审V1，包含minimalDesign、两路径allowlist、testPlan、Auth后备入口、回滚与治理边界。",
+    "realRun": [
+      "tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02/product-readback-and-finding-v1.json",
+      "tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02/execution-result.json",
+      "tmp/data/delivery-20261023/archive-format-entry/runs/product-host-02/host.log:510-560"
+    ],
+    "referenceAdmission": "有限读取root-zip-source-admission-v2.json既有准入身份及边界。沿用Root已接纳的独立.NET全MAC/明文bytes/CRC/SHA/目录证据与分账同jar回读；未重跑、重新派生或重新读取整套原卷参考。",
+    "productionAndSdk": [
+      "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp:81,110-147,366-397,470-480,730-791,841-927,1006-1007,1669-1685",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Zip/ZipIn.cpp:2141-2170,2333-2454,3254-3273",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Zip/ZipHandler.cpp:768-788",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/Common/UTFConvert.h:91-142,176",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/Common/UTFConvert.cpp:660-667",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/Common/MyWindows.h:76-80",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/Common/MyWindows.cpp:61-99,117-122",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/Windows/PropVariant.cpp:248-279",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Rar/RarHandler.cpp:1090-1130",
+      "github/mpv-android/app/src/main/jni/third_party/7zip/CPP/7zip/Archive/Rar/Rar5Handler.cpp:2275-2303"
+    ],
+    "tests": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp:2068-2124,2355-2418。核实际fixture源路径、磁盘输入/旧对象保护、原32项与Auth12首错调度及后备函数签名。"
+  },
+  "boundedCounterproof": [
+    {
+      "id": "CP01",
+      "question": "失败是否只是非法请求、错误入口或没有ZIP handler？",
+      "assessment": "没有该反证。现volume request允许同父目录同格式的z01/z02/zip集合且要求包含source；真实source是media/native.zip。非法集合会在早期走INVALID_REQUEST，而本次日志为inspect103。相同SDK同轮F-Z01六项已实际通过，不能解释为ZIP handler整体未注册。",
+      "anchors": [
+        "archive_7zip_bridge.cpp:110-147",
+        "archive_inspect_test.cpp:2068-2100,2379-2383",
+        "product-host-02/host.log:510-534"
+      ],
+      "limit": "不是证明所有ZIP输入有效；结论只针对本次Root已准入派生件、现API和确切source/volume集合。"
+    },
+    {
+      "id": "CP02",
+      "question": "是否用未准入原生三卷或换了参考证明？",
+      "assessment": "计划与当前F-Z02 initializer都指向derived-raw三独立卷，具体大小65512/65536/33279及身份与真实日志相符。旧zip4j原生三卷、EOCD计数诊断及7za失败被明确保留，派生件不会冒称原生件兼容通过。独立.NET oracle不依赖被测7zip SDK；同jar生成/回读仍如实另账。",
+      "anchors": [
+        "archive-format-entry/root-zip-source-admission-v2.json",
+        "archive_inspect_test.cpp:2379-2383",
+        "product-host-02/host.log:527-532",
+        "被审计划boundedCounterproof[1]"
+      ],
+      "limit": "既有参考准入不是产品GREEN；本轮不重验已准入MAC、不改卷字段、不拼接各卷，也不对一般ZIP互操作作结论。"
+    },
+    {
+      "id": "CP03",
+      "question": "VT_EMPTY是否确实阻断当前SDK多卷入口，还是仅推测下一步必绿？",
+      "assessment": "真实自有GetProperty忽略propID，清理后返回S_OK，因而kpidName为VT_EMPTY。ZipIn ParseArcName遇非VT_BSTR立即返回；ReadVols随StartIsZ/StartIsExe未成立退出。补真实末卷名后，原代码才有条件将初始流作为ZipStream读取EOCD并按磁盘号取其它卷。这是确定的静态前置缺口。",
+      "anchors": [
+        "archive_7zip_bridge.cpp:889-895",
+        "ZipIn.cpp:2141-2170,2333-2385,2419-2454,3254-3273"
+      ],
+      "limit": "原日志只直接证明inspect103，没有采集内部GetProperty/ReadVols/HRESULT事件；计划已明确该限度。静态缺口不保证它是唯一剩余缺陷，新同源F-Z02真实成功才证明修复闭合。"
+    },
+    {
+      "id": "CP04",
+      "question": "basename会不会取错首卷、借用列表顺序或泄露整个路径？",
+      "assessment": "计划保存构造参数source_path的file_name_of结果。当前构造先open_volume(source_path)，再预开其余allowed_paths；非raw ZIP的initial_stream返回held_streams.front，确与该source同源。不能以列表首项z01或尾项猜名。仅返回basename，不提供父目录、绝对路径、尺寸或新发现入口；raw7z现logical_stream和源命名约定保持不变。",
+      "anchors": [
+        "archive_7zip_bridge.cpp:81-84,752-791",
+        "被审计划minimalDesign.sourceBinding",
+        "被审计划testPlan[1]"
+      ],
+      "acceptance": "保现source末zip且volume列表先z01/z02的真实完整输出用例；另用同bytes的中文同基名内存副本实际经过SDK，不能只测字符串函数。"
+    },
+    {
+      "id": "CP05",
+      "question": "UTF/BSTR类型、寿命和失败处理是否可实施？",
+      "assessment": "已有UTFConvert.h公开Convert_UTF8_Buf_To_Unicode(char*,size,UString&,flags)，实际实现返回转换bool；计划检查bool后才分配。UString的宽字符数据与本SDK OLECHAR/BSTR匹配，SysAllocStringLen复制Len个宽字符且独立终止，不借用局部缓冲区。成功后VT_BSTR交调用者；SDK ParseArcName用局部CPropVariant复制名称，再由其析构经VariantClear/SysFreeString释放。",
+      "failureContract": "输出仍先按现clear_prop处理；转换false返回E_INVALIDARG，分配null返回E_OUTOFMEMORY，仅成功后设VT_BSTR。UTF转换的UString分配仍沿现SDK COM异常边界，ZipHandler::Open已以COM_TRY和Close清理包围调用；不新增错误吞并或S_OK加null冒成功。",
+      "anchors": [
+        "UTFConvert.h:176",
+        "UTFConvert.cpp:660-667",
+        "MyWindows.h:76-80",
+        "MyWindows.cpp:61-99,117-122",
+        "PropVariant.cpp:248-279",
+        "ZipIn.cpp:2141-2153",
+        "ZipHandler.cpp:768-788",
+        "被审计划minimalDesign.encodingAndOwnership"
+      ],
+      "limit": "这里接纳的是明确计划，不是已写代码的异常/分配失败实测。代码独审仍须核实际初始化顺序、返回值和只设一次所有权。"
+    },
+    {
+      "id": "CP06",
+      "question": "补名称会不会借SDK探卷扩大权限或悄悄改变其它格式？",
+      "assessment": "会使既有SDK多卷命名路径可运行，RAR3/RAR5也实际查询kpidName；这不是仅ZIP内部不可观察的改动。计划已覆盖这一影响，要求原RAR/7z矩阵与相关Host真实回归。所有其它propID仍VT_EMPTY/S_OK；GetStream依旧只resolve安全basename并从path_positions返回预开held handle和AddRef，未枚举卷仍失败且不会远端open。",
+      "anchors": [
+        "archive_7zip_bridge.cpp:897-927",
+        "RarHandler.cpp:1096-1128",
+        "Rar5Handler.cpp:2282-2303",
+        "被审计划minimalDesign.volumeBoundary",
+        "被审计划testPlan[2-3]"
+      ],
+      "acceptance": "不得为后续SDK请求补动态发现、返回其它目录流、改held集合、跳过expected snapshots/identity/no-replace，或因未知探卷失败就放宽guard。若单一元数据修复不够，保新首错另立Finding。"
+    },
+    {
+      "id": "CP07",
+      "question": "既有Auth修复、取消和首次错误是否被借机替换；后备调用是否伪造矩阵成功？",
+      "assessment": "计划明确不改当前extract结果映射：先保volume/既有failure，仅在无既有failure且非取消、E_ABORT、实际password_requested且无有效密码时映射PASSWORD_REQUIRED。当前CPP的Auth12函数存在，原32成功后才在2418调用；本次全部Auth12确实NOT_RUN。后备同translation unit重命名main再调用既有函数在C++可实施，且被明确放在另一次Root新run授权之外，不属于本两路径写窗。",
+      "anchors": [
+        "archive_7zip_bridge.cpp:1669-1685",
+        "archive_inspect_test.cpp:2355-2367,2376-2378,2418",
+        "被审计划authFocusFallback"
+      ],
+      "acceptance": "优先保原32→Auth12→新增项的首错流程。若另批后备driver，只能单记实际Auth12 GREEN_ONLY，绑定同源Bridge及SDK；不能吞F-Z02失败或追认原32、完整Host、FORMAT通过。"
+    },
+    {
+      "id": "CP08",
+      "question": "风险、写窗、回归和回滚是否越过既有tests-only Freeze？",
+      "assessment": "风险2候选合理：补既有callback所需的初始源名称元数据，不更改public ABI、操作生命周期、权限、流拼接、格式结构、事务或状态所有权。可能改变RAR探卷的实际控制流已纳回归，并未因此自动授予范围。未发现当前设计必须修改第三路径或触发新风险3的确定需要。",
+      "anchors": [
+        "被审计划productIntent",
+        "被审计划candidateWriteAllowlist",
+        "被审计划protectionAndRollback",
+        "被审计划resourcesAndStop/governance"
+      ],
+      "limit": "Root C4定级与新C5仍待完成；若实际需要SDK、卷发现、流模型、权限或生命周期变化，就不再适用本次风险2与两路径候选，必须停止另审。"
+    }
+  ],
+  "candidateScopeAssessment": {
+    "production": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp：仅必要UTFConvert include、私有source basename与kpidName转换/独立BSTR结果。",
+    "test": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp：仅实际Bridge最小回归，保原32/Auth12及inspect/RAW/A类内容与首错顺序。",
+    "notIncluded": "第三方SDK、runner、Android.mk、任何原卷/派生件/oracle、生产头/API、其它生产源、设备与NAS均不在候选写窗；Auth后备owned driver需要另给新run权限。",
+    "rollback": "仅逆转本次两源最小diff，保其它WIP与所有旧失败证据；遇新作者写入立即停，不整文件覆盖或Git reset/restore。回退后的Native/APK/结果重新绑定回退源，不复用旧源PASS。"
+  },
+  "requiredFutureGatesNotFindings": {
+    "governance": "Root C4、新C5/精确单writer写窗、当前流程必需的正式网页/Pro门尚待Root处理。本报告不冒正式网页意见。",
+    "implementationAndCodeReview": "候选尚未实施。未来代码作者之外独审核两源实际最小diff、UTF/BSTR/失败和GetStream边界，不以本计划0R替代代码审核。",
+    "host": "新同源run实际执行原32、其后Auth12和新增中文basename完整解码，再相关Host安全闭包。保断言/ASAN/UBSAN/whole-archive；首准备、编译或业务失败立即停，后续NOT_RUN。未执行输出/残留断言不得计PASS。",
+    "android": "Host闭合后按Root当前最终源锁与已审stage02入口fresh Native/QA app与test/Candidate/ReleaseCheck及相关JVM，禁止混旧SO；Host不能代替JNI/Android/G1/设备门。",
+    "resources": "当前Core是唯一heavy持有者，本轮不启动Host/NDK/Gradle或任何重任务；未来按Root资源门及新run预算执行。",
+    "remainingFormatGap": "F-R03/F-R04中文密码RAR原卷仍NOT_READY；本修复不增加该覆盖，不触360/RARLAB许可或工具链。"
+  },
+  "executionBoundary": {
+    "productRunInterpretation": "既有product-host-02真实exit1，原32为6PASS/1FAIL/25NOT_RUN；Auth12未执行；源和固定输入1341项After由既有证据证明未变。本轮没有重跑或倒填。",
+    "thisReviewOperations": "有限只读计划、旧证据及实际相关源码；一次被审计划SHA；只新增本JSON并做一次JSON解析自查。",
+    "testsBuildHelperDeviceNasGit": "NOT_RUN_BY_REVIEWER",
+    "sourceMdThirdPartyCacheWrites": "NONE",
+    "writeAllowlist": [
+      "tmp/data/delivery-20261023/archive-format-entry/native-zip-multivolume-independent-plan-review-v1.json"
+    ]
+  },
+  "GATED_CANDIDATE_SHA": "NOT_ESTABLISHED_BY_THIS_REVIEW",
+  "RC_FINAL_INTEGRATION": "NOT_RUN_NOT_ACCEPTED",
+  "finalBoundary": "计划作者外审查0C0R0O，仅可交Root进行C4及新Freeze裁决；不把静态最小候选写成F-Z02 GREEN或完整格式交付。"
+}

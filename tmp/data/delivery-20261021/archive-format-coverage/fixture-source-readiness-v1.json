@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ARCHIVE-FORMAT-FIXTURE-SOURCE-READINESS-20261021-V1",
+  "author": "/root/remaining_fault_plan_review_sol61_xhigh",
+  "requestedModel": "GPT-6.1 Sol xhigh",
+  "status": "FIXTURE_NOT_READY",
+  "scope": "原B计划已作者外通过后的轻量样本事实补齐；仅rarfile固定提交的原卷/payload/许可/全字节oracle与已知本地reader路径，不另写大计划或扩大矩阵。",
+  "parentPlan": {
+    "path": "tmp/data/delivery-20261021/archive-format-coverage/plan-v1.json",
+    "sha256": "47A599B935210F75DBA278010DDAFCE10DB4A71BD8E9CB6A160F0EF90F5A0E6E",
+    "meaning": "原计划字节不改；作者外0C/0R/1O由root告知，本记录不代替该审核或建立Freeze。"
+  },
+  "sourceLock": {
+    "repository": "markokr/rarfile",
+    "commit": "d2f7df6fc843dae356fd6b0a85971dc36fd6e757",
+    "readMethod": "只读GitHub connector primary UTF-8文本/搜索；未获取二进制、clone或安装依赖。",
+    "sources": [
+      {
+        "path": "LICENSE",
+        "gitBlobSha1": "42fbf5493fcdd7d3e6bd587e256c429d3144b879",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/LICENSE"
+      },
+      {
+        "path": "README.rst",
+        "gitBlobSha1": "203bfefb250a9ac704c4f65d343e19de6c74bb52",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/README.rst"
+      },
+      {
+        "path": "test/test_format.py",
+        "gitBlobSha1": "bea2d75b01d3b3566469891a2eb93d0d40c908b9",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_format.py"
+      },
+      {
+        "path": "test/test_reading.py",
+        "gitBlobSha1": "6f2d1723ed3133693b7d72127b10257e55d175cf",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_reading.py"
+      },
+      {
+        "path": "test/test_extract.py",
+        "gitBlobSha1": "c5b475020153dae9116fe7b50ceb08164a6a6a89",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_extract.py"
+      },
+      {
+        "path": "test/test_tool.py",
+        "gitBlobSha1": "f9f78decb90389e3e2afa6b018ed9a5f5178e09a",
+        "url": "https://github.com/markokr/rarfile/blob/d2f7df6fc843dae356fd6b0a85971dc36fd6e757/test/test_tool.py"
+      }
+    ],
+    "hashMeaning": "上述是connector返回的Git blob SHA-1，不是样本binary SHA-256；binary均未下载，size/SHA256未实读。"
+  },
+  "exactSampleSets": [
+    {
+      "id": "RAR3_NEW_VOLUME_CANDIDATE",
+      "rawPaths": [
+        "test/files/rar3-vols.part1.rar",
+        "test/files/rar3-vols.part2.rar",
+        "test/files/rar3-vols.part3.rar"
+      ],
+      "canonical": "test/files/rar3-vols.part1.rar",
+      "evidence": "test_format.py的test_rar3_vols显式断言该volumelist、无密码、get_vol_info元数据；中间卷单独打开须NeedFirstVolume。test_extract.py的test_vols用FORCE_TOOL提取到vols目录。",
+      "archivePayload": [
+        {
+          "insidePath": "vols/bigfile.txt",
+          "declaredBytes": 205000,
+          "declaredCRC32Decimal": 1352324940,
+          "expectedFullBytes": "NOT_LOCATED",
+          "expectedSHA256": "UNKNOWN"
+        },
+        {
+          "insidePath": "vols/smallfile.txt",
+          "declaredBytes": 2050,
+          "declaredCRC32Decimal": 3498712966,
+          "expectedFullBytes": "NOT_LOCATED",
+          "expectedSHA256": "UNKNOWN"
+        }
+      ],
+      "readiness": "FIXTURE_NOT_READY"
+    },
+    {
+      "id": "RAR3_OLD_VOLUME_CANDIDATE",
+      "rawPaths": [
+        "test/files/rar3-old.rar",
+        "test/files/rar3-old.r00",
+        "test/files/rar3-old.r01"
+      ],
+      "canonical": "test/files/rar3-old.rar",
+      "evidence": "test_format.py的test_rar3_oldvols显式断言旧命名volumelist、无密码以及相同get_vol_info；test_extract.py明确同一vols目录两项。",
+      "archivePayloadPaths": [
+        "vols/bigfile.txt",
+        "vols/smallfile.txt"
+      ],
+      "expectedFullBytes": "NOT_LOCATED；不能把归档内路径写成仓库已有plaintext路径。",
+      "expectedSHA256": "UNKNOWN",
+      "readiness": "FIXTURE_NOT_READY"
+    },
+    {
+      "id": "RAR5_VOLUME_DIAGNOSTIC_CANDIDATE",
+      "rawPaths": [
+        "test/files/rar5-vols.part1.rar",
+        "test/files/rar5-vols.part2.rar",
+        "test/files/rar5-vols.part3.rar"
+      ],
+      "canonical": "test/files/rar5-vols.part1.rar",
+      "evidence": "test_format.py的test_rar5_vols显式列三卷、无密码，get_vol_info(50,UTC)；test_extract.py同样检查vols目录与两文件存在。",
+      "archivePayloadPaths": [
+        "vols/bigfile.txt",
+        "vols/smallfile.txt"
+      ],
+      "expectedFullBytes": "NOT_LOCATED",
+      "expectedSHA256": "UNKNOWN",
+      "readiness": "FIXTURE_NOT_READY；只作为后续合法输入下的RAR5真实路由控制，不据静态handler名字判bug。"
+    },
+    {
+      "id": "HEADER_PASSWORD_TEXT_EVIDENCE",
+      "rawPaths": [
+        "test/files/rar3-comment-hpsw.rar",
+        "test/files/rar5-hpsw.rar"
+      ],
+      "evidence": "test_format.py列头部加密开启后文件名：RAR3=file1.txt/file2.txt，RAR5=stest1.txt/stest2.txt，使用上游公开的ASCII合成测试密码；test_reading.py对这两项调用read流程。",
+      "chinesePasswordEvidence": "NONE；Unicode文件名或ASCII密码不证明中文密码，也不是多卷+中文密码组合。",
+      "expectedFullBytes": "所查文本未给这四项完整字节oracle；读取成功/列名不是本项目bytes对照。",
+      "readiness": "NOT_READY_FOR_B_CHINESE_COMBINATION"
+    }
+  ],
+  "payloadOracleAssessment": {
+    "whatIsKnown": "三组多卷都含vols/bigfile.txt及vols/smallfile.txt；test_format给size/CRC32和格式元数据，test_extract给目录/文件存在性，test_reading完整read及流读总长度，test_tool对三组遍历read。",
+    "whatIsNotKnown": "没有在本轮所读/搜索的维护者文本中定位两项plaintext完整内容、确定性生成代码、其仓库原文路径或完整SHA-256。未据有限搜索声称整个仓库不存在。",
+    "counterexample": "实际文本里test_extract.checkfile对另一组subdirs测试使用strip后的文本比较，不能移植为vols两项的全字节oracle；test_reading只读出且累计长度也不能替代独立预期bytes。",
+    "requiredForReadiness": "先补来源明确的原始payload/生成算法，或在获准窗口以真正支持RAR的独立合法reader从固定原卷提取并记录全字节manifest，同时保留来源可信性及输出检查。不能从magic、文件名、size/CRC字段倒造内容或填未知hash。",
+    "referenceBoundary": "独立reader结果只用于fixture合法性/oracle准备；App实际原卷inspect→extract仍必须比较所有相对路径/完整bytes与原卷集合，不能以reference通过替代产品通过。"
+  },
+  "licenseAssessment": {
+    "confirmed": "固定提交LICENSE是Marko Kreen署名ISC许可，允许使用/复制/修改/分发software且保留声明；README也标ISC。已读文本未列测试目录排除。",
+    "coverageInference": "通用仓库LICENSE为作者拥有权利的测试内容提供许可依据；但所读文本没有逐一说明上述RAR二进制的生成者、来源或单独版权/分发条款，因此尚不能把每个binary的fixture provenance写成已独立确认。",
+    "fixtureSpecificNoticeFound": false,
+    "status": "PROJECT_ISC_CONFIRMED_FIXTURE_SPECIFIC_PROVENANCE_NOT_EXPLICIT_IN_READ_TEXT",
+    "notClaimed": "没有认定样本违法，也没有要求付费、安装WinRAR或让用户作法律裁决；只保留精确来源/归属缺项，root可在受控获取前选择补据或用B原计划中来源更清楚的最少替代样本。",
+    "preservation": "未来若获准纳入，随样本保留该固定commit的ISC声明与各fixture来源记录，不静默删除归属信息。"
+  },
+  "readerInventory": {
+    "method": "Windows仅Test-Path/Get-Item/Get-FileHash和readme rg；WSL仅wsl.exe调用find列/usr/bin及/usr/local/bin直接目录中的既定文件名，没有启动归档程序。",
+    "windowsObserved": [
+      {
+        "path": "D:/Dev/Tools/7zip-extra/x64/7za.exe",
+        "exists": true,
+        "bytes": 1335296,
+        "sha256": "5BEA5AF5215089D97749D438351D7288310D0B8A472616EDBE1B34168AD1001C"
+      },
+      {
+        "path": "D:/Dev/Tools/7zip-extra/7za.exe",
+        "exists": true,
+        "bytes": 859136,
+        "sha256": "0C1874ED0B16B12D4ADBB56A89A009A7647337FA509BC90FF00189D92DD46925"
+      }
+    ],
+    "windowsToolMeaning": "readme标7-Zip Extra26.01、7za是reduced formats；列7z/ZIP等而非RAR，不能把这两路径当RAR reader。已有License/readme hash随B计划绑定，本轮未运行-h或版本探针。",
+    "wsl": {
+      "distribution": "Ubuntu",
+      "directories": [
+        "/usr/bin",
+        "/usr/local/bin"
+      ],
+      "names": [
+        "zip",
+        "7za",
+        "7z",
+        "7zz",
+        "7zzs",
+        "rar",
+        "unrar",
+        "unrar-free",
+        "bsdtar"
+      ],
+      "inventoryCommandExit": 0,
+      "matchedPaths": [],
+      "status": "NO_MATCH_IN_TWO_STANDARD_DIRECTORIES",
+      "limits": "不是全系统/PATH递归盘点，不排除其他prefix/自有目录存在工具。最初UNC Test-Path全false未单独当作安装证据；以实际Ubuntu find成功且无匹配为上述有限目录结论。"
+    },
+    "rarReaderReady": false,
+    "readmeConstraints": "rarfile README称未压缩数据可由Python读，压缩数据依赖外部unrar/unar/7zip等；这不是本机已安装rarfile或已有独立reader的证据。bsdtar也不能笼统当其多卷/加密等价参考。",
+    "toolsExecuted": false
+  },
+  "readiness": {
+    "overall": "FIXTURE_NOT_READY",
+    "exactRemainingGaps": [
+      "候选二进制尚未受控获取，逐原卷实际bytes/SHA256未知，不能只依据test文件列名作binary身份绑定。",
+      "多卷两项plaintext全字节/确定性生成来源或独立reference结果未就绪，只有size/CRC/存在性/读取成功证据。",
+      "样本各自的生成/来源归属说明在本轮primary文本中未明确，仓库ISC与binary provenance须分开记录。",
+      "本轮已知路径未具备RAR独立reader；Windows现有7za不支持RAR，WSL两标准目录无所查工具。",
+      "已读密码样本是ASCII单卷，不能补B计划的中文密码/多卷/头部加密组合。"
+    ],
+    "minimalNextFactGate": "root只为一组最小原卷及其payload补准入：优先RAR3新或旧命名无密码控制；固定commit/许可归属/全bytes oracle/每卷hash/独立reader条件齐备后才可另C4一批精确样本。若这些仍缺，继续NOT_READY；无需扩格式矩阵或新建压缩功能。",
+    "noAutomaticAcquisition": "此记录没有授权下载binary、clone、安装、付费或运行工具；不提供自动获取执行脚本。",
+    "raw7zPriority": "不阻塞root已确认raw7z主修复与S02强断言闭环。"
+  },
+  "executionAndAuthority": {
+    "onlyNewFile": "tmp/data/delivery-20261021/archive-format-coverage/fixture-source-readiness-v1.json",
+    "sourceTestMdThirdPartyWrites": "NONE",
+    "downloadsCloneInstall": "NONE",
+    "archiveToolsTestsBuilds": "NOT_RUN",
+    "adbNasGitGraph": "NOT_RUN",
+    "publicReadError": "web尝试固定commit的test目录页返回restricted URL；没有据此猜测目录/样本不存在，后续继续用已可访问的固定commit primary文本。",
+    "implementationAdmission": false,
+    "newFreeze": "NOT_CREATED",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_UNATTENDED": "BLOCKED"
+  },
+  "readAtUtc": "2026-10-21T15:06:45.8878382Z"
+}

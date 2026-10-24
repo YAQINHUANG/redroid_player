@@ -3,6 +3,8 @@ package `is`.xyz.mpv.timeline
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.fail
@@ -11,6 +13,126 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimelineMetricsTest {
+
+    @Test
+    fun admittedFrame_afterSeal_recordsIntoOldWindow_untilStopDrains() {
+        verifyAdmittedFrameLifecycle(reset = false)
+    }
+
+    @Test
+    fun admittedFrame_resetDrainsBeforeDiscardingOldWindow() {
+        verifyAdmittedFrameLifecycle(reset = true)
+    }
+
+    private fun verifyAdmittedFrameLifecycle(reset: Boolean) {
+        val enteredClock = CountDownLatch(1)
+        val releaseClock = CountDownLatch(1)
+        val heldThread = AtomicReference<Thread?>()
+        val blockOnce = AtomicBoolean(true)
+        val metrics = TimelineMetrics(nowNanos = {
+            // 仅锁住指定线程的第一次时钟；probe 和 endFrame 均使用非哨兵值。
+            if (Thread.currentThread() == heldThread.get() && blockOnce.compareAndSet(true, false)) {
+                enteredClock.countDown()
+                assertTrue(releaseClock.await(10, TimeUnit.SECONDS))
+            }
+            1L
+        })
+        val oldContext = TimelineRunContext.from("t01-old-$reset")
+        assertTrue(metrics.start(oldContext))
+        val executor = Executors.newFixedThreadPool(3)
+        val held = executor.submit {
+            heldThread.set(Thread.currentThread())
+            val start = metrics.beginFrame()
+            assertTrue(start != TimelineMetrics.NO_FRAME_START)
+            try {
+                metrics.recordModeDrift()
+                metrics.recordOperation(TimelineOperationOrigin.PLAYER)
+            } finally {
+                metrics.endFrame(TimelineActualRenderer.CANVAS_A, start)
+            }
+        }
+        var transition: java.util.concurrent.Future<*>? = null
+        var probe: java.util.concurrent.Future<Long>? = null
+        var probeFrames = 0L
+        try {
+            assertTrue(enteredClock.await(10, TimeUnit.SECONDS))
+            transition = executor.submit {
+                if (reset) metrics.reset() else assertTrue(metrics.stop())
+            }
+            probe = executor.submit<Long> {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+                var successful = 0L
+                while (System.nanoTime() < deadline && !Thread.currentThread().isInterrupted) {
+                    val start = metrics.beginFrame()
+                    if (start == TimelineMetrics.NO_FRAME_START) return@submit successful
+                    try {
+                        successful++
+                    } finally {
+                        metrics.endFrame(TimelineActualRenderer.CANVAS_A, start)
+                    }
+                    Thread.yield()
+                }
+                throw AssertionError("probe 必须实际观察到封窗后的拒绝准入")
+            }
+            probeFrames = probe.get(10, TimeUnit.SECONDS)
+            // 已由独立且无 frame 绑定的 probe 证实封窗，无需依赖睡眠推断。
+            assertFalse("旧帧未退出前不得结束 drain", transition.isDone)
+            releaseClock.countDown()
+            held.get(10, TimeUnit.SECONDS)
+            transition.get(10, TimeUnit.SECONDS)
+        } finally {
+            releaseClock.countDown()
+            executor.shutdown()
+            try {
+                held.get(10, TimeUnit.SECONDS)
+                transition?.get(10, TimeUnit.SECONDS)
+                probe?.get(10, TimeUnit.SECONDS)
+            } finally {
+                if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
+                    executor.shutdownNow()
+                    assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS))
+                }
+            }
+        }
+        if (!reset) {
+            val old = metrics.snapshot(validIdentity(oldContext), fullReconciliation(oldContext))
+            assertEquals(probeFrames + 1L, old.frameCount)
+            assertEquals(old.frameCount, old.frameDurationHistogram.sum())
+            assertEquals(old.frameCount, old.actualRendererCounts.values.sum())
+            assertEquals(old.frameCount, old.actualRendererCounts[TimelineActualRenderer.CANVAS_A])
+            assertEquals(1L, old.modeDriftCount)
+            assertEquals(1L, old.metricValues[TimelineMetricRegistry.MODE_DRIFT]?.value)
+            assertEquals(1L, old.operationCounts[TimelineOperationOrigin.PLAYER])
+            assertEquals(0L, old.unknownOriginCount)
+            assertFalse(old.localContractComplete)
+            metrics.recordModeDrift()
+            metrics.recordOperation(TimelineOperationOrigin.PLAYER)
+            assertEquals(1L, metrics.snapshot().modeDriftCount)
+            assertEquals(1L, metrics.snapshot().operationCounts[TimelineOperationOrigin.PLAYER])
+        } else {
+            val cleared = metrics.snapshot()
+            assertEquals(0L, cleared.frameCount)
+            assertEquals(0L, cleared.modeDriftCount)
+            assertEquals(0L, cleared.operationCounts[TimelineOperationOrigin.PLAYER])
+        }
+        val freshContext = TimelineRunContext.from("t01-fresh-$reset")
+        assertTrue(metrics.start(freshContext))
+        val freshStart = metrics.beginFrame()
+        assertTrue(freshStart != TimelineMetrics.NO_FRAME_START)
+        try {
+            metrics.recordOperation(TimelineOperationOrigin.TIMELINE_RENDER)
+        } finally {
+            metrics.endFrame(TimelineActualRenderer.CANVAS_A, freshStart)
+        }
+        assertTrue(metrics.stop())
+        val fresh = metrics.snapshot(validIdentity(freshContext), fullReconciliation(freshContext))
+        assertEquals(1L, fresh.frameCount)
+        assertEquals(0L, fresh.modeDriftCount)
+        assertEquals(0L, fresh.operationCounts[TimelineOperationOrigin.PLAYER])
+        assertEquals(1L, fresh.operationCounts[TimelineOperationOrigin.TIMELINE_RENDER])
+        assertTrue(fresh.localContractComplete)
+        assertFalse(fresh.formalEvidenceComplete)
+    }
 
     @Test
     fun startStopSnapshot_recordsFrameAndStructuredAvailability() {

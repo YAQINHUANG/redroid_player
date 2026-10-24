@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-23T13:50:27.841451+00:00",
+  "kind": "ROOT_LIMITED_LOCAL_ACCEPTANCE",
+  "status": "PASS_LIMITED_PLAYER_CONTROL_UI_LOCAL_SOFTWARE",
+  "X": "X-PLAYER-CONTROL-UI-20261023-32db9a04-V1",
+  "freezeReference": "C5-PLAYER-CONTROL-UI-20261023-32db9a04-V1",
+  "issue": 25,
+  "baseline": {
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "head": "32db9a0440f7a5ba237477dafdacb7399239a961"
+  },
+  "scopeLocalSoftwareComplete": true,
+  "sourceWindow": "CLOSED_WRITER_RELEASED",
+  "source": {
+    "sourceFiles": 1933,
+    "sourceBytes": 166413567,
+    "manifestSha256": "ca5c482c484722d9071c0e16e6461aee0f86250cff5bff135507ff62ea4fa4e0",
+    "packageSha256": "273d7fc06468384d496aee8c80bb28fcb634bf800ab8f0bb33aa70678b0adc99",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "tests": [
+    {
+      "name": "green-target-02",
+      "status": "PASS",
+      "counts": {
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorUnchanged": true,
+      "packageUnchanged": true
+    },
+    {
+      "name": "related-jvm-01",
+      "status": "PASS",
+      "counts": {
+        "tests": 550,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorUnchanged": true,
+      "packageUnchanged": true
+    },
+    {
+      "name": "full-jvm-01",
+      "status": "PASS",
+      "counts": {
+        "tests": 1244,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "gradleExit": 0,
+      "rawHelperExit": 0,
+      "originalUnchanged": true,
+      "mirrorUnchanged": true,
+      "packageUnchanged": true
+    }
+  ],
+  "debug": {
+    "name": "android-debug-01",
+    "gradleExit": 0,
+    "rawHelperExit": 0,
+    "terminalExit": 0,
+    "originalSourceUnchanged": true,
+    "buildInputsUnchanged": true,
+    "apk": "app-default-x86_64-debug.apk",
+    "sha256": "f703801d99714c6b39efb71469d85e10a2b9d2f6eb1f37161d022fc89c6de4d1",
+    "bytes": 45389151,
+    "versionCode": 4046,
+    "versionName": "2026-04-25-release",
+    "signer": "09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347",
+    "nativeSoCount": 17,
+    "nativeInputCount": 1306,
+    "nativeSource": "S4_CLOSED_BUILD_NOT_REBUILT",
+    "libplayerSha256": "5a68a0184bb9599f48f5ee10ac9c0d74df31fad60bcf07c55b2e9355cf7322e2",
+    "nativeFresh": false,
+    "newDependencyCoordinates": 0
+  },
+  "independentFinalReview": {
+    "path": "tmp\\data\\delivery-20261023\\player-control-ui-entry\\independent-final-evidence-review-v1.json",
+    "verdict": "PASS_UI_LOCAL_CODE_JVM_AND_DEBUG_ONLY",
+    "counts": {
+      "Critical": 0,
+      "Required": 0,
+      "Optional": 0
+    }
+  },
+  "rootChecks": [
+    "沿用Root九项实际源码与canonical ZIP精确绑定；本轮九项当前字节仍等preaccept，未重复全树/包/SDK校验",
+    "实际阅读三正式文档本轮新节和PRD规则，历史时点保留、视频优先不降级、Debug非Release、设备边界真实",
+    "发现并闭合三处APK摘要漏末位，正式文档/README与真实validation-summary的64位值吻合",
+    "Luna四精确MD lint零、三正式MD diffcheck零；432载荷manifest/path/bytes和README相对链接自检通过",
+    "最终独审0C0R0O，真实24/550/1244零FES与Debug构建过，原RED/准备失败/夹具失败各自保留"
+  ],
+  "documentCorrection": "tmp/data/delivery-20261023/player-control-ui-docs/apk-sha-correction-v1.json",
+  "formalDocumentGate": "PASS_LIMITED_UI_ONLY",
+  "archive": "docs/provenance/delivery-20261023/player-control-ui-local-closure/manifest-v2.json",
+  "allowedNext": "G1本地新冻结范围与格式测试按各自C5继续；不自动开放其它未冻结生产路径",
+  "notRun": [
+    "真实Window/主Surface透明合成",
+    "系统PiP设备",
+    "实体人工多指触控",
+    "本轮fresh Native",
+    "Candidate/Release/RC/Final"
+  ],
+  "git": "未stage/commit/push；父必需门仍保留，正常Git授权无需重复询问",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

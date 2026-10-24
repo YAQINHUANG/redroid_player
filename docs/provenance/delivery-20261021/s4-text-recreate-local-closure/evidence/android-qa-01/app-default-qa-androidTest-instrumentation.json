@@ -1,0 +1,10 @@
+[
+  [
+    "androidx.test.runner.AndroidJUnitRunner",
+    "is.xyz.mpv"
+  ],
+  [
+    "is.xyz.mpv.archive.R1RetainedReadOnlyInstrumentation",
+    "is.xyz.mpv"
+  ]
+]

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.browser.SearchFilterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:16:10.601Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="名称与类型组合" classname="is.xyz.mpv.browser.SearchFilterTest" time="0.0"/>
+  <testcase name="名称过滤" classname="is.xyz.mpv.browser.SearchFilterTest" time="0.0"/>
+  <testcase name="大小写不敏感" classname="is.xyz.mpv.browser.SearchFilterTest" time="0.001"/>
+  <testcase name="空查询且无类型返回全部" classname="is.xyz.mpv.browser.SearchFilterTest" time="0.0"/>
+  <testcase name="类型过滤仅视频" classname="is.xyz.mpv.browser.SearchFilterTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

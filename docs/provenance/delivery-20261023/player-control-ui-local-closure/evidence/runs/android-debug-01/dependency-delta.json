@@ -1,0 +1,20 @@
+{
+  "added": [],
+  "changed": [
+    {
+      "before": {
+        "path": "gradle-home/caches/modules-2/modules-2.lock",
+        "bytes": 17,
+        "sha256": "cdbecec28d41fc57cfed8b0f2f5b5e5d9d2a54e0ce8f695aea473340bcb109be"
+      },
+      "after": {
+        "path": "gradle-home/caches/modules-2/modules-2.lock",
+        "bytes": 17,
+        "sha256": "a8c81c1f2d526bd7b6be68cb5b199e0d0745b2493675b798db4aa41cd0352337"
+      }
+    }
+  ],
+  "removed": [],
+  "newCoordinates": [],
+  "sourceLines": []
+}

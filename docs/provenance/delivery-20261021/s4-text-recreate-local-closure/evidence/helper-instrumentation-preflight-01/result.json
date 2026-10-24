@@ -1,0 +1,50 @@
+{
+  "classification": "V2_REJECTED_PRE_EXEC_HELPER_ERROR_NOT_PRODUCT_RED",
+  "v2Sha256": "c7301035c251016ab8b99da60b19dbaa835ebb752f7f0f4cabd92a1291d0cdfb",
+  "v3Sha256": "e388d3cabd02dbdb4c5efdfc1227e4313a0679b01df57b62730e0ccb3ab31b34",
+  "sourceAapt": "tmp\\data\\delivery-20261021\\sevenzip-split-stream\\android-qa-01\\observation-01\\app-default-qa-androidTest-manifest.txt",
+  "sourceAaptBeforeAfterSha256": "4aa965cac31f63d3f73edc1c5120265c32db91534945e3dd298152ef02118fb6",
+  "tests": [
+    {
+      "case": "actual_positive",
+      "accepted": true,
+      "observedPairs": [
+        [
+          "androidx.test.runner.AndroidJUnitRunner",
+          "is.xyz.mpv"
+        ],
+        [
+          "is.xyz.mpv.archive.R1RetainedReadOnlyInstrumentation",
+          "is.xyz.mpv"
+        ]
+      ],
+      "inputSha256": "166bbd01f43696a763a1c31f77adb41ff3b6586b5afe2fa42a929fbabe1a18d2"
+    },
+    {
+      "case": "missing_first",
+      "accepted": false,
+      "observedPairs": null,
+      "inputSha256": "9508d723e1e9c6f9f869935c557eb265d9924f877b4c003d08d501df0a9853ee"
+    },
+    {
+      "case": "duplicate_first",
+      "accepted": false,
+      "observedPairs": null,
+      "inputSha256": "a66b8a7c0ea500f5a74a3ff0cabedd82dc13d59cca01054d218d08619c97c4e3"
+    },
+    {
+      "case": "unknown_name",
+      "accepted": false,
+      "observedPairs": null,
+      "inputSha256": "b6366e7cfda464637c22f9f96fa1d03c042b849128631981758b143070f87a0e"
+    },
+    {
+      "case": "second_target_wrong",
+      "accepted": false,
+      "observedPairs": null,
+      "inputSha256": "83253b19560433db505c37131a447587128b50ddd03ccb871c40cf970e854c42"
+    }
+  ],
+  "gradleNdkRun": false,
+  "delta": "--- \n+++ \n@@ -35,6 +35,34 @@\n             r['coordinate']=':'.join(rel.split('/files-2.1/')[1].split('/')[:3]);r['sha1']=hashlib.sha1(p.read_bytes()).hexdigest()\n         rows.append(r)\n     return rows\n+def validate_instrumentation(text):\n+    blocks=[]\n+    current=None\n+    depth=0\n+    for line in text.splitlines():\n+        indentation=len(line)-len(line.lstrip(' '))\n+        if current is not None and line.strip() and indentation<=depth:\n+            blocks.append(current)\n+            current=None\n+        match=re.match(r'^( *)E: instrumentation\\b',line)\n+        if match:\n+            assert current is None\n+            current=[]\n+            depth=len(match[1])\n+        elif current is not None and indentation==depth+2:\n+            current.append(line)\n+    if current is not None:blocks.append(current)\n+    actual=[]\n+    for block in blocks:\n+        name=[m[1] for line in block if (m:=re.match(r'^ +A: android:name(?:\\([^)]*\\))?=\"([^\"]*)\"',line))]\n+        target=[m[1] for line in block if (m:=re.match(r'^ +A: android:targetPackage(?:\\([^)]*\\))?=\"([^\"]*)\"',line))]\n+        assert len(name)==len(target)==1\n+        actual.append((name[0],target[0]))\n+    expected={('androidx.test.runner.AndroidJUnitRunner','is.xyz.mpv'),\n+              ('is.xyz.mpv.archive.R1RetainedReadOnlyInstrumentation','is.xyz.mpv')}\n+    assert len(actual)==2 and len(set(actual))==2 and set(actual)==expected\n+    return actual\n+\n def main():\n     assert OUT.is_dir() and not RUN.exists()\n     save('resources-before.json',resource())\n@@ -172,9 +200,9 @@\n                 assert meta['element']['versionCode']==0 and meta['element']['versionName']=='' and version[1]=='' and version_name[1]==''\n                 xml=subprocess.run([str(tools/'aapt'),'dump','xmltree',str(apk),'AndroidManifest.xml'],env=process_env,capture_output=True,text=True)\n                 (OUT/(apk.stem+'-manifest.txt')).write_text(xml.stdout+xml.stderr)\n-                assert xml.returncode==0 and 'androidx.test.runner.AndroidJUnitRunner' in xml.stdout\n-                assert len(re.findall(r'E: instrumentation\\b',xml.stdout))==1\n-                assert re.search(r'android:targetPackage[^\\n]*=\"is.xyz.mpv\"',xml.stdout)\n+                assert xml.returncode==0\n+                instrumentation=validate_instrumentation(xml.stdout)\n+                (OUT/(apk.stem+'-instrumentation.json')).write_text(json.dumps(instrumentation,indent=2))\n                 assert 'android:versionCode' not in xml.stdout and 'android:versionName' not in xml.stdout\n                 accepted=True\n             elif 'x86_64' in apk.name:\n"
+}

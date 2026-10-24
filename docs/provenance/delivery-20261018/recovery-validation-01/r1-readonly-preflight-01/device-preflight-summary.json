@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "assessment": "UNKNOWN_CAPTURE_ABORTED",
+  "capture_note": "Local PID variable collision and bare false execution caused capture output loss; this is not evidence of a device failure.",
+  "device_write_count": 0,
+  "ports": {
+    "5556": {
+      "capture": "UNKNOWN_CAPTURE_ABORTED"
+    },
+    "5551": {
+      "capture": "UNKNOWN_CAPTURE_ABORTED"
+    },
+    "5555": {
+      "connect_command_exit_code": 0,
+      "connect_assessment": "UNKNOWN; original output not preserved",
+      "get_state_exit_code": 1,
+      "get_state": "not_found",
+      "identity_and_package_queries": "NOT_RUN"
+    }
+  },
+  "r1_status": "NOT_RUN",
+  "s2_status": "NOT_RUN",
+  "deployment_acceptance": "NOT_ESTABLISHED"
+}

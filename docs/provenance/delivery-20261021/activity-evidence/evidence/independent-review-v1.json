@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "R1-ACTIVITY-READONLY-METHOD-CODE-20261021-V1",
+  "decision": "PASS_ROUTINE_READONLY_ACTIVITY_EVIDENCE_METHOD_AND_CODE_ONLY",
+  "criticalCount": 0,
+  "requiredCount": 0,
+  "findings": [],
+  "scriptPath": "tmp/data/delivery-20261021/r1-activity-evidence-01/read_activity_once.py",
+  "scriptSha256": "5097d45be18e20cba3d04e3be25e5f1de31fd1653841ce014280210f7dd35415",
+  "testSha256": "a7d5192ae4fa1fe4069e48e75f51855ce4c6c07a3e2fd28eb2fa28e7a56b2722",
+  "bindingChecks": {
+    "identitySourceSha256": "4b45e8cf27a57118195203f44ed63eb3233ec42e5b1b54bb6d43bba59037d463",
+    "gateSourceSha256": "28de6fe2741d7c93238c2d6f043c3ee2c41e0c32e8951705d83baff4a6eaec22",
+    "oldResultSha256": "f1b96a3dd53aa6341d5d50adfd20b3e6f0633530e2467689ec76ff4a2bf37d36",
+    "manifestSha256": "e2d92bfbb8e12e02f217872da39b1c232f910bdc2bb7a1141ceda3d3fcecfac0",
+    "status": "以上当前实际字节摘要均独立重算，与脚本硬绑定匹配。"
+  },
+  "checked": [
+    "本次合并审核已准最小方法与单脚本；没有修改业务guard、原attempt/admission、App/Native、Registry、SMB或恢复逻辑。",
+    "固定5556的原identity argv→dumpsys activity activities→原identity argv。AST仅复用原五定义及固定identity常量，不执行旧入口；原28DE只提取两个finditer正则，不执行guard。",
+    "固定5361/13219078/user0/UID10100/boot/cmdline前后校验；唯一meta独占创建，meta/result存在拒绝。最多三命令、总30秒、每条min8秒与剩余，累计65536字节、非零/超时/晚返首错停止，身份后验失败不赋予identityVerified。",
+    "组件明文仅精确命中SHA锁定Manifest声明Activity；其余仅UNKNOWN+摘要。输出限定行号/缩进/行摘要、数值record/user/task、固定字段类别及状态枚举/布尔，不输出Intent/URI/路径/凭据或原行/前缀。",
+    "生命周期只取详细Hist缩进归属下直接属性行，遇新record或边界结束；缺失、非法、重复冲突及同record身份冲突保持UNKNOWN，不从其他record补齐。",
+    "首个未被原ActivityRecord正则包围的nonHome引用只记UNWRAPPED_NON_HOME_REFERENCE及对应源行305；scope明确为新as-of且不是business verdict，不推断真实活动或复原已丢失旧raw。",
+    "raw活动内容仅在内存，finally尽力清零；异常只固定码/类型/源位置，无原文。原F1B96结果和28DE源末端再核摘要，originalResult永远UNKNOWN。"
+  ],
+  "hostEvidence": {
+    "resultPath": "tmp/data/delivery-20261021/r1-activity-evidence-01/tests/host-test-result.json",
+    "resultSha256": "6b067dc5750e3135689ddb33f52f03365349508c4f17a14b58a9a889ca0f3940",
+    "logSha256": "0e28c3713243885bcf5ac6f728bf4e9f616c60c13e20f0018e4bb97b68affc8e",
+    "tests": 4,
+    "elapsedSeconds": 0.083,
+    "exitCode": 0,
+    "coverage": "保密哨兵不落JSON；未知组件只摘要；跨Hist不借字段及冲突UNKNOWN；原305条件摘要不产生business verdict。",
+    "realSubprocess": "全部封锁",
+    "fakeTransportExecuteOnceIntegration": "未运行；本次按授权对三命令/预算/前后身份实施静态核查，4组纯函数测试不冒充入口动态验证。",
+    "reviewerRerun": false
+  },
+  "executionConclusion": "0C/0R；root可沿现有routine只读授权执行此精确字节脚本一次，无需新增计划、Freeze或admission。实际结果只用于定位新时点的行类别/同record事实；若要修guard，仍须依据真实证据另做既定整改与测试。",
+  "limits": {
+    "deviceCommandsByReviewer": 0,
+    "buildsByReviewer": 0,
+    "gitOperationsByReviewer": 0,
+    "onlyWrittenFile": "tmp/data/delivery-20261021/r1-activity-evidence-01/independent-review-v1.json",
+    "originalWindow": "UNKNOWN",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

@@ -1,0 +1,567 @@
+{
+  "schemaVersion": 1,
+  "kind": "PRODUCT_SCOPE_DESIGN_PLAN",
+  "title": "播放器控制区透明、时间线置底和紧凑布局最小方案",
+  "version": "V1",
+  "createdLocalDate": "2026-10-22",
+  "author": {
+    "role": "独立于S4/S5/S6实现的UI方案作者",
+    "agent": "/root/remaining_fault_plan_review_sol61_xhigh",
+    "modelRequested": "Sol 6.1 xhigh",
+    "independentReview": "NOT_RUN；作者不得自行接纳或审核此计划"
+  },
+  "status": "PLAN_ONLY_PENDING_INDEPENDENT_REVIEW_C4_C5",
+  "scopeIdentity": {
+    "productIntentEnvelopeCandidate": "P-PLAYER-CONTROL-UI-20261022-V1",
+    "implementationScopeCandidate": "X-PLAYER-CONTROL-UI-20261022-CANDIDATE-V1",
+    "freezeReferenceCandidate": "C5-PLAYER-CONTROL-UI-20261022-CANDIDATE-V1",
+    "candidateOnly": true,
+    "actualFreeze": "NOT_CREATED",
+    "authorization": "仅新计划JSON及必要只读证据；上述标识不产生实现/测试/设备/Git权利，不复用旧Timeline X。",
+    "governanceRisk": "新UI产品范围，按项目新scope方案/独立对抗审核/C4/C5办理；局部实现不引入新媒体状态所有权或绘制架构。"
+  },
+  "productContract": {
+    "priorityContext": "用户本轮关注时间线实时性与防卡顿、控制区透明化和重绘、文件浏览/解压、视频播放。本计划仅承接控制区呈现，S4/S5/S6与文件/解压路线不被并入。",
+    "requirements": [
+      {
+        "id": "UI01",
+        "text": "非按钮、非显示信息的控制区背景透明，减少视频遮挡；按钮、文字、刻度和缩略图可读。"
+      },
+      {
+        "id": "UI02",
+        "text": "普通控制区中时间线移到最下面；保留现有seekbar及所有播放控制。"
+      },
+      {
+        "id": "UI03",
+        "text": "控制区排版紧凑、不要过高；保留至少48dp按钮点击目标、既有68/82dp时间线和48dp槽位。"
+      },
+      {
+        "id": "UI04",
+        "text": "保DPAD、横竖屏、隐藏显示、全屏/insets、seek/pinch/锁定/PiP和播放控制语义。"
+      }
+    ],
+    "resolvedSemantics": [
+      "‘最下面’指普通控件栈最后一个实际行，在现有outside系统安全边界内；bottom_controls=false的既有整体抬高偏好保持，不默改用户设置。",
+      "时间线的完整交互矩形本身是信息/操作区域，内部透明空槽仍可拖动/缩放；只有其外父容器与间隙透传主视频触摸。",
+      "‘透明化重绘’通过既有View/XML局部背景和现有Canvas绘制实现，不表示重建视频Surface或采用新重绘框架。",
+      "三点产品语义足以形成此技术方案；屏幕实际尺寸、最终颜色观感和设备截图尚未观察，不能从旧包推定。"
+    ],
+    "nonGoals": [
+      "时间线缓存/填图/采样/代次重设计",
+      "新增播放功能、配置项或主题框架",
+      "降低主decoder、硬解、cache或画质",
+      "视频Surface/Native生命周期修改",
+      "文件浏览/解压实现",
+      "正式Stage4 Lease/Repository",
+      "发布/签名/版本/ABI方案实施"
+    ]
+  },
+  "executionBoundary": {
+    "thisTurn": {
+      "allowed": [
+        "rg/rg --files检索及原生终端只读源码/元数据",
+        "仅新增本计划JSON"
+      ],
+      "notRun": [
+        "测试",
+        "构建",
+        "Gradle配置探测",
+        "ADB/设备/人工触控",
+        "NAS/SMB",
+        "Git",
+        "CodeGraph/LSP",
+        "下载/安装",
+        "新delegate"
+      ]
+    },
+    "handoffOrder": "S4收口→Root安排S5/S6既有切片；UI实现须等相关单writer交接、作者外计划审核、Root C4可实施性与新C5 Freeze。",
+    "singleWriter": "MPVActivity与TimelineStripView不得有并行生产writer。UI测试writer也须避让同文件写者；本计划仅新增3测试文件。",
+    "futureRoles": {
+      "testWriter": "Sol 6.1 medium，按Freeze先写可编译行为RED",
+      "productionWriter": "Sol 6.1 high，最小实现",
+      "independentPlanAndCodeReviewer": "作者外Sol 6.1 xhigh，由Root另派",
+      "formalDocumentation": "若后续需要正式MD/测试归档，由Luna max办理；本轮不写"
+    },
+    "sourceDrift": "绑定仅as-of事实。TimelineStripView将受S5测量修复、Controller受S6隔离修复；正式MD可有其它已归属更新。Root实施前逐文件核归属、重读相交调用链并重新锁源，不覆盖合法WIP，不把可归属异步变化当UI新bug。若相交语义变化，先最小修订并独审，而非借旧Freeze自动准入。"
+  },
+  "sourceEvidence": [
+    {
+      "id": "E01",
+      "path": "github/mpv-android/app/src/main/res/layout/player.xml",
+      "lines": "9-28,31-205,250-315",
+      "fact": "唯一当前player布局：Surface/playerFillFreeze/outside；topBar和bottomControls有整栏背景；普通顺序botRow5→mini→seek；详情父框可点击且位于底部。未发现额外Scrim View或player横屏layout变体。"
+    },
+    {
+      "id": "E02",
+      "path": "github/mpv-android/app/src/main/res/values/colors.xml",
+      "lines": "player_chrome_*及player_tl_*定义",
+      "fact": "bar=#C71C1C1A约78%黑；detail_panel=#E61C1C1A约90%；detail_strip=#FF2C2C2A不透明；mini、ruler、track、空槽/gap另叠底色。player_diag_bg复用bar，故不能全局改共享色值透明。"
+    },
+    {
+      "id": "E03",
+      "path": "github/mpv-android/app/src/main/res/values/styles.xml",
+      "lines": "AppTheme/AppTheme.Player",
+      "fact": "windowBackground黑、全屏/透明系统栏/cutout属原有窗口和视频空面背景；不能用改主题消除chrome遮挡。"
+    },
+    {
+      "id": "E04",
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "lines": "359-377,431-477,2095-2146,2215-2319",
+      "fact": "既有单fade runnable和activityUiGate token；player触摸受VIDEO/timeline/lock约束；outside承接insets；super.dispatchTouchEvent先分发；DPAD枚举botRow5/topBar直接子并setBackgroundColor。现DPAD background重设会抹去新增局部plate。"
+    },
+    {
+      "id": "E05",
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+      "lines": "2367-2393,2847起,2941-3025,3424起",
+      "fact": "orientation保bottom_controls偏好margin；showDetail(true)仅隐藏top/mini，bottomControls仍在下方；openTimelineDetail还调用showControls。只透明详情会露出/误点底层普通按钮。updatePlaybackPos仅已有轻更新，不能加每帧背景重绑。"
+    },
+    {
+      "id": "E06",
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+      "lines": "119-161,321-357,410-451,593-677",
+      "fact": "自绘全宽ruler/track、每个空槽和gap有底色；只改XML仍遮视频。原绘制可见槽、48dp fitCenter、scrub/pinch/CANCEL协议需保留。"
+    },
+    {
+      "id": "E07",
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripSlotGeometry.kt",
+      "lines": "现有geometry定义",
+      "fact": "mini=16+4+48=68dp，detail=30+4+48=82dp；保1:1槽位和fitCenter，不以缩图片/质量换紧凑。"
+    },
+    {
+      "id": "E08",
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+      "lines": "171-179,220-243,279-290",
+      "fact": "mini显示受PRODUCT_OFF_GONE；open/close详情有既有fill/cancel和refresh coalescer，不能将原有详情填槽冒称UI新增I/O，也不能取消代次/旧请求cancel。Controller保持只读。"
+    },
+    {
+      "id": "E09",
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineSurfaceIsolationTest.kt",
+      "lines": "已有Robolectric布局/Surface隔离测试",
+      "fact": "现成Host可inflate含未attach MPVView的真实布局；不需要启动完整Activity/JNI来测试布局几何和View分发。"
+    },
+    {
+      "id": "E10",
+      "path": "AGENTS.md; docs/AI-ENGINEERING-WORKFLOW.md; docs/PROJECT-AGENT-OVERLAY.md",
+      "lines": "只读/Freeze/独审/Native/双指红线",
+      "fact": "用户当前禁Git/设备/实现等更严格限制优先；新范围不得从旧Timeline X继承实现权。"
+    }
+  ],
+  "counterexamplesAndRequiredHandling": [
+    {
+      "id": "C01",
+      "trigger": "只清player.xml外框背景",
+      "effect": "TimelineStripView自绘的整幅ruler/track和空槽仍遮挡视频",
+      "minimalHandling": "同片只改Strip背景绘制；保信息、交互、调度。"
+    },
+    {
+      "id": "C02",
+      "trigger": "直接把player_chrome_bar全局设透明",
+      "effect": "player_diag_bg等无关消费者同时改变",
+      "minimalHandling": "共享colors保持只读；在player布局显式透明并新增局部drawable/style。"
+    },
+    {
+      "id": "C03",
+      "trigger": "详情父框透明后仅设clickable=false",
+      "effect": "下层bottomControls仍显示/可点，产生暗层或重复控制",
+      "minimalHandling": "详情显示时normal底栏和top隐藏；showControls尊重详情状态；关详情按原策略恢复，Controller的PRODUCT_OFF_GONE保持最终权威。"
+    },
+    {
+      "id": "C04",
+      "trigger": "只改showDetail而保原showControls强制恢复bottom/top",
+      "effect": "openTimelineDetail后showControls立刻露回普通控件",
+      "minimalHandling": "同片协调showControls和详情可见性，只处理呈现、不改Controller。"
+    },
+    {
+      "id": "C05",
+      "trigger": "新增按钮背景但保DPAD setBackgroundColor",
+      "effect": "遥控选中/取消后局部plate丢失",
+      "minimalHandling": "更新isSelected/状态drawable，不重设background；保既有键映射。"
+    },
+    {
+      "id": "C06",
+      "trigger": "DPAD只检查child.isVisible",
+      "effect": "父normal GONE但子View仍VISIBLE，可选中隐藏按钮",
+      "minimalHandling": "按祖先可见性/当前呈现状态取真实合法候选，详情只含可见关闭控件；保有效焦点恢复。"
+    },
+    {
+      "id": "C07",
+      "trigger": "为透传空白把全部outside/player触摸改为false或吞掉",
+      "effect": "主视频手势、seek/strip点击/锁定协议破坏",
+      "minimalHandling": "只让空白容器不消费；真实控件和Strip全矩形按既有手势处理；不改dispatch总算法或触摸owner。"
+    },
+    {
+      "id": "C08",
+      "trigger": "把静态dp相加或Host Canvas观测当设备效果",
+      "effect": "虚报实际高度、Surface合成与可读性PASS",
+      "minimalHandling": "静态目标/Host测量/真实候选截图/人工触控分别记录；未跑均NOT_RUN。"
+    }
+  ],
+  "design": {
+    "layout": {
+      "normalOrder": [
+        "botRow5",
+        "seekContainer",
+        "timelineMiniStrip"
+      ],
+      "normalTarget": "bottomControls背景透明，paddingHorizontal=8dp，top/bottom=4dp；row保持直接子id和点击映射，play 64→48dp，其余按钮至少48dp，speed现40dp升为至少48dp；相邻row/seek/mini间距各4dp。五控件局部背景紧凑居中，默认5×48+4×4=256dp内容宽；speed文字允许wrap并实测大字体。不得强制压缩点击target以掩盖窄屏溢出。",
+      "topTarget": "topBar透明，vertical padding 4→0dp；48dp按钮保留；标题/时间仅在各自信息范围提供局部可读背景，保单行/ellipsis。",
+      "detailTarget": "detailRoot透明、clickable/focusable=false，bottom padding 8→4dp；header去上下各4dp外padding，至少48dp且可随字体wrap；detailStrip82dp和margin/top gap保留。只close/title/HUD/真实信息处有局部背景。父空白透传，但下层普通栏必须GONE。",
+      "stripTarget": "mini68dp、detail82dp、槽48dp不改；XML strip背景透明；去全幅ruler/track、空槽与gap底色，保白tick/label、红playhead/badge、实际缩略图及其槽内必要letterbox底；label仅自身边界的小局部底/阴影保证明视频上可读。",
+      "bubble": "原seekBubble文字、局部背景、默认GONE和显隐语义保持；仍在seekContainer内，不新增常驻占高行。",
+      "geometryEvidence": {
+        "status": "STATIC_SOURCE_ARITHMETIC_ONLY_NOT_ACTUAL_MEASURED",
+        "S": "同配置下实际seekContainer高度，包含原主题seekbar和bubble状态；当前未知。",
+        "currentNormal": "8+64+8+68+4+S+16 = 168dp+S；S>=24dp只给出静态理论下界192dp，非设备高度。",
+        "proposedNormal": "4+48+4+S+4+68+4 = 132dp+S；同一个S时目标静态减少36dp，尚未measure/layout。",
+        "currentAndProposedTop": "普通字体名义56→48dp；大字体与实际theme必须真measure。",
+        "detail": "当前Hheader+94dp，header名义至少56；目标Hheader+90dp，header至少48且可wrap。名义150→138仅推导，实际UNKNOWN。",
+        "actualDevicePixels": "UNKNOWN",
+        "screenshots": "NOT_OBSERVED",
+        "constraint": "字体/可读/target优先；若320dp及已承诺insets/既有margin下目标无法满足，保留RED并做最小局部layout修订后独审，不能裁掉控件/缩小target/暗降画质。"
+      }
+    },
+    "transparency": {
+      "blankBackground": "所有chrome父框及strip非信息底不涂色；不触碰windowBackground、Surface或playerFillFreeze。",
+      "localReadability": "两个局部drawable供按钮与文本/信息使用。默认深色底建议#B3000000，pressed/focused/selected复用现有蓝色token/平台状态；只覆盖本控件内容/target范围，不形成整栏scrim。实际明暗帧视觉效果待候选验收。",
+      "textAndLabels": "保现有字号/对比；不以缩字换高度。刻度/label/缩略图本身属于显示信息，允许局部底。",
+      "drawHotPath": "复用当前Canvas/Paint/Rect。新增必要局部label Paint/Rect在初始化创建并复用；onDraw不读资源/建bitmap/扩缓存/发媒体命令，不引入RenderNode、blur、layerType或额外framecallback；删除本片产生的孤儿Paint。"
+    },
+    "visibilityAndInput": {
+      "detailOpen": "沿既有Controller.openDetail和Host接口；detail visible时topBar/bottomControls/mini不可见，detailRoot在最前；showControls仅维护合适的当前呈现/既有fade，不复活normal。",
+      "detailClose": "原close/cancel/fill协议不变，按原lock/visibility策略恢复normal/top及alpha并使用唯一原fade；mini最终交由Controller PRODUCT_OFF_GONE决定。",
+      "dpad": "normal原直接子顺序和按键动作保持；只取当前可见祖先下enabled/focusable候选。detail显示时关闭控件可达，正常旧焦点保存为有效id并在关闭后恢复，失效回合法候选；选中只变drawable state，不抹plate。不新增DPAD状态机。",
+      "touch": "空白容器与信息静态TextView不消费；真实按钮/seek/Strip按原协议消费且只触发一次。Strip的空槽仍是手势操作区，不透传。保持player OnTouchListener、GestureLock、activityUiGate、release/CANCEL、防双指热期副作用。",
+      "configuration": "保单一现有布局、outside insets listener、configChanges与bottom_controls偏好margin；保lockedUI/PiP/deleteBusy及Back导航。"
+    },
+    "performance": "纯chrome显隐/选中变化不得新增decode/seek/framegrab/SMB I/O或每帧layout/rebind；已有Controller.openDetail填槽另外计为合法既有行为。不得为通过UI验收改变主decoder、硬解、cache、缩略图尺寸/采样质量。"
+  },
+  "allowlist": {
+    "production": [
+      {
+        "path": "github/mpv-android/app/src/main/res/layout/player.xml",
+        "action": "MODIFY",
+        "scope": "只改控制区外框透明、局部背景/样式引用、顺序和间距；botRow5直接子id及按钮映射不变；不动player/playerFillFreeze/outside insets结构。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/styles.xml",
+        "action": "MODIFY",
+        "scope": "只新增播放器按钮/信息的局部style；复用现有平台/AppCompat；不得改AppTheme、AppTheme.Player和其它页面style。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "action": "MODIFY",
+        "scope": "只改详情/普通chrome可见性协调、DPAD合法可见候选和选中drawable状态；保原fade/token/锁/seek/pinch/命令语义。允许同文件无状态内部小函数供实际调用及View行为测试，不新增Controller/状态所有者。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+        "action": "MODIFY",
+        "scope": "只移除整幅ruler/track及空槽/gap底色，保持缩略图信息区和局部文字可读；不动测量、media/model/cache、手势、调度或性能框架。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/drawable/player_control_button_bg.xml",
+        "action": "ADD",
+        "scope": "局部按钮背景，含pressed/focused/selected可见状态；复用现有色值及平台state/ripple，不生成全栏scrim。"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/drawable/player_control_info_bg.xml",
+        "action": "ADD",
+        "scope": "只贴文字/信息内容范围的可读背景；不向父容器扩张、不可点击。"
+      }
+    ],
+    "newTests": [
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlLayoutTest.kt",
+        "action": "ADD"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+        "action": "ADD"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineControlChromeDrawTest.kt",
+        "action": "ADD"
+      }
+    ],
+    "existingTestsReadOnly": "旧测试不在write allowlist，保全部已有断言。若实际source断言与用户批准呈现冲突，只能列证据提出最小增补并先独审，不写伪兼容生产代码。",
+    "explicitReadOnly": [
+      "github/mpv-android/app/src/main/res/values/colors.xml",
+      "github/mpv-android/app/src/main/res/values/dimens.xml",
+      "github/mpv-android/app/src/main/AndroidManifest.xml",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/TouchGestures.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/MpvCommandGate.kt",
+      "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripSlotGeometry.kt",
+      "所有Native/SDK/第三方仓/Gradle/scripts/正式MD/旧Freeze"
+    ],
+    "extensionRule": "上述之外任何写入均不在本候选内，先向Root给出具体必要性并修订/独审；不顺手重构。"
+  },
+  "validationPlan": {
+    "executionStatus": "ALL_NOT_RUN_THIS_TURN",
+    "approach": "使用现成JUnit/Robolectric与真实LayoutInflater/PlayerBinding/View.dispatchTouchEvent/View.draw，新增三文件即可；不得新增依赖、通用UI框架或只搜索XML字符串当行为证明。",
+    "redPhase": {
+      "testWriter": "先落能对当前生产编译的真实layout/draw/空白分发断言；不能靠尚不存在的helper导致编译失败冒RED。",
+      "cases": [
+        {
+          "id": "RED01",
+          "test": "PlayerControlLayoutTest",
+          "behavior": "以AppTheme.Player真实inflate player布局，在固定viewport measure/layout，确认mini位于seekContainer之后且最后；旧顺序应真实失败。"
+        },
+        {
+          "id": "RED02",
+          "test": "PlayerControlLayoutTest",
+          "behavior": "在同主题/viewport/bubble状态测实际seekContainer S和bottomControls高，目标<=132dp+S，原168dp+S应失败；记录所有view bounds和density/fontScale。不能把这个目标当现已测过。"
+        },
+        {
+          "id": "RED03",
+          "test": "TimelineControlChromeDrawTest",
+          "behavior": "真实StripView绑定真实mini/detail model后draw到小型test-only recording Canvas，记录实际drawRect/roundRect/bitmap及Paint alpha/边界；整幅ruler/track或空槽/gap底色应失败。不是重新算绘制公式或源码字面检查。"
+        },
+        {
+          "id": "RED04",
+          "test": "PlayerControlTouchRoutingTest",
+          "behavior": "真实根布局dispatch DOWN/UP，未attach的实际player设置recording OnTouchListener；原clickable detailRoot会吞详情header空白，目标应到player sentinel一次。同时控件区/strip消费且不落到player。"
+        }
+      ],
+      "record": "每条保存真实命令、source SHA、测试方法、失败断言/stack与JUnit；当前均NOT_RUN，未失败不得声称RED。"
+    },
+    "greenAndRegression": [
+      {
+        "id": "T01",
+        "test": "PlayerControlLayoutTest",
+        "checks": "真实measure/layout portrait360×800、landscape800×360、窄320×640dp，fontScale1.0/1.3；normal/mini_OFF/detail/hidden/bubble状态；给定synthetic system margins和既有bottom_controls两种margin。检查顺序、目标高、最小48dp实际target、无溢出/重叠、时间线68/82和slot48。实际系统WindowInsets时序另留设备门。"
+      },
+      {
+        "id": "T02",
+        "test": "PlayerControlTouchRoutingTest",
+        "checks": "同一真实View树重复normal↔detail↔hidden；详情时normal/top GONE，showControls不复活；close恢复原策略且mini_OFF仍GONE。button/seek/strip/close单次命令，透明边缘/间隙到视频一次；不双发、不漏到隐藏按钮。可在MPVActivity同文件增加无状态呈现小函数，Activity实际使用且测试直接调用真实View；源码wiring仅辅助，不能代替行为。"
+      },
+      {
+        "id": "T03",
+        "test": "PlayerControlTouchRoutingTest",
+        "checks": "真实drawable state与DPAD候选：选中/取消仍有局部plate；隐藏祖先下按钮不可选、详情close可达、返回有效原焦点；保原映射/长按。Host不运行完整Activity JNI，未覆盖的Activity原生联动明确留设备/静态接线门。"
+      },
+      {
+        "id": "T04",
+        "test": "TimelineControlChromeDrawTest",
+        "checks": "mini/detail实际draw命令无全幅空白底；有内容的bitmap fitCenter及局部letterbox不改、白字tick/红playhead仍绘制，空槽无大底、局部label底在信息边界；重复draw不引入媒体调用。Canvas命令观测不等于真实Surface合成/截图PASS。"
+      },
+      {
+        "id": "T05",
+        "test": "三新增测试及已有相关测试",
+        "checks": "复用现有Controller/gate/fake source/manual executor安排真实open/close、seek/pinch/CANCEL；原详情fill为基线，纯chrome显隐/选中增量seek/grab/SMB为0，双指热期保持原零副作用与取消/迟到回调保护。不得只断言测试自写fake计数器而绕过真实Controller/gate。"
+      },
+      {
+        "id": "T06",
+        "test": "PlayerControlLayoutTest及TimelineSurfaceIsolationTest",
+        "checks": "对真实player记录class/id/bounds/visibility/translation/z/elevation；normal/detail/hidden与给定配置/insets变化不改Surface区域或类型，playerFillFreeze原行为不改；不把未attach测试当native播放/生命周期验收。"
+      }
+    ],
+    "futureExecutionGates": [
+      {
+        "order": 1,
+        "gate": "TARGETED_RED_GREEN",
+        "scope": "三新增类 + TimelineDetailLayoutTest + TimelineSurfaceIsolationTest",
+        "runner": "批准后的既有ext4 mirror/owned cache与已审离线runner，--no-daemon --rerun-tasks --no-build-cache --max-workers=1，按已验证环境保至少4GiB daemon内存；本计划不改runner、不在本轮探测。"
+      },
+      {
+        "order": 2,
+        "gate": "FULL_RELATED",
+        "scope": "当前所有is.xyz.mpv.timeline.*、is.xyz.mpv.player.*及PlayerBackNavigationTest等实际调用相关类，含Pinch/Scrub/Gate/Worker/Release/Surface保护。以实施时真实test清单锁方法身份；全部相关不能只跑新增三类。"
+      },
+      {
+        "order": 3,
+        "gate": "FULL_QA_JVM",
+        "scope": ":app:testDefaultQaUnitTest 完整无过滤执行，记录suite/method/pass/fail/skip。既有未实施19个Ignore单列，不认作已测试；零新增/意外skip，不把旧1184计数当当前合格门。"
+      },
+      {
+        "order": 4,
+        "gate": "FRESH_DEBUG_BUILD",
+        "scope": ":app:assembleDefaultDebug，绑定当前源/资源/构建日志/APK SHA及Native来源。纯UI无专门新增NDK/SDK/testAPK编译任务，但最终软件/Native/候选身份门不因此消失；Debug不等于Release。"
+      },
+      {
+        "order": 5,
+        "gate": "INDEPENDENT_CODE_REVIEW",
+        "scope": "作者外独审实际最小diff、真实RED/GREEN/full JVM/Debug绑定、触摸透传/DPAD/可见性/热路径副作用；C/R清零后Root本地接纳。"
+      },
+      {
+        "order": 6,
+        "gate": "DEVICE_VISUAL_AND_MANUAL",
+        "scope": "Root以后另授权后才执行当前候选APK的截图/播放与人工控制验收；本轮无设备动作。"
+      }
+    ],
+    "externalAcceptance": {
+      "status": "NOT_RUN_PENDING_SEPARATE_AUTHORIZATION",
+      "required": "当前候选的明/暗/细节视频帧下按钮/文本/刻度可读、空白确实露视频；普通mini在安全边界最下且紧凑；详情无暗层旧按钮；横竖、全屏/系统栏/cutout、字体、DPAD、锁/隐藏/显示、seek及真实人工双指/取消稳定；主视频播放无新增卡顿和Surface闪烁。",
+      "evidence": "设备ID/环境/候选APK SHA/时间戳/截图及操作记录逐项绑定。旧APK截图、Host draw、Redroid自动动作都不能替代当前实体设备视觉与人工双指证据。",
+      "unknown": [
+        "实际屏幕/窗口像素和系统insets",
+        "真实视频Surface合成透明效果",
+        "最终局部背景alpha/对比的视觉接受度",
+        "实体DPAD/多指触控",
+        "当前候选播放流畅度"
+      ]
+    },
+    "failurePolicy": "真实行为RED、几何/触摸/可读冲突、JVM/Debug失败保留原证据，只做allowlist最小修订；不得放宽断言、删除保护、跳过必需测试或降decoder/质量换PASS。若发现新Native/媒体所有权需求，停止扩大，另Finding/范围评审。"
+  },
+  "rollback": {
+    "unit": "本UI片自身owned diff：player布局局部呈现、两个新drawable、styles新增局部style、Activity呈现/DPAD、Strip背景绘制、三个新增测试。",
+    "procedure": "在核对当前WIP/源锁后，按本片patch反向恢复或逐hunk回滚；保持S4/S5/S6合法改动、原gesture/generation/cancel与正式文档，不reset/clean、不覆盖整文件。回滚必须清自己产生的孤儿style/drawable/import。",
+    "effects": "回滚后本片RED/GREEN/截图/APK身份全部失效，重新绑定验证；用户数据、SMB配置、媒体和偏好不需迁移/清除。"
+  },
+  "sourceLock": {
+    "observedUtc": "2026-10-21T17:29:29.8555183Z",
+    "kind": "AS_OF_SOURCE_HASH_NOT_FREEZE",
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "bytes": 15044,
+        "sha256": "A0B1FD16FD5686227CF37CB7C9E0985D436F022DC120D9737A5D0C644B1EFC84"
+      },
+      {
+        "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+        "bytes": 45170,
+        "sha256": "8372A376143504D1C7C0584AFD152B71285836BCD9D4E68823AF4F7605BF92B1"
+      },
+      {
+        "path": "docs/PROJECT-AGENT-OVERLAY.md",
+        "bytes": 3386,
+        "sha256": "16D579F0A67D8C1694FE3592B75BF47F9D9479270B7A27F2F4BF062295C84CB0"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/layout/player.xml",
+        "bytes": 13730,
+        "sha256": "ECDC34884252BE52009B5DE3C9F257F9514672F1149BA7A12B06D25692AF10DD"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/styles.xml",
+        "bytes": 5849,
+        "sha256": "B61E8AE97DD2BEC683A735681F15E153F0AEE3A4319EF4DCDC0406CD3EDDF44C"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/colors.xml",
+        "bytes": 3401,
+        "sha256": "A8650F669F5AB7BF579F26C81D47954228E7B0BF318ED7F37418FE1A11BA2D07"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/res/values/dimens.xml",
+        "bytes": 392,
+        "sha256": "D0BD08B1C436AC42B0F4AA569F9BF2AEBC370BD4743C3367721FF63237242AA7"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/AndroidManifest.xml",
+        "bytes": 16466,
+        "sha256": "E2D92BFBB8E12E02F217872DA39B1C232F910BDC2BB7A1141CEDA3D3FCECFAC0"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt",
+        "bytes": 176845,
+        "sha256": "E38D9758AC086375C53DF65287A261FBA2CDDD218CE7062878AFB9B3177A6A2D"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt",
+        "bytes": 20188,
+        "sha256": "7C930C25362A3F086A18810F984E7475E0A91FF42475F5637C59E30D7F446902"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt",
+        "bytes": 10012,
+        "sha256": "3857AC093EAA4322356402507D31D9EBCAA8051005A914744580FC772A14ACE6"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/TouchGestures.kt",
+        "bytes": 12173,
+        "sha256": "EDF9881B933135F20F1849A70AEC7784B7D7CD476CDDA44F877D8D6AF1B33521"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineController.kt",
+        "bytes": 60889,
+        "sha256": "554D78FCE8E23498CBD49ECC217968E5AF39BC2B53749F3147C0A91B607EB9ED"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt",
+        "bytes": 26477,
+        "sha256": "3E93E36005A21E3248DC6B3D684BBFED145D47B13B2025763AEA2501EFC7FF56"
+      },
+      {
+        "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/timeline/FilmstripSlotGeometry.kt",
+        "bytes": 4369,
+        "sha256": "57FF3CC768372060E445609B714E8A2242CA103C6B2B7041B6BF71DF3CCA783A"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineDetailLayoutTest.kt",
+        "bytes": 2037,
+        "sha256": "53FEBA50B5C604E1BBB733A7DA9F6740CB4CA00E7030BDCFE7D2835764E31908"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineSurfaceIsolationTest.kt",
+        "bytes": 4411,
+        "sha256": "592D9E965DD01F9EE0E65363C9DC47DCAEAAD3C8FC8B629FA0B5F5C4F2300182"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePinchZoomZeroSideEffectTest.kt",
+        "bytes": 15211,
+        "sha256": "B6E6BF0D26439320E917F48BA5CC4B60C714E04F8C4B38CEDE52EA83904C6CA7"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/ActivityUiWiringTest.kt",
+        "bytes": 14859,
+        "sha256": "59E51CB955F0C640A9B7D8A108E400AC8E103553A84166101780C5C53AAE3C93"
+      },
+      {
+        "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerDeleteWiringTest.kt",
+        "bytes": 16728,
+        "sha256": "32514993C309A758580B3AC098633717A71A62633D1E7790461B96756B6EBC8A"
+      },
+      {
+        "path": "github/mpv-android/app/build.gradle",
+        "bytes": 5345,
+        "sha256": "2145CC6E1B13B2EF0477CB90A6C0C4061CFF8D7D2207FD3873BD9B5DB63D6D03"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s5-timeline-window/plan-v1.json",
+        "bytes": 23862,
+        "sha256": "1E48AF94BE95825E8BF72123B72CAAE4FEE70E626B729FC1E3511591910A3EEB"
+      },
+      {
+        "path": "tmp/data/delivery-20261021/s6-thumbnail-isolation/plan-v2.json",
+        "bytes": 43974,
+        "sha256": "892F0C875150A8712C4FE7D4700DF7CC528AD94FBBBCCD8C0F4FC086361DB84C"
+      }
+    ],
+    "newPathsMustBeAbsent": [
+      "github/mpv-android/app/src/main/res/drawable/player_control_button_bg.xml",
+      "github/mpv-android/app/src/main/res/drawable/player_control_info_bg.xml",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlLayoutTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt",
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineControlChromeDrawTest.kt"
+    ],
+    "rebindBeforeImplementation": "Root在S4/S5/S6交接和UI C5前重读当前源及相交tests/MD、锁exact SHA，明示每项漂移归属；本计划静态源锁不是可长期复用的Freeze。",
+    "gitState": {
+      "branch": "NOT_READ_EXPLICIT_GIT_PROHIBITION",
+      "baseCommit": "NOT_READ",
+      "head": "NOT_READ",
+      "status": "NOT_RUN"
+    },
+    "freshness": "当前计划尚无测试/构建/候选结果；source hash只能证明读取的当前字节，不能证明产品行为。"
+  },
+  "handoff": {
+    "next": "交Root安排作者外独立计划审核；完成C4及新C5后，才按单writer顺序开始行为RED→最小实现→GREEN。",
+    "openTechnicalChoices": "不向用户抛布局/绘制/API选择；可读性与实际视觉有新产品歧义时用普通产品语言再由Root处理。",
+    "gates": {
+      "independentPlanReview": "NOT_RUN",
+      "C4": "NOT_GRANTED",
+      "C5": "NOT_CREATED",
+      "implementation": "NOT_STARTED",
+      "tests": "NOT_RUN",
+      "debugBuild": "NOT_RUN",
+      "visualAcceptance": "NOT_RUN",
+      "GATED_CANDIDATE_SHA": "NOT_CREATED",
+      "RC": "BLOCKED",
+      "FINAL": "BLOCKED",
+      "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+    },
+    "limitations": "只完成UI产品方案；S4/S5/S6、19软件故障、文件/解压、candidate/release与最终设备验收各保原门，不能由此计划0R推定完成。"
+  }
+}
