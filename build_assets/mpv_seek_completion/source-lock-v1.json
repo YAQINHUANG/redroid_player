@@ -180,8 +180,8 @@
   ],
   "patchState": "PREPARATION_TEST_ONLY_NO_NEW_COMMAND_OR_SETTLEMENT",
   "ownedRoots": {
-    "windows": "E:/Qin/ai/redroid_player/tmp/data/seek-completion-build/core-s1-20261023-02/host",
-    "wsl": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host"
+    "windows": "E:/Qin/ai/redroid_player/tmp/data/seek-completion-build/core-s1-20261023-05/host",
+    "wsl": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host"
   },
   "ownedExistingAnchorRelative": "tmp/data",
   "ownedExistingAnchorAbsolute": "E:\\Qin\\ai\\redroid_player\\tmp\\data",
@@ -206,6 +206,33 @@
         "name": "FreeType",
         "path": "/home/huang/build/mpv-android/buildscripts/deps/freetype2",
         "commit": "0a0221a1347e2f1e07c395263540026e9a0aa7c7"
+      },
+      {
+        "name": "Vulkan-Headers",
+        "path": "/home/huang/build/mpv-android/buildscripts/deps/libplacebo/3rdparty/Vulkan-Headers",
+        "commit": "8d6039a455a7ecc7d2a592ff97f62db4e59b70bf",
+        "exportInto": "libplacebo",
+        "provenanceNote": "独立本地仓固定commit（VK_HEADER_VERSION 356/1.4.356）；父superproject gitlink 74d8a6cb…本地缺失，本输入不冒称与其等价。libplacebo meson（src/vulkan/meson.build:8-14）在该include目录存在时无条件声明include依赖，vulkan=disabled下stubs.c仍需vulkan/vulkan.h。",
+        "whitelist": [
+          "include/vulkan/vulkan.h",
+          "include/vulkan/vk_platform.h",
+          "include/vulkan/vulkan_core.h",
+          "include/vk_video/vulkan_video_codec_av1std.h",
+          "include/vk_video/vulkan_video_codec_av1std_decode.h",
+          "include/vk_video/vulkan_video_codec_av1std_encode.h",
+          "include/vk_video/vulkan_video_codec_h264std.h",
+          "include/vk_video/vulkan_video_codec_h264std_decode.h",
+          "include/vk_video/vulkan_video_codec_h264std_encode.h",
+          "include/vk_video/vulkan_video_codec_h265std.h",
+          "include/vk_video/vulkan_video_codec_h265std_decode.h",
+          "include/vk_video/vulkan_video_codec_h265std_encode.h",
+          "include/vk_video/vulkan_video_codec_vp9std.h",
+          "include/vk_video/vulkan_video_codec_vp9std_decode.h",
+          "include/vk_video/vulkan_video_codecs_common.h",
+          "LICENSE.md",
+          "LICENSES/Apache-2.0.txt",
+          "LICENSES/MIT.txt"
+        ]
       }
     ],
     "nonGitLocalSnapshots": [
@@ -530,7 +557,7 @@
     "goRecordFields": {
       "status": "GO_CORE_S1_HEAVY",
       "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
-      "ownedRoot": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host",
+      "ownedRoot": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host",
       "allowedActions": "动作名数组",
       "expiresUtc": "带时区UTC ISO时间，仅启动时检查"
     },

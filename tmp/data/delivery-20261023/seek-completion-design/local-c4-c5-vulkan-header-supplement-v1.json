@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "recordId": "LOCAL-C4-C5-CORE-S1-VULKAN-HEADER-SUPPLEMENT-20261024-V1",
+  "parentFreeze": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "supplementFreeze": "C5-CORE-S1-VULKAN-HEADER-SUPPLEMENT-20261024-V1",
+  "C4": {
+    "implementability": "PASS：source-lock新增Vulkan-Headers白名单条目（独立仓固定commit 8d6039a455a7ecc7d2a592ff97f62db4e59b70bf，18文件闭包）+ materialize_and_build.py对whitelist条目的归档导出与宿主清单重算；不改第三方仓、不改libplacebo源、不改configureOptions。",
+    "adversarialSelfReview": "vulkan-header-supplement-plan-v1.json selfReviewFindings三点了结：tar相对布局、receipt重算（nestedInputs+entries更新）、重物化幂等。另核：extract_new_archive只接受全新destination（-03新root满足）；heavy日志目录不续写（新root满足）；GO记录按heavyExecution.goRecordFields模板。",
+    "independentReview": "PENDING（Agent平台恢复后与Native修复一并补做；不冒称完成）",
+    "riskFinal": "一级（构建输入补充）"
+  },
+  "C5": {
+    "scope": "两assets修改+新ownedRoot(-03)全链重物化与构建；验收=build链全PASS+libmpv ELF校验；Core业务行为测试不在本补充内",
+    "writeAllowlist": [
+      "build_assets/mpv_seek_completion/source-lock-v1.json",
+      "build_assets/mpv_seek_completion/materialize_and_build.py",
+      "tmp/data/seek-completion-build/core-s1-20261023-03/（新owned输出，Windows锚）",
+      "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-03/（WSL侧owned输出）"
+    ],
+    "preserved": "build-execution-02首次失败现场与-02全部产物保留不动；materialize-execution-02保留"
+  },
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

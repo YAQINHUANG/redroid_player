@@ -1,0 +1,12 @@
+{
+  "status": "BUILT_LINKED_BEHAVIOR_NOT_RUN",
+  "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "library": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host/prefix/lib/libmpv.so.2.5.0",
+  "librarySha256": "149c2c6fb327afc668ac68e8d8fb6966f28a4493963fcd97c04fdd51a3865752",
+  "sourcesReceipt": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host/logs/materialized-sources-v1.json",
+  "logs": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host/logs/build-v1",
+  "harness": "NOT_RUN",
+  "businessRED": "NOT_RUN",
+  "AndroidIntegration": "NOT_RUN",
+  "originalSourceUnchanged": true
+}

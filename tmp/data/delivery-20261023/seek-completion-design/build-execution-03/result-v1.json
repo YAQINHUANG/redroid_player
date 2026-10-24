@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "runId": "build-execution-03",
+  "createdLocalDate": "2026-10-24",
+  "freezeReferences": [
+    "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+    "C5-CORE-S1-VULKAN-HEADER-SUPPLEMENT-20261024-V1"
+  ],
+  "purpose": "Vulkan 头文件白名单补充后 owned 全链重建（prepare-mpv → materialize-deps → build）",
+  "ownedRoot": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host",
+  "result": {
+    "prepare-mpv": {"exitCode": 0},
+    "materialize-deps": {
+      "exitCode": 0,
+      "vulkanHeaders": "libplacebo 3rdparty/Vulkan-Headers 白名单18文件（15头+3许可证）从独立仓固定commit 8d6039a455a7ecc7d2a592ff97f62db4e59b70bf 导出；receipt sources.libplacebo.nestedInputs 含 Vulkan-Headers；父gitlink 74d8a6缺失未冒用其身份",
+      "receipt": "MATERIALIZED_PATCHED_NOT_BUILT"
+    },
+    "build": {
+      "exitCode": 0,
+      "receipt": "BUILT_LINKED_BEHAVIOR_NOT_RUN",
+      "library": "prefix/lib/libmpv.so.2.5.0",
+      "librarySha256": "149c2c6fb327afc6…（见WSL侧receipt全文）",
+      "verifiedByScript": "53步骤结果全exitCode0；pkg-config私有prefix、ELF64、RPATH、ldd全解析、六依赖私有加载均由脚本require通过"
+    }
+  },
+  "previousFailures": [
+    {"run": "-03", "cause": "assets脚本KeyError：sourceDirectories无Vulkan-Headers键；已修复（白名单条目不查sourceDirectories）；失败现场first-error.json保留"},
+    {"run": "-04", "cause": "libplacebo父归档将gitlink物化为空占位目录，extract_new_archive拒绝已存在目标；已改白名单专用提取器（允许空占位目录、逐成员闭包校验）；失败现场保留"}
+  ],
+  "firstBuildFailure": "build-execution-02（libplacebo stubs.c缺vulkan/vulkan.h）原样保留，未被重试抹除",
+  "boundary": "构建通过≠Core业务行为测试。mpv_seek_completion_core_test.c仍未创建；因果RED→实现→GREEN为后续切片，未运行记未运行。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

@@ -160,6 +160,35 @@ def extract_new_archive(archive, destination):
         os.chmod(target, mode)
 
 
+def extract_whitelist_archive(archive, destination, whitelist):
+    # libplacebo 父归档把 gitlink 子模块物化为空占位目录；白名单子树落在其下。
+    require(not destination.exists() or (destination.is_dir() and not any(destination.iterdir())),
+            "白名单目标已存在且非空")
+    destination.mkdir(parents=True, exist_ok=True)
+    expected = set(whitelist)
+    seen = set()
+    with tarfile.open(archive, "r:") as source:
+        for member in source:
+            if member.isdir():
+                continue
+            require(member.isfile(), f"白名单归档含非普通文件：{member.name}")
+            relative = relative_name(member.name.rstrip("/"))
+            key = str(relative)
+            require(key in expected and key not in seen, f"白名单归档越界或重复：{key}")
+            seen.add(key)
+            require(not (member.mode & 0o7000), "不接受特殊权限位")
+            target = destination.joinpath(*relative.parts)
+            require(target.resolve().is_relative_to(destination), "白名单归档目标逃逸")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            data = source.extractfile(member)
+            require(data is not None, "归档文件缺失")
+            with data, target.open("xb") as output:
+                while chunk := data.read(1024 * 1024):
+                    output.write(chunk)
+            os.chmod(target, member.mode)
+    require(seen == expected, "白名单闭包与归档不符")
+
+
 def export_manifest(source):
     records = []
     for path in sorted(source.rglob("*")):
@@ -456,7 +485,13 @@ def materialize_dependencies(lock, go_path):
         check_toolchain(root, logs, environment)
         source_records = {}
         for item in lock["dependencies"]["fixedGit"]:
-            name = lock["sourceDirectories"][item["name"]]
+            whitelist = item.get("whitelist")
+            if whitelist:
+                # 白名单子树条目（如 libplacebo 的 3rdparty 闭包）不建独立 src 目录，
+                # 不查 sourceDirectories；宿主目录名由 exportInto 解析。
+                name = item["name"]
+            else:
+                name = lock["sourceDirectories"][item["name"]]
             repository = Path(item["path"])
             require(repository.is_dir(), f"固定 Git 源缺失：{repository}")
             commit = item["commit"]
@@ -464,6 +499,25 @@ def materialize_dependencies(lock, go_path):
                               root, environment, logs, name + "-rev-parse", 30)
             require(result.decode("ascii").strip() == commit, f"固定 Git 提交不符：{name}")
             archive = logs / (name + ".tar")
+            whitelist = item.get("whitelist")
+            if whitelist:
+                # 白名单子树导出：只按固定 commit 的文件级路径出 tar，不接触脏工作树；
+                # 并入宿主源（如 libplacebo 的 3rdparty 子模块闭包）后重算宿主清单。
+                host = lock["sourceDirectories"][item["exportInto"]]
+                require(host in source_records, f"白名单宿主尚未物化：{host}")
+                run_step(git_archive_argv(repository, archive, commit) + list(whitelist),
+                         root, environment, logs, name + "-archive-whitelist", 120)
+                destination = root / "src" / host / "3rdparty" / item["name"]
+                extract_whitelist_archive(archive, destination, whitelist)
+                entries = export_manifest(destination)
+                require([record["path"] for record in entries] == sorted(whitelist),
+                        f"白名单导出闭包不符：{name}")
+                prior = source_records[host]
+                prior.setdefault("nestedInputs", []).append({
+                    "name": item["name"], "provenance": "FIXED_GIT_COMMIT_ARCHIVE_WHITELIST",
+                    "commit": commit, "archiveSha256": sha256(archive), "entries": entries})
+                prior["entries"] = export_manifest(root / "src" / host)
+                continue
             run_step(git_archive_argv(repository, archive, commit), root, environment, logs,
                      name + "-archive", 120)
             destination = root / "src" / name
