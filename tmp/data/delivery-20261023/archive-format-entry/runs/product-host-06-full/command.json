@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "bash",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-06-full/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-06-full/snapshot",
+  "environmentOverrides": {
+    "NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-06-full/snapshot"
+  },
+  "purpose": "Full host suite without filter (17 segments)",
+  "freeze": "C5-ARCHIVE-NATIVE-RAR5-HANDLER-MATCH-FIX-20261024-32db9a04-V1",
+  "note": "host.log 与 execution-result 记录见同目录；snapshot 输入锁与 product-host-02 逐字节一致（readback 记录）"
+}

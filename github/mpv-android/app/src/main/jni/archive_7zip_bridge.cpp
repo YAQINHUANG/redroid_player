@@ -960,7 +960,10 @@ int open_context_code(const OpenArchiveContext &context) {
 }
 
 bool handler_name_matches(const std::string &name, const std::string &format) {
-    return lower_ascii(name) == format;
+    const std::string lowered = lower_ascii(name);
+    if (lowered == format) return true;
+    // SDK 为 RAR3 与 RAR5 注册不同 handler 名（"Rar"/"Rar5"）；.rar 输入两者都可能。
+    return format == "rar" && lowered == "rar5";
 }
 
 OpenArchiveContext open_archive(
@@ -1015,24 +1018,36 @@ OpenArchiveContext open_archive(
             return context;
         }
         context.archive.Attach(static_cast<IInArchive *>(object));
+        // RAR 家族双 handler 枚举下禁止非头部签名的无界搜索：FindSignatureInStream
+        // 对 null limit 会读全流到 EOF；合法 RAR3/RAR5 签名都在文件头，SFX 不在支持范围。
+        const UInt64 rar_head_only_limit = 0;
+        const UInt64 *search_limit = format == "rar" ? &rar_head_only_limit : nullptr;
         const HRESULT open_result = context.archive->Open(
-            callback->initial_stream(), nullptr, callback);
+            callback->initial_stream(), search_limit, callback);
         if (open_result == S_OK && callback->volume_error_code() == ARCHIVE_REMOTE_OK) {
             context.code = ARCHIVE_EXTRACT_OK;
             return context;
         }
         context.archive->Close();
         context.archive.Release();
+        // handler 失败返回不复位流位置（从进入时当前位置读marker）；下一候选
+        // 必须从初始位置重新开始，否则读到的是上一候选残留的偏移。
+        if (callback->initial_stream()->Seek(0, kSeekSet, nullptr) != S_OK) {
+            context.code = ARCHIVE_REMOTE_PROTOCOL;
+            return context;
+        }
         if (callback->volume_error_code() != ARCHIVE_REMOTE_OK) {
             context.code = callback->volume_error_code();
+            return context;
         } else if (callback->password_requested() && password && password->is_present()) {
             context.code = ARCHIVE_EXTRACT_WRONG_PASSWORD;
+            return context;
         } else if (open_result == E_ABORT || callback->password_requested()) {
             context.code = ARCHIVE_EXTRACT_PASSWORD_REQUIRED;
-        } else {
-            context.code = ARCHIVE_EXTRACT_UNSUPPORTED_FORMAT;
+            return context;
         }
-        return context;
+        // 纯格式不识别（如 RAR3 handler 遇 RAR5 输入）：RAR 家族继续尝试另一版本
+        // handler；候选耗尽后由循环外兜底返回 UNSUPPORTED_FORMAT。
     }
     context.code = ARCHIVE_EXTRACT_UNSUPPORTED_FORMAT;
     return context;

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "recordId": "LOCAL-C4-C5-ARCHIVE-NATIVE-RAR5-HANDLER-MATCH-FIX-20261024-V1",
+  "C4": {
+    "role": "Local可实施性审核（Root裁决身份；独立Agent平台受限已如实记录于adversarial-self-review）",
+    "implementability": "PASS：两处修改均在单一自有文件archive_7zip_bridge.cpp的既有函数内；SDK/ABI/流模型/生命周期零变化；编译闭包（run_archive_host_tests.sh已含Archive/Rar/*.cpp与Compress/Rar*）无需改动。",
+    "riskFinal": "二级（共享open入口控制流，全矩阵真实回归为验收）",
+    "rollback": "单文件最小diff可逆；product-host-03为RED证据保留。"
+  },
+  "C5": {
+    "P": "P-ARCHIVE-NATIVE-RAR5-HANDLER-MATCH-FIX-20261024-V1",
+    "X": "X-ARCHIVE-NATIVE-RAR5-HANDLER-MATCH-FIX-20261024-V1",
+    "freezeReference": "C5-ARCHIVE-NATIVE-RAR5-HANDLER-MATCH-FIX-20261024-32db9a04-V1",
+    "baseline": {"branch": "codex/tl-perf-01-stage1-20260903", "head": "32db9a0440f7a5ba237477dafdacb7399239a961"},
+    "immutableInputs": [
+      {"path": "tmp/data/delivery-20261023/archive-format-entry/native-rar5-handler-match-fix-plan-v1.json"},
+      {"path": "tmp/data/delivery-20261023/archive-format-entry/native-rar5-adversarial-self-review-v1.json"},
+      {"path": "tmp/data/delivery-20261023/archive-format-entry/runs/product-host-03/product-readback-and-finding-v1.json"}
+    ],
+    "writeAllowlist": ["github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp"],
+    "scope": "change1家族匹配 + change2格式不符continue + change3 RAR searchHeaderSizeLimit=0；密码/取消/卷错误优先级与全部保护行为不变。",
+    "acceptance": "product-host-04同源32项全PASS + Auth12实际执行PASS + MULTIVOLUME_CJK_BASENAME PASS；任何回归立即停止。"
+  },
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

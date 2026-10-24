@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ARCHIVE-NATIVE-RAR5-HANDLER-MATCH-FIX-ADVERSARIAL-REVIEW-20261024-V1",
+  "reviewerNote": "计划作者之外的平台级独立Agent审核多次尝试失败（model concurrency limit exceeded，间隔20s/60s/120s共4次）；按交接规则如实记录平台限制。本文件为主会话以Root裁决身份执行的结构化对抗自审，明确它不是完整独立审核；最终Git提交前若Agent平台恢复须补做作者外独立审核并在提交前闭环其Required。",
+  "platformLimit": "Agent工具并发上限持续不可用；未冒称完成独立模型审核。",
+  "adversarialFindings": [
+    {
+      "id": "AR-01",
+      "severity": "Required→已修入计划change3",
+      "finding": "原计划change2未处理FindSignatureInStream对null limit的无界全流读取：RAR3 handler对RAR5文件memcmp失败后会扫描整个输入到EOF（FindSignature.cpp limit==nullptr分支无上限检查，RarHandler.cpp:216调用点传的是我们open_archive给的nullptr）。真实SMB上等于整文件读一遍。已通过change3（RAR传指向0的searchHeaderSizeLimit）闭合：RarHandler.cpp:213-214对*limit==0短路返回S_FALSE。"
+    },
+    {
+      "id": "AR-02",
+      "severity": "Comment",
+      "finding": "handler枚举顺序由链接序决定，'Rar'与'Rar5'先后不可依赖；change3使任一顺序最坏只多一次marker读取，已消除顺序依赖风险。"
+    },
+    {
+      "id": "AR-03",
+      "severity": "Comment",
+      "finding": "change2的continue仅覆盖'纯格式不识别'路径（volume_error OK + 无密码请求 + 非E_ABORT）。加密RAR3文件由Rar3 handler Open成功（密码在解码期才需要），不会误入continue。加密RAR5同理。密码请求过但未提供的场景在旧代码就立即return PASSWORD_REQUIRED，保持。"
+    },
+    {
+      "id": "AR-04",
+      "severity": "Comment（ZIP修复diff复核）",
+      "finding": "archive_7zip_bridge.cpp已实施diff与冻结方案一致：UTFConvert include、source_name_(file_name_of(source_path))成员与初始化、GetProperty仅kpidName分支转换（Convert_UTF8_Buf_To_Unicode失败E_INVALIDARG；SysAllocStringLen(name.Ptr(), name.Len())失败E_OUTOFMEMORY；成功后置vt=VT_BSTR）；其它propID保持clear+VT_EMPTY+S_OK。BSTR由PROPVARIANT拥有、PropVariant_Clear释放，无泄漏/双释放。raw7z逻辑流不经过kpidName（7z handler不查询IArchiveOpenVolumeCallback::GetProperty(kpidName)），无影响。"
+    },
+    {
+      "id": "AR-05",
+      "severity": "Comment（测试diff复核）",
+      "finding": "fail_read_open_path注入位于fakeops::open的read分支exists检查之后、计数之前：对象存在但打开失败返回NETWORK，不冒NOT_FOUND；设置点在format_inspect成功之后的extract前，相位为SOURCE_OPEN；reset_mutations只清计数不清开关；NETWORK期待/零创建/原字节/身份/句柄归零断言全部保留。MULTIVOLUME_CJK_BASENAME置于test_fixed_zip_rar_formats（含Auth12）之后，原32项specs与cases数组零改动。"
+    },
+    {
+      "id": "AR-06",
+      "severity": "Required（证据边界）",
+      "finding": "product-host-03的Auth12与MULTIVOLUME_CJK_BASENAME为NOT_RUN（rar5首错停止）；remote-network-first的source-OPEN整改与CJK回归尚未被运行验证，须在RAR5修复后的product-host-04同源执行后才能声称验证。该边界已写入readback，无夸大。"
+    }
+  ],
+  "verdict": "GO_WITH_PENDING_TRUE_INDEPENDENT_REVIEW",
+  "boundary": "本自审放行：RAR5最小修复实施+同源重测；不放行：最终交付声明、RC/候选接纳、Git提交（须先闭环真独立审核或用户明示接受本地自审替代）。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

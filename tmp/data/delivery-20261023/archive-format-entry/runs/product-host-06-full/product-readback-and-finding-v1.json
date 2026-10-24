@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "runId": "product-host-06-full",
+  "createdLocalDate": "2026-10-24",
+  "freezeReferences": [
+    "C5-ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-32db9a04-V1",
+    "C5-ARCHIVE-MISSING-PASSWORD-FIX-20261023-32db9a04-V1",
+    "C5-ARCHIVE-NATIVE-RAR5-HANDLER-MATCH-FIX-20261024-32db9a04-V1"
+  ],
+  "purpose": "完整Host（无filter全测试段）验证三处Native修复的最终回归闭包",
+  "sourceIdentity": "同product-host-05（bridge 4a34c645…，test f6cda7c8…，runner未改，22输入锁一致）",
+  "result": {
+    "exitCode": 0,
+    "elapsedSeconds": 64,
+    "hostPassSegments": 17,
+    "segments": ["archive_smb_io","archive_transaction","archive_volume_transaction","smb_directory_handle_guard","smb_root_path_guard","smb_trash_delete","thumbnail_cancel_state","smb_stream_generation_session","thumbnail_headless_native_cancel","archive_recovery_marker","archive_qa_seam","smb_error_mapping","smb_text_codec","smb_text_file","archive_compress","archive_inspect(32+12+CJK全PASS)","archive_password_security"]
+  },
+  "boundary": "Host全绿不等于Android链接/ABI、QA/Candidate/Release包、设备/NAS或人工验收通过；后续仍需Android侧门。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}
