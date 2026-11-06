@@ -2445,6 +2445,257 @@ int test_multivolume_zip_cjk_basename_roundtrip() {
     return passed ? 0 : 1;
 }
 
+// 仅在真实 SDK Open 第一次读取精确源句柄后取消，预检不启用本副本。
+class OpenCancelRemoteFileOps : public ZipExtractRemoteFileOps {
+    const std::string source_;
+    const uint64_t token_;
+    const std::vector<std::string> volumes_;
+    archive::ArchiveRemoteHandle source_handle_ = archive::kArchiveRemoteInvalidHandle;
+public:
+    size_t fired = 0;
+    size_t source_opens = 0;
+    OpenCancelRemoteFileOps(const ZipExtractRemoteFileOps& source, const std::string& path,
+            uint64_t token, const std::vector<std::string>& volumes)
+        : ZipExtractRemoteFileOps(source), source_(path), token_(token), volumes_(volumes) {}
+    archive::ArchiveRemoteStatus open(const std::string& path, int flags,
+            archive::ArchiveRemoteHandle* handle) override {
+        assert(std::find(volumes_.begin(), volumes_.end(), path) != volumes_.end());
+        const auto status = ZipExtractRemoteFileOps::open(path, flags, handle);
+        if (status.ok() && path == source_ && flags == archive::ARCHIVE_REMOTE_OPEN_READ) {
+            source_handle_ = *handle;
+            ++source_opens;
+        }
+        return status;
+    }
+    archive::ArchiveRemoteStatus pread(archive::ArchiveRemoteHandle handle,
+            uint8_t* bytes, size_t count, uint64_t offset, size_t* actual) override {
+        if (handle != source_handle_ || fired != 0 || count == 0)
+            return ZipExtractRemoteFileOps::pread(handle, bytes, count, offset, actual);
+        const auto status = ZipExtractRemoteFileOps::pread(handle, bytes, 1, offset, actual);
+        assert(source_opens == 1 && status.ok() && *actual == 1);
+        ++fired;
+        std::printf("OPEN_CANCEL_INJECTION token=%llu offset=%llu requested=%zu actual=%zu source_opens=%zu fired=%zu\n",
+            static_cast<unsigned long long>(token_), static_cast<unsigned long long>(offset),
+            count, *actual, source_opens, fired);
+        std::fflush(stdout);
+        archive::Archive7zipBridge::cancel(token_);
+        return status;
+    }
+};
+
+int test_open_cancel_priority() {
+    const char* root = std::getenv("NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT");
+    const char* ids[] = {"OPEN-CANCEL-ZIP-INSPECT", "OPEN-CANCEL-ZIP-EXTRACT",
+        "OPEN-CANCEL-RAR5-INSPECT", "OPEN-CANCEL-RAR5-EXTRACT"};
+    if (!root) {
+        for (const char* id : ids) std::printf("OPEN_CANCEL_CASE id=%s status=NOT_RUN reason=INPUT_DISABLED\n", id);
+        return 0;
+    }
+    // 与原矩阵共用固定原始包及载荷；不生成另一份格式或 expected。
+    const std::vector<FormatSpec> specs = {
+        {"F-Z01-OPEN-CANCEL", "ZIP", true, {{"tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/F-Z01/raw/single.zip", "single.zip", 164323, "5c8fc8c7e6dff78368f35b36928d515e5a8b8c874c97d92cc646c23c171b4f49", 0}},
+            {{"tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/中文.txt", "中文.txt", 25, "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4", 0x275846d0U},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/empty.bin", "empty.bin", 0, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", 0},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/binary.bin", "binary.bin", 163840, "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea", 0x33715c17U}}, {}},
+        {"RAR5-OPEN-CANCEL", "RAR", false,
+            {{"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part1.rar", "rar5-vols.part1.rar", 102400, "c997e965ad319646e3bead59b372a9bd87459aa471c8bc8ad02267d43e328c2f", 0},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part2.rar", "rar5-vols.part2.rar", 102400, "484343c1ca19e1eac8103946f1c0e7746d6df5d995f8f55395f03786ad34e709", 0},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part3.rar", "rar5-vols.part3.rar", 11384, "0b117cf1cb7b46877124d5f07ebc45580b4a5feadc24f5578196036a32c9eadc", 0}},
+            {{"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/oracle/vols/bigfile.txt", "vols/bigfile.txt", 205000, "57613b4a0d18b31472c9abe90780dcaf834f4edf48e79008f027a99710cf3632", 0x509ad74cU},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/oracle/vols/smallfile.txt", "vols/smallfile.txt", 2050, "6805973b24128edda3148235c77a7f7b5a7a9be6272bc882a6e030871b2b18d1", 0xd08a1f86U}}, {"vols"}},
+    };
+    for (size_t index = 0; index < 4; ++index) {
+        std::printf("OPEN_CANCEL_CASE id=%s status=START\n", ids[index]); std::fflush(stdout);
+        FormatFixture fixture;
+        const auto& spec = specs[index / 2];
+        format_load(fixture, spec, root);
+        // 真实 SDK 阳性预检、SHA 和请求快照先完成，再创建一次性取消副本。
+        const auto listed = format_inspect(fixture, fixture.password.get());
+        assert(listed.code == archive::ARCHIVE_EXTRACT_OK && !listed.entries.empty());
+        auto request = format_request(fixture, spec, listed);
+        fixture.ops.read_calls.clear(); fixture.ops.reset_mutations();
+        capture_fixture_identity(fixture);
+        OpenCancelRemoteFileOps ops(fixture.ops, fixture.source_path, request.operation_token, fixture.volumes);
+        archive::Archive7zipBridge bridge(ops);
+        int code;
+        if (index % 2 == 0) {
+            archive::ArchiveInspectRequest inspect;
+            inspect.source_path = request.source_path; inspect.volume_paths = request.volume_paths;
+            inspect.operation_token = request.operation_token;
+            code = bridge.inspect(inspect, fixture.password.get()).code;
+        } else {
+            const auto result = bridge.extract(request, fixture.password.get(), nullptr);
+            code = result.code;
+            assert(result.committed_items == 0 && result.committed_bytes == 0 && result.residual_paths.empty());
+        }
+        assert(ops.fired == 1 && ops.source_opens == 1 && ops.read_calls.at(fixture.source_path) >= 1);
+        assert(ops.no_mutations() && ops.open_handle_count() == 0);
+        // 后验保护检查实际受测副本，不以未执行的基线对象代替。
+        fixture.ops = ops;
+        assert(fixture.ops.file_bytes() == fixture.protected_bytes);
+        format_protected(fixture);
+        const bool passed = code == archive::ARCHIVE_REMOTE_CANCELED;
+        std::printf("OPEN_CANCEL_CASE id=%s status=%s code=%d expected=%d fired=%zu\n",
+            ids[index], passed ? "PASS" : "FAIL", code, archive::ARCHIVE_REMOTE_CANCELED, ops.fired);
+        std::fflush(stdout);
+        if (!passed) {
+            for (size_t remaining = index + 1; remaining < 4; ++remaining)
+                std::printf("OPEN_CANCEL_CASE id=%s status=NOT_RUN reason=FIRST_ERROR_STOP\n", ids[remaining]);
+            std::printf("OPEN_CANCEL_MATRIX status=FAIL_FIRST_ERROR cases=4 passed=%zu\n", index);
+            std::fflush(stdout); return 1;
+        }
+    }
+    std::printf("OPEN_CANCEL_MATRIX status=PASS cases=4 passed=4\n"); std::fflush(stdout);
+    return 0;
+}
+
+// 仅测试副本：成功打开并取得源句柄身份后，第一次真实SDK pread一次性返回原错误。
+class SourceReadRemoteFileOps : public ZipExtractRemoteFileOps {
+    const std::string source_;
+    const uint64_t token_;
+    const std::vector<std::string> volumes_;
+    const int error_;
+    const bool cancel_after_error_;
+    const bool partial_;
+    archive::ArchiveRemoteHandle source_handle_ = archive::kArchiveRemoteInvalidHandle;
+public:
+    size_t fired = 0;
+    size_t source_opens = 0;
+    size_t source_stats = 0;
+    uint64_t injected_offset = 0;
+    size_t injected_actual = 0;
+    SourceReadRemoteFileOps(const ZipExtractRemoteFileOps& source, const std::string& path,
+            uint64_t token, const std::vector<std::string>& volumes, int error,
+            bool cancel_after_error, bool partial)
+        : ZipExtractRemoteFileOps(source), source_(path), token_(token), volumes_(volumes),
+          error_(error), cancel_after_error_(cancel_after_error), partial_(partial) {}
+    archive::ArchiveRemoteStatus open(const std::string& path, int flags,
+            archive::ArchiveRemoteHandle* handle) override {
+        assert(std::find(volumes_.begin(), volumes_.end(), path) != volumes_.end());
+        const auto status = ZipExtractRemoteFileOps::open(path, flags, handle);
+        if (status.ok() && path == source_ && flags == archive::ARCHIVE_REMOTE_OPEN_READ) {
+            source_handle_ = *handle;
+            ++source_opens;
+        }
+        return status;
+    }
+    archive::ArchiveRemoteStatus stat_handle(archive::ArchiveRemoteHandle handle,
+            archive::ArchiveRemoteStat* stat) override {
+        const auto status = ZipExtractRemoteFileOps::stat_handle(handle, stat);
+        if (status.ok() && handle == source_handle_) ++source_stats;
+        return status;
+    }
+    archive::ArchiveRemoteStatus pread(archive::ArchiveRemoteHandle handle,
+            uint8_t* bytes, size_t count, uint64_t offset, size_t* actual) override {
+        if (handle != source_handle_ || fired != 0 || count == 0)
+            return ZipExtractRemoteFileOps::pread(handle, bytes, count, offset, actual);
+        assert(source_opens == 1 && source_stats > 0 && actual);
+        // 普通错误不读取成功字节；有限partial只读一个字节，保持actual不越过本次请求。
+        if (partial_) {
+            const auto read = ZipExtractRemoteFileOps::pread(handle, bytes, 1, offset, actual);
+            assert(read.ok() && *actual == 1 && *actual <= count);
+        } else {
+            ++read_calls[source_];
+            *actual = 0;
+        }
+        ++fired;
+        injected_offset = offset;
+        injected_actual = *actual;
+        const archive::ArchiveRemoteStatus first_error(error_);
+        std::printf("SOURCE_READ_INJECTION token=%llu handle=%llu offset=%llu requested=%zu actual=%zu first_error=%d source_opens=%zu source_stats=%zu fired=%zu cancel_after_error=%d\n",
+            static_cast<unsigned long long>(token_), static_cast<unsigned long long>(handle),
+            static_cast<unsigned long long>(offset), count, *actual, error_, source_opens,
+            source_stats, fired, cancel_after_error_);
+        std::fflush(stdout);
+        // 先形成原错误，再取消同token；真实READ返回后不得把已观测首错覆盖为取消。
+        if (cancel_after_error_) archive::Archive7zipBridge::cancel(token_);
+        return first_error;
+    }
+};
+
+int test_initial_source_read_errors() {
+    const char* root = std::getenv("NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT");
+    const char* ids[] = {"SOURCE-READ-ZIP-INSPECT", "SOURCE-READ-ZIP-EXTRACT",
+        "SOURCE-READ-RAR5-INSPECT", "SOURCE-READ-RAR5-EXTRACT",
+        "SOURCE-READ-ZIP-PERMISSION", "SOURCE-READ-ZIP-CANCELED",
+        "SOURCE-READ-ZIP-NETWORK-THEN-CANCEL", "SOURCE-READ-ZIP-PARTIAL-NETWORK"};
+    if (!root) {
+        for (const char* id : ids) std::printf("SOURCE_READ_CASE id=%s status=NOT_RUN reason=INPUT_DISABLED\n", id);
+        return 0;
+    }
+    const std::vector<FormatSpec> specs = {
+        {"F-Z01-OPEN-CANCEL", "ZIP", true, {{"tmp/data/delivery-20261023/archive-format-entry/runs/zip-reference-02/zip-reference/F-Z01/raw/single.zip", "single.zip", 164323, "5c8fc8c7e6dff78368f35b36928d515e5a8b8c874c97d92cc646c23c171b4f49", 0}},
+            {{"tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/中文.txt", "中文.txt", 25, "0dcbe6ba6896e2037291011a9c040083942f1ccc733f5431712014238264b0a4", 0x275846d0U},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/empty.bin", "empty.bin", 0, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", 0},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/shared-zip-payload/binary.bin", "binary.bin", 163840, "ac4bbaf8590c9de84b2be78bd0f467b7594d0a90d9302df0d8e935af15ca70ea", 0x33715c17U}}, {}},
+        {"RAR5-OPEN-CANCEL", "RAR", false,
+            {{"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part1.rar", "rar5-vols.part1.rar", 102400, "c997e965ad319646e3bead59b372a9bd87459aa471c8bc8ad02267d43e328c2f", 0},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part2.rar", "rar5-vols.part2.rar", 102400, "484343c1ca19e1eac8103946f1c0e7746d6df5d995f8f55395f03786ad34e709", 0},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/raw/rar5-vols.part3.rar", "rar5-vols.part3.rar", 11384, "0b117cf1cb7b46877124d5f07ebc45580b4a5feadc24f5578196036a32c9eadc", 0}},
+            {{"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/oracle/vols/bigfile.txt", "vols/bigfile.txt", 205000, "57613b4a0d18b31472c9abe90780dcaf834f4edf48e79008f027a99710cf3632", 0x509ad74cU},
+            {"tmp/data/delivery-20261021/archive-format-coverage/fixtures/rar5-stored-control/oracle/vols/smallfile.txt", "vols/smallfile.txt", 2050, "6805973b24128edda3148235c77a7f7b5a7a9be6272bc882a6e030871b2b18d1", 0xd08a1f86U}}, {"vols"}},
+    };
+    const int errors[] = {archive::ARCHIVE_REMOTE_NETWORK, archive::ARCHIVE_REMOTE_NETWORK,
+        archive::ARCHIVE_REMOTE_NETWORK, archive::ARCHIVE_REMOTE_NETWORK,
+        archive::ARCHIVE_REMOTE_PERMISSION_DENIED, archive::ARCHIVE_REMOTE_CANCELED,
+        archive::ARCHIVE_REMOTE_NETWORK, archive::ARCHIVE_REMOTE_NETWORK};
+    for (size_t index = 0; index < 8; ++index) {
+        std::printf("SOURCE_READ_CASE id=%s status=START\n", ids[index]); std::fflush(stdout);
+        FormatFixture fixture;
+        const auto& spec = specs[index == 2 || index == 3 ? 1 : 0];
+        format_load(fixture, spec, root);
+        const auto listed = format_inspect(fixture, fixture.password.get());
+        // 夹具或预检失败不是业务RED；保留断言原始失败，不进入故障注入。
+        assert(listed.code == archive::ARCHIVE_EXTRACT_OK && !listed.entries.empty());
+        auto request = format_request(fixture, spec, listed);
+        fixture.ops.read_calls.clear(); fixture.ops.reset_mutations();
+        capture_fixture_identity(fixture);
+        SourceReadRemoteFileOps ops(fixture.ops, fixture.source_path, request.operation_token,
+            fixture.volumes, errors[index], index == 6, index == 7);
+        archive::Archive7zipBridge bridge(ops);
+        int code;
+        if (index == 1 || index == 3) {
+            const auto result = bridge.extract(request, fixture.password.get(), nullptr);
+            code = result.code;
+            std::printf("SOURCE_READ_OBSERVED phase=extract code=%d committed_items=%u committed_bytes=%llu residuals=%zu\n",
+                code, result.committed_items, static_cast<unsigned long long>(result.committed_bytes), result.residual_paths.size());
+            std::fflush(stdout);
+            assert(result.committed_items == 0 && result.committed_bytes == 0 && result.residual_paths.empty());
+        } else {
+            archive::ArchiveInspectRequest inspect;
+            inspect.source_path = request.source_path; inspect.volume_paths = request.volume_paths;
+            inspect.operation_token = request.operation_token;
+            // 主ZIP inspect无密码，其余ZIP使用正确中文密码；不以密码错误替代READ。
+            const auto result = bridge.inspect(inspect, index == 0 ? nullptr : fixture.password.get());
+            code = result.code;
+            std::printf("SOURCE_READ_OBSERVED phase=inspect code=%d entries=%zu unpacked_bytes=%llu\n",
+                code, result.entries.size(), static_cast<unsigned long long>(result.total_unpacked_bytes));
+            std::fflush(stdout);
+            assert(result.entries.empty() && result.total_unpacked_bytes == 0);
+        }
+        assert(ops.fired == 1 && ops.source_opens == 1 && ops.source_stats > 0);
+        assert(ops.injected_actual == (index == 7 ? 1U : 0U));
+        assert(ops.read_calls.at(fixture.source_path) >= 1);
+        assert(ops.no_mutations() && ops.open_handle_count() == 0);
+        fixture.ops = ops;
+        assert(fixture.ops.file_bytes() == fixture.protected_bytes);
+        format_protected(fixture);
+        const bool passed = code == errors[index];
+        std::printf("SOURCE_READ_CASE id=%s status=%s code=%d expected=%d first_error=%d fired=%zu source_opens=%zu source_stats=%zu offset=%llu actual=%zu mutations=0 handles=0\n",
+            ids[index], passed ? "PASS" : "FAIL", code, errors[index], errors[index], ops.fired,
+            ops.source_opens, ops.source_stats, static_cast<unsigned long long>(ops.injected_offset), ops.injected_actual);
+        std::fflush(stdout);
+        if (!passed) {
+            for (size_t remaining = index + 1; remaining < 8; ++remaining)
+                std::printf("SOURCE_READ_CASE id=%s status=NOT_RUN reason=FIRST_ERROR_STOP\n", ids[remaining]);
+            std::printf("SOURCE_READ_MATRIX status=FAIL_FIRST_ERROR cases=8 passed=%zu\n", index);
+            std::fflush(stdout); return 1;
+        }
+    }
+    std::printf("SOURCE_READ_MATRIX status=PASS cases=8 passed=8\n"); std::fflush(stdout);
+    return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -2475,5 +2726,9 @@ int main() {
     if (extraction != 0) { std::printf("MULTIVOLUME_CJK_BASENAME status=NOT_RUN reason=FIRST_ERROR_STOP\n"); return extraction; }
     const int formats = test_fixed_zip_rar_formats();
     if (formats != 0) { std::printf("MULTIVOLUME_CJK_BASENAME status=NOT_RUN reason=FIRST_ERROR_STOP\n"); return formats; }
-    return test_multivolume_zip_cjk_basename_roundtrip();
+    const int cjk = test_multivolume_zip_cjk_basename_roundtrip();
+    if (cjk != 0) return cjk;
+    const int open_cancel = test_open_cancel_priority();
+    if (open_cancel != 0) return open_cancel;
+    return test_initial_source_read_errors();
 }

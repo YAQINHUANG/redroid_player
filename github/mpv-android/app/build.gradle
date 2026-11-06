@@ -13,8 +13,11 @@ android {
         testApplicationId "is.xyz.mpv.test"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        versionCode 46
-        versionName "2026-04-25-release"
+        versionCode 48
+        versionName "2026-11-06"
+        ndk {
+            abiFilters 'x86_64'
+        }
 
         vectorDrawables.useSupportLibrary = true
         // V2：第二 mpv 预览实例默认关闭（MainGrab 路径）

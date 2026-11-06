@@ -1,0 +1,206 @@
+package `is`.xyz.mpv.player
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import `is`.xyz.mpv.MPVActivity
+import `is`.xyz.mpv.MPVLib
+import `is`.xyz.mpv.Utils
+import `is`.xyz.mpv.data.RecentPlaybackRecorder
+import `is`.xyz.mpv.data.dao.RecentDao
+import `is`.xyz.mpv.data.entity.QuickAccessEntity
+import `is`.xyz.mpv.data.entity.RecentEntity
+import `is`.xyz.mpv.home.HomeLaunchFixture
+import `is`.xyz.mpv.smb.SmbUriBuilder
+import `is`.xyz.mpv.timeline.MpvCommandGate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.shadows.ShadowActivity
+import java.io.File
+import java.util.Collections
+
+@RunWith(RobolectricTestRunner::class)
+// 独立sandbox避免本Shadow污染同SDK下既有删除测试的MPVLib单例。
+@Config(sdk = [34], instrumentedPackages = ["is.xyz.mpv.home"], shadows = [HomeLaunchMpvShadow::class, HomeLaunchActivityShadow::class])
+class MPVActivityHomeLaunchBehaviorTest {
+    @get:Rule val files = TemporaryFolder(File("tmp/data/delivery-20261025/home-launch-tests/fixtures").apply { mkdirs() })
+    @Before fun resetBoundary() = HomeLaunchMpvShadow.reset()
+
+    @Test fun bothPickerCallbacks_replaceBackgroundAWithSpecialPathBInForeground() {
+        val b = files.newFile("中文 空格+%23#?.mkv")
+        for (entry in HomeLaunchFixture.Entry.values()) {
+            HomeLaunchFixture().use { home ->
+                home.openPicker(entry)
+                val intent = home.deliverResult(Activity.RESULT_OK, Intent().putExtra("path", b.absolutePath))!!
+                PlayerFixture().use { player ->
+                    assertEquals("真实解析只解码一次", b.absolutePath, MPVActivity::class.java.getDeclaredMethod("parsePathFromIntent", Intent::class.java).apply { isAccessible = true }.invoke(player.h.activity, intent))
+                    player.accept(intent)
+                    player.assertForegroundReplacement(b.absolutePath)
+                }
+            }
+        }
+    }
+
+    @Test fun actualQuickAndRecentClicks_replaceBackgroundAInForeground() {
+        val localFile = Uri.fromFile(files.newFile("快速最近 +%#?.mkv")).toString()
+        val content = "content://home-launch-owned/B.mkv"
+        val smb = SmbUriBuilder.build(7, "/B.mkv")
+        val quick = listOf(
+            QuickAccessEntity(rootId = 7, path = "/B.mkv", displayName = "SMB B", type = "smb_video"),
+            QuickAccessEntity(rootId = null, path = localFile, displayName = "本地 B", type = "local_video"),
+            QuickAccessEntity(rootId = null, path = content, displayName = "内容 B", type = "local_video"))
+        for (item in quick) {
+            HomeLaunchFixture().use { home ->
+                val actual = home.quick(item)!!
+                PlayerFixture().use { player ->
+                    val expected = if (item.type == "smb_video") smb else if (item.path == localFile) Uri.parse(localFile).path!! else content
+                    player.accept(actual)
+                    player.assertForegroundReplacement(expected)
+                }
+            }
+        }
+        for (uri in listOf(smb, localFile, content)) {
+            HomeLaunchFixture().use { home ->
+                val actual = home.recent(uri)!!
+                PlayerFixture().use { player ->
+                    player.accept(actual)
+                    player.assertForegroundReplacement(if (uri == localFile) Uri.parse(uri).path!! else uri)
+                }
+            }
+        }
+    }
+
+    @Test fun unmarkedExternalIntent_keepsAppendAndReplacePreferencesAndReturnsToBackground() {
+        val b = files.newFile("外部 B.mkv")
+        for (replace in listOf(false, true)) {
+            PlayerFixture(replace).use { player ->
+                player.accept(Intent(Intent.ACTION_VIEW, Uri.fromFile(b)))
+                assertEquals(listOf(listOf("loadfile", b.absolutePath, if (replace) "replace" else "append")), HomeLaunchMpvShadow.events)
+                assertTrue("外部请求仍退回后台", HomeLaunchActivityShadow.moveTaskToBackCalls > 0)
+            }
+        }
+    }
+
+    @Test fun deleteBusy_rejectsActualHomeIntentWithoutReplacingOriginalIntent() {
+        HomeLaunchFixture().use { home ->
+            val actual = home.recent(Uri.fromFile(files.newFile("忙 B.mkv")).toString())!!
+            PlayerFixture().use { player ->
+                val original = player.h.activity.intent
+                player.h.set("deleteBusy", true)
+                player.h.call("onNewIntent", actual)
+                player.pump()
+                assertSame(original, player.h.activity.intent)
+                assertEquals(player.a, player.h.value<String>("currentFilepath"))
+                assertTrue(HomeLaunchMpvShadow.events.isEmpty())
+                assertFalse(HomeLaunchActivityShadow.moveTaskToBackCalls > 0)
+            }
+        }
+    }
+
+    /** 已有后台A、真实历史切换和真实onNewIntent；Native命令仅在边界记录。 */
+    private class PlayerFixture(replace: Boolean = false) : AutoCloseable {
+        val h = PlayerControlHarness()
+        val a = Uri.fromFile(File("tmp/data/delivery-20261025/home-launch-tests/fixtures/background-A.mkv").absoluteFile).toString()
+        init {
+            HomeLaunchActivityShadow.moveTaskToBackCalls = 0
+            val dao = MemoryRecentDao()
+            h.set("recentPlaybackRecorder\$delegate", lazyOf(RecentPlaybackRecorder(dao) { 1L }))
+            h.activity.intent = Intent(Intent.ACTION_VIEW, Uri.parse(a))
+            h.set("currentFilepath", a)
+            h.set("didResumeBackgroundPlayback", true)
+            h.set("newIntentReplace", replace)
+            val cache = h.value<Utils.PlaybackStateCache>("psc")
+            for ((name, value) in mapOf("position" to 12000L, "duration" to 120000L, "pause" to false)) {
+                cache.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(cache, value)
+            }
+            h.call("beginHistorySession", a)
+            h.gate.onPause()
+            assertTrue("后台条件正控制", h.gate.isBackground())
+            HomeLaunchMpvShadow.events.clear()
+        }
+        fun accept(intent: Intent) {
+            h.call("onNewIntent", intent)
+            val deadline = System.nanoTime() + 3_000_000_000L
+            while (HomeLaunchMpvShadow.events.none { it.firstOrNull() == "loadfile" } && System.nanoTime() < deadline) {
+                pump()
+                Thread.sleep(5)
+            }
+            pump()
+            assertTrue("真实历史切换后必须发出loadfile；未调度worker不计产品RED", HomeLaunchMpvShadow.events.any { it.firstOrNull() == "loadfile" })
+        }
+        fun pump() {
+            h.executor.runAll()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(MpvCommandGate.awaitIdle(1000))
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        fun assertForegroundReplacement(b: String) {
+            assertEquals("应用内显式选播应清旧队列再替换，不能追加", listOf(
+                listOf("playlist-clear"), listOf("set", "playlist-start", "auto"), listOf("loadfile", b, "replace")), HomeLaunchMpvShadow.events)
+            assertFalse("应用内显式选播不能再次退后台", HomeLaunchActivityShadow.moveTaskToBackCalls > 0)
+        }
+        override fun close() {
+            h.value<CoroutineScope>("historyScope").cancel()
+            h.value<Handler>("eventUiHandler").removeCallbacksAndMessages(null)
+            h.close()
+        }
+    }
+
+    private class MemoryRecentDao : RecentDao {
+        private val items = Collections.synchronizedMap(mutableMapOf<String, RecentEntity>())
+        override suspend fun insert(item: RecentEntity): Long { items[item.uri] = item; return item.id }
+        override suspend fun getByUri(uri: String): RecentEntity? = items[uri]
+        override suspend fun getRecent(limit: Int): List<RecentEntity> = synchronized(items) { items.values.take(limit) }
+        override suspend fun deleteByUri(uri: String): Int = if (items.remove(uri) == null) 0 else 1
+    }
+}
+
+/** 独立于URI测试Shadow，支持playlist-start=auto且不替换生产控制流。 */
+@Implements(MPVLib::class)
+class HomeLaunchMpvShadow {
+    @Implementation fun command(command: Array<out String>) { events.add(command.toList()) }
+    @Implementation fun setPropertyString(property: String, value: String) { events.add(listOf("set", property, value)) }
+    @Implementation fun getPropertyString(property: String): String? = null
+    @Implementation fun getPropertyBoolean(property: String): Boolean? = false
+    @Implementation fun setPropertyBoolean(property: String, value: Boolean) {}
+    @Implementation fun getPropertyInt(property: String): Int? = 0
+    @Implementation fun getPropertyDouble(property: String): Double? = when (property) {
+        "time-pos" -> 12.0
+        "duration" -> 120.0
+        "speed" -> 1.0
+        else -> 0.0
+    }
+    companion object {
+        val events = Collections.synchronizedList(mutableListOf<List<String>>())
+        fun reset() { events.clear() }
+        @JvmStatic @Implementation fun __staticInitializer__() {
+            val instance = MPVLib::class.java.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
+            ReflectionHelpers.setStaticField(MPVLib::class.java, "INSTANCE", instance)
+        }
+    }
+}
+
+/** 只观察系统任务退后台边界；实际是否调用仍由MPVActivity.onNewIntent决定。 */
+@Implements(Activity::class)
+class HomeLaunchActivityShadow : ShadowActivity() {
+    @Implementation
+    override fun moveTaskToBack(nonRoot: Boolean): Boolean {
+        moveTaskToBackCalls++
+        return true
+    }
+    companion object { var moveTaskToBackCalls = 0 }
+}

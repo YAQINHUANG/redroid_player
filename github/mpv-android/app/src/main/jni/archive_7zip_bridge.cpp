@@ -552,7 +552,7 @@ Z7_COM7F_IMF(ArchiveInputStreamCom::Read(void *data, UInt32 size, UInt32 *proces
     if (!result.status.ok()) {
         if (error_) {
             error_->record(result.status.code);
-            // 错误后的 raw 流立即终止，仍向 SDK 报告本次实际写入的有限字节数。
+            // 输入流失败后仍向 SDK 报告本次实际写入的有限字节数，原码由首错状态保留。
             if (result.bytes_read <= size) *processedSize = static_cast<UInt32>(result.bytes_read);
         }
         return hresult_from_remote(result.status.code);
@@ -761,11 +761,12 @@ public:
         : ops_(ops), resolver_(source_path), password_(password),
           cancellation_(cancellation), allowed_paths_(volume_paths), path_positions_(),
           held_streams_(), stream_objects_(), initial_stats_(),
-          input_error_(is_raw_7zip_path(source_path) ? new ArchiveInputError : nullptr),
+          input_error_(new ArchiveInputError),
           logical_stream_(), initial_open_code_(ARCHIVE_REMOTE_OK),
           volume_error_code_(ARCHIVE_REMOTE_OK), password_requested_(false), expected_volumes_(expected_volumes),
           source_name_(file_name_of(source_path)) {
-        if (input_error_ && !valid_raw_7zip_volumes(source_path, volume_paths)) {
+        const bool raw_7zip = is_raw_7zip_path(source_path);
+        if (raw_7zip && !valid_raw_7zip_volumes(source_path, volume_paths)) {
             initial_open_code_ = ARCHIVE_EXTRACT_INVALID_REQUEST;
             return;
         }
@@ -781,7 +782,7 @@ public:
                 return;
             }
         }
-        if (input_error_) {
+        if (raw_7zip) {
             ArchiveRawInputStreamCom *stream = new ArchiveRawInputStreamCom(
                 held_streams_, stream_objects_, initial_stats_, input_error_, cancellation_, expected_volumes_ != nullptr);
             logical_stream_ = static_cast<IInStream *>(stream);
@@ -1024,20 +1025,19 @@ OpenArchiveContext open_archive(
         const UInt64 *search_limit = format == "rar" ? &rar_head_only_limit : nullptr;
         const HRESULT open_result = context.archive->Open(
             callback->initial_stream(), search_limit, callback);
-        if (open_result == S_OK && callback->volume_error_code() == ARCHIVE_REMOTE_OK) {
+        if (open_result == S_OK && callback->volume_error_code() == ARCHIVE_REMOTE_OK &&
+                !(cancellation && cancellation->is_canceled())) {
             context.code = ARCHIVE_EXTRACT_OK;
             return context;
         }
         context.archive->Close();
         context.archive.Release();
-        // handler 失败返回不复位流位置（从进入时当前位置读marker）；下一候选
-        // 必须从初始位置重新开始，否则读到的是上一候选残留的偏移。
-        if (callback->initial_stream()->Seek(0, kSeekSet, nullptr) != S_OK) {
-            context.code = ARCHIVE_REMOTE_PROTOCOL;
-            return context;
-        }
+        // 先保留输入/卷首错，再分类取消和密码，避免复位覆盖真正的失败原因。
         if (callback->volume_error_code() != ARCHIVE_REMOTE_OK) {
             context.code = callback->volume_error_code();
+            return context;
+        } else if (cancellation && cancellation->is_canceled()) {
+            context.code = ARCHIVE_REMOTE_CANCELED;
             return context;
         } else if (callback->password_requested() && password && password->is_present()) {
             context.code = ARCHIVE_EXTRACT_WRONG_PASSWORD;
@@ -1046,8 +1046,23 @@ OpenArchiveContext open_archive(
             context.code = ARCHIVE_EXTRACT_PASSWORD_REQUIRED;
             return context;
         }
+        if (format != "rar" || open_result != S_FALSE) {
+            context.code = ARCHIVE_EXTRACT_UNSUPPORTED_FORMAT;
+            return context;
+        }
         // 纯格式不识别（如 RAR3 handler 遇 RAR5 输入）：RAR 家族继续尝试另一版本
-        // handler；候选耗尽后由循环外兜底返回 UNSUPPORTED_FORMAT。
+        // handler；只在此分支复位，候选耗尽后返回 UNSUPPORTED_FORMAT。
+        const HRESULT seek_result = callback->initial_stream()->Seek(0, kSeekSet, nullptr);
+        if (seek_result != S_OK) {
+            if (callback->volume_error_code() != ARCHIVE_REMOTE_OK) {
+                context.code = callback->volume_error_code();
+            } else if (seek_result == E_ABORT && cancellation && cancellation->is_canceled()) {
+                context.code = ARCHIVE_REMOTE_CANCELED;
+            } else {
+                context.code = ARCHIVE_REMOTE_PROTOCOL;
+            }
+            return context;
+        }
     }
     context.code = ARCHIVE_EXTRACT_UNSUPPORTED_FORMAT;
     return context;

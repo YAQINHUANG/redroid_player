@@ -41,6 +41,7 @@ class HomeActivity : AppCompatActivity() {
                 val intent = android.content.Intent(
                     android.content.Intent.ACTION_VIEW, android.net.Uri.fromFile(java.io.File(path))).apply {
                     setClass(this@HomeActivity, `is`.xyz.mpv.MPVActivity::class.java)
+                    putExtra(`is`.xyz.mpv.MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
                 }
                 startActivity(intent)
             }
@@ -131,7 +132,9 @@ class HomeActivity : AppCompatActivity() {
                 // 已在首页
             }
             DrawerItemType.LOCAL -> {
-                localPickLauncher.launch(Intent(this, FilePickerActivity::class.java))
+                localPickLauncher.launch(Intent(this, FilePickerActivity::class.java).apply {
+                    putExtra("skip", FilePickerActivity.FILE_PICKER)
+                })
             }
             DrawerItemType.RECYCLE_BIN -> {
                 startActivity(Intent(this, RecycleBinActivity::class.java))

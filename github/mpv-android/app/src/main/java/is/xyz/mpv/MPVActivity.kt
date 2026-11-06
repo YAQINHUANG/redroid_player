@@ -261,6 +261,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private data class CurrentDeleteTarget(
         val origin: PlaybackOrigin,
+        val playbackUri: String,
         val smbRoot: SmbRoot? = null,
         val smbDeletePlan: DeletePlan? = null,
     )
@@ -1261,7 +1262,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         historyGeneration = generation
         historyQueryJob = historyScope.launch {
             val item = try {
-                recentPlaybackRecorder.getByUri(uri)
+                recentPlaybackRecorder.getByUri(uriForStorageAndOrigin(uri))
             } catch (e: Exception) {
                 Log.w(TAG, "recent history query failed: ${e.message}")
                 null
@@ -1321,11 +1322,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private suspend fun writeHistoryAction(uri: String, action: PlaybackCheckpointController.Action) {
         when (action) {
             is PlaybackCheckpointController.Action.Write -> {
-                val success = recentPlaybackRecorder.checkpoint(uri, action.positionMs, action.durationMs)
+                val success = recentPlaybackRecorder.checkpoint(uriForStorageAndOrigin(uri), action.positionMs, action.durationMs)
                 logHistoryWrite("checkpoint", action.generation, action.positionMs, action.durationMs, success)
             }
             is PlaybackCheckpointController.Action.Completed -> {
-                val success = recentPlaybackRecorder.markCompleted(uri, action.durationMs)
+                val success = recentPlaybackRecorder.markCompleted(uriForStorageAndOrigin(uri), action.durationMs)
                 logHistoryWrite("completed", action.generation, action.durationMs, action.durationMs, success)
             }
             is PlaybackCheckpointController.Action.ResumeAt -> Unit
@@ -1437,10 +1438,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
     }
 
+    private fun uriForStorageAndOrigin(uri: String): String =
+        if (uri.startsWith("/") && !uri.contains('\u0000')) Uri.fromFile(File(uri)).toString() else uri
+
     private suspend fun resolveDeleteTarget(uri: String): CurrentDeleteTarget? = withContext(Dispatchers.IO) {
-        // DEF-02：resolveUri 把 file:// 规范化为纯绝对路径，PlaybackOrigin 只识别带
-        // scheme 的 URI；本地路径先包回 file:// 再解析，否则删除按钮永远不可用。
-        val normalized = if (uri.startsWith("/")) Uri.fromFile(File(uri)).toString() else uri
+        // 本地路径只在来源和历史存储入口转为 file URI；播放会话仍使用原始路径。
+        val normalized = uriForStorageAndOrigin(uri)
         val parsed = when (val result = PlaybackOrigin.parse(normalized)) {
             is PlaybackOrigin.ParseResult.Valid -> result.origin
             is PlaybackOrigin.ParseResult.Invalid -> return@withContext null
@@ -1457,6 +1460,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 if (stat.isDirectory) return@withContext null
                 CurrentDeleteTarget(
                     origin = parsed,
+                    playbackUri = uri,
                     smbRoot = root,
                     smbDeletePlan = RecycleBinManager(repo).planDelete(root, path, stat.isDirectory),
                 )
@@ -1465,14 +1469,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 val path = parsed.mediaPath ?: return@withContext null
                 val file = File(path)
                 when (val checked = PlaybackOrigin.parse(
-                    uri,
+                    normalized,
                     PlaybackOrigin.DeleteAccess(
                         fileExists = file.exists(),
                         fileWritable = file.canWrite(),
                         fileIsDirectory = file.isDirectory,
                     ),
                 )) {
-                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin)
+                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin, uri)
                     is PlaybackOrigin.ParseResult.Invalid -> null
                 }
             }
@@ -1495,14 +1499,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     false
                 }
                 when (val checked = PlaybackOrigin.parse(
-                    uri,
+                    normalized,
                     PlaybackOrigin.DeleteAccess(
                         contentCanDelete = hasWritePermission && knownFile,
                         contentParentUri = parent,
                         contentIsDirectory = contentType == "vnd.android.document/directory",
                     ),
                 )) {
-                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin)
+                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin, uri)
                     is PlaybackOrigin.ParseResult.Invalid -> null
                 }
             }
@@ -1513,7 +1517,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (!activityUiGate.allowsUi() || deleteBusy) return
         val uri = currentFilepath ?: return
         val cachedTarget = deleteTarget?.takeIf {
-            it.origin.uri == uri && it.origin.canDelete
+            it.playbackUri == uri && it.origin.canDelete
         }
         if (cachedTarget != null) {
             presentDeleteConfirmDialog(cachedTarget)
@@ -1555,13 +1559,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun beginCurrentDelete(target: CurrentDeleteTarget) {
         if (deleteBusy) return
-        if (currentFilepath != target.origin.uri) {
+        if (currentFilepath != target.playbackUri) {
             showToast(getString(R.string.player_delete_media_changed))
             return
         }
-        val playlistPlan = captureCurrentDeletePlaylistPlan(target.origin.uri)
+        val playlistPlan = captureCurrentDeletePlaylistPlan(target.playbackUri)
         val snapshot = CurrentMediaDeleteCoordinator.Snapshot(
-            uri = target.origin.uri,
+            uri = target.playbackUri,
             positionMs = psc.position.coerceAtLeast(0L),
             durationMs = psc.duration.coerceAtLeast(0L),
             wasPlaying = !(player.paused ?: psc.pause),
@@ -1738,7 +1742,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                             try {
                                 // 删除记录前串行等待已开始的写入，避免旧检查点在删除后回写。
                                 historyWriteJob?.join()
-                                recentPlaybackRecorder.deleteByUri(effect.snapshot.uri)
+                                recentPlaybackRecorder.deleteByUri(uriForStorageAndOrigin(effect.snapshot.uri))
                             } catch (e: Exception) {
                                 Log.w(TAG, "delete recent history failed: ${e.message}")
                                 false
@@ -1762,6 +1766,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private suspend fun performCurrentDelete(snapshot: CurrentMediaDeleteCoordinator.Snapshot): Boolean =
         withContext(Dispatchers.IO) {
             val target = deleteTarget ?: return@withContext false
+            if (target.playbackUri != snapshot.uri) return@withContext false
             when (target.origin.kind) {
                 PlaybackOrigin.Kind.SMB -> {
                     val plan = target.smbDeletePlan ?: return@withContext false

@@ -49,6 +49,7 @@ class HomeFragment : Fragment() {
             if (!path.isNullOrBlank() && !path.contains('\u0000')) {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.fromFile(File(path))).apply {
                     setClass(requireContext(), MPVActivity::class.java)
+                    putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
                 }
                 startActivity(intent)
             }
@@ -74,7 +75,9 @@ class HomeFragment : Fragment() {
         recentRecycler.adapter = recentAdapter
 
         view.findViewById<View>(R.id.btnBrowseLocal).setOnClickListener {
-            localPickLauncher.launch(Intent(requireContext(), FilePickerActivity::class.java))
+            localPickLauncher.launch(Intent(requireContext(), FilePickerActivity::class.java).apply {
+                putExtra("skip", FilePickerActivity.FILE_PICKER)
+            })
         }
         view.findViewById<View>(R.id.btnBrowseNas).setOnClickListener {
             startActivity(Intent(requireContext(), FileBrowserActivity::class.java))
@@ -117,6 +120,7 @@ class HomeFragment : Fragment() {
                 val intent = Intent(requireContext(), MPVActivity::class.java).apply {
                     action = Intent.ACTION_VIEW
                     data = Uri.parse(uri)
+                    putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
                 }
                 startActivity(intent)
             }
@@ -125,6 +129,7 @@ class HomeFragment : Fragment() {
                 val intent = Intent(requireContext(), MPVActivity::class.java).apply {
                     action = Intent.ACTION_VIEW
                     data = Uri.parse(item.path)
+                    putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
                 }
                 startActivity(intent)
             }
@@ -161,6 +166,7 @@ class HomeFragment : Fragment() {
         val intent = Intent(requireContext(), MPVActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = Uri.parse(item.uri)
+            putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
         }
         startActivity(intent)
     }

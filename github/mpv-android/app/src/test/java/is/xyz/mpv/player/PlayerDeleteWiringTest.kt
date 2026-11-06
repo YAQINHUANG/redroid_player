@@ -256,7 +256,10 @@ class PlayerDeleteWiringTest {
         val beginBlock = source.substringAfter("private fun beginCurrentDelete")
             .substringBefore("private suspend fun preparePlayerForDelete")
 
-        assertTrue(beginBlock.contains("currentFilepath != target.origin.uri"))
+        val identityGuard = beginBlock.indexOf("currentFilepath != target.playbackUri")
+        assertTrue(identityGuard >= 0)
+        assertTrue(identityGuard < beginBlock.indexOf("deleteCoordinator.confirm(snapshot)"))
+        assertTrue(beginBlock.contains("uri = target.playbackUri"))
     }
 
     @Test
