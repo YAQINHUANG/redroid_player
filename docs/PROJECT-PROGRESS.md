@@ -6,17 +6,15 @@
 **修订历史:**
 
 - V1–V336 (截至 2026-10-29): 合并压缩早期变更，覆盖 Activity/Host/Native、S3–S8、归档与恢复、依赖来源、Core V9/acquire03 控制、Core08 和 Android acquire03 有限结果；各阶段结论仍按正文历史检查点的原时点解释。
-- V337–V338 (2026-10-30): 合并阶段网页审核/Web C 安全边界、Source proof 01–03 跨运行结论，以及 Core R5-A 五项和 Android 观察 04/05 的有限结果；区分复核、单项控制与生产来源状态，保留生产 Freeze、Candidate/RC/Final 和交付阻断。
-- V339 (2026-10-30): 记录 Core R5-A 有限接纳、R5-B 测试专用静态窗口与 Native 截止依赖，以及 Android 来源闭合阶段 Web A 裁决和 Web B 待审状态；生产来源、Candidate/RC/Final 与整体交付仍阻断。
-- V340 (2026-10-30): 归档 Core R5-B Windows 控制组 v2 与控制专用结果、资源门及后续执行顺序；更新 Android 来源闭合阶段 Web B/C 裁决、Local V7 复审门和交付阻断。
-- V341 (2026-10-30): 记录 R5-B prepare 运输前资源拒绝与 marker 消费、V5 静态闭窗独立审核 0C/0R；更新 Android V7 合同审核、新 04 候选及 Web A 阶段输出待阅，C5 与整体交付仍未就绪。
-- V342 (2026-10-30): 纠正当前根仓快照时间并更新到第35节；记录 Core R5-B 控制组部分执行及许可过期、Android Web A/C5/S1 有限接纳和 XML 未运行边界、Issue #31 与设备/交付阻断。
+- V337–V342 (2026-10-30): 合并阶段网页审核与 Web C 安全边界、Source proof 01–03、Core R5-A/R5-B 有限结果、Android 来源闭合及 V7/C5/S1 状态和设备/交付阻断；正文保留各原时点检查点与证据。
 - V343–V344 (2026-11-06): 合并记录 Android S1 派生输入、S2/S3 静态接纳、8项纯 Python 接纳及其非 Gradle 边界，以及 Core R5-B 有限 Native 结果；各项详细证据保留在第36节，Gradle/STRICT/双 VM 与 Candidate/RC/Final 仍未完成。
 - V345 (2026-11-06): 新增第37节和V3检查点；记录Core11/12有限Host结果及HOST-EXIT-R1关闭、Android S4排序/资源/phase1证据、仍未关闭的Host与Android门，明确新的文档写入闭窗。
 - V346 (2026-11-06): 新增第38节和V4检查点；记录 Core13 工具能力结果、Core14 ASan/UBSan 构建与行为前失败、Android S4 run04/run05 失败边界及当前恢复点，Candidate/RC/Final 与整体交付仍阻断。
 - V347 (2026-11-06): 新增第39节和当前 x86_64 Debug 测试候选说明；记录当前 Native 重编、定向 QA 与静态审查结果、设备及网页复审阻断，Candidate/RC/Final 与整体交付仍未通过。
+- V348 (2026-11-06): 新增第40节并更新当前导航；记录5556候选安装和基础播放、拖动seek、Home选播实测，说明5551仍在传输、性能专窗与NAS/网页/RC/Final门未完成，整体交付保持阻断。
+- V349 (2026-11-06): 新增第41节并更新当前导航；记录 v8050 两端安装、两项局部修复、定向验证和有限设备/NAS实测，保留性能、网页及其他最终门未完成的边界。
 
-## 第24节V331写入时点检查点（历史快照；V332写入时点见第25节；当前状态见第39节）
+## 第24节V331写入时点检查点（历史快照；V332写入时点见第25节；当前状态见第41节）
 
 - Archive open-cancel 已完成局部 Host RED→GREEN：新 4 项与完整 Host 17 段通过，作者外审核 0R、Root `PASS_LIMITED`。Local URI 同两方法 RED→GREEN，Activity19+Wiring23 共42全绿；完整 QA 为178类/1263独立方法，0F/E/Skip，同源后验通过，作者外审核0R、Root `PASS_LIMITED`。
 - Core S1 的53步有限构建实际来自 owned `-05`；新 R04 裁决修正路径，不追认旧 `-03/-04` 授权或失败。Core 业务行为仍未测。
@@ -773,14 +771,40 @@ Root 已完成 S6/T02 有限本地软件接纳。GATED_CANDIDATE_SHA=NOT_CREATED
 - **恢复与交付边界。** Core 元数据修复和私有 Host sanitizer 预备整改仍在静态审查，尚未获准新执行；Core C/G 既有有限接纳不扩大。Root 于约06:00Z提前释放重型窗口。本日未重探5556，历史离线不能作为当前实测；RAR 样例与许可证/有效试用仍缺。无设备/NAS/Git 写或新 APK/Candidate，`GATED_CANDIDATE_SHA=NOT_CREATED`，RC/Final 未完成，整体交付 `BLOCKED`，目标仍 active。
 - **本次文档切片边界。** 仅更新本进度文档并新建V4检查点及本次原始 Git 状态清单；没有新增构建、测试、WSL、资源、设备或 NAS 操作。缓存 Markdownlint、UTF-8/LF、JSON 与哈希核对结果记于 V4。Root 封包前本文件闭窗；后续需 Root 再次开放阶段窗口。
 
-## 39. 当前 x86_64 Debug 软件测试候选（2026-11-06；V347）
+## 39. 当前 x86_64 Debug 软件测试候选（2026-11-06；V347历史写入时点，当前状态见第41节）
 
 本节记录当前软件测试候选，不是 RC、Final 或全项目交付通过。详细包身份、构建与门禁证据见[阶段说明](provenance/delivery-20261106/test-candidate.md)。
 
-- **根仓基线。** 候选产出时分支为 `codex/tl-perf-01-stage1-20260903`，基线 HEAD 为 `f61c4c85ff136da74c97b311d46d36390cf4d0b9`；本次阶段文档未声称 Git 提交或推送已完成。
+- **根仓基线。** 候选构建时分支为 `codex/tl-perf-01-stage1-20260903`、提交基线为 `f61c4c85ff136da74c97b311d46d36390cf4d0b9`；APK还包含当时已审核的产品工作区改动，这些改动随后已纳入 `16b0acad2b7fd09063e36d6e704ebd931ced3db2`。不能将该APK描述为只含基线提交代码。
 - **当前 APK。** 通过既有 WSL/JDK 17 与缓存构建 `:app:assembleDefaultDebug`，39 个 Gradle task、2分39秒、exit 0；Windows 入口因依赖下载停滞后正常停止，不是业务编译失败。产物为 [redroid-player-2026-11-06-test-x86_64.apk](../build_output/redroid-player-2026-11-06-test-x86_64.apk)，`defaultDebug`/x86_64，versionCode 8048、versionName `2026-11-06`，45,390,685 字节，SHA-256 `bb56da6aad143b35b44cfc3f1acf064dc4106754debf695a2358e19da01783ca`。签名与本地 Android Debug 证书匹配。
 - **Native 与包内核对。** 当前 `libplayer.so` 已重新编译，2,327,024 字节，SHA-256 `ce8ecbb7bb435aa4b56c23089243ec7ac725fc632d43b9d8ee7defe3d2fc6d80`；当前 `jniLibs/x86_64/libplayer.so` 与 APK 内同名条目逐字节相同。当前包不含新的 Host seek-completion Core 协议 Android 集成。
 - **定向 QA 与静审。** `:app:testDefaultQaUnitTest` 为 11 类、92 项，0 失败、0 错误、0 跳过，32 个 Gradle task、2分29秒、exit 0；仅属本次定向 JVM/Robolectric 结果。当前五项产品差分的作者外静态审查为 PASS、0 Critical/0 Required，不代表安装、播放或 Native 行为验收。
 - **设备与网页边界。** 对 `100.66.1.2:5556` 仅执行一次 `adb connect`，原始输出为 `failed to connect to 100.66.1.2:5556`，故未安装、启动、读取身份或包信息，也未验证播放、SMB 故障矩阵、性能及真实触控。阶段网页复审受 `【网页交接条件阻断】`：浏览器入口报 kernel assets 路径不存在，恢复与备用入口重试仍同错；未进入网页、未发送 Prompt，也未核验 Project-only memory 或最新 Pro。
 - **缓存清理。** 仅清理旧失败 seed 的12个任务自有重复缓存目录，逻辑回收 `4,759,241,006` 字节；源码快照、失败与子进程日志保留，未压缩 VHDX，详见[清理结果](../tmp/data/delivery-20261106/cleanup-owned-cache-01/result.json)。
 - **阶段门。** `GATED_CANDIDATE_SHA=NOT_CREATED`；RC/Final 未完成；`UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED`（设备外部验收及网页复审均未完成，软件测试候选已产出）。本节记录候选构建与验证时点；后续提交和推送以 Git 历史及交付完成报告为准。
+
+## 40. 当前软件交付阶段实测与未完成门（2026-11-06；V348历史写入时点，当前状态见第41节）
+
+本节更新第39节之后的设备结果。APK构建、92项定向JVM/Robolectric结果和产品差分静态审查沿用第39节原时点证据；本次没有重跑这些项目。完整候选记录见[阶段说明](provenance/delivery-20261106/test-candidate.md)。
+
+- **根仓与候选。** 当时分支为 `codex/tl-perf-01-stage1-20260903`，HEAD/upstream 均为 `16b0acad2b7fd09063e36d6e704ebd931ced3db2`。此前 Root 对12个文件的提交和推送已完成；V348写入时没有新的产品代码变更。当前APK是 versionCode `8048`、versionName `2026-11-06`、`Debug/x86_64`，45,390,685字节，SHA-256 `bb56da6aad143b35b44cfc3f1acf064dc4106754debf695a2358e19da01783ca`；构建以 `f61c4c85ff136da74c97b311d46d36390cf4d0b9` 为提交基线，并包含当时已审核的产品工作区差分；这些差分随后已纳入 `16b0acad2b7fd09063e36d6e704ebd931ced3db2`。
+- **5556设备绑定与安装。** `100.66.1.2:5556` 重开后虽出现 NodeBabyLink `/32` 路由且 TCP 可连，但 ADB CNXN 握手以 EOF 结束；Root 于 `2026-11-06T10:21:51Z` 新鲜 `get-state` 仍为 `offline`。实际经历史别名 `100.89.227.112:5556` 连接；Android ID SHA-256 与原受控主测设备完全一致（`5AFBEA618C64452B9B07FB723F57874342FD4EF615ACC30783B26D4716A9B192`），设备为 Android 13/API 33/x86_64。经分块传输并核对完整APK SHA-256后安装成功，用时11秒；安装前后 UID 均为 `10100`，已安装 `base.apk` 哈希与候选相同。原有 SMB 配置939字节，升级前后哈希相同。传输曾受慢速 DERP(sfo) 和掉线影响，旧失败与半成品均保留；未卸载应用、清数据、强杀用户进程或改网络安全设置。证据见[安装与包回读](../tmp/data/delivery-20261106/current-apk-device-02/install-readback-v1.json)、[网络入口握手](../tmp/data/delivery-20261106/current-apk-device-02/direct-route-cnxn-v2.json)和[传输记录](../tmp/data/delivery-20261106/current-apk-device-02/resume-transfer-v2.json)。
+- **基础播放与Home选播。** Home已成功启动，播放器 PID 为 `5747`。现有90秒、720p样片暂停位置约2.3秒；等待5秒后位置未推进。真实拖动seek至约45秒，恢复播放2秒后暂停于约47.4秒。标准 `reorder-to-front` 将已有Home带到前台后，旧 MPV 为 `STOPPED` 且未 finishing，A90媒体会话保持；单独 `am start` 不作为切回成功证据。随后从Home的 BrowseLocal 明确选择B45，前台播放器 PID仍为 `5747`，显示B标题和45秒时长，确认不是旧A继续播放或把B追加到队列。证据见[Home启动](../tmp/data/delivery-20261106/current-apk-device-02/home-start-artifacts-v1.json)、[拖动seek与恢复暂停](../tmp/data/delivery-20261106/current-apk-device-02/v2close-seek-drag-v1.json)、[暂停位置稳定性](../tmp/data/delivery-20261106/current-apk-device-02/v2close-pause-stability-v1.json)、[Home前台与旧播放状态](../tmp/data/delivery-20261106/current-apk-device-02/a90-home-reorder-v1.json)、[旧播放停止核对](../tmp/data/delivery-20261106/current-apk-device-02/a90-home-stopped-check-v1.json)和[B45显式选播](../tmp/data/delivery-20261106/current-apk-device-02/b45-home-select-pause-v1.json)。
+- **进程与性能证据。** 当前进程映射核对指向本APK中的 `libmpv`/player；已观测日志未命中 FATAL 或 ANR。日志采集、网络错误不等同于应用崩溃。进程指标为 PSS `182340 KB`、RSS `315324 KB`；未重置进程累计 gfxinfo 为806帧、81帧janky（10.05%），50/90/95/99百分位均为32 ms，不能归因到B45样片这段播放，也不是性能通过。独立20秒性能窗口在执行前新鲜状态检查发现 ADB `offline`，因此 `NOT_RUN_NETWORK`；未重置进程、未开始播放窗口。证据见[运行时映射与恢复记录](../tmp/data/delivery-20261106/current-apk-device-02/sequence-recovery-v1.json)、[累计运行指标](../tmp/data/delivery-20261106/current-apk-device-02/b45-runtime-metrics-v1.json)、[性能窗口结果](../tmp/data/delivery-20261106/current-apk-device-02/b45-performance-window-v1.json)和[执行前设备状态](../tmp/data/delivery-20261106/current-apk-device-02/transport-recover-performance-window-v1.json)。
+- **5551独立设备。** 5551为Android 12/API 31、独立Android ID，与5556不是同一设备。本节写入时点，同一APK的分块上传仍为 `RUNNING`，尚未安装或验收；不得记为5551通过。当前上传快照见[5551传输记录](../tmp/data/delivery-20261106/current-apk-device-02/push-5551-candidate-v1.json)。
+- **其余未完成项。** 当前真实NAS浏览、压缩文件和TXT运行验证尚未完成；用户RAR中文密码多卷样例及相应授权材料仍缺，80–100 GB与HWC验证按原计划延期。新的Host seek-completion协议不包含在当前Android包中，不能记为集成通过。正式网页审核仍受 kernel assets 路径错误阻断，未发送Prompt，也未核对当前可用的最新Pro模型。
+- **交付门。** `GATED_CANDIDATE_SHA=NOT_CREATED`；RC/最终集成未完成；`UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED`。5556候选已安装并完成有限的基础播放、暂停、拖动seek与Home显式选播观察，但这些局部结果不代表完整多端交付通过。
+
+## 41. v8050局部修复与当前软件交付状态（2026-11-06；V349）
+
+本节为当前写入时点，详细候选身份、构建、安装及原始设备证据见[候选记录V3](provenance/delivery-20261106/test-candidate.md)。第39/40节及其8048/8049结果保留各自写入时点，不替代本节的8050状态。
+
+- **基线与输入。** 本轮源代码修改前，分支为 `codex/tl-perf-01-stage1-20260903`，HEAD/upstream 均为 `16b0acad2b7fd09063e36d6e704ebd931ced3db2`。在其上形成的六个源/测试文件差分构成8050构建与验证输入；本节写入时尚未提交。Root后续精确提交范围为这六个源/测试文件和本次两份文档，不包含11项既有WIP。前序8048/8049包的原始身份和失败/分块传输证据均保留。
+- **两项局部修复。** 8048真实设备上复现了OSD隐藏时暂停、普通OSD重显后mini缩略图空白，而同一暂停视频进入详情页立刻出现多帧。8049在Activity可见性转换时通知控制层刷新缓存并执行既有填图；真实设备回归显示暂停约4.25秒后唤醒普通OSD，缩略图可见。第二项修复了Browser Transfer刷新策略对EXTRACT目标路径的判断：FileBrowserFragment传入的是目标目录，旧策略只比较其父目录，故Native解压成功后当前目录列表未刷新；现保留同root限制、父目录匹配、终态过滤与MOVE行为，并允许EXTRACT目标目录自身匹配。两项均有作者外独立代码审核，分别为0 Critical、0 Required。
+- **Host QA与构建。** 8050两类定向JVM/Robolectric QA共29项：Browser策略10项、播放器控制19项，0失败、0错误、0跳过；本轮新增6个方法均出现在当前JUnit报告。先前QA执行曾选错 `GRADLE_USER_HOME` 而缺离线模块；恢复既有正确缓存后本轮正式QA成功，没有下载依赖或更改版本。QA用时42.905秒、Debug构建用时30.555秒，外层用时77.115秒、exit 0。该29项是8050本轮集合，不与8048的92项或8049的19项相加冒充独立总用例数。
+- **8050候选身份。** APK为 [redroid-player-2026-11-06-v8050-test-x86_64.apk](../build_output/redroid-player-2026-11-06-v8050-test-x86_64.apk)，`defaultDebug`/x86_64，versionCode `8050`、versionName `2026-11-06`、minSdk `23`、targetSdk `35`，45,391,110字节，SHA-256 `fad54fd79459c6d61f54bf3a491f385acd9a535429d2ae6633f8c7abced0a544`。签名证书仍为 `09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347`；`libplayer.so`未重编，SHA-256仍为 `ce8ecbb7bb435aa4b56c23089243ec7ac725fc632d43b9d8ee7defe3d2fc6d80`。
+- **双端安装。** 5556主测设备与5551独立设备均已安装8050并通过版本、UID、设备身份与已安装 `base.apk` SHA-256回读；两端UID分别为 `10100`、`10094`。5551 Android ID SHA-256为 `5FD18DDE534B4492A0AF4C899CE054C173308326C075D907B851E81C9E4B1E4E`。传输以已审核ZIP复用方式完成，12段拼接的大小和SHA与本地APK相同，只有645,037字节字面量，无重新打包或重签。当前两端已回到Home。8050本轮未取得升级前后配置哈希比对证据；已有根可浏览、SMB实测可用，5551配置元数据/入口保留。5556一次 `run-as` 采集被拒，5551预安装哈希因权限不足未取得。不能声称8050升级前后配置哈希不变。
+- **5556解压刷新与SMB短播。** Home内进入SMB `172` 的 `codex-delivery-20261013`，确认目录与测试归档可见。在新建的空目录 `codex-delivery-20261013/delivery-20261106-02/extract-v8050` 中将该7z原地解压一次，Native返回code 0、committedItems `1`、committedBytes `2,122,580`、residual `0`。没有手动刷新、离开或重进；同一FileBrowser页面的首次轮询就显示新MP4，与归档同屏，Root复核了截图。随后从该页打开新解出的SMB视频，约4.166秒暂停，MediaSession为paused（state `2`），标题 `v2close_90s.mp4`，PID `11577`；唤醒普通OSD后时间线多帧可见，再返回Home。该证据只覆盖短时SMB解压、列表自动刷新、短播与补图，不代表完整90秒播放、性能或实体双指验收。证据见[解压刷新记录](../tmp/data/delivery-20261106/current-apk-device-02/nas-v8050/extract-refresh-v8050-v1.json)、[自动刷新截图](../tmp/data/delivery-20261106/current-apk-device-02/nas-v8050/extract-v8050-auto-refresh-v8050.png)、[SMB短播记录](../tmp/data/delivery-20261106/current-apk-device-02/nas-v8050/smb-playback-v8050-v1.json)、[Home返回核对](../tmp/data/delivery-20261106/current-apk-device-02/nas-v8050/return-home-after-smb-v8050-v2.json)。
+- **5551有限短播。** 8050在5551合成的30秒视频上播放约2.208秒即暂停，MediaSession为state `2`、position约 `2208 ms`，PID `25573`，筛查未发现critical，随后返回Home。此证据只表示短时兼容/读播观察，不能写为30秒完整播放通过。记录见[5551播放与暂停](../tmp/data/delivery-20261106/current-apk-device-02-5551/playback-30s-v8050-v1.json)和[返回Home](../tmp/data/delivery-20261106/current-apk-device-02-5551/return-home-v8050-v1.json)。
+- **性能与其他门。** 8050没有运行专用性能窗口。先前8048的20秒窗口仅为有限观测：183帧、22帧janky（12.02%）、30Hz、P50 22 ms、P90–99 32 ms、PSS `190620 KB`，不得外推为8050性能PASS，详见[8048窗口记录](../tmp/data/delivery-20261106/current-apk-device-02/b45-performance-window-v2.json)。正式网页复审仍受浏览器kernel assets初始化错误（os error 3）阻断，未进入网页、未发Prompt、未核验Project-only memory或最新Pro模型，见[网页预检](../tmp/data/delivery-20261106/browser-extract-refresh-01/web-stage-preflight-v1.json)。用户RAR中文密码多卷样例和许可材料仍缺；TXT、完整压缩/SMB故障与性能矩阵、真实设备双指人工验收未完成；80–100 GB与HWC按原计划延期；新的Host seek-completion Core协议未集成此APK。
+- **阶段门。** `GATED_CANDIDATE_SHA=NOT_CREATED`；RC/最终集成未完成；`UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED`。8050两端安装及本节所列局部修复和实测已确认，但完整软件交付门仍未通过。

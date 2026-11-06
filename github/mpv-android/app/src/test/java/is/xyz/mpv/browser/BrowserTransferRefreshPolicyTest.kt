@@ -10,6 +10,79 @@ import org.junit.Test
 class BrowserTransferRefreshPolicyTest {
 
     @Test
+    fun `extract terminal states refresh the destination directory once`() {
+        for (state in listOf(TaskState.COMPLETED, TaskState.FAILED, TaskState.CANCELED)) {
+            val task = task(
+                type = FileOperationType.EXTRACT,
+                srcRootId = 1L,
+                srcPath = "source/archive.zip",
+                dstRootId = 2L,
+                dstPath = "/Movies/extract/",
+                state = state
+            )
+
+            assertTrue("解压终态必须刷新当前目标目录：$state",
+                BrowserTransferRefreshPolicy.shouldRefresh(
+                    previousState = TaskState.RUNNING,
+                    task = task,
+                    currentRootId = 2L,
+                    currentPath = "Movies/extract"
+                ))
+            assertFalse("同一终态通知不得重复刷新：$state",
+                BrowserTransferRefreshPolicy.shouldRefresh(
+                    previousState = state,
+                    task = task,
+                    currentRootId = 2L,
+                    currentPath = "Movies/extract"
+                ))
+        }
+    }
+
+    @Test
+    fun `extract completion preserves destination parent refresh`() {
+        val task = task(
+            type = FileOperationType.EXTRACT,
+            srcRootId = 1L,
+            srcPath = "source/archive.zip",
+            dstRootId = 2L,
+            dstPath = "/Movies/extract/",
+            state = TaskState.COMPLETED
+        )
+
+        assertTrue(BrowserTransferRefreshPolicy.shouldRefresh(
+            previousState = TaskState.RUNNING,
+            task = task,
+            currentRootId = 2L,
+            currentPath = "/Movies/"
+        ))
+    }
+
+    @Test
+    fun `extract completion does not refresh another directory or root`() {
+        val task = task(
+            type = FileOperationType.EXTRACT,
+            srcRootId = 1L,
+            srcPath = "source/archive.zip",
+            dstRootId = 2L,
+            dstPath = "/Movies/extract/",
+            state = TaskState.COMPLETED
+        )
+
+        assertFalse(BrowserTransferRefreshPolicy.shouldRefresh(
+            previousState = TaskState.RUNNING,
+            task = task,
+            currentRootId = 2L,
+            currentPath = "Other"
+        ))
+        assertFalse(BrowserTransferRefreshPolicy.shouldRefresh(
+            previousState = TaskState.RUNNING,
+            task = task,
+            currentRootId = 1L,
+            currentPath = "Movies/extract"
+        ))
+    }
+
+    @Test
     fun `copy completion refreshes its current destination folder`() {
         val task = task(
             type = FileOperationType.COPY,

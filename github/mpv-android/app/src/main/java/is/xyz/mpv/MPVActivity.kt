@@ -2184,6 +2184,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun applyControlPresentation(forceHidden: Boolean = false) {
+        val filmstripWasVisible = binding.timelineMiniStrip.visibility == View.VISIBLE ||
+            binding.timelineDetailRoot.visibility == View.VISIBLE
         val visible = !forceHidden && controlsDisplayRequested && controlPresentationAllowed()
         val normal = visible && !detailPanelSelected
         binding.topBar.visibility = if (normal) View.VISIBLE else View.GONE
@@ -2199,6 +2201,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         binding.timelineDetailRoot.alpha = 1f
         binding.statsTextView.visibility = if (normal && statsFPS) View.VISIBLE else View.GONE
         if (visible && detailPanelSelected) binding.timelineDetailRoot.bringToFront()
+        val filmstripVisible = binding.timelineMiniStrip.visibility == View.VISIBLE ||
+            binding.timelineDetailRoot.visibility == View.VISIBLE
+        if (!filmstripWasVisible && filmstripVisible) timelineController?.onFilmstripShown()
     }
 
     private fun clearControlInput() {

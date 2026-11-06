@@ -42,6 +42,108 @@ import org.robolectric.annotation.Config
 class PlayerControlTouchRoutingTest {
 
     @Test
+    fun pausedFilmstrip_hiddenToVisible_fillsCurrentAndAdjacent_withoutRepeatedShowWork() {
+        for (detail in listOf(false, true)) {
+            PlayerControlHarness().use { f ->
+                f.show()
+                if (detail) f.openDetail()
+                f.hide()
+                f.paused = true
+                assertEquals("隐藏暂停起点应为冷缓存", 0, f.cache.size())
+                val refreshes = f.controller.slotRefreshCountForTest
+                val model = f.controller.model
+
+                f.show()
+                if (detail) f.assertDetail() else f.assertNormal()
+                assertEquals("真实显隐入口必须刷新缓存槽", refreshes + 1, f.controller.slotRefreshCountForTest)
+                assertEquals("暂停唤醒必须调度当前帧", 1, f.idleTasks.size)
+                f.show()
+                assertEquals("已显示的重复 show 不得重新扫描槽", refreshes + 1, f.controller.slotRefreshCountForTest)
+                assertEquals("重复 show 不得重复调度抓帧", 1, f.idleTasks.size)
+
+                f.idleTasks.removeFirst().invoke()
+                f.flush()
+                f.executor.runAll()
+                f.flush()
+                assertEquals("必须执行真实当前帧路径", 1, f.grabs)
+                assertTrue("必须执行既有邻槽 worker 路径", f.decodes > 0)
+                assertTrue("当前帧和邻槽结果必须写入缓存", f.cache.size() > 1)
+                assertTrue("可见条带必须实际收到图", (if (detail) f.binding.timelineDetailStrip
+                    else f.binding.timelineMiniStrip).slotBitmapCountForTest() > 0)
+                assertTrue("补图不得走主播放器 seek", f.commands.isEmpty())
+                assertTrue("显隐恢复应保留当前模型", model === f.controller.model)
+            }
+        }
+    }
+
+    @Test
+    fun pausedFilmstrip_showRefreshesExistingCache_withoutNewGrabOrDecode() {
+        PlayerControlHarness().use { f ->
+            f.show()
+            f.paused = true
+            f.controller.maybeScheduleIdleFillForTest()
+            f.idleTasks.removeFirst().invoke()
+            f.flush()
+            f.executor.runAll()
+            f.flush()
+            assertTrue("必须先由真实邻槽路径生成缓存", f.cache.size() > 0)
+            val slot = ThumbnailSlotPlanner(f.binding.root.resources.displayMetrics.density *
+                FilmstripSlotGeometry.DEFAULT_SLOT_WIDTH_DP).plan(f.controller.model, visibleOnly = true)
+                .first { f.cache.get(f.controller.thumbnailKeyForTest(it.timeBucketSec)) != null }
+            val bitmap = f.cache.get(f.controller.thumbnailKeyForTest(slot.timeBucketSec))
+            // 只清 View 的绘制引用，保留真实 Controller 缓存，模拟重新显示时的回显。
+            f.hide()
+            f.binding.timelineMiniStrip.setSlotBitmaps(emptyMap())
+            f.binding.timelineDetailStrip.setSlotBitmaps(emptyMap())
+            val refreshes = f.controller.slotRefreshCountForTest
+            val decodes = f.decodes
+            val grabs = f.grabs
+
+            f.show()
+
+            assertEquals(refreshes + 1, f.controller.slotRefreshCountForTest)
+            assertTrue("显示后应复用原缓存位图", bitmap ===
+                f.binding.timelineMiniStrip.bitmapForSlotForTest(slot.timeBucketSec, slot.tCenter))
+            f.executor.runAll()
+            f.flush()
+            assertEquals(decodes, f.decodes)
+            assertEquals("缓存命中不得再次抓帧", grabs, f.grabs)
+            assertTrue("缓存命中不得重复调度当前帧", f.idleTasks.isEmpty())
+            assertTrue(f.commands.isEmpty())
+        }
+    }
+
+    @Test
+    fun filmstripShown_playingPinchScrubOrOperating_doesNotRefreshGrabDecodeOrSeek() {
+        for (gate in listOf("playing", "pinch", "scrub", "operating")) {
+            PlayerControlHarness().use { f ->
+                f.show()
+                f.hide()
+                f.paused = gate != "playing"
+                when (gate) {
+                    "pinch" -> f.controller.beginDensityGestureForTest()
+                    "scrub" -> f.controller.beginScrubForTest()
+                    "operating" -> TimelineController.setOperatingFlag(true)
+                }
+                f.flush()
+                assertFalse("先确认当前补图门确实关闭：$gate", f.controller.canFillThumbnailsForTest())
+                val refreshes = f.controller.slotRefreshCountForTest
+                val commands = f.commands.toList()
+
+                f.show()
+                f.executor.runAll()
+                f.flush()
+
+                assertEquals("门禁期间不得扫描或完整重绑：$gate", refreshes, f.controller.slotRefreshCountForTest)
+                assertTrue("门禁期间不得调度抓帧：$gate", f.idleTasks.isEmpty())
+                assertEquals("门禁期间不得抓帧：$gate", 0, f.grabs)
+                assertEquals("门禁期间不得解码：$gate", 0, f.decodes)
+                assertEquals("显隐不得增加主播放器命令：$gate", commands, f.commands.toList())
+            }
+        }
+    }
+
+    @Test
     fun visibleControlsAndStrip_consumeRealRootTouchWithoutFallingThroughToPlayer() {
         PlayerControlHarness().use { f ->
             f.show()

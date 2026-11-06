@@ -229,6 +229,14 @@ class TimelineController(
         maybeScheduleIdleForPlayheadBucket()
     }
 
+    /** 暂停时重新唤醒胶片条，承接隐藏期间未调度的缓存展示与补图。 */
+    fun onFilmstripShown() {
+        if (!isFilmstripVisible() || !canFillThumbnails()) return
+        refreshSlotsFromCacheOnly()
+        maybeScheduleIdleFill()
+        main.post { maybeSchedulePausedAdjacentFill() }
+    }
+
     fun openDetail() {
         if (!enabled) {
             Toast.makeText(host.context(), R.string.timeline_unavailable, Toast.LENGTH_SHORT).show()
