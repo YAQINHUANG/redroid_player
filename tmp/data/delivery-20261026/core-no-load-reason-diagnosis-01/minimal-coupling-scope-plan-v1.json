@@ -1,0 +1,94 @@
+{
+  "planId": "CORE-S1-NO-LOAD-COUPLING-SCOPE-PLAN-20261026-V1",
+  "revisionHistory": [
+    {
+      "version": "V1",
+      "date": "2026-10-26",
+      "change": "取消自动耦合作用域的风险3补充意图和最小实施计划。"
+    }
+  ],
+  "author": "core_fixture_plan_sol61_xhigh_1026",
+  "status": "INTENT_AND_PLAN_ONLY_PENDING_INDEPENDENT_REVIEW_AND_ROOT_NEW_FREEZE",
+  "parentFreeze": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "proposedSupplement": "C5-CORE-S1-NO-LOAD-COUPLING-SCOPE-20261026-V1",
+  "intent": {
+    "product": "既有seek完成能力：停止并卸载后发起的独立新请求，没有对它生效的取消或closing时，应唯一回复NOT_STARTED/NO_ACTIVE_LOAD且不借旧load身份；活跃请求仍受停止、显式取消和销毁约束。",
+    "evidence": "本目录diagnosis-v1.json及其绑定raw/源码；已匹配STOP END，实际四NONE但CANCEL_REQUESTED。旧播放取消被fresh abort自动继承；不能再改等待或放宽C预期。",
+    "risk": 3,
+    "authority": "新C5技术补充；或Root明确声明等效风险3合同覆盖的窄C4，须作者外独审后冻结。只覆盖plan-v2.json:65 definitionCandidate的自动coupling适用域，core-s1-contract-addendum-v1.json:53取消优先级不变。原Freeze及testOnlyRebind均不授权此runtime变更。"
+  },
+  "contract": {
+    "selected": "仅cmd->def->name精确为nasplayer-seek-settled-v1，且执行时持core权威、playback_initialized=false，抑制本次def.abort_on_playback_end自动OR。其余仍执行原OR；不是把abort->coupled_to_playback赋false。",
+    "preserved": "def literal true、can_abort/exec_async、spawn_thread=false、mp_abort_add/remove、fresh cancel、callback仅wake、closing握手、abort_all、显式abort、teardown/物理根及reason顺序全保；其它命令不改。",
+    "rejected": "删def flag会扩大到所有活跃load；NO_ACTIVE_LOAD前移会压过真实显式cancel；清全局playback_abort或reset本cancel会丢信号；handler后置重新couple增加锁和时点，均非首选。",
+    "limits": "不承诺停止早期initialized仍true时返回NO_ACTIVE_LOAD；传入abort已coupled仍保其语义。on_unload/admission关闭、身份耗尽等仍按原优先级；不把旧取消来源重新命名为用户显式取消。"
+  },
+  "locksAndRaces": [
+    "command.c:5827-5899同一core段读initialized→本次OR→mp_abort_add→handler；async经client.c:1083 dispatch，sync原lock_core。本命令不spawn，不缓存提交时状态；无新dispatch/等待/解core锁。",
+    "STOP早期initialized=true仍原自动耦合；END后false不继承旧信号。START/初始化同core串行，不借未来load；本命令double参数无字符串展开重入，若加入重入点则返审。",
+    "OR保已true输入；公开async实际传talloc_zero，未见可指定pre-coupled输入。其保留由精确OR源码证明，不伪造公开runtime PASS；取消/关闭另需真实运行。",
+    "原abort_lock登记/recheck、abort_all保留。显式abort在R前可无效，R后按client/type/userdata扫描，不过滤coupling；不reset cancel，callback安装补wake。",
+    "R<H、D<S及H/D同client.lock次序不变：D<H拒CLIENT_DESTROYING，H<D由已注册扫描捕获。core下判断不嵌套client/abort锁；原reserved reply保client至唯一send_reply，其后不新增client访问。"
+  ],
+  "implementation": {
+    "runtime": "High单一Native writer仅改owned command.c注册前约5852的本次自动OR条件，保持原注册次数和时点；累计patch仍只原12目标。无公共API、第三方工作树或APP源码修改。",
+    "tests": "Medium仅既有临时mpv_seek_completion_core_test.production-draft.c和本目录控制脚本；复用STOP-END及R/H、D/S真实门，新增无load显式cancel/closing变体；原业务断言不放宽。runner只增必要case ID和固定新receipt验证，不建通用测试框架。",
+    "workflow": "High沿现materializer固定profile/_repair_fixed及source/prefix transition增加唯一repair-no-load-coupling；runner增加对应唯一receipt分支和最小父链复用；所有旧模式和拒绝守卫保留。闭窗/独审后High最后绑定新source-lock。",
+    "formalWriters": "仍原5条正式白名单/12Native目标；正式APP C封窗，只写原获准临时C，不增正式writer。",
+    "order": "独立设计审→Root新Freeze→CreateNew归档→各writer闭窗→作者外代码/来源审→High最终锁→轻控制→新构建Go/新SO独审→各组新Go；Native/锁不并写。"
+  },
+  "buildOptions": {
+    "recommended06": {
+      "rationale": "现有固定repair可复用，新增第三个具名分支，只编command并链接，少于07六依赖重建；仍须完整d58/2f父链与归档校验，不借旧receipt。",
+      "root": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-06/host",
+      "fixedOutputs": "logs/repair-no-load-coupling-v1；logs/no-load-coupling-before-repair-01；logs/materialized-sources-no-load-coupling-v1.json；logs/build-receipt-no-load-coupling-v1.json。任一占用/链接即停，不自动改后缀。",
+      "archive": "首次源/库修改前CreateNew归档当前SO d58、94d receipt、d0c sources、buildLock d36、currentTestLock 2f、实际旧command及12源；本目录另归档旧四assets与临时C。全摘要引用diagnosis.identities，不改原失败/raw/旧receipts。",
+      "lock": "新生产锁结束testOnlyRebind，保原freezeReference为父基线，并强制noLoadCouplingRepair绑定新补充/独审/delta及两历史父锁。以2f为历史还原比较：只删除原测试meta、更新累计patch、helper/runner/必要C记录并加本具名补充，其它配置类型/数组/依赖/12源集合全保；另验证历史2f相对d36仍为原严格两测试差分。",
+      "sources": "固定delta仅command.c，旧3f3f→已审新摘要；旧完整patch+delta必须与新累计patch在同原12基底逐字等价。保完整七源/六依赖及prefix边界，原06仅实际command对象重编和libmpv链接、无meson重配；新sources/build receipt.sourceLockSha256必须等于实际新生产锁，新SO摘要必须不同d58。",
+      "chain": "新receipt绑定94d/d0c/d36/历史2f真实归档，再核原audio及负零完整父链。复用audio校验只加内部固定coupling-parent分支，父库/command取no-load-coupling-before-repair-01，禁当前prefix/src冒父产物或任意path参数。",
+      "go": "新HEAVY Go只准repair-no-load-coupling，绑定新lock/helper/runner/delta/newCommand、固定06、新补充及真实父链；拒testOnlyRebind相关Go字段。行为Go只准新具名receipt及新SO，不能选94d当新库证明。",
+      "budget": "沿既有单repair总900秒/compile600/install120、-j2及工具/完整输入/清退门；首错保现场，六依赖只读复用不重建。"
+    },
+    "alternative07": {
+      "status": "未选择；须Root另冻固定07，不能06失败后自动切换",
+      "root": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-07/host",
+      "extra": "新锁结束重绑、ownedRoots固定07；原prepare/materialize-deps/build完整执行，六依赖重建、06只读。仍需四asset及临时C writer；runner为07新正常receipt精确加分支，不能删原06/0fe5守卫。",
+      "gates": "新07 receipts只认新锁/完整sources/patch/真实新SO。少增量父链，但新增根控件和六依赖CPU/空间成本；沿原全量每步上限，Root另定总预算，不套900秒增量窗。"
+    }
+  },
+  "testsRequired": [
+    {
+      "case": "NO_LOAD真实",
+      "run": "新SO原完整wire-positive100/30/65；同MPContext真实STOP/匹配END后未START直接请求，唯一NOT_STARTED/NO_ACTIVE_LOAD、四NONE、executed0/settled1；原21正例含audio重新跑，不借历史PASS。"
+    },
+    {
+      "case": "ACTIVE及STOP/START",
+      "run": "原lifecycle运行中AF/AR取消与非last销毁，tail-reentry原完整组；active=true自动取消保持，真实stop后拒绝不耗id、再START generation递增/operation连续；不把initialized早期窗口预签NO_ACTIVE_LOAD。"
+    },
+    {
+      "case": "NO_LOAD显式取消",
+      "run": "复用真实R与H门各一变体：先同context匹配STOP END，再提交fresh请求，注册后mpv_abort_async_command，放门后仍CANCEL_REQUESTED优先且四NONE/零queue/唯一reply；另保原R前abort可无效对照。"
+    },
+    {
+      "case": "NO_LOAD closing",
+      "run": "复用非last D/S/H原门，在无load先确认destroying与扫描后才放handler，CLIENT_DESTROYING优先、四NONE/零副作用、reserved退清且另client存活；原active closing两序也重跑。"
+    },
+    {
+      "case": "binding与旧回归",
+      "run": "实际新helper/runner函数：合法新链、错父/2f/归档command/新SO、新锁仍重绑、额外源/配置/prefix差分及旧receipt冒新库均拒；旧audio正常/两历史重绑与负零受影响校验仍保。轻控制仅准备证据。"
+    },
+    {
+      "case": "完整门",
+      "run": "各组Root新Go、原100/30/65和2秒门不增；首错/超时/77/清退UNKNOWN即停。其余六组required/ASan-UAF仍保原硬门，不能据几项冒全矩阵PASS。"
+    }
+  ],
+  "budgetAndRecovery": {
+    "concurrency": "静态Core写窗与Android另一High不同文件可继续；Core构建/行为仅在Root确认单heavy和新资源门后启动，不占用或阻断其现有执行。",
+    "guards": "Win/WSL各>=4GiB及原D/E/VHDX/ext4同卷累计余量门；新Go前重采样。控制总180秒；构建与行为各自独立Go，不自动续期/重试。",
+    "rollback": "失败停止并保06日志/d58归档，不自动恢复部分prefix或冒成功。Root另核无活跃owned后才可精确恢复，保失败现场；不清abort/设备/用户数据。",
+    "unknown": "尚未实施/构建/控制/行为；新hash由闭窗后真实生成，不能预填新SO或用d58/94d代签。无代码、import、运行、网络、设备或Git操作。"
+  },
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "authority": "本计划不授实施或运行"
+}

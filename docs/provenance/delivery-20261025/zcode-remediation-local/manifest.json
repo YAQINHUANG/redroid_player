@@ -1,0 +1,1692 @@
+{
+  "schema": "redroid-local-remediation-evidence-manifest-v1",
+  "date": "2026-10-25",
+  "status": "LIMITED_LOCAL_MILESTONE_ONLY",
+  "reviewFlags": [
+    "LEGACY_STATIC_COMPAT_ACCEPTED_SOURCE_NOT_PROVEN"
+  ],
+  "summary": "仅归档本轮本地整改与裁决的关键文本证据，不代表Candidate、RC、正式Release或设备验收。",
+  "nativeIdentity": {
+    "r0IndependentReview": "docs/provenance/delivery-20261019/r0-local-artifact-review-sol61-xhigh.json",
+    "r0Manifest": "docs/provenance/delivery-20261019/r0-local-delivery-checkpoint-manifest.json",
+    "staticCompatibility": "R0已审固定静态兼容接纳；prefix历史来源仍未证明",
+    "linkInputLibmpvSha256": "24B8C4F3408469C44F459172A0B814A0BB494A720F6EE06CEA4176817CE42E5C",
+    "packagedRuntimeLibmpvSha256": "D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D",
+    "currentDebugLibplayerSha256": "8A2446D96F3F38B7A328034E96D3B0D60063BBE3DD62D3E45B4A5F25265A44B3",
+    "currentQaLibplayerSha256": "903D424D3828FED539D87A830CF75D40622107D8B3F250F4BEC3D9F065B81A35",
+    "use": "仅有限QA/Debug构建身份绑定；当前安装包仍为旧Native，未安装新包；不形成Release来源闭合"
+  },
+  "excluded": [
+    "APK与其他二进制",
+    "截图PNG",
+    "source.zip与源码快照",
+    "缓存目录",
+    "凭据",
+    "重复的中间运行产物"
+  ],
+  "counts": {
+    "fullQaXmlFiles": 178,
+    "fullQaClasses": 178,
+    "fullQaIndependentMethods": 1263,
+    "localUriTestCases": 42,
+    "localUriJunitXmlFiles": 2,
+    "copiedEvidenceFiles": 325
+  },
+  "entries": [
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-cancel-priority-plan-v1.json",
+      "archive": "evidence/zcode-audit/archive-cancel-priority-plan-v1.json",
+      "bytes": 5677
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-cancel-priority-independent-plan-review-v1.json",
+      "archive": "evidence/zcode-audit/archive-cancel-priority-independent-plan-review-v1.json",
+      "bytes": 5072
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-open-cancel-test-source-lock-v1.json",
+      "archive": "evidence/zcode-audit/archive-open-cancel-test-source-lock-v1.json",
+      "bytes": 869
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-production-fix-go-v1.json",
+      "archive": "evidence/zcode-audit/archive-production-fix-go-v1.json",
+      "bytes": 828
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-production-minimal-fix-owned-v1.json",
+      "archive": "evidence/zcode-audit/archive-production-minimal-fix-owned-v1.json",
+      "bytes": 5033
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-green-full-host-go-v1.json",
+      "archive": "evidence/zcode-audit/archive-green-full-host-go-v1.json",
+      "bytes": 1263
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-red-entry-correction-go-v1.json",
+      "archive": "evidence/zcode-audit/archive-red-entry-correction-go-v1.json",
+      "bytes": 742
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-open-cancel-red-first-error-report-v1.json",
+      "archive": "evidence/zcode-audit/archive-open-cancel-red-first-error-report-v1.json",
+      "bytes": 1033
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-open-cancel-red-report-v2.json",
+      "archive": "evidence/zcode-audit/archive-open-cancel-red-report-v2.json",
+      "bytes": 2057
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-open-cancel-green-full-host-report-v1.json",
+      "archive": "evidence/zcode-audit/archive-open-cancel-green-full-host-report-v1.json",
+      "bytes": 4721
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-open-cancel-independent-code-review-v1.json",
+      "archive": "evidence/zcode-audit/archive-open-cancel-independent-code-review-v1.json",
+      "bytes": 7345
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/archive-open-cancel-local-acceptance-v1.json",
+      "archive": "evidence/zcode-audit/archive-open-cancel-local-acceptance-v1.json",
+      "bytes": 876
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-delete-uri-plan-v1.json",
+      "archive": "evidence/zcode-audit/local-delete-uri-plan-v1.json",
+      "bytes": 8045
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-delete-uri-independent-plan-review-v1.json",
+      "archive": "evidence/zcode-audit/local-delete-uri-independent-plan-review-v1.json",
+      "bytes": 4249
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-jvm-red-go-v1.json",
+      "archive": "evidence/zcode-audit/local-uri-jvm-red-go-v1.json",
+      "bytes": 2211
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/local-uri-business-red-report-v1.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/local-uri-business-red-report-v1.json",
+      "bytes": 2414
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-production-fix-go-v1.json",
+      "archive": "evidence/zcode-audit/local-uri-production-fix-go-v1.json",
+      "bytes": 1261
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-production-minimal-fix-owned-v1.json",
+      "archive": "evidence/zcode-audit/local-uri-production-minimal-fix-owned-v1.json",
+      "bytes": 6170
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-test-phase-correction-go-v1.json",
+      "archive": "evidence/zcode-audit/local-uri-test-phase-correction-go-v1.json",
+      "bytes": 1873
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-green-go-v1.json",
+      "archive": "evidence/zcode-audit/local-uri-green-go-v1.json",
+      "bytes": 1369
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-independent-code-review-v3.json",
+      "archive": "evidence/zcode-audit/local-uri-independent-code-review-v3.json",
+      "bytes": 6390
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-root-local-acceptance-v1.json",
+      "archive": "evidence/zcode-audit/local-uri-root-local-acceptance-v1.json",
+      "bytes": 1496
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-first-error-report-v2.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-first-error-report-v2.json",
+      "bytes": 1743
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/local-uri-same-two-green-report-v1.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/local-uri-same-two-green-report-v1.json",
+      "bytes": 805
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/local-uri-green-related-checkpoint-v2.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/local-uri-green-related-checkpoint-v2.json",
+      "bytes": 5805
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/core-output-root-current-adjudication-v1.json",
+      "archive": "evidence/zcode-audit/core-output-root-current-adjudication-v1.json",
+      "bytes": 1869
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/player-core-independent-review-v1.json",
+      "archive": "evidence/zcode-audit/player-core-independent-review-v1.json",
+      "bytes": 13714
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/android-native-build-readiness-v1.json",
+      "archive": "evidence/zcode-audit/android-native-build-readiness-v1.json",
+      "bytes": 10847
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/android-native-rebind-plan-v1.json",
+      "archive": "evidence/zcode-audit/android-native-rebind-plan-v1.json",
+      "bytes": 7984
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/android-native-rebind-independent-plan-review-v1.json",
+      "archive": "evidence/zcode-audit/android-native-rebind-independent-plan-review-v1.json",
+      "bytes": 8725
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/android-native-helper-remediation-go-v1.json",
+      "archive": "evidence/zcode-audit/android-native-helper-remediation-go-v1.json",
+      "bytes": 1539
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/android-native-rebind-helper-independent-code-review-v2.json",
+      "archive": "evidence/zcode-audit/android-native-rebind-helper-independent-code-review-v2.json",
+      "bytes": 8415
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/home-local-launch-plan-v2.json",
+      "archive": "evidence/zcode-audit/home-local-launch-plan-v2.json",
+      "bytes": 3381
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/home-local-launch-independent-plan-review-v2.json",
+      "archive": "evidence/zcode-audit/home-local-launch-independent-plan-review-v2.json",
+      "bytes": 3304
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-next-scopes-freeze-v1.json",
+      "archive": "evidence/zcode-audit/local-next-scopes-freeze-v1.json",
+      "bytes": 5272
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/s8-identity-preparation-plan-v1.json",
+      "archive": "evidence/zcode-audit/s8-identity-preparation-plan-v1.json",
+      "bytes": 5283
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/s8-identity-preparation-independent-plan-review-v1.json",
+      "archive": "evidence/zcode-audit/s8-identity-preparation-independent-plan-review-v1.json",
+      "bytes": 4064
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/browser-selection-finding-triage-v1.json",
+      "archive": "evidence/zcode-audit/browser-selection-finding-triage-v1.json",
+      "bytes": 10890
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/source-read-error-plan-v1.json",
+      "archive": "evidence/zcode-audit/source-read-error-plan-v1.json",
+      "bytes": 5952
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/source-read-error-independent-plan-review-v1.json",
+      "archive": "evidence/zcode-audit/source-read-error-independent-plan-review-v1.json",
+      "bytes": 5688
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/source-read-test-draft-independent-review-v2.json",
+      "archive": "evidence/zcode-audit/source-read-test-draft-independent-review-v2.json",
+      "bytes": 6760
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-test-source-lock-v1.json",
+      "archive": "evidence/source-read-error/source-read-test-source-lock-v1.json",
+      "bytes": 1277
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/root-source-read-red-execution-go-v1.json",
+      "archive": "evidence/source-read-error/root-source-read-red-execution-go-v1.json",
+      "bytes": 1409
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/root-test-promotion-go-v1.json",
+      "archive": "evidence/source-read-error/root-test-promotion-go-v1.json",
+      "bytes": 1747
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/root-execution-path-clarification-v1.json",
+      "archive": "evidence/source-read-error/root-execution-path-clarification-v1.json",
+      "bytes": 1113
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/root-production-fix-go-v1.json",
+      "archive": "evidence/source-read-error/root-production-fix-go-v1.json",
+      "bytes": 1774
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-real-red-report-v1.json",
+      "archive": "evidence/source-read-error/source-read-real-red-report-v1.json",
+      "bytes": 2682
+    },
+    {
+      "source": "tmp/data/delivery-20261025/home-launch-tests/formal-test-promotion-binding-v1.json",
+      "archive": "evidence/home-launch-tests/formal-test-promotion-binding-v1.json",
+      "bytes": 2038
+    },
+    {
+      "source": "tmp/data/delivery-20261025/home-launch-tests/root-test-promotion-go-v1.json",
+      "archive": "evidence/home-launch-tests/root-test-promotion-go-v1.json",
+      "bytes": 1322
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/root-identity-profile-production-go-v1.json",
+      "archive": "evidence/android-native-rebind/root-identity-profile-production-go-v1.json",
+      "bytes": 2294
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/red-01/behavior-results.json",
+      "archive": "evidence/android-native-rebind/tests/red-01/behavior-results.json",
+      "bytes": 9239
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/green-01/behavior-results.json",
+      "archive": "evidence/android-native-rebind/tests/green-01/behavior-results.json",
+      "bytes": 14177
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/helper-green-launcher-report-v1.json",
+      "archive": "evidence/android-native-rebind/tests/helper-green-launcher-report-v1.json",
+      "bytes": 2280
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/launcher-controls-01/launcher-control-results.json",
+      "archive": "evidence/android-native-rebind/tests/launcher-controls-01/launcher-control-results.json",
+      "bytes": 31571
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/red-01-console.log",
+      "archive": "evidence/android-native-rebind/tests/red-01-console.log",
+      "bytes": 287
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/red-01-outer-exit.txt",
+      "archive": "evidence/android-native-rebind/tests/red-01-outer-exit.txt",
+      "bytes": 1
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/green-01-console.log",
+      "archive": "evidence/android-native-rebind/tests/green-01-console.log",
+      "bytes": 4728
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/green-01-outer-exit.txt",
+      "archive": "evidence/android-native-rebind/tests/green-01-outer-exit.txt",
+      "bytes": 1
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/launcher-controls-01-console.log",
+      "archive": "evidence/android-native-rebind/tests/launcher-controls-01-console.log",
+      "bytes": 15285
+    },
+    {
+      "source": "tmp/data/delivery-20261025/android-native-rebind/tests/launcher-controls-01-outer-exit.txt",
+      "archive": "evidence/android-native-rebind/tests/launcher-controls-01-outer-exit.txt",
+      "bytes": 1
+    },
+    {
+      "source": "tmp/data/delivery-20261025/device-identity-preflight-02/result.json",
+      "archive": "evidence/device-identity-preflight-02/result.json",
+      "bytes": 15823
+    },
+    {
+      "source": "tmp/data/delivery-20261025/device-identity-preflight-02/apk-static-signature-identity-v1.json",
+      "archive": "evidence/device-identity-preflight-02/apk-static-signature-identity-v1.json",
+      "bytes": 6373
+    },
+    {
+      "source": "tmp/data/delivery-20261025/device-identity-preflight-02/apk-static-signature-identity-v2.json",
+      "archive": "evidence/device-identity-preflight-02/apk-static-signature-identity-v2.json",
+      "bytes": 10375
+    },
+    {
+      "source": "tmp/data/delivery-20261025/device-identity-preflight-02/apk-static-signature-identity-commands-v1.log",
+      "archive": "evidence/device-identity-preflight-02/apk-static-signature-identity-commands-v1.log",
+      "bytes": 2236
+    },
+    {
+      "source": "tmp/data/delivery-20261025/device-identity-preflight-02/apk-static-signature-identity-commands-v2.log",
+      "archive": "evidence/device-identity-preflight-02/apk-static-signature-identity-commands-v2.log",
+      "bytes": 53276
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/classified-result.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/classified-result.json",
+      "bytes": 723
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/command.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/command.json",
+      "bytes": 1742
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/execution-result.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/execution-result.json",
+      "bytes": 444
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/host.log",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/host.log",
+      "bytes": 106374
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/mirror-after-validation.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/mirror-after-validation.json",
+      "bytes": 29
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/mirror-before-validation.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/mirror-before-validation.json",
+      "bytes": 40
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/original-source-validation.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/original-source-validation.json",
+      "bytes": 29
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/package-binding.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/package-binding.json",
+      "bytes": 327
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/raw-host-exit.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/raw-host-exit.json",
+      "bytes": 59
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/resource-at-execution.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/resource-at-execution.json",
+      "bytes": 222
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/resource-before.json",
+      "archive": "evidence/zcode-audit/open-cancel-red-02/resource-before.json",
+      "bytes": 223
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/execution-result.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/execution-result.json",
+      "bytes": 369
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/full-classified-result.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/full-classified-result.json",
+      "bytes": 808
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/full-command.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/full-command.json",
+      "bytes": 1724
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/full-host.log",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/full-host.log",
+      "bytes": 126742
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/full-raw-host-exit.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/full-raw-host-exit.json",
+      "bytes": 128
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/full-resource.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/full-resource.json",
+      "bytes": 224
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/mirror-after-validation.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/mirror-after-validation.json",
+      "bytes": 29
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/mirror-before-validation.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/mirror-before-validation.json",
+      "bytes": 40
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/original-source-validation.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/original-source-validation.json",
+      "bytes": 29
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/package-binding.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/package-binding.json",
+      "bytes": 327
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/resource-at-execution.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/resource-at-execution.json",
+      "bytes": 224
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/resource-before.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/resource-before.json",
+      "bytes": 224
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/targeted-classified-result.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/targeted-classified-result.json",
+      "bytes": 322
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/targeted-command.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/targeted-command.json",
+      "bytes": 1763
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/targeted-host.log",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/targeted-host.log",
+      "bytes": 110288
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/targeted-raw-host-exit.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/targeted-raw-host-exit.json",
+      "bytes": 128
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/targeted-resource.json",
+      "archive": "evidence/zcode-audit/open-cancel-green-01/targeted-resource.json",
+      "bytes": 224
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/execution-result.json",
+      "archive": "evidence/source-read-error/source-read-red-02/execution-result.json",
+      "bytes": 720
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/mirror-after-validation.json",
+      "archive": "evidence/source-read-error/source-read-red-02/mirror-after-validation.json",
+      "bytes": 29
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/mirror-before-validation.json",
+      "archive": "evidence/source-read-error/source-read-red-02/mirror-before-validation.json",
+      "bytes": 40
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/original-source-validation.json",
+      "archive": "evidence/source-read-error/source-read-red-02/original-source-validation.json",
+      "bytes": 29
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/package-binding.json",
+      "archive": "evidence/source-read-error/source-read-red-02/package-binding.json",
+      "bytes": 327
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/resource-at-execution.json",
+      "archive": "evidence/source-read-error/source-read-red-02/resource-at-execution.json",
+      "bytes": 223
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/resource-before.json",
+      "archive": "evidence/source-read-error/source-read-red-02/resource-before.json",
+      "bytes": 223
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/targeted-classified-result.json",
+      "archive": "evidence/source-read-error/source-read-red-02/targeted-classified-result.json",
+      "bytes": 879
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/targeted-command.json",
+      "archive": "evidence/source-read-error/source-read-red-02/targeted-command.json",
+      "bytes": 1803
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/targeted-host.log",
+      "archive": "evidence/source-read-error/source-read-red-02/targeted-host.log",
+      "bytes": 112407
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/targeted-raw-host-exit.json",
+      "archive": "evidence/source-read-error/source-read-red-02/targeted-raw-host-exit.json",
+      "bytes": 149
+    },
+    {
+      "source": "tmp/data/delivery-20261025/source-read-error/source-read-red-02/targeted-resource.json",
+      "archive": "evidence/source-read-error/source-read-red-02/targeted-resource.json",
+      "bytes": 223
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-04/command.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-04/command.json",
+      "bytes": 2926
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-04/failures.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-04/failures.json",
+      "bytes": 2253
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-04/gradle.log",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-04/gradle.log",
+      "bytes": 1043802
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-04/original-source-validation.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-04/original-source-validation.json",
+      "bytes": 24
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-04/package-binding.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-04/package-binding.json",
+      "bytes": 328
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-04/raw-helper-exit.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-04/raw-helper-exit.json",
+      "bytes": 15
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-04/result.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-04/result.json",
+      "bytes": 314
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-red-04/test-identities.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-red-04/test-identities.json",
+      "bytes": 383
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-green-01/command.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-green-01/command.json",
+      "bytes": 2948
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-green-01/failures.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-green-01/failures.json",
+      "bytes": 2
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-green-01/gradle.log",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-green-01/gradle.log",
+      "bytes": 957817
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-green-01/original-source-validation.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-green-01/original-source-validation.json",
+      "bytes": 24
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-green-01/package-binding.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-green-01/package-binding.json",
+      "bytes": 328
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-green-01/raw-helper-exit.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-green-01/raw-helper-exit.json",
+      "bytes": 15
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-green-01/result.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-green-01/result.json",
+      "bytes": 317
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/resolve-green-01/test-identities.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/resolve-green-01/test-identities.json",
+      "bytes": 383
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/command.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/command.json",
+      "bytes": 2803
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/failures.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/failures.json",
+      "bytes": 2
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/original-source-validation.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/original-source-validation.json",
+      "bytes": 24
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/package-binding.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/package-binding.json",
+      "bytes": 328
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/raw-helper-exit.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/raw-helper-exit.json",
+      "bytes": 15
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/result.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/result.json",
+      "bytes": 317
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/test-identities.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/test-identities.json",
+      "bytes": 7580
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/all-class-counts.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/all-class-counts.json",
+      "bytes": 52493
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/command.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/command.json",
+      "bytes": 2621
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/failures.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/failures.json",
+      "bytes": 2
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/original-source-validation.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/original-source-validation.json",
+      "bytes": 24
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/package-binding.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/package-binding.json",
+      "bytes": 328
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/raw-helper-exit.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/raw-helper-exit.json",
+      "bytes": 15
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/result.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/result.json",
+      "bytes": 320
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/test-identities.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/test-identities.json",
+      "bytes": 213569
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/test-results/TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/test-results/TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml",
+      "bytes": 3886
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/test-results/TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/test-results/TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+      "bytes": 3746
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml",
+      "bytes": 685
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml",
+      "bytes": 1292
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml",
+      "bytes": 1115
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveExecutionPayloadTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveExecutionPayloadTest.xml",
+      "bytes": 6281
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveExtractionPlannerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveExtractionPlannerTest.xml",
+      "bytes": 1269
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveManifestParserTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveManifestParserTest.xml",
+      "bytes": 1218
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchivePasswordSecretTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchivePasswordSecretTest.xml",
+      "bytes": 743
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchivePathPolicyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchivePathPolicyTest.xml",
+      "bytes": 719
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchivePreflightControllerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchivePreflightControllerTest.xml",
+      "bytes": 637
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveSafetyLimitsTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveSafetyLimitsTest.xml",
+      "bytes": 596
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveVolumeResolverTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.ArchiveVolumeResolverTest.xml",
+      "bytes": 1024
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.SevenZipSupplyChainContractTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.archive.SevenZipSupplyChainContractTest.xml",
+      "bytes": 1069
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.BaseMPVViewSurfaceWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.BaseMPVViewSurfaceWiringTest.xml",
+      "bytes": 475
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BatchDeleteExecutorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BatchDeleteExecutorTest.xml",
+      "bytes": 759
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserBackNavigationTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserBackNavigationTest.xml",
+      "bytes": 851
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserDeletionRefreshGateTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserDeletionRefreshGateTest.xml",
+      "bytes": 596
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserDirectoryLoadGateTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserDirectoryLoadGateTest.xml",
+      "bytes": 591
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserEntryIconPolicyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserEntryIconPolicyTest.xml",
+      "bytes": 458
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserEntryMetadataTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserEntryMetadataTest.xml",
+      "bytes": 752
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserEntryMetadataWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserEntryMetadataWiringTest.xml",
+      "bytes": 634
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserFolderCountLoaderTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserFolderCountLoaderTest.xml",
+      "bytes": 1295
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserFolderCountRequestTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserFolderCountRequestTest.xml",
+      "bytes": 763
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest.xml",
+      "bytes": 635
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserPlaybackPlannerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserPlaybackPlannerTest.xml",
+      "bytes": 1064
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserPlaybackWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserPlaybackWiringTest.xml",
+      "bytes": 627
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserScrollMemoryTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserScrollMemoryTest.xml",
+      "bytes": 874
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserScrollRestoreWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserScrollRestoreWiringTest.xml",
+      "bytes": 796
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserThumbnailRequestTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserThumbnailRequestTest.xml",
+      "bytes": 900
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest.xml",
+      "bytes": 1379
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserVideoThumbnailLoaderTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.BrowserVideoThumbnailLoaderTest.xml",
+      "bytes": 1038
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml",
+      "bytes": 6536
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml",
+      "bytes": 5629
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest.xml",
+      "bytes": 764
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserFolderCountWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserFolderCountWiringTest.xml",
+      "bytes": 645
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserRefreshWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserRefreshWiringTest.xml",
+      "bytes": 1853
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserSha256WiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.FileBrowserSha256WiringTest.xml",
+      "bytes": 615
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.SearchFilterTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.SearchFilterTest.xml",
+      "bytes": 829
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.SelectionTrackerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.SelectionTrackerTest.xml",
+      "bytes": 1003
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.SortManagerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.browser.SortManagerTest.xml",
+      "bytes": 818
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.data.CredentialMigrationTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.data.CredentialMigrationTest.xml",
+      "bytes": 744
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.data.dao.ManualRecentDaoTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.data.dao.ManualRecentDaoTest.xml",
+      "bytes": 1118
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.data.RecentPlaybackRecorderTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.data.RecentPlaybackRecorderTest.xml",
+      "bytes": 1218
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest.xml",
+      "bytes": 3206
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest.xml",
+      "bytes": 607
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.diagnostics.DiagnosticSnapshotTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.diagnostics.DiagnosticSnapshotTest.xml",
+      "bytes": 1051
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.diagnostics.MediaInfoSectionBuilderTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.diagnostics.MediaInfoSectionBuilderTest.xml",
+      "bytes": 1195
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.ConflictResolverTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.ConflictResolverTest.xml",
+      "bytes": 2348
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileCopyResultTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileCopyResultTest.xml",
+      "bytes": 601
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml",
+      "bytes": 3487
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileOperationManagerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileOperationManagerTest.xml",
+      "bytes": 5934
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileOperationServiceWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileOperationServiceWiringTest.xml",
+      "bytes": 649
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileOperationTaskTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.FileOperationTaskTest.xml",
+      "bytes": 2418
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.TransferListAdapterTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.TransferListAdapterTest.xml",
+      "bytes": 4964
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.TransferRefreshGateTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.TransferRefreshGateTest.xml",
+      "bytes": 918
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.TransferRefreshWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.fileoperation.TransferRefreshWiringTest.xml",
+      "bytes": 502
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.MPVActivityCustomIntentIngressTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.MPVActivityCustomIntentIngressTest.xml",
+      "bytes": 897
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.NotificationButtonReceiverWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.NotificationButtonReceiverWiringTest.xml",
+      "bytes": 493
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.ActivityUiGateTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.ActivityUiGateTest.xml",
+      "bytes": 1089
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.ActivityUiWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.ActivityUiWiringTest.xml",
+      "bytes": 3087
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.AspectOptionsTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.AspectOptionsTest.xml",
+      "bytes": 955
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.AudioTrackPanelPrototypeTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.AudioTrackPanelPrototypeTest.xml",
+      "bytes": 1220
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.BrowserPlaybackIntentWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.BrowserPlaybackIntentWiringTest.xml",
+      "bytes": 1322
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.BrowserReturnPolicyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.BrowserReturnPolicyTest.xml",
+      "bytes": 724
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.BrowserReturnWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.BrowserReturnWiringTest.xml",
+      "bytes": 772
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml",
+      "bytes": 2110
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml",
+      "bytes": 802
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest.xml",
+      "bytes": 765
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.DecodeModePanelTokenTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.DecodeModePanelTokenTest.xml",
+      "bytes": 698
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.ExternalSubtitleMatcherTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.ExternalSubtitleMatcherTest.xml",
+      "bytes": 2668
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.FavoriteControllerConcurrencyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.FavoriteControllerConcurrencyTest.xml",
+      "bytes": 471
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.FavoriteControllerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.FavoriteControllerTest.xml",
+      "bytes": 1071
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.GestureZoneTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.GestureZoneTest.xml",
+      "bytes": 407
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml",
+      "bytes": 3888
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PendingPlaylistStartControllerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PendingPlaylistStartControllerTest.xml",
+      "bytes": 1392
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PendingTrackPreferenceAddTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PendingTrackPreferenceAddTest.xml",
+      "bytes": 749
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml",
+      "bytes": 1151
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml",
+      "bytes": 1061
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackOriginTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackOriginTest.xml",
+      "bytes": 1312
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackResumePolicyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackResumePolicyTest.xml",
+      "bytes": 930
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackTimingPolicyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackTimingPolicyTest.xml",
+      "bytes": 1946
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackTimingWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaybackTimingWiringTest.xml",
+      "bytes": 471
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlayerControlLayoutTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlayerControlLayoutTest.xml",
+      "bytes": 4897
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml",
+      "bytes": 3786
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+      "bytes": 3748
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlayerPanelIndigoTokenTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlayerPanelIndigoTokenTest.xml",
+      "bytes": 721
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaylistDialogIsolationWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaylistDialogIsolationWiringTest.xml",
+      "bytes": 482
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaylistNavigationControllerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.PlaylistNavigationControllerTest.xml",
+      "bytes": 632
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.SeekControllerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.SeekControllerTest.xml",
+      "bytes": 805
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.SpeedPresetsTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.SpeedPresetsTest.xml",
+      "bytes": 744
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.SubtitleOptionsTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.SubtitleOptionsTest.xml",
+      "bytes": 515
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.SubtitlePanelPrototypeTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.SubtitlePanelPrototypeTest.xml",
+      "bytes": 934
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TouchGesturesTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TouchGesturesTest.xml",
+      "bytes": 2113
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceApplierTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceApplierTest.xml",
+      "bytes": 3290
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceFlowTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceFlowTest.xml",
+      "bytes": 478
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceSessionGateTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceSessionGateTest.xml",
+      "bytes": 590
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceStoreTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceStoreTest.xml",
+      "bytes": 3020
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackPreferenceWiringTest.xml",
+      "bytes": 1409
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackRowExternalTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.player.TrackRowExternalTest.xml",
+      "bytes": 533
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.PlayerBackNavigationTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.PlayerBackNavigationTest.xml",
+      "bytes": 781
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.security.SecureWindowLeaseTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.security.SecureWindowLeaseTest.xml",
+      "bytes": 599
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest.xml",
+      "bytes": 737
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.settings.DecodeModeTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.settings.DecodeModeTest.xml",
+      "bytes": 1021
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.settings.PathRedactorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.settings.PathRedactorTest.xml",
+      "bytes": 849
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.settings.SmbRootOrderTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.settings.SmbRootOrderTest.xml",
+      "bytes": 408
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbConfigWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbConfigWiringTest.xml",
+      "bytes": 762
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest.xml",
+      "bytes": 771
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbEntryTypeClassifierTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbEntryTypeClassifierTest.xml",
+      "bytes": 973
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbNativeSafetyWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbNativeSafetyWiringTest.xml",
+      "bytes": 7602
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbPathPolicyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbPathPolicyTest.xml",
+      "bytes": 1173
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRecoveryRegistryTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRecoveryRegistryTest.xml",
+      "bytes": 905
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml",
+      "bytes": 3286
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml",
+      "bytes": 5114
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml",
+      "bytes": 2020
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml",
+      "bytes": 723
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml",
+      "bytes": 4212
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest.xml",
+      "bytes": 3190
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbSafetySourceContractTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbSafetySourceContractTest.xml",
+      "bytes": 1403
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbStableErrorCodeContractTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbStableErrorCodeContractTest.xml",
+      "bytes": 464
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbTotalSizeCalculatorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbTotalSizeCalculatorTest.xml",
+      "bytes": 1513
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbUriBuilderTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.smb.SmbUriBuilderTest.xml",
+      "bytes": 1356
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.SmokeTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.SmokeTest.xml",
+      "bytes": 393
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.SurfaceLifecycleCoordinatorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.SurfaceLifecycleCoordinatorTest.xml",
+      "bytes": 1899
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextCodecTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextCodecTest.xml",
+      "bytes": 1204
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextEditorWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextEditorWiringTest.xml",
+      "bytes": 597
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextFilePolicyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextFilePolicyTest.xml",
+      "bytes": 690
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextNativeWireTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextNativeWireTest.xml",
+      "bytes": 1703
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextReadOnlyChunkerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextReadOnlyChunkerTest.xml",
+      "bytes": 586
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextSaveCoordinatorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextSaveCoordinatorTest.xml",
+      "bytes": 1313
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextSaveOutcomeMapperTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.text.TextSaveOutcomeMapperTest.xml",
+      "bytes": 899
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.FilmstripBitmapFitTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.FilmstripBitmapFitTest.xml",
+      "bytes": 1373
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.FilmstripDrawPlanTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.FilmstripDrawPlanTest.xml",
+      "bytes": 585
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.FilmstripSlotGeometryTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.FilmstripSlotGeometryTest.xml",
+      "bytes": 1656
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest.xml",
+      "bytes": 1722
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest.xml",
+      "bytes": 1839
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.IdleCurrentFrameFillSchedulerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.IdleCurrentFrameFillSchedulerTest.xml",
+      "bytes": 1412
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.MainGrabThumbnailProviderRemovedTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.MainGrabThumbnailProviderRemovedTest.xml",
+      "bytes": 488
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.MpvCommandGateGestureEpochTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.MpvCommandGateGestureEpochTest.xml",
+      "bytes": 928
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest.xml",
+      "bytes": 630
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest.xml",
+      "bytes": 970
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.PausedAdjacentFillSessionTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.PausedAdjacentFillSessionTest.xml",
+      "bytes": 1113
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.PlaybackPositionCacheTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.PlaybackPositionCacheTest.xml",
+      "bytes": 599
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ScrubStateMachineTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ScrubStateMachineTest.xml",
+      "bytes": 889
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ThumbnailCacheKeyTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ThumbnailCacheKeyTest.xml",
+      "bytes": 820
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ThumbnailDiskCacheTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ThumbnailDiskCacheTest.xml",
+      "bytes": 559
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ThumbnailMemoryCacheTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ThumbnailMemoryCacheTest.xml",
+      "bytes": 700
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ThumbnailSlotPlannerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.ThumbnailSlotPlannerTest.xml",
+      "bytes": 710
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineControlChromeDrawTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineControlChromeDrawTest.xml",
+      "bytes": 847
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineControllerRenderModeTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineControllerRenderModeTest.xml",
+      "bytes": 801
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineControllerScrubTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineControllerScrubTest.xml",
+      "bytes": 3082
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineCoordinateModelTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineCoordinateModelTest.xml",
+      "bytes": 2178
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineDegradeTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineDegradeTest.xml",
+      "bytes": 706
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineDensityQuiescenceTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineDensityQuiescenceTest.xml",
+      "bytes": 488
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineDetailLayoutTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineDetailLayoutTest.xml",
+      "bytes": 483
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineGestureLockTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineGestureLockTest.xml",
+      "bytes": 663
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest.xml",
+      "bytes": 2320
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineMetricRegistryTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineMetricRegistryTest.xml",
+      "bytes": 886
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineMetricsTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineMetricsTest.xml",
+      "bytes": 2465
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest.xml",
+      "bytes": 1815
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePausedCacheFillTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePausedCacheFillTest.xml",
+      "bytes": 2357
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest.xml",
+      "bytes": 1444
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePlaybackPerfTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePlaybackPerfTest.xml",
+      "bytes": 1282
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePlayingLookaheadFillTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePlayingLookaheadFillTest.xml",
+      "bytes": 1393
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePlayingPathZeroSideEffectTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelinePlayingPathZeroSideEffectTest.xml",
+      "bytes": 478
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest.xml",
+      "bytes": 771
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineReleaseSafetyWiringTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineReleaseSafetyWiringTest.xml",
+      "bytes": 907
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineRenderModeTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineRenderModeTest.xml",
+      "bytes": 991
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineSeekCoordinatorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineSeekCoordinatorTest.xml",
+      "bytes": 2189
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineStripViewRenderModeTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineStripViewRenderModeTest.xml",
+      "bytes": 1233
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest.xml",
+      "bytes": 2206
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineSurfaceIsolationTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineSurfaceIsolationTest.xml",
+      "bytes": 1559
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineThumbnailKeysTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineThumbnailKeysTest.xml",
+      "bytes": 723
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineThumbSafeFillGateTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineThumbSafeFillGateTest.xml",
+      "bytes": 902
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineTraceTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineTraceTest.xml",
+      "bytes": 442
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest.xml",
+      "bytes": 592
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest.xml",
+      "bytes": 725
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.trash.RecycleBinManagerTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.trash.RecycleBinManagerTest.xml",
+      "bytes": 1302
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest.xml",
+      "bytes": 841
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.trash.RecycleBinTransactionTest.xml",
+      "archive": "evidence/zcode-audit\\local-uri-tests\\full-qa-01\\test-results\\TEST-is.xyz.mpv.trash.RecycleBinTransactionTest.xml",
+      "bytes": 1812
+    },
+    {
+      "source": "tmp/data/delivery-20261024/redroid-test-01/result-v1.json",
+      "archive": "evidence/legacy/redroid-test-01/result-v1.json",
+      "bytes": 11466
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/cache-reuse-verified.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/cache-reuse-verified.json",
+      "bytes": 184
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/source-copy-verified.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/source-copy-verified.json",
+      "bytes": 79
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/mirror-after.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/mirror-after.json",
+      "bytes": 431921
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/phase-green-02/source-original-after.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/phase-green-02/source-original-after.json",
+      "bytes": 442712
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/cache-reuse-verified.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/cache-reuse-verified.json",
+      "bytes": 184
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/source-copy-verified.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/source-copy-verified.json",
+      "bytes": 79
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/mirror-after.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/mirror-after.json",
+      "bytes": 431921
+    },
+    {
+      "source": "tmp/data/delivery-20261025/zcode-audit/local-uri-tests/full-qa-01/source-original-after.json",
+      "archive": "evidence/zcode-audit/local-uri-tests/full-qa-01/source-original-after.json",
+      "bytes": 442712
+    }
+  ],
+  "markdownlint": {
+    "status": "PASS",
+    "engine": "markdownlint 0.41.1 sync API",
+    "sourceScript": "docs/provenance/delivery-20261021/sevenzip-split-stream-local-gate/validation/doc-sync-final/markdownlint-exact-files-v3.mjs",
+    "targets": [
+      "docs/PROJECT-PROGRESS.md",
+      "docs/provenance/delivery-20261025/zcode-remediation-local/README.md"
+    ],
+    "checkedFiles": 2,
+    "issueCount": 0,
+    "tempAndNpmCache": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\document-sync-draft",
+    "perFile": [
+      {
+        "path": "docs/PROJECT-PROGRESS.md",
+        "checked": true,
+        "bytes": 166276,
+        "sourceSha256": "D9E67180215AA19E1CD39EE137A573230B36A9558CAE5DD281FA50A21528568E",
+        "issueCount": 0,
+        "issues": []
+      },
+      {
+        "path": "docs/provenance/delivery-20261025/zcode-remediation-local/README.md",
+        "checked": true,
+        "bytes": 5912,
+        "sourceSha256": "409BDA10D2BFB6A3507416EB9E31877B08203498166C7DC4D59AFB1425F06095",
+        "issueCount": 0,
+        "issues": []
+      }
+    ]
+  }
+}

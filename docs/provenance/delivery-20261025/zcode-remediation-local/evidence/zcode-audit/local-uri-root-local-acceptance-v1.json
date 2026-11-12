@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-LOCAL-URI-LOCAL-ACCEPTANCE-20261025-V1",
+  "freeze": "C5-LOCAL-DELETE-HISTORY-URI-20261025-f61c4c8-V1",
+  "status": "PASS_LIMITED_LOCAL_URI_CODE_AND_JVM_FORMAL_DOCUMENT_SYNC_PENDING",
+  "evidence": ["local-uri-tests/local-uri-green-related-checkpoint-v2.json", "local-uri-independent-code-review-v3.json"],
+  "results": "真实裸路径RED与同两方法GREEN；最终19真实Activity行为+23静态接线共42全绿；同源完整QA178类1263项全绿，原源码/镜像/包/不可变依赖后验通过，作者外0C/0R/0O。",
+  "rootCauseCorrection": "旧准备失败用例并未实际等足3秒；初始!deleteBusy在肯定按钮回调前为真。新增受控失败阶段信号后才等待恢复，保原期限/所有安全断言。ManualExecutor drain仅为夹具调度，不能单独当旧失败根因。",
+  "codeBoundary": "生产仅MPVActivity最小URI/播放身份分离及Recorder入口规范化，原公共parse、确认、媒体代次、释放与回写保护保留。",
+  "remaining": ["稳定不可写能力测试NOT_RUN", "当前新Android Native/APK重绑NOT_RUN", "当前设备与NAS行为NOT_RUN", "Home另范围未修", "候选/RC/最终交付尚未完成"],
+  "gitGate": "等待本轮相关Android构建、剩余整改范围和正式文档，当前未执行提交推送。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "RC": "NOT_COMPLETED",
+  "FINAL_INTEGRATION": "NOT_COMPLETED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

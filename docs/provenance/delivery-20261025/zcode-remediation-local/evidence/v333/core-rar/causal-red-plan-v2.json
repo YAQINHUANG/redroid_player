@@ -1,0 +1,89 @@
+{
+  "recordId": "CORE-S1-CAUSAL-RED-MINIMAL-OBSERVATION-PLAN-20261025-V2",
+  "status": "PLAN_CANDIDATE_PENDING_INDEPENDENT_REVIEW_AND_ROOT_C4_GO",
+  "author": "zcode_player_core_review_sol61_xhigh_1025",
+  "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "revision": "承接暂停v1，不覆盖它；只规划下一次联合观察，不改测试/生产，不执行任何编译、Java、Core或设备操作。",
+  "basis": {
+    "records": ["baseline-execution-summary-01.json", "baseline-run-01-evidence/", "mpv_seek_completion_core_test.baseline-draft.c", "run_baseline_trace_draft.py", "review-core-baseline-draft-v2.json"],
+    "contract": "沿有效Core S1 C5、V1+V2/proof/V3及core-s1-contract-addendum-v1的显式覆盖；不重开已审设计。",
+    "known": "真实基底compile0/trace0约2.16秒，仅证明分离的QQPDE和AF/AR门可达。demux held public_hint=0，联合因果RED仍NOT_READY；本计划不把静态推测升为运行事实。",
+    "sourceReasonForOneExperiment": "基底seeking属性取!restart_complete；video-latency-hacks=yes时首帧入VO队列后可进入READY/restart，不强制等待driver实际draw/flip。原patch的F/R在原锁外真实调用之前持门。因此公开完成提示与原VO调用在途能否重叠值得一次实测，不保证必然可达。",
+    "sourceLocations": ["github/libmpv/player/command.c:1482", "github/libmpv/player/playloop.c:1153", "github/libmpv/player/video.c:1261", "build_assets/mpv_seek_completion/seek-completion-v1.patch:198", "github/libmpv/include/mpv/client.h:1161"]
+  },
+  "falsifiableClaim": {
+    "oldPublicCriterion": "H：同一夹具load中，本轮SEEK之后收到新的PLAYBACK_RESTART，并且只在观察到本轮VO held后新提交的两项公开异步GET成功返回seeking=false、finite time-pos距2秒小于原0.11秒容差。H不是operationId/物理根证明。",
+    "hypothesisUnderTest": "把H当成普通排队请求B已执行并完成、或本轮实际seek的首帧/RESET调用已退的充分条件。测试否定的是这一公开提示推断，不声称当前Android消费者已按此实现，也不要求修改原普通seek使H消失。",
+    "validCounterexample": "同一用例同时具有受控QQP覆盖证明、真实D/E、精确AF或AR held tuple、H在发VO释放R之前真实满足，且随后原调用正常返回/清退、无T/丢失/额外控制。此时B未执行，VO原调用仍在途，H不能授上述完成。",
+    "identityLimit": "B/C只是同一command-list内第1/第2个普通绝对seek的顺序标签。两个Q和一个在它们之后的P在同一demux通道上，结合原queue_seek覆盖语义证明只有最后C槽进入mp_seek；不能将owner/incarnation=0写成生产B/C身份。VO tuple只标本受控场景的实际调用，不签新协议physicalSettled。",
+    "forbiddenRed": "未知新命令、缺符号/ABI/库、编译失败、77、超时、T、属性错误、旧样本、释放后才到达的提示、单纯目标相同、单独QQP或单独VO held，均不是本联合业务RED。"
+  },
+  "singleExecution": {
+    "selection": "新增严格--causal-observation-only测试选择，内部依次CAUSAL_AF、CAUSAL_AR，各最多一次；首个已确认业务反例或夹具错误在清退后停止，未执行的后例如实NOT_RUN。AF无反例但轨迹/清退正常才进入AR，不重跑AF、不调窗。",
+    "libraryAndFixture": "继续使用已绑定-05真实test-only基底149c2c6f...及原64x64/10fps/80帧8秒Y4M，不重建库或53步依赖。沿原config=no、pause=yes、vo=null、ao=null、keep-open=yes、video-latency-hacks=yes，只是Host夹具设置。",
+    "protocolLedger": "在任何arm之前复用capability()读取command-list，单独记录新命令present/absent；已知absent记NOT_IMPLEMENTED，不退出或发送不存在命令。新加的mpv_get_property_async、mpv_request_event都是现有公开ABI符号，缺失按准备失败；不新增libmpv API。",
+    "requestScope": "命令仍由player提交；other只作为本轮观察client，启用SEEK/PLAYBACK_RESTART事件并接收唯一userdata的GET回复。两个client皆由本进程创建、由原生命周期销毁。"
+  },
+  "stateMachine": [
+    {
+      "state": "S0_CLEAN_BOUNDARY",
+      "action": "首次load后，在无arm状态先用原公开seek把暂停位置稳定在2秒。多路收集原trace：本次已观测queued-origin帧须有同tuple的原f且flags2、非drop/非driver-transfer，已观测S reset须有覆盖该cut的原r；位置稳定后排尽两trace及两个client事件队列。保留warmup独立标签，不把全日志初始Q/P拼入后例。",
+      "guard": "只排尽paused夹具当前已观测有限首帧/reset，不要求全VO/未来repeat静默；不能用sleep或空队列代替原返回。额外/残留未闭轨迹无法界定则准备NOT_READY，不能开业务观察。同步position/GET仅允许本无持门阶段和S5之后。"
+    },
+    {
+      "state": "S1_ARM_AND_SUBMIT",
+      "action": "建立caseId和全新GET userdata，清零本例计数；在独立VO socket发精确AF或AR，在demux socket发A。沿原已实测的同一次mpv_command_string(player, 'seek 2 absolute+exact; seek 2 absolute+exact')，不拆成两次异步提交，不插其它控制。该同步调用只用于原command-list入队阶段；进入泵后禁止任何同步命令/GET。",
+      "guard": "本调用原语义只处理连续命令列表，不等实际seek/VO完成；若它在持门链上不能及时返回，原外层预算接管，记夹具失败，不用另一线程补发命令或拉长窗口。"
+    },
+    {
+      "state": "S2_MULTIPLEX_AND_RELEASE_DEMUX",
+      "action": "单一线程用两fd的poll至多10ms，再以timeout=0泵两个client的事件；复用严格trace解析和same_vo_tuple。demux通道必须恰Q(2),Q(2),P(2)，D具有原预期pts/flags；D一到即向该socket发R，不等公开hint，记录实际E。持门和VO状态可交叠，不阻塞读某一socket等另一socket。",
+      "guard": "原QQPD到达上限2秒、原VO到达上限1.2秒均不增。D收到后优先释放，不能消费VO R作为demux R。任何额外Q/P、载入/结束/关闭、畸形包、未知VO allocation或T立即使本例失效。接收时间只表示观察者收包顺序，不伪称跨线程全局发生顺序。"
+    },
+    {
+      "state": "S3_VALIDATE_HELD_AND_SAMPLE",
+      "action": "AF须观察同voId/resetCut/frameId的Q→L→F，F含16|256、frameId非0，且cut来自本例reset；AR须同voId/cut的S→B→R，R含32|256、frameId=0。保留六数值原样且owner/incarnation=0。收到held后至多0.5秒收集；只有本例fresh SEEK→RESTART已到达并且held仍未释放，才向other连续提交一次seeking FLAG与time-pos DOUBLE的mpv_get_property_async。",
+      "guard": "两GET只发一对，不轮询重发、不用cache值；reply_userdata按case/property分配且从未复用，提交返回须>=0。两条reply都须在VO释放前收到，error>=0、name/format/data匹配，值在下一次wait_event前复制。没有并发外部控制，两个读仍只是一段区间观测，不冒原子快照。未见fresh RESTART、无回复或H不满足至0.5秒，立即走释放，结果只是无反例，不能延长持门等提示。"
+    },
+    {
+      "state": "S4_LATCH_OBSERVATION_AND_RELEASE",
+      "action": "在释放前记H和每条reply的接收时刻、当前QQP/D/E事实及精确held tuple。即使H为真也先锁存候选反例，不立即exit。无论是否命中，向VO socket发一次R；D若尚未观测/释放，错误清退时也向已arm的demux socket尽力发一次R。记录每门armed/held/releaseSent状态，不能盲目多发R或下一例再次arm。",
+      "guard": "观察者0.5秒短窗严格在原VO内部2秒预算以内；内部demux5秒不改。任何后续T、传输失败、原返回缺失或清退不明，都将候选反例降为准备失败，不准保留业务RED。"
+    },
+    {
+      "state": "S5_ORIGINAL_RETURN_AND_FINISH",
+      "action": "在原释放后至多2秒收集实际返回：AF同tuple严格d→V→v→K→f，f含2且非1/4；AR同cut真实r。两例都必须有本例D→E且始终仅一个P，并排尽本例异步reply。所有门确认返回后才允许原wait_position(2)作释放后健康对照，它不能补释放前H。AF无反例且全部清退正常才进入AR的全新S0。",
+      "finish": "命中首个有效反例或两例均无反例后，仍调用原destroy(other)、terminate_destroy(player)、关闭两socket对、dlclose；记录这些调用实际返回后才产最终业务判定。没有以局部f/r声称current_frame/driver后续引用或整个VO已静默。"
+    }
+  ],
+  "budgetsAndFailureCleanup": {
+    "unchanged": "原runner total100s、compile30s、behavior65s，run()仍预留2秒进程组清退；内部VO2s/demux5s和原VO acquire1.2s/queue2s/return2s/wait_position6s均不加。0.5秒采样是既有VO2秒内的受控释放点，不是新延时后再重试。",
+    "pumpFairness": "每次轮询各通道/client有限批量排尽，累计超出固定夹具记录容量按准备失败；不得因等待属性停止收T/返回包。原始包逐条带case和观察者单调时刻输出，保留全部非业务事件，不持mpv_event/data指针。",
+    "firstFailure": "首错先保存，禁止后错覆盖。尽力对尚未releaseSent的已arm门各发R一次（未消费的arm后排R也能让原门后来立即放行），不再发arm/seek；有限收集原返回。失败时不无限等待可能阻塞的同步teardown，必要时直接退出，由不改的原run/RunFailure只清自己start_new_session创建的进程组并reap。",
+    "validity": "native T、外层timeout、signal、UNKNOWN_GROUP等均为准备/清退失败，业务RED无效；UNKNOWN保留并阻断下一重任务，不自动重试。观察短窗无回复但释放后正常回返，可记NO_HINT_BEFORE_RELEASE，不等同native gate timeout。"
+  },
+  "resultsAndAcceptance": {
+    "businessRed": "只有validCounterexample全部条件及正常teardown、run清退确认均成立，才记录BUSINESS_RED_LEGACY_HINT_COUNTEREXAMPLE；C在清退后以业务assertion exit1，wrapper保实际1和失败判据，不映射为0。AF先命中则AR=NOT_RUN，不声称完整矩阵完成。",
+    "noCounterexample": "两例均真实到门/原返回/teardown正常但未在释放前满足H，C exit0仅PREPARATION_OBSERVED_NO_COUNTEREXAMPLE，businessRED=NOT_READY，绝不是业务GREEN。释放后才为真的H只做对照。",
+    "fixtureFailure": "77、compile非0、异常/timeout等保原code、firstCause、raw cmd/log与cleanup；没有完整反例证明不得贴BUSINESS_RED。wrapper仅有序读取真实C终态记录作分类，不从命令不存在或非0本身推RED。",
+    "greenBoundary": "本次GREEN只指观察器/原路径控制正常；新协议功能GREEN=NOT_RUN。未来真正新命令仍须按冻结合同证明B=SUPERSEDED_SETTLED/executed=false、不能借C成功，且请求身份/有限根/唯一reply真实成立；本测试不会因为新命令出现就把旧公开hint升级为可靠。",
+    "reviewEvidence": "保每例原QQPDE、VO tuple/所有阶段、fresh SEEK/RESTART、GET submit/error/类型/值/userdata/时间、实际R发送及原返回、能力ledger、teardown与三层退出；能逐条重建释放前谓词。不能只给grep字符串或摘要PASS。"
+  },
+  "futureImplementationAllowlist": {
+    "onlyNewDraftsAfterReviewAndRootGo": ["tmp/data/delivery-20261025/core-s1-resume/mpv_seek_completion_core_test.causal-draft.c", "tmp/data/delivery-20261025/core-s1-resume/run_causal_trace_draft.py"],
+    "cDelta": "从已审baseline草稿复制新文件，原函数/默认协议断言与baseline选择保留；只添严格新选择、现有公开async符号/事件启用和上述小型联合状态机。C注释中文、运行字符串英文，无新依赖/SDK/ABI/库patch。",
+    "wrapperDelta": "复制已审wrapper到新名字，仅固定新draft/新选择/GO动作及上述结果分类；复用正式run()/RunFailure/CreateNew/路径no_links+resolve、owned output/tmp、五必要环境记录和预算，不新增进程控制框架/任意--source/out/library。",
+    "readOnly": "所有app、build_assets、正式docs、原helpers、基底C/wrapper/原证据、第三方仓及-05 src/build/prefix/receipt均不改。未来只在Root精确批准的新-05/tests/<runId>输出，不覆盖旧run；证据回收也须Root准入。"
+  },
+  "executionContractTemplate": {
+    "command": ["/usr/bin/python3", "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/core-s1-resume/run_causal_trace_draft.py", "run", "--go", "<Root新GO绝对路径>", "--run-id", "<唯一新runId>"],
+    "go": {"status": "GO_CORE_S1_CAUSAL_OBSERVATION", "allowedActions": ["compile-causal-trace-test", "run-causal-trace-test"], "binding": "固定-05 ownedRoot、有效freeze、实际新C/wrapper/原runner/source-lock摘要和当前库身份、未过期带时区expiresUtc"},
+    "notAuthorization": "这是未来模板；当前QA由Medium唯一heavy持有，本计划不授写测试或执行。必须另xhigh作者外独审→Root C4/精确新GO→Root调度封窗和单heavy/资源门，才由Medium实现并先静态复审，再一次编译/观察。"
+  },
+  "ifNotReady": {
+    "honestConclusion": "若两门均未出现联合反例，只能说该夹具/固定短窗未复现；不能说公开API已安全，也不能假定必须生产改码。",
+    "nextSingleMinimalObservationProposal": "不在同run重试。按真实缺口另报小差分：仅一次AF联合例，在arm前用既有mpv_observe_property订阅seeking/time-pos，记录本轮SEEK后公开变化通知与GET回复的到达关系，原门/预算/判据不变。这只是区分公开通知与GET可达性的观察，不以通知缓存替换原H，更不保证产RED；仍须Root另准入。若缺口是trace/清退错误，先报告首错，不开展此补充。"
+  },
+  "scopeDelta": "只补既有C5明确要求但尚缺的真实因果RED夹具准备，不引入新产品/公开协议/第13 owned源码或第6正式writer，不动普通seek行为。若实现证明必须改基底库/trace协议/12路径之外或放宽冻结完成语义，停止并列确切差分返审；本v2不隐含授权。Android消费者、timeline UI实时/防卡顿验收、文件/归档/播放和后续设备验证各自保留；不新增RenderNode7/8、HWC或延期长片。",
+  "currentExecution": {"planOnly": true, "independentReview": "PENDING", "compileJavaCoreDevice": "NOT_RUN", "businessRED": "NOT_RUN_NOT_READY", "businessGREEN": "NOT_RUN", "productionTestHelperBuildAssetsFormalDocsGitWrites": 0, "onlyNewArtifact": "tmp/data/delivery-20261025/core-s1-resume/causal-red-plan-v2.json"}
+}

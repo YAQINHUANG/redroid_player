@@ -1,0 +1,26 @@
+{
+  "reviewId": "CORE-S1-NEGATIVE-ZERO-CODE-INDEPENDENT-REVIEW-20261025-V1",
+  "reviewer": "zcode_player_core_review_sol61_xhigh_1025",
+  "authorExternal": true,
+  "status": "STATIC_NO_REQUIRED_BUILD_AND_BEHAVIOR_NOT_RUN",
+  "counts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "C": [], "R": [], "O": [],
+  "inputs": {
+    "archive": "production-before-negative-zero-fix-01/manifest.json及原51bf/1528/4737",
+    "patch": {"bytes": 78015, "sha256": "656ab89f278df25d982d36b3f48c8db260b302aa32f17a4d13695d0c3ffb21bb"},
+    "sourceLock": {"bytes": 32180, "sha256": "a656eef6856efe16689804b45dbf39c5b6f45ae3f6dc042065df347c71875ccd"},
+    "materializer": {"sha256": "4737ff675c3446a3e701229f71e5a7c293b92b0c4133ce0ea79238eca19f67ca", "change": "NONE"}
+  },
+  "actualScope": "实比归档与新patch的12个完整diff段：仅player/command.c变化。再去除seek_node_seconds函数与hunk计数后该段剩余文本完全相同。source-lock仅patches顶层变化，Core patch的实际bytes/SHA与新记录一致；其它11目标、handler、ordinary、FP flags、协议与测试绑定均未变。",
+  "findingClosure": {
+    "location": "production-patch-draft-01/patched/player/command.c:7682-7696；新patch:316起",
+    "evidence": "finite分支静态保障double/uint64_t同宽，memcpy读取原对象位型，以整数绝对位型是否为0识别±0并置全零。原node_map_add返回真实DOUBLE节点，第二次memcpy直接写其u.double_，没有再经浮点实参node_map_add_double或浮点相等判断输出。非零finite位型保留，非finite仍NONE；memcpy避免别名/对齐转换问题。",
+    "callers": "requested与actual仍共用此窄helper；actual原MP_NOPTS排除不改，12字段及原node分配所有权不变。现misc/node.h/.c的node_map_add返回类型与用法一致，无需第13源码或公共API。",
+    "conclusion": "符合已审核的最小修法，静态0R；不把源码判断等同于当前优化器已生成正确机器码或真实wire已GREEN。"
+  },
+  "retainedVerification": "06 owned源及4f2c库仍是修前输入，原负零失败与13P/三NOT_RUN保留。须Root另审补修构建编排并授执行Go后，原优化条件下重编新mpv、绑定新receipt/newSO，再跑原wire-positive与负零位型断言；不得删signbit、放宽容差或借旧receipt签新库。",
+  "execution": {"compile": "NOT_RUN", "repairBuild": "NOT_RUN", "wireBehavior": "NOT_RUN", "fullMatrix": "NOT_READY"},
+  "actions": "仅源码/差分/锁与既有node helper只读审核，新增本review；未改生产、helper、测试、锁或owned源，未编译、Core执行、网络、设备或Git。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

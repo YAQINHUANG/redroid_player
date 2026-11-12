@@ -1,0 +1,21 @@
+{
+  "status": "PASS_18_RELATED_ORIGINAL_CONTROLS",
+  "originalBehaviorMain": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/tests/helper_behavior_green_v1.py",
+  "behaviorRun": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/tests/sort-related-green-01",
+  "behaviorExit": 0,
+  "behaviorCases": 10,
+  "behaviorTestSha256": "e5899039efcc694428a8ee9dbc10b20ab1a63a285fdb43c2c8a38f6d5faa3e52",
+  "originalLauncherMain": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/tests/helper_launcher_controls_v1.py",
+  "launcherRun": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/tests/launcher-02",
+  "launcherExit": 0,
+  "launcherCases": 8,
+  "launcherTestSha256": "bfed8ba569511ebe96733959843018130998d5c961d845c4c13c8ab97a3f859a",
+  "relocationOnly": true,
+  "mainsAssertionsAndBoundariesChanged": false,
+  "helperBinding": {
+    "package_android_source_v1.ps1": "babb6405e7a9104feb1ae7f11480d09d42731cfe2df9ce31346e29b3a4e68f0e",
+    "prepare_android_native_v1.py": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21",
+    "launch_android_native_v1.py": "499ce4048ee9c101f67d443112c0d676dbe68810873cd58dec651cd4c22455bc"
+  },
+  "buildSdkKeyDeviceCalls": 0
+}

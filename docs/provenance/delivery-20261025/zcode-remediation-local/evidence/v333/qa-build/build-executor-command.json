@@ -1,0 +1,17 @@
+{
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "startUtc": "2026-10-25T08:23:03.3477187Z",
+  "argv": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "--exec",
+    "python3",
+    "-B",
+    "-u",
+    "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/launch_android_native_v1.py",
+    "QaSeam",
+    "build"
+  ],
+  "authority": "resume-after-user-pause-go-v1.json"
+}

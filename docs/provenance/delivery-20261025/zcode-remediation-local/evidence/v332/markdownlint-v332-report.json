@@ -1,0 +1,29 @@
+{
+  "engine": "markdownlint 0.41.1 sync API",
+  "packageEntry": "D:/Dev/npm-cache/markdownlint/_npx/3c2a9ea6c4b6e0a2/node_modules/markdownlint/lib/exports-sync.mjs",
+  "configPath": ".markdownlint-cli2.jsonc",
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD060": false
+  },
+  "scope": "explicit modified Markdown files only; no CLI or npm",
+  "checkedFiles": 2,
+  "totalIssues": 0,
+  "perFile": [
+    {
+      "path": "docs/PROJECT-PROGRESS.md",
+      "bytes": 170197,
+      "sourceSha256": "62404D2194A6E861634169C55106CE7408B9B0F85F8FF1D767092D2D3541119E",
+      "issueCount": 0,
+      "issues": []
+    },
+    {
+      "path": "docs/provenance/delivery-20261025/zcode-remediation-local/README-v2.md",
+      "bytes": 5044,
+      "sourceSha256": "165AC7E1E2FB02C45D640F350E490BD8366751DDA7148A968780D90B632873A7",
+      "issueCount": 0,
+      "issues": []
+    }
+  ]
+}

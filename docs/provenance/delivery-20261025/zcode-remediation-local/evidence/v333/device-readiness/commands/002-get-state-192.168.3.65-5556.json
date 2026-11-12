@@ -1,0 +1,18 @@
+{
+  "label": "get-state-192.168.3.65-5556",
+  "command": [
+    "adb.exe",
+    "-s",
+    "192.168.3.65:5556",
+    "get-state"
+  ],
+  "startedUtc": "2026-10-25T08:24:15.1703688+00:00",
+  "endedUtc": "2026-10-25T08:24:15.2147049+00:00",
+  "durationMs": 44.3,
+  "timeoutLimitMs": 12000,
+  "timedOut": false,
+  "launchError": null,
+  "exitCode": 0,
+  "rawStdout": "device\r\n",
+  "rawStderr": ""
+}

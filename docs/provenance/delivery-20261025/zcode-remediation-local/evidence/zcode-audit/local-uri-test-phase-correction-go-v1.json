@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-LOCAL-URI-TEST-PHASE-CORRECTION-GO-20261025-V1",
+  "freeze": "C5-LOCAL-DELETE-HISTORY-URI-20261025-f61c4c8-V1",
+  "evidence": "preparation-diagnostic-01：真实Native受控异常进入1次，命令线程已空闲，异常仍在协程传播；前两次方法仅0.163/0.152秒。旧await初始!deleteBusy可能在肯定按钮回调前已满足。",
+  "testCorrection": "准备失败用例必须先观测该次受控Native失败已实际进入1次，再以deleteBusy=false/IDLE验证恢复。可将await条件强化为prepareFailureCount==1且!deleteBusy；保留原状态、真实文件、历史、恢复pause和零stop断言及原3秒上限。",
+  "observation": "保留本次await入口与失败计数的时序观测，明确是否初始条件就为true；诊断线程栈已存原件，正式测试可移除临时采栈打印但保留受控失败信号与次数断言。不得通过sleep或扩大期限掩盖问题。",
+  "relatedTestScopeSupplement": "仅追加github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerDeleteWiringTest.kt测试路径；其旧target.origin.uri源码形状断言与新raw playbackUri合同不一致。先同19方法一起实际运行该类取得对应静态形状失败，按同等或更强raw身份守卫更新，保持所有其他断言。实际19行为仍是主要证据，不靠字符串代替。",
+  "sequence": "先当前19行为加Wiring定向；真实业务失败立即停。若仅旧字符串形状失败则留原XML并最小更新后新run重测；同源全部通过后连续完整QA并从XML提取相关类，不再等逐步批准。",
+  "unchanged": "生产718e0c3不变；所有快照/确认/释放/取消/回写保护不变；不跳过测试，不计NOT_RUN为PASS。",
+  "singleHeavy": true,
+  "notAuthorized": ["生产修改", "SourceRead测试源提升", "设备/NAS/Git"]
+}

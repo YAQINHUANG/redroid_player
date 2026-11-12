@@ -1,0 +1,55 @@
+{
+  "status": "PASS_FULL_CONSUMER_BOUNDARY_ONLY",
+  "checks": 4,
+  "results": [
+    {
+      "id": "old-native-ordinal-fixture-positive",
+      "accepted": true,
+      "sourceFiles": 48,
+      "fixedPackageRoot": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind",
+      "function": "complete unmodified verify_inputs"
+    },
+    {
+      "id": "old-producer-full-function-real-red",
+      "accepted": false,
+      "expectedReject": true,
+      "traceback": "Traceback (most recent call last):\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/green-01/run_full_consumer_controls_v1.py\", line 38, in <module>\n    f.ns['verify_inputs']();raise RuntimeError('旧producer未被拒绝')\n    ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/prepare_android_native_v1.py\", line 118, in verify_inputs\n    assert paths == sorted(set(paths)) == [row['path'] for row in rows]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+      "firstDiff": {
+        "index": 44,
+        "expected": "github/mpv-android/app/src/main/jni/thumbnail.cpp",
+        "actual": "github/mpv-android/app/src/main/jni/thumbnail_cancel_state.h"
+      },
+      "fixture": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/full-consumer-boundary-01/old-producer-native-48/source/tmp/data/delivery-20261025/android-native-rebind"
+    },
+    {
+      "id": "new-producer-actual-native-directory",
+      "accepted": true,
+      "sourceFiles": 48,
+      "fixedPackageRoot": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind",
+      "fixture": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/full-consumer-boundary-01/new-actual-native-directory/source/tmp/data/delivery-20261025/android-native-rebind",
+      "function": "complete unmodified verify_inputs including helper/source/ZIP binding/external/mirror/cache assertions"
+    },
+    {
+      "id": "new-producer-case-chinese-punctuation",
+      "accepted": true,
+      "sourceFiles": 8,
+      "fixedPackageRoot": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind",
+      "fixture": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/full-consumer-boundary-01/new-case-chinese-punctuation/source/tmp/data/delivery-20261025/android-native-rebind",
+      "function": "complete unmodified verify_inputs including helper/source/ZIP binding/external/mirror/cache assertions"
+    }
+  ],
+  "helperBefore": {
+    "package_android_source_v1.ps1": "babb6405e7a9104feb1ae7f11480d09d42731cfe2df9ce31346e29b3a4e68f0e",
+    "prepare_android_native_v1.py": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21",
+    "launch_android_native_v1.py": "499ce4048ee9c101f67d443112c0d676dbe68810873cd58dec651cd4c22455bc"
+  },
+  "helperAfter": {
+    "package_android_source_v1.ps1": "babb6405e7a9104feb1ae7f11480d09d42731cfe2df9ce31346e29b3a4e68f0e",
+    "prepare_android_native_v1.py": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21",
+    "launch_android_native_v1.py": "499ce4048ee9c101f67d443112c0d676dbe68810873cd58dec651cd4c22455bc"
+  },
+  "functionBodyChanged": false,
+  "relocation": "复用现有fixture，仅ROOT/SOURCE/PROJECT等隔离路径；固定packageRoot/freeze/STAGES及排序/hash/path/assert本体未替换。external/cache为自建小文件并实核，非SDK可用证明。",
+  "sdkOrFullSourceOrPrepareOrBuildOrDeviceCalls": 0,
+  "outerExitCode": 0
+}

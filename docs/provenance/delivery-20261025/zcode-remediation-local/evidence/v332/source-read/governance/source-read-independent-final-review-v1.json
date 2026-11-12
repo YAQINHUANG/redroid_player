@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "SOURCE-READ-INDEPENDENT-FINAL-REVIEW-20261025-V1",
+  "reviewer": "zcode_archive_review_sol61_xhigh_1025",
+  "independence": "非bridge、测试或runner作者；沿执行前0R结论增量核实际GREEN/full与原RED，不重做设计或执行测试。",
+  "verdict": "PASS_BOUNDED_NATIVE_HOST_CODE_AND_ACTUAL_EVIDENCE_ONLY",
+  "counts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "scope": "X-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1",
+  "freeze": "C5-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1",
+  "priorCodeAndRunnerReview": "tmp/data/delivery-20261025/zcode-audit/source-read-green-preexecution-independent-review-v1.json",
+  "bindings": {
+    "production": {"path": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp", "bytes": 86681, "sha256": "a4607d35c6f5ed71d1536beb0b9b7991f313b3201fa167442552919c0470cf2b"},
+    "test": {"path": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp", "bytes": 161710, "sha256": "b112ec1fa56c2626bf414116189dca5d0725b17df7af46753611056f9cc55f18"},
+    "executionHelper": {"path": "tmp/data/delivery-20261025/source-read-error/run_source_read_green_full_v1.py", "bytes": 14434, "sha256": "962b93adb05615be68d6a723aa6851255139607a1199f36a7a755aa84a065710"},
+    "report": {"path": "tmp/data/delivery-20261025/source-read-error/source-read-green-full-report-v1.json", "bytes": 4471, "sha256": "3898228b1418d80e20fd2b6cd87e8eb68f56af535804b8b00e3cfacc62aa01e5"},
+    "targetedLog": {"path": "tmp/data/delivery-20261025/source-read-error/source-read-green-01/targeted-host.log", "bytes": 122281, "sha256": "ba6e36807785558a2c5882b2a3bcb87474e73035e29ee2f9239eb32d7b8686d2"},
+    "fullLog": {"path": "tmp/data/delivery-20261025/source-read-error/source-read-green-01/full-host.log", "bytes": 138951, "sha256": "4de8accdc4759a23977a317905cd668a95aa71467c68eeb384b52a3179a23d04"}
+  },
+  "codeDeltaReview": {
+    "status": "PASS_PRIOR_STATIC_0R_CURRENT_BYTES_UNCHANGED",
+    "evidence": "现a460生产、b112测试及962b runner与执行前独审、Root GO和本次运行报告一致。沿已核RED包ab061到a460的+5/-4：普通callback接入原ArchiveInputError，RAW判据独立为raw_7zip，原CAS首错与callback/stream shared_ptr生命周期、有限partial、COM/RAII、首错→实际取消→密码顺序未改。只有纯RAR S_FALSE允许复位候选的既有取消修复保留。",
+    "dataBoundary": "无新流模型、锁、全局状态、ABI、权限或SDK修改；noReplace、保护对象/卷、提交/回滚及secret处理未改。RAW校验和逻辑跨卷流继续仅由is_raw_7zip_path决定，不由latch存在性决定。"
+  },
+  "redToGreen": {
+    "status": "CONFIRMED_CAUSAL_BOUNDED_REGRESSION",
+    "redRoot": "tmp/data/delivery-20261025/source-read-error/source-read-red-02",
+    "red": "同b112测试、旧ab061生产首ZIP inspect精确initial-source句柄pread一次注入NETWORK7，观察103!=7；其余7例明确NOT_RUN。原32/12/CJK/OpenCancel4先通过，raw child1、outer终态1、无timeout且final guards通过。沿上轮已读原日志与终态保留该失败，不改写旧RED。",
+    "green": "当前a460生产首例同token41177/handle6/source_opens1/source_stats3/offset33251/request131072/actual0/fired1，观察7==7；其余七例在targeted与full均真实运行并通过。",
+    "isolation": "RED与GREEN的1341条路径向量完全相同；逐项行比较仅bridge从86656/ab061变为86681/a460，净增25字节，测试与其余1340输入行完全相同。不是更改测试期待或换样例取得GREEN。"
+  },
+  "stageResults": {
+    "targeted": {
+      "rawExitCode": 0,
+      "timedOut": false,
+      "elapsedSeconds": 28.341031074523926,
+      "formatPass": 32,
+      "authPass": 12,
+      "cjkPass": true,
+      "openCancelPass": 4,
+      "sourceReadPass": 8,
+      "sourceReadInjections": 8,
+      "hostPass": ["archive_inspect"],
+      "caseOrMatrixFails": 0
+    },
+    "full": {
+      "rawExitCode": 0,
+      "timedOut": false,
+      "elapsedSeconds": 61.9699866771698,
+      "formatPass": 32,
+      "authPass": 12,
+      "cjkPass": true,
+      "openCancelPass": 4,
+      "sourceReadPass": 8,
+      "sourceReadInjections": 8,
+      "hostPass": ["archive_smb_io", "archive_transaction", "archive_volume_transaction", "smb_directory_handle_guard", "smb_root_path_guard", "smb_trash_delete", "thumbnail_cancel_state", "smb_stream_generation_session", "thumbnail_headless_native_cancel", "archive_recovery_marker", "archive_qa_seam", "smb_error_mapping", "smb_text_codec", "smb_text_file", "archive_compress", "archive_inspect", "archive_password_security"],
+      "uniqueHostPassCount": 17,
+      "caseOrMatrixFails": 0
+    },
+    "method": "直接从两份原日志重新计数并读取targeted/full-raw-host-exit.json，均与green-full-classified-result.json.stages及汇总报告一致。两阶段原32 FORMAT、12 AUTH、4 OpenCancel的48条PASS行与RED原日志逐字一致。",
+    "rawCoverage": "b112 main:2716-2724依次执行test_raw_input_size_and_cross_volume_read与test_raw_input_boundaries，任一失败立即返回。两阶段archive_inspect成功证明这两组既有RAW断言实际通过；不虚构独立RAW_CASE计数。"
+  },
+  "sourceReadCases": [
+    {"id": "SOURCE-READ-ZIP-INSPECT", "phase": "inspect", "expected": 7, "observed": 7, "token": 41177, "handle": 6, "offset": 33251, "requested": 131072, "actual": 0},
+    {"id": "SOURCE-READ-ZIP-EXTRACT", "phase": "extract", "expected": 7, "observed": 7, "token": 41179, "handle": 6, "offset": 33251, "requested": 131072, "actual": 0},
+    {"id": "SOURCE-READ-RAR5-INSPECT", "phase": "inspect", "expected": 7, "observed": 7, "token": 41181, "handle": 9, "offset": 0, "requested": 7, "actual": 0},
+    {"id": "SOURCE-READ-RAR5-EXTRACT", "phase": "extract", "expected": 7, "observed": 7, "token": 41183, "handle": 9, "offset": 0, "requested": 7, "actual": 0},
+    {"id": "SOURCE-READ-ZIP-PERMISSION", "phase": "inspect", "expected": 2, "observed": 2, "token": 41185, "handle": 6, "offset": 33251, "requested": 131072, "actual": 0},
+    {"id": "SOURCE-READ-ZIP-CANCELED", "phase": "inspect", "expected": 12, "observed": 12, "token": 41187, "handle": 6, "offset": 33251, "requested": 131072, "actual": 0},
+    {"id": "SOURCE-READ-ZIP-NETWORK-THEN-CANCEL", "phase": "inspect", "expected": 7, "observed": 7, "token": 41189, "handle": 6, "offset": 33251, "requested": 131072, "actual": 0, "cancelAfterError": true},
+    {"id": "SOURCE-READ-ZIP-PARTIAL-NETWORK", "phase": "inspect", "expected": 7, "observed": 7, "token": 41191, "handle": 6, "offset": 33251, "requested": 131072, "actual": 1}
+  ],
+  "caseInvariantReadback": {
+    "status": "PASS_BOTH_STAGES",
+    "evidence": "两阶段八项均source_opens1/source_stats3/fired1，注入first_error等于各例原码，mutation0/handles0。普通错误实际0字节；partial唯一实际1字节且小于request131072。NETWORK后cancel例cancel_after_error1仍返回7，非取消NETWORK例返回7，独立后端CANCELED例返回12；不是把所有失败改为取消。",
+    "outputSafety": "六项inspect均entries0/unpacked_bytes0；两项extract均committed_items0/committed_bytes0/residuals0。各PASS还受不变b112测试中的无变更、对象/父目录/卷保护与原字节断言约束；fixture阳性预检后才arm，Bridge/SDK实际Open/pread，无密码或数据保护断言放宽。",
+    "openCancelCountercheck": "原ZIP/RAR5 inspect/extract四OpenCancel仍code12/expected12/fired1，两阶段一致，未用SOURCE_READ改动掩盖原取消退化。"
+  },
+  "inputAndExecutionGuards": {
+    "status": "PASS_ACTUAL_RECORDED_FINAL_GUARDS_AND_ARTIFACT_READBACK",
+    "sourceFiles": 1341,
+    "sourceBytes": 17104207,
+    "sourceBeforeAfterRowsEqual": true,
+    "mirrorBeforeAfterPassed": true,
+    "sourceManifestSha256": "496b328388ca95506c37b44463edc761ebadf06c14d87c0f6db88c8b37e7b9bd",
+    "packageSha256": "39e92921249fda48db8a4aae06c3f1fff98db61eec8b4ccc6a9b06d457047e5d",
+    "sourceLockSha256": "20db3f288affa5f62212fb237dfd7bc53c084dc4df30b8ac98d08cbd8ffe5719",
+    "readback": "源前后向量逐项一致；本轮manifest/ZIP/source-lock实际摘要与package-binding一致，镜像前后原件均真。两command使用同一snapshot、同962b helper，targeted有filter/full无filter，full开始晚于targeted结束。",
+    "resourceSnapshots": "读取四份既有资源样本，Win/WSL内存均高于4GiB、D高于10GiB、owned ext4高于5GiB，Win/WSL heavy均空；未重新查询当前机器资源。",
+    "terminal": "execution-result.json outer0/rawChild0、firstError/guardError/recordError均空、finalGuardsPassed=true、retry=false；分类PASS_TARGETED_AND_FULL_HOST_ONLY、complete=true、failures空。汇总报告result和stageResults与这两原件逐字JSON字段一致。汇总另记录outerToolExit0。",
+    "evidenceLayoutNote": "stage-host-result.json不存在；已审runner将阶段结果写入green-full-classified-result.json.stages并各保存raw-host-exit。本轮按这组实际证据核查，不补造冗余文件或据此增加Required。"
+  },
+  "findings": [],
+  "disposition": {
+    "sourceReadFinding": "本冻结范围内普通ZIP/RAR5 initial-source SDK Open首个pread错误映射，已由同因RED→最小修复→八项真实GREEN及full17支持，可交Root有限接纳Native/Host部分。",
+    "issue29": "保持OPEN；未执行Git代码提交、关闭Issue或其它Git操作。",
+    "notProven": "任意解码中后段READ、多故障任意时序、Android Native/APK内SO、设备、RC及全产品交付不由本报告证明。"
+  },
+  "reviewerActions": "只读代码身份、既有原日志/JSON与输入向量；仅写本报告。未读或审High的S8 Gradle/产品PS改动，未重跑轻量/Host/构建或查询设备、密钥。",
+  "notRun": ["本轮任何测试/重任务", "Android Native/Gradle/APK构建", "设备/NAS操作", "密钥读取", "Git操作"],
+  "onlyWrite": "tmp/data/delivery-20261025/zcode-audit/source-read-independent-final-review-v1.json",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

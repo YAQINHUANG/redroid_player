@@ -1,0 +1,26 @@
+{
+  "reviewId": "CORE-S1-PL09-AUDIO-HANDSHAKE-INDEPENDENT-CODE-REVIEW-20261026-V1",
+  "reviewer": "zcode_player_core_review_sol61_xhigh_1025",
+  "authorExternal": true,
+  "status": "STATIC_NO_REQUIRED_BUILD_AND_BEHAVIOR_NOT_RUN",
+  "counts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "C": [], "R": [], "O": [],
+  "inputs": {
+    "diagnosis": "audio-first-seek-failure-diagnosis-v1.json / c54ba137062c5132ab43d811854e44f3f47445ce9702dfc74a113fc503b1443b",
+    "archive": "production-before-audio-handshake-fix-01原14de/656a/8a7/d442及清单",
+    "patch": {"bytes": 78078, "sha256": "876e78c9080909620f199275b04be02c29407d855503495f5af5c53dbbb83dca"},
+    "intermediateLock": {"bytes": 35161, "sha256": "7818ba5b1752d0762b2f4e14782f247a0406effc0da57a94ff3490133b50d425"},
+    "ownedCommandCandidateSha256": "3f3f38454cbe0e2b0fecf9db8daeaa7bfb7b49fa31ebbd1cde255e91569569b1"
+  },
+  "scopeCheck": "实比分12个完整patch段，仅player/command.c变化；去除本audio bool块及hunk计数后其余command段原文本完全相同。锁仅patches变化，未动其它11目标、PL08/配置回调、协议、普通播放、原seconds修法、测试或helper。",
+  "code": {
+    "location": "production-patch-draft-01/patched/player/command.c:7793-7801",
+    "evidence": "format pending与非消费pts_reset分开读取；maintenance仍同时包含二者和原video reconfig。因此格式握手未真消费前仍不能清candidate/判physical/seal，却不再仅因该握手永久CONFIGURATION_CHANGED。真实PTS reset继续按原success_tail时点粘性失败。其它原因/优先级/consumer均保，未手清flag、加sleep/预热或减少根。",
+    "contract": "已冻proof PL09明确ao_needs_update仅挡seal并等原set_ao消费；PL10才要求真实pts_reset中断。新代码与此一致。PTS getter原为非消费，拆开后在format pending同时存在时读取它也不清状态或改变原音频处理。"
+  },
+  "evidenceBoundary": "实读原raw:78-84，旧entry3结束被正确忽略，新entry4真实START/LOADED后op20返回配置中断；原run缺flag/source记录，具体来源仍UNKNOWN。已证源码缺陷不等于已观察现场调用栈；修后未运行，不预签audio首个/第二个成功。",
+  "next": "静态0R仅关闭这处PL09码修。当前中间锁仍带旧testOnlyRebind，不能运行新生产patch并借958d证明；须Root另审固定audio补修编排，结束该meta并以新currentLock构建新库/新receipt后再真实原wire回归。不改测试、不重建未变六依赖。",
+  "actions": "仅十行增量/必要冻结条款及原失败只读，新增本JSON；未改源码/锁/06库/receipt、未编译、执行、网络、设备或Git。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

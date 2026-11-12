@@ -1,0 +1,18 @@
+{
+  "status": "PASS_HOST_ONLY",
+  "exitCode": 0,
+  "firstError": null,
+  "counts": {
+    "formatPass": 32,
+    "authPass": 12,
+    "openCancelPass": 4,
+    "hostPass": [
+      "archive_inspect"
+    ],
+    "cjkPass": true
+  },
+  "complete": true,
+  "failures": [],
+  "retry": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

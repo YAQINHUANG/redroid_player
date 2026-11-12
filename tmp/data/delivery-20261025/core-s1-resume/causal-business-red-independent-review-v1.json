@@ -1,0 +1,77 @@
+{
+  "reviewId": "CORE-S1-CAUSAL-BUSINESS-RED-INDEPENDENT-REVIEW-20261025-V1",
+  "reviewer": "zcode_archive_review_sol61_xhigh_1025",
+  "authorExternal": true,
+  "status": "CONFIRMED_C5_BUSINESS_RED_AF_COUNTEREXAMPLE_ONLY_0R",
+  "counts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "scope": "接纳既有C5要求的真实基底普通B/C同目标覆盖与VO首帧有限根未退期间的公开提示充分性反例；非新生产协议GREEN或Android消费者回归。",
+  "identity": {
+    "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+    "go": "root-causal-observation-go-v1.json",
+    "runId": "causal-observation-20261025-01",
+    "testSourceSha256": "cf02fff2908f8d58cd82e5b1bd89261cdfc30679f31cb73763b0dd44fbd56630",
+    "wrapperSha256": "30a0dbbea92557b5c3407b336779c858897fea2e3baf28203e9936b2e8c5fd7f",
+    "runnerSha256": "6bb287eea17f65ea9e9b3dac3d35297f2292ec02dc5223c29ec197f6cb032e41",
+    "sourceLockSha256": "0c6a5c6d81be157f9a055c2c7f967f07e90df908fca438cea012b8a2a10ebc5b",
+    "librarySha256": "149c2c6fb327afc668ac68e8d8fb6966f28a4493963fcd97c04fdd51a3865752",
+    "rawLog": "execution-01/causal-observation.log",
+    "rawLogSha256": "212a4f9dc77e7e64ab4435ec66d2e963de00bda6b242302644513488c084914c"
+  },
+  "actualExits": {
+    "compile": 0,
+    "C": 1,
+    "wrapper": 0,
+    "outer": 0,
+    "timedOut": false,
+    "firstCause": null,
+    "secondaryErrors": [],
+    "cleanup": "OWN_GROUP_GONE_REAPED",
+    "meaning": "C1是实际业务断言反例，保留在原causal-observation-exit.json和result.exitCode；wrapper/outer0表示完成证据分类，不将子1改0。compile空log/exit0。原compile30/behavior65/total100与清退2秒未扩。"
+  },
+  "causalProof": [
+    {
+      "step": "ISOLATED_INITIAL_AND_WARMUP",
+      "evidence": "raw先有load vo1/cut11/frame23的SBRr及QLFdVvKf；随后warmup严格单QP、vo1/cut34/frame35的真实reset/queued首帧回返，CAUSAL_BOUNDARY确认后才进入case1。",
+      "meaning": "未把load或旧同目标位置、旧f/r混入本例。已审且本轮前后未改的C会排两client事件并为每案新建fresh状态；样本不从预注册缓存补造。"
+    },
+    {
+      "step": "QUEUED_B_REPLACED_BY_C",
+      "evidence": "S1/S2之后同一demux通道精确Q2/flags1、Q2/flags1、唯一P2/flags1，D2/flags32与E2/flags32各1；原连续command-list和queue_seek绝对槽覆盖语义已静态审核。",
+      "meaning": "B/C仅同一受控command-list的顺序标签；这证明B未进入mp_seek，不能从相同目标或C的执行给B制造生产owner/operationId。跨socket接收顺序不充全局身份。"
+    },
+    {
+      "step": "EXACT_CURRENT_FRAME_HELD",
+      "evidence": "本例新S/B/R/r cut46后，Q→L→F同(vo1,cut46,frame47)，F flags272=16|256，owner/incarnation均0；区别warmup cut34/frame35。",
+      "meaning": "原testhook在draw_frame入口前的锁外门真实hold本次queued-origin首帧路径，不能称局部首帧调用已经退役；不声称driver已经进入内部阻塞，也不提升为生产归属或全VO静默。"
+    },
+    {
+      "step": "FRESH_PUBLIC_HINT_TRUE_BEFORE_RELEASE",
+      "evidence": "case结构seek=true/restart=true，由已审C的本例SEEK→PLAYBACK_RESTART检查后才允许提交GET。原日志other异步reply：userdata1895825410 seeking/error0/FLAG3/value0、userdata1895825411 time-pos/error0/DOUBLE5/value2，均released=0；恰为case1新分配的0x71000002/03。",
+      "heldAt": 3.722471452,
+      "sampleCompleteAt": 3.732779794,
+      "releaseAtRecordedBeforeSuccessfulSend": 3.732841044,
+      "heldToSampleSeconds": 0.010308342,
+      "sampleToReleaseSeconds": 0.00006125,
+      "meaning": "两样本已复制且在0.5秒短窗内、成功发送R之前齐备；H真实为真。releaseAt在send前记录，使该先后判断更保守，不冒driver内部时刻或跨socket原子快照。"
+    },
+    {
+      "step": "ORIGINAL_RETURN_AND_REAL_LIFECYCLE",
+      "evidence": "R后同tuple严格d→V→v→K→f，f flags18含局部free2、非drop1/driver-transfer4；D/E、所有GET及健康position已完成，单reset/queued根检查通过。原日志无T或PREPARATION失败，唯一终态BUSINESS_ASSERTION_LEGACY_HINT_UNSOUND/lifecycleReturned=true位于destroy/terminate/close/dlclose之后。",
+      "meaning": "反例候选未在hold处提前退出，原调用实际恢复返回后才接受；未把f扩成current_frame/driver持有引用或未来repeat已退。原run确认进程组GONE_REAPED，无超时/其它首错，guest及host目标路径有界扫描均无残留。"
+    }
+  ],
+  "crossChecks": "独立从raw log重解析CAUSAL_CASE/TERMINAL，逐字段精确等execution-summary及result；result.process精确等原causal-observation-exit。GO在运行时未过期且绑定本次C/wrapper/原runner/锁/库；preflight与postflight四文件path/bytes/SHA一致、library unchanged。child-environment保owned TMPDIR/TMP/TEMP、私有LD_LIBRARY_PATH及LC_ALL五字段实际映射。",
+  "C": [],
+  "R": [],
+  "O": [],
+  "acceptance": "0R支持Root有限接纳本次AF满足C5的因果业务RED：H为真，但排队B未执行且本例首帧有限调用路径尚未退。该反例足以否定公开H单独充分的假设，不修改普通seek使H消失。",
+  "notAccepted": [
+    "AR按首反例停止，NOT_RUN；不能写两门完整矩阵PASS。",
+    "CAUSAL_PROTOCOL实际NOT_IMPLEMENTED；生产新command/非零owner/settlement、B新协议SUPERSEDED_SETTLED及唯一reply的GREEN仍NOT_RUN。",
+    "原baseline demux-held hint0仍原样保留，不能追认旧基底已经复现本例。",
+    "正常播放不卡顿/时间线性能、Android/JNI/APK、设备及Release/RC均未证明。"
+  ],
+  "performed": "只读已闭窗执行证据、原已审源语义和C5边界，核日志结构/时刻/退出及身份记录；仅写本JSON，未重编/重跑、全库hash、物理cache/资源查询、key/设备/Git或源码/锁修改。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

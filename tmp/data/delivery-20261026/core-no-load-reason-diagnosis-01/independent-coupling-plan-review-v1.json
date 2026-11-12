@@ -1,0 +1,82 @@
+{
+  "reviewId": "CORE-S1-NO-LOAD-COUPLING-RISK3-INDEPENDENT-PLAN-REVIEW-20261026-V1",
+  "reviewer": "core_audio_review_sol61_xhigh_1026",
+  "createdUtc": "2026-10-26T07:24:16.940822+00:00",
+  "status": "PLAN_ADMISSIBLE_STATIC_0R_NEW_RISK3_SCOPE_AND_FREEZE_REQUIRED_BEFORE_WRITES",
+  "counts": {
+    "Critical": 0,
+    "Required": 0,
+    "Optional": 0
+  },
+  "C": [],
+  "R": [],
+  "O": [],
+  "risk": 3,
+  "parentFreeze": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "reviewedPlan": {
+    "path": "minimal-coupling-scope-plan-v1.json",
+    "bytes": 10207,
+    "sha256": "e4b30dc6fb6c5f0074ba0d901fbe12a09a9812392d3872e0512b5d4f93279623",
+    "author": "core_fixture_plan_sol61_xhigh_1026"
+  },
+  "reviewedDiagnosis": {
+    "path": "diagnosis-v1.json",
+    "bytes": 15578,
+    "sha256": "1d28121b147c8114c43ac3a9dc7bf6b20d7f573973f4399ec8e73bb216290b2e"
+  },
+  "scope": "作者外独立技术补充计划审核；只读实际绑定源码、raw、冻结合同和父锁/receipt角色。不是本方案作者自审，不执行实现或验证。",
+  "decision": {
+    "minimalApproachApproved": true,
+    "reason": "只抑制精确新命令在执行时未初始化load情况下的本次def自动OR，保既有耦合和其余取消路径，改动范围小于删def标志、改reason优先级或handler后置重绑；未发现更小且同样保信号的安全方案。",
+    "authority": "必须先由Root建立明确风险3技术范围及新Freeze。可采用计划所列新C5补充，或Root明确记为等效风险3契约覆盖的窄C4；都不能沿原测试重绑或旧风险2自动解释实施。",
+    "freezeOverride": "只覆盖plan-v2 newCommandContract.definitionCandidate中本命令自动coupling的适用域；保def literal true、原closing/cancel/target/耗尽/admission/no-load等顺序和其它原契约。",
+    "implementationBoundary": "本轮不授写。新Freeze后的静态writer可制作本地候选、累计patch与workflow；真实06 src/prefix首次修改必须等计划中的精确repair-no-load-coupling构建Go，不能借writer闭窗提前改06。",
+    "android": "此风险仅Core新范围；Android独立静态/已授权交付不因本风险冻结停工，实际重任务仍共享单heavy门。"
+  },
+  "verifiedFacts": {
+    "observed": "raw88-91匹配entry4 STOP/error0 END先于新submit；返回NOT_STARTED/CANCEL_REQUESTED，operation/generation/accepted/terminal均0，executed0/settled1。旧borrowed-identity错误文案不描述实际失败。21PASS和typed三NOT_RUN只作旧run记录，不是本计划验证。",
+    "sourceBinding": "本地production-patch-draft-01/patched的command.c/loadfile.c/client.c/core.h实际bytes/SHA逐一等于d0c259构建sources receipt；该receipt实际SHA为d0c25989a571e25e8b5d8a8dbca3ade620d0c6f9ec843c945a32f0578992c739。",
+    "commandSha256": "3f3f38454cbe0e2b0fecf9db8daeaa7bfb7b49fa31ebbd1cde255e91569569b1",
+    "cancelChain": "loadfile2097清initialized、2100完成teardown、2103 trigger playback_abort之后2156通知END；1785只有下一次START路径才reset。command5852自动OR后5853注册，mp_abort_add在abort_lock内新建cancel并recheck；已triggered playback信号会立即触发coupled的新cancel。handler7880先closing、7881再cancel，因此变更前CANCEL_REQUESTED符合当前实现及旧冻结技术定义。",
+    "admissionCounterexample": "teardown7633把admission_closed设为!finished || quit || shutting_down；本次正常STOP完成非quit/shutdown时不留admission_closed=true，故计划并非被一个未检查的固定admission优先分支立即否定。其它卸载/关闭窗口仍按原优先级，不承诺统一NO_ACTIVE_LOAD。",
+    "explicitCancelEvidenceLimit": "wire实际调度未调用显式abort/destroy或新START；自动继承链足够解释结果。没有直接trigger trace，不声称观察到了每次取消对象写入或abort_all微观值。",
+    "historicalLabel": "保原businessRED INVALID及失败raw；本次独立判断是产品无load语义与已冻结无条件自动耦合范围冲突，需要风险3契约修订，不能直接照抄该标签免除整改。"
+  },
+  "lockAndCounterexampleReview": [
+    "run_command在client同步lock_core或core dispatch串行执行；本命令spawn_thread=false且唯一参数double，不经过字符串属性展开重入。执行时读取playback_initialized，不缓存API submit时状态，不增解core锁、等待或dispatch。",
+    "只允许精确cmd->def->name==nasplayer-seek-settled-v1且initialized=false时跳过本次自动OR；保原|=语义与传入abort已true值。已有coupled输入仍由原recheck取消，不能赋false。公开async实际talloc_zero，没有公开指定pre-coupled输入；此边界用精确源码证明，不伪造runtime PASS。",
+    "active initialized=true包括STOP早期仍走原OR；停止完成false分支避免继承旧load信号。START/初始化由core排序：先已初始化则原耦合，否则原admission/no-load拒绝，不借未来load。",
+    "mp_abort_add/remove与新fresh cancel、全局abort_list登记仍完整。显式abort在注册前可无效的旧语义保；注册后按client/type/userdata扫描，没有coupling过滤，uncoupled也能真实取消。",
+    "abort_all在mp_abort_recheck_locked中没有coupling条件；真正shutdown与closing仍优先，不准为了NO_ACTIVE_LOAD清全局或请求cancel。",
+    "D<S、R<H及原client.lock closing检查不变：D<H拒CLIENT_DESTROYING；H<D由已登记abort扫描捕获。原reserved reply使client存活到唯一send_reply，之后不新增访问；不引入client/abort锁嵌套。",
+    "未引入公共API、配置flag、来源状态机或通用取消框架。精确命令名判断会限定其它旧命令完全沿原行；改reason优先、删全局flag、reset信号和handler后置再couple的替代方案都扩大语义或增加时序，不更小。"
+  ],
+  "buildAndReceiptReview": {
+    "selected": "优先06唯一第三具名repair-no-load-coupling，固定root及四新输出；07是未选替代方案，不是失败自动fallback。",
+    "parentIdentities": {
+      "librarySha256": "d58ec9023b8f5db5be252f87a4986e412e768ee2174ccfd6c4dda0a79966b1f7",
+      "buildReceiptSha256": "94d114f35b7e7e0212e73212d26d68307e09a1369e3ca347923a7de6878c2176",
+      "sourcesReceiptSha256": "d0c25989a571e25e8b5d8a8dbca3ade620d0c6f9ec843c945a32f0578992c739",
+      "buildLockSha256": "d36a869f0e21bd36c9029a4b117cd2a1619edf5094ea9e45cebed930a542ee9d",
+      "historicalTestLockSha256": "2f48db91ce6d87e07a09413834dd15dbda6276450cf0e5a0e107ae7a9da0faf4"
+    },
+    "testLockTransition": "当前2f48去testOnlyRebind并还原C/runner两条productionInputs后，完整保类型JSON与历史d36完全相等。新runtime锁必须结束该重绑，仅白名单更新新patch/helper/runner/必要C并加noLoadCouplingRepair；原配置、数组和七源/六依赖不准静默变化。",
+    "archive": "真实06写前CreateNew归档d58/94d/d0c/d36/2f、旧command和12源；本地另归档四assets与临时C，不改旧失败/receipts/两历史修复归档。新outputs占用/链接先停，不自动换后缀。",
+    "newBuild": "command唯一delta从3f3f至闭窗已审新摘要；原12基底上旧完整patch+delta与新累计patch逐字等价。七源完整集合/类型/模式与六依赖保，prefix只libmpv允许变；原工具、-j2、900总/600compile/120install和首错/清退保。",
+    "newReceipt": "新sources/build都用实际新生产锁，新SO必须不同d58；行为Go固定新receipt与新SO，拒testOnlyRebind Go字段，不借94d或旧PASS。",
+    "audioParentClosure": "当前94d本身仍指06旧prefix的d58及d36。新库安装后旧prefix已被复用，因此必须按计划增加内部固定coupling-parent验证分支：用no-load-coupling-before-repair-01的真实d58/旧command验证父音频产物，再走原audio-before归档5305及更早负零4f2c链。不能把新prefix/src传给父链冒d58，也不能仅跳过父摘要；不开放任意path/receipt参数。该闭合设计可实施。",
+    "writers": "High单Native/patch/helper/最终锁；Medium仅原临时C、runner最小case/固定receipt与控制；共享Native与锁不并写，闭窗、独审后High最后绑定锁。原正式APP C封窗、五文件正式白名单/12Native目标保。",
+    "recovery": "失败保06及所有首错/部分产物，不自动回滚prefix或补成功receipt。Root无活跃owned后才可按固定归档精确恢复并保失败现场；不升级07、不建通用receipt框架。"
+  },
+  "runtimeAcceptance": {
+    "required": "原完整wire-positive100/30/65真跑；同MPContext匹配STOP END后新请求唯一NO_ACTIVE_LOAD/四NONE/零queue，原21正例重跑。无load注册后显式abort在R/H各变体仍CANCEL_REQUESTED；无load非last closing及D/S/H序仍CLIENT_DESTROYING，reserved清退且另client存活；原active AF/AR取消、多client销毁及tail-reentry stop/reload/unload组真实回归。",
+    "preCoupled": "保持原true的输入由源码OR/固定轻控制边界证明；公开API无法指定时不构造虚假的公开运行证据，也不为此扩大生产API。",
+    "notReduced": "每组另Root新Go；原2秒门、100/30/65、首错/77/owned不明硬停保留。其它required六组与ASan-UAF仍是原矩阵门，不能因本增量0R或一次wire通过记全S1通过。",
+    "lightControls": "仅实际函数验证新固定父链/错父/2f/archive command/newSO、旧receipt冒新库、额外源/配置/prefix及拒重绑；旧audio/历史两重绑/负零受影响保护有界回归。控制是准备证据，不是Runtime PASS。",
+    "allCurrentRuns": "NOT_RUN，禁止静态预签任何新库构建或行为通过。"
+  },
+  "next": "Root可按本计划建立新风险3Scope/Freeze并精确开静态writer窗；实现闭窗后仍需作者外增量代码/来源审核、轻控制与独立新build Go/行为Go。无需向用户提纯技术确认，也不因此阻断Android独立范围。",
+  "actions": "只读两计划/诊断、旧契约、绑定四源码和实际raw、当前/历史锁及音频父receipt；仅CreateNew此审核JSON。未改计划、代码、C、runner、锁、patch、06或旧证据，未import/运行/编译/网络/设备/Git。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

@@ -1,0 +1,69 @@
+{
+  "reviewId": "CORE-S1-NEGATIVE-ZERO-FIX-TECHNICAL-ADMISSION-20261025-V1",
+  "reviewer": "zcode_player_core_review_sol61_xhigh_1025",
+  "authorExternalToDiagnosisAndProduction": true,
+  "status": "MINIMAL_ENCODING_FIX_ADMISSIBLE_REPAIR_WORKFLOW_REQUIRES_IMPLEMENTATION_REVIEW_AND_ROOT_GO",
+  "counts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "C": [], "R": [], "O": [],
+  "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "diagnosis": {
+    "input": "first-wire-failure-diagnosis-v1.json",
+    "bytes": 7982,
+    "sha256": "2eb9cf01b7beb6e75a6092409f79cfddc9eaf76964bc854b86048e9463a2b6ef",
+    "decision": "同意最小seconds编码整改，不必等待构建编排实现才授这几行生产写窗。实读原execution-summary、behavior首错、原源码和固定构建/receipt；负零规范化被当前-O2/-fno-signed-zeros优化掉的诊断与这些证据一致，足以整改。反汇编具体地址沿诊断记录，本轮没有重新运行objdump或编译器。",
+    "actualBoundary": "真实4f2c库的wire首组编译0、行为/outer1、非超时，-0提交后invalid seconds value；此前13例PASS，typed NaN/+Inf/-Inf三项原同步-4而NOT_RUN，后续未到。原日志没记录失败node字段，requested或actual具体哪项失败仍UNKNOWN，正常生命周期返回也未证，仅原进程组GONE。",
+    "counterEvidence": "13例PASS排除新命令不存在/全部schema失败；同一句断言也覆盖非finite、actual MP_NOPTS和负零，不能仅凭错误文字独断actual。当前finite/MP_NOPTS过滤仍有，不能据此删signbit断言或改容差。"
+  },
+  "productionAdmission": {
+    "scope": "仅原12目标内player/command.c的seek_node_seconds窄编码helper，形成既有seek-completion-v1.patch的最小增量并重绑source-lock；其它生产源码、普通seek、全局编译flags、12字段/9outcome/24reason不改。",
+    "method": "保原finite guard；标准memcpy从value复制到uint64_t bits，若(bits & UINT64_C(0x7fffffffffffffff)) == 0则bits=0；用现node_map_add(result,key,MPV_FORMAT_DOUBLE)取得真实节点，再memcpy(&node->u.double_,&bits,sizeof(bits))直接写对象表示。非finite沿原NONE。可用C静态断言核double与uint64_t同宽；当前Host为已核x86_64 binary64。",
+    "reason": "整数掩码同时识别±0，其它finite位型原样；最后直接memcpy入node，避免再经double参数/浮点三元式把符号零规则交还-fno-signed-zeros优化。只改request->requested的浮点归零不够，requested与actual必须共用这个真实编码边界。",
+    "notAllowed": "不改-fno-signed-zeros全局设置，不改OPT_DOUBLE或开放非finite参数，不改node库/公开client.h，不扩第13源码或第6正式业务writer，不降低原秒数/位型/唯一reply断言。",
+    "verification": "High最小代码及patch实际差分另经独审；新库必须在原优化条件下重编，真实node的+0/-0均为0x0000000000000000，正常finite仍原值、未知仍NONE。可在新run validate之前只读记录原requested/actual format与memcpy位型，随即执行原断言，不能更改旧失败现场。"
+  },
+  "typedNonfiniteDecision": {
+    "authority": "plan-v1.json#/newCommandContract/negativeReplyRule允许解析/预留等原运输失败；窄合同identityAdmissionAndExhaustion.allocation和noFalseRejectionShortcut保留handler外解析失败。",
+    "source": "原NODE_ARRAY实际DOUBLE输入，经options/m_option.c:962-982,1068-1082的clamp_double拒绝，input/cmd.c:set_node_arg失败后client.c:run_async_cmd在reservation/dispatch前返回-4。不能伪造绕过这个公开边界的handler输入。",
+    "realBehaviorTest": "保三次原typed公开调用；明确核同步MPV_ERROR_INVALID_PARAMETER(-4)，原userdata无COMMAND_REPLY，输入前后健康owned请求仍正常且同generation、operation只增加其自身一次，当前位置/普通播放不被无效输入改变。结合原调用链可验证解析例外的真实无owned副作用；不把任意负返回都接受为同一例外。沿原有界唯一reply观察，不加长窗。",
+    "matrixAccounting": "上述可另记parser-exception行为验证PASS；原TYPED_NAN/POSITIVE_INFINITY/NEGATIVE_INFINITY结构化INVALID_TARGET/NONE wire case仍NOT_RUN，不能重命名成已覆盖。实际accepted MP_NOPTS编码覆盖另保未证；fullMatrix仍NOT_READY。保持caseId与未覆盖原因，不为得到handler返回新增参数/API或造reply。"
+  },
+  "repairDecision": {
+    "preferred": "同owned06只补修mpv，复用已真实53step全0的六依赖；不重新configure或重建未变六依赖。新补修动作需Root明确C4风险2编排补充及实施/代码独审/执行Go，不能直接重跑旧build动作。",
+    "whyCompatible": "冻结要求新owned树用于首次来源导出/构建且不改第三方原仓；没有要求同一owned候选每次局部修复都重新编译六份未变依赖。旧prepare的root不存在、build的目录CreateNew及原manifest比较均保原语义。新增固定补修分支显式验证旧→新来源关系，不伪装旧53步又运行一次；原5正式writer及12目标不扩大。",
+    "currentBlock": "现materialize_and_build.py:586-604固定整链并创建build目录，旧materialized-sources也绑定旧patch；runner:215固定读旧build-receipt。故不能手动改owned源后跳过比较、调用旧build、覆盖旧receipt或让runner借旧receipt签新库。",
+    "paths": {
+      "ownedRoot": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-06/host",
+      "action": "materialize_and_build.py repair-negative-zero --heavy-go <Root同根精确Go>",
+      "newLogDirectory": "logs/repair-negative-zero-v1",
+      "beforeArchive": "logs/negative-zero-before-repair-01",
+      "newSourcesReceipt": "logs/materialized-sources-negative-zero-v1.json",
+      "newBuildReceipt": "logs/build-receipt-negative-zero-v1.json",
+      "reviewedDelta": "tmp/data/delivery-20261025/core-s1-resume/negative-zero-command-delta-v1.patch"
+    }
+  },
+  "repairSequence": [
+    "High先CreateNew归档当前patch51bf/lock1528/helper4737/runnerc736/C318b及对应review，才改准许文件。补修动作开始先核原build-receipt0fe5、SO4f2c、原materialized-sources及全部实际src清单一致，固定根/工具/配置/原件保护和无存活旧执行；新日志/归档/receipt任一已占用即停，不自动换后缀。",
+    "在新beforeArchive保存原真实SO4f2c、旧12目标文件、旧receipt/源manifest/锁及精确关联清单；复制后核原字节并保旧路径→归档映射。旧logs、失败run和旧receipt原件不改。旧prefix的同名libmpv稍后可由新install替换，但4f2c已独立留存，历史receipt不因路径后来复用而被篡写。",
+    "新动作先check_inputs(newLock)，从归档旧lock/manifest验证旧patch身份；delta固定只含player/command.c、fuzz=0先dry-run后apply，旧实际SHA为884754a76b69ef06ff066292e7e423bdf0418a957eb4c084088bae3f7096b18e，新SHA由已审补丁/Root Go精确给定。不得反向apply整个旧patch或手拼其它源。",
+    "对实际完整src导出新manifest：相对原七份来源仅mpv/player/command.c一条内容变化，文件集合/type/mode和其它940条mpv及六依赖源不变；新command实际SHA须等于新完整patch的受审patched文本。新receipt说明旧patch+本次精确delta等价于新patch，不假称已重放所有来源。新源receiptCreateNew，旧manifest仍原字节。",
+    "只在原build/mpv运行原/usr/bin/ninja -C <build/mpv> -j2，再/usr/bin/meson install -C <build/mpv> --no-rebuild到原private prefix。不setup/reconfigure、clean、改flags、触六依赖build目录或安装全局；记录真实ninja输出、实际重编对象/链接、原argv/exit/timeout。若触发意外配置重生成/其它源编译须先分类，不静默当作这次9行补修。",
+    "沿原pkg-config版本/目录、ELF64 x86_64、RPATH、ldd无缺失和六依赖私有解析检查；前后完整src/原第三方保护不变。prefix差分仅允许实际libmpv ELF变化，现mpv安装的四头文件/mpv.pc/两个symlink内容或target均应原样，六依赖全部安装工件保持原字节。全部成功后才CreateNew新build receipt，指新真实SO、新sources receipt及hash、新sourceLock/patch、父receipt0fe5和原六依赖复用事实。失败不发布新成功receipt。",
+    "runner仅增加固定已知receipt选择：Root Go显式给logs/build-receipt-negative-zero-v1.json及其SHA、新sourceLock/newSO SHA；不自动找latest、不接受任意路径。保持原旧receipt分支；修复分支核新receipt/源receipt哈希及父链、实际新SO和Go全匹配后再运行。原旧receipt+新SO必须继续被拒绝。各group使用新runId/新输出，不覆盖原wire失败或把旧4f2c的13P贴给新库。"
+  ],
+  "workflowAllowlist": [
+    "build_assets/mpv_seek_completion/seek-completion-v1.patch：仅command.c seconds编码差分",
+    "build_assets/mpv_seek_completion/source-lock-v1.json：新实际输入/审定技术补充绑定，Freeze/来源/12路径不变",
+    "build_assets/mpv_seek_completion/materialize_and_build.py：仅固定repair-negative-zero动作、来源守卫和新成功receipt；原build/prepare不放宽",
+    "build_assets/mpv_seek_completion/run_core_behavior_tests.py：仅上述固定receipt绑定，原run/RunFailure/清退/预算/六组及矩阵门不变",
+    "tmp/data/delivery-20261025/core-s1-resume/mpv_seek_completion_core_test.production-draft.c：获Root另准后才可加只读原node诊断及parser-exception行为断言，原wire未证标记与断言保留；正式APP C仍不落地"
+  ],
+  "targetedControlsAndExecution": {
+    "controls": "只测实际新增分支：错旧manifest/错command SHA、额外delta路径、已占用/链接输出在写前拒；编译首错或timeout不install/不发receipt；源或六依赖安装工件改变不发成功；旧receipt配新SO、错新receipt hash及任意receipt路径被runner拒。合法新链输入验收只能记准备通过，不能代行为。无需重刷未改的历史控制集合/Android1273。",
+    "real": "Root单heavy/资源准入后仅mpv增量编译链接install；建议固定总900秒、compile≤600/install≤120、其它验证余量，沿原run_step进程组首错清退，不自动重试。保持两侧可用内存及owned卷≥4GiB；无下载/安装工具。随后同新库先原wire-positive完整组100/30/65，检查负零真实位型及原13回归；若过再按Root原六组顺序推进，首错停。",
+    "notPassed": "本轮只审核计划，补修源码/新helper/控制/新构建/新wire均NOT_RUN。六依赖53步0只证明原基底可复用，不等于修复后的mpv或完整S1通过。"
+  },
+  "stopAndFallback": "新action代码/manifest绑定若不能维持上述不变量先停，不手动绕guard。若实际Meson配置/依赖已变导致无法只重编mpv，Root再准同范围新owned mpv build目录、沿已核原六依赖private prefix链接并保旧库；不能自动新建07或全重编六依赖，更不能改冻结/旧证据凑过。",
+  "actionsThisReview": "仅读本地真实首错、receipt/manifest选项、原helper/runner与解析调用链，仅写此JSON；未改生产/测试/helper/锁/owned源，未编译、运行Core、网络、设备或Git。窄代码准入已先通知Root，构建实施/执行仍待其精确Go。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

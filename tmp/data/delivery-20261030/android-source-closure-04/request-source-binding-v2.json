@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "recordKind": "CONTEXTUAL_SOURCE_AND_NATIVE_STRICT_POLICY_BINDING",
+  "freezeReference": "C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1",
+  "scopeX": "X-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1",
+  "status": "DERIVED_INPUTS_ONLY_RUNTIME_NOT_RUN",
+  "legacySourceInventory": {
+    "path": "tmp/data/delivery-20261026/dependency-request-diagnosis-01/finite-request-source-set-v1.json",
+    "bytes": 4973575,
+    "sha256": "25cf722358a47fb4d66429e284e047e121da7b823887f7a3e0bec57101ef9117",
+    "sourceEdgeCount": 5190,
+    "unchanged": true
+  },
+  "contextualSourceManifest": {
+    "path": "tmp/data/delivery-20261030/android-source-closure-04/contextual-request-sources-v1.json",
+    "bytes": 20210,
+    "sha256": "56479c4fc74040d76cdcd5b183da5731bc603f40a94ef449581cfc12846c2573"
+  },
+  "verificationMetadata": {
+    "path": "tmp/data/delivery-20261030/android-source-closure-04/verification-metadata.xml",
+    "bytes": 140115,
+    "sha256": "afe2bde3068d97685ec169dd51c22e9167bb75494962936e806ecc73ca49f2c3"
+  },
+  "verificationInputSnapshot": {
+    "path": "tmp/data/delivery-20261025/android-native-rebind-03/cache-acquire-03/acquisition-input-snapshot-v1.json",
+    "bytes": 482957,
+    "sha256": "17f39226540f916ebc077ee3c4a083890642deb44a03ee480e1a55be7b55167e"
+  },
+  "verificationInputProjection": {
+    "count": 774,
+    "canonicalBytes": 192733,
+    "canonicalSha256": "eeb5815a2d6a20c76a83865996f4f1ddc4cae5d9caaf5a1ea01e6f3edc65c4d3"
+  },
+  "nativeVerificationPolicy": {
+    "verifyMetadata": true,
+    "verifySignatures": false,
+    "trustedExceptions": false,
+    "metadataIncludingBootstrap": 516
+  },
+  "invariants": {
+    "contextualRows": 6,
+    "composite": 5196,
+    "legacySourceEdges": 5190,
+    "sourceGav": 743,
+    "requestUnion": 808,
+    "selected": 371,
+    "immutable": 1093,
+    "mavenRaw": 774,
+    "metadataIncludingBootstrap": 516,
+    "otherGuards": 319,
+    "moduleOldProjection": 145,
+    "selectedStdlib": "2.2.21"
+  },
+  "generator": {
+    "path": "tmp/data/delivery-20261030/android-source-closure-04/derive_contextual_request_sources_v2.py",
+    "bytes": 15540,
+    "sha256": "0bed809f2cb2755b9426d8cd8d0f5f807970c42d1d5d5742a2015bc06e334838"
+  },
+  "runtimeSourceStrictAndDualVm": "NOT_RUN",
+  "toolInputs": "PENDING_S3"
+}

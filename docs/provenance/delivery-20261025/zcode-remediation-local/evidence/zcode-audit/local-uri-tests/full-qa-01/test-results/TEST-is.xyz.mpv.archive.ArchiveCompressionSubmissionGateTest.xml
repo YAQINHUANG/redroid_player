@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:26:43.076Z" hostname="PC-Qin" time="0.003">
+  <properties/>
+  <testcase name="失效及重复关闭清零原副本并拒绝迟到接收" classname="is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest" time="0.0"/>
+  <testcase name="接收器异常仍清零未交接载荷和快照" classname="is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest" time="0.001"/>
+  <testcase name="确认快照独立复制列表和密码且接收只发生一次" classname="is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest" time="0.001"/>
+  <testcase name="空密码控制组仍能正常接收一次" classname="is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest" time="0.0"/>
+  <testcase name="拒收关闭未接收载荷和快照且不能再次接收" classname="is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.fileoperation.ConflictResolverTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:28:47.116Z" hostname="PC-Qin" time="0.052">
+  <properties/>
+  <testcase name="suggestRename_incrementsUntilFree" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.003"/>
+  <testcase name="resolve_skip_returnsSkipAction" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.004"/>
+  <testcase name="resolve_rename_allSuffixesTaken_returnsFailure" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.003"/>
+  <testcase name="resolve_rename_suggestsNewPath" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.003"/>
+  <testcase name="conflictResolution_enum_hasNoApplyToAll" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.017"/>
+  <testcase name="applyToAll_notApplied_forDifferentDstPath" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.002"/>
+  <testcase name="suggestRename_incrementsUpToMaxAttempts_thenReturnsNull" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.002"/>
+  <testcase name="suggestRename_noExtension_appendsParensOne" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.006"/>
+  <testcase name="resolve_dstNotExists_returnsProceedWithOriginalPath" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.002"/>
+  <testcase name="resolve_overwrite_keepsPath" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.002"/>
+  <testcase name="applyToAll_remembered_strategy_autoApplied_forSameDstPath" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.001"/>
+  <testcase name="suggestRename_appendsParensOneBeforeExtension" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.003"/>
+  <testcase name="applyToAll_false_notRemembered" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.001"/>
+  <testcase name="applyToAll_skip_remembered_skipsFutureConflictsForSamePath" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.001"/>
+  <testcase name="suggestRename_multipleDots_onlySplitLastExtension" classname="is.xyz.mpv.fileoperation.ConflictResolverTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

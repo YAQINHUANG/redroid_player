@@ -1,0 +1,7 @@
+{
+  "zipGuardCode": "[string[]]$members = @($zip.Entries.FullName)\n[Array]::Sort($members, [StringComparer]::Ordinal)\nif (($members -join \"`n\") -cne ($paths -join \"`n\")) { throw '源包成员与唯一清单不符' }",
+  "culture": "zh-CN",
+  "helper": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/package_android_source_v1.ps1",
+  "catalogCode": "$paths = @([Collections.Generic.SortedSet[string]]::new($paths, [StringComparer]::Ordinal))",
+  "sha256": "babb6405e7a9104feb1ae7f11480d09d42731cfe2df9ce31346e29b3a4e68f0e"
+}

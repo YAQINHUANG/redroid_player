@@ -1,0 +1,338 @@
+{
+  "after": [
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\androidTest\\jniLibs\\x86_64\\libr1_retained_readonly.so",
+      "bytes": 313152,
+      "sha256": "D69FBCEA7C123771FD5A5BC55E03F7E346EB64D9A67BB8332EB65A7C3D389448"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\iHD_drv_video.so",
+      "bytes": 41893520,
+      "sha256": "0EE89449958AED2A679857EB575BF867560AFB0B5343E22369C6BA4D819BF362"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavcodec.so",
+      "bytes": 16564752,
+      "sha256": "557DAC1B802B396BDE39355A742E25BF17F05E7D2448F887C7BB41B6C97EE8C5"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavdevice.so",
+      "bytes": 9080,
+      "sha256": "34712337E697619F2AFF874954EA432A99A9096B9C8335121D74683DCBFD4636"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavfilter.so",
+      "bytes": 5433104,
+      "sha256": "2FA620CE443243D4E1868F0253FDE1AA3B34086DC24A2E3F542DDB9742336CCA"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavformat.so",
+      "bytes": 3441248,
+      "sha256": "2EE4B63E612F1546EB69E9E8265511C55650C477A0A44FDC501C9DF91131602F"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavutil.so",
+      "bytes": 918888,
+      "sha256": "FD38EFA5A2094ED26DB6CE8316A274164EAEA65D2320A4797914B32A037878E2"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libc++_shared.so",
+      "bytes": 9015544,
+      "sha256": "E28CB9E0F456CAF8498D0E8562B3AC3F73BF78C07555A52B5602396F240ABEC3"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libdatastore_shared_counter.so",
+      "bytes": 6224,
+      "sha256": "FB6C9208988C49AE94943BC3236FA763BA584722E044FA4EA9A12D2941027105"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libdrm_intel.so",
+      "bytes": 145912,
+      "sha256": "2A33235900A1DCF54513E2BBE4E66F971D7FDA25F0560219404455956C3A9FF5"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libdrm.so",
+      "bytes": 90768,
+      "sha256": "D57066CEC84A90154AC397937DB3C025E405133DC116D067A90A044D7632B1FE"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libigdgmm.so",
+      "bytes": 683928,
+      "sha256": "1930848496A15A792342DE879C60858009E8565714F0B5EABBE47734FF4EE277"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libmpv.so",
+      "bytes": 8224912,
+      "sha256": "D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libplayer.so",
+      "bytes": 2315104,
+      "sha256": "8A2446D96F3F38B7A328034E96D3B0D60063BBE3DD62D3E45B4A5F25265A44B3"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libswresample.so",
+      "bytes": 138256,
+      "sha256": "9814682F72C6F4EFF1AD3ED743059A302DFAEAF44D72D6FDB334E3B5E076C5B8"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libswscale.so",
+      "bytes": 1662992,
+      "sha256": "D863DA77FA5EB88AA09532E67F32138CC330779428EEE574B2B4752A9715216C"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libva-drm.so",
+      "bytes": 7144,
+      "sha256": "FC115A9A6B40645849C6B111C0243EDA6AF9A4C9388F85602FF9F679B5372D82"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libva.so",
+      "bytes": 237128,
+      "sha256": "8F4DB2068C23DE861FD62F1526AB291F56E3AC7A8E8F6847CD62A53CA75AD29F"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavcodec.so",
+      "bytes": 16564752,
+      "sha256": "557DAC1B802B396BDE39355A742E25BF17F05E7D2448F887C7BB41B6C97EE8C5"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavdevice.so",
+      "bytes": 9080,
+      "sha256": "34712337E697619F2AFF874954EA432A99A9096B9C8335121D74683DCBFD4636"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavfilter.so",
+      "bytes": 5433104,
+      "sha256": "2FA620CE443243D4E1868F0253FDE1AA3B34086DC24A2E3F542DDB9742336CCA"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavformat.so",
+      "bytes": 3441248,
+      "sha256": "2EE4B63E612F1546EB69E9E8265511C55650C477A0A44FDC501C9DF91131602F"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavutil.so",
+      "bytes": 918888,
+      "sha256": "FD38EFA5A2094ED26DB6CE8316A274164EAEA65D2320A4797914B32A037878E2"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libc++_shared.so",
+      "bytes": 9015544,
+      "sha256": "E28CB9E0F456CAF8498D0E8562B3AC3F73BF78C07555A52B5602396F240ABEC3"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libdrm_intel.so",
+      "bytes": 145912,
+      "sha256": "2A33235900A1DCF54513E2BBE4E66F971D7FDA25F0560219404455956C3A9FF5"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libdrm.so",
+      "bytes": 90768,
+      "sha256": "D57066CEC84A90154AC397937DB3C025E405133DC116D067A90A044D7632B1FE"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libigdgmm.so",
+      "bytes": 683928,
+      "sha256": "1930848496A15A792342DE879C60858009E8565714F0B5EABBE47734FF4EE277"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libmpv.so",
+      "bytes": 6764552,
+      "sha256": "C1431B64D44361BAE61B7911A1DDB2266749691E465F1A45C9169B8E1C837122"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libplayer.so",
+      "bytes": 2223984,
+      "sha256": "FE7E52799A655A98A10E5D6DC15580E2080C1D71A9A753ADC4DC18A3FF3CF4A4"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libswresample.so",
+      "bytes": 138256,
+      "sha256": "9814682F72C6F4EFF1AD3ED743059A302DFAEAF44D72D6FDB334E3B5E076C5B8"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libswscale.so",
+      "bytes": 1662992,
+      "sha256": "D863DA77FA5EB88AA09532E67F32138CC330779428EEE574B2B4752A9715216C"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libva-drm.so",
+      "bytes": 7144,
+      "sha256": "FC115A9A6B40645849C6B111C0243EDA6AF9A4C9388F85602FF9F679B5372D82"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libva.so",
+      "bytes": 237128,
+      "sha256": "8F4DB2068C23DE861FD62F1526AB291F56E3AC7A8E8F6847CD62A53CA75AD29F"
+    }
+  ],
+  "added": [],
+  "changed": [],
+  "before": [
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\androidTest\\jniLibs\\x86_64\\libr1_retained_readonly.so",
+      "bytes": 313152,
+      "sha256": "D69FBCEA7C123771FD5A5BC55E03F7E346EB64D9A67BB8332EB65A7C3D389448"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\iHD_drv_video.so",
+      "bytes": 41893520,
+      "sha256": "0EE89449958AED2A679857EB575BF867560AFB0B5343E22369C6BA4D819BF362"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavcodec.so",
+      "bytes": 16564752,
+      "sha256": "557DAC1B802B396BDE39355A742E25BF17F05E7D2448F887C7BB41B6C97EE8C5"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavdevice.so",
+      "bytes": 9080,
+      "sha256": "34712337E697619F2AFF874954EA432A99A9096B9C8335121D74683DCBFD4636"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavfilter.so",
+      "bytes": 5433104,
+      "sha256": "2FA620CE443243D4E1868F0253FDE1AA3B34086DC24A2E3F542DDB9742336CCA"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavformat.so",
+      "bytes": 3441248,
+      "sha256": "2EE4B63E612F1546EB69E9E8265511C55650C477A0A44FDC501C9DF91131602F"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libavutil.so",
+      "bytes": 918888,
+      "sha256": "FD38EFA5A2094ED26DB6CE8316A274164EAEA65D2320A4797914B32A037878E2"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libc++_shared.so",
+      "bytes": 9015544,
+      "sha256": "E28CB9E0F456CAF8498D0E8562B3AC3F73BF78C07555A52B5602396F240ABEC3"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libdatastore_shared_counter.so",
+      "bytes": 6224,
+      "sha256": "FB6C9208988C49AE94943BC3236FA763BA584722E044FA4EA9A12D2941027105"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libdrm_intel.so",
+      "bytes": 145912,
+      "sha256": "2A33235900A1DCF54513E2BBE4E66F971D7FDA25F0560219404455956C3A9FF5"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libdrm.so",
+      "bytes": 90768,
+      "sha256": "D57066CEC84A90154AC397937DB3C025E405133DC116D067A90A044D7632B1FE"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libigdgmm.so",
+      "bytes": 683928,
+      "sha256": "1930848496A15A792342DE879C60858009E8565714F0B5EABBE47734FF4EE277"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libmpv.so",
+      "bytes": 8224912,
+      "sha256": "D06B50B33123E64C54F4190A97EF34E6B24BE2E029383D4AA11595AACEBAB30D"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libplayer.so",
+      "bytes": 2315104,
+      "sha256": "8A2446D96F3F38B7A328034E96D3B0D60063BBE3DD62D3E45B4A5F25265A44B3"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libswresample.so",
+      "bytes": 138256,
+      "sha256": "9814682F72C6F4EFF1AD3ED743059A302DFAEAF44D72D6FDB334E3B5E076C5B8"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libswscale.so",
+      "bytes": 1662992,
+      "sha256": "D863DA77FA5EB88AA09532E67F32138CC330779428EEE574B2B4752A9715216C"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libva-drm.so",
+      "bytes": 7144,
+      "sha256": "FC115A9A6B40645849C6B111C0243EDA6AF9A4C9388F85602FF9F679B5372D82"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\jniLibs\\x86_64\\libva.so",
+      "bytes": 237128,
+      "sha256": "8F4DB2068C23DE861FD62F1526AB291F56E3AC7A8E8F6847CD62A53CA75AD29F"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavcodec.so",
+      "bytes": 16564752,
+      "sha256": "557DAC1B802B396BDE39355A742E25BF17F05E7D2448F887C7BB41B6C97EE8C5"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavdevice.so",
+      "bytes": 9080,
+      "sha256": "34712337E697619F2AFF874954EA432A99A9096B9C8335121D74683DCBFD4636"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavfilter.so",
+      "bytes": 5433104,
+      "sha256": "2FA620CE443243D4E1868F0253FDE1AA3B34086DC24A2E3F542DDB9742336CCA"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavformat.so",
+      "bytes": 3441248,
+      "sha256": "2EE4B63E612F1546EB69E9E8265511C55650C477A0A44FDC501C9DF91131602F"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libavutil.so",
+      "bytes": 918888,
+      "sha256": "FD38EFA5A2094ED26DB6CE8316A274164EAEA65D2320A4797914B32A037878E2"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libc++_shared.so",
+      "bytes": 9015544,
+      "sha256": "E28CB9E0F456CAF8498D0E8562B3AC3F73BF78C07555A52B5602396F240ABEC3"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libdrm_intel.so",
+      "bytes": 145912,
+      "sha256": "2A33235900A1DCF54513E2BBE4E66F971D7FDA25F0560219404455956C3A9FF5"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libdrm.so",
+      "bytes": 90768,
+      "sha256": "D57066CEC84A90154AC397937DB3C025E405133DC116D067A90A044D7632B1FE"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libigdgmm.so",
+      "bytes": 683928,
+      "sha256": "1930848496A15A792342DE879C60858009E8565714F0B5EABBE47734FF4EE277"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libmpv.so",
+      "bytes": 6764552,
+      "sha256": "C1431B64D44361BAE61B7911A1DDB2266749691E465F1A45C9169B8E1C837122"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libplayer.so",
+      "bytes": 2223984,
+      "sha256": "FE7E52799A655A98A10E5D6DC15580E2080C1D71A9A753ADC4DC18A3FF3CF4A4"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libswresample.so",
+      "bytes": 138256,
+      "sha256": "9814682F72C6F4EFF1AD3ED743059A302DFAEAF44D72D6FDB334E3B5E076C5B8"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libswscale.so",
+      "bytes": 1662992,
+      "sha256": "D863DA77FA5EB88AA09532E67F32138CC330779428EEE574B2B4752A9715216C"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libva-drm.so",
+      "bytes": 7144,
+      "sha256": "FC115A9A6B40645849C6B111C0243EDA6AF9A4C9388F85602FF9F679B5372D82"
+    },
+    {
+      "path": "\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot\\github\\mpv-android\\app\\src\\main\\libs\\x86_64\\libva.so",
+      "bytes": 237128,
+      "sha256": "8F4DB2068C23DE861FD62F1526AB291F56E3AC7A8E8F6847CD62A53CA75AD29F"
+    }
+  ]
+}

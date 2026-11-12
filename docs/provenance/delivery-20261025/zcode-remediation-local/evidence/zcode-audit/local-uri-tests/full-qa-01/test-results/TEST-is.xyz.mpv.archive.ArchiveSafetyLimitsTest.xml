@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.archive.ArchiveSafetyLimitsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:26:43.339Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="清单条目和字节限制包含边界加一" classname="is.xyz.mpv.archive.ArchiveSafetyLimitsTest" time="0.0"/>
+  <testcase name="单项总量展开比和 Long 溢出均稳定拒绝" classname="is.xyz.mpv.archive.ArchiveSafetyLimitsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.browser.SelectionTrackerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:28:44.804Z" hostname="PC-Qin" time="0.002">
+  <properties/>
+  <testcase name="全选后所有项选中" classname="is.xyz.mpv.browser.SelectionTrackerTest" time="0.0"/>
+  <testcase name="getSelectedIds返回所有选中项" classname="is.xyz.mpv.browser.SelectionTrackerTest" time="0.0"/>
+  <testcase name="反选后仅未选项选中" classname="is.xyz.mpv.browser.SelectionTrackerTest" time="0.0"/>
+  <testcase name="退出选择模式清除所有选中" classname="is.xyz.mpv.browser.SelectionTrackerTest" time="0.0"/>
+  <testcase name="toggle已选项取消选中" classname="is.xyz.mpv.browser.SelectionTrackerTest" time="0.001"/>
+  <testcase name="选中项计数正确" classname="is.xyz.mpv.browser.SelectionTrackerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

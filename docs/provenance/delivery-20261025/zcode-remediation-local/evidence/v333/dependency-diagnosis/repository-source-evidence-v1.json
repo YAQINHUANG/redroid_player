@@ -1,0 +1,40 @@
+{
+  "boundary": "仅仓库声明，未联网、未执行Gradle、未断言缓存工件的原下载仓库真实性。",
+  "rootBuild": {
+    "repositoryLines": [
+      {
+        "line": 4,
+        "text": "repositories {"
+      },
+      {
+        "line": 5,
+        "text": "mavenCentral()"
+      },
+      {
+        "line": 6,
+        "text": "google()"
+      },
+      {
+        "line": 15,
+        "text": "repositories {"
+      },
+      {
+        "line": 16,
+        "text": "mavenCentral()"
+      },
+      {
+        "line": 17,
+        "text": "google()"
+      }
+    ],
+    "path": "github/mpv-android/build.gradle"
+  },
+  "settings": {
+    "content": "include ':app'\r\n",
+    "path": "github/mpv-android/settings.gradle"
+  },
+  "wrapper": {
+    "path": "github/mpv-android/gradle/wrapper/gradle-wrapper.properties",
+    "distributionUrl": "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.3.1-bin.zip"
+  }
+}

@@ -1,0 +1,484 @@
+{
+  "status": "PASS_LIGHTWEIGHT_ONLY",
+  "results": [
+    {
+      "id": "mirror",
+      "status": "PASS",
+      "observed": {
+        "terminal": {
+          "outerExitCode": 1,
+          "childExitCode": null,
+          "firstError": {
+            "phase": "preflight",
+            "type": "AssertionError",
+            "message": "fixture/input.cpp",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 24, in main\n    lock, binding, rows = verify_inputs()\n                          ~~~~~~~~~~~~~^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 132, in verify_inputs\n    verify_mirror(snapshot, rows, mode != 'QaSeam')\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 152, in verify_mirror\n    assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256'], row['path']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: fixture/input.cpp\n"
+          },
+          "guardError": null,
+          "descendantsStatus": "NOT_STARTED",
+          "argv": null,
+          "startEpoch": 1792909503.0688748,
+          "endEpoch": 1792909503.0858715,
+          "status": "FAILED_NOT_PUBLISHED"
+        },
+        "calls": {
+          "resource": [],
+          "child": []
+        }
+      }
+    },
+    {
+      "id": "external",
+      "status": "PASS",
+      "observed": {
+        "terminal": {
+          "outerExitCode": 1,
+          "childExitCode": null,
+          "firstError": {
+            "phase": "preflight",
+            "type": "AssertionError",
+            "message": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\launch-external\\prefix\\fixture.so",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 24, in main\n    lock, binding, rows = verify_inputs()\n                          ~~~~~~~~~~~~~^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 128, in verify_inputs\n    assert path.is_absolute() and path.stat().st_size == row['bytes'] and sha(path) == row['sha256'], row['path']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\launch-external\\prefix\\fixture.so\n"
+          },
+          "guardError": null,
+          "descendantsStatus": "NOT_STARTED",
+          "argv": null,
+          "startEpoch": 1792909503.1811218,
+          "endEpoch": 1792909503.2011864,
+          "status": "FAILED_NOT_PUBLISHED"
+        },
+        "calls": {
+          "resource": [],
+          "child": []
+        }
+      }
+    },
+    {
+      "id": "artifact",
+      "status": "PASS",
+      "observed": {
+        "terminal": {
+          "outerExitCode": 1,
+          "childExitCode": null,
+          "firstError": {
+            "phase": "preflight",
+            "type": "AssertionError",
+            "message": "gradle-home/caches/modules-2/files-2.1/fixture.jar",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 24, in main\n    lock, binding, rows = verify_inputs()\n                          ~~~~~~~~~~~~~^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 143, in verify_inputs\n    assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256'], row['path']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: gradle-home/caches/modules-2/files-2.1/fixture.jar\n"
+          },
+          "guardError": null,
+          "descendantsStatus": "NOT_STARTED",
+          "argv": null,
+          "startEpoch": 1792909503.3021486,
+          "endEpoch": 1792909503.3218088,
+          "status": "FAILED_NOT_PUBLISHED"
+        },
+        "calls": {
+          "resource": [],
+          "child": []
+        }
+      }
+    },
+    {
+      "id": "metadata",
+      "status": "PASS",
+      "observed": {
+        "terminal": {
+          "outerExitCode": 0,
+          "childExitCode": 0,
+          "firstError": null,
+          "guardError": null,
+          "descendantsStatus": "DIRECT_CHILD_EXITED",
+          "argv": [
+            "BOUNDARY_ONLY",
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+            "-Mode",
+            "QaSeam",
+            "-WslSnapshot",
+            "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\launch-metadata\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+            "-GradleEnvironmentJson",
+            "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+          ],
+          "startEpoch": 1792909503.4246655,
+          "endEpoch": 1792909503.4592996,
+          "status": "OUTER_COMPLETED"
+        },
+        "calls": {
+          "resource": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$os=Get-CimInstance Win32_OperatingSystem\n$ubuntu=@(Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Lxss | Get-ItemProperty | Where-Object DistributionName -eq 'Ubuntu')\nif($ubuntu.Count -ne 1){throw 'Ubuntu注册身份不唯一'}\n$vhd=Get-Item -LiteralPath (Join-Path $ubuntu[0].BasePath 'ext4.vhdx')\n$volume=Get-Volume -FilePath $vhd.FullName\n$dVolume=Get-Volume -DriveLetter D\n$eVolume=Get-Volume -DriveLetter E\n$heavy=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^(java|javac|clang|clang\\+\\+|cc1plus|ninja|cmake)\\.exe$'} | Select-Object ProcessId,Name)\n@{windowsFreeKiB=[long]$os.FreePhysicalMemory;hostDFreeBytes=[long]$dVolume.SizeRemaining;hostEFreeBytes=[long]$eVolume.SizeRemaining;hostDVolumeIdentity=[string]$dVolume.UniqueId;hostEVolumeIdentity=[string]$eVolume.UniqueId;vhdxPath=$vhd.FullName;vhdxHostFreeBytes=[long]$volume.SizeRemaining;vhdxHostVolumeIdentity=[string]$volume.UniqueId;windowsHeavy=$heavy}|ConvertTo-Json -Depth 5 -Compress"
+              ],
+              "timeout": 20
+            }
+          ],
+          "child": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-File",
+                "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+                "-Mode",
+                "QaSeam",
+                "-WslSnapshot",
+                "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\launch-metadata\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+                "-GradleEnvironmentJson",
+                "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+              ],
+              "timeout": 1800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "child0-mirror-postguard",
+      "status": "PASS",
+      "observed": {
+        "terminal": {
+          "outerExitCode": 1,
+          "childExitCode": 0,
+          "firstError": {
+            "phase": "postguard",
+            "type": "AssertionError",
+            "message": "fixture/input.cpp",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 58, in main\n    verify_inputs()\n    ~~~~~~~~~~~~~^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 132, in verify_inputs\n    verify_mirror(snapshot, rows, mode != 'QaSeam')\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 152, in verify_mirror\n    assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256'], row['path']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: fixture/input.cpp\n"
+          },
+          "guardError": {
+            "phase": "postguard",
+            "type": "AssertionError",
+            "message": "fixture/input.cpp",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 58, in main\n    verify_inputs()\n    ~~~~~~~~~~~~~^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 132, in verify_inputs\n    verify_mirror(snapshot, rows, mode != 'QaSeam')\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 152, in verify_mirror\n    assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256'], row['path']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: fixture/input.cpp\n"
+          },
+          "descendantsStatus": "DIRECT_CHILD_EXITED",
+          "argv": [
+            "BOUNDARY_ONLY",
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+            "-Mode",
+            "QaSeam",
+            "-WslSnapshot",
+            "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\child0-mirror-postguard\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+            "-GradleEnvironmentJson",
+            "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+          ],
+          "startEpoch": 1792909503.5455499,
+          "endEpoch": 1792909503.6014843,
+          "status": "FAILED_NOT_PUBLISHED"
+        },
+        "raw": {
+          "exitCode": 0,
+          "startEpoch": 1792909503.5455499,
+          "endEpoch": 1792909503.5844274
+        },
+        "calls": {
+          "resource": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$os=Get-CimInstance Win32_OperatingSystem\n$ubuntu=@(Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Lxss | Get-ItemProperty | Where-Object DistributionName -eq 'Ubuntu')\nif($ubuntu.Count -ne 1){throw 'Ubuntu注册身份不唯一'}\n$vhd=Get-Item -LiteralPath (Join-Path $ubuntu[0].BasePath 'ext4.vhdx')\n$volume=Get-Volume -FilePath $vhd.FullName\n$dVolume=Get-Volume -DriveLetter D\n$eVolume=Get-Volume -DriveLetter E\n$heavy=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^(java|javac|clang|clang\\+\\+|cc1plus|ninja|cmake)\\.exe$'} | Select-Object ProcessId,Name)\n@{windowsFreeKiB=[long]$os.FreePhysicalMemory;hostDFreeBytes=[long]$dVolume.SizeRemaining;hostEFreeBytes=[long]$eVolume.SizeRemaining;hostDVolumeIdentity=[string]$dVolume.UniqueId;hostEVolumeIdentity=[string]$eVolume.UniqueId;vhdxPath=$vhd.FullName;vhdxHostFreeBytes=[long]$volume.SizeRemaining;vhdxHostVolumeIdentity=[string]$volume.UniqueId;windowsHeavy=$heavy}|ConvertTo-Json -Depth 5 -Compress"
+              ],
+              "timeout": 20
+            }
+          ],
+          "child": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-File",
+                "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+                "-Mode",
+                "QaSeam",
+                "-WslSnapshot",
+                "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\child0-mirror-postguard\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+                "-GradleEnvironmentJson",
+                "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+              ],
+              "timeout": 1800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "child17-first-error-preserved",
+      "status": "PASS",
+      "observed": {
+        "terminal": {
+          "outerExitCode": 17,
+          "childExitCode": 17,
+          "firstError": {
+            "phase": "child",
+            "exitCode": 17
+          },
+          "guardError": {
+            "phase": "postguard",
+            "type": "AssertionError",
+            "message": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\child17-first-error-preserved\\prefix\\fixture.so",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 58, in main\n    verify_inputs()\n    ~~~~~~~~~~~~~^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 128, in verify_inputs\n    assert path.is_absolute() and path.stat().st_size == row['bytes'] and sha(path) == row['sha256'], row['path']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\child17-first-error-preserved\\prefix\\fixture.so\n"
+          },
+          "descendantsStatus": "DIRECT_CHILD_EXITED",
+          "argv": [
+            "BOUNDARY_ONLY",
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+            "-Mode",
+            "QaSeam",
+            "-WslSnapshot",
+            "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\child17-first-error-preserved\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+            "-GradleEnvironmentJson",
+            "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+          ],
+          "startEpoch": 1792909503.7227688,
+          "endEpoch": 1792909503.7658215,
+          "status": "FAILED_NOT_PUBLISHED"
+        },
+        "raw": {
+          "exitCode": 17,
+          "startEpoch": 1792909503.7227688,
+          "endEpoch": 1792909503.751936
+        },
+        "calls": {
+          "resource": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$os=Get-CimInstance Win32_OperatingSystem\n$ubuntu=@(Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Lxss | Get-ItemProperty | Where-Object DistributionName -eq 'Ubuntu')\nif($ubuntu.Count -ne 1){throw 'Ubuntu注册身份不唯一'}\n$vhd=Get-Item -LiteralPath (Join-Path $ubuntu[0].BasePath 'ext4.vhdx')\n$volume=Get-Volume -FilePath $vhd.FullName\n$dVolume=Get-Volume -DriveLetter D\n$eVolume=Get-Volume -DriveLetter E\n$heavy=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^(java|javac|clang|clang\\+\\+|cc1plus|ninja|cmake)\\.exe$'} | Select-Object ProcessId,Name)\n@{windowsFreeKiB=[long]$os.FreePhysicalMemory;hostDFreeBytes=[long]$dVolume.SizeRemaining;hostEFreeBytes=[long]$eVolume.SizeRemaining;hostDVolumeIdentity=[string]$dVolume.UniqueId;hostEVolumeIdentity=[string]$eVolume.UniqueId;vhdxPath=$vhd.FullName;vhdxHostFreeBytes=[long]$volume.SizeRemaining;vhdxHostVolumeIdentity=[string]$volume.UniqueId;windowsHeavy=$heavy}|ConvertTo-Json -Depth 5 -Compress"
+              ],
+              "timeout": 20
+            }
+          ],
+          "child": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-File",
+                "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+                "-Mode",
+                "QaSeam",
+                "-WslSnapshot",
+                "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\child17-first-error-preserved\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+                "-GradleEnvironmentJson",
+                "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+              ],
+              "timeout": 1800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "start-failure",
+      "status": "PASS",
+      "observed": {
+        "terminal": {
+          "outerExitCode": 1,
+          "childExitCode": null,
+          "firstError": {
+            "phase": "child",
+            "type": "OSError",
+            "message": "CONTROLLED_START_FAILURE",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 42, in main\n    result = subprocess.run(args, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\helper_launcher_controls_v1.py\", line 41, in run\n    return child(args,kwargs)\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\helper_launcher_controls_v1.py\", line 92, in child\n    def child(*_): raise OSError('CONTROLLED_START_FAILURE')\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: CONTROLLED_START_FAILURE\n"
+          },
+          "guardError": null,
+          "descendantsStatus": "NOT_STARTED",
+          "argv": [
+            "BOUNDARY_ONLY",
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+            "-Mode",
+            "QaSeam",
+            "-WslSnapshot",
+            "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\start-failure\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+            "-GradleEnvironmentJson",
+            "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+          ],
+          "startEpoch": 1792909503.8632872,
+          "endEpoch": 1792909503.8833818,
+          "status": "FAILED_NOT_PUBLISHED"
+        },
+        "calls": {
+          "resource": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$os=Get-CimInstance Win32_OperatingSystem\n$ubuntu=@(Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Lxss | Get-ItemProperty | Where-Object DistributionName -eq 'Ubuntu')\nif($ubuntu.Count -ne 1){throw 'Ubuntu注册身份不唯一'}\n$vhd=Get-Item -LiteralPath (Join-Path $ubuntu[0].BasePath 'ext4.vhdx')\n$volume=Get-Volume -FilePath $vhd.FullName\n$dVolume=Get-Volume -DriveLetter D\n$eVolume=Get-Volume -DriveLetter E\n$heavy=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^(java|javac|clang|clang\\+\\+|cc1plus|ninja|cmake)\\.exe$'} | Select-Object ProcessId,Name)\n@{windowsFreeKiB=[long]$os.FreePhysicalMemory;hostDFreeBytes=[long]$dVolume.SizeRemaining;hostEFreeBytes=[long]$eVolume.SizeRemaining;hostDVolumeIdentity=[string]$dVolume.UniqueId;hostEVolumeIdentity=[string]$eVolume.UniqueId;vhdxPath=$vhd.FullName;vhdxHostFreeBytes=[long]$volume.SizeRemaining;vhdxHostVolumeIdentity=[string]$volume.UniqueId;windowsHeavy=$heavy}|ConvertTo-Json -Depth 5 -Compress"
+              ],
+              "timeout": 20
+            }
+          ],
+          "child": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-File",
+                "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+                "-Mode",
+                "QaSeam",
+                "-WslSnapshot",
+                "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\start-failure\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+                "-GradleEnvironmentJson",
+                "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+              ],
+              "timeout": 1800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "timeout-block-next-stage",
+      "status": "PASS",
+      "observed": {
+        "timeoutTerminal": {
+          "outerExitCode": 124,
+          "childExitCode": null,
+          "firstError": {
+            "phase": "child",
+            "type": "TimeoutExpired",
+            "message": "Command '['C:\\\\Users\\\\huang\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', '-c', 'import time; print(\"CONTROLLED_CHILD\", flush=True); time.sleep(5)']' timed out after 0.1 seconds",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 42, in main\n    result = subprocess.run(args, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\helper_launcher_controls_v1.py\", line 41, in run\n    return child(args,kwargs)\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\helper_launcher_controls_v1.py\", line 108, in child\n    subprocess.run([sys.executable,'-B','-c','import time; print(\"CONTROLLED_CHILD\", flush=True); time.sleep(5)'],\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        stdout=kwargs['stdout'],stderr=subprocess.STDOUT,timeout=0.1)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py\", line 556, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py\", line 1241, in communicate\n    sts = self.wait(timeout=self._remaining_time(endtime))\n  File \"C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py\", line 1280, in wait\n    return self._wait(timeout=timeout)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\subprocess.py\", line 1609, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['C:\\\\Users\\\\huang\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', '-c', 'import time; print(\"CONTROLLED_CHILD\", flush=True); time.sleep(5)']' timed out after 0.1 seconds\n"
+          },
+          "guardError": null,
+          "descendantsStatus": "UNKNOWN_BLOCK_NEXT_HEAVY",
+          "argv": [
+            "BOUNDARY_ONLY",
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+            "-Mode",
+            "QaSeam",
+            "-WslSnapshot",
+            "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\timeout-block-next\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+            "-GradleEnvironmentJson",
+            "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+          ],
+          "startEpoch": 1792909503.9821332,
+          "endEpoch": 1792909504.1330793,
+          "status": "FAILED_NOT_PUBLISHED"
+        },
+        "blockedNextTerminal": {
+          "outerExitCode": 1,
+          "childExitCode": null,
+          "firstError": {
+            "phase": "preflight",
+            "type": "AssertionError",
+            "message": "PREVIOUS_CHILD_DESCENDANTS_UNKNOWN",
+            "traceback": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\launch_android_native_v1.py\", line 37, in main\n    resource_gate(out, action, go)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\prepare_android_native_v1.py\", line 47, in resource_gate\n    assert json.loads(terminal.read_text())['descendantsStatus'] != 'UNKNOWN_BLOCK_NEXT_HEAVY', 'PREVIOUS_CHILD_DESCENDANTS_UNKNOWN'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: PREVIOUS_CHILD_DESCENDANTS_UNKNOWN\n"
+          },
+          "guardError": null,
+          "descendantsStatus": "NOT_STARTED",
+          "argv": [
+            "BOUNDARY_ONLY",
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+            "-Mode",
+            "Candidate",
+            "-WslSnapshot",
+            "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\timeout-block-next\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-candidate-01\\snapshot",
+            "-GradleEnvironmentJson",
+            "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-candidate-01/build-environment.json"
+          ],
+          "startEpoch": 1792909504.156257,
+          "endEpoch": 1792909504.178052,
+          "status": "FAILED_NOT_PUBLISHED"
+        },
+        "calls": {
+          "resource": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "$os=Get-CimInstance Win32_OperatingSystem\n$ubuntu=@(Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Lxss | Get-ItemProperty | Where-Object DistributionName -eq 'Ubuntu')\nif($ubuntu.Count -ne 1){throw 'Ubuntu注册身份不唯一'}\n$vhd=Get-Item -LiteralPath (Join-Path $ubuntu[0].BasePath 'ext4.vhdx')\n$volume=Get-Volume -FilePath $vhd.FullName\n$dVolume=Get-Volume -DriveLetter D\n$eVolume=Get-Volume -DriveLetter E\n$heavy=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^(java|javac|clang|clang\\+\\+|cc1plus|ninja|cmake)\\.exe$'} | Select-Object ProcessId,Name)\n@{windowsFreeKiB=[long]$os.FreePhysicalMemory;hostDFreeBytes=[long]$dVolume.SizeRemaining;hostEFreeBytes=[long]$eVolume.SizeRemaining;hostDVolumeIdentity=[string]$dVolume.UniqueId;hostEVolumeIdentity=[string]$eVolume.UniqueId;vhdxPath=$vhd.FullName;vhdxHostFreeBytes=[long]$volume.SizeRemaining;vhdxHostVolumeIdentity=[string]$volume.UniqueId;windowsHeavy=$heavy}|ConvertTo-Json -Depth 5 -Compress"
+              ],
+              "timeout": 20
+            }
+          ],
+          "child": [
+            {
+              "argv": [
+                "BOUNDARY_ONLY",
+                "-NoProfile",
+                "-NonInteractive",
+                "-File",
+                "E:/Qin/ai/redroid_player/github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+                "-Mode",
+                "QaSeam",
+                "-WslSnapshot",
+                "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\tests\\launcher-controls-01\\timeout-block-next\\ext4\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\snapshot",
+                "-GradleEnvironmentJson",
+                "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/build-qa-01/build-environment.json"
+              ],
+              "timeout": 1800
+            }
+          ]
+        },
+        "ownedChild": [
+          {
+            "actualChildArgv": [
+              "C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+              "-B",
+              "-c",
+              "import time; print(\"CONTROLLED_CHILD\", flush=True); time.sleep(5)"
+            ],
+            "actualTimeoutSeconds": 0.1,
+            "elapsedSeconds": 0.11475419998168945,
+            "directChildKilledAndWaitedBySubprocessRun": true
+          }
+        ]
+      }
+    }
+  ],
+  "helperBefore": {
+    "package_android_source_v1.ps1": "856a046d829a43cfa5699271f1a5081ce666552c3cd4847b56dd8899150c02cc",
+    "prepare_android_native_v1.py": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21",
+    "launch_android_native_v1.py": "499ce4048ee9c101f67d443112c0d676dbe68810873cd58dec651cd4c22455bc"
+  },
+  "helperAfter": {
+    "package_android_source_v1.ps1": "856a046d829a43cfa5699271f1a5081ce666552c3cd4847b56dd8899150c02cc",
+    "prepare_android_native_v1.py": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21",
+    "launch_android_native_v1.py": "499ce4048ee9c101f67d443112c0d676dbe68810873cd58dec651cd4c22455bc"
+  },
+  "testSha256": "bfed8ba569511ebe96733959843018130998d5c961d845c4c13c8ab97a3f859a",
+  "argv": [
+    "tmp/data/delivery-20261025/android-native-rebind/tests/helper_launcher_controls_v1.py"
+  ],
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "realBuildOrResourcesOrKeyOrDeviceCalls": 0,
+  "ownedTinyPythonChildCount": 1
+}

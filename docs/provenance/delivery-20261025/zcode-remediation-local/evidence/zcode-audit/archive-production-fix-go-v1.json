@@ -1,0 +1,15 @@
+{
+  "createdUtc": "2026-10-25T05:35:54.827219+00:00",
+  "status": "GO_ARCHIVE_MINIMAL_PRODUCTION_FIX_ONLY",
+  "parent": "local-c4-c5-c7-remediation-go-v1.json",
+  "freeze": "C5-ARCHIVE-OPEN-CANCEL-PRIORITY-20261025-f61c4c8-V1",
+  "red": "archive-open-cancel-red-report-v2.json",
+  "observed": "SDK Open途中同token取消一次，code8/expected12；原32/12/CJK过，首错停止；源码/镜像后验一致",
+  "writer": "zcode_fixes_sol61_high_1025",
+  "allowlist": [
+    "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp"
+  ],
+  "testReadOnly": true,
+  "scope": "仅按独审0R计划修Open分类/取消优先/仅RAR纯S_FALSE复位，不改首错/ABI/SDK/事务/权限",
+  "execution": "生产改完立即停写，Medium以新同源快照先定向GREEN再完整Host；不自行build/设备/Git"
+}

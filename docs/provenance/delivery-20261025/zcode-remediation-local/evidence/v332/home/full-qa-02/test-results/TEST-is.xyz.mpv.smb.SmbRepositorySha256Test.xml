@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbRepositorySha256Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:29:10.540Z" hostname="PC-Qin" time="0.003">
+  <properties/>
+  <testcase name="不安全路径不触发根注入或 Native 读取" classname="is.xyz.mpv.smb.SmbRepositorySha256Test" time="0.001"/>
+  <testcase name="安全路径计算散列前注入根配置并调用 Native" classname="is.xyz.mpv.smb.SmbRepositorySha256Test" time="0.001"/>
+  <testcase name="JNI 缺失时返回空值而不崩溃" classname="is.xyz.mpv.smb.SmbRepositorySha256Test" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

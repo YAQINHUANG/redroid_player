@@ -1,0 +1,8 @@
+{
+  "status": "PASS_EXACT_OWNED_DEBUG_COPIES_REMOVED",
+  "removedFiles": 4,
+  "removedBytes": 10408,
+  "sourceUnchanged": true,
+  "otherFilesChanged": false,
+  "privateBytesLogged": false
+}

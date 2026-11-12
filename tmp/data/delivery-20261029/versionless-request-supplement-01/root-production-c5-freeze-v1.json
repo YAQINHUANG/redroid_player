@@ -1,0 +1,304 @@
+{
+  "recordId": "ROOT-ANDROID-SOURCE-CLOSURE-04-C5-FREEZE-V1",
+  "version": "V1",
+  "revisionHistory": [
+    "V1 (2026-10-30): 物化已审V7/新04/S1–S4及消费者先后，待作者外独审；不是写窗或GO。"
+  ],
+  "author": "/root",
+  "createdUtc": "2026-10-29T23:09:41.015084+00:00",
+  "status": "FROZEN_STATIC_IMPLEMENTATION_AUTHORIZED",
+  "pId": "P-ANDROID-VERSIONLESS-REQUEST-REMEDIATION-20261029-V1",
+  "proposedFreezeReference": "C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1",
+  "proposedScopeX": "X-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1",
+  "riskLevel": 3,
+  "baseline": {
+    "repository": "YAQINHUANG/redroid_player",
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "baselineSha": "f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+    "headSha": "f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+    "fetch": "git fetch origin exit0 at this continuation",
+    "currentWip": "保留全部302项既有WIP，0暂存；新包生成时重新锁真实当前输入，不用旧2170或旧SHA替代。"
+  },
+  "designInputs": {
+    "intent": {
+      "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/product-intent-p-v1.json",
+      "bytes": 3104,
+      "sha256": "351932f4d0a97b47417eafd453dc8556bd71c37f775c91086d81b1e0753d309e"
+    },
+    "contract": {
+      "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/local-stage-design-correction-v7.json",
+      "bytes": 24494,
+      "sha256": "27dbf37aea84ad0104bb89fd3d6c71e9918d4f372a40a0a717dd373b6c86d339"
+    },
+    "scope": {
+      "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/implementation-boundary-candidate-v1.json",
+      "bytes": 4576,
+      "sha256": "1a368c123d2942af2007c8cd17dd2517a8ba816b60b7df6979ce38e94e2794be"
+    },
+    "planReview": {
+      "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/independent-stage-contract-review-v7.json",
+      "bytes": 15233,
+      "sha256": "8c5a77bfe1cd99e8b27b6ab6fc676f4c18fb6199d40bd2141485c6bfbbaf3c12"
+    },
+    "toolFacts": {
+      "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/runtime-known-tool-boundary-facts-v1.json",
+      "bytes": 3645,
+      "sha256": "58962dd1fa9d11e246abb7091cfb5cda8e4f5c1a73782c3b61370b5cff3ba401"
+    },
+    "compilerFacts": {
+      "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/runtime-fixed-compiler-toolchain-facts-v1.json",
+      "bytes": 3184,
+      "sha256": "0f54d8234fbb79ff29bc7271c1a58d9a0e9d31b90250dc968c725b2c153164da"
+    }
+  },
+  "webStage": {
+    "webA": {
+      "path": ".ai/handoffs/20261030-android-stage-closure-web-a-v7-output.txt",
+      "bytes": 7090,
+      "sha256": "8b893318040f8adc5856d3da8a148f813e7af88939dd5c6a43f59366ba9d2dde"
+    },
+    "rootAdjudication": {
+      "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/root-web-a-stage-closure-v7-adjudication-v1.json",
+      "bytes": 1303,
+      "sha256": "f2c8ff46ff2411d165e335d511a1ea0fe6f0968c2159edba2ffb30dc51391525"
+    },
+    "webB": {
+      "path": ".ai/handoffs/20261030-android-source-closure-stage-web-b-output-v1.txt",
+      "bytes": 9145,
+      "sha256": "d0d30994b1c084af19d232791f0a3ac078624af80408bc6e01d69f29394dadad"
+    },
+    "webC": {
+      "path": ".ai/handoffs/20261030-android-source-closure-stage-web-c-output-v1.txt",
+      "bytes": 7158,
+      "sha256": "1c345d25c69d05eb819a8314bd58d8375a2d5d6561d41e5b9bc5c1db702f51dc"
+    }
+  },
+  "policySnapshot": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 16363,
+      "sha256": "462e5ea9b9b96b72bba18ad7530a4eb01b09ff1391d636b011d0acd55d67e31f"
+    },
+    {
+      "path": "docs/AI-ENGINEERING-WORKFLOW.md",
+      "bytes": 48281,
+      "sha256": "90153528a8e936aa3efa1d890ea465aed7c0cbcb54e3b95e0fdfd0c08168a9dd"
+    },
+    {
+      "path": "docs/AI-BROWSER-RELAY.md",
+      "bytes": 26201,
+      "sha256": "eda49449376251f73772bbc41d4967bd9cf84289e7625678cb628045fa205670"
+    },
+    {
+      "path": "docs/PROJECT-AGENT-OVERLAY.md",
+      "bytes": 3386,
+      "sha256": "16d579f0a67d8c1694fe3592b75bf47f9d9479270b7a27f2f4bf062295c84cb0"
+    },
+    {
+      "path": "docs/PROJECT-PROGRESS.md",
+      "bytes": 206335,
+      "sha256": "251fb608473f273d264ab14167fd6287eaa5b087afc851cf47560925c4cc5818"
+    }
+  ],
+  "policyEvolution": "日常进度事实更新不改变本冻结技术契约；最终封包/GO绑定生成时最新真实文档。技术政策改变先Root复核Freeze；GO绑定后直到后验GONE，禁止写入其任何源包输入。",
+  "hostRoot": "tmp/data/delivery-20261030/android-source-closure-04",
+  "guestRoot": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261030/android-source-closure-04",
+  "codeAllowlist": [
+    "tmp/data/delivery-20261030/android-source-closure-04/package_android_source_v1.ps1",
+    "tmp/data/delivery-20261030/android-source-closure-04/prepare_android_native_v1.py",
+    "tmp/data/delivery-20261030/android-source-closure-04/launch_android_native_v1.py",
+    "tmp/data/delivery-20261030/android-source-closure-04/cache-offline-preparation-01/prepare_owned_cache_v2.py",
+    "tmp/data/delivery-20261030/android-source-closure-04/cache-offline-preparation-01/resolve_build_dependencies_v2.gradle",
+    "tmp/data/delivery-20261030/android-source-closure-04/derive_contextual_request_sources_v2.py"
+  ],
+  "testAllowlist": [
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/test_contextual_request_sources_v1.py",
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/test_dependency_closure_controls_v1.py",
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/test_windows_source_entry_v1.py",
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/run_dependency_controls_v1.py"
+  ],
+  "dataAllowlist": [
+    "tmp/data/delivery-20261030/android-source-closure-04/contextual-request-sources-v1.json",
+    "tmp/data/delivery-20261030/android-source-closure-04/request-source-binding-v2.json",
+    "tmp/data/delivery-20261030/android-source-closure-04/verification-metadata.xml",
+    "tmp/data/delivery-20261030/android-source-closure-04/tool-inputs-v1.json",
+    "tmp/data/delivery-20261030/android-source-closure-04/source-paths.json",
+    "tmp/data/delivery-20261030/android-source-closure-04/source-before.json",
+    "tmp/data/delivery-20261030/android-source-closure-04/source.zip",
+    "tmp/data/delivery-20261030/android-source-closure-04/package-binding.json"
+  ],
+  "fixtureAllowlist": [
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/fixtures/core-ktx-1.16.0.module",
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/fixtures/core-viewtree-1.0.0.module",
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/fixtures/core-1.16.0.module",
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/fixtures/fixture-source-binding-v1.json"
+  ],
+  "evidenceNamespaces": {
+    "codeAuthor": "tmp/data/delivery-20261030/android-source-closure-04/author/（只静态差分/闭窗JSON，禁止任何GO或PASS运行收据）",
+    "testAuthor": "tmp/data/delivery-20261030/android-source-closure-04/tests/results/（只真实测试原件；无执行许可时只写NOT_RUN静态清单）",
+    "root": "tmp/data/delivery-20261030/android-source-closure-04/governance/及各明确固定执行输出（Root唯一签发许可/裁决）"
+  },
+  "readonlyCloneInputs": [
+    {
+      "path": "tmp/data/delivery-20261025/android-native-rebind-03/package_android_source_v1.ps1",
+      "bytes": 6939,
+      "sha256": "df1113f5b803fe1f9e4927ff97b70d385393edf623bf9330dffa6706273098af"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/android-native-rebind-03/prepare_android_native_v1.py",
+      "bytes": 18438,
+      "sha256": "f75889d5fa50bf79f768efc77220f5b317f59ba186d3170a29177a79c5831496"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/android-native-rebind-03/launch_android_native_v1.py",
+      "bytes": 5424,
+      "sha256": "499ce4048ee9c101f67d443112c0d676dbe68810873cd58dec651cd4c22455bc"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/android-native-rebind-03/cache-acquire-03/prepare_owned_cache_v1.py",
+      "bytes": 93435,
+      "sha256": "0ce5db5d0ac9cb733d063e5cec1f0e2860d8ecc8d90968d5d34d0dee7f0bc599"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/android-native-rebind-03/cache-acquire-03/resolve_build_dependencies_v1.gradle",
+      "bytes": 34975,
+      "sha256": "2e46ebaa7adb4594c39a5628d03b298f992bff7a7ad836a8751a63e18b73e76c"
+    },
+    {
+      "path": "tmp/data/delivery-20261026/dependency-request-diagnosis-01/derive_finite_request_sources_v1.py",
+      "bytes": 9569,
+      "sha256": "b7a1d0455195f1e8023bc915eafb97548e14569fa2729499b43dd3099ac235d5"
+    }
+  ],
+  "readonlySourceData": {
+    "legacy": {
+      "path": "tmp/data/delivery-20261026/dependency-request-diagnosis-01/finite-request-source-set-v1.json",
+      "bytes": 4973575,
+      "sha256": "25cf722358a47fb4d66429e284e047e121da7b823887f7a3e0bec57101ef9117",
+      "sourceEdgeCount": 5190,
+      "unchanged": true
+    },
+    "sixRows": {
+      "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/contextual-versionless-source-candidates-v2.json",
+      "bytes": 17500,
+      "sha256": "b3281b8207de0e49803bcc25408ce992193c9cdfde11af878e129d671e41ac88"
+    },
+    "boundParents": [
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-ktx/1.16.0/a69f472f935159d122ce40c0080a10a79e08ca8/core-ktx-1.16.0.module",
+        "bytes": 4922,
+        "sha256": "89fb92ca127594cdcd11c5efb5ab0e8eb23466bc41b8df7579514d2fef6e1281"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-viewtree/1.0.0/92b5b7859841ee23c909c295ba4b595e53ba67e0/core-viewtree-1.0.0.module",
+        "bytes": 4164,
+        "sha256": "11386cfa46cbbfddb6a4059f14354c00691cf65d3d63c3618818a83326ef3c7f"
+      },
+      {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core/1.16.0/fe20801097c6cbbb933cec754da8222110859aac/core-1.16.0.module",
+        "bytes": 7605,
+        "sha256": "4ab4a3b0bc1664e3a2c60dec699af635778e15c6ee373971690948f073dd721e"
+      }
+    ]
+  },
+  "invariants": {
+    "legacySourceEdges": 5190,
+    "contextualRows": 6,
+    "composite": 5196,
+    "sourceGav": 743,
+    "requestUnion": 808,
+    "selected": 371,
+    "immutable": 1093,
+    "mavenRaw": 774,
+    "metadataIncludingBootstrap": 516,
+    "otherGuards": 319,
+    "moduleOldProjection": 145,
+    "selectedStdlib": "2.2.21"
+  },
+  "schema": {
+    "schemaVersion": 1,
+    "contextualManifest": "legacy reference原样+固定三MODULE真实path/bytes/SHA+六行parentGAV/source/variant typed attrs/caps/原empty rich/唯一constraint/candidateId；不得改旧5190/145。",
+    "phaseReceipt": "runId/buildId/owner/config对象token/window/event、四runtime独立结果+四compile覆盖、每配置active-empty/source/STRICT账本、原unknown条及追加处置、firstFailure、两drain覆盖/late失效、所有原后验。原条不删除、缺项/多义/旧run/重复替代均拒绝。",
+    "phase2": "独立VM及本VM账本，从绑定phase1收据准入；前置闭合由实际受保护consumer的依赖/同步检查保证，不只四assemble的兄弟任务排序。",
+    "derivedOverlays": "固定verification-metadata.xml、owned SDK local.properties、Gradle home properties/init为显式绑定派生输入。封包/镜像准入须拒绝未声明的门前额外文件；原source rows不等于全域未写证明。",
+    "nativeStrict": "774 raw生成原生XML，verify-metadata=true/verify-signatures=false，无trusted通配、不替换原生服务。"
+  },
+  "scopeStages": [
+    "S1_CONTEXTUAL_MANIFEST_AND_XML",
+    "S2_PER_BUILD_EIGHT_CONFIG_SOURCE_STRICT_COORDINATOR",
+    "S3_OUTER_UNKNOWN_TOOLS_OWNED_SDK_AND_SIGNING",
+    "S4_CURRENT_PACKAGE_AND_ONESHOT_OFFLINE_PREPARATION"
+  ],
+  "s1Interface": {
+    "module": "derive_contextual_request_sources_v2.py",
+    "function": "derive_contextual_manifest(legacy_record, source_documents)",
+    "documents": "固定三source文档记录，path+raw bytes+expected bytes/SHA；函数无导入副作用/联网/旧输出写入；固定信任输入不由caller任意扩大。",
+    "output": "本schema独立六行增量manifest，legacy reference和各域计数不减。优先复用现有解析逻辑与stdlib，不重跑/重写旧全量deriver。",
+    "tdd": "测试作者先用冻结三原件与独立预期六行/拒绝反例；未实现或模块缺失只记NOT_READY，不冒充业务RED。可先提炼旧拒绝行为的无副作用基线，由真实需求反例RED后实现；每步如实记录。"
+  },
+  "requiredLocalCounterexamples": [
+    "合法六行与父端variant唯一匹配；缺version键/null/空白、wrong rich/default cap/attrs/未知规则、多义/缺source/changing/POM fallback/外链循环均拒绝",
+    "configuration甲证据不能清洗乙unknown；跨VM/旧run不能借证；deferred fullAllowed仍false，无active空边不能准入",
+    "protected compile/validateSigning/packaging/report早于闭合门必须拒绝；只assemble.dependsOn的兄弟任务反例",
+    "两VM分别实际source与双STRICT；去重无唯一覆盖/late消费/首错捕获后不得报告PASS",
+    "JDK最终选择/effective Kotlin策略不是IN_PROCESS、AAPT override/实际exe替换、SDK缺包、key缺失自动生成、环境注入/额外获取路径均在相应消费前拒绝",
+    "当前WIP与包/工具/策略/argv/env/cwd/输出不符、取消/超时/owned未知、旧或已消费GO/失败seed、链接/目录占用均拒绝"
+  ],
+  "writers": {
+    "Root": "原模型/xhigh：计划、精确Freeze/独审编排、所有GO/资源/裁决；不用用户裁决技术选择。",
+    "production": "gpt-6.1-sol high，六文件+直接data唯一writer；先接口/旧拒绝基线供真实RED，不并行改测试。",
+    "tests": "gpt-6.1-sol medium，只testAllowlist/fixtures；实际执行另Root许可，禁止修改生产以获得PASS。",
+    "independent": "gpt-6.1-sol xhigh，不是计划/代码作者；Critical/Required先闭合。",
+    "docsDevice": "gpt-6-luna max；按项目规则单独文档/设备授权，当前无设备写许可。"
+  },
+  "implementationAuthorization": true,
+  "executionAuthorization": false,
+  "afterFreezePermission": "只允许上述新host根静态实现/测试编写和固定只读原件/小fixture复制；原03、全部旧包/锁/失败/GO、真实cache/SDK/key/第三方/APP/Native代码不写。无静态窗自带Java/Gradle/Native编译/设备/网络获取许可。",
+  "lightTestPolicy": "纯stdlib Python、小固定夹具、单进程<=30秒/目标<=128MiB，不是重型任务；Root按实际测试闭窗另给一次许可，保输入/输出/超时。不得将它称Gradle/设备/完整集成PASS。所有Java/Gradle/Native/重测试必须稳定资源与全局单heavy门。",
+  "formalExecution": "S4另绑定最终脚本/新包/manifest/XML/工具输入字节及完整argv/env/cwd/输出。现有原1800秒唯一总预算包含SDK复制/两phase/8图/drain；失败隔离、消费许可、不自动改suffix/下载/扩清单/重试，后代GONE/原后验之后才ACQUIRED_PREPARATION_ONLY。",
+  "downstream": "既有独立offline-validation及QaSeam/Candidate/ReleaseCheck/Native/RC/Final/设备门保留，不因S4首次offline成功静默删除；本补充S1–S4不冒充全部交付。活动namespace适配可在六文件内完成，下游执行仍按既有父范围/阶段切换审计和各自单独GO，不额外授权新产品功能。source-package-lock只能在原要求的offline门全部闭合后由Root创建。",
+  "git": "C5后C6可在用户既有授权下建立/复用GitHub Issue与S1–S4；commit/push仍须各既定本地/阶段门及精确allowlist，当前不执行。无force push/history rewrite/auto merge。",
+  "stopRules": [
+    "范围外新功能/三级风险/冻结技术契约冲突先停对应依赖",
+    "任何输入/来源/STRICT/原guard/资源/单heavy/取消/owned/GONE硬门失败不能降低断言或发布",
+    "设备/NAS/真实媒体/共享cache/SDK/key写入和第三方修改不在本冻结授权",
+    "任何运行结果未知或未运行不升级PASS"
+  ],
+  "delivery": {
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "freezeReference": "C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1",
+  "scopeX": "X-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1",
+  "approved": true,
+  "approvedUtc": "2026-10-29T23:16:50.555162+00:00",
+  "reviewedDraft": {
+    "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/root-production-c5-freeze-draft-v1.json",
+    "bytes": 16708,
+    "sha256": "560681070f76e7b085cc3a1b7652f16af9466fd1cb5ba6fc2725e42f33d74642"
+  },
+  "independentFreezeReview": {
+    "path": "tmp/data/delivery-20261029/versionless-request-supplement-01/independent-production-c5-freeze-review-v1.json",
+    "bytes": 5992,
+    "sha256": "36e4a50f16b500102291ccc971c812af68b08147112864b9c448610486bb6d92"
+  },
+  "currentlyOpenSlice": "S1_CONTEXTUAL_MANIFEST_AND_XML",
+  "currentWriteWindow": "S1_INTERFACE_AND_LEGACY_REFUSAL_BASELINE_ONLY",
+  "initialWindow": {
+    "productionWriter": "gpt-6.1-sol high single writer",
+    "allowedCode": [
+      "tmp/data/delivery-20261030/android-source-closure-04/derive_contextual_request_sources_v2.py"
+    ],
+    "allowedMetadata": "tmp/data/delivery-20261030/android-source-closure-04/author/s1-*静态接口/差分/闭窗JSON",
+    "initialBehavior": "提炼已有精确版本/缺版本拒绝规则为无导入副作用接口，供真实需求RED；不先实现合法缺版本放行，也不把NotImplemented/模块缺失当业务RED。",
+    "testsWriter": "medium可并行只写testAllowlist及固定fixtures，最初不执行。",
+    "closedUntilFurtherRootSliceGo": [
+      "其余五生产文件",
+      "生成正式manifest/XML/source.zip",
+      "业务实现GREEN前的任何准入声明",
+      "Java/Gradle/Native/重测试/封包/实际运行/资源GO/Git写"
+    ]
+  }
+}

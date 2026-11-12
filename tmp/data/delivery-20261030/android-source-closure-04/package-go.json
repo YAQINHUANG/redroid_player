@@ -1,0 +1,26 @@
+{
+  "recordId": "ROOT-ANDROID04-PACKAGE-GO-20261106-V5",
+  "author": "/root",
+  "approved": true,
+  "approvedUtc": "2026-11-06T06:16:48.534829+00:00",
+  "freezeReference": "C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1",
+  "scopeX": "X-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1",
+  "packageRoot": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261030/android-source-closure-04",
+  "sourceWritersClosed": true,
+  "helperReviewPassed": true,
+  "helperReview": {
+    "path": "tmp/data/delivery-20261030/android-source-closure-04/governance/s3-independent-code-review-v3.json",
+    "sha256": "60d2b7a0dd944814e885e85d81736679d2e5b0f606b069624d0af575833ebe24"
+  },
+  "maxAttempt": 1,
+  "noRetry": true,
+  "scope": "V346当前源码重新封包；只生成新包及清单，不授Gradle/设备/Git权限。",
+  "inputOrderingReview": "f1bb8c1922e67184afffe0c355123f3570460d104521e49540e49794030ce0ed",
+  "preseedReentryAuthorization": "governance/root-input-order-preseed-reentry-authorization-v1.json",
+  "resourceEfficiencyReview": "932c7d30efdf4c29d6e3a7f01f377773bf257967e1e5526a2adc40718e85478a",
+  "resourceReentryAuthorization": "governance/root-file-cache-advice-reentry-authorization-v1.json",
+  "bootstrapConsumerCodeReview": "cb85dadb256d5a2096457e0d43a6b9f80931a493b689631f98d63433d9cee26d",
+  "bootstrapReentryAuthorization": "governance/root-bootstrap-fixed-reentry-authorization-v1.json",
+  "offlineMetadataCodeReview": "da9ece55e83c81289a5587f554a55f138a1446f889164541d536574552b911f8",
+  "offlineMetadataReentryAuthorization": "governance/root-offline-metadata-reentry-authorization-v1.json"
+}

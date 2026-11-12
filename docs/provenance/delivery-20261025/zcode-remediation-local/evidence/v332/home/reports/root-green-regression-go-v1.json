@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-HOME-GREEN-REGRESSION-GO-20261025-V1",
+  "freeze": "C5-HOME-EXPLICIT-LAUNCH-20261025-f61c4c8-V1",
+  "production": {
+    "HomeActivity.kt": "e54d36897321dfd586deff4d247f1d43f9b256a6618beb6f246ea374c4bcbd5b",
+    "HomeFragment.kt": "96174a024325199440a4cc4735ae3160a4dd99e949c180159dda687e5e15af6d"
+  },
+  "staticReview": "home-independent-code-review-v1.json：作者外0C/0R/0O，仅静态/RED事实，GREEN未运行。",
+  "otherWritersClosed": "S8 Gradle/产品build PS已停且静态0R/47控制与3真实producer-consumer通过；selftest-full-02原完整入口36 fakeADB+41合同+4符号全过、script60c42af...源写/重任务已释放。Luna正式docs已停。",
+  "testOwner": "home_tests_sol61_medium_1025",
+  "sequence": [
+    "新最终输入包及锁，先运行两个完整Home类共10方法（包含原两RED方法），保全部原意图/断言/反例。",
+    "通过后在同源无过滤完整QA，从完整XML提取player/Home/BrowserIntent/删除/历史等相关回归；不要为每一小组重新全包/编译。",
+    "任何业务失败、timeout或守卫失败立即停并保原件；普通已定位fixture问题按现有窄权限修新run，不放宽断言/期限，重复同错或生产问题回Root。"
+  ],
+  "sourceWindow": "从封包至最终原源后验，所有app/src、Gradle、AGENTS/Progress/Notices等输入禁止写；其它agent只能读及tmp源外草稿。",
+  "resource": "当前无heavy；Win/WSL各4GiB、D10GiB及预算、owned ext4、全局单heavy现场查，每一重run前保存原始资源。",
+  "currentIdentity": "Gradle47/2026-10-25/x86_64；只为当前源JVM验证，不是当前新Native/APK或设备通过。",
+  "notAuthorized": "生产、Native、第三方、设备/NAS/Git；最终包仍另封并经三Mode真构建/独审。"
+}

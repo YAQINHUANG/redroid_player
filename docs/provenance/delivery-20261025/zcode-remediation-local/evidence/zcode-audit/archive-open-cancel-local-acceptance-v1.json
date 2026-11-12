@@ -1,0 +1,21 @@
+{
+  "createdUtc": "2026-10-25T05:45:46.348266+00:00",
+  "status": "PASS_LIMITED_ARCHIVE_OPEN_CANCEL_LOCAL_HOST",
+  "freeze": "C5-ARCHIVE-OPEN-CANCEL-PRIORITY-20261025-f61c4c8-V1",
+  "red": "archive-open-cancel-red-report-v2.json",
+  "green": "archive-open-cancel-green-full-host-report-v1.json",
+  "independentReview": "archive-open-cancel-independent-code-review-v1.json",
+  "results": {
+    "format": 32,
+    "auth": 12,
+    "cjk": 1,
+    "newOpenCancel": 4,
+    "fullHostSegments": 17,
+    "targetExit": 0,
+    "fullExit": 0
+  },
+  "productionSha256": "ab061a9fc349da4a5aa16964557a8eb6f8160e804f39e76d39503c52ab932fe8",
+  "testSha256": "1a7cde2cbb60d4b647f5a3f1fb49540858794f513f62c88a7a6c9c7566ab80a7",
+  "boundary": "不是Android Native/候选APK/设备/NAS/正式交付通过，SOURCE_READ缺口未关闭",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

@@ -1,0 +1,23 @@
+{
+  "recordId": "BASELINE-TRACE-PREPARATION-PREFLIGHT-20261025-01",
+  "observedUtc": "2026-10-25T07:37:30.2871615+00:00",
+  "status": "PASS_RESOURCE_AND_INPUT_GATE",
+  "winAvailableBytes": 7316578304,
+  "wslAvailableBytes": 15767519232,
+  "dFreeBytes": 13581733888,
+  "ext4AvailableBytes": 993288708096,
+  "windowsCompilerProcesses": [],
+  "wslCompilerProcesses": [],
+  "wslMemoryRaw": "               total        used        free      shared  buff/cache   available\nMem:     16578064384   810545152 14978887680    27602944  1022967808 15767519232\nSwap:     4294967296      274432  4294692864",
+  "wslFilesystemRaw": "Filesystem         1B-blocks        Used    Available Use% Mounted on\n/dev/sdf       1081101176832 32820113408 993288708096   4% /",
+  "wslProcessesRaw": "  PID  PPID COMMAND         COMMAND\n    1     0 init(Ubuntu)    /init\n    7     1 init            plan9 --control-socket 6 --log-level 4 --server-fd 7 --pipe-fd 9 --log-truncate\n   16     1 SessionLeader   /init\n   17    16 Relay(18)       /init\n   18    17 ps              /usr/bin/ps -eo pid,ppid,comm,args",
+  "bindings": {
+    "runner": "6bb287eea17f65ea9e9b3dac3d35297f2292ec02dc5223c29ec197f6cb032e41",
+    "wrapper": "6d2cf2efeef87f027b9fbb47ab332fc463b68f8929c7e37f7ddbeddd6cb2bc3a",
+    "lock": "0c6a5c6d81be157f9a055c2c7f967f07e90df908fca438cea012b8a2a10ebc5b",
+    "test": "9905ac0fdd1c970132774dc674eaec77cead1166f4c0ab12fa88f5d4d7dc6fab"
+  },
+  "bindingsMatchGo": true,
+  "heavyLease": "Root lease: only Core baseline prep may execute until terminal; no Android prepare/build concurrently",
+  "runId": "baseline-trace-preparation-20261025-01"
+}

@@ -1,0 +1,14 @@
+{
+  "exitCode": 0,
+  "argv": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "--exec",
+    "timeout",
+    "20s",
+    "python3",
+    "-B",
+    ".../query_known_linux_caches_v1.py"
+  ]
+}

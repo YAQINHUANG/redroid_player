@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "mode": "QaSeam",
+      "environmentFile": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\identity-tests\\prepare-env-01\\virtual\\mnt\\e\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-qa-01\\build-environment.json",
+      "accepted": true,
+      "error": null,
+      "recordChanged": false
+    },
+    {
+      "mode": "Candidate",
+      "environmentFile": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\identity-tests\\prepare-env-01\\virtual\\mnt\\e\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-candidate-01\\build-environment.json",
+      "accepted": true,
+      "error": null,
+      "recordChanged": false
+    },
+    {
+      "mode": "ReleaseCheck",
+      "environmentFile": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\identity-tests\\prepare-env-01\\virtual\\mnt\\e\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\android-native-rebind\\build-release-01\\build-environment.json",
+      "accepted": true,
+      "error": null,
+      "recordChanged": false
+    }
+  ],
+  "boundary": "Raw real prepare output consumed unchanged by real Assert-BuildEnvironment. Only exact package file and key-digest reads redirected; no key read, no WSL/Gradle/NDK.",
+  "status": "PASS_REAL_PRODUCER_CONSUMER",
+  "productSha256": "B62FF51419AB9D3CA391CAA2BF32C2987EDAADDCB310DBCA423B17DAC8C63B64",
+  "helperSha256": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21"
+}

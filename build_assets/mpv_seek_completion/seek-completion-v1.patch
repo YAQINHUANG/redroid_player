@@ -1,3 +1,1179 @@
+diff --git a/player/core.h b/player/core.h
+--- a/player/core.h
++++ b/player/core.h
+@@ -91,6 +91,38 @@
+     enum seek_precision exact;
+     double amount;
+     unsigned flags; // MPSEEK_FLAG_*
++    uint64_t owner, incarnation, revision;
++};
++
++// 一个请求及其有限物理残留；后台只携带数值身份。
++struct mp_seek_completion {
++    struct mp_cmd_ctx *ctx;
++    struct mp_seek_completion *next;
++    uint64_t id, generation, accepted_revision, incarnation, restarted;
++    uint64_t vo_generation;
++    double requested, actual;
++    const char *reason;
++    bool executed, lastframe, admission_closed, stack_active, teardown;
++    struct demuxer **demuxers;
++    int num_demuxers;
++    struct vo *vo;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    uint64_t eof_diag_sequence, eof_diag_root_incarnation;
++    int eof_diag_first_root, eof_diag_demux;
++    bool eof_diag_active, eof_diag_root_retired;
++#endif
++};
++
++struct mp_seek_completion_state {
++    struct mp_seek_completion *active, *replies;
++    struct seek_params candidate;
++    uint64_t operation, revision, generation, incarnation;
++    bool operation_exhausted, revision_exhausted, generation_exhausted;
++    bool internal_exhausted, admission_closed, generation_valid;
++    uint64_t reset_owner, reset_incarnation;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    bool counters_initialized, defer_used;
++#endif
+ };
+ 
+ // Information about past video frames that have been sent to the VO.
+@@ -239,6 +271,7 @@
+ #define MAX_PTRACKS 2
+ 
+ typedef struct MPContext {
++    struct mp_seek_completion_state seek_completion;
+     bool initialized;
+     bool is_cli;
+     mp_thread core_thread;
+diff --git a/player/command.h b/player/command.h
+--- a/player/command.h
++++ b/player/command.h
+@@ -27,10 +27,28 @@
+ struct mp_cmd;
+ struct mp_log;
+ struct mpv_node;
++struct demuxer;
+ struct m_config_option;
+ 
+ void command_init(struct MPContext *mpctx);
+ void command_uninit(struct MPContext *mpctx);
++void mp_seek_completion_poll(struct MPContext *mpctx, bool success_tail);
++void mp_seek_completion_fail(struct MPContext *mpctx, const char *reason);
++uint64_t mp_seek_completion_revision(struct MPContext *mpctx);
++void mp_seek_completion_start_file(struct MPContext *mpctx);
++void mp_seek_completion_teardown(struct MPContext *mpctx, bool finished);
++void mp_seek_completion_queue(struct MPContext *mpctx, double amount,
++                              int exact, int flags);
++bool mp_seek_completion_demux(struct MPContext *mpctx, struct demuxer *demuxer,
++                               double pts, int flags, uint64_t owner,
++                               uint64_t incarnation);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++void mp_seek_completion_test_lifecycle(char phase);
++void mp_seek_completion_test_gate(struct MPContext *mpctx, char phase);
++bool mp_seek_completion_test_defer(struct MPContext *mpctx);
++void mp_seek_completion_test_eof(struct MPContext *mpctx, const char *site,
++                                  const char *detail, int root, int index, bool ready);
++#endif
+ 
+ // Runtime context for a single command.
+ struct mp_cmd_ctx {
+diff --git a/player/command.c b/player/command.c
+--- a/player/command.c
++++ b/player/command.c
+@@ -24,6 +24,12 @@
+ #include <time.h>
+ #include <math.h>
+ #include <sys/types.h>
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++#include <limits.h>
++#include <poll.h>
++#include <stdio.h>
++#include <sys/socket.h>
++#endif
+ 
+ #include "config.h" // for HAVE_SUBRANDR
+ 
+@@ -5844,7 +5850,9 @@
+     mp_assert(cmd->def->can_abort == !!ctx->abort);
+ 
+     if (ctx->abort) {
+-        ctx->abort->coupled_to_playback |= cmd->def->abort_on_playback_end;
++        if (mpctx->playback_initialized ||
++            strcmp(cmd->def->name, "nasplayer-seek-settled-v1") != 0)
++            ctx->abort->coupled_to_playback |= cmd->def->abort_on_playback_end;
+         mp_abort_add(mpctx, ctx->abort);
+     }
+ 
+@@ -7453,7 +7461,562 @@
+ // array item  in mp_cmd.args[], using the index of the option definition.
+ #define OPT_BASE_STRUCT struct mp_cmd_arg
+ 
++
++// 本能力只扩MPContext内的单请求；取消回调只唤醒原core。
++static int seek_reason_priority(const char *reason)
++{
++    if (!strcmp(reason, "NONE")) return 100;
++    if (strstr(reason, "EXHAUSTED") || !strcmp(reason, "CORE_ERROR")) return 0;
++    if (!strcmp(reason, "SHUTDOWN")) return 1;
++    if (!strcmp(reason, "LOAD_REPLACED") || !strcmp(reason, "PLAYBACK_ENDED") ||
++        !strcmp(reason, "STOPPED")) return 2;
++    if (!strcmp(reason, "CANCEL_REQUESTED") || !strcmp(reason, "CLIENT_DESTROYING")) return 3;
++    if (!strcmp(reason, "DEMUX_SEEK_FAILED") || !strcmp(reason, "DECODE_FAILED") ||
++        !strcmp(reason, "OUTPUT_FAILED")) return 4;
++    return 5;
++}
++
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++// 仅记录当前EOF请求；原始owner与首个阻塞根保留至其真实退休。
++void mp_seek_completion_test_eof(struct MPContext *mpctx, const char *site,
++                                  const char *detail, int root, int index, bool ready)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    struct mp_seek_completion *request = state->active;
++    if (!request || !request->id) return;
++    bool no_actual = !isfinite(request->actual) || request->actual == MP_NOPTS_VALUE;
++    request->eof_diag_active |= !strcmp(detail, "PLAYBACK_ENDED") ||
++        !strcmp(request->reason, "PLAYBACK_ENDED") || mpctx->stop_play == AT_END_OF_FILE ||
++        (request->executed && no_actual && mpctx->audio_status == STATUS_EOF &&
++         mpctx->video_status == STATUS_EOF);
++    if (!request->eof_diag_active) return;
++    if (root && !ready && !request->eof_diag_first_root) {
++        request->eof_diag_first_root = root;
++        request->eof_diag_demux = index;
++        request->eof_diag_root_incarnation = root == 3 ? mpctx->seek.incarnation :
++            root == 4 ? mpctx->current_seek.incarnation :
++            root == 5 ? state->candidate.incarnation : request->incarnation;
++    }
++    if (root == request->eof_diag_first_root && index == request->eof_diag_demux && ready)
++        request->eof_diag_root_retired = true;
++    uint64_t incarnation = request->eof_diag_root_incarnation;
++    switch (request->eof_diag_first_root) {
++    case 1: request->eof_diag_root_retired |= !request->teardown; break;
++    case 2: request->eof_diag_root_retired |= !request->stack_active || request->incarnation != incarnation; break;
++    case 3: request->eof_diag_root_retired |= mpctx->seek.owner != request->id || mpctx->seek.incarnation != incarnation; break;
++    case 4: request->eof_diag_root_retired |= mpctx->current_seek.owner != request->id || mpctx->current_seek.incarnation != incarnation; break;
++    case 5: request->eof_diag_root_retired |= state->candidate.owner != request->id || state->candidate.incarnation != incarnation; break;
++    case 6: request->eof_diag_root_retired |= !request->vo; break;
++    case 7: request->eof_diag_root_retired |= !request->teardown && !request->num_demuxers; break;
++    }
++    static const char *const roots[] = {"NONE", "TEARDOWN", "STACK", "SEEK",
++        "CURRENT_SEEK", "CANDIDATE", "VO", "DEMUX", "MAINTENANCE"};
++    fprintf(stderr, "SEEK_EOF_DIAG sequence=%"PRIu64" site=%s detail=%s owner=%"PRIu64
++        " incarnation=%"PRIu64" revision=%"PRIu64" executed=%d actual=%.17g noActual=%d"
++        " reason=%s stopPlay=%d audio=%d video=%d restart=%d hrseek=%d teardown=%d stack=%d"
++        " seek=%"PRIu64"/%"PRIu64" current=%"PRIu64"/%"PRIu64" candidate=%"PRIu64"/%"PRIu64
++        " voGeneration=%"PRIu64" demuxers=%d sampleRoot=%s sampleIndex=%d sampleReady=%d"
++        " firstRoot=%s firstIndex=%d firstIncarnation=%"PRIu64" firstRetired=%d\n",
++        ++request->eof_diag_sequence, site, detail, request->id, request->incarnation,
++        state->revision, request->executed, request->actual, no_actual, request->reason,
++        mpctx->stop_play, mpctx->audio_status, mpctx->video_status, mpctx->restart_complete,
++        mpctx->hrseek_active, request->teardown, request->stack_active,
++        mpctx->seek.owner, mpctx->seek.incarnation, mpctx->current_seek.owner,
++        mpctx->current_seek.incarnation, state->candidate.owner, state->candidate.incarnation,
++        request->vo_generation, request->num_demuxers, roots[root], index, ready,
++        roots[request->eof_diag_first_root], request->eof_diag_demux,
++        request->eof_diag_root_incarnation, request->eof_diag_root_retired);
++}
++#endif
++void mp_seek_completion_fail(struct MPContext *mpctx, const char *reason)
++{
++    struct mp_seek_completion *request = mpctx->seek_completion.active;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_eof(mpctx, "fail-entry", reason, 0, -1, false);
++#endif
++    if (request && seek_reason_priority(reason) < seek_reason_priority(request->reason)) {
++        request->reason = reason;
++        request->admission_closed = true;
++        mp_wakeup_core(mpctx);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        mp_seek_completion_test_eof(mpctx, "fail-adopted", reason, 0, -1, false);
++#endif
++    }
++}
++
++uint64_t mp_seek_completion_revision(struct MPContext *mpctx)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    if (state->revision_exhausted || state->revision == UINT64_MAX) {
++        state->revision_exhausted = true;
++        mp_seek_completion_fail(mpctx, "SEEK_REVISION_EXHAUSTED");
++        return 0;
++    }
++    return ++state->revision;
++}
++
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++static int seek_core_test_fd(void)
++{
++    const char *text = getenv("NASPLAYER_SEEK_TEST_CORE_FD");
++    if (!text || !text[0]) return -1;
++    char *end;
++    long fd = strtol(text, &end, 10);
++    return !*end && fd >= 3 && fd <= INT_MAX ? fd : -1;
++}
++
++void mp_seek_completion_test_lifecycle(char phase)
++{
++    int fd = seek_core_test_fd();
++    if (fd < 0) return;
++    char message[32];
++    int length = snprintf(message, sizeof(message), "%c 0 0 0 0\n", phase);
++    if (length > 0 && length < sizeof(message))
++        send(fd, message, length, MSG_DONTWAIT | MSG_NOSIGNAL);
++}
++
++struct seek_core_test_tuple {
++    uint64_t operation, incarnation, revision, generation;
++};
++
++static struct seek_core_test_tuple seek_core_test_snapshot(struct MPContext *mpctx)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    struct mp_seek_completion *request = state->active;
++    return (struct seek_core_test_tuple){
++        request ? request->id : 0, request ? request->incarnation : 0,
++        state->revision, state->generation_valid ? state->generation : 0};
++}
++
++static void seek_core_test_observe_value(char phase, struct seek_core_test_tuple tuple)
++{
++    int fd = seek_core_test_fd();
++    if (fd < 0) return;
++    char message[160];
++    int length = snprintf(message, sizeof(message), "%c %"PRIu64" %"PRIu64" %"PRIu64" %"PRIu64"\n",
++        phase, tuple.operation, tuple.incarnation, tuple.revision, tuple.generation);
++    if (length > 0 && length < sizeof(message))
++        send(fd, message, length, MSG_DONTWAIT | MSG_NOSIGNAL);
++}
++
++void mp_seek_completion_test_observe(struct MPContext *mpctx, char phase)
++{
++    seek_core_test_observe_value(phase, seek_core_test_snapshot(mpctx));
++}
++
++static void seek_core_test_gate_value(char phase, struct seek_core_test_tuple tuple)
++{
++    int fd = seek_core_test_fd();
++    if (fd < 0) return;
++    char command[2];
++    bool armed = recv(fd, command, 2, MSG_PEEK | MSG_DONTWAIT | MSG_TRUNC) == 2 &&
++                 command[0] == 'A' && command[1] == phase;
++    seek_core_test_observe_value(phase, tuple);
++    if (!armed) return;
++    if (recv(fd, command, 2, MSG_DONTWAIT) != 2) return;
++    struct pollfd gate = {.fd = fd, .events = POLLIN};
++    int ready = poll(&gate, 1, 2000);
++    if (!(ready > 0 && (gate.revents & POLLIN) &&
++          recv(fd, command, 2, MSG_DONTWAIT) == 1 && command[0] == 'R'))
++        seek_core_test_observe_value('T', tuple);
++}
++
++void mp_seek_completion_test_gate(struct MPContext *mpctx, char phase)
++{
++    seek_core_test_gate_value(phase, seek_core_test_snapshot(mpctx));
++}
++
++bool mp_seek_completion_test_defer(struct MPContext *mpctx)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    const char *setting = getenv("NASPLAYER_SEEK_TEST_DEFER_OWNED");
++    if (!setting || strcmp(setting, "1") || state->defer_used) return false;
++    char command;
++    int fd = seek_core_test_fd();
++    if (fd >= 0 && recv(fd, &command, 1, MSG_PEEK | MSG_DONTWAIT | MSG_TRUNC) == 1 && command == 'G') {
++        recv(fd, &command, 1, MSG_DONTWAIT);
++        state->defer_used = true;
++        return false;
++    }
++    mp_seek_completion_test_observe(mpctx, 'q');
++    return true;
++}
++
++static void seek_test_counter_start(struct MPContext *mpctx)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    if (state->counters_initialized) return;
++    state->counters_initialized = true;
++    const char *text = getenv("NASPLAYER_SEEK_TEST_COUNTERS");
++    if (!text) return;
++    uint64_t values[4] = {0};
++    const char *cursor = text;
++    for (int n = 0; n < 4; n++) {
++        const char *start = cursor;
++        if (!*cursor) goto invalid;
++        while (*cursor >= '0' && *cursor <= '9') {
++            unsigned digit = *cursor++ - '0';
++            if (values[n] > (UINT64_MAX - digit) / 10) goto invalid;
++            values[n] = values[n] * 10 + digit;
++        }
++        if (cursor - start > 1 && *start == '0') goto invalid;
++        if ((n < 3 && *cursor++ != ':') || (n == 3 && *cursor)) goto invalid;
++    }
++    state->operation = values[0]; state->revision = values[1];
++    state->generation = values[2]; state->incarnation = values[3];
++    return;
++invalid:
++    state->internal_exhausted = true;
++}
++#endif
++
++void mp_seek_completion_start_file(struct MPContext *mpctx)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    mp_seek_completion_fail(mpctx, "LOAD_REPLACED");
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    seek_test_counter_start(mpctx);
++#endif
++    state->generation_valid = false;
++    if (state->generation_exhausted || state->generation >= INT64_MAX) {
++        state->generation_exhausted = true;
++        mp_seek_completion_fail(mpctx, "LOAD_GENERATION_EXHAUSTED");
++    } else {
++        state->generation++;
++        state->generation_valid = true;
++    }
++    state->admission_closed = true;
++}
++
++void mp_seek_completion_teardown(struct MPContext *mpctx, bool finished)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    state->admission_closed = !finished || mpctx->stop_play == PT_QUIT ||
++                              mp_is_shutting_down(mpctx);
++    const char *reason = mpctx->stop_play == PT_QUIT ? "SHUTDOWN" :
++        mpctx->stop_play == PT_STOP ? "STOPPED" :
++        mpctx->stop_play == AT_END_OF_FILE ? "PLAYBACK_ENDED" : "LOAD_REPLACED";
++    mp_seek_completion_fail(mpctx, reason);
++    struct mp_seek_completion *request = state->active;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_eof(mpctx, "teardown-entry", finished ? "finished" : "begin", 0, -1, false);
++#endif
++    if (request) {
++        request->teardown = !finished;
++        // 开始销毁后不再解引用demux/VO；只保回收尚未返回这一事实。
++        request->num_demuxers = 0;
++        if (finished) {
++            if (mpctx->seek.owner == request->id) mpctx->seek = (struct seek_params){0};
++            if (mpctx->current_seek.owner == request->id) mpctx->current_seek = (struct seek_params){0};
++            state->candidate = (struct seek_params){0};
++            request->stack_active = false;
++        }
++    }
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_eof(mpctx, "teardown-return", finished ? "finished" : "begin", 0, -1, false);
++#endif
++    mp_seek_completion_poll(mpctx, false);
++}
++
++bool mp_seek_completion_demux(struct MPContext *mpctx, struct demuxer *demuxer,
++                               double pts, int flags, uint64_t owner,
++                               uint64_t incarnation)
++{
++    if (!owner) return demux_seek(demuxer, pts, flags);
++    struct mp_seek_completion *request = mpctx->seek_completion.active;
++    mp_assert(request && request->id == owner && request->stack_active);
++    bool found = false;
++    for (int n = 0; n < request->num_demuxers; n++)
++        found |= request->demuxers[n] == demuxer;
++    if (!found)
++        MP_TARRAY_APPEND(request, request->demuxers, request->num_demuxers, demuxer);
++    bool accepted = demux_seek_owned(demuxer, pts, flags, owner, incarnation);
++    if (!accepted) mp_seek_completion_fail(mpctx, "DEMUX_SEEK_FAILED");
++    return accepted;
++}
++
++static void seek_node_id(mpv_node *result, const char *key, uint64_t value)
++{
++    if (!value) {
++        node_map_add(result, key, MPV_FORMAT_NONE);
++    } else {
++        char text[21];
++        snprintf(text, sizeof(text), "%"PRIu64, value);
++        node_map_add_string(result, key, text);
++    }
++}
++
++static void seek_node_seconds(mpv_node *result, const char *key, double value)
++{
++    if (isfinite(value)) {
++        _Static_assert(sizeof(double) == sizeof(uint64_t), "double must be 64-bit");
++        uint64_t bits;
++        memcpy(&bits, &value, sizeof(bits));
++        // 用整数位型规范正负零，避免-fno-signed-zeros删除浮点规范化。
++        if ((bits & UINT64_C(0x7fffffffffffffff)) == 0)
++            bits = 0;
++        mpv_node *field = node_map_add(result, key, MPV_FORMAT_DOUBLE);
++        memcpy(&field->u.double_, &bits, sizeof(bits));
++    } else {
++        node_map_add(result, key, MPV_FORMAT_NONE);
++    }
++}
++
++static void seek_publish(struct MPContext *mpctx, struct mp_seek_completion *request,
++                         const char *outcome, bool physical)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    struct mp_cmd_ctx *ctx = request->ctx;
++    mp_assert(ctx);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    if (state->active == request)
++        mp_seek_completion_test_eof(mpctx, "publish", outcome, 0, -1, physical);
++#endif
++    node_init(&ctx->result, MPV_FORMAT_NODE_MAP, NULL);
++    node_map_add_string(&ctx->result, "protocol", "nasplayer.seek-settled/1");
++    node_map_add_string(&ctx->result, "outcome", outcome);
++    seek_node_id(&ctx->result, "operationId", request->id);
++    node_map_add_flag(&ctx->result, "executed", request->executed);
++    node_map_add_flag(&ctx->result, "physicalSettled", physical);
++    node_map_add_string(&ctx->result, "reason", request->reason);
++    seek_node_seconds(&ctx->result, "requestedSeconds", request->requested);
++    seek_node_seconds(&ctx->result, "actualSeconds", request->id && request->actual != MP_NOPTS_VALUE ? request->actual : NAN);
++    node_map_add_string(&ctx->result, "landing", !strcmp(outcome, "SUCCEEDED_SETTLED") ?
++                        (request->lastframe ? "EOF_LAST_FRAME" : "POINT") : "NONE");
++    seek_node_id(&ctx->result, "acceptedSeekRevision", request->accepted_revision);
++    seek_node_id(&ctx->result, "terminalSeekRevision", request->id && !state->revision_exhausted ? state->revision : 0);
++    seek_node_id(&ctx->result, "coreLoadGeneration", request->generation);
++    ctx->success = true;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    // 本请求封存值必须在摘除/free前复制；拒绝请求不借另一active身份。
++    const struct seek_core_test_tuple completed = {
++        request->id, request->incarnation,
++        request->id && !state->revision_exhausted ? state->revision : 0,
++        request->generation};
++#endif
++    request->ctx = NULL;
++    if (ctx->abort) mp_cancel_set_cb(ctx->abort->cancel, NULL, NULL);
++    if (state->active == request && physical) state->active = NULL;
++    // 摘记录和撤callback在前；同步continuation返回后不再读取旧ctx/请求。
++    if (physical) talloc_free(request);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    seek_core_test_gate_value('C', completed);
++#endif
++    mp_cmd_ctx_complete(ctx);
++}
++
++static bool seek_physical(struct MPContext *mpctx, struct mp_seek_completion *request,
++                           bool seal, struct vo_seek_witness *vo)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    // 原video_out仅在真实destroy/join返回后才清除或替换。
++    if (request->vo && (request->vo != mpctx->video_out ||
++        request->vo_generation != vo_seek_generation(mpctx->video_out)))
++        request->vo = NULL;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    int root = request->teardown ? 1 : request->stack_active ? 2 :
++        mpctx->seek.owner == request->id ? 3 : mpctx->current_seek.owner == request->id ? 4 :
++        state->candidate.owner == request->id ? 5 : 0;
++    mp_seek_completion_test_eof(mpctx, "physical-core", seal ? "seal" : "poll", root, -1, !root);
++#endif
++    if (request->teardown || request->stack_active || mpctx->seek.owner == request->id ||
++        mpctx->current_seek.owner == request->id || state->candidate.owner == request->id)
++        return false;
++    if (request->vo) {
++        *vo = vo_seek_snapshot(request->vo, request->id,
++                              strcmp(request->reason, "NONE") != 0, false);
++        if (vo->exhausted) {
++            state->internal_exhausted = true;
++            mp_seek_completion_fail(mpctx, "INTERNAL_ID_EXHAUSTED");
++        } else if (vo->failed) {
++            mp_seek_completion_fail(mpctx, "CONTROL_INTERRUPTED");
++        }
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        mp_seek_completion_test_eof(mpctx, "physical-vo", seal ? "seal" : "poll", 6, -1, vo->physical);
++        if (request->eof_diag_active)
++            fprintf(stderr, "SEEK_EOF_VO sequence=%"PRIu64" owner=%"PRIu64" incarnation=%"PRIu64
++                " witnessOwner=%"PRIu64" witnessIncarnation=%"PRIu64" generation=%"PRIu64
++                " state=%d frame=%"PRIu64" physical=%d failed=%d exhausted=%d\n",
++                request->eof_diag_sequence, request->id, request->incarnation, vo->owner,
++                vo->incarnation, vo->generation, vo->state, vo->frame, vo->physical, vo->failed, vo->exhausted);
++#endif
++        if (!vo->physical) return false;
++    }
++    for (int n = 0; n < request->num_demuxers; n++) {
++        int failed = 0;
++        bool ready = demux_seek_owner_snapshot(request->demuxers[n], request->id, seal, &failed);
++        if (failed) mp_seek_completion_fail(mpctx, failed == 2 ? "DEMUX_SEEK_FAILED" : "CONTROL_INTERRUPTED");
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        mp_seek_completion_test_eof(mpctx, "physical-demux", failed == 2 ? "DEMUX_SEEK_FAILED" :
++            failed ? "CONTROL_INTERRUPTED" : "NONE", 7, n, ready);
++#endif
++        if (!ready) return false;
++    }
++    if (seal && request->vo)
++        *vo = vo_seek_snapshot(request->vo, request->id, false, true);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_eof(mpctx, "physical-return", seal ? "seal" : "poll", 6, -1,
++                                !request->vo || vo->physical);
++#endif
++    return !request->vo || vo->physical;
++}
++
++void mp_seek_completion_poll(struct MPContext *mpctx, bool success_tail)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    // 每次先摘一项，禁止持完成列表iterator跨同步continuation。
++    while (state->replies) {
++        struct mp_seek_completion *reply = state->replies;
++        state->replies = reply->next;
++        reply->next = NULL;
++        seek_publish(mpctx, reply, !strcmp(reply->reason, "BUSY") ? "BUSY_NOT_STARTED" : "NOT_STARTED", true);
++    }
++    struct mp_seek_completion *request = state->active;
++    if (!request) return;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_eof(mpctx, "poll-entry", success_tail ? "success-tail" : "non-tail", 0, -1, false);
++#endif
++    bool closing = request->ctx && request->ctx->abort->client &&
++                   mp_client_seek_request_is_closing(request->ctx->abort->client);
++    bool cancelled = closing || (request->ctx && mp_cancel_test(request->ctx->abort->cancel));
++    if (cancelled) {
++        mp_seek_completion_fail(mpctx, closing ? "CLIENT_DESTROYING" : "CANCEL_REQUESTED");
++        if (mpctx->seek.owner == request->id) {
++            mpctx->seek = (struct seek_params){0};
++            mp_seek_completion_revision(mpctx);
++        }
++    }
++    if (mpctx->stop_play == PT_QUIT) mp_seek_completion_fail(mpctx, "SHUTDOWN");
++    bool audio_format_pending = mpctx->ao_chain && mpctx->ao_chain->filter->ao_needs_update;
++    bool audio_pts_reset = mpctx->ao_chain && mpctx->ao_chain->track &&
++        mpctx->ao_chain->track->dec &&
++        mp_decoder_wrapper_get_pts_reset(mpctx->ao_chain->track->dec);
++    bool maintenance = audio_format_pending || audio_pts_reset ||
++        (mpctx->vo_chain && mpctx->vo_chain->filter->reconfig_happened);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_eof(mpctx, "poll-maintenance", audio_format_pending ? "audio-format" :
++        audio_pts_reset ? "audio-pts-reset" : "video-or-none", 8, -1, !maintenance);
++#endif
++    if (success_tail) {
++        if (audio_pts_reset)
++            mp_seek_completion_fail(mpctx, "CONFIGURATION_CHANGED");
++        if ((mpctx->vo_chain && mpctx->vo_chain->filter->failed_output_conversion) ||
++            (mpctx->ao_chain && mpctx->ao_chain->filter->failed_output_conversion))
++            mp_seek_completion_fail(mpctx, "OUTPUT_FAILED");
++        if (mpctx->lavfi && mp_filter_has_failed(mpctx->lavfi))
++            mp_seek_completion_fail(mpctx, "DECODE_FAILED");
++        if (request->executed && mpctx->audio_status == STATUS_EOF &&
++            mpctx->video_status == STATUS_EOF &&
++            (!isfinite(request->actual) || request->actual == MP_NOPTS_VALUE))
++            mp_seek_completion_fail(mpctx, "PLAYBACK_ENDED");
++        // candidate只跨本轮真实EOF/维护处理；tail之后禁止再产生本owner。
++        if (!maintenance && state->candidate.owner == request->id &&
++            !mpctx->seek.owner && !mpctx->current_seek.owner && !request->stack_active)
++            state->candidate = (struct seek_params){0};
++    }
++    struct vo_seek_witness vo = {0};
++    bool physical = !maintenance && seek_physical(mpctx, request, false, &vo);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_eof(mpctx, "poll-physical", success_tail ? "success-tail" : "non-tail", 0, -1, physical);
++#endif
++    bool success = success_tail && !strcmp(request->reason, "NONE") &&
++        request->executed && request->restarted == request->incarnation &&
++        state->generation_valid && request->generation == state->generation &&
++        !state->revision_exhausted && mpctx->restart_complete && !mpctx->hrseek_active &&
++        mpctx->audio_status >= STATUS_READY && mpctx->video_status >= STATUS_READY &&
++        isfinite(request->actual) && request->actual != MP_NOPTS_VALUE &&
++        (!request->vo || (vo.owner == request->id && vo.load == request->generation &&
++          vo.generation == request->vo_generation && vo.incarnation == request->incarnation &&
++          vo.state == 4 && vo.frame));
++    if (success && physical) {
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        mp_seek_completion_test_gate(mpctx, 'S');
++#endif
++        if (request->ctx && mp_cancel_test(request->ctx->abort->cancel)) {
++            mp_seek_completion_fail(mpctx, "CANCEL_REQUESTED");
++            mp_seek_completion_poll(mpctx, false);
++            return;
++        }
++        if (!seek_physical(mpctx, request, true, &vo) || strcmp(request->reason, "NONE")) return;
++        seek_publish(mpctx, request, "SUCCEEDED_SETTLED", true);
++        return;
++    }
++    if (!strcmp(request->reason, "NONE")) return;
++    if (!request->ctx) {
++        if (physical) {
++            state->active = NULL;
++            talloc_free(request);
++        }
++        return;
++    }
++    const char *reason = request->reason;
++    const char *outcome = NULL;
++    if (!physical) {
++        int priority = seek_reason_priority(reason);
++        if (priority <= 4) outcome = priority == 3 || !strcmp(reason, "SHUTDOWN") ? "ABORTED_UNSETTLED" : "FAILED_UNSETTLED";
++    } else if (!strcmp(reason, "SUPERSEDED")) {
++        outcome = "SUPERSEDED_SETTLED";
++    } else if (!strcmp(reason, "CONTROL_INTERRUPTED") || !strcmp(reason, "CONFIGURATION_CHANGED") || !strcmp(reason, "TRACK_CHANGED")) {
++        outcome = "INTERRUPTED_SETTLED";
++    } else if (seek_reason_priority(reason) == 3) {
++        outcome = "CANCELLED_SETTLED";
++    } else {
++        outcome = "FAILED_SETTLED";
++    }
++    if (outcome) seek_publish(mpctx, request, outcome, physical);
++}
++
++static void cmd_seek_settled(void *p)
++{
++    struct mp_cmd_ctx *ctx = p;
++    struct MPContext *mpctx = ctx->mpctx;
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    ctx->completed = false;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_gate(mpctx, 'R');
++#endif
++    mp_cancel_set_cb(ctx->abort->cancel, mp_wakeup_core_cb, mpctx);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_gate(mpctx, 'H');
++#endif
++    const char *reason = NULL;
++    double target = ctx->args[0].v.d;
++    if (ctx->abort->client && mp_client_seek_request_is_closing(ctx->abort->client)) reason = "CLIENT_DESTROYING";
++    else if (mp_cancel_test(ctx->abort->cancel)) reason = "CANCEL_REQUESTED";
++    else if (!isfinite(target) || target < 0 || target == MP_NOPTS_VALUE) reason = "INVALID_TARGET";
++    else if (state->operation_exhausted) reason = "OPERATION_ID_EXHAUSTED";
++    else if (state->revision_exhausted) reason = "SEEK_REVISION_EXHAUSTED";
++    else if (state->generation_exhausted) reason = "LOAD_GENERATION_EXHAUSTED";
++    else if (state->internal_exhausted) reason = "INTERNAL_ID_EXHAUSTED";
++    else if (state->admission_closed) reason = "ADMISSION_CLOSED";
++    else if (!mpctx->playback_initialized || !state->generation_valid) reason = "NO_ACTIVE_LOAD";
++    else if (!mpctx->demuxer) reason = "NO_SEEK_DOMAIN";
++    else if (state->active) reason = "BUSY";
++    else if (state->operation == UINT64_MAX) { state->operation_exhausted = true; reason = "OPERATION_ID_EXHAUSTED"; }
++    else if (state->revision == UINT64_MAX) { state->revision_exhausted = true; reason = "SEEK_REVISION_EXHAUSTED"; }
++    else if (state->incarnation == UINT64_MAX ||
++             (mpctx->vo_chain && !vo_seek_can_admit(mpctx->video_out))) { state->internal_exhausted = true; reason = "INTERNAL_ID_EXHAUSTED"; }
++    struct mp_seek_completion *request = talloc_zero(mpctx, struct mp_seek_completion);
++    request->ctx = ctx; request->requested = target == 0 ? 0 : target;
++    request->actual = MP_NOPTS_VALUE; request->reason = reason ? reason : "NONE";
++    if (reason) {
++        struct mp_seek_completion **tail = &state->replies;
++        while (*tail) tail = &(*tail)->next;
++        *tail = request;
++    } else {
++        request->id = ++state->operation;
++        request->generation = state->generation;
++        state->active = request;
++        mp_seek_completion_queue(mpctx, target, MPSEEK_EXACT, MPSEEK_FLAG_DELAY);
++        request->accepted_revision = mpctx->seek.revision;
++    }
++    mp_wakeup_core(mpctx);
++}
++
+ const struct mp_cmd_def mp_cmds[] = {
++    { "nasplayer-seek-settled-v1", cmd_seek_settled,
++        {{"seconds", OPT_DOUBLE(v.d)}}, .exec_async = true, .can_abort = true,
++        .abort_on_playback_end = true },
+     { "ignore", cmd_ignore, .is_ignore = true, .is_noisy = true, },
+ 
+     { "seek", cmd_seek,
+@@ -7981,6 +8544,8 @@
+ 
+ void command_uninit(struct MPContext *mpctx)
+ {
++    mp_seek_completion_teardown(mpctx, true);
++    mp_assert(!mpctx->seek_completion.active && !mpctx->seek_completion.replies);
+     struct command_ctx *ctx = mpctx->command_ctx;
+ 
+     mp_assert(!ctx->cache_dump_cmd); // closing the demuxer must have aborted it
+@@ -8235,6 +8800,8 @@
+     struct m_config_option *co = callback->co;
+     void *opt_ptr = co ? co->data : NULL;
+     uint64_t flags = callback->flags;
++    if (flags & (UPDATE_VO | UPDATE_AUDIO | UPDATE_IMGPAR | UPDATE_SUB_FILT | UPDATE_SUB_HARD))
++        mp_seek_completion_fail(mpctx, "CONFIGURATION_CHANGED");
+ 
+     if (flags & UPDATE_TERM)
+         mp_update_logging(mpctx, false);
+diff --git a/player/playloop.c b/player/playloop.c
+--- a/player/playloop.c
++++ b/player/playloop.c
+@@ -20,6 +20,7 @@
+ #include <math.h>
+ #include <stdbool.h>
+ #include <stddef.h>
++#include <string.h>
+ 
+ #include "client.h"
+ #include "command.h"
+@@ -53,6 +54,7 @@
+ // mp_wait_events() was called.
+ void mp_wait_events(struct MPContext *mpctx)
+ {
++    mp_seek_completion_poll(mpctx, false);
+     mp_client_send_property_changes(mpctx);
+ 
+     stats_event(mpctx->stats, "iterations");
+@@ -64,6 +66,7 @@
+     mp_dispatch_queue_process(mpctx->dispatch, mpctx->sleeptime);
+ 
+     mpctx->sleeptime = INFINITY;
++    mp_seek_completion_poll(mpctx, false);
+ 
+     if (sleeping)
+         MP_STATS(mpctx, "end sleep");
+@@ -242,7 +245,33 @@
+ {
+     mp_filter_reset(mpctx->filter_root);
+ 
++    uint64_t owner = mpctx->seek_completion.reset_owner;
++    uint64_t incarnation = mpctx->seek_completion.reset_incarnation;
++    struct mp_seek_completion *request = mpctx->seek_completion.active;
++    if (!owner)
++        mp_seek_completion_fail(mpctx, "CONTROL_INTERRUPTED");
++    if (owner && mpctx->vo_chain && request && request->id == owner) {
++        if (request->vo != mpctx->video_out ||
++            request->vo_generation != vo_seek_generation(mpctx->video_out)) {
++            if (!vo_seek_generation(mpctx->video_out)) {
++                mpctx->seek_completion.internal_exhausted = true;
++                mp_seek_completion_fail(mpctx, "INTERNAL_ID_EXHAUSTED");
++            } else {
++                request->vo_generation = vo_seek_generation(mpctx->video_out);
++                request->vo = mpctx->video_out;
++            }
++        }
++        if (!vo_seek_prepare(mpctx->video_out, (struct vo_seek_witness){
++                .owner = owner, .load = request->generation,
++                .generation = request->vo_generation, .incarnation = incarnation})) {
++            mpctx->seek_completion.internal_exhausted = true;
++            mp_seek_completion_fail(mpctx, "INTERNAL_ID_EXHAUSTED");
++        }
++    }
+     reset_video_state(mpctx);
++    if (owner && mpctx->vo_chain &&
++        !vo_seek_finish_prepare(mpctx->video_out, owner, incarnation))
++        mp_seek_completion_fail(mpctx, "OUTPUT_FAILED");
+     reset_audio_state(mpctx);
+     reset_subtitle_state(mpctx);
+ 
+@@ -287,12 +316,12 @@
+     return current_time + pts;
+ }
+ 
+-static void mp_seek(MPContext *mpctx, struct seek_params seek)
++static bool mp_seek_execute(MPContext *mpctx, struct seek_params seek)
+ {
+     struct MPOpts *opts = mpctx->opts;
+ 
+     if (!mpctx->demuxer || !seek.type || seek.amount == MP_NOPTS_VALUE)
+-        return;
++        return false;
+ 
+     if (seek.type == MPSEEK_CHAPTER) {
+         mpctx->last_chapter_flag = false;
+@@ -302,7 +331,7 @@
+     bool hr_seek_very_exact = seek.exact == MPSEEK_VERY_EXACT;
+     double current_time = get_playback_time(mpctx);
+     if (current_time == MP_NOPTS_VALUE && seek.type == MPSEEK_RELATIVE)
+-        return;
++        return false;
+     if (current_time == MP_NOPTS_VALUE)
+         current_time = 0;
+     double seek_pts = MP_NOPTS_VALUE;
+@@ -375,12 +404,12 @@
+ 
+     demux_flags |= SEEK_BLOCK;
+ 
+-    if (!demux_seek(mpctx->demuxer, demux_pts, demux_flags)) {
++    if (!mp_seek_completion_demux(mpctx, mpctx->demuxer, demux_pts, demux_flags, seek.owner, seek.incarnation)) {
+         if (!mpctx->demuxer->seekable) {
+             MP_ERR(mpctx, "Cannot seek in this stream.\n");
+             MP_ERR(mpctx, "You can force it with '--force-seekable=yes'.\n");
+         }
+-        return;
++        return false;
+     }
+ 
+     mpctx->play_dir = play_dir;
+@@ -394,15 +423,27 @@
+                 main_new_pos += get_track_seek_offset(mpctx, track);
+             if (demux_flags & SEEK_FACTOR)
+                 main_new_pos = seek_pts;
+-            demux_seek(track->demuxer, main_new_pos,
+-                       demux_flags & (SEEK_SATAN | SEEK_BLOCK));
++            bool duplicate = track->demuxer == mpctx->demuxer;
++            for (int previous = 0; previous < t; previous++) {
++                struct track *p = mpctx->tracks[previous];
++                duplicate |= p->selected && p->is_external && p->demuxer == track->demuxer;
++            }
++            if (!seek.owner || !duplicate)
++                mp_seek_completion_demux(mpctx, track->demuxer, main_new_pos,
++                    demux_flags & (SEEK_SATAN | SEEK_BLOCK), seek.owner, seek.incarnation);
+         }
+     }
+ 
+     if (!(seek.flags & MPSEEK_FLAG_NOFLUSH))
+         clear_audio_output_buffers(mpctx);
+ 
++    if (!seek.owner)
++        mp_seek_completion_fail(mpctx, "CONTROL_INTERRUPTED");
++    mpctx->seek_completion.reset_owner = seek.owner;
++    mpctx->seek_completion.reset_incarnation = seek.incarnation;
+     reset_playback_state(mpctx);
++    mpctx->seek_completion.reset_owner = mpctx->seek_completion.reset_incarnation = 0;
++    mpctx->seek_completion.candidate = (struct seek_params){0};
+ 
+     demux_block_reading(mpctx->demuxer, false);
+     for (int t = 0; t < mpctx->num_tracks; t++) {
+@@ -448,6 +489,43 @@
+ 
+     mpctx->current_seek = seek;
+     redraw_subs(mpctx);
++    return true;
++}
++
++// 每次真实owned执行取得新incarnation；普通wrapper恒为0。
++static void mp_seek(MPContext *mpctx, struct seek_params seek)
++{
++    struct mp_seek_completion_state *state = &mpctx->seek_completion;
++    struct mp_seek_completion *request = state->active;
++    if (!seek.revision)
++        seek.revision = mp_seek_completion_revision(mpctx);
++    if (seek.owner) {
++        mp_assert(request && request->id == seek.owner);
++        bool cleanup = !strcmp(request->reason, "CONFIGURATION_CHANGED") ||
++                       !strcmp(request->reason, "TRACK_CHANGED") ||
++                       !strcmp(request->reason, "CONTROL_INTERRUPTED");
++        if (state->internal_exhausted || state->revision_exhausted ||
++            state->generation_exhausted || state->incarnation == UINT64_MAX ||
++            (request->admission_closed && !cleanup)) {
++            if (state->incarnation == UINT64_MAX) {
++                state->internal_exhausted = true;
++                mp_seek_completion_fail(mpctx, "INTERNAL_ID_EXHAUSTED");
++            }
++            // 新能力已关闭，原播放器控制仍执行，绝不wrap或借原owner。
++            seek.owner = seek.incarnation = 0;
++        } else {
++            seek.incarnation = ++state->incarnation;
++            request->incarnation = seek.incarnation;
++            request->stack_active = true;
++        }
++    }
++    bool accepted = mp_seek_execute(mpctx, seek);
++    if (seek.owner) {
++        request->stack_active = false;
++        request->executed |= accepted;
++        if (!accepted)
++            mp_seek_completion_fail(mpctx, "DEMUX_SEEK_FAILED");
++    }
+ }
+ 
+ // This combines consecutive seek requests.
+@@ -455,7 +533,23 @@
+                 enum seek_precision exact, int flags)
+ {
+     struct seek_params *seek = &mpctx->seek;
+-
++    uint64_t revision = mp_seek_completion_revision(mpctx);
++    bool changed = type != MPSEEK_RELATIVE || amount != 0 ||
++                   exact > seek->exact || (flags & ~seek->flags);
++    if (seek->owner && changed) {
++        mp_seek_completion_fail(mpctx, type == MPSEEK_RELATIVE ?
++            "CONTROL_INTERRUPTED" : "SUPERSEDED");
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        mpctx->seek_completion.defer_used = true;
++#endif
++    }
++    if (changed)
++        seek->owner = seek->incarnation = 0;
++    seek->revision = revision;
++
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    demux_seek_test_observe('Q', amount, flags);
++#endif
+     mp_wakeup_core(mpctx);
+ 
+     if (type != MPSEEK_CHAPTER) {
+@@ -485,6 +579,7 @@
+             .amount = amount,
+             .exact = exact,
+             .flags = flags,
++            .revision = revision,
+         };
+         return;
+     case MPSEEK_NONE:
+@@ -494,9 +589,21 @@
+     MP_ASSERT_UNREACHABLE();
+ }
+ 
++void mp_seek_completion_queue(struct MPContext *mpctx, double amount, int exact, int flags)
++{
++    struct mp_seek_completion *request = mpctx->seek_completion.active;
++    mp_assert(request && !request->admission_closed);
++    queue_seek(mpctx, MPSEEK_ABSOLUTE, amount, exact, flags);
++    mpctx->seek.owner = request->id;
++}
++
+ void execute_queued_seek(struct MPContext *mpctx)
+ {
+     if (mpctx->seek.type) {
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        if (mpctx->seek.owner && mp_seek_completion_test_defer(mpctx))
++            return;
++#endif
+         bool queued_hr_seek = mpctx->seek.exact != MPSEEK_KEYFRAME;
+         // Let explicitly imprecise seeks cancel precise seeks:
+         if (mpctx->hrseek_active && !queued_hr_seek)
+@@ -517,8 +624,12 @@
+                 mpctx->ao_chain && !mpctx->restart_complete)
+                 return;
+         }
+-        mp_seek(mpctx, mpctx->seek);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++        demux_seek_test_observe('P', mpctx->seek.amount, mpctx->seek.flags);
++#endif
++        struct seek_params executing = mpctx->seek;
+         mpctx->seek = (struct seek_params){0};
++        mp_seek(mpctx, executing);
+     }
+ }
+ 
+@@ -955,7 +1066,7 @@
+     }
+ }
+ 
+-void seek_to_last_frame(struct MPContext *mpctx)
++static void seek_to_last_frame_owned(struct MPContext *mpctx, uint64_t owner)
+ {
+     if (!mpctx->vo_chain)
+         return;
+@@ -976,12 +1087,19 @@
+                    .type = MPSEEK_ABSOLUTE,
+                    .amount = end,
+                    .exact = MPSEEK_VERY_EXACT,
++                   .owner = owner,
+                    });
+     // Make it exact: stop seek only if last frame was reached.
+     if (mpctx->hrseek_active) {
+         mpctx->hrseek_pts = INFINITY * mpctx->play_dir;
+         mpctx->hrseek_lastframe = true;
+     }
++}
++
++void seek_to_last_frame(struct MPContext *mpctx)
++{
++    mp_seek_completion_fail(mpctx, "CONTROL_INTERRUPTED");
++    seek_to_last_frame_owned(mpctx, 0);
+ }
+ 
+ static void handle_keep_open(struct MPContext *mpctx)
+@@ -994,9 +1112,20 @@
+         mpctx->stop_play = KEEP_PLAYING;
+         if (mpctx->vo_chain) {
+             if (!vo_has_frame(mpctx->video_out)) { // EOF not reached normally
+-                seek_to_last_frame(mpctx);
++                struct mp_seek_completion *request = mpctx->seek_completion.active;
++                uint64_t owner = mpctx->seek_completion.candidate.owner;
++                if (!owner) owner = mpctx->current_seek.owner;
++                if (!request || owner != request->id || request->admission_closed)
++                    owner = 0;
++                seek_to_last_frame_owned(mpctx, owner);
+                 mpctx->audio_status = STATUS_EOF;
+-                mpctx->video_status = STATUS_EOF;
++                if (owner && mpctx->hrseek_lastframe) {
++                    request->lastframe = true;
++                    // 真实saved_frame入VO前保持SYNCING；普通行为分支原样保留。
++                    mpctx->video_status = STATUS_SYNCING;
++                } else {
++                    mpctx->video_status = STATUS_EOF;
++                }
+             }
+         }
+         if (opts->keep_open_pause) {
+@@ -1183,8 +1312,24 @@
+     if (!mpctx->restart_complete) {
+         mpctx->hrseek_active = false;
+         mpctx->restart_complete = true;
++        struct seek_params restarted = mpctx->current_seek;
++        mpctx->seek_completion.candidate = restarted;
+         mpctx->current_seek = (struct seek_params){0};
+         handle_playback_time(mpctx);
++        struct mp_seek_completion *request = mpctx->seek_completion.active;
++        if (request && restarted.owner == request->id &&
++            restarted.incarnation == request->incarnation) {
++            request->restarted = restarted.incarnation;
++            request->actual = mpctx->playback_pts == MP_NOPTS_VALUE ? MP_NOPTS_VALUE :
++                              mpctx->playback_pts * mpctx->play_dir;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++            mp_seek_completion_test_eof(mpctx, "actual-adopted", "playback-restart", 0, -1, true);
++#endif
++            double duration = get_time_length(mpctx);
++            if (mpctx->vo_chain && (mpctx->hrseek_lastframe ||
++                (duration >= 0 && request->requested >= duration)))
++                request->lastframe = true;
++        }
+         mp_notify(mpctx, MPV_EVENT_PLAYBACK_RESTART, NULL);
+         update_core_idle_state(mpctx);
+         if (!mpctx->playing_msg_shown) {
+@@ -1261,6 +1406,8 @@
+ {
+     if (encode_lavc_didfail(mpctx->encode_lavc_ctx)) {
+         mpctx->stop_play = PT_ERROR;
++        mp_seek_completion_fail(mpctx, "DECODE_FAILED");
++        mp_seek_completion_poll(mpctx, false);
+         return;
+     }
+ 
+@@ -1270,8 +1417,10 @@
+     handle_vo_events(mpctx);
+     handle_command_updates(mpctx);
+ 
+-    if (mpctx->lavfi && mp_filter_has_failed(mpctx->lavfi))
++    if (mpctx->lavfi && mp_filter_has_failed(mpctx->lavfi)) {
+         mpctx->stop_play = AT_END_OF_FILE;
++        mp_seek_completion_fail(mpctx, "DECODE_FAILED");
++    }
+ 
+     fill_audio_out_buffers(mpctx);
+     write_video(mpctx);
+@@ -1302,8 +1451,10 @@
+ 
+     execute_queued_seek(mpctx);
+ 
+-    if (mpctx->stop_play)
+-        return;
++    if (mpctx->stop_play) {
++        mp_seek_completion_poll(mpctx, false);
++        return;
++    }
+ 
+     handle_osd_redraw(mpctx);
+ 
+@@ -1321,6 +1472,7 @@
+     handle_chapter_change(mpctx);
+ 
+     handle_force_window(mpctx, false);
++    mp_seek_completion_poll(mpctx, true);
+ }
+ 
+ void mp_idle(struct MPContext *mpctx)
+diff --git a/player/misc.c b/player/misc.c
+--- a/player/misc.c
++++ b/player/misc.c
+@@ -160,6 +160,8 @@
+ 
+ void issue_refresh_seek(struct MPContext *mpctx, enum seek_precision min_prec)
+ {
++    // 已冻PL08：这些入口来自配置/输出维护，身份只用于真实清理，不能恢复成功。
++    mp_seek_completion_fail(mpctx, "CONFIGURATION_CHANGED");
+     // let queued seeks execute at a slightly later point
+     if (mpctx->seek.type) {
+         mp_wakeup_core(mpctx);
+@@ -168,6 +170,7 @@
+     // repeat currently ongoing seeks
+     if (mpctx->current_seek.type) {
+         mpctx->seek = mpctx->current_seek;
++        mpctx->seek.revision = mp_seek_completion_revision(mpctx);
+         mp_wakeup_core(mpctx);
+         return;
+     }
+@@ -258,6 +261,7 @@
+ {
+     if (!track || !track->selected)
+         return;
++    mp_seek_completion_fail(mpctx, "DECODE_FAILED");
+     mp_deselect_track(mpctx, track);
+     if (track->type == STREAM_AUDIO)
+         MP_INFO(mpctx, "Audio: no audio\n");
+diff --git a/player/loadfile.c b/player/loadfile.c
+--- a/player/loadfile.c
++++ b/player/loadfile.c
+@@ -762,6 +762,7 @@
+     struct track *current = mpctx->current_track[order][type];
+     if (track == current)
+         return;
++    mp_seek_completion_fail(mpctx, "TRACK_CHANGED");
+ 
+     if (current && current->sink) {
+         MP_ERR(mpctx, "Can't disable input to complex filter.\n");
+@@ -894,8 +895,29 @@
+     for (int n = mpctx->num_tracks - 1; n >= 0 && !in_use; n--)
+         in_use |= mpctx->tracks[n]->demuxer == d;
+ 
+-    if (!in_use)
++    if (!in_use) {
++        struct mp_seek_completion *request = mpctx->seek_completion.active;
++        uint64_t owner = request ? request->id : 0;
++        bool tracked = false;
++        bool previous_teardown = request && request->teardown;
++        if (request) {
++            for (int n = 0; n < request->num_demuxers; n++) {
++                if (request->demuxers[n] == d) {
++                    MP_TARRAY_REMOVE_AT(request->demuxers, request->num_demuxers, n);
++                    tracked = true;
++                    break;
++                }
++            }
++            if (tracked) {
++                mp_seek_completion_fail(mpctx, "TRACK_CHANGED");
++                request->teardown = true;
++            }
++        }
+         demux_cancel_and_free(d);
++        request = mpctx->seek_completion.active;
++        if (tracked && request && request->id == owner)
++            request->teardown = previous_teardown;
++    }
+ 
+     mp_notify(mpctx, MP_EVENT_TRACKS_CHANGED, NULL);
+ 
+@@ -1757,6 +1779,7 @@
+         .playlist_entry_id = start_event.playlist_entry_id,
+     };
+ 
++    mp_seek_completion_start_file(mpctx);
+     mp_notify(mpctx, MPV_EVENT_START_FILE, &start_event);
+ 
+     mp_cancel_reset(mpctx->playback_abort);
+@@ -1987,6 +2010,7 @@
+     MP_VERBOSE(mpctx, "Starting playback...\n");
+ 
+     mpctx->playback_initialized = true;
++    mpctx->seek_completion.admission_closed = false;
+     mpctx->playing->playlist_prev_attempt = false;
+     mpctx->playlist->playlist_completed = false;
+     mpctx->playlist->playlist_started = true;
+@@ -2059,6 +2083,7 @@
+         m_config_notify_change_opt_ptr(mpctx->mconfig, &opts->pause);
+     }
+ 
++    mp_seek_completion_teardown(mpctx, false);
+     process_hooks(mpctx, "on_unload");
+ 
+     // time to uninit all, except global stuff:
+@@ -2072,6 +2097,7 @@
+     mpctx->playback_initialized = false;
+ 
+     uninit_demuxer(mpctx);
++    mp_seek_completion_teardown(mpctx, true);
+ 
+     // Possibly stop ongoing async commands.
+     mp_abort_playback_async(mpctx);
+diff --git a/demux/demux.h b/demux/demux.h
+--- a/demux/demux.h
++++ b/demux/demux.h
+@@ -125,6 +125,18 @@
+ };
+ 
+ struct demuxer;
++struct demux_seek_owner { uint64_t id, incarnation; };
++int demux_seek_owned(struct demuxer *demuxer, double pts, int flags,
++                     uint64_t owner, uint64_t incarnation);
++bool demux_seek_owner_snapshot(struct demuxer *demuxer, uint64_t owner,
++                                bool seal, int *failure);
++
++struct demuxer;
++
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++// 准备夹具只记录实际队列/执行点；普通构建不导出测试入口。
++void demux_seek_test_observe(char phase, double pts, int flags);
++#endif
+ struct timeline;
+ 
+ /**
 diff --git a/demux/demux.c b/demux/demux.c
 --- a/demux/demux.c
 +++ b/demux/demux.c
@@ -14,7 +1190,191 @@ diff --git a/demux/demux.c b/demux/demux.c
  
  #include "cache.h"
  #include "config.h"
-@@ -2518,6 +2524,48 @@
+@@ -163,6 +169,9 @@
+ };
+ 
+ struct demux_internal {
++    struct demux_seek_owner seek_queued_owner, seek_running_owner;
++    uint64_t seek_failed_owner, seek_error_owner, seek_sealed_owner;
++
+     struct mp_log *log;
+     struct mpv_global *global;
+     struct demux_packet_pool *packet_pool;
+@@ -377,6 +386,8 @@
+ };
+ 
+ struct demux_stream {
++    struct demux_seek_owner initial_seek_owner;
++
+     struct demux_internal *in;
+     struct sh_stream *sh;   // ds->sh->ds == ds
+     enum stream_type type;  // equals to sh->type
+@@ -452,6 +463,16 @@
+     bool ignore_eof;        // ignore stream in underrun detection
+ };
+ 
++// 同锁覆盖只退queued；锁外原seek的running独立保留。
++static void seek_owner_queue(struct demux_internal *in, struct demux_seek_owner owner)
++{
++    if (in->seek_queued_owner.id &&
++        (in->seek_queued_owner.id != owner.id ||
++         in->seek_queued_owner.incarnation != owner.incarnation))
++        in->seek_failed_owner = in->seek_queued_owner.id;
++    in->seek_queued_owner = owner;
++}
++
+ static void switch_to_fresh_cache_range(struct demux_internal *in);
+ static void demuxer_sort_chapters(demuxer_t *demuxer);
+ static MP_THREAD_VOID demux_thread(void *pctx);
+@@ -459,7 +480,7 @@
+ static void add_packet_locked(struct sh_stream *stream, demux_packet_t *dp);
+ static struct demux_packet *advance_reader_head(struct demux_stream *ds);
+ static bool queue_seek(struct demux_internal *in, double seek_pts, int flags,
+-                       bool clear_back_state);
++                       bool clear_back_state, struct demux_seek_owner owner);
+ static struct demux_packet *compute_keyframe_times(struct demux_packet *pkt,
+                                                    double *out_kf_min,
+                                                    double *out_kf_max);
+@@ -820,8 +841,17 @@
+     ds->need_wakeup = true;
+ }
+ 
++static void seek_owner_retire_initial(struct demux_stream *ds)
++{
++    if (ds->initial_seek_owner.id && !ds->back_restarting && !ds->back_resuming) {
++        ds->initial_seek_owner = (struct demux_seek_owner){0};
++        if (ds->in->wakeup_cb)
++            ds->in->wakeup_cb(ds->in->wakeup_cb_ctx);
++    }
++}
++
+ static void ds_clear_reader_state(struct demux_stream *ds,
+-                                  bool clear_back_state)
++                                  bool clear_back_state, struct demux_seek_owner owner)
+ {
+     ds_clear_reader_queue_state(ds);
+ 
+@@ -835,15 +865,22 @@
+     ds->force_read_until = MP_NOPTS_VALUE;
+ 
+     if (clear_back_state) {
++        if (ds->initial_seek_owner.id && ds->initial_seek_owner.id != owner.id)
++            ds->in->seek_failed_owner = ds->initial_seek_owner.id;
++        ds->initial_seek_owner = (struct demux_seek_owner){0};
++
+         ds->back_restart_pos = -1;
+         ds->back_restart_dts = MP_NOPTS_VALUE;
+         ds->back_restart_eof = false;
+         ds->back_restart_next = ds->in->back_demuxing;
+         ds->back_restarting = ds->in->back_demuxing && ds->eager;
++        if (ds->back_restarting && ds->selected)
++            ds->initial_seek_owner = owner;
+         ds->back_seek_pos = MP_NOPTS_VALUE;
+         ds->back_resume_pos = -1;
+         ds->back_resume_dts = MP_NOPTS_VALUE;
+         ds->back_resuming = false;
++        seek_owner_retire_initial(ds);
+         ds->back_range_started = false;
+         ds->back_range_count = 0;
+         ds->back_range_preroll = 0;
+@@ -852,10 +889,10 @@
+ 
+ // called locked, from user thread only
+ static void clear_reader_state(struct demux_internal *in,
+-                               bool clear_back_state)
++                               bool clear_back_state, struct demux_seek_owner owner)
+ {
+     for (int n = 0; n < in->num_streams; n++)
+-        ds_clear_reader_state(in->streams[n]->ds, clear_back_state);
++        ds_clear_reader_state(in->streams[n]->ds, clear_back_state, owner);
+     in->warned_queue_overflow = false;
+     in->d_user->filepos = -1; // implicitly synchronized
+     in->blocked = false;
+@@ -914,7 +951,7 @@
+     if (!any_streams)
+         in->blocked = false;
+ 
+-    ds_clear_reader_state(ds, true);
++    ds_clear_reader_state(ds, true, (struct demux_seek_owner){0});
+ 
+     // Make sure any stream reselection or addition is reflected in the seek
+     // ranges, and also get rid of data that is not needed anymore (or
+@@ -1372,12 +1409,23 @@
+     if (!in->back_demuxing)
+         return;
+     MP_ERR(in, "Disabling backward demuxing.\n");
++    for (int n = 0; n < in->num_streams; n++) {
++        if (in->streams[n]->ds->initial_seek_owner.id)
++            in->seek_error_owner = in->streams[n]->ds->initial_seek_owner.id;
++    }
+     in->back_demuxing = false;
+-    clear_reader_state(in, true);
++    clear_reader_state(in, true, (struct demux_seek_owner){0});
+ }
+ 
+ static void perform_backward_seek(struct demux_internal *in)
+ {
++    struct demux_seek_owner owner = {0};
++    for (int n = 0; n < in->num_streams; n++) {
++        struct demux_stream *ds = in->streams[n]->ds;
++        if (ds->initial_seek_owner.id && (ds->back_restarting || ds->back_resuming))
++            owner = ds->initial_seek_owner;
++    }
++
+     double target = MP_NOPTS_VALUE;
+ 
+     for (int n = 0; n < in->num_streams; n++) {
+@@ -1397,7 +1445,7 @@
+     target = MP_PTS_OR_DEF(target, in->d_thread->start_time);
+ 
+     MP_VERBOSE(in, "triggering backward seek to get more packets\n");
+-    queue_seek(in, target, SEEK_SATAN | SEEK_HR, false);
++    queue_seek(in, target, SEEK_SATAN | SEEK_HR, false, owner);
+     in->reading = true;
+ 
+     // Don't starve other threads.
+@@ -1559,6 +1607,7 @@
+         if (is_bof) {
+             MP_VERBOSE(in, "BOF for stream %d\n", ds->index);
+             ds->back_restarting = false;
++    seek_owner_retire_initial(ds);
+             ds->back_range_started = false;
+             ds->back_range_count = -1;
+             ds->back_range_preroll = 0;
+@@ -1598,6 +1647,7 @@
+     ds->back_restart_pos = restart_pkt->pos;
+ 
+     ds->back_restarting = false;
++    seek_owner_retire_initial(ds);
+     ds->back_range_started = false;
+     ds->back_range_count = got_total;
+     ds->back_range_preroll = got_preroll;
+@@ -1632,7 +1682,7 @@
+             double pts;
+             compute_keyframe_times(t, &pts, NULL);
+             ds->back_seek_pos = MP_PTS_MIN(ds->back_seek_pos, pts);
+-            ds_clear_reader_state(ds, false);
++            ds_clear_reader_state(ds, false, (struct demux_seek_owner){0});
+             ds->reader_head = t;
+             ds->back_need_recheck = true;
+             in->back_any_need_recheck = true;
+@@ -1666,6 +1716,7 @@
+             (ds->global_correct_pos && head->pos == ds->back_resume_pos))
+         {
+             ds->back_resuming = false;
++        seek_owner_retire_initial(ds);
+             ds->need_wakeup = true;
+             wakeup_ds(ds); // probably
+             break;
+@@ -1888,6 +1939,7 @@
+     update_seek_ranges(current);
+ 
+     // Move demuxing position to after the current range.
++    seek_owner_queue(in, (struct demux_seek_owner){0});
+     in->seeking = true;
+     in->seek_flags = SEEK_HR;
+     in->seek_pts = next->seek_end - 1.0;
+@@ -2518,11 +2570,56 @@
      mp_mutex_lock(&in->lock);
  }
  
@@ -63,7 +1423,15 @@ diff --git a/demux/demux.c b/demux/demux.c
  static void execute_seek(struct demux_internal *in)
  {
      int flags = in->seek_flags;
-@@ -2542,8 +2590,16 @@
+     double pts = in->seek_pts;
+     in->eof = false;
++    struct demux_seek_owner running = in->seek_queued_owner;
++    in->seek_queued_owner = (struct demux_seek_owner){0};
++    in->seek_running_owner = running;
+     in->seeking = false;
+     in->seeking_in_progress = pts;
+     in->demux_ts = MP_NOPTS_VALUE;
+@@ -2542,14 +2639,27 @@
  
      MP_VERBOSE(in, "execute seek (to %f flags %d)\n", pts, flags);
  
@@ -81,44 +1449,201 @@ diff --git a/demux/demux.c b/demux/demux.c
  
      MP_VERBOSE(in, "seek done\n");
  
-diff --git a/demux/demux.h b/demux/demux.h
---- a/demux/demux.h
-+++ b/demux/demux.h
-@@ -125,6 +125,11 @@
- };
+     mp_mutex_lock(&in->lock);
  
- struct demuxer;
-+
-+#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
-+// 准备夹具只记录实际队列/执行点；普通构建不导出测试入口。
-+void demux_seek_test_observe(char phase, double pts, int flags);
-+#endif
- struct timeline;
+     in->seeking_in_progress = MP_NOPTS_VALUE;
++    mp_assert(in->seek_running_owner.id == running.id &&
++              in->seek_running_owner.incarnation == running.incarnation);
++    in->seek_running_owner = (struct demux_seek_owner){0};
++    if (running.id && in->wakeup_cb)
++        in->wakeup_cb(in->wakeup_cb_ctx);
+ }
  
- /**
-diff --git a/player/playloop.c b/player/playloop.c
---- a/player/playloop.c
-+++ b/player/playloop.c
-@@ -456,6 +456,9 @@
- {
-     struct seek_params *seek = &mpctx->seek;
+ static void update_opts(struct demuxer *demuxer)
+@@ -3635,7 +3745,7 @@
+     mp_assert(demuxer == in->d_user);
  
-+#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
-+    demux_seek_test_observe('Q', amount, flags);
-+#endif
-     mp_wakeup_core(mpctx);
- 
-     if (type != MPSEEK_CHAPTER) {
-@@ -517,6 +520,9 @@
-                 mpctx->ao_chain && !mpctx->restart_complete)
-                 return;
-         }
-+#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
-+        demux_seek_test_observe('P', mpctx->seek.amount, mpctx->seek.flags);
-+#endif
-         mp_seek(mpctx, mpctx->seek);
-         mpctx->seek = (struct seek_params){0};
+     mp_mutex_lock(&in->lock);
+-    clear_reader_state(in, true);
++    clear_reader_state(in, true, (struct demux_seek_owner){0});
+     for (int n = 0; n < in->num_ranges; n++)
+         clear_cached_range(in, in->ranges[n]);
+     free_empty_cached_ranges(in);
+@@ -3645,6 +3755,7 @@
+         ds->eof = false;
      }
+     in->eof = false;
++    seek_owner_queue(in, (struct demux_seek_owner){0});
+     in->seeking = false;
+     mp_mutex_unlock(&in->lock);
+ }
+@@ -3838,7 +3949,7 @@
+ // and flags, before any other changes to the cached state
+ static void execute_cache_seek(struct demux_internal *in,
+                                struct demux_cached_range *range,
+-                               double pts, int flags)
++                               double pts, int flags, struct demux_seek_owner owner)
+ {
+     adjust_cache_seek_target(in, range, &pts, &flags);
+ 
+@@ -3867,6 +3978,7 @@
+     if (in->current_range != range) {
+         switch_current_range(in, range);
+ 
++        seek_owner_queue(in, owner);
+         in->seeking = true;
+         in->seek_flags = SEEK_HR;
+         in->seek_pts = range->seek_end - 1.0;
+@@ -3905,7 +4017,8 @@
+     switch_current_range(in, range);
+ }
+ 
+-int demux_seek(demuxer_t *demuxer, double seek_pts, int flags)
++int demux_seek_owned(demuxer_t *demuxer, double seek_pts, int flags,
++                     uint64_t owner, uint64_t incarnation)
+ {
+     struct demux_internal *in = demuxer->in;
+     mp_assert(demuxer == in->d_user);
+@@ -3915,7 +4028,11 @@
+     if (!(flags & SEEK_FACTOR))
+         seek_pts = MP_ADD_PTS(seek_pts, -in->ts_offset);
+ 
+-    int res = queue_seek(in, seek_pts, flags, true);
++    if (owner && in->seek_sealed_owner == owner) {
++        mp_mutex_unlock(&in->lock);
++        return false;
++    }
++    int res = queue_seek(in, seek_pts, flags, true, (struct demux_seek_owner){owner, incarnation});
+ 
+     mp_cond_signal(&in->wakeup);
+     mp_mutex_unlock(&in->lock);
+@@ -3924,7 +4041,7 @@
+ }
+ 
+ static bool queue_seek(struct demux_internal *in, double seek_pts, int flags,
+-                       bool clear_back_state)
++                       bool clear_back_state, struct demux_seek_owner owner)
+ {
+     if (seek_pts == MP_NOPTS_VALUE)
+         return false;
+@@ -3959,15 +4076,16 @@
+     in->reading = false;
+     in->back_demuxing = set_backwards;
+ 
+-    clear_reader_state(in, clear_back_state);
++    clear_reader_state(in, clear_back_state, owner);
+ 
+     in->blocked = block;
+ 
+     if (cache_target) {
+-        execute_cache_seek(in, cache_target, seek_pts, flags);
++        execute_cache_seek(in, cache_target, seek_pts, flags, owner);
+     } else {
+         switch_to_fresh_cache_range(in);
+ 
++        seek_owner_queue(in, owner);
+         in->seeking = true;
+         in->seek_flags = flags;
+         in->seek_pts = seek_pts;
+@@ -4078,6 +4196,7 @@
+     }
+ 
+     MP_VERBOSE(in, "refresh seek to %f\n", start_ts);
++    seek_owner_queue(in, (struct demux_seek_owner){0});
+     in->seeking = true;
+     in->seek_flags = SEEK_HR;
+     in->seek_pts = start_ts;
+@@ -4821,3 +4940,28 @@
+     *sub = demuxer_list[index]->options;
+     return true;
+ }
++
++int demux_seek(demuxer_t *demuxer, double pts, int flags)
++{
++    return demux_seek_owned(demuxer, pts, flags, 0, 0);
++}
++
++bool demux_seek_owner_snapshot(struct demuxer *demuxer, uint64_t owner,
++                                bool seal, int *failure)
++{
++    struct demux_internal *in = demuxer->in;
++    mp_mutex_lock(&in->lock);
++    bool pending = in->seek_queued_owner.id == owner ||
++                   in->seek_running_owner.id == owner;
++    for (int n = 0; n < in->num_streams; n++) {
++        struct demux_stream *ds = in->streams[n]->ds;
++        if (ds->initial_seek_owner.id && !ds->back_restarting && !ds->back_resuming)
++            ds->initial_seek_owner = (struct demux_seek_owner){0};
++        pending |= ds->initial_seek_owner.id == owner;
++    }
++    *failure = in->seek_error_owner == owner ? 2 : in->seek_failed_owner == owner ? 1 : 0;
++    if (seal && !pending)
++        in->seek_sealed_owner = owner;
++    mp_mutex_unlock(&in->lock);
++    return !pending;
++}
+diff --git a/player/client.c b/player/client.c
+--- a/player/client.c
++++ b/player/client.c
+@@ -437,6 +437,9 @@
+     mp_mutex_lock(&ctx->lock);
+ 
+     ctx->destroying = true;
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_lifecycle('d');
++#endif
+ 
+     for (int n = 0; n < ctx->num_properties; n++)
+         prop_unref(ctx->properties[n]);
+@@ -449,6 +452,9 @@
+     mp_mutex_unlock(&ctx->lock);
+ 
+     abort_async(mpctx, ctx, 0, 0);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    mp_seek_completion_test_lifecycle('s');
++#endif
+ 
+     // reserved_events equals the number of asynchronous requests that weren't
+     // yet replied. In order to avoid that trying to reply to a removed client
+@@ -542,6 +548,9 @@
+ // Also happens to take care of shutting down any async work.
+ void mp_shutdown_clients(struct MPContext *mpctx)
+ {
++    mpctx->seek_completion.admission_closed = true;
++    mp_seek_completion_fail(mpctx, "SHUTDOWN");
++    mp_seek_completion_poll(mpctx, false);
+     struct mp_client_api *clients = mpctx->clients;
+ 
+     // Forcefully abort async work after 2 seconds of waiting.
+@@ -1196,6 +1205,17 @@
+     send_reply(req->reply_ctx, req->userdata, &reply);
+ 
+     talloc_free(req);
++}
++
++// 原reply reservation保证client仍存活；不嵌套abort锁。
++bool mp_client_seek_request_is_closing(struct mpv_handle *client)
++{
++    if (!client)
++        return false;
++    mp_mutex_lock(&client->lock);
++    bool closing = client->destroying;
++    mp_mutex_unlock(&client->lock);
++    return closing;
+ }
+ 
+ static void async_cmd_fn(void *data)
+diff --git a/player/client.h b/player/client.h
+--- a/player/client.h
++++ b/player/client.h
+@@ -9,6 +9,7 @@
+ 
+ struct MPContext;
+ struct mpv_handle;
++bool mp_client_seek_request_is_closing(struct mpv_handle *client);
+ struct mp_client_api;
+ struct mp_log;
+ struct mpv_global;
 diff --git a/video/out/vo.c b/video/out/vo.c
 --- a/video/out/vo.c
 +++ b/video/out/vo.c
@@ -136,7 +1661,19 @@ diff --git a/video/out/vo.c b/video/out/vo.c
  
  #include "mpv_talloc.h"
  
-@@ -171,12 +178,85 @@
+@@ -136,6 +143,11 @@
+     bool request_redraw;            // redraw request from player to VO
+     bool want_redraw;               // redraw request from VO to player
+     bool send_reset;                // send VOCTRL_RESET
++    struct vo_seek_witness seek_prepare, seek_latest, seek_queued, seek_running;
++    uint64_t seek_reset_issued, seek_reset_returned, seek_required_reset;
++    uint64_t seek_generation;
++    bool seek_ids_exhausted;
++
+     bool paused;
+     bool visible;
+     bool wakeup_on_done;
+@@ -171,12 +183,87 @@
      struct vo_frame *frame_queued;  // should be drawn next
      int req_frames;                 // VO's requested value of num_frames
      uint64_t current_frame_id;
@@ -157,6 +1694,7 @@ diff --git a/video/out/vo.c b/video/out/vo.c
 +struct vo_seek_test_tuple {
 +    uint64_t reset_cut;
 +    uint64_t frame_id;
++    uint64_t owner, incarnation;
 +};
 +
 +static int vo_seek_test_fd(void)
@@ -189,8 +1727,9 @@ diff --git a/video/out/vo.c b/video/out/vo.c
 +        return;
 +    char message[192];
 +    int length = snprintf(message, sizeof(message),
-+        "%c %"PRIu64" %"PRIu64" %"PRIu64" 0 0 %u\n",
-+        phase, in->seek_test_vo_id, tuple.reset_cut, tuple.frame_id, flags);
++        "%c %"PRIu64" %"PRIu64" %"PRIu64" %"PRIu64" %"PRIu64" %u\n",
++        phase, in->seek_test_vo_id, tuple.reset_cut, tuple.frame_id,
++        tuple.owner, tuple.incarnation, flags);
 +    if (length > 0 && (size_t)length < sizeof(message))
 +        send(in->seek_test_fd, message, length, MSG_DONTWAIT | MSG_NOSIGNAL);
 +}
@@ -222,7 +1761,27 @@ diff --git a/video/out/vo.c b/video/out/vo.c
  
  extern const struct m_sub_options gl_video_conf;
  
-@@ -260,6 +340,9 @@
+@@ -202,6 +289,19 @@
+     return true;
+ }
+ 
++// 真实VO分配代次，checked发行避免地址重用混淆旧物理记录。
++static uint64_t seek_next_vo_generation(void)
++{
++    static atomic_uint_fast64_t issued;
++    uint_fast64_t previous = atomic_load_explicit(&issued, memory_order_relaxed);
++    while (previous < UINT64_MAX) {
++        if (atomic_compare_exchange_weak_explicit(&issued, &previous, previous + 1,
++                memory_order_relaxed, memory_order_relaxed))
++            return previous + 1;
++    }
++    return 0;
++}
++
+ // For the vo option
+ const struct m_obj_list vo_obj_list = {
+     .get_desc = get_desc,
+@@ -260,6 +360,9 @@
  
      mp_mutex_destroy(&vo->in->lock);
      mp_cond_destroy(&vo->in->wakeup);
@@ -232,7 +1791,13 @@ diff --git a/video/out/vo.c b/video/out/vo.c
      talloc_free(vo);
  }
  
-@@ -296,6 +379,12 @@
+@@ -291,11 +394,18 @@
+     mp_mutex_init(&vo->params_mutex);
+     talloc_steal(vo, log);
+     *vo->in = (struct vo_internal) {
++        .seek_generation = seek_next_vo_generation(),
+         .dispatch = mp_dispatch_create(vo),
+         .req_frames = 1,
          .estimated_vsync_jitter = -1,
          .stats = stats_ctx_create(vo, global, "vo"),
      };
@@ -245,7 +1810,7 @@ diff --git a/video/out/vo.c b/video/out/vo.c
      mp_dispatch_set_wakeup_fn(vo->in->dispatch, dispatch_wakeup_cb, vo);
      mp_mutex_init(&vo->in->lock);
      mp_cond_init(&vo->in->wakeup);
-@@ -698,8 +787,21 @@
+@@ -698,8 +808,34 @@
      in->hasframe_rendered = false;
      in->drop_count = 0;
      in->delayed_count = 0;
@@ -254,35 +1819,66 @@ diff --git a/video/out/vo.c b/video/out/vo.c
 +    struct vo_seek_test_tuple test_removed = {0};
 +    if (test_deleted) {
 +        test_removed = (struct vo_seek_test_tuple){
-+            in->frame_queued->seek_test_reset_cut, in->frame_queued->frame_id};
++            in->frame_queued->seek_test_reset_cut, in->frame_queued->frame_id,
++            in->frame_queued->seek_owner, in->frame_queued->seek_incarnation};
 +        vo_seek_test_observe(in, 'X', test_removed, 0);
 +    }
 +#endif
++    if (in->seek_queued.owner) {
++        if (in->seek_latest.owner == in->seek_queued.owner &&
++            in->seek_latest.incarnation == in->seek_queued.incarnation)
++            in->seek_latest.state = 5;
++        in->seek_queued = (struct vo_seek_witness){0};
++    }
++    if (in->seek_latest.state == 1)
++        in->seek_latest.state = 5;
++    if (in->seek_latest.state == 5)
++        in->seek_latest.failed = true;
      talloc_free(in->frame_queued);
      in->frame_queued = NULL;
 +#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
 +    if (test_deleted)
 +        vo_seek_test_observe(in, 'x', test_removed, 2);
 +#endif
++    if (in->current_frame_id > UINT64_MAX - (VO_MAX_REQ_FRAMES + 1))
++        in->seek_ids_exhausted = true;
      in->current_frame_id += VO_MAX_REQ_FRAMES + 1;
      // don't unref current_frame; we always want to be able to redraw it
      if (in->current_frame) {
-@@ -881,6 +983,11 @@
+@@ -880,7 +1016,28 @@
+            (!in->current_frame || in->current_frame->num_vsyncs < 1));
      in->hasframe = true;
      frame->frame_id = ++(in->current_frame_id);
++    if (!frame->frame_id)
++        in->seek_ids_exhausted = true;
      in->frame_queued = frame;
++    frame->seek_owner = frame->seek_incarnation = 0;
++    if (in->seek_latest.state == 1) {
++        if (in->seek_ids_exhausted || !frame->frame_id) {
++            in->seek_latest.failed = true;
++            in->seek_latest.state = 5;
++        } else {
++            in->seek_latest.frame = frame->frame_id;
++            in->seek_latest.state = 2;
++            in->seek_queued = in->seek_latest;
++            frame->seek_owner = in->seek_queued.owner;
++            frame->seek_incarnation = in->seek_queued.incarnation;
++        }
++    }
 +#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
 +    frame->seek_test_reset_cut = in->seek_test_reset_cut;
 +    vo_seek_test_observe(in, 'Q', (struct vo_seek_test_tuple){
-+        frame->seek_test_reset_cut, frame->frame_id}, 16);
++        frame->seek_test_reset_cut, frame->frame_id, frame->seek_owner,
++        frame->seek_incarnation}, 16);
 +#endif
      in->wakeup_pts = frame->display_synced
                     ? 0 : frame->pts + MPMAX(frame->duration, 0);
      wakeup_locked(vo);
-@@ -918,12 +1025,21 @@
+@@ -918,15 +1075,32 @@
      struct vo_internal *in = vo->in;
      struct vo_frame *frame = NULL;
      bool more_frames = false;
++    struct vo_seek_witness seek_running = {0};
 +#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
 +    bool test_queued = false;
 +    bool test_local = false;
@@ -301,20 +1897,31 @@ diff --git a/video/out/vo.c b/video/out/vo.c
          talloc_free(in->current_frame);
          in->current_frame = in->frame_queued;
          in->frame_queued = NULL;
-@@ -936,6 +1052,12 @@
++        if (in->seek_queued.owner) {
++            seek_running = in->seek_queued;
++            seek_running.state = 3;
++            mp_assert(!in->seek_running.owner);
++            in->seek_running = seek_running;
++            in->seek_queued = (struct vo_seek_witness){0};
++        }
+     } else if (in->paused || !in->current_frame || !in->hasframe ||
+                (in->current_frame->display_synced && in->current_frame->num_vsyncs < 1) ||
+                !in->current_frame->display_synced)
+@@ -936,6 +1110,13 @@
  
      frame = vo_frame_ref(in->current_frame);
      mp_assert(frame);
 +#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
 +    test_local = true;
-+    test_frame = (struct vo_seek_test_tuple){frame->seek_test_reset_cut, frame->frame_id};
++    test_frame = (struct vo_seek_test_tuple){frame->seek_test_reset_cut, frame->frame_id,
++        frame->seek_owner, frame->seek_incarnation};
 +    test_flags = test_queued ? 16 : 0;
 +    vo_seek_test_observe(in, 'L', test_frame, test_flags);
 +#endif
  
      if (frame->display_synced) {
          frame->pts = 0;
-@@ -1006,7 +1128,13 @@
+@@ -1006,7 +1187,13 @@
  
          stats_time_start(in->stats, "video-draw");
  
@@ -328,7 +1935,7 @@ diff --git a/video/out/vo.c b/video/out/vo.c
  
          stats_time_end(in->stats, "video-draw");
  
-@@ -1014,7 +1142,13 @@
+@@ -1014,7 +1201,13 @@
  
          stats_time_start(in->stats, "video-flip");
  
@@ -342,7 +1949,7 @@ diff --git a/video/out/vo.c b/video/out/vo.c
  
          struct vo_vsync_info vsync = {
              .last_queue_display_time = -1,
-@@ -1064,8 +1198,19 @@
+@@ -1064,9 +1257,33 @@
      mp_cond_broadcast(&in->wakeup); // for vo_wait_frame()
  
  done:
@@ -355,19 +1962,37 @@ diff --git a/video/out/vo.c b/video/out/vo.c
 +#endif
      if (!(vo->driver->caps & VO_CAP_FRAMEOWNER) || in->dropped_frame)
          talloc_free(frame);
+-    mp_mutex_unlock(&in->lock);
 +#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
 +    if (test_local)
 +        vo_seek_test_observe(in, 'f', test_frame, test_flags);
 +#endif
-     mp_mutex_unlock(&in->lock);
++    if (seek_running.owner) {
++        mp_assert(in->seek_running.owner == seek_running.owner &&
++                  in->seek_running.frame == seek_running.frame);
++        if (in->seek_latest.owner == seek_running.owner &&
++            in->seek_latest.incarnation == seek_running.incarnation &&
++            in->seek_latest.frame == seek_running.frame)
++            in->seek_latest.state = in->dropped_frame ? 5 : 4;
++        if (in->seek_latest.state == 5)
++            in->seek_latest.failed = true;
++        in->seek_running = (struct vo_seek_witness){0};
++    }
++    mp_mutex_unlock(&in->lock);
++    if (seek_running.owner)
++        wakeup_core(vo);
  
      return more_frames;
-@@ -1172,13 +1317,25 @@
+ }
+@@ -1172,13 +1389,32 @@
          vo->want_redraw = false;
          bool redraw = in->request_redraw;
          bool send_reset = in->send_reset;
++        uint64_t seek_reset_cut = in->seek_reset_issued;
 +#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
-+        struct vo_seek_test_tuple test_reset = {in->seek_test_reset_cut, 0};
++        struct vo_seek_test_tuple test_reset = {in->seek_test_reset_cut, 0,
++            in->seek_required_reset > in->seek_reset_returned ? in->seek_latest.owner : 0,
++            in->seek_required_reset > in->seek_reset_returned ? in->seek_latest.incarnation : 0};
 +        if (send_reset)
 +            vo_seek_test_observe(in, 'B', test_reset, 32);
 +#endif
@@ -382,6 +2007,10 @@ diff --git a/video/out/vo.c b/video/out/vo.c
 +            vo_seek_test_gate(in, 'R', test_reset, 32, true);
 +#endif
              vo->driver->control(vo, VOCTRL_RESET, NULL);
++            mp_mutex_lock(&in->lock);
++            in->seek_reset_returned = seek_reset_cut;
++            mp_mutex_unlock(&in->lock);
++            wakeup_core(vo);
 +#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
 +            vo_seek_test_observe(in, 'r', test_reset, 32);
 +#endif
@@ -389,21 +2018,148 @@ diff --git a/video/out/vo.c b/video/out/vo.c
          if (send_pause)
              vo->driver->control(vo, vo_paused ? VOCTRL_PAUSE : VOCTRL_RESUME, NULL);
          if (wait_until > now && redraw) {
-@@ -1282,6 +1439,10 @@
+@@ -1279,9 +1515,32 @@
+ {
+     struct vo_internal *in = vo->in;
+     mp_mutex_lock(&in->lock);
++#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
++    struct vo_seek_witness reset_identity = in->seek_prepare;
++#endif
      forget_frames(vo);
      reset_vsync_timings(vo);
      in->send_reset = true;
++    if (in->seek_reset_issued == UINT64_MAX) {
++        in->seek_ids_exhausted = true;
++    } else {
++        in->seek_reset_issued++;
++    }
++    if (in->seek_prepare.owner) {
++        in->seek_latest = in->seek_prepare;
++        in->seek_latest.reset = in->seek_reset_issued;
++        in->seek_latest.state = 1;
++        in->seek_latest.exhausted = in->seek_ids_exhausted;
++        in->seek_required_reset = in->seek_reset_issued;
++        in->seek_prepare = (struct vo_seek_witness){0};
++    } else if (in->seek_latest.owner) {
++        in->seek_latest.failed = true;
++    }
 +#ifdef NASPLAYER_SEEK_COMPLETION_TESTS
 +    in->seek_test_reset_cut = in->current_frame_id;
-+    vo_seek_test_observe(in, 'S', (struct vo_seek_test_tuple){in->seek_test_reset_cut, 0}, 32);
++    vo_seek_test_observe(in, 'S', (struct vo_seek_test_tuple){in->seek_test_reset_cut, 0,
++        reset_identity.owner, reset_identity.incarnation}, 32);
 +#endif
      wakeup_locked(vo);
      mp_mutex_unlock(&in->lock);
  }
+@@ -1536,3 +1795,74 @@
+     mp_mutex_unlock(&vo->params_mutex);
+     return p;
+ }
++
++// 同步一跳prepare不等待driver，也不持core/client引用。
++bool vo_seek_prepare(struct vo *vo, struct vo_seek_witness identity)
++{
++    struct vo_internal *in = vo->in;
++    mp_mutex_lock(&in->lock);
++    bool ok = identity.generation && identity.generation == in->seek_generation &&
++              !in->seek_ids_exhausted && !in->seek_prepare.owner &&
++              in->seek_reset_issued < UINT64_MAX &&
++              in->current_frame_id < UINT64_MAX - (VO_MAX_REQ_FRAMES + 2);
++    if (ok)
++        in->seek_prepare = identity;
++    else
++        in->seek_ids_exhausted = true;
++    mp_mutex_unlock(&in->lock);
++    return ok;
++}
++
++bool vo_seek_finish_prepare(struct vo *vo, uint64_t owner, uint64_t incarnation)
++{
++    struct vo_internal *in = vo->in;
++    mp_mutex_lock(&in->lock);
++    bool ok = !in->seek_prepare.owner && in->seek_latest.owner == owner &&
++              in->seek_latest.incarnation == incarnation &&
++              !in->seek_latest.exhausted;
++    in->seek_prepare = (struct vo_seek_witness){0};
++    mp_mutex_unlock(&in->lock);
++    return ok;
++}
++
++struct vo_seek_witness vo_seek_snapshot(struct vo *vo, uint64_t owner,
++                                        bool cancel, bool seal)
++{
++    struct vo_internal *in = vo->in;
++    mp_mutex_lock(&in->lock);
++    if (cancel && in->seek_latest.owner == owner) {
++        in->seek_latest.failed = true;
++        if (in->seek_latest.state == 1)
++            in->seek_latest.state = 5;
++        if (in->seek_prepare.owner == owner)
++            in->seek_prepare = (struct vo_seek_witness){0};
++    }
++    struct vo_seek_witness result = in->seek_latest;
++    result.physical = result.owner == owner &&
++        in->seek_prepare.owner != owner && in->seek_queued.owner != owner &&
++        in->seek_running.owner != owner && result.state != 1 &&
++        in->seek_reset_returned >= in->seek_required_reset;
++    result.exhausted |= in->seek_ids_exhausted;
++    if (seal && result.physical) {
++        in->seek_latest = (struct vo_seek_witness){0};
++        in->seek_required_reset = 0;
++    }
++    mp_mutex_unlock(&in->lock);
++    return result;
++}
++
++uint64_t vo_seek_generation(struct vo *vo)
++{
++    return vo->in->seek_generation;
++}
++
++bool vo_seek_can_admit(struct vo *vo)
++{
++    struct vo_internal *in = vo->in;
++    mp_mutex_lock(&in->lock);
++    bool ready = in->seek_generation && !in->seek_ids_exhausted &&
++        in->seek_reset_issued < UINT64_MAX &&
++        in->current_frame_id < UINT64_MAX - (VO_MAX_REQ_FRAMES + 2);
++    mp_mutex_unlock(&in->lock);
++    return ready;
++}
 diff --git a/video/out/vo.h b/video/out/vo.h
 --- a/video/out/vo.h
 +++ b/video/out/vo.h
-@@ -283,6 +283,10 @@
+@@ -216,6 +216,8 @@
+ #define VO_MAX_SWAPCHAIN_DEPTH 8
+ 
+ struct vo;
++uint64_t vo_seek_generation(struct vo *vo);
++bool vo_seek_can_admit(struct vo *vo);
+ struct osd_state;
+ struct mp_image;
+ struct mp_image_params;
+@@ -228,7 +230,20 @@
+     void *wakeup_ctx;
+ };
+ 
++struct vo;
++struct vo_seek_witness {
++    uint64_t owner, load, generation, incarnation, reset, frame;
++    int state; // 1初始种子、2排队、3原调用在途、4原调用返回、5真实丢弃
++    bool physical, failed, exhausted;
++};
++bool vo_seek_prepare(struct vo *vo, struct vo_seek_witness identity);
++bool vo_seek_finish_prepare(struct vo *vo, uint64_t owner, uint64_t incarnation);
++struct vo_seek_witness vo_seek_snapshot(struct vo *vo, uint64_t owner,
++                                        bool cancel, bool seal);
++
+ struct vo_frame {
++    uint64_t seek_owner, seek_incarnation;
++
+     // If > 0, realtime when frame should be shown, in mp_time_ns() units.
+     // If 0, present immediately.
+     int64_t pts;
+@@ -283,6 +298,10 @@
      // drops or reconfigs will keep the guarantee.
      // The ID is never 0 (unless num_frames==0). IDs are strictly monotonous.
      uint64_t frame_id;

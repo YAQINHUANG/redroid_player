@@ -1,0 +1,30 @@
+{
+  "recordId": "ROOT-CORE06-NEGATIVE-ZERO-REPAIR-C4-20261025-V1",
+  "status": "FROZEN_WRITE_ONLY_NO_BUILD",
+  "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+  "supplementReference": "C4-CORE06-FIXED-NEGATIVE-ZERO-REPAIR-20261025-V1",
+  "risk": 2,
+  "planReviewSha256": "eab461460178f226c2b8d1777e070f1c2f6af3844d3ee8692b5e1001c26fc0a8",
+  "productionCodeReviewSha256": "6f78ef8f08f58c2c06109e27e3db24dea552f54e64fde453dabec56e0e7824d4",
+  "decision": "原Core协议/12目标不变；显式新增一次固定补修编排，复用已真实53步0的六依赖，不伪称重跑旧53步，不改原build/prepare安全守卫",
+  "highWriter": [
+    "build_assets/mpv_seek_completion/materialize_and_build.py仅固定repair-negative-zero动作",
+    "build_assets/mpv_seek_completion/source-lock-v1.json仅最终实际输入和此技术绑定",
+    "tmp/data/delivery-20261025/core-s1-resume/negative-zero-command-delta-v1.patch仅command.c窄差异"
+  ],
+  "mediumWriter": [
+    "build_assets/mpv_seek_completion/run_core_behavior_tests.py仅固定双receipt选择与身份校验",
+    "tmp/data/delivery-20261025/core-s1-resume/negative-zero-repair-controls-v1.py定向控制"
+  ],
+  "sourceWindow": "先归档当前正式4assets与C318b身份，High和Medium各改己文件，互不读WIP，双方关窗后High最后hash-only锁绑定",
+  "kept": "旧4f2c库/原12源码/receipt/源manifest/原锁须在实际repair开始CreateNew独立归档后才能只改command源并install；旧logs、首错与旧receipt原件不改。非libmpv安装工件/六依赖与全部其它源前后不变。",
+  "execution": "仍NOT_RUN。代码独审与定向控制后Root另发Go，只在06 owned中原ninja-j2/meson install；新来源与build receipt固定名CreateNew，runner只准原v1或固定negative-zero-v1及SHA链，不找latest/不任意路径。",
+  "budget": "未来实际固定总900秒（compile<=600/install<=120/收尾余量），随后行为各100/30/65；单heavy/两侧4GiB/既有同卷空间门保",
+  "notGranted": [
+    "修改协议/第13生产源码/正式APP C",
+    "修改06 owned源或库/实际编译测试",
+    "网络/下载/设备/SMB/Git"
+  ],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

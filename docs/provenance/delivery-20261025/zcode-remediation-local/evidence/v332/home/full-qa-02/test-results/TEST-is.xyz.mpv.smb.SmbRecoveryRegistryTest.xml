@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.smb.SmbRecoveryRegistryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:29:05.960Z" hostname="PC-Qin" time="2.356">
+  <properties/>
+  <testcase name="registry rejects the 257th token before any remote work" classname="is.xyz.mpv.smb.SmbRecoveryRegistryTest" time="2.322"/>
+  <testcase name="tampering or truncating registry fails closed" classname="is.xyz.mpv.smb.SmbRecoveryRegistryTest" time="0.007"/>
+  <testcase name="begin allocates an atomic generation and marker digest without secrets" classname="is.xyz.mpv.smb.SmbRecoveryRegistryTest" time="0.016"/>
+  <testcase name="register and authorize round trip through HMAC protected binary registry" classname="is.xyz.mpv.smb.SmbRecoveryRegistryTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

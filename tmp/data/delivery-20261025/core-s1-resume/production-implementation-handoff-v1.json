@@ -1,0 +1,137 @@
+{
+  "handoffId": "CORE-S1-PRODUCTION-IMPLEMENTATION-HANDOFF-20261025-V1",
+  "status": "HANDOFF_ONLY_PENDING_ROOT_SOURCE_WINDOW_AND_IMPLEMENTATION_GO",
+  "author": "zcode_player_core_review_sol61_xhigh_1025",
+  "revisionHistory": [{"version": "V1", "date": "2026-10-25", "change": "沿已冻合同交接真实AF反例后的生产实施点、测试分工和新owned输出；不新增设计、实现或执行授权。"}],
+  "authority": {
+    "performed": "只读冻结合同、当前第一方assets及候选C、已闭窗AF审核；只写本JSON。",
+    "notPerformed": "生产/测试/patch/helper/锁/正式docs/第三方写入、编译、Core或Java执行、设备、下载、Git操作均未执行。当前03构建源窗口继续保持。",
+    "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+    "riskLevel": 3,
+    "scope": "原Core S1的5个第一方writer及12个owned snapshot目标；不是新的02C、Android/JNI消费者或最终集成准入。"
+  },
+  "currentFacts": {
+    "old05": {
+      "root": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host",
+      "librarySha256": "149c2c6fb327afc668ac68e8d8fb6966f28a4493963fcd97c04fdd51a3865752",
+      "accepted": "原53步真实构建/链接已0，仅testhooks基底；原来源、Vulkan补充与历史输出路径勘误按core-output-root-current-adjudication-v1.json保留。无需重跑证明过去成功。"
+    },
+    "businessRed": {
+      "review": "tmp/data/delivery-20261025/core-s1-resume/causal-business-red-independent-review-v1.json",
+      "reviewSha256": "f7e11c9a5858bd988339e743c005a2bb3886f31e150f20135e4f21a3f19f8b36",
+      "verdict": "作者外0C/0R/0O，AF满足原C5的真实因果业务RED。compile0、C1、wrapper0、outer0；未超时、无其它首错、原调用和生命周期真实返回、OWN_GROUP_GONE_REAPED。",
+      "proved": "隔离初始状态后QQPDE证明同目标普通B被C覆盖且B未执行；新鲜异步seeking=false/time-pos=2已收到，而本例精确Q/L/F首帧仍hold在draw入口前；释放后同tuple原d/V/v/K/f返回。",
+      "limits": "原owner/incarnation=0只作普通请求顺序标签。不是生产B身份、driver内部阻塞或用户卡顿实证；AR按首反例停止为NOT_RUN。原baseline demux-held public_hint=0不改写。"
+    },
+    "production": "当前seek-completion-v1.patch仅demux.c/.h、playloop.c、vo.c/.h的testhooks；source-lock.patchState仍PREPARATION_TEST_ONLY_NO_NEW_COMMAND_OR_SETTLEMENT。生产command、非零operation归属、demux/VO seal与结清尚未实现。锁内旧notRun是准备时快照，构建/RED只由后续原始执行证据覆盖，不把该旧字段当现时结论。",
+    "testGap": "正式github/mpv-android/app/src/test/cpp/mpv_seek_completion_core_test.c目前不存在。tmp/data/seek-completion-build/core-s1-test-preparation-01候选有12字段校验及少量正例，末尾明确列出尚未覆盖的cache/continuation、取消/销毁/重入、EOF、计数耗尽等；不得直接复制后把退出0称完整V02 GREEN。"
+  },
+  "contractIndex": {
+    "base": "tmp/data/delivery-20261023/seek-completion-design/",
+    "composition": "严格plan-v1 + plan-v2.operations，再{plan,proofAddendum:c4-proof-addendum-v1}上顺序应用plan-v3.operations，最后只由core-s1-contract-addendum-v1.composition.limitedOverrides覆盖指定字段。沿原C5接纳，不新造effective设计文件。",
+    "commandAndOwner": "plan-v1#/newCommandContract、/operationOwnership、/serialCompletionPoint、/failureCancellationAndDestruction；plan-v2.operations中的/clientLifecycleHandshake。",
+    "finiteProducers": "c4-proof-addendum-v1#/ownershipModelNarrowing、/demuxProducerTable(DM01-DM13)、/playerProducerTable(PL01-PL14)、/safePointProofCandidate；PL06和predicate[2]必须使用plan-v3的显式替换。",
+    "vo": "plan-v3.operations[path=/plan/voFirstLandingWitness].value：identity、boundedFields、VO01-VO07、snapshotAndCompletion。",
+    "wireAndCounters": "core-s1-contract-addendum-v1#/wireResultContract、/identityAdmissionAndExhaustion、/reasonContract、/replyAndTransport。",
+    "boundary": "同窄合同#/d04RootDirection、/finiteHostInputs、/s1Boundary；local-c5-freeze-core-s1-v1#/exactWriteAllowlist、/insideOwnedSnapshotPatchAllowlist。旧作者PRE_FREEZE标题不撤销之后已生效C5。"
+  },
+  "implementationChecklist": [
+    {
+      "id": "COMMAND_AND_ADMISSION",
+      "required": "实现已冻nasplayer-seek-settled-v1，参数仅有限非负seconds、absolute+exact，经原mpv_command_async/原reply_userdata；exec_async=true、spawn_thread=false、can_abort=true、abort_on_playback_end=true。handler completed=false，只登记/排结果/排owned seek并唤醒，不能当场complete。",
+      "serialPoint": "原abort注册R完成后安装只wake的callback，再持原client.lock做closing握手H；D先于H则零本请求owned副作用NOT_STARTED/CLIENT_DESTROYING，H先则后续destroy的原扫描覆盖本abort。保持R<H、D<S与原reserved reply生命周期，不新嵌套abort/client锁。",
+      "identity": "按窄合同固定拒绝顺序，在同core事务checked发行非零operationId、acceptedSeekRevision及原load generation；单active或物理tombstone，第二请求一次BUSY，不借另一请求身份、不为拒绝消耗计数。"
+    },
+    {
+      "id": "OWNED_PLAYER_AND_DEMUX",
+      "required": "把明确owner/incarnation从owned queued传到执行栈、真正接纳的主/去重外demux、reset/current_seek、同incarnation restart候选及明确owned EOF后续。每次实际owned mp_seek用新incarnation；普通wrapper一律0。覆盖先退旧queued而不清running；同目标、active存在和最新PTS均不授归属。",
+      "demux": "按DM01-DM13逐点落地同步提交参数、queued、独立running、selected eager stream初始backward seed及同锁seal。CACHE_RESUME是本次直接根，range-join/普通后向下一窗口/track refresh显式0；flush仅退确实清掉的槽/seed，锁外回调必须真实返回。外demux部分失败、async free开始与finish返回分开，不访问已释放对象。",
+      "player": "原queue合并/延迟、普通seek/load和用户配置不变。queued覆盖/relative修改/普通reset/配置选轨/错误的非成功原因粘性。owned尾帧修正保真实video SYNCING至saved_frame入VO与该incarnation restart，不能照旧强设EOF制造成功。"
+    },
+    {
+      "id": "FINITE_VO_WITNESS",
+      "required": "按V3已有窄字段实现：明确owned reset的一跳prepare/消费/同步finish；本reset首次queue seed和精确frame_id；queuedRoot与独立runningRoot；latest incarnation；issued/required/returned reset serial及真实batch cut。只存数值身份，不持client/ctx/请求指针。",
+      "retirement": "原锁内queued→running原子转移，锁外原draw/wait/flip/get_vsync及局部清理/既定移交返回后才退精确running。reset真删未取走queued可DISCARDED，不能清旧running；新incarnation不覆盖旧在途根。原VOCTRL_RESET真实返回才发布原batch cut，不能用send_reset=false或别的VO返回替代。",
+      "finiteLimit": "只等本请求已经发出的首帧有限调用和原reset；后续普通帧/repeat/OSD/未来C不再授B，不等全部VO或HWC静默。prepare/snapshot/seal短持原锁；无新增wait_frame、join、sleep、同步GET或等待driver的core轮询。已有hacks=false同步等待边界原样保留。"
+    },
+    {
+      "id": "SEAL_REPLY_AND_DESTRUCTION",
+      "required": "成功只在run_playloop本轮已冻tail：EOF/keep-open/queue/filter/input/option等真实处理后，核同load/最后incarnation执行+restart、落点、全部player根及真实AV/维护状态；先核VO就绪，再逐demux同锁seal，最后同tuple VO短锁seal/快照。中途不dispatch外部命令，不以固定两轮/安静时间/数值全零替代producer闭包。",
+      "completion": "封不可变12字段result，SEALED并摘除旧active/完成列表、取出并清ctx、撤cancel callback；释放全部VO/demux/client/abort锁后唯一mp_cmd_ctx_complete。同步continuation可新seek/load/stop；返回后不再读旧ctx/result或跨回调iterator。",
+      "nonSuccess": "mp_wait_events通用poll仅取消/拒绝/失败，不能证明成功。core可响应的非last client销毁/API abort不等后台成功：queued真撤回可CANCELLED_SETTLED，已有物理根未退唯一ABORTED_UNSETTLED并释放reservation；client-free tombstone继续真实退根，零第二reply。load/stop/shutdown标志刚置不算teardown完成。"
+    },
+    {
+      "id": "EXACT_WIRE_AND_EXHAUSTION",
+      "required": "NODE_MAP恰好12键各一次：protocol/outcome/operationId/executed/physicalSettled/reason/requestedSeconds/actualSeconds/landing/acceptedSeekRevision/terminalSeekRevision/coreLoadGeneration。严格使用窄合同format、九种outcome、稳定reason及交叉规则；protocol=nasplayer.seek-settled/1。",
+      "encoding": "operation/revision为canonical十进制STRING，完整uint64范围；load generation上限INT64_MAX；无身份NONE，不用0/空串/double/INT64位转换。FLAG仅0/1；seconds有限DOUBLE或NONE，actual排MP_NOPTS_VALUE、未知不填target、新load位置不冒旧落点、-0规范+0。",
+      "transport": "可描述终态cmd.success=true/error0只说明结果运输，非成功也如此；负error/缺payload不是结清证明。NOT_STARTED/BUSY零本请求物理根，可physicalSettled=true但不释放别的B。SUCCEEDED必须executed及physicalSettled都真、当前精确witness和真实落点满足。",
+      "exhaustion": "checked发行，MAX只用一次、不wrap/复用；同URI真实START_FILE仍增代。耗尽仅关闭新能力准入，普通seek/load继续；active遇耗尽保原身份、粘性失败和真实根，revision失效时terminal=NONE，不能重建player洗状态。"
+    }
+  ],
+  "moduleResponsibilities": [
+    {"path": "player/core.h", "minimum": "原MPContext内单active/无client物理记录、queued/current/candidate的数值身份、受控checked计数和load/admission状态；不是通用owner表。"},
+    {"path": "player/command.h", "minimum": "上述命令状态与core安全点间所需内部声明/值类型，保原ctx完成合同。"},
+    {"path": "player/command.c", "minimum": "新command定义/handler、接纳握手调用、拒绝与结果编码、取消/失败安全点和命令卸载校验；原命令行为不变。"},
+    {"path": "player/playloop.c", "minimum": "queue/mp_seek/reset/restart/EOF ownership移交，V3 owned reset prepare，真实AV predicate及tail seal；stop早退走失败清理。"},
+    {"path": "player/misc.c", "minimum": "refresh三分支明确来源、错误/输出配置中断，保实际清理根，不因active存在授owner。"},
+    {"path": "player/loadfile.c", "minimum": "真实START_FILE代次、选轨/新load/卸载关闭准入、原output/demux真实teardown退根，原abort/client生命周期衔接。"},
+    {"path": "demux/demux.h", "minimum": "原内部owned提交、有限根snapshot/seal及必要数值结果声明；旧demux_seek仍兼容。"},
+    {"path": "demux/demux.c", "minimum": "DM01-DM13所有明确创建/覆盖/转running/初始backward seed/flush/free退役点与同锁seal；wakeup只促core重新核验。"},
+    {"path": "player/client.h", "minimum": "仅内部mp_client_seek_request_is_closing声明；不是公开include/mpv/client.h。"},
+    {"path": "player/client.c", "minimum": "该helper只短持原client.lock读destroying；不改旧abort/destroy算法、不新增client引用体系。"},
+    {"path": "video/out/vo.h", "minimum": "V3窄prepare/finish/snapshot-and-seal内部helper和值类型，保持公开ABI不变。"},
+    {"path": "video/out/vo.c", "minimum": "VO01-VO07数值状态、精确首帧和原reset批次返回证明；保原锁外driver调用、原锁顺序及现wakeup通知。"}
+  ],
+  "testHandoffToMedium": {
+    "writerSplit": "Root明确分工后High独写生产patch/锁/materializer及12个owned目标；Medium写正式C/原runner这两个已冻测试入口，不与High同时改同文件。测试所需生产test-only seam由High按Medium精确用例落实在原12目标内；不另开第6根writer或第13源码。",
+    "retain": "保留已审C候选12字段校验、双真实client/同core、真实load/queue/demux/nullVO，以及原AF/AR局部门。原-05基底、baseline、AF C1业务反例及所有失败原件不改；当前准备C自己的NOT_READY列表只有被实际对应测试覆盖后才能关闭。",
+    "threeDifferentOracles": [
+      "queued owned B被普通同目标C覆盖：B必须SUPERSEDED_SETTLED/executed=false、原B身份/原userdata唯一；只有B自己的根真退才physicalSettled。C可以继续执行并在VO在途；不得强令B等待不属于它的C首帧，C的落点也不补B成功。",
+      "正常owned B真实执行且本B首次首帧或原RESET gate在途：即使新鲜H为真也不能提前SUCCEEDED_SETTLED；精确B/load/incarnation/frame/reset原根全部真实返回后才唯一SUCCEEDED_SETTLED。AF与AR分别测试，不能把旧AR NOT_RUN冒已过。",
+      "owned B首帧running时普通C真实reset：hasframe=false/queue空不能洗旧running；B保持非成功和原物理根，原返回后只退B。不能给C回复、把较新incarnation覆盖旧根、或把失败B升回成功。"
+    ],
+    "requiredGroups": [
+      "D01：cache-hit先有帧/restart而CACHE_RESUME仍queued/running、flush只清queued、同B跨incarnation旧running、selected外demux部分失败、初始backward seed/recheck/resume与普通下一窗口分开、正常后续缓存维护不永久挂B。",
+      "V3 VO A-G：queued/discard、锁外running、旧/新incarnation、RESET取标志前/后合批、迟到wakeup/错代际快照、正常内点/同位/3.2秒短片/真实EOF尾帧各连续至少两次、无视频、非last client销毁。具体交错真实不可达时按原合同保约束证明/NOT_RUN，不能构造假事件填runtime。",
+      "D03：非last A请求/B保core；D<H迟到注册零副作用，H<D在真实可释放后台gate期间唯一取消/UNSETTLED并让A返回；callback安装前后原retrigger、显式abort注册前允许原no-effect对照，释放旧根后新正常请求可成功。",
+      "安全点/重入：refresh三分支、当前AO/PTS/filter/reconfig/失败、load/同URIreload/stop/unloadhook/shutdown、cmd_list同步continuation；无double complete/UAF/abort或reserved残留，原ordinary seek行为对照保留。",
+      "窄schema/计数：真实返回12字段的节点格式/交叉规则、uint64跨2^63及MAX无损、load拒2^63、NONE、非有限/MP_NOPTS/-0、拒绝不耗id、MAX仅一次及下一次拒、active耗尽物理根仍真；原reply先于submit返回及唯一reply。test-only受控起点不扩公开command参数，不循环2^64次。"
+    ],
+    "greenAcceptance": "实际新owned libmpv加载/ABI/patch/headers/toolchain/私有动态依赖同锁；明确command存在后，全部被宣称覆盖的V02用例真实断言0及对应trace/原reply。原普通H仍可为真，GREEN证明新协议正确拒绝/等待，而非改普通seek让H消失。schema合法/error0或owner非零均不能独立代替根退役证明。",
+    "budgetsAndCleanup": "沿已审runner的每次总100s/compile30s/behavior65s及原预留清退；VO gate2s、demux5s不加。多组矩阵可分新runId但每次保持原上限/独立Go，首错停止该链。受控门失败也尝试原释放，真实destroy/terminate/close/dlclose，进程组只清自己；保原returncode/timeout/firstCause，77/unknowncommand/缺符号/超时不是业务RED或GREEN。",
+    "sanitizers": "按原C5在实际可启用时做ASan/UBSan和相关完整core回归；未启用/未运行照实分账，不能用kill或放大期限替代正常生命周期返回。"
+  },
+  "sourceAndOutputHandoff": {
+    "fiveFirstPartyPaths": [
+      "build_assets/mpv_seek_completion/seek-completion-v1.patch",
+      "build_assets/mpv_seek_completion/source-lock-v1.json",
+      "build_assets/mpv_seek_completion/materialize_and_build.py",
+      "build_assets/mpv_seek_completion/run_core_behavior_tests.py",
+      "github/mpv-android/app/src/test/cpp/mpv_seek_completion_core_test.c"
+    ],
+    "archiveBeforeChange": "当前03输入窗释放并获Root写Go后，先将现4个assets原字节及正式C不存在事实归档到新tmp交接记录；保旧锁/patch/原53步receipt和-05测试引用的原身份。之后才更新上列原入口，禁止修改历史JSON追认新内容。",
+    "freshRootRecommendation": {
+      "windows": "E:/Qin/ai/redroid_player/tmp/data/seek-completion-build/core-s1-20261023-06/host",
+      "wsl": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-06/host",
+      "status": "PROPOSED_NOT_CREATED_OR_EXISTENCE_VERIFIED_THIS_TURN",
+      "reason": "-05已有基底/receipt/AF证据且CreateNew原机制禁止续写；生产patch与新库需要独立owned树和来源绑定，不能把test-only旧库改名冒新库。此为原C5允许的具体输出映射澄清，不新增产品scope。"
+    },
+    "sources": "沿现已审固定mpv e5486b96d7d06dd148337899bfdc46bf25101663、既有VAAPI patch、六Host输入及已准Vulkan补充/许可证manifest；原仓、原WSL deps和-05 src/build/prefix/logs只读。新patch仍仅原12目标；不从dirty checkout或-05已patch源码当无patch官方基底，不手拼依赖或改公开client.h。",
+    "materializeAndBuild": "沿现materializer固定导出/逐项copy、fuzz0检查与apply、CreateNew、私有prefix、固定系统Meson/Python及nofallback流程。旧53步证明可复用作既有输入/工具可用事实，新生产库仍须真实构建/链接及receipt；现helper若生成同53步，不能静默跳步/改receipt称新库已建。本交接不另设计增量构建或重跑旧链。",
+    "lock": "Root批准精确-06映射后更新当前source-lock里的实际patch/合同/来源/新owned输出绑定，源向量、receipt、运行GO与实际SO一致。旧-05的0c6a锁及library149c证据原样保留；绝不把旧receipt或03 Android source lock改成新生产Core证据。"
+  },
+  "rootNextGoRecommendation": [
+    "先对本交接做作者外范围/合同一致性审核；Root确认03当前源窗口释放或明确分隔交接，不因本JSON自动给生产写权。只需确认上述-06 host/Windows精确映射/新目录占用与现锚点，普通技术按既有合同执行，不向用户抛选择。",
+    "Root发同C5的WRITE_ONLY实施Go，明确High与Medium文件所有权；High最小实现、Medium完成真实测试源/runner差分，作者外代码/控制复审并锁实际输入。不得因-05 RED已0R跳过实现后独审。",
+    "另发materialize/build和行为执行Go：新owned根/当前lock/patch/C/runner实际hash、有效期、动作和新runId明确；唯一heavy、Win/WSL各至少4GiB、D至少10GiB及实际同卷空间门，owned TMP/无下载、首错停止。当前03 heavy优先，本轮不抢资源。",
+    "V02全部被宣称项与相关core回归真GREEN、来源/旧源不变后验、代码/证据作者外0R后，Root才能有限接纳S1；正式文档由Luna按当时事实同步。若必须第13源码/第6writer/新公开API/新的恢复语义，先给精确差分返审，不自行扩。"
+  ],
+  "integrationBoundary": {
+    "notInThisHandoff": "Android02C D06、q/op/media/playerEpoch/loadGeneration/closeFence、唯一reader/JNI payload消费/PlayResumeGate恢复及App单出口仍须后续独审Freeze；不把Core结果当完整close/resume ack。",
+    "laterAndroidGate": "实际Android重建/ABI链接、当前libmpv+libplayer+APK条目同源锁、QA/Candidate/ReleaseCheck隔离、签名/设备/人工触控/性能/Release各自准入。新增正式C会改变以后Android封包向量，待新窗口重绑；不倒否先前同源码时点的1273或03历史事实。",
+    "d04": "只证明本次core串行点完成，之后脚本/IPC是新控制；不增原子restore/pause revision API、不等全世界quiet。RenderNode7/8不纳入，HWC/长片继续延期。",
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  }
+}

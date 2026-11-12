@@ -1,0 +1,12 @@
+{
+  "packageRoot": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind",
+  "sourceFiles": 2167,
+  "sourceBytes": 168983135,
+  "sourcePathsSha256": "d5d42a6306a691f4b23200230b4f582aba0c8763fc4ed8b7eda489b357924c75",
+  "manifestSha256": "3f460f87f27f0db7633f96419dbd7fae8edc643de5d19a45a3cfd8e6db813314",
+  "packageSha256": "64549d1abbe4567bbc0f696e3b4b40409cd6d58ed1203c294096e25c57af3c76",
+  "excluded": [
+    "github/mpv-android/app/src/main/obj"
+  ],
+  "allCurrentSource": true
+}

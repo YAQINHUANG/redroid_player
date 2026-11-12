@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "bash",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/snapshot",
+  "environmentOverrides": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/home",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/tmp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/tmp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/tmp",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/xdg-data",
+    "NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-green-01/snapshot",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "startEpoch": 1792906774.1536186,
+  "timeoutSeconds": 300,
+  "helperSha256": "867e0acc6b0fd9a9ffb942e3ef2ecdcf63e2a22c4ea57004aaf67786daa1a81b"
+}

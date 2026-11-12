@@ -1,0 +1,621 @@
+{
+  "retainedFailures": [
+    "classes-green-01：8通过2fixture失败，取消队列与反射精确匹配修正；原件不覆盖。",
+    "full-qa-01：1264通过9fixture跨Shadow污染失败；原件不覆盖。",
+    "classes-green-03：Home6通过、player4因Shadow自插桩重复静态初始化失败；原件不覆盖。",
+    "classes-green-04：player4通过、Home6因JUnit容器自插桩校验失败；原件不覆盖。"
+  ],
+  "finalHomeFiles": [
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeActivity.kt",
+      "bytes": 6751,
+      "sha256": "e54d36897321dfd586deff4d247f1d43f9b256a6618beb6f246ea374c4bcbd5b"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeFragment.kt",
+      "bytes": 7584,
+      "sha256": "96174a024325199440a4cc4735ae3160a4dd99e949c180159dda687e5e15af6d"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/home/HomeLocalLaunchBehaviorTest.kt",
+      "bytes": 8398,
+      "sha256": "307496a6c484f24ed3893172651c9f7f0681e3c7f405d19bd39a5c38134b2ac6"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/MPVActivityHomeLaunchBehaviorTest.kt",
+      "bytes": 10210,
+      "sha256": "a0c2fd3e448f730cc0f039216ad7d70cb7c92d7691669250e52e4498f26dda09"
+    }
+  ],
+  "heavyOwner": "RELEASED",
+  "schemaVersion": 1,
+  "next": "Root作者外最终代码/证据复审与有限接纳；本agent停止源写和heavy。",
+  "targeted": {
+    "exits": "Gradle/rawHelper/outer=0",
+    "errors": 0,
+    "originalRedMethods": "两原RED同例均在完整Home10中通过，意图/期待/期限未改变。",
+    "tests": 10,
+    "failures": 0,
+    "skipped": 0
+  },
+  "scopeLimit": [
+    "Host/Robolectric行为和完整QA，不证明真实后台服务恢复/设备触控/真实provider授权读取。",
+    "Native/APK三Mode最终真构建、签名和设备/用户体验验收另门。"
+  ],
+  "recordId": "HOME-GREEN-FULL-QA-FINAL-20261025-V1",
+  "freeze": "C5-HOME-EXPLICIT-LAUNCH-20261025-f61c4c8-V1",
+  "sameFinalInput": {
+    "full": "full-qa-02",
+    "files": 2160,
+    "packageSha256": "c7f5489ec434b385aeb029947ed74014546c0a9db3aec350eb2b3df2ab33b6a8",
+    "classes": "classes-green-05",
+    "manifestSha256": "b860a5843ad0648fdb1fdde01fc7bdcb9cac0a65c28a25f96fbb7127c22dde0b"
+  },
+  "crossShadowRegression": {
+    "previousFailure": "旧LocalDelete9项ClassCastException，原1273项终态及全部原件保留。",
+    "previousRun": "full-qa-01",
+    "finalLocalDelete": [
+      {
+        "className": "is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest",
+        "xml": "TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml",
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "keyEvidence": "sandbox-api-evidence-v1.json、exact-sandbox-scope-check-v1.json、junit-exclusion-boundary-v1.json",
+    "fix": "两Home显式instrumentedPackages=is.xyz.mpv.home建立独立sandbox，仅HomeLocalLaunchBehaviorTest这个JUnit容器加DoNotInstrument；未改URI Shadow/生产/API/业务期待。"
+  },
+  "sourceWindow": "CLOSED",
+  "guards": {
+    "packageUnchanged": true,
+    "terminalResource": {
+      "epoch": 1792913376.303927,
+      "heavy": [],
+      "windowsFreeKiB": 6701788,
+      "hostDFreeBytes": 13584244736,
+      "wslMemAvailableKiB": 15361692,
+      "guestDiskFreeBytes": 993288708096
+    },
+    "originalSourceUnchanged": true,
+    "mirrorUnchanged": true,
+    "singleHeavyTerminated": true,
+    "immutableCacheUnchanged": "runner前后精确比较完成，无first-error"
+  },
+  "actions": {
+    "productionChangedByThisAgent": false,
+    "gradleChanged": false,
+    "gitOperation": false,
+    "deviceRun": false,
+    "uriShadowChanged": false,
+    "nativeChanged": false
+  },
+  "status": "PASS_BOUNDED_HOME_AND_FULL_HOST_QA",
+  "full": {
+    "exits": {
+      "gradle": 0,
+      "rawHelper": 0,
+      "outer": 0
+    },
+    "skipped": 0,
+    "classes": 180,
+    "tests": 1273,
+    "failures": 0,
+    "unfiltered": true,
+    "groupsNote": "分组交叉，不相加成总数。",
+    "errors": 0,
+    "groups": {
+      "Home": {
+        "classes": 2,
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classRows": [
+          {
+            "className": "is.xyz.mpv.home.HomeLocalLaunchBehaviorTest",
+            "xml": "TEST-is.xyz.mpv.home.HomeLocalLaunchBehaviorTest.xml",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest",
+            "xml": "TEST-is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest.xml",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "PlayerPackage": {
+        "classes": 42,
+        "tests": 296,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classRows": [
+          {
+            "className": "is.xyz.mpv.player.ActivityUiGateTest",
+            "xml": "TEST-is.xyz.mpv.player.ActivityUiGateTest.xml",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.ActivityUiWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.ActivityUiWiringTest.xml",
+            "tests": 19,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.AspectOptionsTest",
+            "xml": "TEST-is.xyz.mpv.player.AspectOptionsTest.xml",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.AudioTrackPanelPrototypeTest",
+            "xml": "TEST-is.xyz.mpv.player.AudioTrackPanelPrototypeTest.xml",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.BrowserPlaybackIntentWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.BrowserPlaybackIntentWiringTest.xml",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.BrowserReturnPolicyTest",
+            "xml": "TEST-is.xyz.mpv.player.BrowserReturnPolicyTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.BrowserReturnWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.BrowserReturnWiringTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest",
+            "xml": "TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml",
+            "tests": 12,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.CurrentMediaDeleteWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest",
+            "xml": "TEST-is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.DecodeModePanelTokenTest",
+            "xml": "TEST-is.xyz.mpv.player.DecodeModePanelTokenTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.ExternalSubtitleMatcherTest",
+            "xml": "TEST-is.xyz.mpv.player.ExternalSubtitleMatcherTest.xml",
+            "tests": 18,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.FavoriteControllerConcurrencyTest",
+            "xml": "TEST-is.xyz.mpv.player.FavoriteControllerConcurrencyTest.xml",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.FavoriteControllerTest",
+            "xml": "TEST-is.xyz.mpv.player.FavoriteControllerTest.xml",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.GestureZoneTest",
+            "xml": "TEST-is.xyz.mpv.player.GestureZoneTest.xml",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest",
+            "xml": "TEST-is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest.xml",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest",
+            "xml": "TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml",
+            "tests": 19,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PendingPlaylistStartControllerTest",
+            "xml": "TEST-is.xyz.mpv.player.PendingPlaylistStartControllerTest.xml",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PendingTrackPreferenceAddTest",
+            "xml": "TEST-is.xyz.mpv.player.PendingTrackPreferenceAddTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaybackCheckpointControllerTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaybackHistoryWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaybackOriginTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaybackOriginTest.xml",
+            "tests": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaybackResumePolicyTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaybackResumePolicyTest.xml",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaybackTimingPolicyTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaybackTimingPolicyTest.xml",
+            "tests": 12,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaybackTimingWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaybackTimingWiringTest.xml",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlayerControlLayoutTest",
+            "xml": "TEST-is.xyz.mpv.player.PlayerControlLayoutTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlayerControlTouchRoutingTest",
+            "xml": "TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml",
+            "tests": 16,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlayerDeleteWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+            "tests": 23,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlayerPanelIndigoTokenTest",
+            "xml": "TEST-is.xyz.mpv.player.PlayerPanelIndigoTokenTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaylistDialogIsolationWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaylistDialogIsolationWiringTest.xml",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaylistNavigationControllerTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaylistNavigationControllerTest.xml",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.SeekControllerTest",
+            "xml": "TEST-is.xyz.mpv.player.SeekControllerTest.xml",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.SpeedPresetsTest",
+            "xml": "TEST-is.xyz.mpv.player.SpeedPresetsTest.xml",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.SubtitleOptionsTest",
+            "xml": "TEST-is.xyz.mpv.player.SubtitleOptionsTest.xml",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.SubtitlePanelPrototypeTest",
+            "xml": "TEST-is.xyz.mpv.player.SubtitlePanelPrototypeTest.xml",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.TouchGesturesTest",
+            "xml": "TEST-is.xyz.mpv.player.TouchGesturesTest.xml",
+            "tests": 14,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.TrackPreferenceApplierTest",
+            "xml": "TEST-is.xyz.mpv.player.TrackPreferenceApplierTest.xml",
+            "tests": 22,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.TrackPreferenceFlowTest",
+            "xml": "TEST-is.xyz.mpv.player.TrackPreferenceFlowTest.xml",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.TrackPreferenceSessionGateTest",
+            "xml": "TEST-is.xyz.mpv.player.TrackPreferenceSessionGateTest.xml",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.TrackPreferenceStoreTest",
+            "xml": "TEST-is.xyz.mpv.player.TrackPreferenceStoreTest.xml",
+            "tests": 20,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.TrackPreferenceWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.TrackPreferenceWiringTest.xml",
+            "tests": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.TrackRowExternalTest",
+            "xml": "TEST-is.xyz.mpv.player.TrackRowExternalTest.xml",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "BrowserIntent": {
+        "classes": 1,
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classRows": [
+          {
+            "className": "is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest",
+            "xml": "TEST-is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest.xml",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "Delete": {
+        "classes": 7,
+        "tests": 65,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classRows": [
+          {
+            "className": "is.xyz.mpv.browser.BatchDeleteExecutorTest",
+            "xml": "TEST-is.xyz.mpv.browser.BatchDeleteExecutorTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.browser.BrowserDeletionRefreshGateTest",
+            "xml": "TEST-is.xyz.mpv.browser.BrowserDeletionRefreshGateTest.xml",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest",
+            "xml": "TEST-is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest",
+            "xml": "TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml",
+            "tests": 12,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.CurrentMediaDeleteWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest",
+            "xml": "TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml",
+            "tests": 19,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlayerDeleteWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml",
+            "tests": 23,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "History": {
+        "classes": 4,
+        "tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classRows": [
+          {
+            "className": "is.xyz.mpv.data.RecentPlaybackRecorderTest",
+            "xml": "TEST-is.xyz.mpv.data.RecentPlaybackRecorderTest.xml",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.data.dao.ManualRecentDaoTest",
+            "xml": "TEST-is.xyz.mpv.data.dao.ManualRecentDaoTest.xml",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaybackCheckpointControllerTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "className": "is.xyz.mpv.player.PlaybackHistoryWiringTest",
+            "xml": "TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      },
+      "CustomIntent": {
+        "classes": 1,
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "classRows": [
+          {
+            "className": "is.xyz.mpv.MPVActivityCustomIntentIngressTest",
+            "xml": "TEST-is.xyz.mpv.MPVActivityCustomIntentIngressTest.xml",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ]
+      }
+    }
+  }
+}

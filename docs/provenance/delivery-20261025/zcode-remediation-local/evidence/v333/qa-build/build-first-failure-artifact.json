@@ -1,0 +1,6 @@
+{
+  "firstError": "Gradle 任务失败: :app:assembleDefaultQa :app:assembleDefaultQaAndroidTest",
+  "firstTrace": "at Invoke-Gradle, E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\scripts\\build_archive_variants.ps1: line 102\r\nat Invoke-Mode, E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\scripts\\build_archive_variants.ps1: line 401\r\nat <ScriptBlock>, E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\scripts\\build_archive_variants.ps1: line 763",
+  "status": "FAILED_NOT_PUBLISHED",
+  "guardError": null
+}

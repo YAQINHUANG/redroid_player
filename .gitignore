@@ -84,3 +84,14 @@ dump_loop.sh
 # Serena 项目索引（本机生成，不入库）
 .serena/
 .ai/
+
+# 本地运行数据与工作树副本；已跟踪的冻结输入仍由 Git 保留。
+/tmp/data/
+/.worktrees/
+__pycache__/
+*.py[cod]
+
+# 设备界面导出和本机测试 Native 产物。
+/github/mpv-android/I-back1.xml
+/github/mpv-android/K2-now1.xml
+/github/mpv-android/app/src/androidTest/jniLibs/

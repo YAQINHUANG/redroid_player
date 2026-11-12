@@ -1,0 +1,569 @@
+{
+  "status": "DERIVED_CONTEXTUAL_SOURCE_CANDIDATE_NOT_RUNTIME_PROOF",
+  "schemaVersion": 1,
+  "existingSourceInventory": {
+    "path": "tmp/data/delivery-20261026/dependency-request-diagnosis-01/finite-request-source-set-v1.json",
+    "bytes": 4973575,
+    "sha256": "25cf722358a47fb4d66429e284e047e121da7b823887f7a3e0bec57101ef9117",
+    "sourceEdgeCount": 5190,
+    "unchanged": true
+  },
+  "sourceDocuments": [
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-ktx/1.16.0/a69f472f935159d122ce40c0080a10a79e08ca8/core-ktx-1.16.0.module",
+      "bytes": 4922,
+      "sha256": "89fb92ca127594cdcd11c5efb5ab0e8eb23466bc41b8df7579514d2fef6e1281"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-viewtree/1.0.0/92b5b7859841ee23c909c295ba4b595e53ba67e0/core-viewtree-1.0.0.module",
+      "bytes": 4164,
+      "sha256": "11386cfa46cbbfddb6a4059f14354c00691cf65d3d63c3618818a83326ef3c7f"
+    },
+    {
+      "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core/1.16.0/fe20801097c6cbbb933cec754da8222110859aac/core-1.16.0.module",
+      "bytes": 7605,
+      "sha256": "4ab4a3b0bc1664e3a2c60dec699af635778e15c6ee373971690948f073dd721e"
+    }
+  ],
+  "additionalContextualCount": 6,
+  "compositeCandidateCount": 5196,
+  "rows": [
+    {
+      "recordKind": "CONTEXTUAL_VERSIONLESS_DEPENDENCY",
+      "parentGav": "androidx.core:core-ktx:1.16.0",
+      "source": {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-ktx/1.16.0/a69f472f935159d122ce40c0080a10a79e08ca8/core-ktx-1.16.0.module",
+        "bytes": 4922,
+        "sha256": "89fb92ca127594cdcd11c5efb5ab0e8eb23466bc41b8df7579514d2fef6e1281"
+      },
+      "sourceVariant": {
+        "declaredNameDiagnosticOnly": "releaseVariantReleaseApiPublication",
+        "declaredIndexDiagnosticOnly": 1,
+        "attributes": {
+          "org.gradle.category": "library",
+          "org.gradle.dependency.bundling": "external",
+          "org.gradle.libraryelements": "aar",
+          "org.gradle.usage": "java-api"
+        },
+        "declaredCapabilities": []
+      },
+      "dependencyPointer": "/variants/1/dependencies/2",
+      "dependency": {
+        "group": "org.jetbrains.kotlin",
+        "module": "kotlin-stdlib"
+      },
+      "versionPresence": "ABSENT",
+      "sameVariantUniqueConstraint": {
+        "pointer": "/variants/1/dependencyConstraints/0",
+        "value": {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.8.22"
+          }
+        }
+      },
+      "candidateId": "8a0afd1b3ea72c85b8532aad2a62ffbaf0f68307bf832ec80efb5e3e4d46773d",
+      "rawComponentAttributes": {
+        "org.gradle.status": "release"
+      },
+      "expectedPublicAttributesBeforeUnknownRules": {
+        "org.gradle.status": {
+          "javaType": "java.lang.String",
+          "value": "release"
+        },
+        "org.gradle.category": {
+          "javaType": "java.lang.String",
+          "value": "library"
+        },
+        "org.gradle.dependency.bundling": {
+          "javaType": "java.lang.String",
+          "value": "external"
+        },
+        "org.gradle.libraryelements": {
+          "javaType": "java.lang.String",
+          "value": "aar"
+        },
+        "org.gradle.usage": {
+          "javaType": "java.lang.String",
+          "value": "java-api"
+        }
+      },
+      "expectedPublicCapabilitiesBeforeUnknownRules": [
+        {
+          "group": "androidx.core",
+          "name": "core-ktx",
+          "version": "1.16.0"
+        }
+      ],
+      "expectedOriginalEmptyRich": {
+        "branch": null,
+        "required": "",
+        "preferred": "",
+        "strict": "",
+        "rejected": []
+      },
+      "declaredAvailableAt": null,
+      "normalizationLimit": "仅固定普通MODULE声明及已证默认/兼容/投影；未知metadata rule差异、循环/外链、多义继续拒绝。此表不是runtime PASS。"
+    },
+    {
+      "recordKind": "CONTEXTUAL_VERSIONLESS_DEPENDENCY",
+      "parentGav": "androidx.core:core-ktx:1.16.0",
+      "source": {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-ktx/1.16.0/a69f472f935159d122ce40c0080a10a79e08ca8/core-ktx-1.16.0.module",
+        "bytes": 4922,
+        "sha256": "89fb92ca127594cdcd11c5efb5ab0e8eb23466bc41b8df7579514d2fef6e1281"
+      },
+      "sourceVariant": {
+        "declaredNameDiagnosticOnly": "releaseVariantReleaseRuntimePublication",
+        "declaredIndexDiagnosticOnly": 2,
+        "attributes": {
+          "org.gradle.category": "library",
+          "org.gradle.dependency.bundling": "external",
+          "org.gradle.libraryelements": "aar",
+          "org.gradle.usage": "java-runtime"
+        },
+        "declaredCapabilities": []
+      },
+      "dependencyPointer": "/variants/2/dependencies/2",
+      "dependency": {
+        "group": "org.jetbrains.kotlin",
+        "module": "kotlin-stdlib"
+      },
+      "versionPresence": "ABSENT",
+      "sameVariantUniqueConstraint": {
+        "pointer": "/variants/2/dependencyConstraints/1",
+        "value": {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.8.22"
+          }
+        }
+      },
+      "candidateId": "8b8062f82c155b7f044d06b0277f79916881e730da75756655d0356f11e4bf74",
+      "rawComponentAttributes": {
+        "org.gradle.status": "release"
+      },
+      "expectedPublicAttributesBeforeUnknownRules": {
+        "org.gradle.status": {
+          "javaType": "java.lang.String",
+          "value": "release"
+        },
+        "org.gradle.category": {
+          "javaType": "java.lang.String",
+          "value": "library"
+        },
+        "org.gradle.dependency.bundling": {
+          "javaType": "java.lang.String",
+          "value": "external"
+        },
+        "org.gradle.libraryelements": {
+          "javaType": "java.lang.String",
+          "value": "aar"
+        },
+        "org.gradle.usage": {
+          "javaType": "java.lang.String",
+          "value": "java-runtime"
+        }
+      },
+      "expectedPublicCapabilitiesBeforeUnknownRules": [
+        {
+          "group": "androidx.core",
+          "name": "core-ktx",
+          "version": "1.16.0"
+        }
+      ],
+      "expectedOriginalEmptyRich": {
+        "branch": null,
+        "required": "",
+        "preferred": "",
+        "strict": "",
+        "rejected": []
+      },
+      "declaredAvailableAt": null,
+      "normalizationLimit": "仅固定普通MODULE声明及已证默认/兼容/投影；未知metadata rule差异、循环/外链、多义继续拒绝。此表不是runtime PASS。"
+    },
+    {
+      "recordKind": "CONTEXTUAL_VERSIONLESS_DEPENDENCY",
+      "parentGav": "androidx.core:core-viewtree:1.0.0",
+      "source": {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-viewtree/1.0.0/92b5b7859841ee23c909c295ba4b595e53ba67e0/core-viewtree-1.0.0.module",
+        "bytes": 4164,
+        "sha256": "11386cfa46cbbfddb6a4059f14354c00691cf65d3d63c3618818a83326ef3c7f"
+      },
+      "sourceVariant": {
+        "declaredNameDiagnosticOnly": "releaseVariantReleaseApiPublication",
+        "declaredIndexDiagnosticOnly": 1,
+        "attributes": {
+          "org.gradle.category": "library",
+          "org.gradle.dependency.bundling": "external",
+          "org.gradle.libraryelements": "aar",
+          "org.gradle.usage": "java-api"
+        },
+        "declaredCapabilities": []
+      },
+      "dependencyPointer": "/variants/1/dependencies/0",
+      "dependency": {
+        "group": "org.jetbrains.kotlin",
+        "module": "kotlin-stdlib"
+      },
+      "versionPresence": "ABSENT",
+      "sameVariantUniqueConstraint": {
+        "pointer": "/variants/1/dependencyConstraints/0",
+        "value": {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.8.22"
+          }
+        }
+      },
+      "candidateId": "ef32f40a613782f729e168cc92441d0ab11d0d8688a2d144f3ea9bf3614c5973",
+      "rawComponentAttributes": {
+        "org.gradle.status": "release"
+      },
+      "expectedPublicAttributesBeforeUnknownRules": {
+        "org.gradle.status": {
+          "javaType": "java.lang.String",
+          "value": "release"
+        },
+        "org.gradle.category": {
+          "javaType": "java.lang.String",
+          "value": "library"
+        },
+        "org.gradle.dependency.bundling": {
+          "javaType": "java.lang.String",
+          "value": "external"
+        },
+        "org.gradle.libraryelements": {
+          "javaType": "java.lang.String",
+          "value": "aar"
+        },
+        "org.gradle.usage": {
+          "javaType": "java.lang.String",
+          "value": "java-api"
+        }
+      },
+      "expectedPublicCapabilitiesBeforeUnknownRules": [
+        {
+          "group": "androidx.core",
+          "name": "core-viewtree",
+          "version": "1.0.0"
+        }
+      ],
+      "expectedOriginalEmptyRich": {
+        "branch": null,
+        "required": "",
+        "preferred": "",
+        "strict": "",
+        "rejected": []
+      },
+      "declaredAvailableAt": null,
+      "normalizationLimit": "仅固定普通MODULE声明及已证默认/兼容/投影；未知metadata rule差异、循环/外链、多义继续拒绝。此表不是runtime PASS。"
+    },
+    {
+      "recordKind": "CONTEXTUAL_VERSIONLESS_DEPENDENCY",
+      "parentGav": "androidx.core:core-viewtree:1.0.0",
+      "source": {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-viewtree/1.0.0/92b5b7859841ee23c909c295ba4b595e53ba67e0/core-viewtree-1.0.0.module",
+        "bytes": 4164,
+        "sha256": "11386cfa46cbbfddb6a4059f14354c00691cf65d3d63c3618818a83326ef3c7f"
+      },
+      "sourceVariant": {
+        "declaredNameDiagnosticOnly": "releaseVariantReleaseRuntimePublication",
+        "declaredIndexDiagnosticOnly": 2,
+        "attributes": {
+          "org.gradle.category": "library",
+          "org.gradle.dependency.bundling": "external",
+          "org.gradle.libraryelements": "aar",
+          "org.gradle.usage": "java-runtime"
+        },
+        "declaredCapabilities": []
+      },
+      "dependencyPointer": "/variants/2/dependencies/0",
+      "dependency": {
+        "group": "org.jetbrains.kotlin",
+        "module": "kotlin-stdlib"
+      },
+      "versionPresence": "ABSENT",
+      "sameVariantUniqueConstraint": {
+        "pointer": "/variants/2/dependencyConstraints/0",
+        "value": {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.8.22"
+          }
+        }
+      },
+      "candidateId": "6533bb45d1f68da7f5341d56622b6e8e5a6b8bdf39bfdc065dc66eac21f9bccc",
+      "rawComponentAttributes": {
+        "org.gradle.status": "release"
+      },
+      "expectedPublicAttributesBeforeUnknownRules": {
+        "org.gradle.status": {
+          "javaType": "java.lang.String",
+          "value": "release"
+        },
+        "org.gradle.category": {
+          "javaType": "java.lang.String",
+          "value": "library"
+        },
+        "org.gradle.dependency.bundling": {
+          "javaType": "java.lang.String",
+          "value": "external"
+        },
+        "org.gradle.libraryelements": {
+          "javaType": "java.lang.String",
+          "value": "aar"
+        },
+        "org.gradle.usage": {
+          "javaType": "java.lang.String",
+          "value": "java-runtime"
+        }
+      },
+      "expectedPublicCapabilitiesBeforeUnknownRules": [
+        {
+          "group": "androidx.core",
+          "name": "core-viewtree",
+          "version": "1.0.0"
+        }
+      ],
+      "expectedOriginalEmptyRich": {
+        "branch": null,
+        "required": "",
+        "preferred": "",
+        "strict": "",
+        "rejected": []
+      },
+      "declaredAvailableAt": null,
+      "normalizationLimit": "仅固定普通MODULE声明及已证默认/兼容/投影；未知metadata rule差异、循环/外链、多义继续拒绝。此表不是runtime PASS。"
+    },
+    {
+      "recordKind": "CONTEXTUAL_VERSIONLESS_DEPENDENCY",
+      "parentGav": "androidx.core:core:1.16.0",
+      "source": {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core/1.16.0/fe20801097c6cbbb933cec754da8222110859aac/core-1.16.0.module",
+        "bytes": 7605,
+        "sha256": "4ab4a3b0bc1664e3a2c60dec699af635778e15c6ee373971690948f073dd721e"
+      },
+      "sourceVariant": {
+        "declaredNameDiagnosticOnly": "releaseVariantReleaseApiPublication",
+        "declaredIndexDiagnosticOnly": 1,
+        "attributes": {
+          "org.gradle.category": "library",
+          "org.gradle.dependency.bundling": "external",
+          "org.gradle.libraryelements": "aar",
+          "org.gradle.usage": "java-api"
+        },
+        "declaredCapabilities": []
+      },
+      "dependencyPointer": "/variants/1/dependencies/5",
+      "dependency": {
+        "group": "org.jetbrains.kotlin",
+        "module": "kotlin-stdlib"
+      },
+      "versionPresence": "ABSENT",
+      "sameVariantUniqueConstraint": {
+        "pointer": "/variants/1/dependencyConstraints/0",
+        "value": {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.8.22"
+          }
+        }
+      },
+      "candidateId": "30134b688f49ce4ebb652c019de2380c8c35ed888023e7e293e9d295897cdd27",
+      "rawComponentAttributes": {
+        "org.gradle.status": "release"
+      },
+      "expectedPublicAttributesBeforeUnknownRules": {
+        "org.gradle.status": {
+          "javaType": "java.lang.String",
+          "value": "release"
+        },
+        "org.gradle.category": {
+          "javaType": "java.lang.String",
+          "value": "library"
+        },
+        "org.gradle.dependency.bundling": {
+          "javaType": "java.lang.String",
+          "value": "external"
+        },
+        "org.gradle.libraryelements": {
+          "javaType": "java.lang.String",
+          "value": "aar"
+        },
+        "org.gradle.usage": {
+          "javaType": "java.lang.String",
+          "value": "java-api"
+        }
+      },
+      "expectedPublicCapabilitiesBeforeUnknownRules": [
+        {
+          "group": "androidx.core",
+          "name": "core",
+          "version": "1.16.0"
+        }
+      ],
+      "expectedOriginalEmptyRich": {
+        "branch": null,
+        "required": "",
+        "preferred": "",
+        "strict": "",
+        "rejected": []
+      },
+      "declaredAvailableAt": null,
+      "normalizationLimit": "仅固定普通MODULE声明及已证默认/兼容/投影；未知metadata rule差异、循环/外链、多义继续拒绝。此表不是runtime PASS。"
+    },
+    {
+      "recordKind": "CONTEXTUAL_VERSIONLESS_DEPENDENCY",
+      "parentGav": "androidx.core:core:1.16.0",
+      "source": {
+        "path": "gradle-home/caches/modules-2/files-2.1/androidx.core/core/1.16.0/fe20801097c6cbbb933cec754da8222110859aac/core-1.16.0.module",
+        "bytes": 7605,
+        "sha256": "4ab4a3b0bc1664e3a2c60dec699af635778e15c6ee373971690948f073dd721e"
+      },
+      "sourceVariant": {
+        "declaredNameDiagnosticOnly": "releaseVariantReleaseRuntimePublication",
+        "declaredIndexDiagnosticOnly": 2,
+        "attributes": {
+          "org.gradle.category": "library",
+          "org.gradle.dependency.bundling": "external",
+          "org.gradle.libraryelements": "aar",
+          "org.gradle.usage": "java-runtime"
+        },
+        "declaredCapabilities": []
+      },
+      "dependencyPointer": "/variants/2/dependencies/9",
+      "dependency": {
+        "group": "org.jetbrains.kotlin",
+        "module": "kotlin-stdlib"
+      },
+      "versionPresence": "ABSENT",
+      "sameVariantUniqueConstraint": {
+        "pointer": "/variants/2/dependencyConstraints/2",
+        "value": {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.8.22"
+          }
+        }
+      },
+      "candidateId": "ca92fed7054de21fd5f6ecb686d513d4b6eede4bdae364a6ec133de31f1d3246",
+      "rawComponentAttributes": {
+        "org.gradle.status": "release"
+      },
+      "expectedPublicAttributesBeforeUnknownRules": {
+        "org.gradle.status": {
+          "javaType": "java.lang.String",
+          "value": "release"
+        },
+        "org.gradle.category": {
+          "javaType": "java.lang.String",
+          "value": "library"
+        },
+        "org.gradle.dependency.bundling": {
+          "javaType": "java.lang.String",
+          "value": "external"
+        },
+        "org.gradle.libraryelements": {
+          "javaType": "java.lang.String",
+          "value": "aar"
+        },
+        "org.gradle.usage": {
+          "javaType": "java.lang.String",
+          "value": "java-runtime"
+        }
+      },
+      "expectedPublicCapabilitiesBeforeUnknownRules": [
+        {
+          "group": "androidx.core",
+          "name": "core",
+          "version": "1.16.0"
+        }
+      ],
+      "expectedOriginalEmptyRich": {
+        "branch": null,
+        "required": "",
+        "preferred": "",
+        "strict": "",
+        "rejected": []
+      },
+      "declaredAvailableAt": null,
+      "normalizationLimit": "仅固定普通MODULE声明及已证默认/兼容/投影；未知metadata rule差异、循环/外链、多义继续拒绝。此表不是runtime PASS。"
+    }
+  ],
+  "legacyProjectionDiagnostics": {
+    "exactSourceEdgeCount": 29,
+    "unsupportedEdgeCount": 6,
+    "unsupportedEdges": [
+      {
+        "parentGav": "androidx.core:core-ktx:1.16.0",
+        "source": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-ktx/1.16.0/a69f472f935159d122ce40c0080a10a79e08ca8/core-ktx-1.16.0.module",
+        "pointer": "/variants/1/dependencies/2",
+        "versionPresence": "ABSENT",
+        "reason": "NO_SUPPORTED_VERSION_MODE"
+      },
+      {
+        "parentGav": "androidx.core:core-ktx:1.16.0",
+        "source": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-ktx/1.16.0/a69f472f935159d122ce40c0080a10a79e08ca8/core-ktx-1.16.0.module",
+        "pointer": "/variants/2/dependencies/2",
+        "versionPresence": "ABSENT",
+        "reason": "NO_SUPPORTED_VERSION_MODE"
+      },
+      {
+        "parentGav": "androidx.core:core-viewtree:1.0.0",
+        "source": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-viewtree/1.0.0/92b5b7859841ee23c909c295ba4b595e53ba67e0/core-viewtree-1.0.0.module",
+        "pointer": "/variants/1/dependencies/0",
+        "versionPresence": "ABSENT",
+        "reason": "NO_SUPPORTED_VERSION_MODE"
+      },
+      {
+        "parentGav": "androidx.core:core-viewtree:1.0.0",
+        "source": "gradle-home/caches/modules-2/files-2.1/androidx.core/core-viewtree/1.0.0/92b5b7859841ee23c909c295ba4b595e53ba67e0/core-viewtree-1.0.0.module",
+        "pointer": "/variants/2/dependencies/0",
+        "versionPresence": "ABSENT",
+        "reason": "NO_SUPPORTED_VERSION_MODE"
+      },
+      {
+        "parentGav": "androidx.core:core:1.16.0",
+        "source": "gradle-home/caches/modules-2/files-2.1/androidx.core/core/1.16.0/fe20801097c6cbbb933cec754da8222110859aac/core-1.16.0.module",
+        "pointer": "/variants/1/dependencies/5",
+        "versionPresence": "ABSENT",
+        "reason": "NO_SUPPORTED_VERSION_MODE"
+      },
+      {
+        "parentGav": "androidx.core:core:1.16.0",
+        "source": "gradle-home/caches/modules-2/files-2.1/androidx.core/core/1.16.0/fe20801097c6cbbb933cec754da8222110859aac/core-1.16.0.module",
+        "pointer": "/variants/2/dependencies/9",
+        "versionPresence": "ABSENT",
+        "reason": "NO_SUPPORTED_VERSION_MODE"
+      }
+    ]
+  },
+  "fixedDomains": {
+    "exactSourceGavs": 743,
+    "requestUnionGavs": 808,
+    "selectedGavs": 371,
+    "immutableInputs": 1093,
+    "metadataDocuments": 516
+  },
+  "invariants": {
+    "contextualRows": 6,
+    "composite": 5196,
+    "legacySourceEdges": 5190,
+    "sourceGav": 743,
+    "requestUnion": 808,
+    "selected": 371,
+    "immutable": 1093,
+    "mavenRaw": 774,
+    "metadataIncludingBootstrap": 516,
+    "otherGuards": 319,
+    "moduleOldProjection": 145,
+    "selectedStdlib": "2.2.21"
+  }
+}

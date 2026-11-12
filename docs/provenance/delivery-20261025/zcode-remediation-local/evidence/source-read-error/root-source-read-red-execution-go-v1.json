@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-SOURCE-READ-RED-EXECUTION-GO-20261025-V1",
+  "scope": "X-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1",
+  "freeze": "C5-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1",
+  "windowClosed": true,
+  "testWriterReleased": true,
+  "allowRedOnly": true,
+  "productionSha256": "ab061a9fc349da4a5aa16964557a8eb6f8160e804f39e76d39503c52ab932fe8",
+  "testSha256": "b112ec1fa56c2626bf414116189dca5d0725b17df7af46753611056f9cc55f18",
+  "runnerSha256": "fe1976fdc821b1d0e41e7167702df5d816b4037787f9c7242ef8d69c8e5dde0b",
+  "testSourceLock": "source-read-test-source-lock-v1.json",
+  "execution": "只运行已审v2一次真实定向RED，先现场Win/WSL各4GiB、D10GiB等资源门。新owned ext4 red-01 snapshot，不覆盖旧run。",
+  "expectedDecision": "旧prod若实际返回7且8项全通过则有效反证，不强改；非7真实业务RED需源/包/镜像/守卫全通过才有效。准备/编译/超时不计RED，首错停保argv/exit/首错/trace/原始输出。",
+  "singleHeavyOwner": "source_read_tests_sol61_medium_1025",
+  "independentJavaPreparation": "Home两项Java测试可由独立测试writer在本Native输入集合外准备；不准启动JVM/构建，不改任何本次Native/CPP/qaJNI/头文件/归档夹具。",
+  "after": "终态回Root裁决，当前不授生产修复或完整Host后继运行；不执行设备/NAS/Git。"
+}

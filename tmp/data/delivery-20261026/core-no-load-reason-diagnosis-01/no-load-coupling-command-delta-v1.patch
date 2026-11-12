@@ -1,0 +1,14 @@
+diff --git a/player/command.c b/player/command.c
+--- a/player/command.c
++++ b/player/command.c
+@@ -5849,7 +5849,9 @@
+     mp_assert(cmd->def->can_abort == !!ctx->abort);
+ 
+     if (ctx->abort) {
+-        ctx->abort->coupled_to_playback |= cmd->def->abort_on_playback_end;
++        if (mpctx->playback_initialized ||
++            strcmp(cmd->def->name, "nasplayer-seek-settled-v1") != 0)
++            ctx->abort->coupled_to_playback |= cmd->def->abort_on_playback_end;
+         mp_abort_add(mpctx, ctx->abort);
+     }
+ 

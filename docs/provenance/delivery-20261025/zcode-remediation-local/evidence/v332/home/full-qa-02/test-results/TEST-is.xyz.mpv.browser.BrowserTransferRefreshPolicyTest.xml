@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:28:27.622Z" hostname="PC-Qin" time="0.001">
+  <properties/>
+  <testcase name="copy completion does not refresh an unrelated folder" classname="is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest" time="0.0"/>
+  <testcase name="copy completion refreshes its current destination folder" classname="is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest" time="0.001"/>
+  <testcase name="terminal notification does not refresh twice" classname="is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest" time="0.0"/>
+  <testcase name="failed and canceled terminal states also refresh affected folder" classname="is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest" time="0.0"/>
+  <testcase name="copy completion refreshes the root folder" classname="is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest" time="0.0"/>
+  <testcase name="move completion refreshes both source and destination folders" classname="is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest" time="0.0"/>
+  <testcase name="different root does not refresh matching path" classname="is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

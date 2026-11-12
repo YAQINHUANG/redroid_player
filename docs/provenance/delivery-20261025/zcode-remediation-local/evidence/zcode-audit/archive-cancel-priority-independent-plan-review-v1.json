@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "ARCHIVE-OPEN-CANCEL-PRIORITY-INDEPENDENT-PLAN-REVIEW-20261025-V1",
+  "reviewer": "zcode_player_core_review_sol61_xhigh_1025",
+  "authorExternal": true,
+  "status": "PASS_PLAN_ONLY_PENDING_ROOT_C4_C5_C7",
+  "reviewedPlan": {
+    "path": "tmp/data/delivery-20261025/zcode-audit/archive-cancel-priority-plan-v1.json",
+    "bytes": 5677,
+    "sha256": "b9abacfbff6eedccfc592f14aed70ceaaf25ced9dad3fb213089ce90a180e155"
+  },
+  "baseline": {
+    "observedHead": "f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+    "productionBlob": "85174914a43c8cb6ba236644b4c6438acf6bd5c2",
+    "testBlob": "cc9d441fbc0b0301f1f35dc0a879e5b1d1e13168",
+    "trackedStatus": "git status --short --untracked-files=no为空；其他既存未跟踪资料未改"
+  },
+  "counts": {
+    "Critical": 0,
+    "Required": 0,
+    "Optional": 0
+  },
+  "C": [],
+  "R": [],
+  "O": [],
+  "assessment": [
+    {
+      "axis": "根因与最小控制流",
+      "evidence": "archive_7zip_bridge.cpp:1025-1050当前对失败Open先Close/Release再无条件Seek，Seek在token已取消时可失败，代码先写PROTOCOL而未读原首错；取消会被重置错误吞掉。计划先取volume/input首错与token，再区分RAR纯S_FALSE未识别，仅这一分支复位，直接针对该控制流，不改流模型。",
+      "conclusion": "PASS。保留同因窄修改；E_FAIL、资源错误和ZIP/7z不被扩成可重试。"
+    },
+    {
+      "axis": "错误优先级与非取消反证",
+      "evidence": "计划implementationRules显式保留callback既有卷/input首错，真实token取消返回12，缺/错密码保留100/101；S_OK但token取消不记成功；Seek失败只有真实取消与E_ABORT吻合才用12，其它保实际错误/PROTOCOL。原NETWORK/RAW/密码及卷错误断言不变。",
+      "conclusion": "PASS。未以所有E_ABORT或Seek失败一概归取消；AF-SOURCE-READ-ERROR-MAPPING-01仍独立开放。"
+    },
+    {
+      "axis": "取消发生在真实Open内的可行性",
+      "evidence": "Bridge::inspect在1573后register_operation再open_for_request；真实ArchiveInputStreamCom经ZipExtractRemoteFileOps::pread读取，fakeops已有按handle找到精确path、read_calls、read_open_counts、文件身份与no_mutations能力。计划装载/预检后才对精确source和新token启用一次性pread取消，extract先真实inspect后再启用，能避开夹具SHA读。",
+      "conclusion": "PASS_PLAN。实现须保留触发计数/真实read-open与pread断言；实际注入是否命中SDK Open必须由RED原始运行证明，当前尚未运行。"
+    },
+    {
+      "axis": "数据、句柄和事务护栏",
+      "evidence": "计划不改Close/Release/RAII、预开冻结卷、根/目标身份或noReplace；新增inspect/extract四例均要求零写/零提交/零残留、原对象身份和字节及句柄归零。原32格式/12Auth/CJK与RAW保护原样保留，新例独立计数。",
+      "conclusion": "PASS。没有用放宽期待或删除断言换绿，也没有设备或NAS写权限。"
+    },
+    {
+      "axis": "RED/GREEN执行与证据边界",
+      "evidence": "生产High唯一writer只动open_archive，Medium只动archive_inspect_test.cpp；生产仍旧基线时先跑真实RED，首错即停；Root判断后再新snapshot同源GREEN、完整17段及独审。现runner支持--filter archive_inspect、项目内owned临时目录、ASan/UBSan/assert与PIPESTATUS外层错误传播。",
+      "conclusion": "PASS_PLAN。本审核不授实现/资源租约；Root负责C4/C5/C7。Host通过不代签Android Native，计划已明确重建Native并核包后才可进入设备门。"
+    }
+  ],
+  "notRun": [
+    "未写生产或测试代码",
+    "未编译/运行Host",
+    "未运行Gradle/Android Native",
+    "未执行设备或SMB/NAS操作",
+    "未执行Git写操作"
+  ],
+  "scopeLimit": "只签本计划可实施与现有保护边界，不签RED、修复正确性、GREEN、独立代码审核、候选或最终交付。",
+  "acceptedNarrowTestInjectionChoice": {
+    "choice": "可采用ZipExtractRemoteFileOps子类override pread，在identity_request完成后arm，仅精确source和同operation token的首次SDK真实pread返回合法1字节并同时cancel(token)，由后续read/rewind经真实流取消。也接受原计划同次pread返回CANCELED，但无需为两种注入机制重复造通道。",
+    "authority": "Root于本轮明确补充准许，作为对已绑定计划testInjection的最窄实现选择；不更改生产范围。",
+    "conditions": [
+      "独立计数必须恰好触发一次；精确path、同token、arm时机均可断言。",
+      "原32/12/CJK与RAW例不改，取消不能在夹具SHA/identity预检命中。",
+      "实际RED须来自真实Bridge/SDK Open并保留原始失败码，不能用JNI缺失或测试构造异常当业务RED。",
+      "若Open成功读1字节后返回S_OK且token已取消，生产仍须返回取消；应由真实结果证明，不预设SDK错误码。"
+    ]
+  }
+}

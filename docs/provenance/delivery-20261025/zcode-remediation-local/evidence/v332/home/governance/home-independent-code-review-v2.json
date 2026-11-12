@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 2,
+  "reviewId": "HOME-EXPLICIT-LAUNCH-INDEPENDENT-CODE-REVIEW-20261025-V2",
+  "reviewer": "zcode_player_core_review_sol61_xhigh_1025",
+  "authorExternal": true,
+  "observedUtc": "2026-10-25T07:34:01.4221451Z",
+  "status": "PASS_BOUNDED_HOME_CODE_BEHAVIOR_AND_FULL_QA",
+  "freeze": "C5-HOME-EXPLICIT-LAUNCH-20261025-f61c4c8-V1",
+  "previousReview": "home-independent-code-review-v1.json原件保留，其GREEN未运行状态为当时真实快照。",
+  "counts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "C": [],
+  "R": [],
+  "O": [],
+  "finalBindings": [
+    {"path": "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeActivity.kt", "bytes": 6751, "sha256": "e54d36897321dfd586deff4d247f1d43f9b256a6618beb6f246ea374c4bcbd5b"},
+    {"path": "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeFragment.kt", "bytes": 7584, "sha256": "96174a024325199440a4cc4735ae3160a4dd99e949c180159dda687e5e15af6d"},
+    {"path": "github/mpv-android/app/src/test/java/is/xyz/mpv/home/HomeLocalLaunchBehaviorTest.kt", "bytes": 8398, "sha256": "307496a6c484f24ed3893172651c9f7f0681e3c7f405d19bd39a5c38134b2ac6"},
+    {"path": "github/mpv-android/app/src/test/java/is/xyz/mpv/player/MPVActivityHomeLaunchBehaviorTest.kt", "bytes": 10210, "sha256": "a0c2fd3e448f730cc0f039216ad7d70cb7c92d7691669250e52e4498f26dda09"}
+  ],
+  "production": "与V1已审两Home生产摘要完全相同，仅两个FILE_PICKER skip及五处应用内显式选播foreground标记；未改外部后台偏好、MPVActivity控制流、SMB factory、目录长按或公共解析。静态0R结论继续适用。",
+  "fixtureDeltaAssessment": [
+    {
+      "topic": "结果型启动的双记录队列",
+      "evidence": "HomeLaunchFixture.openPicker取得真实nextStartedActivityForResult后，断言普通启动队列下一项也是同一个Picker组件并消费它；随后deliverResult仍由platform.receiveResult进入原注册回调，只观察之后新启动的播放Intent。",
+      "conclusion": "修正读取旧Picker记录为假播放Intent的问题，没有把取消期待改成允许播放、删除断言或伪造结果。Home原18条assert文本全部保留，新增同组件断言后19条。"
+    },
+    {
+      "topic": "精确反射真实解析器",
+      "evidence": "仅将泛化h.call选择改为MPVActivity.getDeclaredMethod(parsePathFromIntent, Intent.class)并invoke同一真实对象，仍assertEquals原特殊字符绝对路径。原泛化方法在存在多个匹配时失败，未构成生产解析缺陷。",
+      "conclusion": "原12条player断言保留语义；只有这一条表达式换成精确真实方法调用，未替换返回值、放宽路径期待或延长原3秒期限。"
+    },
+    {
+      "topic": "独立sandbox的实际API依据",
+      "evidence": "已读sandbox-api-evidence-v1.json中本机Robolectric4.11.1两个jar的javap原件：InstrumentationConfiguration.equals比较instrumentedPackages，SandboxManager.SandboxKey.equals比较instrumentationConfiguration。因此Home两类增加is.xyz.mpv.home配置可以与原URI类默认配置区分缓存键。",
+      "conclusion": "依据固定现有运行依赖的实际字节码，不是猜测新增无效注解。reviewer未重跑javap/Java；最终同进程无过滤回归同时验证隔离结果。"
+    },
+    {
+      "topic": "JUnit容器排除范围",
+      "evidence": "两Home类仅instrumentedPackages=is.xyz.mpv.home；Shadow定义仍在player包，避开其强制自插桩。仅HomeLocalLaunchBehaviorTest这个JUnit容器标DoNotInstrument，HomeActivity/HomeFragment、HomeLaunchFixture和Adapter未排除或换实现。容器6方法在XML均真实执行，非Ignore/Assume跳过。",
+      "conclusion": "避免JUnit容器生成私有直接方法时复制Test/Rule注解的InvalidTestClass问题；不关闭生产Home执行。旧原生/Activity Shadow定义与entry-red-01源包逐字比较相同，URI三文件也未改。"
+    },
+    {
+      "topic": "未隐藏旧失败",
+      "evidence": "原full-qa-01有1273项、其中旧LocalDelete9项明确HomeLaunchMpvShadow→LocalDeleteMpvShadow ClassCast；classes03强制player后4项Duplicate __staticInitializer__，classes04强制home后6项JUnit容器InvalidTestClass，原XML/日志/失败全部保留。最终classes05十项与full02完整集直接通过。",
+      "conclusion": "不把失败运行重标成功；最终完整集旧1263项零缺失，旧LocalDelete全部19通过，证明此前九项污染在最终配置下未再出现。"
+    }
+  ],
+  "behaviorCoverageAccepted": "真实Home按钮/Adapter条目→实际ActivityResult或Intent→同一既有后台A的真实MPVActivity.onNewIntent；两个picker、Quick SMB/local file/content、Recent三scheme均按既有clear/start-auto/replace路径，外部无标记仍按append/replace偏好且退后台。取消/空/缺path/NUL/特殊字符/目录、缺root、非法Recent和deleteBusy反例均在完整Home10方法的参数分支中执行。Native只记录边界，不冒称真实解码或系统任务栈验收。",
+  "executionEvidence": {
+    "targeted": {"run": "tmp/data/delivery-20261025/home-launch-tests/classes-green-05", "tests": 10, "failures": 0, "errors": 0, "skipped": 0},
+    "full": {"run": "tmp/data/delivery-20261025/home-launch-tests/full-qa-02", "suites": 180, "tests": 1273, "failures": 0, "errors": 0, "skipped": 0, "actualTestcaseNodes": 1273, "uniqueMethodIdentities": 1273},
+    "independentXmlChecks": "独立解析全部180份XML，suite/class/name与test-identities多重集0差。对比前次URI完整QA1263项，缺失0、新增10；Home两类分别6/4全过，原LocalDelete19、Wiring23全过，旧九个ClassCast项仍在原方法集中。",
+    "command": "full02实际:app:testDefaultQaUnitTest无--tests过滤，offline/no-daemon/rerun/no-build-cache/no-configuration-cache/max-workers1保留；原gradle.log为BUILD SUCCESSFUL in2m18s、32tasks executed。",
+    "exitCodes": {"gradle": 0, "helper": 0, "outer": 0},
+    "exitOriginals": "已读full02/result.json、raw-helper-exit.json、outer-exit.json、outer-command.json及outer.log；均0，外层结束2026-10-25T07:29:21.6317199Z。",
+    "fullResultSha256": "048d6aa1555c94f22152c032ae62526831e4a2c97a07c2cf60e15841c09286c9",
+    "authorFinalReport": "tmp/data/delivery-20261025/home-launch-tests/final-green-full-qa-report-v1.json",
+    "authorFinalReportSha256": "e8324588caefafe5c5dcbd5b56856e22e40725540e3810bc5cd9c9fa69928cb6"
+  },
+  "sourceAndGuardEvidence": {
+    "files": 2160,
+    "manifestSha256": "b860a5843ad0648fdb1fdde01fc7bdcb9cac0a65c28a25f96fbb7127c22dde0b",
+    "packageSha256": "c7f5489ec434b385aeb029947ed74014546c0a9db3aec350eb2b3df2ab33b6a8",
+    "sameFinalSource": "classes05/full02的source-before及full02的source-original-after/mirror-after按path/bytes/sha256比较均0差；same-final-input与package-binding记录同一原字节源包。result packageUnchanged/mirrorUnchanged=true，原Windows后验sourceUnchanged=true，未修改result原PENDING字段。",
+    "cacheAndResource": "已读cache-reuse-verified及终态资源记录，1607不可变缓存输入前后guard由实际runner完成，未重复制SDK/缓存；全部结果原件无first-error，heavy已退出。未重复哈全包/全缓存。",
+    "relatedThreeJavaFiles": "MPVActivity718e0c3c…e313、LocalDelete843c99b1…b220、Wiring29a6ecf5…78e1与full02冻结向量及当前文件均匹配，未改URI生产/Shadow以消除污染。",
+    "historicalWindow": "以上证明该次封窗与运行时点输入守卫通过；URI/Home已闭窗后Luna追加正式文档是后续动作，不能倒否历史真实后验。最终整合新源/Native/APK仍须按新锁，不冒本次快照含所有后来改动。"
+  },
+  "acceptanceBoundary": "可交Root作Home最小软件/JVM有限接纳；不签真实后台服务/系统任务栈、provider授权读取、Native/APK三Mode、签名、设备/人工触控、其它开放产品缺陷、候选或最终交付。稳定不可写能力例仍沿URI报告明确NOT_RUN。",
+  "performed": "仅读锁定代码/旧源包单文件/API字节码原件/XML/命令及后验记录并写新V2；未重跑测试/heavy、改源/正式docs、操作设备/NAS/Git。V1及失败原件保留。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

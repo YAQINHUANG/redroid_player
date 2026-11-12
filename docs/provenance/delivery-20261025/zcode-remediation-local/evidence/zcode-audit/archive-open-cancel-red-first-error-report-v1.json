@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "status": "PREPARATION_FAILED_STOPPED_NOT_BUSINESS_RED",
+  "firstError": "资源入口固定PowerShell7路径不存在：/mnt/c/Program Files/PowerShell/7/pwsh.exe",
+  "argv": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "--exec",
+    "python3",
+    "-B",
+    "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/zcode-audit/run_open_cancel_red_v1.py"
+  ],
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "outerExitCode": 1,
+  "elapsedHelperSeconds": 0.0232086181640625,
+  "package": "NOT_RUN",
+  "mirror": "NOT_RUN",
+  "compile": "NOT_RUN",
+  "host": "NOT_RUN",
+  "retry": false,
+  "testSourceLock": "archive-open-cancel-test-source-lock-v1.json",
+  "testStillLocked": true,
+  "productionStillLocked": true,
+  "trackedDiffPaths": [
+    "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp"
+  ],
+  "nextAction": "Root重新准入后确认实际PS7路径，并新helper版本/新runId再执行；当前停止不自行修正重试",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

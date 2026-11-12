@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-NATIVE-HELPER-3R-REMEDIATION-GO-20261025-V1",
+  "freeze": "C5-ANDROID-NATIVE-REBIND-20261025-f61c4c8-V1",
+  "review": "android-native-rebind-helper-independent-code-review-v1.json：0C/3R",
+  "realRed": "../android-native-rebind/tests/red-01/behavior-results.json：10项，7契约RED、3正控制PASS，无未知夹具失败；helper前后与独审绑定一致。",
+  "authority": "唯一High仅最小修复该三份源外helper的R01/R02/R03。",
+  "allowlist": ["../android-native-rebind/package_android_source_v1.ps1", "../android-native-rebind/prepare_android_native_v1.py", "../android-native-rebind/launch_android_native_v1.py"],
+  "requirements": [
+    "真实build前后均核锁定外部链接输入、镜像和stage不可变artifact；metadata分账仍保留。",
+    "所有外部子进程有明确有限timeout；统一外层失败终态记录firstError/真实outer状态，不覆写原子进程退出码，不以child0冒整体成功。",
+    "按实际宿主物理卷聚合D/E/VHDX新增预算，合计后满足该卷适用的最高余量底线，保留各单独卷和ext4门。"
+  ],
+  "controls": "Medium原10项期待与正控制保持，修后同例GREEN，再补真实完整launcher零构建拒绝链及原计划控制；不把AST函数测试或syntax当完整链PASS。",
+  "boundaries": "不扩schema/框架，不改产品build/selftest/Gradle/Native/源码封窗输入，不启动helper、读取密钥、构建、设备或Git。修后停写交Medium/作者外复审。"
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:26:33.998Z" hostname="PC-Qin" time="3.871">
+  <properties/>
+  <testcase name="unmarkedExternalIntent_keepsAppendAndReplacePreferencesAndReturnsToBackground" classname="is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest" time="2.036"/>
+  <testcase name="deleteBusy_rejectsActualHomeIntentWithoutReplacingOriginalIntent" classname="is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest" time="0.474"/>
+  <testcase name="actualQuickAndRecentClicks_replaceBackgroundAInForeground" classname="is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest" time="0.963"/>
+  <testcase name="bothPickerCallbacks_replaceBackgroundAWithSpecialPathBInForeground" classname="is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest" time="0.398"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

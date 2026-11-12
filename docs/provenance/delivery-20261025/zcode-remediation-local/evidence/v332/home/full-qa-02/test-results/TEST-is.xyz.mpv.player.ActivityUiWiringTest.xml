@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.player.ActivityUiWiringTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:28:51.909Z" hostname="PC-Qin" time="0.012">
+  <properties/>
+  <testcase name="异步收藏完成不得把旧媒体结果显示到新媒体" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="多窗口和画中画恢复必须刷新最新UI与时间线状态" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="后台END_FILE必须先清理媒体状态再决定是否更新UI" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.0"/>
+  <testcase name="销毁屏障超时不得与运行中命令并发销毁播放器" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.0"/>
+  <testcase name="前台状态必须集中通过UI门管理" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="销毁后历史切换写入不得再执行播放器命令" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="事件和异步删除UI必须经过迟到任务复核" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="动画结束必须校验启动代次而非只看当前前台状态" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.0"/>
+  <testcase name="暂停必须退出已激活的长按倍速再关闭手势门" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="长按手势必须使用同一前台门而后台播放器状态不被门拦截" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.0"/>
+  <testcase name="所有排队播放器命令必须带销毁token并在销毁播放器前排空" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="排队播放器命令必须绑定当前媒体代次" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.0"/>
+  <testcase name="删除进行中恢复前台不得清空删除目标" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="暂停不得清空承载历史删除和偏好状态任务的事件队列" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.0"/>
+  <testcase name="播放列表选择必须先失效旧媒体命令代次" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="异步删除UI和后台导航必须服从前台门" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.0"/>
+  <testcase name="异步收藏不得越过生命周期和UI门显示结果" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <testcase name="多窗口和画中画暂停也必须先结束长按倍速" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.0"/>
+  <testcase name="恢复必须先打开UI门再从最新播放器状态刷新" classname="is.xyz.mpv.player.ActivityUiWiringTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

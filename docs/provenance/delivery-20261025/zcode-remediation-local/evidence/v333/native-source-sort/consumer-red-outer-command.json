@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "wsl.exe",
+    "--",
+    "timeout",
+    "15s",
+    "python3",
+    "-B",
+    "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/run_sort_consumer_v1.py"
+  ],
+  "startUtc": "2026-10-25T07:45:04.1815867Z"
+}

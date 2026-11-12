@@ -1,0 +1,11 @@
+{
+  "windows": {
+    "hostDFreeBytes": 13703458816,
+    "heavy": [],
+    "windowsFreeKiB": 11234892
+  },
+  "wslMemAvailableKiB": 15379460,
+  "ext4FreeBytes": 998897528832,
+  "wslHeavy": [],
+  "utcEpoch": 1792906739.1836205
+}

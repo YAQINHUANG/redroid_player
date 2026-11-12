@@ -1,0 +1,93 @@
+{
+  "status": "TWELVE_BASES_OLD_PATCH_PLUS_FIXED_DELTA_EQUALS_NEW_CUMULATIVE_PATCH",
+  "oldCommandSha256": "3f3f38454cbe0e2b0fecf9db8daeaa7bfb7b49fa31ebbd1cde255e91569569b1",
+  "newCommand": {
+    "bytes": 312353,
+    "sha256": "c13551c009c3a9523b0bda9741ef50af887ba4fcd9500cdbf60de893ce845afc"
+  },
+  "delta": {
+    "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/no-load-coupling-command-delta-v1.patch",
+    "bytes": 519,
+    "sha256": "f19bd2c1363597e0e35c955c59175da8d14c261f6946a33df92c47d3576fb226"
+  },
+  "newPatch": {
+    "bytes": 78502,
+    "sha256": "0a6dd66e4e6015e41f7e55151548aaae68d57d20d17de41d503bb0b459dc4f9b"
+  },
+  "checks": [
+    {
+      "path": "player/core.h",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "player/command.h",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "player/command.c",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": true
+    },
+    {
+      "path": "player/playloop.c",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "player/misc.c",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "player/loadfile.c",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "demux/demux.h",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "demux/demux.c",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "player/client.c",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "player/client.h",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "video/out/vo.c",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    },
+    {
+      "path": "video/out/vo.h",
+      "oldPatchMatchesOwnedSource": true,
+      "cumulativeEqualsOldPlusDelta": true,
+      "sourceChanged": false
+    }
+  ],
+  "runtime": "Only scoped no-initialized command skips this def automatic OR; existing true input is retained",
+  "actual06CompileInstall": "NOT_RUN"
+}

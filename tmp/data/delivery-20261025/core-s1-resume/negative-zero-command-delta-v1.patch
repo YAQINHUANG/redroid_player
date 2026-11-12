@@ -1,0 +1,25 @@
+diff --git a/player/command.c b/player/command.c
+--- a/player/command.c
++++ b/player/command.c
+@@ -7681,10 +7681,18 @@
+ 
+ static void seek_node_seconds(mpv_node *result, const char *key, double value)
+ {
+-    if (isfinite(value))
+-        node_map_add_double(result, key, value == 0 ? 0 : value);
+-    else
++    if (isfinite(value)) {
++        _Static_assert(sizeof(double) == sizeof(uint64_t), "double must be 64-bit");
++        uint64_t bits;
++        memcpy(&bits, &value, sizeof(bits));
++        // 用整数位型规范正负零，避免-fno-signed-zeros删除浮点规范化。
++        if ((bits & UINT64_C(0x7fffffffffffffff)) == 0)
++            bits = 0;
++        mpv_node *field = node_map_add(result, key, MPV_FORMAT_DOUBLE);
++        memcpy(&field->u.double_, &bits, sizeof(bits));
++    } else {
+         node_map_add(result, key, MPV_FORMAT_NONE);
++    }
+ }
+ 
+ static void seek_publish(struct MPContext *mpctx, struct mp_seek_completion *request,

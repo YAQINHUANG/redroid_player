@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelinePlaybackPerfTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:27:42.191Z" hostname="PC-Qin" time="0.154">
+  <properties/>
+  <testcase name="pausedAt4x_schedulesAdjacentFillAfterIdle" classname="is.xyz.mpv.timeline.TimelinePlaybackPerfTest" time="0.034"/>
+  <testcase name="playhead_extrapolatesWithPlaybackSpeed" classname="is.xyz.mpv.timeline.TimelinePlaybackPerfTest" time="0.017"/>
+  <testcase name="playbackSpeed4x_doesNotScheduleIdleFillOnBucketChange" classname="is.xyz.mpv.timeline.TimelinePlaybackPerfTest" time="0.014"/>
+  <testcase name="playingIdleFill_doesNotGrabOrRefreshSlots" classname="is.xyz.mpv.timeline.TimelinePlaybackPerfTest" time="0.017"/>
+  <testcase name="pausedAt4x_stillSchedulesIdleFill" classname="is.xyz.mpv.timeline.TimelinePlaybackPerfTest" time="0.025"/>
+  <testcase name="playing1x_extrapolatedBucketChange_doesNotGrab" classname="is.xyz.mpv.timeline.TimelinePlaybackPerfTest" time="0.023"/>
+  <testcase name="onHostPauseChanged_at4x_schedulesIdleEvenIfHostPausedLagging" classname="is.xyz.mpv.timeline.TimelinePlaybackPerfTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

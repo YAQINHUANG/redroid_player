@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "LOCAL-DELETE-URI-INDEPENDENT-PLAN-REVIEW-20261025-V1",
+  "reviewer": "zcode_archive_review_sol61_xhigh_1025",
+  "author": "zcode_player_core_review_sol61_xhigh_1025",
+  "plan": "tmp/data/delivery-20261025/zcode-audit/local-delete-uri-plan-v1.json",
+  "baseline": "f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+  "verdict": "PASS_PLAN_FOR_ROOT_C4_C5_ONLY",
+  "counts": {"Critical": 0, "RequiredOpen": 0, "Optional": 0, "RequiredClosedBeforeReviewCompletion": 1},
+  "summary": "修订后计划可实施：Activity边界双身份明确，覆盖解析、缓存、确认、快照、准备/释放、实际删除、队列续播、历史查询/写入/删除和恢复；没有通过扩宽公共解析器来绕过身份错误。计划通过不等于代码或行为通过。",
+  "closedFindings": [
+    {
+      "id": "R-PLAN-01",
+      "severity": "Required",
+      "location": "tests.cases[0]",
+      "original": "origin.uri与原始currentFilepath精确相等",
+      "problem": "与设计中原始播放键和规范存储URI分离的约定矛盾；会把不相等的正确实现当成失败，或诱导破坏后续队列/恢复身份。",
+      "authorCorrectionReadBack": "绝对路径存在可写文件：resolve实际返回可删除FILE；target.playbackUri与原始currentFilepath精确相等，origin.uri为同一路径的规范file URI，origin.mediaPath精确对应原本地路径。",
+      "status": "CLOSED_BY_PLAN_TEXT_CORRECTION",
+      "implementationFixClaimed": false
+    }
+  ],
+  "checks": [
+    {
+      "topic": "完整身份链",
+      "status": "PASS_PLAN",
+      "evidence": "f61 MPVActivity.kt:1443-1475证实两轮parse不一致；1516、1558、1562-1564将origin.uri当播放键。计划同时要求target.playbackUri冻结原始会话键，缓存/确认/Snapshot/队列/恢复沿用它，不能只改首轮或第二轮parse。performCurrentDelete还要核对target.playbackUri==snapshot.uri，拒绝Snapshot A借target B。"
+    },
+    {
+      "topic": "公共parse边界与路径正确性",
+      "status": "PASS_PLAN",
+      "evidence": "PlaybackOrigin.kt只接受带scheme输入，parseFile有加号保留和单次URL解码。计划仅Activity私有helper用Uri.fromFile(File(raw))处理以斜杠开头的绝对路径，不扩大公共parse裸串语义；测试包含中文/空格/加号/百分号/井号/问号及同目录反例。"
+    },
+    {
+      "topic": "history完整读写删除",
+      "status": "PASS_PLAN",
+      "evidence": "MPVActivity.kt:1264、1324、1328、1741是Recorder四个边界，RecentPlaybackRecorder只记录file/content/nassmb URI。计划四处共用规范转换，checkpointController/currentFilepath/generation仍用原始键；删除等待已开始historyWriteJob，测试要求删除后旧checkpoint/完成回调不能复活记录，并保留取消和失败记录。没有引入表迁移或改变SMB/CONTENT键。"
+    },
+    {
+      "topic": "用户确认、切换、释放与队列删除",
+      "status": "PASS_PLAN",
+      "evidence": "MPVActivity.kt:1551肯定按钮、1580准备前后核对、1727-1754释放后删除/历史串行、1790-1796 ActivePath门与原恢复流程均需保留。CurrentMediaPlaylistPlanner按原始当前键及index定位。计划有A迟到/B切换、Snapshot A/target B、deleteBusy新Intent、超时/未释放/重复回调及[A,B,C]只删除B并续C的实际行为用例，避免只测命令字符串。"
+    },
+    {
+      "topic": "证据与风险范围",
+      "status": "PASS_PLAN",
+      "evidence": "要求真实Activity/Robolectric通路和隔离真实文件，不接受新helper或源码contains代替；权限无法真实构造时须替身或NOT_RUN。明确不声称inode级原子身份保护、不关闭R02/R03、不把本地结果提升为设备PASS。生产写路径仅MPVActivity，测试独立文件；实现前仍需Root冻结和RED。"
+    }
+  ],
+  "execution": {"productionChanged": false, "testsRun": false, "heavyBuildRun": false, "deviceNasRun": false, "gitMutation": false},
+  "remaining": ["Root C4/C5与资源准入", "实际Activity因果RED→最小实现→GREEN及反例", "作者外最终代码/证据复审", "相关JVM/构建与授权设备门另验"],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

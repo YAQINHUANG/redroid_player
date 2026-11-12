@@ -1,0 +1,6 @@
+{
+  "sourceRun": "classes-green-05",
+  "inputManifest": "b860a5843ad0648fdb1fdde01fc7bdcb9cac0a65c28a25f96fbb7127c22dde0b",
+  "policy": "同一final源包原字节复用，无源修改，无测试filter；本次需直接验证旧9项Shadow污染消失",
+  "package": "c7f5489ec434b385aeb029947ed74014546c0a9db3aec350eb2b3df2ab33b6a8"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-SELFTEST-PROFILE-UPDATE-GO-20261025-V1",
+  "freezes": ["C5-S8-IDENTITY-PREPARATION-20261025-f61c4c8-V1", "C5-ANDROID-NATIVE-REBIND-20261025-f61c4c8-V1"],
+  "sourceWindowClosed": "Home entry-red-01已完整终态/后验关闭；无JVM或Native重任务。",
+  "writer": "build_identity_tests_sol61_medium_1025",
+  "allowlist": ["github/mpv-android/app/src/test/scripts/archive_fault_runner_selftest.ps1", "tmp/data/delivery-20261025/android-native-rebind/identity-tests及tests中的隔离控制/证据"],
+  "requirements": [
+    "仅更新原BuildContracts固定01stage/10-25root/唯一共享包fixture及真实身份控制接线，原期待/保护不得降低。",
+    "先运行旧selftest相应入口保留与新profile的真实不匹配首错，再最小更新fixture并新run；准备错误不充业务产品RED。",
+    "保原39/41合同、4符号checker和36 fakeADB逻辑及断言；实际运行哪些如实列，旧PASS不自动移植。",
+    "验证prepare实际生成的build-environment字段与产品Assert-BuildEnvironment一致，不只手填刚好通过的fixture。可以受控边界运行真实prepare形成隔离env，不真复制SDK/私钥、不NDK/Gradle。"
+  ],
+  "parallel": "唯一High只改Home两个生产文件，无路径重叠；在两writer停前不启动Home JVM。",
+  "notAuthorized": "不改产品build/Gradle/helper、设备/NAS/Git；重型符号编译或真实Java若需执行先报资源需求，当前仅轻量控制。",
+  "afterWrite": "停写绑定后Home可封窗；若控制发现生产缺陷回Root/High，不测试侧修生产或改期待刷绿。"
+}

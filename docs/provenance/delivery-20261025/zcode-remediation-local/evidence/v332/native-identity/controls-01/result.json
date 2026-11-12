@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "status": "FAILED_FIRST_ERROR",
+  "firstError": "控制失败: candidate-universal-positive 实际=False 错误=The variable '$script:badging' cannot be retrieved because it has not been set.",
+  "productionSha256Before": "B62FF51419AB9D3CA391CAA2BF32C2987EDAADDCB310DBCA423B17DAC8C63B64",
+  "productionSha256After": "B62FF51419AB9D3CA391CAA2BF32C2987EDAADDCB310DBCA423B17DAC8C63B64",
+  "productionUnchanged": true,
+  "results": [
+    {
+      "actualAccepted": false,
+      "expectedAccepted": true,
+      "case": "candidate-universal-positive",
+      "actualReturn": null,
+      "expectedError": "",
+      "pass": false,
+      "actualError": "The variable '$script:badging' cannot be retrieved because it has not been set."
+    }
+  ],
+  "mockKeyHashCalls": 0,
+  "boundaries": [
+    "real unchanged AST functions",
+    "real synthetic ZIP/ELF header/hash and dependency parsing",
+    "controlled aapt2/readelf/apksigner output",
+    "fixed package I/O redirected to isolated fixture",
+    "key hash returned fixed A digest; no private key access"
+  ],
+  "notRun": [
+    "real new APK AAPT/signature/ELF",
+    "actual shared package seal",
+    "Gradle",
+    "NDK",
+    "JVM",
+    "prepare",
+    "device",
+    "Git",
+    "original selftest regressions"
+  ]
+}

@@ -1,0 +1,878 @@
+Activity Resolver Table:
+  Full MIME Types:
+      audio/*:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8ab30d7
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "content"
+          Scheme: "file"
+          StaticType: "video"
+          StaticType: "audio"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 8e693e2
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text/plain"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter e080373
+          Action: "android.intent.action.SEND_MULTIPLE"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      application/vnd.apple.mpegurl:
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      video/*:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8ab30d7
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "content"
+          Scheme: "file"
+          StaticType: "video"
+          StaticType: "audio"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 8e693e2
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text/plain"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter e080373
+          Action: "android.intent.action.SEND_MULTIPLE"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      text/plain:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8e693e2
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text/plain"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+
+  Base MIME Types:
+      text:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8e693e2
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text/plain"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      application:
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+
+  Wild MIME Types:
+      audio:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8ab30d7
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "content"
+          Scheme: "file"
+          StaticType: "video"
+          StaticType: "audio"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 8e693e2
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text/plain"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter e080373
+          Action: "android.intent.action.SEND_MULTIPLE"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      video:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8ab30d7
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "content"
+          Scheme: "file"
+          StaticType: "video"
+          StaticType: "audio"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 8e693e2
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text/plain"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter e080373
+          Action: "android.intent.action.SEND_MULTIPLE"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+
+  Schemes:
+      nassmb:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      ftp:
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 38274ad
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          Authority: "": -1 WILD
+          Path: "PatternMatcher{GLOB: .*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mpd}"
+      mms:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      rtp:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      tcp:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      udp:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      file:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8ab30d7
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "content"
+          Scheme: "file"
+          StaticType: "video"
+          StaticType: "audio"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      http:
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 38274ad
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          Authority: "": -1 WILD
+          Path: "PatternMatcher{GLOB: .*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mpd}"
+      mmsh:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      mmst:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      rtmp:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      rtsp:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      https:
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 38274ad
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          Authority: "": -1 WILD
+          Path: "PatternMatcher{GLOB: .*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mkv}"
+          Path: "PatternMatcher{GLOB: .*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mp4}"
+          Path: "PatternMatcher{GLOB: .*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.webm}"
+          Path: "PatternMatcher{GLOB: .*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.avi}"
+          Path: "PatternMatcher{GLOB: .*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mov}"
+          Path: "PatternMatcher{GLOB: .*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.m4v}"
+          Path: "PatternMatcher{GLOB: .*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.flac}"
+          Path: "PatternMatcher{GLOB: .*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mp3}"
+          Path: "PatternMatcher{GLOB: .*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.ogg}"
+          Path: "PatternMatcher{GLOB: .*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.m3u8*}"
+          Path: "PatternMatcher{GLOB: .*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.strm}"
+          Path: "PatternMatcher{GLOB: .*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\.mpd}"
+          Path: "PatternMatcher{GLOB: .*\..*\..*\..*\..*\..*\..*\.mpd}"
+      rtmps:
+        76f2271 is.xyz.mpv/.MPVActivity filter b364856
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "rtmp"
+          Scheme: "rtmps"
+          Scheme: "rtp"
+          Scheme: "rtsp"
+          Scheme: "mms"
+          Scheme: "mmst"
+          Scheme: "mmsh"
+          Scheme: "tcp"
+          Scheme: "udp"
+          Scheme: "nassmb"
+      content:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8ab30d7
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "content"
+          Scheme: "file"
+          StaticType: "video"
+          StaticType: "audio"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        868b230 is.xyz.mpv/.home.HomeActivity filter bfeaea9
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+          Category: "android.intent.category.LEANBACK_LAUNCHER"
+
+  MIME Typed Actions:
+      android.intent.action.SEND:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8e693e2
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text/plain"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      android.intent.action.VIEW:
+        76f2271 is.xyz.mpv/.MPVActivity filter 8ab30d7
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "content"
+          Scheme: "file"
+          StaticType: "video"
+          StaticType: "audio"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        76f2271 is.xyz.mpv/.MPVActivity filter 70f7dc4
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+          Scheme: "ftp"
+          StaticType: "video"
+          StaticType: "audio"
+          StaticType: "application/vnd.apple.mpegurl"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      android.intent.action.SEND_MULTIPLE:
+        76f2271 is.xyz.mpv/.MPVActivity filter e080373
+          Action: "android.intent.action.SEND_MULTIPLE"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "audio"
+          StaticType: "video"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      is.xyz.mpv.PLAY_PAUSE:
+        45e0c2e is.xyz.mpv/.NotificationButtonReceiver filter d5563cf
+          Action: "is.xyz.mpv.PLAY_PAUSE"
+          Action: "is.xyz.mpv.ACTION_PREV"
+          Action: "is.xyz.mpv.ACTION_NEXT"
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        2dec15c is.xyz.mpv/androidx.profileinstaller.ProfileInstallReceiver filter e6e6deb
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      is.xyz.mpv.ACTION_NEXT:
+        45e0c2e is.xyz.mpv/.NotificationButtonReceiver filter d5563cf
+          Action: "is.xyz.mpv.PLAY_PAUSE"
+          Action: "is.xyz.mpv.ACTION_PREV"
+          Action: "is.xyz.mpv.ACTION_NEXT"
+      is.xyz.mpv.ACTION_PREV:
+        45e0c2e is.xyz.mpv/.NotificationButtonReceiver filter d5563cf
+          Action: "is.xyz.mpv.PLAY_PAUSE"
+          Action: "is.xyz.mpv.ACTION_PREV"
+          Action: "is.xyz.mpv.ACTION_NEXT"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        2dec15c is.xyz.mpv/androidx.profileinstaller.ProfileInstallReceiver filter ea8c65
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        2dec15c is.xyz.mpv/androidx.profileinstaller.ProfileInstallReceiver filter 5c2bd3a
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        2dec15c is.xyz.mpv/androidx.profileinstaller.ProfileInstallReceiver filter 9449748
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+
+Domain verification status:
+
+Permissions:
+  Permission [is.xyz.mpv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (54e0b27):
+    sourcePackage=is.xyz.mpv
+    uid=10100 gids=[] type=0 prot=signature
+    perm=PermissionInfo{526394 is.xyz.mpv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+
+Registered ContentProviders:
+  is.xyz.mpv/androidx.startup.InitializationProvider:
+    Provider{5e3ae3d is.xyz.mpv/androidx.startup.InitializationProvider}
+
+ContentProvider Authorities:
+  [is.xyz.mpv.androidx-startup]:
+    Provider{5e3ae3d is.xyz.mpv/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{cad1d4 is.xyz.mpv}
+
+Key Set Manager:
+  [is.xyz.mpv]
+      Signing KeySets: 36
+
+Packages:
+  Package [is.xyz.mpv] (1a93f83):
+    userId=10100
+    pkg=Package{8bc2500 is.xyz.mpv}
+    codePath=/data/app/~~fa9beBcDaU7Eu7PMVtoRgg==/is.xyz.mpv-chH5d78_CRerJ59SWVmAFA==
+    resourcePath=/data/app/~~fa9beBcDaU7Eu7PMVtoRgg==/is.xyz.mpv-chH5d78_CRerJ59SWVmAFA==
+    legacyNativeLibraryDir=/data/app/~~fa9beBcDaU7Eu7PMVtoRgg==/is.xyz.mpv-chH5d78_CRerJ59SWVmAFA==/lib
+    extractNativeLibs=true
+    primaryCpuAbi=x86_64
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=4046 minSdk=23 targetSdk=35
+    minExtensionVersions=[]
+    versionName=2026-04-25-release
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=2
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_REQUEST_LEGACY_EXTERNAL_STORAGE HAS_DOMAIN_URLS PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    hasPreserveLegacyExternalStorage=true
+    forceQueryable=false
+    dataDir=/data/user/0/is.xyz.mpv
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    usesOptionalLibraries:
+      androidx.window.extensions
+      androidx.window.sidecar
+    timeStamp=2026-10-24 17:09:20
+    lastUpdateTime=2026-10-24 17:09:31
+    packageSource=0
+    signatures=PackageSignatures{a9be1b4 version:2, signatures:[79aae045], past signatures:[]}
+    installPermissionsFixed=true
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+    declared permissions:
+      is.xyz.mpv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature, INSTALLED
+    requested permissions:
+      android.permission.READ_MEDIA_AUDIO
+      android.permission.READ_MEDIA_IMAGES
+      android.permission.READ_MEDIA_VIDEO
+      android.permission.INTERNET
+      android.permission.FOREGROUND_SERVICE
+      android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
+      android.permission.FOREGROUND_SERVICE_DATA_SYNC
+      android.permission.POST_NOTIFICATIONS
+      is.xyz.mpv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+    install permissions:
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.INTERNET: granted=true
+      is.xyz.mpv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+    User 0: ceDataInode=581176 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false
+      installReason=0
+      firstInstallTime=2026-07-30 08:37:54
+      uninstallReason=0
+      overlay paths:
+        /data/resource-cache/com.android.systemui-neutral-dlq4.frro
+        /data/resource-cache/com.android.systemui-accent-vNos.frro
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.READ_MEDIA_IMAGES: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.READ_MEDIA_AUDIO: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.READ_MEDIA_VIDEO: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+  queries via component:
+    com.android.contacts:
+      is.xyz.mpv
+    com.android.settings.intelligence:
+      is.xyz.mpv
+    [com.google.android.gsf,com.google.android.gms]:
+      is.xyz.mpv
+    com.android.vending:
+      is.xyz.mpv
+    com.tencent.android.qqdownloader:
+      is.xyz.mpv
+    com.ss.android.ugc.aweme:
+      is.xyz.mpv
+    com.ss.android.ugc.live:
+      is.xyz.mpv
+    com.sohu.inputmethod.sogou:
+      is.xyz.mpv
+  queryable via interaction:
+    User 0:
+      [com.android.server.telecom,com.android.location.fused,android,com.android.wallpaperbackup,com.android.inputdevices,com.android.localtransport,com.android.keychain,com.android.providers.settings,com.android.dynsystem,com.android.settings]:
+        is.xyz.mpv
+      [com.google.android.gsf,com.google.android.gms]:
+        is.xyz.mpv
+      com.android.inputmethod.latin:
+        is.xyz.mpv
+  queryable via uses-library:
+
+Dexopt state:
+  [is.xyz.mpv]
+    path: /data/app/~~fa9beBcDaU7Eu7PMVtoRgg==/is.xyz.mpv-chH5d78_CRerJ59SWVmAFA==/base.apk
+      x86_64: [status=run-from-apk] [reason=unknown]
+  BgDexopt state:
+    enabled:true
+    mDexOptThread:null
+    mDexOptCancellingThread:null
+    mFinishedPostBootUpdate:false
+    mLastExecutionStatus:0
+    mLastExecutionStartTimeMs:0
+    mLastExecutionDurationIncludingSleepMs:0
+    mLastExecutionStartUptimeMs:0
+    mLastExecutionDurationMs:0
+    now:325226865
+    mLastCancelledPackages:
+    mFailedPackageNamesPrimary:
+    mFailedPackageNamesSecondary:
+
+Compiler stats:
+  [is.xyz.mpv]
+    (No recorded stats)

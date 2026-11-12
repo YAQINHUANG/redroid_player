@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-FULL-SELFTEST-EXECUTION-GO-20261025-V1",
+  "freeze": "C5-ANDROID-NATIVE-REBIND-20261025-f61c4c8-V1",
+  "scriptSha256": "3ddd1f2c95c70dc572e212a963ccae32b0567165bb331d95bd4ca2b06b01ec6e",
+  "owner": "build_identity_tests_sol61_medium_1025",
+  "decision": "执行当前原selftest完整入口一次，验证本轮profile而非借旧PASS；先资源/无heavy门，固定新selftest-full-01输出。",
+  "debugSigningScope": "仅现有默认C:/Users/huang/.android/debug.keystore的SHA完整性读取，以及原BuildContracts在本项目新独占fixtureRun内的受控调试签名副本。既有golden调试证书09105c54保持，属于已冻结常规Debug构建验证，不生成新key，不接触正式签名、SMB凭据或任何其它密钥。",
+  "clarification": "前一轮纯隔离测试禁止读取key是单元控制的窄权限。本条只为原完整自测的现有Debug签名护栏明确允许上述固定摘要/副本，不授任意秘密访问或正式签名。",
+  "protections": [
+    "不打印/归档keystore字节或密码；副本仅owned测试目录chmod600，不改源文件和原权限。",
+    "保原36 fakeADB与合同/符号4断言，realAdbCalls必须0；不安装/启动/恢复/SMB或改用户数据。",
+    "原4 tiny Host符号控制可串行编译，现场Win/WSL各4GiB、D10GiB、全局单heavy；当前该槽临时只授本owner。",
+    "首错/timeout停保命令/外层exit/首错/trace；已定位普通fixture错可最小修后新run，原期待不改，相同错误再现停回Root。",
+    "本任务所建签名副本建立精确清单，验证源和副本摘要后按Root后续精确清理，不触及未知文件。"
+  ],
+  "sourceWindow": "Home RED已闭，Home生产writer已停；本suite执行/必要fixture修正结束后明确源写和heavy释放，Home GREEN才准封窗。",
+  "notAuthorized": "不做真正NDK/Gradle/产品打包/Java签名/设备/Git/第三方或系统维护。"
+}

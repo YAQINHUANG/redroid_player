@@ -1,0 +1,20 @@
+{
+  "status": "BUSINESS_RED",
+  "exitCode": 1,
+  "firstError": "OPEN_CANCEL_CASE id=OPEN-CANCEL-ZIP-INSPECT status=FAIL code=8 expected=12 fired=1",
+  "formatPass": 32,
+  "authPass": 12,
+  "openCancelPass": 0,
+  "openCancelFail": [
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-ZIP-INSPECT status=FAIL code=8 expected=12 fired=1"
+  ],
+  "notRun": [
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-ZIP-EXTRACT status=NOT_RUN reason=FIRST_ERROR_STOP",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-RAR5-INSPECT status=NOT_RUN reason=FIRST_ERROR_STOP",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-RAR5-EXTRACT status=NOT_RUN reason=FIRST_ERROR_STOP"
+  ],
+  "cjkPass": true,
+  "productionChanged": false,
+  "retry": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

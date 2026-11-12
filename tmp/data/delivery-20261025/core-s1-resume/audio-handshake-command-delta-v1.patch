@@ -1,0 +1,23 @@
+diff --git a/player/command.c b/player/command.c
+--- a/player/command.c
++++ b/player/command.c
+@@ -7790,13 +7790,14 @@
+         }
+     }
+     if (mpctx->stop_play == PT_QUIT) mp_seek_completion_fail(mpctx, "SHUTDOWN");
+-    bool audio_maintenance = mpctx->ao_chain && (mpctx->ao_chain->filter->ao_needs_update ||
+-        (mpctx->ao_chain->track && mpctx->ao_chain->track->dec &&
+-         mp_decoder_wrapper_get_pts_reset(mpctx->ao_chain->track->dec)));
+-    bool maintenance = audio_maintenance ||
++    bool audio_format_pending = mpctx->ao_chain && mpctx->ao_chain->filter->ao_needs_update;
++    bool audio_pts_reset = mpctx->ao_chain && mpctx->ao_chain->track &&
++        mpctx->ao_chain->track->dec &&
++        mp_decoder_wrapper_get_pts_reset(mpctx->ao_chain->track->dec);
++    bool maintenance = audio_format_pending || audio_pts_reset ||
+         (mpctx->vo_chain && mpctx->vo_chain->filter->reconfig_happened);
+     if (success_tail) {
+-        if (audio_maintenance)
++        if (audio_pts_reset)
+             mp_seek_completion_fail(mpctx, "CONFIGURATION_CHANGED");
+         if ((mpctx->vo_chain && mpctx->vo_chain->filter->failed_output_conversion) ||
+             (mpctx->ao_chain && mpctx->ao_chain->filter->failed_output_conversion))

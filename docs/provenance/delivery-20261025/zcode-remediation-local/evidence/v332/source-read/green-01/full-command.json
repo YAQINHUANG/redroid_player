@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "bash",
+    "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh"
+  ],
+  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/snapshot",
+  "environmentOverrides": {
+    "HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/home",
+    "TMPDIR": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/tmp",
+    "TMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/tmp",
+    "TEMP": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/tmp",
+    "XDG_CACHE_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/xdg-cache",
+    "XDG_CONFIG_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/xdg-config",
+    "XDG_DATA_HOME": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/xdg-data",
+    "NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-green-01/snapshot",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "startEpoch": 1792910717.9068427,
+  "timeoutSeconds": 300,
+  "helperSha256": "962b93adb05615be68d6a723aa6851255139607a1199f36a7a755aa84a065710"
+}

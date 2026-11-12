@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.home.HomeLocalLaunchBehaviorTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:28:48.185Z" hostname="PC-Qin" time="3.72">
+  <properties/>
+  <testcase name="bothPickerResults_cancelMissingBlankAndNulDoNotPlay" classname="is.xyz.mpv.home.HomeLocalLaunchBehaviorTest" time="2.667"/>
+  <testcase name="invalidAndCredentialRecent_showDialogWithoutLaunching" classname="is.xyz.mpv.home.HomeLocalLaunchBehaviorTest" time="0.371"/>
+  <testcase name="bothBrowseEntries_openLocalPickerDirectly" classname="is.xyz.mpv.home.HomeLocalLaunchBehaviorTest" time="0.125"/>
+  <testcase name="bothPickerResults_keepSpecialFileAndDirectoryIdentity" classname="is.xyz.mpv.home.HomeLocalLaunchBehaviorTest" time="0.299"/>
+  <testcase name="directPicker_hasFileFragmentAndReturnsFileAndDirectoryPaths" classname="is.xyz.mpv.home.HomeLocalLaunchBehaviorTest" time="0.15"/>
+  <testcase name="missingSmbRoot_doesNotPlay_andDirectoryStillBrowses" classname="is.xyz.mpv.home.HomeLocalLaunchBehaviorTest" time="0.108"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

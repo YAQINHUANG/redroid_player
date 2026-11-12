@@ -9,22 +9,64 @@ param(
 $ErrorActionPreference = 'Stop'
 $goldenCertificate = '09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347'
 function Assert-BuildEnvironment($Record, [string]$Snapshot, [string]$BuildMode, [string]$EvidenceRoot) {
-    $stage = @{QaSeam='build-qa-02';Candidate='build-candidate-02';ReleaseCheck='build-release-02'}[$BuildMode]
+    $stage = @{QaSeam='build-qa-01';Candidate='build-candidate-01';ReleaseCheck='build-release-01'}[$BuildMode]
     $run = $Snapshot -replace '/snapshot$', ''
+    $packageRoot = $controlledRoot.packageRoot
+    $expectedSnapshot = "$($controlledRoot.guestRoot)/$stage/snapshot"
     if ($Record.mode -cne $BuildMode -or $Record.stage -cne $stage -or
-        $Record.snapshot -cne $Snapshot -or ($run -split '/')[-1] -cne $stage) { throw '构建 stage/Mode/snapshot 不匹配' }
-    $binding = Get-Content -Raw -LiteralPath (Join-Path $EvidenceRoot 'package-binding.json') | ConvertFrom-Json
+        $Record.snapshot -cne $Snapshot -or $Snapshot -cne $expectedSnapshot -or
+        [IO.Path]::GetFullPath($EvidenceRoot) -ine [IO.Path]::GetFullPath("$packageRoot/$stage") -or
+        $Record.packageRoot -cne $packageRoot) { throw '构建 stage/Mode/snapshot/packageRoot 不匹配' }
+    $binding = Get-Content -Raw -LiteralPath (Join-Path $packageRoot 'package-binding.json') | ConvertFrom-Json
+    $lockPath = Join-Path $packageRoot 'source-package-lock.json'
+    $lock = Get-Content -Raw -LiteralPath $lockPath | ConvertFrom-Json
+    if ($lock.freezeReference -cne $controlledRoot.freezeReference -or
+        $lock.packageRoot -cne $packageRoot -or $binding.packageRoot -cne $packageRoot -or
+        (Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash -ine $Record.sourcePackageLockSha256) { throw '共享源包锁不符' }
+    $pathsHash = (Get-FileHash -LiteralPath (Join-Path $packageRoot 'source-paths.json') -Algorithm SHA256).Hash
+    if ($pathsHash -ine $lock.sourcePathsSha256 -or $pathsHash -ine $binding.sourcePathsSha256) { throw '唯一源清单绑定不符' }
     foreach ($pair in @(@('source-before.json','manifestSha256','sourceManifestSha256'),@('source.zip','packageSha256','packageSha256'))) {
-        $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $EvidenceRoot $pair[0])).Hash
-        if ($actual -ine $binding.($pair[1]) -or $actual -ine $Record.($pair[2])) { throw '构建源/包绑定不符' }
+        $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $packageRoot $pair[0])).Hash
+        if ($actual -ine $binding.($pair[1]) -or $actual -ine $lock.($pair[1]) -or $actual -ine $Record.($pair[2])) { throw '构建源/包绑定不符' }
     }
     $expected = @{HOME='home';GRADLE_USER_HOME='gradle-home';ANDROID_USER_HOME='android-user';XDG_CACHE_HOME='xdg-cache';XDG_CONFIG_HOME='xdg-config';XDG_DATA_HOME='xdg-data';TMPDIR='tmp';TMP='tmp';TEMP='tmp'}
     foreach ($key in $expected.Keys) { if ($Record.environment.$key -cne "$run/$($expected[$key])") { throw "构建可写环境越界/缺失: $key" } }
-    foreach ($pair in @(@('JAVA_HOME','/usr/lib/jvm/java-17-openjdk-amd64'),@('ANDROID_HOME','/home/huang/android-sdk'),@('ANDROID_SDK_ROOT','/home/huang/android-sdk'),@('PYTHONDONTWRITEBYTECODE','1'))) {
+    $sdk = if ($is04) { "$run/sdk" } else { '/home/huang/android-sdk' }
+    foreach ($pair in @(@('JAVA_HOME','/usr/lib/jvm/java-17-openjdk-amd64'),@('ANDROID_HOME',$sdk),@('ANDROID_SDK_ROOT',$sdk),@('PYTHONDONTWRITEBYTECODE','1'))) {
         if ($Record.environment.($pair[0]) -cne $pair[1]) { throw '构建只读工具环境不符' }
     }
     $javaOptions = "-XX:+PerfDisableSharedMem -Djava.io.tmpdir=$run/tmp -Duser.home=$run/home -Drobolectric.offline=true -Drobolectric.dependency.dir=$run/robolectric-jars"
-    if ($Record.environment.JAVA_TOOL_OPTIONS -cne $javaOptions -or @($Record.environment.psobject.Properties).Count -ne 14) { throw '构建 JVM 环境不符或含未知项' }
+    $environmentCount = if ($is04) { 17 } else { 14 }
+    if ($Record.environment.JAVA_TOOL_OPTIONS -cne $javaOptions -or @($Record.environment.psobject.Properties).Count -ne $environmentCount) { throw '构建 JVM 环境不符或含未知项' }
+    if ($is04) {
+        foreach ($pair in @(@('PATH','/usr/lib/jvm/java-17-openjdk-amd64/bin:/usr/bin:/bin'),@('LANG','C.UTF-8'),@('LC_ALL','C.UTF-8'))) {
+            if ($Record.environment.($pair[0]) -cne $pair[1]) { throw '04构建显式环境不符' }
+        }
+        $toolPath = Join-Path $packageRoot 'tool-inputs-v1.json'
+        $toolHash = (Get-FileHash -LiteralPath $toolPath -Algorithm SHA256).Hash
+        $tools = Get-Content -LiteralPath $toolPath -Raw | ConvertFrom-Json
+        $launcher = '/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261018/recovery-startup/jvm-linux-ext4-map-01/gradle-home/wrapper/dists/gradle-9.3.1-bin/23ovyewtku6u96viwx3xl3oks/gradle-9.3.1/bin/gradle'
+        if ($toolHash -ine $lock.toolInputsSha256 -or $toolHash -ine $Record.toolInputsSha256 -or
+            $tools.schemaVersion -ne 1 -or $tools.freezeReference -cne $controlledRoot.freezeReference -or
+            $Record.gradleLauncher -cne $launcher -or "$($tools.gradleDistribution.root)/bin/gradle" -cne $launcher) { throw '04工具清单/固定发行版绑定不符' }
+        $overlays = @($tools.ownedOverlays.$stage)
+        $recorded = @($Record.ownedOverlays)
+        $expectedPaths = @('gradle-home/gradle.properties','snapshot/github/mpv-android/gradle/verification-metadata.xml','snapshot/github/mpv-android/local.properties')
+        if ($overlays.Count -ne 3 -or $recorded.Count -ne 3 -or (($overlays.path | Sort-Object) -join '|') -cne (($expectedPaths | Sort-Object) -join '|')) { throw '04派生overlay集合不符' }
+        foreach ($overlay in $overlays) {
+            $overlayMatches = @($recorded | Where-Object { $_.path -ceq $overlay.path })
+            if ($overlayMatches.Count -ne 1 -or $overlayMatches[0].bytes -ne $overlay.bytes -or $overlayMatches[0].sha256 -ine $overlay.sha256) { throw '04派生overlay记录不符' }
+            $file = '\\wsl.localhost\Ubuntu' + "$run/$($overlay.path)".Replace('/','\')
+            if ((Get-Item -LiteralPath $file).Length -ne $overlay.bytes -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ine $overlay.sha256) { throw '04实际派生overlay字节不符' }
+        }
+        $propertyPath = '\\wsl.localhost\Ubuntu' + "$run/gradle-home/gradle.properties".Replace('/','\')
+        $properties = @(Get-Content -LiteralPath $propertyPath)
+        foreach ($line in @('org.gradle.java.installations.auto-download=false','org.gradle.java.installations.auto-detect=false',
+            'org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64','org.gradle.java.installations.fromEnv=',
+            'kotlin.compiler.execution.strategy=in-process')) {
+            if ($line -cnotin $properties) { throw "04实际JDK/Kotlin属性缺失：$line" }
+        }
+    }
     if ($Record.goldenSigning.certificateSha256 -cne $goldenCertificate -or $Record.goldenSigning.source -cne '/mnt/c/Users/huang/.android/debug.keystore') { throw '既有签名绑定不符' }
     if ((Get-FileHash -LiteralPath 'C:/Users/huang/.android/debug.keystore' -Algorithm SHA256).Hash -ine $Record.goldenSigning.sha256) { throw '既有签名输入已变' }
     if ($BuildMode -ne 'ReleaseCheck') {
@@ -39,22 +81,29 @@ function Assert-BuildEnvironment($Record, [string]$Snapshot, [string]$BuildMode,
 if (-not $WslSnapshot -or -not (Test-Path -LiteralPath $GradleEnvironmentJson -PathType Leaf)) {
     throw '必须显式给出 G1 ext4 镜像与已核 Gradle 环境；不启动原目录构建'
 }
-$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../../..')).ProviderPath
-if ($WslSnapshot) {
-    if ($WslSnapshot -notmatch '^/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-fault-g1-validation/[A-Za-z0-9-]+/snapshot$') {
-        throw 'WSL 源必须是本轮 G1 独占 ext4 镜像'
+$buildEnvironment = Get-Content -Raw -LiteralPath $GradleEnvironmentJson | ConvertFrom-Json
+# 只接原03和已冻结04，输入根不是可扩展配置。
+$controlledRoot = switch -CaseSensitive ($buildEnvironment.packageRoot) {
+    'E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind-03' {
+        [pscustomobject]@{packageRoot=$_;relativeRoot='tmp/data/delivery-20261025/android-native-rebind-03';guestRoot='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-03';freezeReference='C5-ANDROID-BUILD-DEPENDENCY-CLOSURE-20261025-f61c4c8-V1'}
     }
-    $repoRoot = '\\wsl.localhost\Ubuntu' + $WslSnapshot.Replace('/', '\') + '\github\mpv-android'
-    if (-not (Test-Path -LiteralPath $repoRoot -PathType Container)) { throw 'WSL 镜像不存在' }
+    'E:/Qin/ai/redroid_player/tmp/data/delivery-20261030/android-source-closure-04' {
+        [pscustomobject]@{packageRoot=$_;relativeRoot='tmp/data/delivery-20261030/android-source-closure-04';guestRoot='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261030/android-source-closure-04';freezeReference='C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1'}
+    }
+    default { throw '构建环境不属于固定03/04受控根' }
 }
+$is04 = $controlledRoot.freezeReference -ceq 'C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1'
+$expectedStage = @{QaSeam='build-qa-01';Candidate='build-candidate-01';ReleaseCheck='build-release-01'}[$Mode]
+if ($WslSnapshot -cne "$($controlledRoot.guestRoot)/$expectedStage/snapshot") { throw 'WSL 源不是目标Mode的固定独占ext4镜像' }
+$repoRoot = '\\wsl.localhost\Ubuntu' + $WslSnapshot.Replace('/', '\') + '\github\mpv-android'
+if (-not (Test-Path -LiteralPath $repoRoot -PathType Container)) { throw 'WSL 镜像不存在' }
 $projectRoot = (Resolve-Path (Join-Path $repoRoot '../..')).ProviderPath
 $stageRoot = Split-Path -Parent ([IO.Path]::GetFullPath($GradleEnvironmentJson))
-$ownedValidation = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../../../../tmp/data/delivery-20261023/archive-fault-g1-validation'))
-$expectedStage = @{QaSeam='build-qa-02';Candidate='build-candidate-02';ReleaseCheck='build-release-02'}[$Mode]
+$ownedValidation = [IO.Path]::GetFullPath($controlledRoot.packageRoot)
+$packageRoot = $ownedValidation
 if ($stageRoot -ine (Join-Path $ownedValidation $expectedStage) -or (Split-Path -Leaf $GradleEnvironmentJson) -cne 'build-environment.json') { throw '环境文件不属于目标 stage' }
-$buildEnvironment = Get-Content -Raw -LiteralPath $GradleEnvironmentJson | ConvertFrom-Json
 Assert-BuildEnvironment $buildEnvironment $WslSnapshot $Mode $stageRoot
-$inputRows = Get-Content -Raw -LiteralPath (Join-Path $stageRoot 'source-before.json') | ConvertFrom-Json
+$inputRows = Get-Content -Raw -LiteralPath (Join-Path $packageRoot 'source-before.json') | ConvertFrom-Json
 foreach ($row in $inputRows) {
     if ($row.path -match '(^/|\\|(^|/)\.\.(/|$))') { throw '非法镜像输入路径' }
     $file = Join-Path $projectRoot $row.path
@@ -65,9 +114,11 @@ $appRoot = Join-Path $repoRoot 'app'
 $jniSource = Join-Path $appRoot 'src/main/jni'
 $qaSeamSource = Join-Path $appRoot 'src/qa/jni/qa_seam.cpp'
 $archiveVariantRoot = Join-Path $appRoot 'build/archive-variants'
-$env:JAVA_HOME = 'D:\Dev\Tools\MicrosoftOpenJDK21\jdk-21.0.11+10'
-$env:ANDROID_HOME = 'D:\Dev\Android\sdk'
-$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+if (-not $is04) {
+    $env:JAVA_HOME = 'D:\Dev\Tools\MicrosoftOpenJDK21\jdk-21.0.11+10'
+    $env:ANDROID_HOME = 'D:\Dev\Android\sdk'
+    $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+}
 Set-Location $repoRoot
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -75,17 +126,22 @@ function Invoke-Gradle {
     param([Parameter(Mandatory = $true)][string[]]$Tasks)
     if (-not $WslSnapshot) { throw 'G1 构建必须使用已锁定 ext4 镜像，禁止 Windows/9p Gradle' }
     $environmentPath = [IO.Path]::GetFullPath($GradleEnvironmentJson)
-    $ownedValidation = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../../../../tmp/data/delivery-20261023/archive-fault-g1-validation'))
+    $ownedValidation = [IO.Path]::GetFullPath($controlledRoot.packageRoot)
     if (-not $environmentPath.StartsWith($ownedValidation + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Gradle 环境必须来自本轮项目内证据目录'
     }
     $environment = $buildEnvironment.environment
     $arguments = @('-d', 'Ubuntu', '--cd', "$WslSnapshot/github/mpv-android", '--exec', 'env')
+    if ($is04) { $arguments[-1] = '/usr/bin/env'; $arguments += '-i' }
     foreach ($property in $environment.psobject.Properties) {
         if ($property.Name -notmatch '^[A-Z][A-Z0-9_]*$' -or [string]$property.Value -match "[`r`n`0]") { throw '非法构建环境' }
         $arguments += "$($property.Name)=$($property.Value)"
     }
-    $arguments += @('bash', './gradlew') + $Tasks + @('--offline', '--no-daemon', '--rerun-tasks', '--no-build-cache', '--no-configuration-cache', '--max-workers=1')
+    if ($is04) {
+        $arguments += @('/bin/sh', $buildEnvironment.gradleLauncher) + $Tasks + @('-Pandroid.builder.sdkDownload=false', '--offline', '--dependency-verification=strict', '--no-daemon', '--rerun-tasks', '--no-build-cache', '--no-configuration-cache', '--max-workers=1')
+    } else {
+        $arguments += @('bash', './gradlew') + $Tasks + @('--offline', '--no-daemon', '--rerun-tasks', '--no-build-cache', '--no-configuration-cache', '--max-workers=1')
+    }
     & wsl.exe @arguments
     if ($LASTEXITCODE -ne 0) { throw "Gradle 任务失败: $($Tasks -join ' ')" }
 }
@@ -172,20 +228,36 @@ function Test-ApkContainsText {
     } finally { $zip.Dispose() }
 }
 
+function Invoke-OwnedSdkTool {
+    param([ValidateSet('aapt2','apksigner')][string]$Name, [string[]]$ToolArguments)
+    $run = $WslSnapshot -replace '/snapshot$', ''
+    $arguments = @('-d','Ubuntu','--cd',"$WslSnapshot/github/mpv-android",'--exec','/usr/bin/env','-i')
+    foreach ($property in $buildEnvironment.environment.psobject.Properties) { $arguments += "$($property.Name)=$($property.Value)" }
+    $arguments += "$run/sdk/build-tools/36.0.0/$Name"
+    $arguments += $ToolArguments
+    $output = @(& wsl.exe @arguments 2>&1)
+    return [pscustomobject]@{output=$output;exitCode=$LASTEXITCODE}
+}
+
 function Get-SigningCertSha256 {
     param([Parameter(Mandatory = $true)][string]$Path)
-    $apksigner = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0/apksigner.bat'
-    if (-not (Test-Path -LiteralPath $apksigner)) {
-        $apksigner = (Get-ChildItem -LiteralPath (Join-Path $env:ANDROID_HOME 'build-tools') -Directory |
-            Sort-Object Name -Descending |
-            ForEach-Object { Join-Path $_.FullName 'apksigner.bat' } |
-            Where-Object { Test-Path -LiteralPath $_ } |
-            Select-Object -First 1)
+    if ($is04) {
+        $result = Invoke-OwnedSdkTool 'apksigner' @('verify','--print-certs',(Convert-ToWslPath $Path))
+        $output = @($result.output); $signExit = $result.exitCode
+    } else {
+        $apksigner = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0/apksigner.bat'
+        if (-not (Test-Path -LiteralPath $apksigner)) {
+            $apksigner = (Get-ChildItem -LiteralPath (Join-Path $env:ANDROID_HOME 'build-tools') -Directory |
+                Sort-Object Name -Descending |
+                ForEach-Object { Join-Path $_.FullName 'apksigner.bat' } |
+                Where-Object { Test-Path -LiteralPath $_ } |
+                Select-Object -First 1)
+        }
+        if ([string]::IsNullOrWhiteSpace($apksigner)) { throw '缺少 apksigner' }
+        Push-Location $stageRoot
+        try { $output = @(& $apksigner verify --print-certs $Path 2>&1); $signExit=$LASTEXITCODE }
+        finally { Pop-Location }
     }
-    if ([string]::IsNullOrWhiteSpace($apksigner)) { throw '缺少 apksigner' }
-    Push-Location $stageRoot
-    try { $output = @(& $apksigner verify --print-certs $Path 2>&1); $signExit=$LASTEXITCODE }
-    finally { Pop-Location }
     if ($signExit -ne 0) { throw "apksigner 失败: $Path" }
     $line = $output | Where-Object { $_ -match 'certificate SHA-256 digest:\s*([0-9A-Fa-f:]+)' } | Select-Object -First 1
     if ($null -eq $line) { throw "缺少 APK 证书 SHA-256: $Path" }
@@ -193,12 +265,142 @@ function Get-SigningCertSha256 {
     if ($certificate -cne $goldenCertificate) { throw 'APK 不是既有调试签名，禁止发布' }
     return $certificate
 }
+function Read-ApkIdentity([string]$Path, [switch]$TestApk) {
+    if ($is04) {
+        $result = Invoke-OwnedSdkTool 'aapt2' @('dump','badging',(Convert-ToWslPath $Path))
+        $output = @($result.output); $identityExit = $result.exitCode
+    } else {
+        $aapt = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0/aapt2.exe'
+        $output = @(& $aapt dump badging $Path 2>&1)
+        $identityExit = $LASTEXITCODE
+    }
+    if ($identityExit -ne 0) { throw '实际 APK AAPT 读取失败' }
+    $packages = @($output | Where-Object { $_ -match "^package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']*)'" })
+    if ($packages.Count -ne 1) { throw '实际 APK 包身份不唯一' }
+    $package = [regex]::Match([string]$packages[0], "^package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']*)'")
+    $code = [long]$package.Groups[2].Value
+    $debuggable = @($output | Where-Object { $_ -match '^application-debuggable(?:\s|$)' }).Count -eq 1
+    $abiLines = @($output | Where-Object { $_ -match '^native-code:' })
+    if ($abiLines.Count -gt 1) { throw '实际 APK ABI 声明不唯一' }
+    $abis = @(if ($abiLines.Count -eq 1) { [regex]::Matches([string]$abiLines[0], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value } })
+    if ($code -le 0 -or $code -gt 2100000000 -or @($abis | Where-Object { $_ -cne 'x86_64' }).Count -ne 0 -or $abis.Count -gt 1) { throw '实际 APK 版本或 ABI 无效' }
+    if ($TestApk) {
+        if ($Mode -cne 'QaSeam' -or $package.Groups[1].Value -cne 'is.xyz.mpv.test' -or -not $debuggable -or
+            @($output | Where-Object { $_ -match "^instrumentation: name='androidx.test.runner.AndroidJUnitRunner' targetPackage='is.xyz.mpv'" }).Count -ne 1) { throw '实际 test APK 包名/runner/target/角色不符' }
+    } elseif ($package.Groups[1].Value -cne 'is.xyz.mpv' -or $package.Groups[3].Value -cne '2026-10-25' -or
+        $code -notin @(4047,8047) -or $abis.Count -ne 1 -or $debuggable -ne ($Mode -ne 'ReleaseCheck')) { throw '实际 APK 包名/版本/日期/ABI/调试角色不符' }
+    return [pscustomobject]@{applicationId=$package.Groups[1].Value;versionCode=$code;versionName=$package.Groups[3].Value;debuggable=$debuggable;abis=$abis}
+}
 function Assert-TestApkTarget([string]$Path) {
-    $aapt = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0/aapt2.exe'
-    $output = @(& $aapt dump badging $Path 2>&1)
-    if ($LASTEXITCODE -ne 0 -or @($output | Where-Object { $_ -match "^package: name='is.xyz.mpv.test' " }).Count -ne 1 -or
-        @($output | Where-Object { $_ -match "^instrumentation: name='androidx.test.runner.AndroidJUnitRunner' targetPackage='is.xyz.mpv'" }).Count -ne 1) { throw '实际 test APK 包名/runner/target 不符' }
+    $null = Read-ApkIdentity $Path -TestApk
     return $true
+}
+
+function Assert-UnsignedApk([string]$Path) {
+    $zip = [IO.Compression.ZipFile]::OpenRead($Path)
+    try { if (@($zip.Entries | Where-Object { $_.FullName -match '^META-INF/.*\.(RSA|DSA|EC|SF)$' }).Count -ne 0) { throw 'ReleaseCheck 含 JAR 签名' } } finally { $zip.Dispose() }
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $length = [int][Math]::Min(65557,$stream.Length)
+        $tail = [byte[]]::new($length); $stream.Position = $stream.Length - $length; $stream.ReadExactly($tail)
+        $centralOffset = $null
+        for ($index=$length-22; $index -ge 0; $index--) {
+            if ([BitConverter]::ToUInt32($tail,$index) -eq 0x06054b50 -and $index+22+[BitConverter]::ToUInt16($tail,$index+20) -eq $length) {
+                $centralOffset = [long][BitConverter]::ToUInt32($tail,$index+16); break
+            }
+        }
+        if ($null -eq $centralOffset -or $centralOffset -lt 16 -or $centralOffset -gt $stream.Length) { throw 'ReleaseCheck ZIP 目录无效' }
+        $magic = [byte[]]::new(16); $stream.Position=$centralOffset-16; $stream.ReadExactly($magic)
+        if ([Text.Encoding]::ASCII.GetString($magic) -ceq 'APK Sig Block 42') { throw 'ReleaseCheck 含 APK 签名块' }
+    } finally { $stream.Dispose() }
+    if ($is04) {
+        $result = Invoke-OwnedSdkTool 'apksigner' @('verify','--print-certs',(Convert-ToWslPath $Path))
+        $output = @($result.output); $signExit = $result.exitCode
+    } else {
+        $apksigner = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0/apksigner.bat'
+        $output = @(& $apksigner verify --print-certs $Path 2>&1)
+        $signExit = $LASTEXITCODE
+    }
+    if ($signExit -eq 0 -or @($output | Where-Object { $_ -match 'certificate SHA-256 digest:' }).Count -ne 0) { throw 'ReleaseCheck 必须为 unsigned 检查件' }
+    return 'UNSIGNED_RELEASE_CHECK_ONLY'
+}
+
+function Get-ApkNativeInventory([string]$Path, [switch]$TestApk) {
+    $zip = [IO.Compression.ZipFile]::OpenRead($Path)
+    $records = @(); $expected = @{}
+    try {
+        $entries = @($zip.Entries | Where-Object { $_.FullName.StartsWith('lib/') -and $_.Name })
+        if (-not $TestApk -and $entries.Count -eq 0) { throw 'APK 缺 Native 库' }
+        if (@($entries | Where-Object { $_.FullName -cnotmatch '^lib/x86_64/[A-Za-z0-9_+.-]+\.so$' }).Count -ne 0 -or
+            @($entries | ForEach-Object { $_.FullName } | Sort-Object -Unique).Count -ne $entries.Count) { throw 'APK 含额外 ABI、非法或重复库路径' }
+        if ($entries.Count -eq 0) { return @() }
+        $directory = Join-Path $archiveVariantRoot ('apk-native-' + [Guid]::NewGuid().ToString('N'))
+        [IO.Directory]::CreateDirectory($directory) | Out-Null
+        foreach ($source in Get-ChildItem -LiteralPath (Join-Path $appRoot 'src/main/jniLibs/x86_64') -File -Filter '*.so') { $expected[$source.Name]=$source.FullName }
+        if ($Mode -eq 'QaSeam') { $expected['libplayer.so']=Join-Path $appRoot 'build/generated/archiveQaJniLibs/qa/x86_64/libplayer.so' }
+        foreach ($entry in $entries) {
+            $target = Join-Path $directory $entry.Name
+            $input = $entry.Open(); $output = [IO.File]::Open($target,'CreateNew','Write')
+            try { $input.CopyTo($output) } finally { $output.Dispose(); $input.Dispose() }
+            $stream = [IO.File]::OpenRead($target)
+            try { $header=[byte[]]::new(64); $stream.ReadExactly($header) } finally { $stream.Dispose() }
+            if ([Convert]::ToHexString([byte[]]$header[0..3]) -cne '7F454C46' -or $header[4] -ne 2 -or $header[5] -ne 1 -or
+                [BitConverter]::ToUInt16($header,16) -ne 3 -or [BitConverter]::ToUInt16($header,18) -ne 62) { throw "APK 库不是 x86_64 ELF64 共享库: $($entry.Name)" }
+            $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+            $bindings = @()
+            if ($expected.ContainsKey($entry.Name)) {
+                if ((Get-FileHash -LiteralPath $expected[$entry.Name] -Algorithm SHA256).Hash -cne $hash) { throw "APK 库与镜像不符: $($entry.Name)" }
+                $bindings = @($expected[$entry.Name])
+            } else {
+                throw "APK 库没有锁定镜像来源: $($entry.Name)"
+            }
+            $elf = @(& wsl.exe -d Ubuntu --exec /home/huang/build/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf --wide --dynamic (Convert-ToWslPath $target) 2>&1)
+            if ($LASTEXITCODE -ne 0) { throw "ELF 动态表读取失败: $($entry.Name)" }
+            [IO.File]::WriteAllLines("$target.readelf.txt", [string[]]$elf, [Text.UTF8Encoding]::new($false))
+            $needed = @($elf | ForEach-Object { if ($_ -match '\(NEEDED\).*\[([^\]]+)\]') { $Matches[1] } })
+            $sonames = @($elf | ForEach-Object { if ($_ -match '\(SONAME\).*\[([^\]]+)\]') { $Matches[1] } })
+            if ($sonames.Count -gt 1 -or ($sonames.Count -eq 1 -and $sonames[0] -cne $entry.Name)) { throw "ELF SONAME 与库名不符: $($entry.Name)" }
+            $records += [pscustomobject]@{path=$entry.FullName;name=$entry.Name;bytes=$entry.Length;sha256=$hash;sources=$bindings;soname=$sonames;needed=$needed}
+        }
+        if (-not $TestApk -and @($expected.Keys | Where-Object { $_ -cnotin $records.name }).Count -ne 0) { throw 'APK 缺镜像播放器依赖库' }
+        $platform = @('libandroid.so','libc.so','libdl.so','libEGL.so','libGLESv1_CM.so','libGLESv2.so','libGLESv3.so','libjnigraphics.so','liblog.so','libm.so','libmediandk.so','libOpenSLES.so','libvulkan.so','libz.so','libaaudio.so','libcamera2ndk.so','libnativewindow.so','libsync.so')
+        foreach ($record in $records) {
+            if (@($record.needed | Where-Object { $_ -cnotin $records.name -and $_ -cnotin $platform }).Count -ne 0) { throw "APK ELF 依赖未闭合: $($record.name)" }
+        }
+        return $records
+    } finally { $zip.Dispose() }
+}
+
+function Assert-NativeLinkBindings($Inventory) {
+    $lock = Get-Content -LiteralPath (Join-Path $packageRoot 'source-package-lock.json') -Raw | ConvertFrom-Json
+    $compatibility = 'NOT_REQUIRED'
+    foreach ($record in $Inventory) {
+        $prefix = '/home/huang/build/prefix-x86_64/lib/' + $record.name
+        $rows = @($lock.externalInputs | Where-Object { $_.path -ceq $prefix })
+        if ($rows.Count -eq 0) {
+            if ($record.name -cin @('libswscale.so','libavcodec.so','libmpv.so','libva.so','libva-drm.so','libdrm.so','libdrm_intel.so','libigdgmm.so')) { throw "缺实际链接库绑定: $($record.name)" }
+            continue
+        }
+        if ($rows.Count -ne 1) { throw '外部链接库绑定不唯一' }
+        if ($rows[0].sha256 -ieq $record.sha256) { continue }
+        $evidencePath = '/mnt/e/Qin/ai/redroid_player/docs/provenance/delivery-20261019/r0-local-artifact-review-sol61-xhigh.json'
+        $evidenceRows = @($lock.externalInputs | Where-Object { $_.path -ceq $evidencePath })
+        $evidenceFile = 'E:/Qin/ai/redroid_player/docs/provenance/delivery-20261019/r0-local-artifact-review-sol61-xhigh.json'
+        if ($record.name -cne 'libmpv.so' -or $evidenceRows.Count -ne 1 -or
+            $evidenceRows[0].sha256 -ine '779B63A9C1E2337EA1BA80C604CEE11D2DCF9BA4494AC28A7F1EA6DBF2C6DA4E' -or
+            (Get-FileHash -LiteralPath $evidenceFile -Algorithm SHA256).Hash -ine $evidenceRows[0].sha256) { throw '链接库与打包库不同且缺固定兼容证据' }
+        $evidence = (Get-Content -LiteralPath $evidenceFile -Raw | ConvertFrom-Json).prebuiltProvenanceDecision
+        if ($rows[0].sha256 -ine $evidence.linkInput.sha256 -or $record.sha256 -ine $evidence.runtimeInput.sha256) { throw '当前库不符原有限兼容证据' }
+        $compatibility = 'LEGACY_STATIC_COMPAT_ACCEPTED_SOURCE_NOT_PROVEN'
+    }
+    return $compatibility
+}
+
+function Invoke-InputLockGuard {
+    $moduleRoot = '/mnt/e/Qin/ai/redroid_player/' + $controlledRoot.relativeRoot
+    $guard = 'import sys; sys.dont_write_bytecode=True; sys.path.insert(0,"' + $moduleRoot + '"); from prepare_android_native_v1 import verify_inputs; verify_inputs()'
+    & wsl.exe -d Ubuntu --exec python3 -B -c $guard
+    if ($LASTEXITCODE -ne 0) { throw '共享源包/外部输入/镜像/不可变依赖守卫失败' }
 }
 
 function New-ApkOutputRecord {
@@ -207,9 +409,19 @@ function New-ApkOutputRecord {
         [Parameter(Mandatory = $true)]$Element
     )
     $path = Get-ElementPath $MetadataFile $Element
+    $identity = Read-ApkIdentity $path
+    $filters = @($Element.filters)
+    $expectedCode = if ($Element.type -ceq 'UNIVERSAL' -and $filters.Count -eq 0) { 8047 }
+        elseif ($Element.type -ceq 'ONE_OF_MANY' -and $filters.Count -eq 1 -and $filters[0].filterType -ceq 'ABI' -and $filters[0].value -ceq 'x86_64') { 4047 }
+        else { throw 'APK 输出角色或 ABI filter 不符' }
+    if ($identity.versionCode -ne $expectedCode -or [long]$Element.versionCode -ne $expectedCode) { throw '实际 APK 与输出版本身份不符' }
     $seamTokens = @('NASPLAYER_TEST_SEAMS', 'nasplayer_test_seam_sentinel', 'ArchiveQaControl', 'nativeArmMarkerTamper', 'arm_marker_tamper', 'before_recover')
     $hits = @($seamTokens | Where-Object { Test-ApkContainsText $path $_ })
     if ($Mode -ne 'QaSeam' -and $hits.Count -ne 0) { throw "普通 APK 含 QA 入口: $($hits -join ',')" }
+    if ($Mode -eq 'QaSeam' -and @('NASPLAYER_TEST_SEAMS','ArchiveQaControl','nativeArmMarkerTamper' | Where-Object { $_ -cnotin $hits }).Count -ne 0) { throw 'QA APK 缺真实 seam 入口' }
+    $inventory = @(Get-ApkNativeInventory $path)
+    $compatibility = Assert-NativeLinkBindings $inventory
+    $signing = if ($Mode -eq 'ReleaseCheck') { Assert-UnsignedApk $path } else { Get-SigningCertSha256 $path }
     [pscustomobject]@{
         outputType = [string]$Element.type
         apkFilters = @($Element.filters | ForEach-Object { "$($_.filterType)=$($_.value)" })
@@ -218,6 +430,10 @@ function New-ApkOutputRecord {
         apkNativeSha256 = Get-ApkNativeSha256 $path
         seamPresent = Test-ApkContainsText $path 'NASPLAYER_TEST_SEAMS'
         seamTokenHits = $hits
+        identity = $identity
+        nativeLibraryInventory = $inventory
+        nativeSourceStatus = $compatibility
+        signingIdentity = $signing
     }
 }
 
@@ -259,13 +475,16 @@ switch ($Mode) {
 
         $appMetadata = Read-OutputMetadata 'defaultQa' $false
         $testMetadata = Read-OutputMetadata 'defaultQaAndroidTest' $true
-        $appUniversal = Get-UniversalElement $appMetadata.Metadata
+        $null = Get-UniversalElement $appMetadata.Metadata
         $testElements = @($testMetadata.Metadata.elements | Where-Object { $_.type -eq 'SINGLE' })
         if ($testElements.Count -ne 1 -or @($testElements[0].filters).Count -ne 0) {
             throw 'QA androidTest APK 不是唯一无 filter 输出'
         }
-        $appRecord = New-ApkOutputRecord $appMetadata $appUniversal
+        $appRecords = @($appMetadata.Metadata.elements | ForEach-Object { New-ApkOutputRecord $appMetadata $_ })
+        $appRecord = $appRecords | Where-Object { $_.outputType -ceq 'UNIVERSAL' }
         $testPath = Get-ElementPath $testMetadata $testElements[0]
+        $testIdentity = Read-ApkIdentity $testPath -TestApk
+        $testNativeInventory = @(Get-ApkNativeInventory $testPath -TestApk)
         $manifest = [ordered]@{
             mode = 'QaSeam'
             seamPresent = $appRecord.seamPresent
@@ -278,13 +497,19 @@ switch ($Mode) {
             apkSha256 = $appRecord.apkSha256
             apkOutputType = $appRecord.outputType
             apkFilters = $appRecord.apkFilters
+            apkOutputs = $appRecords
+            apkIdentity = $appRecord.identity
+            nativeLibraryInventory = $appRecord.nativeLibraryInventory
+            nativeSourceStatus = $appRecord.nativeSourceStatus
             testApkPath = $testPath
             testApkSha256 = Get-ApkSha256 $testPath
             testApplicationId = 'is.xyz.mpv.test'
             targetPackage = 'is.xyz.mpv'
             testRunner = 'is.xyz.mpv.test/androidx.test.runner.AndroidJUnitRunner'
             testIdentityVerified = Assert-TestApkTarget $testPath
-            appSigningCertSha256 = Get-SigningCertSha256 $appRecord.apkPath
+            testApkIdentity = $testIdentity
+            testNativeLibraryInventory = $testNativeInventory
+            appSigningCertSha256 = $appRecord.signingIdentity
             testSigningCertSha256 = Get-SigningCertSha256 $testPath
         }
         Write-Manifest 'qa-seam' $manifest
@@ -296,8 +521,9 @@ switch ($Mode) {
         Invoke-Gradle @(':app:assembleDefaultDebug')
 
         $metadata = Read-OutputMetadata 'defaultDebug' $false
-        $universal = Get-UniversalElement $metadata.Metadata
-        $record = New-ApkOutputRecord $metadata $universal
+        $null = Get-UniversalElement $metadata.Metadata
+        $records = @($metadata.Metadata.elements | ForEach-Object { New-ApkOutputRecord $metadata $_ })
+        $record = $records | Where-Object { $_.outputType -ceq 'UNIVERSAL' }
         if ($record.seamPresent) { throw 'Candidate APK 含 Native seam' }
         $manifest = [ordered]@{
             mode = 'Candidate'
@@ -311,7 +537,11 @@ switch ($Mode) {
             apkSha256 = $record.apkSha256
             apkOutputType = $record.outputType
             apkFilters = $record.apkFilters
-            appSigningCertSha256 = Get-SigningCertSha256 $record.apkPath
+            apkOutputs = $records
+            apkIdentity = $record.identity
+            nativeLibraryInventory = $record.nativeLibraryInventory
+            nativeSourceStatus = $record.nativeSourceStatus
+            appSigningCertSha256 = $record.signingIdentity
         }
         Write-Manifest 'candidate' $manifest
     }
@@ -342,6 +572,10 @@ switch ($Mode) {
             apkPath = $universal.apkPath
             apkSha256 = $universal.apkSha256
             apkOutputs = $records
+            apkIdentity = $universal.identity
+            nativeLibraryInventory = $universal.nativeLibraryInventory
+            nativeSourceStatus = $universal.nativeSourceStatus
+            signingIdentity = 'UNSIGNED_RELEASE_CHECK_ONLY'
         }
         Write-Manifest 'release-check' $manifest
     }
@@ -599,7 +833,7 @@ function Publish-SuccessManifest($Manifest, [string]$Path, $Guard) {
 }
 $nativeBefore = @(Get-SourceNativeInventory)
 $firstFailure=$null; $guardFailure=$null
-try { Invoke-Mode } catch { $firstFailure=$_ }
+try { Invoke-InputLockGuard; Invoke-Mode } catch { $firstFailure=$_ }
 try {
     $nativeAfter = @(Get-SourceNativeInventory)
     $beforeByPath = @{}; foreach ($item in $nativeBefore) { $beforeByPath[$item.path]=$item }
@@ -619,6 +853,7 @@ try {
         if ((Get-Item -LiteralPath $file).Length -ne $row.bytes -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ine $row.sha256) { throw "最终源守卫失败: $($row.path)" }
     }
     Assert-BuildEnvironment $buildEnvironment $WslSnapshot $Mode $stageRoot
+    Invoke-InputLockGuard
 } catch { $guardFailure=$_ }
 if ($null -ne $firstFailure -or $null -ne $guardFailure) {
     [IO.Directory]::CreateDirectory($archiveVariantRoot) | Out-Null
@@ -627,6 +862,8 @@ if ($null -ne $firstFailure -or $null -ne $guardFailure) {
 }
 $pendingManifest['sourceManifestSha256']=$buildEnvironment.sourceManifestSha256
 $pendingManifest['packageSha256']=$buildEnvironment.packageSha256
+$pendingManifest['sourcePackageLockSha256']=$buildEnvironment.sourcePackageLockSha256
+$pendingManifest['packageRoot']=$buildEnvironment.packageRoot
 $pendingManifest['nativeEvidenceDirectory']=$nativeEvidenceDirectory
 Publish-SuccessManifest $pendingManifest $pendingManifestPath @{passed=$true;nativeInventoryPath=$guardPath;nativeInventorySha256=(Get-FileHash -LiteralPath $guardPath -Algorithm SHA256).Hash;sourceAndPackageUnchanged=$true}
 Write-Output "V19_VARIANT_MANIFEST=$pendingManifestPath"

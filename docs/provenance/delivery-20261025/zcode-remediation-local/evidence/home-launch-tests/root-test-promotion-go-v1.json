@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-HOME-TEST-PROMOTION-GO-20261025-V1",
+  "freeze": "C5-HOME-EXPLICIT-LAUNCH-20261025-f61c4c8-V1",
+  "previousWindowClosed": "URI full-qa-01 178类1263项全绿且所有后验通过，已关闭源窗。",
+  "allowed": "仅将已备草稿提升到HomeLocalLaunchBehaviorTest.kt与MPVActivityHomeLaunchBehaviorTest.kt，必要的同文件测试专用Shadow/fixture静态API小修；不改生产。",
+  "fileAllowlist": [
+    "github/mpv-android/app/src/test/java/is/xyz/mpv/home/HomeLocalLaunchBehaviorTest.kt",
+    "github/mpv-android/app/src/test/java/is/xyz/mpv/player/MPVActivityHomeLaunchBehaviorTest.kt"
+  ],
+  "parallelBoundary": "Native SourceRead Host输入仅main/jni、test/cpp、qa/jni、libmpv/include及固定归档夹具，两Home Java测试不在集合内。可分路径准备，不改Native输入或共享现有URI测试Shadow。",
+  "noHeavyYet": "当前全局重任务槽专属source_read_tests_sol61_medium_1025，严禁启动Gradle/JVM/APK/Native/设备；等Root另授Home RED执行Go。",
+  "validation": "轻量只读核现有Robolectric/API/注册生命周期；未知夹具条件如实列出，不计业务RED或PASS。",
+  "protected": "当前生产Home两个文件仍原样，外部偏好、SMB、URI删除修复及所有历史原件不改；不Git。"
+}

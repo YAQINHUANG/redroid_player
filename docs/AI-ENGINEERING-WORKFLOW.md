@@ -16,6 +16,8 @@
   限制通过处置与最终集成同一性证明，不改变项目硬门。
 - V7 (2026-08-25): 固化无人值守普通 Chat、精确 Project、Project 内新 Chat、Pro、发送监控、
   `GATED_CANDIDATE_SHA`、治理 Markdown 整改 Profile 与项目缺失阻断合同，不改变项目硬门。
+- V8 (2026-10-30): 将正式网页审核改为选择当前账号可用的最新 Pro 模型，并记录实际可观察的模型标签与档位。
+- V9 (2026-10-30): 明确范围内小问题按本地切片闭环，网页审核按阶段、集成和重大风险触发。
 
 ## 定位与文档职责
 
@@ -48,12 +50,13 @@ WEB_CODEX_MODE = FORBIDDEN
 WEB_DEEP_RESEARCH_MODE = FORBIDDEN
 WEB_TEMPORARY_CHAT = FORBIDDEN
 WEB_MODEL_OPTION = PRO
-WEB_MODEL_EXPECTED = GPT-5.6_SOL_PRO
+WEB_MODEL_EXPECTED = LATEST_AVAILABLE_PRO
 ```
 
-`WEB_MODEL_EXPECTED` 是 `Model Option = Pro` 的预期映射。Local Codex 是唯一主编排者，负责自动进入网页、选择
+每次正式网页交接都必须在当前账号可用模型菜单中选择最新的 Pro 模型，并记录实际可观察的模型标签和 `Pro` 档位；
+如果页面只显示 `Pro`，只记录该可观察档位，不推断底层模型代号。Local Codex 是唯一主编排者，负责自动进入网页、选择
 Project、创建项目内新 Chat、发送 Prompt、监控完整输出并作本地技术裁决；用户不需要复制 Prompt 或持续监控网页。
-自动化只在本文件授予的 P/X、Freeze、Preflight、审核、测试和项目硬门全部满足时继续。
+自动化只在本文件授予的 P/X、Freeze、审核、测试和项目硬门全部满足时继续；Relay Preflight 仅适用于实际网页交接。
 
 ### 受限治理 Markdown 整改 Profile
 
@@ -130,18 +133,18 @@ AUDIT_ONLY
 
 | 任务意图 | 自动判定与有效执行约束 |
 | --- | --- |
-| `PRODUCT_DELIVERY_WITH_WRITE_OUTCOME → TASK_INTENT = PRODUCT_DELIVERY` | 功能、Bug 修复、产品改进、“完成当前软件”、“审核并修复”或“检查后整改”等包含实现、修复、运行或交付结果的任务使用。自动进入流程 C：C0～C4 是发现与技术设计期，C5 Freeze 后在无更严格限制时自动切换连续工作模式。用户无需理解或指定工作模式。 |
+| `PRODUCT_DELIVERY_WITH_WRITE_OUTCOME → TASK_INTENT = PRODUCT_DELIVERY` | 功能、Bug 修复、产品改进、“完成当前软件”、“审核并修复”或“检查后整改”等包含实现、修复、运行或交付结果的任务使用。已有冻结范围 `X` 覆盖的任务直接复用 `X` 并继续当前阶段；没有可复用 `X` 的新范围才经 C0～C4 发现与设计，并在 C5 Freeze 后切换连续工作模式。用户无需理解或指定工作模式。 |
 | `AUDIT_ONLY → TASK_INTENT = AUDIT_OR_GOVERNANCE` | 最终交付物仅为报告、计划或审核结论，且没有实现、修复或交付要求的文档、流程、架构、计划、代码审核和其他治理元任务使用。默认保持审核后提交模式。 |
 | `TASK_INTENT = EXPLICIT_MODE_OVERRIDE` | 用户明确要求只读、不得修改、只审核、改完先看或禁止 Git 时使用。它优先施加更严格限制；即使同时存在产品目标，也不得自动放宽。只有最终产品语义确实无法判定时才询问用户。 |
 
 ### Product Intent Envelope P
 
-`TASK_INTENT = PRODUCT_DELIVERY` 在 C0 直接建立 `Product Intent Envelope P`，其
-`Freeze reference = pending`。`P` 仅允许：
+没有可复用范围 `X` 的 `TASK_INTENT = PRODUCT_DELIVERY` 在 C0 建立 `Product Intent Envelope P`，其
+`Freeze reference = pending`。已有冻结 `X` 覆盖的工作直接复用 `X`，不为范围内小问题新建 `P`。`P` 仅允许：
 
 - C1 的真实基线和只读 GitHub、源码、文档、测试证据读取。
-- C2 的 Web A 设计、C3 的 Web B 独立设计审核、C4 的 Local 可实施性审核与技术裁决。
-- 经 Relay Preflight 和 Prompt 去重后的 C2/C3 自动网页 Prompt。
+- 阶段级审核触发时的 C2 Web A 设计、C3 Web B 独立设计审核，以及 C4 的 Local 可实施性审核与技术裁决。
+- 经 Relay Preflight 和 Prompt 去重后的阶段级 C2/C3 自动网页 Prompt。
 
 `P` 不允许修改代码、测试、配置、依赖或其他实现，不能创建 Issue、commit 或 push，也不能写入数据、设备、
 SMB/NAS。它不是范围 `X`，不得被网页意见、历史计划或未提交内容升级为实现授权。
@@ -263,6 +266,10 @@ FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION
 Issue 拆分、分支/PR、commit/push，及按风险决定是否再次调用 Web B 或 Web C；它不得扩大范围 `X`、越过三级
 Freeze、独立审核、测试、证据、项目 Overlay 或本文件的停止规则。
 
+范围 `X` 内的小 Bug、局部功能切片、测试工具整改和针对性回归，复用当前 Freeze、范围与阶段，由本地独立计划/代码审核
+和相关测试闭环；不为单个问题或切片新建 `P`、追加逐项审批或逐项网页审核。网页审核集中在阶段完成或集成；新三级风险、
+重大架构/安全问题和冻结契约变化仍执行相应阶段审查。超出 `X` 的新范围不得按小修处理。
+
 #### 外环 1：审核现状
 
 - 锁定 Git 基线，分类脏工作区。
@@ -294,7 +301,9 @@ Freeze、独立审核、测试、证据、项目 Overlay 或本文件的停止�
 | ⑦ 整改、重测、真实文档同步 | 未提交内容不得写成已交付；历史证据不得升级为当前 PASS。 |
 | ⑧ 本地验收与 Git | 完成白名单、`git diff --check`、验证和本地验收后，才按逐项授权或范围 `X` 内已启用的完整交付委托执行 `commit → push GitHub`。 |
 
-当前阶段退出条件未满足时，继续外环 3 的下一已批准切片；退出条件满足后进入外环 4。
+每个 Slice 的独立计划审核、代码审核和测试均在本地完成。小 Bug、局部功能切片、测试工具整改和针对性回归不逐问题或
+逐 Slice 触发网页审核；达到阶段完成或集成门时，按阶段聚合对应审核。当前阶段退出条件未满足时，继续外环 3 的下一已批准
+切片；退出条件满足后进入外环 4。
 
 #### 外环 4：阶段切换门
 
@@ -359,16 +368,16 @@ Freeze、独立审核、测试、证据、项目 Overlay 或本文件的停止�
 它在 C0～C4 处理产品发现和技术设计，在 C5 后对已冻结范围 `X` 的完整软件交付负责：
 
 ```text
-C0  用户需求接入（产品语言，建立 Product Intent Envelope P）
+C0  新范围需求接入（产品语言，建立 P；已在现有 X 内的工作直接复用 X）
 → C1  Codex 建立真实项目基线
-→ C2  Web A 需求、架构和阶段方案设计
-→ C3  Web B 独立对抗审核
+→ C2  Web A 需求、架构和阶段方案设计（阶段级触发时）
+→ C3  Web B 独立对抗审核（阶段级触发时）
 → C4  Codex 本地可实施性审核与技术裁决
 → C5  Requirements / Architecture / Plan Freeze，建立范围 X 并自动切换连续模式
 → C6  GitHub Issue / Slice 建立
 → C7  Codex 本地开发、测试、独立审核和整改
-→ C8  按工作模式执行 commit → push → PR，产生 Review SHA
-→ C9  Web B Code Review（Baseline SHA → Review SHA）
+→ C8  按授权执行范围内 Git；阶段交付时取聚合后的 Review SHA
+→ 阶段交付或集成触发时 C9 Web B 阶段级 Code Review（Baseline SHA → 阶段 Review SHA；不逐问题或逐 Slice）
    ├─ PASS → C11 Web A 阶段验收
    ├─ CHANGES_REQUIRED → C10 Codex 验证 Finding、整改、重测、push，产生 Fix SHA
    │                    → Web B Fix Review（Review SHA → Fix SHA）
@@ -384,20 +393,21 @@ C11 → C12（必要时）Web C Release Gate（仅正式 Release 或规定高风
     → C15 Final Integration Gate → merge / tag / release / Issue Close
 ```
 
-审核后提交模式在 C7 完成报告后停止，只有用户随后明确批准才进入 C8。`P` 仅可推进 C1～C4，并可在 C2/C3 经
-Preflight 自动发送网页 Prompt；C6 及之后的实现、Git 或网页动作必须已有 `X`、常设授权、Freeze 和 Preflight。
-连续模式仅可在范围 `X` 内由常设授权推进 C8；C8 的 GitHub 操作仍必须完成所有既定门禁。C5 缺失、C4 为
-`REVISE`/冲突/外部阻断，C9 未形成完整 `WEB_B_CODE_REVIEW`，或 C10 的 Fix Review 未输出当前 Fix SHA 的 `PASS` 时，
-不得进入后续验收、Integration、merge 或关闭。
+审核后提交模式在 C7 完成报告后停止，只有用户随后明确批准才进入 C8。`P` 仅可推进 C1～C4，并可在阶段级审核触发时
+经 Preflight 自动发送 C2/C3 网页 Prompt；C6 及之后的本地实现与 Git 必须已有 `X`、常设授权、Freeze 并通过各自既定门禁；
+只有实际网页交接才需要 Relay Preflight。连续模式仅可在范围 `X` 内由常设授权推进 C8；C8 的 GitHub 操作仍必须完成所有既定门禁。C5 缺失、C4 为
+`REVISE`/冲突/外部阻断，或触发阶段级网页审核后 C9/C10 的结论未通过时，不得进入后续验收、Integration、merge 或关闭。
 
-`Review SHA` 是 C8 首次提交并推送后用于首次 Web B 代码审核的主仓 SHA；`Fix SHA` 仅能是针对
-`WEB_B_CODE_REVIEW: CHANGES_REQUIRED` 产生、重测并推送后的后继 SHA。C9 只能审核 `Baseline SHA → Review SHA`；
+`Review SHA` 是阶段内已批准 Slice 完成本地闭环后，由 C8 标记并推送、供阶段级 Web B 代码审核的聚合主仓 SHA；
+`Fix SHA` 仅能是针对 `WEB_B_CODE_REVIEW: CHANGES_REQUIRED` 产生、重测并推送后的后继 SHA。C9 只审核一次聚合后的
+`Baseline SHA → Review SHA`，不按 issue 或 Slice 重复请求；
 C10 的 Web B Fix Review 必须审核当前 `Fix SHA`。首次实现 SHA 不得称为 Fix SHA，旧 SHA 的审核结论不得复用到新提交。
 C9 为 `PASS` 时可直接进入 C11，`CHANGES_REQUIRED` 时才进入 C10，`BLOCKED` 时停止。
 
 ### GATED_CANDIDATE_SHA
 
-`GATED_CANDIDATE_SHA` 是 C11、C12、C12.5、C13、C14 和 C15 共同绑定的唯一候选 SHA：
+阶段级网页审核、Release 或集成需要产生候选时，`GATED_CANDIDATE_SHA` 是 C11、C12、C12.5、C13、C14 和 C15
+共同绑定的唯一候选 SHA：
 
 ```text
 C9 WEB_B_CODE_REVIEW: PASS
@@ -417,8 +427,9 @@ C10 WEB_B_FIX_REVIEW: PASS
 重新请求 Web B Fix Review；只有 Web B 重新输出 `WEB_B_FIX_REVIEW: PASS` 才能进入 C11。`FAIL` 同样留在 C10，
 `BLOCKED` 必须停止。Local Codex 不得自行把 `CONDITIONAL_PASS` 升级为 `PASS`。
 
-C11 的 `WEB_A_STAGE_ACCEPTANCE` 是范围 `X` 的最终技术验收，不是用户产品验收。C11 后任何代码、配置、依赖或构建
-变化都会使该结论失效，必须先重新执行适用的 Web B Review，再重新取得 C11 的当前有效结论。C15 只能引用当前有效的
+C11 的 `WEB_A_STAGE_ACCEPTANCE` 是当前阶段或范围 `X` 的最终技术验收，不是用户产品验收；同一阶段只对聚合后的结果验收，
+不对每个问题或 Slice 单独验收。C11 后任何代码、配置、依赖或构建变化都会使该结论失效；若该阶段需要网页审核，必须先
+重新执行适用的 Web B Review，再重新取得 C11 的当前有效结论。C15 只能引用当前有效的
 `WEB_A_STAGE_ACCEPTANCE: PASS`，或按已声明条件实际满足且未掩盖硬门的允许带限制通过类结论；不得使用其他未定义的
 Web A 验收名称。
 
@@ -429,8 +440,8 @@ Web A 验收名称。
 
 | 角色 | 固定 Project | 职责 |
 | --- | --- | --- |
-| Web A | `redroid_player-Web-A` | 需求技术化、现状分析、A/B/C 方案、阶段计划、Slice、主审核和范围 `X` 的最终技术验收。 |
-| Web B | `redroid_player-Web-B` | 独立架构/计划/代码/Finding/Fix/测试对抗审核，主动尝试推翻 Web A 与 Local Codex 结论；不参加 Web A 的第一版方案设计。 |
+| Web A | `redroid_player-Web-A` | 需求技术化、现状分析、A/B/C 方案、阶段计划、阶段主审核和范围 `X` 的最终技术验收。 |
+| Web B | `redroid_player-Web-B` | 独立架构/计划/阶段代码/Finding/Fix/测试对抗审核，主动尝试推翻 Web A 与 Local Codex 结论；不参加 Web A 的第一版方案设计，不逐问题或逐 Slice 审核。 |
 | Web C | `redroid_player-Web-C` | 仅处理 A/B 严重分歧、三级架构争议、数据/安全/隐私争议、高风险 Migration、正式 Release 或最终交付复核。 |
 
 Web B 必须重点攻击：用户媒体误删、canonical path/symlink/跨根访问、SMB session/lock/generation、stale
@@ -438,9 +449,9 @@ callback、JNI 生命周期、ANR/死锁、播放队列与 mpv 状态竞态、�
 干扰主播放器、双指缩放期间的 seek/解码/SMB I/O、Activity/process recreation，以及 mock 测试掩盖 Native
 行为。
 
-所有网页交接均以 [AI 浏览器中继合同](AI-BROWSER-RELAY.md) 为准：只允许 ChatGPT 网页版普通 Chat、可观察的
-`Model Option = Pro`、正确账号、无额度或 fallback 提示。`Pro` 映射到预期 `GPT-5.6 Sol Pro`；如果网页只显示
-`Pro` 而未显示底层完整标签，可记录映射后继续，不得因此永久阻断。Pro 不可选、模型选择器不明确或发生 fallback
+所有网页交接均以 [AI 浏览器中继合同](AI-BROWSER-RELAY.md) 为准：只允许 ChatGPT 网页版普通 Chat、正确账号、无额度或
+fallback 提示。每次都须在当前账号可用模型菜单中确认并选择最新的 Pro 模型，记录实际可观察的模型标签和 `Pro` 档位；
+如果网页只显示 `Pro`，只记录该档位，不推断底层代号。模型菜单或最新 Pro 选择不明确、Pro 不可选或发生 fallback
 时，输出 `【网页交接条件阻断】` 或 `【模型条件阻断】`，不得静默降级。
 
 ## 风险等级与 Git 权限
@@ -516,9 +527,12 @@ Required 问题必须整改并复核；审核不以历史测试或开发者口�
 → ⑨ 独立 Local 代码审核
 → ⑩ 整改和重测
 → ⑪ 本地验收
-→ ⑫ 按工作模式移交 C8 产生 Review SHA
-→ ⑬ 在 C9 对 Review SHA 执行 Web B Code Review
+→ ⑫ 按工作模式完成本地 Slice 闭环
 ```
+
+小 Bug、局部功能切片、测试工具整改和针对性回归均按此本地闭环执行，不需为每个问题或 Slice 新建 `P`、追加逐项审批
+或单独请求 C2/C3/C9/C10/C11。阶段内 Slice 完成后继续本地闭环；到阶段完成或集成门时，再对聚合结果执行适用的 C8～C11
+阶段审核。新三级风险、重大架构/安全问题或冻结契约变化仍须在实施前完成相应审查。
 
 L2/L3 任务不得由同一上下文完成设计、实施和唯一审核。可用时使用独立 Agent/Subagent；不可用时必须显式
 切换为独立审核上下文，并记录该限制。网页审核不能替代本地独立审核，Host、Mock 或历史 APK 也不能替代
@@ -526,7 +540,11 @@ Native、Runtime 或设备事实。
 
 ## 正式 Finding 与 GitHub Issue 生命周期
 
-正式问题流转固定为：
+问题先由 Local Codex 只读核实、整理证据并判定是否在当前范围 `X` 内。范围内的小 Bug、局部功能切片、测试工具整改
+和针对性回归，直接使用 C7 的本地独立计划/代码审核及相关测试；不逐问题触发网页 Finding、Code 或 Fix Review。
+超出范围 `X`、出现新三级风险或涉及重大架构、安全、冻结契约变化时，按相应阶段审查与 Freeze 门处理。
+
+需要阶段或集成网页审核时，问题与 Slice 聚合后的正式流转为：
 
 ```text
 Web A 主审核
@@ -538,8 +556,8 @@ Web A 主审核
 → Local Codex 整改
 → 本地独立代码审核
 → 测试 / Runtime / 设备验证
-→ C8 commit → push → PR，产生 Review SHA
-→ C9 Web B Code Review
+→ 阶段完成后 C8 commit → push → PR，产生 Review SHA
+→ C9 Web B 阶段级 Code Review（一次审核聚合后的阶段结果）
 → C10 整改、Fix SHA 与 Web B Fix Review
 → C11 `WEB_A_STAGE_ACCEPTANCE`
 → C12 Web C Release Gate
@@ -784,7 +802,7 @@ Fix/Review SHA 和当前验收合同所对应的 Issue；不得批量关闭范�
   `FULL_DELIVERY_DELEGATION`、范围 `X`、
   外环 1→5、内环①→⑧、阶段切换门、外环 5 总验收、风险、项目进度事实源、Overlay、历史资料、
   Review SHA/Fix SHA、Integration Gate、GitHub Issue/PR/merge/Close 与项目红线结果。
-- 浏览器中继的普通 Chat、Pro/预期模型、Project-only memory、会话/Prompt Hash、完成检测、fallback fail-closed
+- 浏览器中继的普通 Chat、最新可用 Pro 选择及实际模型标签/档位记录、Project-only memory、会话/Prompt Hash、完成检测、fallback fail-closed
   与重试上限状态；Expected/Observed Project、项目内新 Chat、发送状态和 `GATED_CANDIDATE_SHA`。
 - Markdownlint、链接检查、治理合同、CodeGraph、`git check-ignore .ai/test`、`git diff --check`、
   `git diff --cached --check`、业务测试、外部阻断和剩余风险；治理 Markdown Profile 还必须明确业务、Native、

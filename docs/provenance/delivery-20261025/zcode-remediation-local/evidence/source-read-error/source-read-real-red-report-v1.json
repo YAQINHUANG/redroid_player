@@ -1,0 +1,63 @@
+{
+  "next": "停止；由Root判断同因后另授High最小生产修复，不运行full/设备/后续",
+  "testWriterReleased": true,
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED",
+  "retry": false,
+  "productionSha256": "ab061a9fc349da4a5aa16964557a8eb6f8160e804f39e76d39503c52ab932fe8",
+  "productionChanged": false,
+  "executionHelper": "run_source_read_red_v2.py",
+  "testedScope": "仅普通F-Z01 ZIP initial-source inspect SDK Open首个pread NETWORK7实际返回103；不外推RAR/extract/中后段READ",
+  "counts": {
+    "formatPass": 32,
+    "authPass": 12,
+    "openCancelPass": 4,
+    "hostPass": [],
+    "cjkPass": true,
+    "sourceReadPass": 0,
+    "sourceReadInjections": 1
+  },
+  "sourceReadRemaining": "其余7例FIRST_ERROR_STOP/NOT_RUN",
+  "packageBinding": {
+    "sourceFiles": 1341,
+    "sourceBytes": 17104182,
+    "sourceManifestSha256": "16475b18d7ea8427f9f58fbde21ade0f3e8e63398f0cd002bda99f7213c55c12",
+    "packageSha256": "60c069643dd48f6e0daae171881fb5d5dc30031d4c6237a8e18724cbef086d72",
+    "testSourceLockSha256": "aae1767168d47cc7e13223239d9fbb72fcc3f1098229be9b2068594e175ecd4e"
+  },
+  "outerToolCommand": "wsl.exe -d Ubuntu -- python3 -B -u /mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/source-read-error/run_source_read_red_v2.py",
+  "heavyOwnerReleased": true,
+  "evidenceRoot": "source-read-red-02",
+  "schemaVersion": 1,
+  "outerToolExit": 1,
+  "terminal": {
+    "outerExitCode": 1,
+    "rawHostChildExitCode": 1,
+    "firstError": "SOURCE_READ_CASE id=SOURCE-READ-ZIP-INSPECT status=FAIL code=103 expected=7 first_error=7 fired=1 source_opens=1 source_stats=3 offset=33251 actual=0 mutations=0 handles=0",
+    "guardError": null,
+    "recordError": null,
+    "finalGuardsPassed": true,
+    "classification": "REAL_SOURCE_READ_RED_PENDING_ROOT_ADJUDICATION",
+    "elapsedSeconds": 179.92270731925964,
+    "run": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-red-02",
+    "snapshot": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-red-02/snapshot",
+    "retry": false
+  },
+  "status": "REAL_RED_AWAITING_ROOT_ADJUDICATION",
+  "injection": {
+    "actual": 0,
+    "cancelAfterError": false,
+    "observedCode": 103,
+    "fired": 1,
+    "handle": 6,
+    "handlesAfter": 0,
+    "operationToken": 41177,
+    "mutations": 0,
+    "sourceStats": 3,
+    "requested": 131072,
+    "sourceOpens": 1,
+    "offset": 33251,
+    "firstError": 7
+  },
+  "recordId": "SOURCE-READ-REAL-RED-FIRST-ERROR-20261025-V1",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED"
+}

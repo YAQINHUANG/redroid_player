@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-SOURCE-READ-TEST-PROMOTION-GO-20261025-V1",
+  "freeze": "C5-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1",
+  "scope": "X-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1",
+  "windowClosed": true,
+  "previousWindow": "Local URI full-qa-01：178类1263项全绿、所有输入后验通过，当前无heavy。",
+  "reviews": ["source-read-test-draft-independent-review-v1.json：CPP静态可接纳", "source-read-test-draft-independent-review-v2.json：runner增量0C/0R，9控制通过"],
+  "testWriter": "source_read_tests_sol61_medium_1025",
+  "productionSha256": "ab061a9fc349da4a5aa16964557a8eb6f8160e804f39e76d39503c52ab932fe8",
+  "testBeforeSha256": "1a7cde2cbb60d4b647f5a3f1fb49540858794f513f62c88a7a6c9c7566ab80a7",
+  "proposedTestSha256": "b112ec1fa56c2626bf414116189dca5d0725b17df7af46753611056f9cc55f18",
+  "runnerV2Sha256": "fe1976fdc821b1d0e41e7167702df5d816b4037787f9c7242ef8d69c8e5dde0b",
+  "allowed": [
+    "精确提升已审CPP proposed文件至原archive_inspect_test.cpp，不增删其他代码。",
+    "提升已审v2 runner到source-read-error/run_source_read_red_v2.py，新建源锁source-read-test-source-lock-v1.json。",
+    "明确停止测试源写入并报告绑定，Root随后写执行Go。"
+  ],
+  "notYetAuthorized": "本条不启动Host、不改生产；执行需Root另写root-source-read-red-execution-go-v1.json。",
+  "parallelBoundary": "新Host输入仅main/jni、test/cpp、qa/jni、libmpv/include及固定归档夹具；Java/Home独立测试准备不在其输入中，可在Root明确授权后分路径推进。全局仍单heavy。",
+  "preserved": "原32/12/CJK/OpenCancel4/RAW/17及期待、安全断言不改；设备/NAS/Git禁写。"
+}

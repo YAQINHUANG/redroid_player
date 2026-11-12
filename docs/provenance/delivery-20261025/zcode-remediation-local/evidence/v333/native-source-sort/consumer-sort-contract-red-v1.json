@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "status": "REAL_HELPER_SORT_CONTRACT_RED",
+  "consumerHelper": "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/prepare_android_native_v1.py",
+  "consumerSha256": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21",
+  "actualConsumerAssert": "assert paths == sorted(set(paths)) == [row['path'] for row in rows]",
+  "consumerResults": [
+    {
+      "case": "actual-native-directory",
+      "kind": "actual-producer",
+      "accepted": false,
+      "expectedAccepted": true,
+      "trace": "Traceback (most recent call last):\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/run_sort_consumer_v1.py\", line 17, in <module>\n    exec(actual_assert,{},dict(paths=paths,rows=[{'path':p} for p in paths]));accepted=True\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/prepare_android_native_v1.py\", line 118, in <module>\n    assert paths == sorted(set(paths)) == [row['path'] for row in rows]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+      "firstDiff": {
+        "index": 44,
+        "expected": "github/mpv-android/app/src/main/jni/thumbnail.cpp",
+        "actual": "github/mpv-android/app/src/main/jni/thumbnail_cancel_state.h"
+      }
+    },
+    {
+      "case": "actual-native-directory",
+      "kind": "ordinal-positive-control",
+      "accepted": true,
+      "expectedAccepted": true,
+      "trace": null,
+      "firstDiff": null
+    },
+    {
+      "case": "case-chinese-punctuation",
+      "kind": "actual-producer",
+      "accepted": false,
+      "expectedAccepted": true,
+      "trace": "Traceback (most recent call last):\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/run_sort_consumer_v1.py\", line 17, in <module>\n    exec(actual_assert,{},dict(paths=paths,rows=[{'path':p} for p in paths]));accepted=True\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/prepare_android_native_v1.py\", line 118, in <module>\n    assert paths == sorted(set(paths)) == [row['path'] for row in rows]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+      "firstDiff": {
+        "index": 0,
+        "expected": "A.mkv",
+        "actual": "_a.mkv"
+      }
+    },
+    {
+      "case": "case-chinese-punctuation",
+      "kind": "ordinal-positive-control",
+      "accepted": true,
+      "expectedAccepted": true,
+      "trace": null,
+      "firstDiff": null
+    }
+  ],
+  "zipGuardResults": [
+    {
+      "case": "actual-native-directory",
+      "zip": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/actual-native-directory-producer-catalog-shuffled.zip",
+      "variant": "producer-catalog-shuffled",
+      "accepted": true,
+      "memberCount": 48,
+      "error": null,
+      "catalogCount": 48,
+      "expectedAccepted": true,
+      "passed": true
+    },
+    {
+      "case": "actual-native-directory",
+      "zip": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/actual-native-directory-ordinal-catalog-shuffled.zip",
+      "variant": "ordinal-catalog-shuffled",
+      "accepted": false,
+      "memberCount": 48,
+      "error": "源包成员与唯一清单不符",
+      "catalogCount": 48,
+      "expectedAccepted": true,
+      "passed": false
+    },
+    {
+      "case": "actual-native-directory",
+      "zip": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/actual-native-directory-duplicate-member.zip",
+      "variant": "duplicate-member",
+      "accepted": false,
+      "memberCount": 49,
+      "error": "源包成员与唯一清单不符",
+      "catalogCount": 48,
+      "expectedAccepted": false,
+      "passed": true
+    },
+    {
+      "case": "case-chinese-punctuation",
+      "zip": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/case-chinese-punctuation-producer-catalog-shuffled.zip",
+      "variant": "producer-catalog-shuffled",
+      "accepted": true,
+      "memberCount": 7,
+      "error": null,
+      "catalogCount": 7,
+      "expectedAccepted": true,
+      "passed": true
+    },
+    {
+      "case": "case-chinese-punctuation",
+      "zip": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/case-chinese-punctuation-ordinal-catalog-shuffled.zip",
+      "variant": "ordinal-catalog-shuffled",
+      "accepted": false,
+      "memberCount": 8,
+      "error": "源包成员与唯一清单不符",
+      "catalogCount": 8,
+      "expectedAccepted": true,
+      "passed": false
+    },
+    {
+      "case": "case-chinese-punctuation",
+      "zip": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/case-chinese-punctuation-duplicate-member.zip",
+      "variant": "duplicate-member",
+      "accepted": false,
+      "memberCount": 9,
+      "error": "源包成员与唯一清单不符",
+      "catalogCount": 8,
+      "expectedAccepted": false,
+      "passed": true
+    }
+  ],
+  "counts": {
+    "checks": 10,
+    "failures": 4
+  },
+  "productionAndHelpersChanged": false,
+  "heavyBuild": false,
+  "fullSourcePackage": false,
+  "exitCode": 1,
+  "scope": "执行实际producer AST语句及consumer原排序assert；真实轻量ZIP乱序/重复成员由原ZIP guard处理；只证明catalog契约。"
+}

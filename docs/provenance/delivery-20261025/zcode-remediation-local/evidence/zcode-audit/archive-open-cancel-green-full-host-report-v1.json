@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-25T05:41:18.6510804Z",
+  "status": "PASS_TARGETED_AND_FULL_HOST_ONLY_GUARDS_PASSED",
+  "runId": "open-cancel-green-01",
+  "baselineHead": "f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+  "productionSha256": "ab061a9fc349da4a5aa16964557a8eb6f8160e804f39e76d39503c52ab932fe8",
+  "testSha256": "1a7cde2cbb60d4b647f5a3f1fb49540858794f513f62c88a7a6c9c7566ab80a7",
+  "runnerSha256": "b3bdbfb0d2601e8d481d39676fcabaf86abcaaad172184afb0255823855dc289",
+  "targeted": {
+    "status": "PASS_HOST_ONLY",
+    "exitCode": 0,
+    "firstError": null,
+    "counts": {
+      "formatPass": 32,
+      "authPass": 12,
+      "openCancelPass": 4,
+      "hostPass": [
+        "archive_inspect"
+      ],
+      "cjkPass": true
+    },
+    "complete": true,
+    "failures": [],
+    "retry": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED"
+  },
+  "full": {
+    "status": "PASS_HOST_ONLY",
+    "exitCode": 0,
+    "firstError": null,
+    "counts": {
+      "formatPass": 32,
+      "authPass": 12,
+      "openCancelPass": 4,
+      "hostPass": [
+        "archive_smb_io",
+        "archive_transaction",
+        "archive_volume_transaction",
+        "smb_directory_handle_guard",
+        "smb_root_path_guard",
+        "smb_trash_delete",
+        "thumbnail_cancel_state",
+        "smb_stream_generation_session",
+        "thumbnail_headless_native_cancel",
+        "archive_recovery_marker",
+        "archive_qa_seam",
+        "smb_error_mapping",
+        "smb_text_codec",
+        "smb_text_file",
+        "archive_compress",
+        "archive_inspect",
+        "archive_password_security"
+      ],
+      "cjkPass": true
+    },
+    "complete": true,
+    "failures": [],
+    "retry": false,
+    "GATED_CANDIDATE_SHA": "NOT_CREATED"
+  },
+  "targetedRawExit": {
+    "exitCode": 0,
+    "elapsedSeconds": 33.63023114204407,
+    "startEpoch": 1792906739.1875858,
+    "endEpoch": 1792906772.8178186
+  },
+  "fullRawExit": {
+    "exitCode": 0,
+    "elapsedSeconds": 69.54071569442749,
+    "startEpoch": 1792906774.1536186,
+    "endEpoch": 1792906843.6943355
+  },
+  "helperOuterExit": 0,
+  "totalElapsedSeconds": 205.8402042388916,
+  "sourceBinding": {
+    "sourceFiles": 1341,
+    "sourceBytes": 17093943,
+    "sourceManifestSha256": "918746714699688d4ac3f14f71e503841e73f1ea019ae4d4c9d2af420d055d8e",
+    "packageSha256": "efc460920bcd9ea23ab30a0dbffc05526dea6343e96bd232f1448ace8482adc1",
+    "testSourceLockSha256": "b5af3451cf4c264bb326e1a480a7a8cd5e2c0a2b6e40815f776a41b10c864ce2"
+  },
+  "guards": {
+    "sameLockedSnapshot": true,
+    "mirrorSourceUnchanged": true,
+    "originalSourceUnchanged": true,
+    "currentProdAndTestMatchAdmission": true,
+    "resourceSnapshots": [
+      "resource-before.json",
+      "resource-at-execution.json",
+      "targeted-resource.json",
+      "full-resource.json"
+    ],
+    "serialHeavy": true
+  },
+  "newCaseEvidence": [
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-ZIP-INSPECT status=START",
+    "OPEN_CANCEL_INJECTION token=41169 offset=33251 requested=131072 actual=1 source_opens=1 fired=1",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-ZIP-INSPECT status=PASS code=12 expected=12 fired=1",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-ZIP-EXTRACT status=START",
+    "OPEN_CANCEL_INJECTION token=41171 offset=33251 requested=131072 actual=1 source_opens=1 fired=1",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-ZIP-EXTRACT status=PASS code=12 expected=12 fired=1",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-RAR5-INSPECT status=START",
+    "OPEN_CANCEL_INJECTION token=41173 offset=0 requested=7 actual=1 source_opens=1 fired=1",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-RAR5-INSPECT status=PASS code=12 expected=12 fired=1",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-RAR5-EXTRACT status=START",
+    "OPEN_CANCEL_INJECTION token=41175 offset=0 requested=7 actual=1 source_opens=1 fired=1",
+    "OPEN_CANCEL_CASE id=OPEN-CANCEL-RAR5-EXTRACT status=PASS code=12 expected=12 fired=1",
+    "OPEN_CANCEL_MATRIX status=PASS cases=4 passed=4"
+  ],
+  "trackedDiffPaths": [
+    "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+    "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp"
+  ],
+  "oldEvidencePreserved": [
+    "open-cancel-red-01",
+    "open-cancel-red-02"
+  ],
+  "retry": false,
+  "notRun": [
+    "Android Native",
+    "Gradle/JVM/APK",
+    "device/NAS/SMB writes",
+    "Git mutation",
+    "Activity test"
+  ],
+  "boundary": "Host ASan/UBSan/assert定向与完整17段门通过；不代表Android链接/ABI/typedJNI、QA/Candidate、设备、RC或最终软件验收",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

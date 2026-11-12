@@ -1,0 +1,75 @@
+{
+  "recordId": "ANDROID-NATIVE-SOURCE-SORT-INDEPENDENT-FINDING-REVIEW-20261025-V1",
+  "author": "zcode_player_core_review_sol61_xhigh_1025",
+  "status": "CHANGES_REQUIRED_CONFIRMED_COMPARATOR_COUNTEREXAMPLE_REAL_HELPER_RED_PENDING",
+  "scope": "只读增量审核封包路径排序与 prepare 输入合同；不重复三 Mode 全设计，不修改 helper、生产、测试、正式文档，不运行构建或设备操作。Core 因果 RED 计划暂停保留。",
+  "findingCounts": {"Critical": 0, "Required": 1, "Optional": 0},
+  "inputs": [
+    {"path": "tmp/data/delivery-20261025/android-native-rebind/package_android_source_v1.ps1", "sha256": "856a046d829a43cfa5699271f1a5081ce666552c3cd4847b56dd8899150c02cc"},
+    {"path": "tmp/data/delivery-20261025/android-native-rebind/prepare_android_native_v1.py", "sha256": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21"},
+    {"path": "tmp/data/delivery-20261025/android-native-rebind/root-source-sort-probe-v1.json", "role": "Root 原始只读反例；本审核另外在真实 JNI 文件名目录独立复现"}
+  ],
+  "findings": [
+    {
+      "id": "NATIVE-PACKAGE-SORT-R01",
+      "severity": "Required",
+      "title": "封包清单的文化排序不满足 prepare 的确定性排序合同",
+      "locations": [
+        {"path": "tmp/data/delivery-20261025/android-native-rebind/package_android_source_v1.ps1", "line": 66, "expression": "$paths = @($paths | Sort-Object -Unique)"},
+        {"path": "tmp/data/delivery-20261025/android-native-rebind/package_android_source_v1.ps1", "line": 80, "expression": "$zip.Entries.FullName | Sort-Object"},
+        {"path": "tmp/data/delivery-20261025/android-native-rebind/prepare_android_native_v1.py", "line": 118, "expression": "assert paths == sorted(set(paths)) == [row['path'] for row in rows]"}
+      ],
+      "cause": "PowerShell Sort-Object 默认使用文化排序，且原 -Unique 没有显式指定精确字符串比较。Python sorted(set(paths)) 按字符串码点排序并精确去重。真实 ASCII 文件名中的点号和下划线已经足以令两种次序不同，与文件内容、SDK、Native 编译或设备无关。",
+      "effect": "producer 按文化次序生成 source-paths、rows 和 ZIP，又以同一文化次序自检，故内部比较可以通过；即使 package/manifest/hash 完全匹配，prepare.verify_inputs 仍会在第118行拒绝此清单，三 Mode 共用封包不能进入准备。仅改第66行还会让第80行继续用旧次序比较，导致 producer 自身拒绝，因此两处必须一起修。",
+      "independentObservation": {
+        "kind": "轻量只读目录与比较器探针，未调用真实封包或 prepare",
+        "currentCulture": "zh-CN",
+        "directory": "github/mpv-android/app/src/main/jni",
+        "files": 48,
+        "cultureUniqueCount": 48,
+        "ordinalUniqueCount": 48,
+        "mismatchPositions": 4,
+        "firstMismatchZeroBasedIndex": 44,
+        "cultureSuffixOrder": ["thumbnail_cancel_state.h", "thumbnail_headless.cpp", "thumbnail_rgba_copy.h", "thumbnail.cpp"],
+        "ordinalSuffixOrder": ["thumbnail.cpp", "thumbnail_cancel_state.h", "thumbnail_headless.cpp", "thumbnail_rgba_copy.h"],
+        "zipArrayControl": {"input": ["b", "a", "a"], "ordinalSorted": ["a", "a", "b"], "countPreserved": 3}
+      },
+      "counterEvidenceAndLimits": [
+        "真实48项的两个结果均保留48项，本次已证实失败来自次序，不声称现有目录已发生文件丢失。",
+        "原有单输入 fixture 不产生排序差异，既有 helper GREEN 不能覆盖这条反例；此前身份环境用例替代 verify_inputs 也不能证明本合同通过。",
+        "Root 探针与本审核相符，但均未执行真实封包→prepare 链；实际 helper RED 当前待 Medium，不能把预测拒绝记为已经运行失败。",
+        "Ordinal 修法针对当前清单合同；最终以真实输出通过未修改的 Python 谓词为准，不作任意 Unicode 名称的跨运行时等价承诺。"
+      ],
+      "minimumFix": [
+        "仅 producer 第66行附近将已收集路径交给带 StringComparer.Ordinal 的 SortedSet[string]，再形成字符串数组供 Get-SourceRows、JSON、ZIP 和后验共用。只对源路径目录去重，不改大小写、不做 Unicode 或路径别名归一化。",
+        "仅 producer 第80行附近将 ZIP Entries.FullName 复制为 string[]，用 Array.Sort 与 StringComparer.Ordinal 排序，再执行原成员/顺序比较。必须保留数组数量与重复成员，禁止 ZIP 列表复用 SortedSet 或任何去重操作。",
+        "prepare 第118行以及 path/hash/源前后/链接/CreateNew/封包 GO 等守卫原样保留；不改 SDK、其余 helpers、构建参数、签名或三 Mode 目录。"
+      ]
+    }
+  ],
+  "requiredBehaviorValidation": [
+    {
+      "case": "真实 producer 控制 RED 与 consumer 拒绝定位",
+      "method": "复用现有隔离 helper 夹具，仅重定位固定 root/out 到项目 tmp 的独立目录；保留真实枚举、排序、写 JSON、建 ZIP 代码。构造含上述 thumbnail 点号/下划线组合的多项文件名，记录旧 helper 原始身份、命令与输出。使用真实 prepare.verify_inputs，不替代第118行或重写 producer 输出；仅允许现有隔离路径和外部环境边界。",
+      "expect": "旧 producer 产出的 paths/rows 同序但不等于 Python sorted(set(paths))；真实 verify_inputs 精确到第118行拒绝。缺 GO、根目录不符、hash 未绑定、缺 fixture 文件或导入错误均不算此 RED。记录真实原始退出及业务断言，不运行 SDK/NDK/Gradle。"
+    },
+    {
+      "case": "两处最小修正 GREEN",
+      "method": "相同多文件夹具对修正 helper 重新封包，不复用或覆盖旧失败输出。读取实际 source-paths、rows、ZIP 名称与 binding，按真实 consumer 顺序/hash 合同检查；先证明第118行通过，再通过隔离边界下的完整 verify_inputs。",
+      "expect": "paths 精确等于 Python sorted(set(paths)) 和 row.path；实际 ZIP 成员排序后逐项及数量相同；源前后、CreateNew、链接拒绝、hash 绑定与原 helper 控制用例保持。可加入中文、空格及标点现有合法文件名，但不得仅 source.contains 或复写一套排序算法宣称真实 helper GREEN。"
+    },
+    {
+      "case": "ZIP 重复成员与漏/多成员反例",
+      "method": "在隔离夹具中向真实成员核验路径分别提供重复条目、遗漏条目、额外条目，并保留正常对照。若使用注入，只替代读出的 ZIP 成员来源，执行修后原核验语句，不在测试中另写等价检查代签。",
+      "expect": "三种异常均拒绝；重复条目须以原数量保留到比较处，不能先去重变成通过。正常多文件 ZIP 通过。"
+    }
+  ],
+  "governance": {
+    "classification": "已冻 Android Native 重绑构建范围内发现的 producer/consumer 不兼容修正，不引入新产品需求、协议或第三方改动",
+    "implementationAuthority": "本审核不授执行；由 Root 依现有窗口与 writer 分工准入，Medium 先真实控制 RED，再由指定 writer 做两处最小修正、独审和 GREEN",
+    "newPackageBinding": "修正后 helper 与 source-paths/manifest/ZIP 会改变，后续正式封包按现有规则重新绑定真实摘要，不覆盖旧证据或沿用旧锁。不得放宽 consumer 为旧排序让路。",
+    "notRun": ["真实封包控制 RED/GREEN", "真实 prepare", "三 Mode Native/APK 构建", "设备", "Core 因果 RED 实现或执行"],
+    "gitMutation": false,
+    "finalDeliveryClaim": false
+  }
+}

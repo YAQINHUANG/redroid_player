@@ -1,0 +1,44 @@
+{
+  "createdUtc": "2026-10-25T05:45:46.348266+00:00",
+  "status": "GO_LOCAL_URI_CONTROL_AND_RED_ONLY",
+  "parent": "local-c4-c5-c7-remediation-go-v1.json",
+  "freeze": "C5-LOCAL-DELETE-HISTORY-URI-20261025-f61c4c8-V1",
+  "sourcePackage": {
+    "sourceFiles": 2158,
+    "sourceBytes": 168742027,
+    "manifestSha256": "410bb2c9e1bba3cae0e1669e1d56e6d4f1aec7f03d1be6a2ed5c992681ad5e4b",
+    "packageSha256": "f59679a45d89ad664f8614f7bf09d9e7456936709cd97a65b30fc7f74085d9d4",
+    "excluded": [
+      "github/mpv-android/app/src/main/obj"
+    ],
+    "allCurrentSource": true
+  },
+  "lock": "local-uri-tests/prepared-test-source-lock-v1.json",
+  "runId": "resolve-red-01",
+  "selectors": [
+    "is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.rawAbsolutePath_resolvesRealFileAndKeepsPlaybackIdentity",
+    "is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.fileUri_specialCharactersKeepOneDecodeAndOriginalFile"
+  ],
+  "command": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "--",
+    "python3",
+    "-u",
+    "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/zcode-audit/local-uri-tests/launch_local_uri_jvm_v1.py",
+    "resolve-red-01",
+    "is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.rawAbsolutePath_resolvesRealFileAndKeepsPlaybackIdentity",
+    "is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.fileUri_specialCharactersKeepOneDecodeAndOriginalFile"
+  ],
+  "sourceWindow": "全部2158输入只读到原source+mirror后验结束，High不得改生产/Home/构建脚本/Gradle，Luna不得改正式Progress",
+  "singleHeavy": "Native Host已终态；调用现有新launch资源/单heavy门，无其它Java/构建；Win/WSL各>=4GiB D>=10GiB，低于门不执行",
+  "classification": "真实resolve raw路径断言为RED，file URI正控制用于排除初始化/Shadow故障；编译/JNI/夹具失败仅记准备失败，首错停不盲重试",
+  "after": "保存真实JUnit XML、method identity、命令/exit/trace、原/镜像完整输入后验；补After原包不改；仅明确业务RED后Root另给High生产GO",
+  "notAuthorized": [
+    "源码修复",
+    "设备/NAS/安装",
+    "修改旧测试或断言",
+    "Git操作"
+  ]
+}

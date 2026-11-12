@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "CORE-S1-BASELINE-DRAFT-INDEPENDENT-REVIEW-20261025-V2",
+  "reviewer": "zcode_player_core_review_sol61_xhigh_1025",
+  "authorExternal": true,
+  "status": "PASS_INCREMENTAL_STATIC_PREPARATION_ONLY_0R",
+  "scope": "仅复核V1唯一R01的16行修正，不重开已审原run/RunFailure、C协议或Core设计。",
+  "bindings": {
+    "wrapperPath": "tmp/data/delivery-20261025/core-s1-resume/run_baseline_trace_draft.py",
+    "wrapperBytes": 6910,
+    "wrapperSha256": "6d2cf2efeef87f027b9fbb47ab332fc463b68f8929c7e37f7ddbeddd6cb2bc3a",
+    "oldWrapperSha256": "31fa4d7964747c6b9630c1e714a6250baf1706047aa2b676c4b678ac36f140d6",
+    "unchangedC": "9905ac0fdd1c970132774dc674eaec77cead1166f4c0ab12fa88f5d4d7dc6fab",
+    "unchangedRunner": "6bb287eea17f65ea9e9b3dac3d35297f2292ec02dc5223c29ec197f6cb032e41",
+    "revisionRecord": "wrapper-r01-revision-v2.json",
+    "diff": "wrapper-r01-diff-v2.patch"
+  },
+  "counts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "C": [],
+  "R": [],
+  "O": [],
+  "r01Closure": {
+    "status": "CLOSED_STATIC_RUNTIME_ENV_EVIDENCE_PENDING",
+    "locations": "run_baseline_trace_draft.py:82-97",
+    "pathBoundary": "output及祖先no_links，resolve父目录精确等于tests并处于固定ROOT下；output/tmp用mkdir(exist_ok=false)新建，再检查no_links、父目录精确等于output及ROOT归属，不覆盖已有目录或放宽runId。",
+    "actualChildEnv": "TMPDIR/TMP/TEMP均绑定同一个output/tmp，compile和baseline-trace两次helper.run均使用此同一env对象；新增位置在任何编译/运行前。落实既有C5 owned临时环境要求。",
+    "recordAndSecrets": "child-environment.json用原write_new的x模式记录实际传给helper.run的五项必要映射，仅TMPDIR/TMP/TEMP/LD_LIBRARY_PATH/LC_ALL；未dump全部继承环境或秘密，也未冒称已执行子进程探针。",
+    "exactDelta": "独立在内存移除这16行，重算UTF-8摘要精确还原已审旧31fa4d79…140d6；除此无差分。当前C与原runner摘要也均与V1相同。"
+  },
+  "carriedForward": "V1其余静态结论继续：严格baseline选择、默认全部协议断言保留、固定草稿/库/GO绑定、新输出不覆盖、原自己进程组清退及100/30/65预算未改；无库重建或第三方/正式源写入。0只表示PREPARATION_ONLY，77与未知新command都不是业务RED。",
+  "rootNextGate": "Root须新C4/执行GO并绑定本wrapper新6d2c…bc3a摘要；旧handoff模板与V1报告不覆盖，新代码会拒绝旧摘要GO。须等Home重任务结束、源窗/单heavy及资源门通过后才运行准备。",
+  "notRun": ["wrapper import/inspect", "C编译/链接", "Core queue/AF/AR/teardown运行", "子进程环境探针", "新业务机制RED/GREEN", "设备/NAS/Git"],
+  "acceptance": "仅R01增量静态0C/0R/0O，可交Root安排准备执行。是否实际编译成功、轨迹可达、清退完成均未验证，不签业务或交付PASS。",
+  "performed": "只读修正/差分/旧审绑定并在内存核逆向摘要，仅写新review JSON；未改源码/正式资产或占用heavy。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

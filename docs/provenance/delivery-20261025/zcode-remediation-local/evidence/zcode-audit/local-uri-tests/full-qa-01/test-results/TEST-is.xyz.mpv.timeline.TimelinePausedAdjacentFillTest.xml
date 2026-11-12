@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:27:40.152Z" hostname="PC-Qin" time="0.353">
+  <properties/>
+  <testcase name="scrub_abandonsPausedFillWithoutExtraRestoreSeek" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.021"/>
+  <testcase name="playing_doesNotDispatchPausedFillSeek" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.028"/>
+  <testcase name="pausedFill_ignoresTimePos_keepsFrozenPlayheadUntilRestore" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.027"/>
+  <testcase name="pausedDetail_emptyNeighbors_dispatchesSeekGrabCachesAndRestores" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.042"/>
+  <testcase name="pausedMini_emptyNeighbors_dispatchesSeekGrabCachesAndRestores" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.068"/>
+  <testcase name="densityGesture_doesNotDispatchPausedFillSeek" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.028"/>
+  <testcase name="pausedFill_seekTargetsAllEmptyVisiblePlusRestore_whenPlayheadCached" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.045"/>
+  <testcase name="quiesceMediaAccess_blocksQueuedPausedFillFreezeGrab" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.028"/>
+  <testcase name="onHostPauseChanged_mini_schedulesPausedFill" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.035"/>
+  <testcase name="mainGrabStillAbsentFromClasspath" classname="is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

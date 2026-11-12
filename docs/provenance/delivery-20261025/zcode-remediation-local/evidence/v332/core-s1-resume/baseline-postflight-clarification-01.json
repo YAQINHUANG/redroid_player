@@ -1,0 +1,10 @@
+{
+  "recordId": "BASELINE-POSTFLIGHT-CLARIFICATION-20261025-01",
+  "status": "OWN_CHILDREN_TERMINATED_HEAVY_RELEASED",
+  "corrects": "baseline-postflight-01.json:ownedChildProcesses文字中no ... timeout过宽",
+  "fact": "原raw ps里存在Android只读尺寸测量timeout45s/python3（pgid12），不是本次子进程；无本次baseline wrapper/core-test/compiler，原compile14/baseline19均exit0且OWN_GROUP_GONE_REAPED。",
+  "action": "保原raw与原记录，不中止不干涉另一只读inventory，不重跑Core。",
+  "heavyLease": "RELEASED",
+  "businessRED": "NOT_RUN",
+  "businessGREEN": "NOT_RUN"
+}

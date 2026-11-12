@@ -1,0 +1,24 @@
+{
+  "status": "REAL_SOURCE_READ_RED_PENDING_ROOT_ADJUDICATION",
+  "exitCode": 1,
+  "firstError": "SOURCE_READ_CASE id=SOURCE-READ-ZIP-INSPECT status=FAIL code=103 expected=7 first_error=7 fired=1 source_opens=1 source_stats=3 offset=33251 actual=0 mutations=0 handles=0",
+  "counts": {
+    "formatPass": 32,
+    "authPass": 12,
+    "openCancelPass": 4,
+    "hostPass": [],
+    "cjkPass": true,
+    "sourceReadPass": 0,
+    "sourceReadInjections": 1
+  },
+  "complete": false,
+  "failures": [
+    "SOURCE_READ_CASE id=SOURCE-READ-ZIP-INSPECT status=FAIL code=103 expected=7 first_error=7 fired=1 source_opens=1 source_stats=3 offset=33251 actual=0 mutations=0 handles=0",
+    "SOURCE_READ_MATRIX status=FAIL_FIRST_ERROR cases=8 passed=0"
+  ],
+  "retry": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "finalGuardsPassed": true,
+  "guardError": null,
+  "rawHostChildExitCode": 1
+}

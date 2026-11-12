@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "stage": "PREPARATION_NO_HEAVY",
+  "stage": "PRODUCTION_DRAFT_NOT_BUILT_NOT_TESTED",
   "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
   "firstPartyWriteNow": [
     "build_assets/mpv_seek_completion/seek-completion-v1.patch",
@@ -174,14 +174,14 @@
     },
     {
       "path": "build_assets/mpv_seek_completion/seek-completion-v1.patch",
-      "bytes": 13718,
-      "sha256": "4eb6a1e1760d9f1d63713c43d61b355810863b1578a64cd51625056d0c7abf14"
+      "bytes": 85530,
+      "sha256": "38e12c685a6acc5fcd0771eb0ce411439b2a2a8f72f7260fe4923db9e3072810"
     }
   ],
-  "patchState": "PREPARATION_TEST_ONLY_NO_NEW_COMMAND_OR_SETTLEMENT",
+  "patchState": "PRODUCTION_COMMAND_OWNER_FINITE_ROOTS_TAIL_SEAL_DRAFT_NOT_COMPILED_OR_TESTED",
   "ownedRoots": {
-    "windows": "E:/Qin/ai/redroid_player/tmp/data/seek-completion-build/core-s1-20261023-05/host",
-    "wsl": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host"
+    "windows": "E:/Qin/ai/redroid_player/tmp/data/seek-completion-build/core-s1-20261023-09/host",
+    "wsl": "/mnt/e-meta/Qin/ai/redroid_player/tmp/data/seek-completion-build/core-s1-20261023-09/host"
   },
   "ownedExistingAnchorRelative": "tmp/data",
   "ownedExistingAnchorAbsolute": "E:\\Qin\\ai\\redroid_player\\tmp\\data",
@@ -315,16 +315,18 @@
       "T <pts> <flags>\\n = gate timeout/broken transport; fixture failure, never completion"
     ],
     "release": "send one byte R within 5000ms after D; missing release continues original seek and reports T",
-    "limits": "PREPARATION, two clients must share one actual core; queue observation is not a completion protocol. No synthetic restart, completion, owned IDs or counters."
+    "limits": "原Q/P/D/E仅真实调用观察，不授owner或结清；生产结果须原请求12字段和真实有限根。demux门5000ms不变。"
   },
   "notRun": [
-    "configure",
-    "compile",
-    "link",
-    "dependency-materialization",
-    "core-harness",
-    "business-RED",
-    "new-command-implementation",
+    "new-06-export",
+    "new-06-patch-apply",
+    "new-06-dependency-materialization",
+    "new-06-configure",
+    "new-06-compile",
+    "new-06-link",
+    "production-core-behavior-all-groups",
+    "required-matrix-missing-interleavings",
+    "ASan-UBSan",
     "Android-integration"
   ],
   "gitBlobSource12": [
@@ -453,9 +455,34 @@
       "path": "tmp/data/delivery-20261023/seek-completion-design/core-s1-preparation-independent-review-v2.json",
       "bytes": 11155,
       "sha256": "f6e6b631e6f15078d3e57ffd4a43eafc27d39c66d535d7615e78a1ec939d4621"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/core-s1-resume/root-c7-production-write-go-v1.json",
+      "bytes": 3788,
+      "sha256": "3a9c37db51685f1c8fae5c274b805a4d8e37bc348f39f8ddad481f7c5ec1afd0"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/core-s1-resume/production-implementation-handoff-v1.json",
+      "bytes": 20335,
+      "sha256": "4c33b5d5f0cf03525f42ea4b4a86f48b512c6fefb5a5a54c4d8ae8bf5c7e064c"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/core-s1-resume/production-handoff-independent-review-v1.json",
+      "bytes": 7709,
+      "sha256": "870d98224fec6dc31d1ec2213cb893d795e5ba5df783c49367a9a22bb17b29a0"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/core-s1-resume/causal-business-red-independent-review-v1.json",
+      "bytes": 6044,
+      "sha256": "f7e11c9a5858bd988339e743c005a2bb3886f31e150f20135e4f21a3f19f8b36"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/core-s1-resume/production-before-implementation-01/manifest.json",
+      "bytes": 1994,
+      "sha256": "b863ad8366cb408c833edc6826fdfc063f5dee8b1cabd67d57e1d91b0d26da05"
     }
   ],
-  "wslExistingAnchor": "/home/huang/build/redroid_player-delivery-20261018-01",
+  "wslExistingAnchor": "/mnt/e-meta/Qin/ai/redroid_player/tmp/data",
   "gitTimeoutSeconds": {
     "revParse": 30,
     "archive": 120
@@ -557,7 +584,7 @@
     "goRecordFields": {
       "status": "GO_CORE_S1_HEAVY",
       "freezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
-      "ownedRoot": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host",
+      "ownedRoot": "/mnt/e-meta/Qin/ai/redroid_player/tmp/data/seek-completion-build/core-s1-20261023-09/host",
       "allowedActions": "动作名数组",
       "expiresUtc": "带时区UTC ISO时间，仅启动时检查"
     },
@@ -571,7 +598,7 @@
     "voId": "test-only checked allocation event sequence, unique in this process; C/Z lifetime, not coreLoadGeneration; exhausted zero emits T fixture failure",
     "resetCut": "actual original current_frame_id after forget_frames inside vo_seek_reset; S request, B captured merged batch under lock; R/r retain original local batch cut",
     "frameTuple": "actual frame_id plus resetCut captured at vo_queue_frame and copied by original vo_frame_ref; local snapshot captured under original lock, never dereference driver-owned frame after draw",
-    "ownerIncarnation": "baseline has no owned mechanism: both 0, never infer B from target or latest request",
+    "ownerIncarnation": "生产first-queue/reset及原局部引用使用真实owner/incarnation；ordinary恒0，不按目标推断。",
     "phases": {
       "C": "actual VO allocation observation",
       "Z": "actual VO deallocation observation",
@@ -601,7 +628,196 @@
     },
     "arm": "send exactly AF for next eligible queued-origin frame, or AR for next original reset call; peek leaves other arm queued; one active arm at a time",
     "release": "send exactly one R within 2000ms after phase with flags256; T is PREPARATION failure; original driver call still runs",
-    "limits": "render_frame draw/flip only; do_redraw/repeat/driver retained refs are not proven retired. Q/L/f are not command completion. MSG_DONTWAIT trace loss is fixture failure. No new command, physical-settled flag, production owner or counter seeds."
+    "limits": "AF/AR各2000ms；原调用仍执行。flags4只证明既定局部引用移交，不证明driver保留引用、HWC或显示已退。VO trace本身不是命令reply。"
   },
-  "counterBoundaryPreparation": "NOT_READY_NO_SEED_OR_NEW_PRODUCTION_COUNTERS"
+  "counterBoundaryPreparation": "TEST_ONLY_NASPLAYER_SEEK_TEST_COUNTERS_CHECKED_ONCE_BEFORE_FIRST_START_FILE_NOT_RUN",
+  "productionInputs": [
+    {
+      "path": "build_assets/mpv_seek_completion/materialize_and_build.py",
+      "bytes": 91289,
+      "sha256": "9e5abd4e7a5f92661505c540c3370b7bc2922917010fcb869788274c5bf99cfe"
+    },
+    {
+      "path": "build_assets/mpv_seek_completion/run_core_behavior_tests.py",
+      "bytes": 53683,
+      "sha256": "0269c915fc86ef4313db8fc1b71d7f3e907cfe97369b0c00746ba7762c1b5ae8"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/mpv_seek_completion_core_test.c",
+      "bytes": 133080,
+      "sha256": "34d349b4327c2c36a3b6ee7d9a3b0b1f3f38b2592afa7ee46c60607a91e366ba"
+    }
+  ],
+  "coreTestGate": {
+    "macro": "NASPLAYER_SEEK_COMPLETION_TESTS",
+    "environment": "NASPLAYER_SEEK_TEST_CORE_FD",
+    "transport": "inherited AF_UNIX SOCK_SEQPACKET fd>=3",
+    "packet": "phase operation incarnation revision load\\n",
+    "phases": {
+      "R": "abort已注册，callback安装前",
+      "H": "callback安装后，原client.lock closing握手前",
+      "S": "真实tail seal前",
+      "C": "记录摘除/清ctx/撤callback后，原complete前",
+      "q": "首owned队列真实defer，尚未执行incarnation=0",
+      "d": "原client.lock内destroying=true后，数值全0只观察",
+      "s": "原指定client abort扫描返回后，数值全0只观察",
+      "T": "2秒门超时或协议错误，不是业务结果"
+    },
+    "arm": "A+R/H/S/C两字节；单字节R在2000ms内release；无arm仍观察实际到点",
+    "counterSeed": "NASPLAYER_SEEK_TEST_COUNTERS=operation:revision:load:incarnation，首次真实START_FILE前一次checked读取；generation随后真实+1",
+    "defer": "NASPLAYER_SEEK_TEST_DEFER_OWNED=1仅首owned执行可响应defer；普通C真实覆盖自然解除，或G加原API唤醒释放；不改ordinary排队行为"
+  },
+  "productionDraftBoundary": {
+    "status": "IMPLEMENTATION_DRAFT_ONLY_NOT_ACCEPTED",
+    "formalTestCExists": false,
+    "testSource": "唯一生产临时C，待Root明确交接后才原字节升级正式C",
+    "oldSourceLockSha256": "0c6a5c6d81be157f9a055c2c7f967f07e90df908fca438cea012b8a2a10ebc5b",
+    "old05LibrarySha256": "149c2c6fb327afc668ac68e8d8fb6966f28a4493963fcd97c04fdd51a3865752",
+    "requiredMatrix": "全部未执行；测试草稿账本中的缺口仍为硬门，不能以本锁/源码宣称GREEN"
+  },
+  "negativeZeroRepair": {
+    "supplementReference": "C4-CORE06-FIXED-NEGATIVE-ZERO-REPAIR-20261025-V1",
+    "status": "WORKFLOW_DRAFT_NOT_EXECUTED_OR_BEHAVIOR_PASS",
+    "inputs": [
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/root-negative-zero-repair-c4-freeze-v1.json",
+        "bytes": 2304,
+        "sha256": "39b609da39307b048680b892b9a12d563551a76a4872b826377a47eec93520a2"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/negative-zero-fix-plan-independent-review-v1.json",
+        "bytes": 11550,
+        "sha256": "eab461460178f226c2b8d1777e070f1c2f6af3844d3ee8692b5e1001c26fc0a8"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/negative-zero-code-review-v1.json",
+        "bytes": 2734,
+        "sha256": "6f78ef8f08f58c2c06109e27e3db24dea552f54e64fde453dabec56e0e7824d4"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/negative-zero-command-delta-v1.patch",
+        "bytes": 960,
+        "sha256": "971f9c8b90835b15c091417016eec0fed6481a55a850f2acfe0a3b1aeeaed28d"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/production-before-negative-zero-fix-01/source-lock-v1.json",
+        "bytes": 32180,
+        "sha256": "152839b4541cc844a0dfd696fae8f539964dbaad8ae65861196f0c39dc7f3690"
+      }
+    ],
+    "action": "repair-negative-zero",
+    "parentSourceLockSha256": "152839b4541cc844a0dfd696fae8f539964dbaad8ae65861196f0c39dc7f3690",
+    "parentBuildReceiptSha256": "0fe5a4190b7fc075208d4cff735d55b6f126a52fee69ae8c1f11d4cd578b9164",
+    "parentSourcesReceiptSha256": "54da22346c0bc44f48567a667779e7d8109544a7431b0b6043409a8a22c18e49",
+    "parentLibrarySha256": "4f2c3fcafaa752244836b811b81143fe67e8b6e1b46b64b81981aff002044546",
+    "oldCommandSha256": "884754a76b69ef06ff066292e7e423bdf0418a957eb4c084088bae3f7096b18e",
+    "newCommandSha256": "79e5993fa575b8a407072332ca3a2ce8118581e5c6e5de71fe02eb88bea38b63",
+    "newSourcesReceipt": "logs/materialized-sources-negative-zero-v1.json",
+    "newBuildReceipt": "logs/build-receipt-negative-zero-v1.json",
+    "oldArtifactsArchive": "logs/negative-zero-before-repair-01",
+    "limits": "固定900总秒/600编译/120安装；原build与prepare守卫不变；只mpv增量，不重跑六依赖；新库行为另需Root GO。"
+  },
+  "audioHandshakeRepair": {
+    "supplementReference": "C4-CORE06-FIXED-AUDIO-HANDSHAKE-REPAIR-20261026-V1",
+    "status": "WORKFLOW_DRAFT_NOT_EXECUTED_OR_BEHAVIOR_PASS",
+    "inputs": [
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/root-audio-handshake-repair-c4-freeze-v1.json",
+        "bytes": 2662,
+        "sha256": "68e3f875ed6b6e50ac5023ed04a102be7a463b816c4caa65786f667c11d0655e"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/audio-handshake-fix-plan-review-v1.json",
+        "bytes": 10090,
+        "sha256": "36e506a2d49e970b389a71e760f7a47083661f7e2a776c72fe330d6ecc80b666"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/audio-handshake-code-review-v1.json",
+        "bytes": 2796,
+        "sha256": "d99484f6dddf276194c7fa5f8193e090a36b8a0f92bbd5243f018560f3004b4f"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/audio-handshake-command-delta-v1.patch",
+        "bytes": 1249,
+        "sha256": "925feea6ac6af2adda6194f8ff3b99c08b2d21fa4f6e5cb2d62715df6843a8cd"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/test-before-load-fixture-fix-01/source-lock-v1.json",
+        "bytes": 34507,
+        "sha256": "958d88670f3364e954ce18b47030d1500d598782ae9a4dbccb741ddd69e82cea"
+      },
+      {
+        "path": "tmp/data/delivery-20261025/core-s1-resume/production-before-audio-handshake-fix-01/source-lock-v1.json",
+        "bytes": 35161,
+        "sha256": "14de66c18ddded44e773be5410f3e5449cccb1d5dc7c6124ae9d5fc2ac455bb9"
+      }
+    ],
+    "action": "repair-audio-handshake",
+    "parentSourceLockSha256": "958d88670f3364e954ce18b47030d1500d598782ae9a4dbccb741ddd69e82cea",
+    "parentCurrentTestLockSha256": "14de66c18ddded44e773be5410f3e5449cccb1d5dc7c6124ae9d5fc2ac455bb9",
+    "parentBuildReceiptSha256": "0fe3f0786a3ccf49e3dbef9f408f028013676d83ec5fa722da99958094872360",
+    "parentSourcesReceiptSha256": "79f74196ee7109d0fad82c458738cd90dc70201207902ab3599e3aa6a8b69db6",
+    "parentLibrarySha256": "53051bd8deca9ac102f861b1c21fbd3a2942d18956f88c4cdd27627ddf3ef130",
+    "oldCommandSha256": "79e5993fa575b8a407072332ca3a2ce8118581e5c6e5de71fe02eb88bea38b63",
+    "newCommandSha256": "3f3f38454cbe0e2b0fecf9db8daeaa7bfb7b49fa31ebbd1cde255e91569569b1",
+    "newSourcesReceipt": "logs/materialized-sources-audio-handshake-v1.json",
+    "newBuildReceipt": "logs/build-receipt-audio-handshake-v1.json",
+    "oldArtifactsArchive": "logs/audio-handshake-before-repair-01",
+    "limits": "固定900总秒/600编译/120安装；仅06原mpv增量，六依赖与其它源保留；958d为父构建锁，14de仅历史测试锁；实际编译及行为各需新Root GO。"
+  },
+  "noLoadCouplingRepair": {
+    "supplementReference": "C5-CORE-S1-NO-LOAD-COUPLING-SCOPE-20261026-V1",
+    "freezeReference": "C5-CORE-S1-NO-LOAD-COUPLING-SCOPE-20261026-V1",
+    "parentFreezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+    "status": "WORKFLOW_DRAFT_NOT_EXECUTED_OR_BEHAVIOR_PASS",
+    "inputs": [
+      {
+        "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/minimal-coupling-scope-plan-v1.json",
+        "bytes": 10207,
+        "sha256": "e4b30dc6fb6c5f0074ba0d901fbe12a09a9812392d3872e0512b5d4f93279623"
+      },
+      {
+        "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/independent-coupling-plan-review-v1.json",
+        "bytes": 10330,
+        "sha256": "70ce36a1b6dbc83cfc34022c41cdf5b580e7c63aa26bd7b5876be8de377ca429"
+      },
+      {
+        "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/local-c5-scope-freeze-v1.json",
+        "bytes": 3051,
+        "sha256": "7caebe23e7a3dbaf07f4a7c3db4575cd8208ef46c07c42929c88ed88e1b49807"
+      },
+      {
+        "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/no-load-coupling-command-delta-v1.patch",
+        "bytes": 519,
+        "sha256": "f19bd2c1363597e0e35c955c59175da8d14c261f6946a33df92c47d3576fb226"
+      },
+      {
+        "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/runtime-source-equivalence-v1.json",
+        "bytes": 2751,
+        "sha256": "0a4f6a461621445a3cb683bd50b535a76045cf5b406404e986e515e43d6e8556"
+      },
+      {
+        "path": "tmp/data/delivery-20261026/core-no-load-diagnosis-01/test-before-no-load-fixture-fix-01/source-lock-v1.json",
+        "bytes": 37227,
+        "sha256": "d36a869f0e21bd36c9029a4b117cd2a1619edf5094ea9e45cebed930a542ee9d"
+      },
+      {
+        "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/before-runtime-implementation-01/source-lock-v1.json",
+        "bytes": 37907,
+        "sha256": "2f48db91ce6d87e07a09413834dd15dbda6276450cf0e5a0e107ae7a9da0faf4"
+      }
+    ],
+    "action": "repair-no-load-coupling",
+    "parentSourceLockSha256": "d36a869f0e21bd36c9029a4b117cd2a1619edf5094ea9e45cebed930a542ee9d",
+    "parentCurrentTestLockSha256": "2f48db91ce6d87e07a09413834dd15dbda6276450cf0e5a0e107ae7a9da0faf4",
+    "parentBuildReceiptSha256": "94d114f35b7e7e0212e73212d26d68307e09a1369e3ca347923a7de6878c2176",
+    "parentSourcesReceiptSha256": "d0c25989a571e25e8b5d8a8dbca3ade620d0c6f9ec843c945a32f0578992c739",
+    "parentLibrarySha256": "d58ec9023b8f5db5be252f87a4986e412e768ee2174ccfd6c4dda0a79966b1f7",
+    "oldCommandSha256": "3f3f38454cbe0e2b0fecf9db8daeaa7bfb7b49fa31ebbd1cde255e91569569b1",
+    "newCommandSha256": "c13551c009c3a9523b0bda9741ef50af887ba4fcd9500cdbf60de893ce845afc",
+    "newSourcesReceipt": "logs/materialized-sources-no-load-coupling-v1.json",
+    "newBuildReceipt": "logs/build-receipt-no-load-coupling-v1.json",
+    "oldArtifactsArchive": "logs/no-load-coupling-before-repair-01",
+    "limits": "仅新风险3范围和06固定增量补修；900总/600编译/120安装，六依赖不重建；d36为父构建锁，2f仅历史测试锁；实际构建及各行为组均须Root新Go。"
+  }
 }

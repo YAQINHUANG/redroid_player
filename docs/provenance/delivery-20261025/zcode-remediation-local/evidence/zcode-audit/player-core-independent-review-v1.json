@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "PLAYER-CORE-INDEPENDENT-REVIEW-20261025-V1",
+  "reviewer": "zcode_player_core_review_sol61_xhigh_1025",
+  "reviewMode": "作者外只读静态审核和WSL原始证据读取；未重跑构建或设备测试",
+  "status": "CHANGES_REQUIRED",
+  "baseline": {
+    "branch": "codex/tl-perf-01-stage1-20260903",
+    "range": "e2acc3b..f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+    "observedHead": "f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+    "playerCommit": "f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+    "coreCommit": "8339f9127f8dfbc93408b94c982d94956263d830",
+    "worktree": "根仓已有大量未跟踪文件；本审核不改这些文件。未执行fetch/add/commit/push。"
+  },
+  "counts": {
+    "Critical": 0,
+    "Required": 4,
+    "Optional": 2
+  },
+  "C": [],
+  "R": [
+    {
+      "id": "R01",
+      "priority": "P1",
+      "title": "本地删除第二轮仍解析原始路径，缺陷并未修复",
+      "locations": [
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1443-1444",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1467-1476",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1515-1516",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1558-1580"
+      ],
+      "evidence": "resolveUri(file URI)在2802之后返回data.path，currentFilepath为绝对路径。第一轮normalized解析可进入FILE，但第二轮PlaybackOrigin.parse(uri, DeleteAccess)仍接收/开头路径；PlaybackOrigin.parse只接受nassmb/file/content，故返回Invalid→null，refreshDeleteCapability继续隐藏按钮。仅将1468换成normalized又会使origin.uri=file URI，与currentFilepath纯路径在缓存、确认、准备和队列键处不等。",
+      "reproduction": "选择任意本地可写非目录媒体，以Activity实际resolveDeleteTarget('/sdcard/.../a.mp4')进行能力解析；第二轮必落unsupported URI scheme。无需依赖控制层能否唤出。",
+      "counterEvidence": "test-v1/result将本地复验遮挡明确记录为未完成；1407 JVM通过并未覆盖Activity这条路径。PlaybackOriginTest只测已带file URI，CurrentMediaDeleteWiringTest只查源码字符串。未见canWrite被此次diff放宽，也没有证据证明发生越权删除；当前实际行为是拒绝删除。",
+      "minimalRemediation": "统一本会话键，归一化只服务解析；两轮解析使用相同parseUri，返回target保留冻结原始播放键，完整核对snapshot/queue/history/recovery。补实际Activity行为测试。详见local-delete-uri-plan-v1.json。",
+      "requiredTests": "实际Activity resolve→确认→准备/停止释放→文件删除；取消、媒体切换、迟到target、prepare失败和队列/history一致性；不接受仅源码字符串。"
+    },
+    {
+      "id": "R02",
+      "priority": "P2",
+      "title": "两个本地入口把选择器返回的URL当成本地文件路径",
+      "locations": [
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeActivity.kt:39-45",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeFragment.kt:48-54",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/FilePickerActivity.kt:304-310"
+      ],
+      "evidence": "Home两个入口未设置skip=FILE_PICKER，默认展示ChoiceFragment，URL按钮未隐藏。showUrlDialog将helper.text也放入path结果，新回调无差别Uri.fromFile(File(path))；https://example/video.mp4因而成为本地文件路径，不再进入resolveUri的http/https分支。选择器的path结果合同包含URI，不能仅按字段名猜成磁盘路径。",
+      "reproduction": "从首页或抽屉本地入口选择URL，输入不含凭证的有效https视频链接；检查启动Intent.data是file而非https，mpv收到错误本地路径。",
+      "counterEvidence": "当前allow_document=false，文档按钮隐藏，故content结果不是这两个默认入口的已达路径；不能据此编造当前文档授权越权。但URL按钮是当前可达路径，且FilePicker既有MainScreenFragment播放逻辑对content另行处理，证明结果语义并非只含File。",
+      "minimalRemediation": "若这两个产品入口只允许本地文件，启动时明确skip=FILE_PICKER；若保留当前URL选择界面，统一结果转换：绝对路径才Uri.fromFile，现有合法URI保持其scheme并经过既有凭证/协议校验。避免两处复制不同判断。",
+      "requiredTests": "ActivityResult实际回调覆盖绝对文件、中文/特殊字符、取消、空/NUL和URL；断言最终MPVActivity实际解析得到的媒体值，不能只测一个新转换helper。"
+    },
+    {
+      "id": "R03",
+      "priority": "P2",
+      "title": "本地显式选播未设置前台播放标记，后台播放时可能追加旧队列并退出",
+      "locations": [
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeActivity.kt:41-45",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/home/HomeFragment.kt:50-54",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:754-775",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/browser/BrowserPlaybackIntentFactory.kt:36"
+      ],
+      "evidence": "MPVActivity为singleTask。已有后台播放会话时，onNewIntent读EXTRA_FOREGROUND_PLAYBACK_REQUEST=false；若activityUiGate仍后台且didResumeBackgroundPlayback=true，new_intent_replace默认false，执行loadfile append并moveTaskToBack(true)。本次两个新Intent都未带该flag，因此选另一个目录的视频会保留旧队列，且不会立即前台播放。SMB浏览器既有factory已设置true并走playlist-clear/loadfile replace。",
+      "reproduction": "背景播放=always，new_intent_replace=false；播放A后保留后台播放，返回首页或抽屉选不同目录B。onNewIntent在恢复前收到请求，走append和moveTaskToBack分支；B排到旧队列尾。",
+      "counterEvidence": "背景播放未启用、没有既存MPVActivity或didResumeBackgroundPlayback=false时可正常播放，故冷启动picked成功截图不能覆盖本条件。没有要求本地浏览器自动生成整个目录队列，本审核不额外要求该功能。",
+      "minimalRemediation": "对这两个应用内显式选播Intent设置既有EXTRA_FOREGROUND_PLAYBACK_REQUEST=true，使其走已有前台替换流程，不改外部分享意图的后台append偏好。",
+      "requiredTests": "已有后台A队列→本地picker选B的真实Activity/onNewIntent行为：清旧队列、replace B、保持前台；同时保留外部Intent的append/replace既有偏好测试。"
+    },
+    {
+      "id": "R04",
+      "priority": "P2",
+      "title": "Core补充冻结的精确输出白名单仍是-03，实际使用-05",
+      "locations": [
+        "tmp/data/delivery-20261023/seek-completion-design/local-c4-c5-vulkan-header-supplement-v1.json:/C5/writeAllowlist",
+        "build_assets/mpv_seek_completion/source-lock-v1.json:182-185",
+        "tmp/data/delivery-20261023/seek-completion-design/core-s1-vulkan-supplement-heavy-go-v1.json:/ownedRoot"
+      ],
+      "evidence": "supplement C4/C5仅列-03的Windows与WSL输出路径，source-lock和GO却列-05；GO purpose文字还写fresh -03。build-execution-03真实receipt和WSL实物均是-05。主记录需要准确说明-03/-04首错后为何迁移至-05及其同范围授权，不能让后续接手者按错误白名单推断。",
+      "counterEvidence": "GO的ownedRoot与实际-05一致，且脚本heavy_context对此精确校验；故不是未经绑定随意写到未知目录，也不是假构建。原始-03/-04失败和-05成功均可保留，不需要为修正记录重新构建。",
+      "minimalRemediation": "追加或更正补充冻结/Root裁决记录，将-03/-04失败保留与最终-05精确输出根写清，修正GO purpose陈旧文字，保留原始执行时间与失败链。不得倒写独立审核已完成。",
+      "requiredTests": "只读核对新治理记录的根、source-lock、GO和WSL receipt一致；无需重新编译。"
+    }
+  ],
+  "O": [
+    {
+      "id": "O01",
+      "title": "白名单提取器现有固定输入未见越界/覆盖缺陷，后续可补小型边界测试",
+      "locations": [
+        "build_assets/mpv_seek_completion/materialize_and_build.py:163-189",
+        "build_assets/mpv_seek_completion/materialize_and_build.py:503-519"
+      ],
+      "evidence": "当前item.name/exportInto为固定Vulkan-Headers/libplacebo，18个锁定路径无..、绝对路径或选项；archive按固定commit导出，不读dirty工作树。普通成员须在expected且不重复，拒绝symlink/hardlink/特殊权限，目标resolve须在destination内，xb禁止覆盖，非空目标在首部拒绝，最终seen==expected并重算宿主entries与nestedInputs。目录成员被跳过不执行mkdir，恶意目录名本身不写出界。",
+      "counterEvidence": "没有本轮执行恶意tar测试，不把静态检查写成边界测试PASS。destination.is_dir会跟随链接，target.resolve归属检查会拒绝逃逸文件写入；显式拒绝目标symlink可让错误更早更清楚，但当前冻结18普通文件未显示可利用路径。",
+      "suggestion": "未来小型测试覆盖已有非空目标、重复/缺成员、../和绝对路径、symlink/hardlink、特殊权限及目标链接；这是补证建议，不据此发明新的构建失败门。"
+    },
+    {
+      "id": "O02",
+      "title": "本地历史写入失败已有直接源码解释，属于独立开放缺陷",
+      "locations": [
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/data/RecentPlaybackRecorder.kt:63-68",
+        "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2802-2819"
+      ],
+      "evidence": "file URI被resolveUri变成绝对路径，RecentPlaybackRecorder.isRecordableUri只接受nassmb/file/content带scheme，checkpoint因此返回false。与设备记录F-DEF-05一致。该限制在本次提交之前已存在，不作为f61c4c8引入的回归。",
+      "suggestion": "Root已将同源F-DEF-05纳入本地URI最小整改计划：仅Activity边界转换，须真实FakeRecentDao/Activity证明可写可查与删除后不回写；不改持久化格式或扩公共parse。"
+    }
+  ],
+  "coreEvidence": {
+    "status": "PASS_BUILD_LINK_ONLY_BUSINESS_NOT_RUN",
+    "readLiveUtcDate": "2026-10-25",
+    "root": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host",
+    "observedBuildResults": {
+      "count": 53,
+      "nonzeroExitCount": 0
+    },
+    "library": "prefix/lib/libmpv.so.2.5.0",
+    "actualLibrarySha256": "149c2c6fb327afc668ac68e8d8fb6966f28a4493963fcd97c04fdd51a3865752",
+    "receiptMatchesLiveLibrary": true,
+    "elfAndRuntimeLogs": "真实readelf日志是ELF64 x86-64，RUNPATH指向本-05/prefix/lib；ldd日志无not found，libass/FFmpeg/libplacebo/FreeType/FriBidi/Harfbuzz均解析本私有prefix。仅基础libc/libm/libstdc++等来自系统。",
+    "headers": "materialized-sources-v1.json的libplacebo.nestedInputs含固定8d6039a455a7ecc7d2a592ff97f62db4e59b70bf，18条全为普通文件（15头+LICENSE.md/Apache-2.0.txt/MIT.txt），tar SHA ec253cb947af00583cf51048c246d6552b939974b26a2c9a39f1c9dc5249e6e6。",
+    "licenseAndClosure": "现场读固定Git对象LICENSE.md及vulkan.h/vk_platform.h：SPDX为Apache-2.0 OR MIT，许可三件齐全；vulkan.h平台/Beta额外include是宏条件，当前Host profile disabled不启用这些宏；通用C头闭包与真实构建成功一致。此结论不外推Android平台宏。",
+    "thirdPartyBoundary": "diff仅改第一方assets与证据文档；archive从固定Git对象读源，无原仓apply/checkout/reset入口。现场Vulkan源registry若干dirty文件与readiness记录一致，未复制到18件白名单。脚本原件前后保护覆盖锁定mpv文件；不把它夸大成全部第三方工作树历史未变的独立证明。",
+    "fakeReceiptAssessment": "未见假构建迹象：仓内receipt与现场WSL receipt、53结果、真实ELF文件摘要和链接日志吻合。未重新构建，未重新运行ldd，只读原始日志与真实文件。",
+    "productionMechanism": "patchState仍PREPARATION_TEST_ONLY_NO_NEW_COMMAND_OR_SETTLEMENT。mpv_seek_completion_core_test.c未创建，新Core命令成功机制、因果业务RED/GREEN与Android集成均NOT_RUN；构建成功不得写成Core功能完成。"
+  },
+  "validation": {
+    "executed": [
+      "git只读status/branch/HEAD/log/show",
+      "固定commit源码与测试读取",
+      "WSL原始构建结果/receipt/readelf/ldd日志读取",
+      "现场libmpv SHA与receipt对照",
+      "固定Vulkan Git许可对象和源状态读取"
+    ],
+    "notRun": [
+      "Gradle/JVM重跑",
+      "Native或Core重构建",
+      "恶意tar边界运行测试",
+      "Activity本地删除行为测试",
+      "设备/ADB/人工触控",
+      "QA/Candidate/Release"
+    ],
+    "writes": [
+      "本审核JSON",
+      "应Root追加要求编写local-delete-uri-plan-v1.json"
+    ],
+    "gitMutation": "未执行"
+  },
+  "delivery": {
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC_FINAL_INTEGRATION": "未完成",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "CHANGES_REQUIRED"
+  },
+  "memoryUsed": {
+    "path": "MEMORY.md",
+    "lines": "951-969",
+    "use": "只复用证据边界和原首错保留要求；所有当前Core成功与提交身份均本轮重新核对",
+    "rolloutId": "01a128ac-454a-7862-874c-6da882d34918"
+  }
+}

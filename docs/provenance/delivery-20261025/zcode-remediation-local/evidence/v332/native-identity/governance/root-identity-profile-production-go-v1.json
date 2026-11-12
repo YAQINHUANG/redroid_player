@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-S8-IDENTITY-PROFILE-PRODUCTION-GO-20261025-V1",
+  "freezes": ["C5-S8-IDENTITY-PREPARATION-20261025-f61c4c8-V1", "C5-ANDROID-NATIVE-REBIND-20261025-f61c4c8-V1"],
+  "realRed": "identity-tests/red-01：真实aapt与ZIP正控制通过，原New-ApkOutputRecord实际接受4046旧APK，新合同要求拒绝；outer1，生产脚本前后不变。",
+  "soleProductionWriter": "delivery_code_sol61_high_1025b",
+  "ordering": "先完成当前SOURCE_READ唯一Native写入并报告停写；随后才按本条修改以下两个文件。不可将新范围混进Native修复差分。",
+  "allowlist": [
+    "github/mpv-android/app/build.gradle",
+    "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1"
+  ],
+  "minimalRequirements": [
+    "Gradle只改base47/versionName2026-10-25/defaultConfig.ndk.abiFilters x86_64，保包名、split编号/Universal规则和api29原后缀。",
+    "产品构建脚本固定10/25新profile、01三stage、唯一根packageRoot清单/源包，接入已审三helper的同包合同，不接受旧root/stage/任意目录，不形成hash环。",
+    "真实AAPT包名/code/name/debuggable、ZIP全部ABI/库映射、ELF类型/必要闭包、golden签名及unsigned角色必须在成功发布前校验；testAPK自身身份单列。",
+    "保持14环境、ProviderPath、source/mirror/package前后、QA符号/Seam隔离、其它Native inventory、不覆盖与PublishSuccess全部既有守卫，不以旧SO或旧包兜底。"
+  ],
+  "testWriter": "build_identity_tests_sol61_medium_1025；原39/41/符号控制及archive_fault_runner_selftest.ps1的必要fixture/新行为只由Medium在另Go后修改，High不改测试期待。",
+  "parallelSafety": "这两文件不属于Native Host1341输入集合，可与后续Native定向/full17运行分路径推进；不得改main/jni、test/cpp、qa/jni、libmpv/include或其固定夹具。后续任何JVM源窗开始前须停本条写入。",
+  "afterWrite": "停写报告精确差分，Medium先同旧APK拒绝GREEN与新增真实身份/profile控制，再独立复审；全部闭窗之后Root另授封包/构建。",
+  "notAuthorized": ["其它源码/测试/第三方", "执行签名/读私钥/构建/设备/NAS", "Git写操作", "正式Release或候选验收声明"]
+}

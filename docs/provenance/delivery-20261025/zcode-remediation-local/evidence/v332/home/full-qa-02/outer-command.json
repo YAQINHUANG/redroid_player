@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "wsl.exe",
+    "--",
+    "python3",
+    "-u",
+    "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/home-launch-tests/launch_home_jvm_v5.py",
+    "full-qa-02"
+  ],
+  "startUtc": "2026-10-25T07:26:53.9985474Z"
+}

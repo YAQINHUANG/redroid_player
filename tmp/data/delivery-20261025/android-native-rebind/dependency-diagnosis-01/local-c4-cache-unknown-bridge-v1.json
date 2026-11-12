@@ -1,0 +1,18 @@
+{
+  "recordId": "ROOT-CACHE-PREPARATION-UNKNOWN-BRIDGE-20261025-V1",
+  "freezeReference": "C5-ANDROID-OFFLINE-CACHE-COMPLETE-20261025-f61c4c8-V1",
+  "status": "DRAFT_CODE_ADMISSION_ONLY",
+  "parent": "local-c4-c5-cache-completion-v1.json",
+  "decision": "准许新02 prepare.resource_gate在原固定stage扫描前追加一个固定cache准备终态路径的UNKNOWN拒绝，落实已审计划timeout/后代UNKNOWN阻挡后续的要求，不改旧profile或放宽任何门。",
+  "exactPath": "ROOT/cache-preparation-01/prepare-owned-cache-outer-result.json",
+  "schema": "若存在且descendantsStatus==UNKNOWN_BLOCK_NEXT_HEAVY，必须在任何新resource采样/child前拒绝；损坏JSON同样fail-closed。成功/已正常退出的普通failed终态不冒PASS，formal source lock仍仅四runtime成功后Root签发。",
+  "codeAllowlist": "新02/prepare_android_native_v1.py的resource_gate前置固定路径检查；其它原逻辑保留。新preparer写同字段终态。",
+  "requiredControls": [
+    "Cache UNKNOWN持久终态→新resource/child均0，下一heavy拒绝",
+    "成功终态不误拒绝原合法控制",
+    "普通失败不会被提升为预检通过或签发最终锁",
+    "坏JSON失败且不启动child"
+  ],
+  "review": "新代码与上述控制须作者外代码审核0R，Root另执行GO；本条不授权测试/复制/Gradle/构建。",
+  "sourceSeal": "新package helper唯一source-paths同时加入本追加JSON与父冻结JSON，使准入追溯完整；不更改既有输入规则。"
+}

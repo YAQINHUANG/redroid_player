@@ -1,0 +1,375 @@
+{
+  "recordId": "CORE-S1-TAIL-EOF-REMEDIATION-SLICE-20261027-V9",
+  "version": 9,
+  "createdDate": "2026-10-27",
+  "createdAtUtc": "2026-10-26T23:04:58Z",
+  "status": "DRAFT_PENDING_INDEPENDENT_PLAN_REVIEW",
+  "revisionHistory": [
+    "V1 (2026-10-27): 建立父级C5范围内的EOF整改切片。",
+    "V2 (2026-10-27): 补入C6 Issue、根仓与旧执行镜像的独立身份、精确writer归属、两个新owned build根、receipt校验和独立构建/行为GO顺序。",
+    "V3 (2026-10-27): 明确普通receipt的真实生成与跨阶段锁绑定，补入逐动作单调deadline、Linux/Windows清退监督、GONE门及强制install。",
+    "V4 (2026-10-27): 增加跨重启持久lease fence、prepare export receipt的实际来源合同，并恢复源码闭窗、独审、最终锁与Root绑定控制顺序。",
+    "V5 (2026-10-27): 统一持久lease fence的初始化、mutex临界区重读及RELEASED/RECOVERY_CLOSED接受状态。",
+    "V6 (2026-10-27): 清除V4旧版本引用，明确lease ledger仅在首个action的mutex临界区初始化。",
+    "V7 (2026-10-27): 增加用户指定的59d wire-positive前置门，并限定旧镜像/旧锁/旧receipt唯一例外；补全分组结果与GONE验收，区分Root外层100秒期限和锁定runner在预检后的内部预算。",
+    "V8 (2026-10-27): 作废未执行且资源时间戳不实的preflight GO V1，保留原件；只把fresh GO路径改为V2，重新记录真实资源观察时间。",
+    "V9 (2026-10-27): 记录59d wire-positive前置门真实失败，禁止将测试准备失败记为业务RED或PASS；增加测试观测修正和-09常规锁wire-positive门，并继承V8其余范围与预算。"
+  ],
+  "author": "/root",
+  "parentPlan": {
+    "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/eof-remediation-plan-v8.json",
+    "sha256": "d3d7e63799ce392f4d4aec0764db9efd48465f56a610621d4be830cbf9e36655",
+    "reviewPath": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/independent-plan-review-v8-v1.json",
+    "reviewSha256": "1a72986fe458f1512d4115bb0b962b4d2c5a4515a1ffef36917350d7de2663c0",
+    "reviewStatus": "PASS"
+  },
+  "amendmentBoundary": {
+    "purpose": "仅修订V8失败后的执行前置门和wire-positive顺序，不重新规划父C5，不扩大Implementation Scope X，不覆盖或改写V8和既有失败证据。",
+    "parentFreezeReference": "C5-SEEK-COMPLETION-CORE-S1-20261023-32db9a04-V1",
+    "relatedSupplement": "C5-CORE-S1-NO-LOAD-COUPLING-SCOPE-20261026-V1",
+    "issue": {
+      "number": 28,
+      "url": "https://github.com/YAQINHUANG/redroid_player/issues/28",
+      "requiredBeforeSourceWrite": "只读确认仍开放；状态变化则停止并复核范围。"
+    },
+    "risk": 3,
+    "sliceId": "S1-TAIL-EOF-REMEDIATION-20261027-01",
+    "freezeDisposition": "父冻结已包含真实EOF行为、补修发现和Host验证。本修订只增加测试观测完整性步骤并重新排序既有Core切片；不改变EOF验收、运行时行为、API、状态所有权或并发模型。"
+  },
+  "v8FailureRecord": {
+    "planPath": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/eof-remediation-plan-v8.json",
+    "goPath": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/root-wire-positive-current59d-go-v2.json",
+    "goSha256": "126e21a6643476e6be40d4bf1120a797772db5d0d827ac7a5f4f0858bdbfb8ac",
+    "runId": "wire-positive-current-59d-20261027-01",
+    "runnerResult": {
+      "path": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-06/host/tests/wire-positive-current-59d-20261027-01/result.json",
+      "sha256": "cf96568a256671cc998550997cf40a2e1fb358fb2230b3ec4864651feda6ba1a",
+      "status": "PREPARATION_NOT_READY",
+      "exitCode": 77,
+      "passed": 22,
+      "notRun": 3,
+      "terminalCount": 0,
+      "expectedCaseCount": 28,
+      "actualCaseCount": 25,
+      "missingCaseIds": [
+        "ORDINARY_COMMAND_COMPATIBILITY",
+        "REPLY_BEFORE_SUBMIT_RETURN",
+        "WIRE_NAN_INFINITY_TYPED_INPUT_AND_MP_NOPTS_ACTUAL"
+      ]
+    },
+    "rootProcess": {
+      "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/actions/wire-positive-current-59d-20261027-01/root-process-v1.json",
+      "sha256": "ebed3049f0f79be2a24c4c7e2163e7fe3f644e8ad1f6b8e5ce9c27fa62c3f05e",
+      "outerExitCode": 1,
+      "sameProcessObservedToExit": true,
+      "elapsedSeconds": 7.566
+    },
+    "behaviorExit": {
+      "sha256": "bee3cd1069d2e10bb8e81f83bdf80e05d3c43c3d4ed70ad08fdca4eaaa6f80ea",
+      "exitCode": 77,
+      "timedOut": false,
+      "firstCause": null,
+      "cleanup": "OWN_GROUP_GONE_REAPED"
+    },
+    "compileExit": {
+      "sha256": "4f2463945da3ef88ed6b7f8f0ad05f932d8a73e069d1d715b3768b776ab7b7d2",
+      "exitCode": 0,
+      "cleanup": "OWN_GROUP_GONE_REAPED"
+    },
+    "traceEvidence": {
+      "logPath": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-06/host/tests/wire-positive-current-59d-20261027-01/behavior.log",
+      "logSha256": "52b2a1861e23c94d1492e01179c1647b83285a5f5540872b64bfb0dfda96f836",
+      "observation": "VO记录共278条；普通VO门控遇到S2序号58时没有先前可见的Z1/C2，严格parser以unobserved or stale VO allocation触发准备失败。",
+      "notEstablished": [
+        "没有证据证明发送端发生EAGAIN、队列溢出或实际丢包。",
+        "没有证据证明库的VO生命周期违约或业务RED。",
+        "typed三项NOT_RUN是用户明确边界，不是本次exit 77原因。"
+      ]
+    },
+    "independentResultReview": {
+      "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/independent-result-review-current59d-wire-positive-v1.json",
+      "sha256": "bc33bc02ebda0e35359564c859b27252a2f0e6b931c2e01f2ebea869193d58ee",
+      "conclusion": "BLOCKED",
+      "critical": 0,
+      "required": 1,
+      "optional": 0,
+      "scope": "仅阻断V8后续执行；V8 wire successGate未满足；不允许tail、-09或下一heavy；允许静态排障、计划必要整改并独立审核。"
+    },
+    "gateDisposition": "失败结果和全部原件只读保留。V8旧镜像、旧GO和59d动作均不得重跑或改标。"
+  },
+  "historicalCounterEvidence": {
+    "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/vo-trace-drain-07/actions/wire-positive-v1/verification.json",
+    "librarySha256": "ab6a5a419af534976fdfd0dfc4e64090eba901c88539c9445f187ee9560718aa",
+    "status": "PASS_SCOPED_WIRE_POSITIVE_GROUP",
+    "disposition": "不同-07库、不同run和不同GO的历史组结果；仅作为反例背景，不替代当前59d失败或V9新构建结果。"
+  },
+  "sourceSnapshot": {
+    "candidate": {
+      "path": "tmp/data/delivery-20261025/core-s1-resume/mpv_seek_completion_core_test.production-draft.c",
+      "sha256": "a01fcf40a946f98528df411f523a29653bdbdc512e15802db3b11f2340606c82",
+      "bytes": 128735,
+      "writePolicy": "只读归档输入。正式测试源目标当前不存在；经Root handoff后以CreateNew字节复制到下列formalTestSource，再只修改该正式目标。候选原件不覆盖。"
+    },
+    "formalTestSource": {
+      "path": "github/mpv-android/app/src/test/cpp/mpv_seek_completion_core_test.c",
+      "currentState": "ABSENT",
+      "creation": "仅在计划PASS、controller PASS、input archive及implementation handoff READY后CreateNew；首次字节须与候选SHA逐字节相同，再应用经审核的测试观测修正。"
+    },
+    "currentBuildInputs": {
+      "runner": {
+        "path": "build_assets/mpv_seek_completion/run_core_behavior_tests.py",
+        "sha256": "895e8464ef43e4142fb1268354ef7861fc7984ff4b0bee47a9cedb0792e8af58"
+      },
+      "materializer": {
+        "path": "build_assets/mpv_seek_completion/materialize_and_build.py",
+        "sha256": "5b06b5c45badcb4b6a668a61d99c02ad0637ca7f049a405cf967b8050333d0fb"
+      },
+      "sourceLock": {
+        "path": "build_assets/mpv_seek_completion/source-lock-v1.json",
+        "sha256": "872f947918bb7590adea6f2022e0a8c855a65c9d8cef1380df6e6c099e3705e3"
+      },
+      "productionPatch": "V8已授权的源文件；V9仅可在NASPLAYER_SEEK_COMPLETION_TESTS宏内增加tail EOF诊断观测，不改状态、公开协议、行为分类或运行时核心语义。",
+      "productionLibrary59d": {
+        "sha256": "59d478794e30aafcba03f8c798a2e698987f446d4435af2910e1a0d02b63e136",
+        "buildReceiptSha256": "deaaa30d5109e8dd402669770bf3bf77c5a673646030e4a043cbf90faf303bce",
+        "sourcesReceiptSha256": "4c6cc7291b0bd91d7780965756b80febf93d1a07f5f60b27b32b6b8367c14c64",
+        "disposition": "仅V8已执行旧动作身份。不得在修改测试源或source-lock后配用；后续V9行为结果必须来自-09常规锁下重新构建的库及其新receipt。"
+      }
+    },
+    "oldMirror": {
+      "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-03/project",
+      "status": "IMMUTABLE_READ_ONLY",
+      "disposition": "V8已完成一次使用；V9及后续不写入、不重跑、不复制为新输入。"
+    }
+  },
+  "voObservationRemediation": {
+    "classification": "测试观测准备修正，不是库的业务修复，不得据此声称59d根因已确诊。",
+    "allowedCandidate": "在NASPLAYER_SEEK_COMPLETION_TESTS测试夹具内将原始VO observation packet按接收顺序可靠保留，避免测试等待期间的观测积压被丢弃或无法追踪。",
+    "requiredStaticAudit": [
+      "逐一列出formal C中所有vo_fd接收者、调用顺序、状态更新和清退路径；核实vo_fd只收VO观察记录，gate_fd保持独立。",
+      "盘点所有调用vo_trace_read、drain_vo_trace和事件等待的路径；证明每条VO packet仅经统一接收入口并按全局顺序消费一次。",
+      "核实VO观察发送者、socket类型、最大packet长度、固定组调用数、可能积压时段和所有重建/关闭路径，再据此确定固定FIFO容量。容量无可复核上界时停止，不猜测常数。",
+      "pump只在既有有限等待点运行，单次工作有界；只做recv，不读取或写入gate_fd，不增加线程，不延长原组deadline。",
+      "pump保存原始packet和实际长度，不解析、不重排、不合成C/Z、不修改live_vo_id。统一vo_trace_read先从FIFO取原件，再由原严格parser校验一次并更新身份。",
+      "FIFO中未消费的pre-arm Q/L/S/B及其tuple证据不得被drain丢弃；ordinary_vo_gate必须在同一有序流上保留完整身份和tuple关联，原arm、held、返回顺序和严格断言不变。",
+      "所有退出、错误和失败清退路径都必须观察或保留已经进入FIFO的原始packet；不能只清空内核socket而遗漏内存队列。",
+      "核对所有既有vo_trace_read调用者：任何在ordinary_vo_gate前消费Q/L/S/B的路径，必须将尚需后续tuple断言的解析记录保留在有界有序证据队列，或证明该路径不可能消费这些记录；不得让调用者读走后静默丢弃。",
+      "特别核对production_seek、production_gate_drain、production_recreate中的drain，以及ordinary_vo_gate返回循环和其他tuple过滤消费者；任何跳过的非当前tuple仍须按序保留给后续断言，尤其后续AR所需S/B。",
+      "特别核对causal_abort中的直接recv(vo_fd)旁路；所有vo_fd接收均须由统一原始接收入口归档，不能存在第二个socket读取者。",
+      "核对失败函数先锁存首错/关闭production_mode后的清退语义；错误收尾不得调用会覆盖首错的正常parser、产生成功terminal或改变原失败分类。",
+      "外层poll/joint-wait须将内存FIFO非空视为可读，避免socket已空但FIFO有记录时等待并漏掉原有deadline。"
+    ],
+    "targetedControls": [
+      "有序C/Z跨多次pump后由parser各消费一次且live_vo_id按序切换。",
+      "有序Q/L/S/B/F跨pump后held tuple仍与原记录完全一致。",
+      "错序、重复、截断、非法长度和身份不匹配仍触发准备失败。",
+      "FIFO满时不覆盖旧项、不静默丢弃，立即锁存PREPARATION_NOT_READY且不继续行为门控。",
+      "泵送前后AF/AR只在原vo_fd写方向工作，demux gate_fd数据不受影响。",
+      "失败清退时FIFO残留不会被误作成功terminal或忽略。",
+      "在gate前由普通事件等待者消费并交还Q/L记录，验证gate仍能依严格tuple匹配后续held F；不得重复解析或重放packet。",
+      "分别覆盖production_seek/production_gate_drain/production_recreate的旧drain路径，并验证被当前tuple过滤跳过的记录仍可供后续门控按序消费。",
+      "覆盖causal_abort直收路径、首错已锁存时的清退、FIFO非空但socket无数据时的外层poll；首错、deadline和GONE状态均不能被覆盖。"
+    ],
+    "nonGoals": [
+      "不把可能的socket发送丢失解释成EAGAIN或确认根因。",
+      "FIFO修正不修改生产VO发送hook；V8原已授权的EOF诊断只可在测试宏内记录状态与首个阻塞根，不可改变运行行为。",
+      "不修改公开API、运行时状态所有权或核心生命周期。",
+      "不放宽任何tuple、flags、order、stop、EOF、lifetime或terminal断言。",
+      "targeted controls只证明FIFO实现与夹具控制，不替代-09真实库行为。若静态审查无法证明修正安全或需要改VO发送hook，停止并另行计划审查。",
+      "不得让错误清退中的FIFO解析或辅助事件覆盖首错，不得将清退路径的记录误当作行为成功。"
+    ]
+  },
+  "controllerRepair": {
+    "currentReview": {
+      "path": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/controller-v1/independent-review-v1.json",
+      "sha256": "6fa5d9daaf3d098743ea06e251c25dceab996cc683a45b81f4fab8f45e06b2a2",
+      "critical": 0,
+      "required": 6,
+      "optional": 1,
+      "disposition": "V1不可执行。V9需创建V2，保留V1原件。"
+    },
+    "requiredFindings": [
+      "R1：V2须把已完成的59d失败作为失败证据输入，绝不伪造或要求其PASS；动作表须在-09 build RELEASED之后新增唯一diagnostic-wire-positive-20261027-01，且仅在该组精确PASS并经作者外结果复核后开放diagnostic-tail。",
+      "R2：按真实独立计划审核schema校验精确plan SHA和review记录，不硬编码不兼容字段。",
+      "R3：对owned source manifest、nestedInputs、build日志manifest和install/后验命令逐项重算与校验。",
+      "R4：所有异常路径都观察同一Windows Process对象至退出，并在finally中完成GONE或UNKNOWN收尾；证据写失败不能绕过观察或释放lease。",
+      "R5：只有deadline内、outer exit 0、helper exit 0且GONE的RELEASED ledger记录可产生PASS binding；失败/超时绝不预写或残留可采信PASS。",
+      "R6：写入前验证lease ledger状态转移、恢复授权与上一行SHA；非法转移不落盘，状态恢复需独立review/GO。"
+    ],
+    "gate": "V2静态代码审核及有界控制全部PASS前，不创建/初始化lease ledger，不启动任何Root/Linux动作。V1保持只读。"
+  },
+  "authorizedWriters": {
+    "firstParty": [
+      "build_assets/mpv_seek_completion/seek-completion-v1.patch",
+      "build_assets/mpv_seek_completion/source-lock-v1.json",
+      "build_assets/mpv_seek_completion/materialize_and_build.py",
+      "build_assets/mpv_seek_completion/run_core_behavior_tests.py",
+      "github/mpv-android/app/src/test/cpp/mpv_seek_completion_core_test.c"
+    ],
+    "initialV9Use": [
+      "正式C目标首次CreateNew为现有128735字节候选的逐字节复制，然后仅按审查结果修改观测FIFO。",
+      "source-lock最终更新以绑定正式C、当前runner/materializer、V8允许的宏内EOF诊断patch及-09固定owned root。",
+      "runner只做V8已授权的-09/-10动作身份、receipt、action/deadline和GONE binding；不改历史profile和testOnlyRebind规则。",
+      "materializer只做V8已授权的prepare/materialized/build action binding接口变化。",
+      "production patch仅增加V8 proposedDelta所限的NASPLAYER_SEEK_COMPLETION_TESTS诊断记录；不得修改生产行为、错误分类或公开协议。"
+    ],
+    "governanceArtifacts": [
+      "wire-execution-04/v9-input-archive-v1.json",
+      "wire-execution-04/v9-implementation-handoff-v1.json",
+      "wire-execution-04/controller-v2/root_execute_step.py",
+      "wire-execution-04/controller-v2/root_owned_action.py",
+      "wire-execution-04/controller-v2/targeted controls and review records",
+      "wire-execution-04/v9 Go and action evidence"
+    ],
+    "sourceWindowOrder": "MEDIUM先写runner与正式C（含新wire-positive action和FIFO），闭窗并作者外增量审核；HIGH再写诊断宏patch与materializer，闭窗并作者外增量审核；HIGH最后更新source-lock。Root只读核五文件SHA、source-lock/patch set及负向拒绝控制。"
+  },
+  "executionSequence": [
+    {
+      "step": 1,
+      "name": "独立审核本V9计划",
+      "gate": "作者外审核精确V9 SHA，Critical=0且Required=0；确认父Freeze、Issue #28、失败门、FIFO边界、宏内EOF诊断、预算与后续顺序。否则不修改源或controller。"
+    },
+    {
+      "step": 2,
+      "name": "修复controller并做输入归档",
+      "gate": "在独立审核授权后先完成controller-v2 R1-R6修复、独立代码审核及有界控制；随后CreateNew归档五writer原字节/缺失态、候选C、当前锁、V8原件摘要、59d receipts/library、controller文件和-09/-10空根身份。核对归档后创建handoff READY。"
+    },
+    {
+      "step": 3,
+      "name": "MEDIUM测试源与runner闭窗",
+      "gate": "正式C目标CreateNew逐字节复制现有候选；完成vo_fd调用链与FIFO容量上界审核后实现最小FIFO，并按V8既有-09/-10接口为runner加入固定owned root、action/deadline及diagnostic-wire-positive action绑定；执行限定控制；作者外增量代码审核通过。若没有有限容量证明、严格tuple关联无法保留或测试需要改VO发送hook，则停止。"
+    },
+    {
+      "step": 4,
+      "name": "HIGH EOF诊断patch与materializer闭窗",
+      "gate": "按V8已冻结proposedDelta，仅在NASPLAYER_SEEK_COMPLETION_TESTS宏内记录当前EOF请求的失败路径、owner/incarnation、poll状态、actual/stop_play/EOF采纳路径、首个physical=false阻塞根及根退休状态；不得改变运行行为或分类。同步完成V8授权的materializer action/deadline接口；闭窗并作者外增量代码审核通过。"
+    },
+    {
+      "step": 5,
+      "name": "HIGH最终source-lock与Root拒绝控制",
+      "gate": "两作者窗口与独审均关闭后，HIGH最后更新source-lock绑定正式C、runner、materializer、诊断patch和-09根。Root只读核全部writer SHA，并执行拒绝错锁/旧receipt/旧库/错误patchSet/nested来源/日志/install/过期GO等负向控制；确认无testOnlyRebind字段。"
+    },
+    {
+      "step": 6,
+      "name": "建立controller动作表并准备-09",
+      "gate": "controller-v2已通过独立审核和有界控制，action table固定prepare/materialize/build/wire-positive/tail顺序；handoff绑定V9 SHA、Issue #28、输入归档与五writer最终SHA。fresh资源和进程复核后，依次为-09创建独立prepare-mpv、materialize-deps、build GO；每次单heavy、精确根/锁身份、前序RELEASED binding、强制install与后验检查。"
+    },
+    {
+      "step": 7,
+      "name": "独立复核-09普通构建",
+      "gate": "-09 source-lock副本、prepare/materialized/build receipt、完整source/nestedInputs/build logs/install、六依赖、controller/GO/action/GONE和库SHA均经作者外复核；receipt的sourceLockSha256必须等于最终V9 source-lock，不能借用旧59d receipts。"
+    },
+    {
+      "step": 8,
+      "name": "使用-09库运行wire-positive",
+      "gate": "使用唯一diagnostic-wire-positive-20261027-01 action/runId和全新行为GO，绑定-09新库/receipts、formal C、runner、materializer、最终source-lock；预算100/30/65/2，必须满足wirePositiveSuccessGate。"
+    },
+    {
+      "step": 9,
+      "name": "作者外审核wire-positive原件",
+      "gate": "独立结果审核核对Root同一Process句柄exit0、runner result、唯一terminal、精确28 case IDs及状态、compile/behavior exit和GONE；通过后方可开放diagnostic-tail-20261027-01并运行V8 tail-reentry诊断。"
+    },
+    {
+      "step": 10,
+      "name": "恢复V8冻结顺序",
+      "gate": "通过wire-positive复核后，按V8后续门执行tail-reentry诊断、外部判因、修复交接与归档、-10独立锁构建、tail-reentry GREEN、剩余Core矩阵及必要回归。每个构建/行为动作各自fresh GO、单heavy和独立结果审核；首错即停，不重试。"
+    },
+    {
+      "step": 11,
+      "name": "继续已冻结范围的完整软件交付",
+      "gate": "仅在Core全矩阵及作者外代码/来源/证据审核、Required整改和本地验收通过后，继续用户请求中既有Android acquire03、QA/Candidate/RC/Final、设备边界、Git与推送后网页Pro复审门。不得将V9计划或Core局部结果记为软件整体交付。"
+    }
+  ],
+  "wirePositiveSuccessGate": {
+    "buildIdentity": "必须是V9最终source-lock普通锁下创建的-09库及新build receipt、sources receipt；同一source-lock用于materialize/build/test。禁止testOnlyRebind、双锁冒认、旧59d receipt/库与新C配对。",
+    "runnerStatus": "PARTIAL_GROUP_CASES_PASSED_FULL_MATRIX_NOT_READY",
+    "runnerExitCode": 0,
+    "testGroup": "wire-positive",
+    "terminal": {
+      "count": 1,
+      "group": "wire-positive",
+      "lifecycleReturned": true,
+      "passed": 23,
+      "notRun": 5,
+      "fullMatrix": "NOT_READY"
+    },
+    "exactCaseIds": [
+      "POINT_FIRST_HACKS_0",
+      "POINT_SECOND_HACKS_0",
+      "SAME_POINT_FIRST_HACKS_0",
+      "SAME_POINT_SECOND_HACKS_0",
+      "POINT_3_2_FIRST_HACKS_0",
+      "POINT_3_2_SECOND_HACKS_0",
+      "POINT_FIRST_HACKS_1",
+      "POINT_SECOND_HACKS_1",
+      "SAME_POINT_FIRST_HACKS_1",
+      "SAME_POINT_SECOND_HACKS_1",
+      "POINT_3_2_FIRST_HACKS_1",
+      "POINT_3_2_SECOND_HACKS_1",
+      "INVALID_REJECTION_NO_ID_CONSUMPTION",
+      "NEGATIVE_ZERO_CANONICAL",
+      "SAME_URI_NEW_GENERATION",
+      "SHORT_3_2_FIRST",
+      "EOF_LAST_FRAME_FIRST",
+      "SHORT_3_2_SECOND",
+      "EOF_LAST_FRAME_SECOND",
+      "AUDIO_ONLY_FIRST",
+      "AUDIO_ONLY_SECOND",
+      "NO_ACTIVE_LOAD",
+      "ORDINARY_COMMAND_COMPATIBILITY",
+      "TYPED_NAN",
+      "TYPED_POSITIVE_INFINITY",
+      "TYPED_NEGATIVE_INFINITY",
+      "WIRE_NAN_INFINITY_TYPED_INPUT_AND_MP_NOPTS_ACTUAL",
+      "REPLY_BEFORE_SUBMIT_RETURN"
+    ],
+    "mustBeNotRun": [
+      "TYPED_NAN",
+      "TYPED_POSITIVE_INFINITY",
+      "TYPED_NEGATIVE_INFINITY",
+      "WIRE_NAN_INFINITY_TYPED_INPUT_AND_MP_NOPTS_ACTUAL",
+      "REPLY_BEFORE_SUBMIT_RETURN"
+    ],
+    "mustPass": "其余23项全部PASS；特别是ORDINARY_COMMAND_COMPATIBILITY必须PASS。Case ID无重复、无缺失、无额外项；不得添加或删除case规避结果。",
+    "processAndEvidence": "Outer与runner进程均在冻结预算内exit0；compile和behavior无timeout/firstCause，cleanup均OWN_GROUP_GONE_REAPED；唯一terminal、GO、runId、正式C/runner/lock、receipts和库身份完全匹配。"
+  },
+  "inheritedV8Requirements": {
+    "budgets": {
+      "prepareSeconds": 120,
+      "materializeSeconds": 900,
+      "buildSeconds": 1800,
+      "buildCommandMaximumSeconds": 600,
+      "behaviorTotalSeconds": 100,
+      "compileSeconds": 30,
+      "behaviorSeconds": 65,
+      "terminationSeconds": 2,
+      "jobs": 2
+    },
+    "resourceGate": "每次fresh GO前重新确认Windows/WSL空闲均至少4GiB、D至少10GiB、E至少5GiB、WSL根/映射卷至少5GiB；只允许一个heavy owner；不得结束用户ADB/Java/Gradle/WSL进程。",
+    "stop": "身份、receipt、资源、编译、行为、证据写入、期限或GONE任一首错都保留原件并停止；不重试、不启动下一heavy、不删除输出、不反patch、不恢复prefix。",
+    "unchanged": [
+      "V8父Freeze、Issue #28、五writer白名单、-09/-10 Build根、source-lock与receipt原则、V8 proposedDelta中的宏内EOF诊断及EOF R01验收。",
+      "tail-reentry diagnosis、独立根因审核、修复h*andoff与-10全新锁构建、tail-reentry GREEN及父Core剩余矩阵顺序。",
+      "用户明确的五项NOT_RUN边界、无testOnlyRebind、旧镜像只读、5555只读、无设备/SMB/NAS写入，除后续原请求明确授权阶段外。"
+    ]
+  },
+  "deliveryStatus": {
+    "GATED_CANDIDATE_SHA": "NOT_CREATED",
+    "RC": "NOT_COMPLETED",
+    "FINAL_INTEGRATION": "NOT_COMPLETED",
+    "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+  },
+  "supersedes": {
+    "planPath": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/eof-remediation-plan-v8.json",
+    "planSha256": "d3d7e63799ce392f4d4aec0764db9efd48465f56a610621d4be830cbf9e36655",
+    "changeBoundary": "只将V8失败的旧59d wire-positive前置门替换为：测试FIFO修正、正式C与source-lock闭窗、-09正常锁重建、-09 wire-positive与作者外结果审核；成功后按V8原序进入tail和后续门。"
+  },
+  "newBehaviorAction": {
+    "actionId": "diagnostic-wire-positive-20261027-01",
+    "runId": "diagnostic-wire-positive-20261027-01",
+    "goPath": "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04/root-wire-positive-09-go-v1.json",
+    "output": "/mnt/e-meta/Qin/ai/redroid_player/tmp/data/seek-completion-build/core-s1-20261023-09/host/tests/diagnostic-wire-positive-20261027-01/",
+    "predecessor": "diagnostic-build-20261027-01 RELEASED with exact V9 source-lock and receipts",
+    "opensNext": "diagnostic-tail-20261027-01 only after exact wirePositiveSuccessGate and independent result review PASS"
+  }
+}

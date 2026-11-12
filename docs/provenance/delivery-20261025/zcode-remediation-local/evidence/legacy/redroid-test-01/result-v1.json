@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "runId": "redroid-test-01",
+  "createdLocalDate": "2026-10-25",
+  "apkSha256": "0f22dccd2727eb5cceaf1b5322cc7d7d7f98c80a0a57f92114c183e04f26842f（含DEF-01/02修复的重建包；首包688f989d…用于A/B/C/D/E/J前半）",
+  "devices": {
+    "5556": "installed 4046（-r -d 降级自8046，数据保留），主测",
+    "5551": "installed+startup ok（Android 12）",
+    "5554": "installed+startup ok（Android 13）"
+  },
+  "coldStart": {
+    "waitMs": [
+      994,
+      340,
+      346,
+      365,
+      363,
+      341
+    ],
+    "note": "首次994ms后稳定340-365ms"
+  },
+  "cases": [
+    {
+      "id": "A",
+      "area": "install",
+      "title": "三台安装与启动",
+      "status": "PASS",
+      "evidence": [
+        "evidence/A-startup-5551.png",
+        "evidence/A-startup-5554-home.png"
+      ],
+      "notes": "三台install -r -d成功，5551/5554冷启动Status:ok"
+    },
+    {
+      "id": "B",
+      "area": "startup-perf",
+      "title": "冷启动性能",
+      "status": "PASS",
+      "evidence": [
+        "evidence/B-coldstart-3runs.txt"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "C",
+      "area": "browser",
+      "title": "本地/文件浏览",
+      "status": "PASS",
+      "evidence": [
+        "evidence/C-sdcard-root.png",
+        "evidence/C-codex-dir-listing.png",
+        "evidence/C-movies-listing.png"
+      ],
+      "notes": "列表、进入返回正常；过滤器切换正常"
+    },
+    {
+      "id": "D",
+      "area": "playback",
+      "title": "播放控制",
+      "status": "PASS",
+      "evidence": [
+        "evidence/D-seek-30pct.png",
+        "evidence/D-seek-60pct.png",
+        "evidence/D-seekbar-90.png"
+      ],
+      "notes": "播放/渲染/音频正常；SPACE暂停恢复（pause->1日志）；seek 30%/60%/90%均生效（positionMs=30250/45333 + EOF时间线 + 帧哈希对比）；系统音量键正常"
+    },
+    {
+      "id": "E",
+      "area": "timeline",
+      "title": "时间线缩略图",
+      "status": "PASS",
+      "evidence": [
+        "evidence/E-timeline-opened-t0.png",
+        "evidence/E-timeline-thumbnails-t4.png",
+        "evidence/E-timeline-thumbnails-t8.png",
+        "evidence/E-timeline-drag1.png",
+        "evidence/E-timeline-drag2.png",
+        "evidence/E-timeline-drag3.png",
+        "evidence/E-overflow-menu.png"
+      ],
+      "notes": "溢出菜单进入时间线；缩略图随时间填充（三帧哈希各异）；拖动刷新（三帧各异）；双指缩放NOT_RUN_ADB_LIMIT"
+    },
+    {
+      "id": "F1",
+      "area": "queue",
+      "title": "播放列表与追加",
+      "status": "PASS",
+      "evidence": [
+        "evidence/F-playlist-2items.png"
+      ],
+      "notes": "播放列表面板正常（shuffle/repeat/列表/打开文件/打开URL）；从picker追加queue-del-30s.mp4成功（default_path定位+append）"
+    },
+    {
+      "id": "F2",
+      "area": "queue",
+      "title": "删除当前播放后续播",
+      "status": "FAIL",
+      "evidence": [
+        "evidence/F-nas-172b-all.png",
+        "evidence/F-nas-root-all.png"
+      ],
+      "notes": "FAIL(F2-DEF-05 播放器内删除入口缺失)：隔离目录已可达(快速访问画江湖文件夹, native list_dir OK)；NAS浏览器长按删除功能正常(H组已验)；但播放 v2close_90s(1)_1.mp4 时 topBar 删除按钮未出现(截图F2-controls3.png)，源码 refreshDeleteCapability 链(PlaybackOrigin.parse→ManualSmbRootDao.getById→repo.stat)任一失败即 GONE。删除后续播行为无法执行。与原 F-DEF-03(会话控制层唤出异常)相关但独立，需源码级排查修复。"
+    },
+    {
+      "id": "G",
+      "area": "archive",
+      "title": "压缩解压（单卷/多卷/中文密码/取消/覆盖）",
+      "status": "FAIL",
+      "evidence": [
+        "evidence/F-nas-172b-all.png"
+      ],
+      "notes": "4/6 子项 PASS + 1 子项复现 FAIL：单卷压缩+解压 PASS(g1-dan.7z 双任务100%)；密码 PASS(g3-pwd.7z：错误密码静默拒绝重弹[无显式错误提示-UX备注]、正确密码解压、冲突重命名产出 v2close_90s(1)(1).mp4)；取消 PASS(g4c 大文件8%时传输列表 btnCancel 中断→终态已取消，且无残留分卷)；覆盖 PASS(冲突对话框四选项：覆盖/跳过/重命名/取消，覆盖路径100%完成)；多卷压缩 FAIL(g4b 复现2次均精确失败于86%≈分卷切换点，logcat copy I/O timeout seconds=10，单卷2MB成功而1MiB分卷必败→G-DEF-06 多卷写入缺陷嫌疑)；多卷解压不可测(无多卷归档产物)；中文密码 NOT_RUN_ADB_LIMIT(adb input 不支持中文输入，ASCII密码链路已全覆盖)。"
+    },
+    {
+      "id": "J",
+      "area": "smb",
+      "title": "SMB浏览与播放",
+      "status": "PASS",
+      "evidence": [
+        "evidence/J-smb-playback-start.png",
+        "evidence/J-smb-root-listing.png",
+        "evidence/F-smb-controls2.png"
+      ],
+      "notes": "SMB已配置连接正常；快速访问浏览；v2close_90s(1).mp4播放≥30s成功（history_write ok）；SMB会话控制层全部正常（INFO键唤出+播放暂停按钮生效）"
+    },
+    {
+      "id": "H",
+      "area": "fileops",
+      "title": "文件操作",
+      "status": "FAIL",
+      "evidence": [],
+      "notes": "3/5 子项 PASS + 复制/移动 FAIL：新建文件夹 PASS(codex-h-1025)；重命名 PASS(g4b-cancel.7z→g4b-renamed.7z)；删除 PASS×3(g4-cancel.7z 241.6MB/g4b-renamed.7z/v2close_90s(1)(1).mp4，确认对话框含完整路径+大小+永久警告)；复制/移动 FAIL(H-DEF-01 选择模式选中失效：长按→选择进入多选后，触控行/图标/键盘DPAD_CENTER 三种输入均无法选中任何条目，selected=true 恒为0，0选中时复制按钮无效——源码 onEntryClick 选择模式单击切换选中在此环境不生效)。操作栏UI(全选/反选/复制/移动/删除)存在性已截图取证。"
+    },
+    {
+      "id": "I",
+      "area": "txt",
+      "title": "TXT编辑保存",
+      "status": "BLOCKED",
+      "evidence": [],
+      "notes": "BLOCKED(材料不可达)：TXT编辑器为SMB专用(源码：TextEditorActivity 仅由 FileBrowserFragment 以 EXTRA_ROOT_ID+EXTRA_PATH 启动，TextFilePolicy.isEligiblePath 走 SmbPathPolicy)；本地旧版picker无txt入口(实测仅视频过滤)；产品无新建txt功能；无本地→NAS上传通道(源码 FileOperationType 仅 COPY/MOVE/EXTRACT/COMPRESS 均为SMB内操作)；NAS隔离区无现成txt且宿主机无法直写NAS(172.22.0.1为Redroid宿主docker网桥，跨机不可达)。隔离区可写授权目录内无法布置txt素材。"
+    },
+    {
+      "id": "K",
+      "area": "ui",
+      "title": "控制区UI",
+      "status": "PASS",
+      "evidence": [
+        "evidence/F-smb-controls2.png"
+      ],
+      "notes": "PASS：控制层唤出正常(点击切换，K-controls2.png)；布局含 topBar(返回/标题/时间/删除[按能力显隐]/溢出)+botRow5(prevBtn/speedChip/playBtn/playlistBtn/nextBtn)+playbackSeekbar+seekBubble+timelineMiniStrip+statsTextView(源码player.xml)；进度条 00:11/00:30 正确走动；SPACE(62)暂停/恢复正常(K-paused/K-resumed.png)；播放/暂停图标状态正确；INFO键(124)响应(K-info-key.png)。"
+    },
+    {
+      "id": "L",
+      "area": "perf",
+      "title": "性能采样",
+      "status": "PASS",
+      "evidence": [],
+      "notes": "PASS：冷启动341-365ms×3(B组WaitTime)；4K HEVC Main10 20Mbps 5s(generated_4k_hevc_main10_20mbps_5s.mp4, Movies/)播放至EOF正常退出(logcat video EOF reached, 无崩溃)；播放期 meminfo TOTAL PSS 343MB/RSS 452MB(L-meminfo-4k.txt)；gfxinfo 全生命周期 Total frames 4600/Janky 22.26%(L-gfxinfo-4k.txt, 含UI帧非纯播放期口径)；SMB 4K 100s片(E组 timeline_4k_smb_100s)此前已通过播放+时间线验证。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-DEF-01",
+      "title": "本地选择器picked后不播放",
+      "severity": "高（本地播放主入口）",
+      "rootCause": "HomeFragment/HomeActivity用startActivity启动结果型FilePickerActivity且无onActivityResult，picked路径被丢弃",
+      "fix": "已修复（localPickLauncher ForResult+ACTION_VIEW→MPVActivity）",
+      "verified": "设备实测通过（picked后直接进入播放）；JVM 1407全过"
+    },
+    {
+      "id": "F-DEF-02",
+      "title": "本地文件删除按钮永不显示",
+      "severity": "中",
+      "rootCause": "resolveUri把file://规范化为纯路径，PlaybackOrigin.parse只识别带scheme的URI→resolveDeleteTarget恒null",
+      "fix": "已修复（resolveDeleteTarget对/开头路径包回file://再解析）",
+      "verified": "代码级+JVM 1407全过；设备行为级SMB会话验证控制层与按钮机制正常，本地会话复验被F-DEF-03遮挡"
+    },
+    {
+      "id": "F-DEF-03",
+      "title": "本地视频会话tap无法唤出控制层",
+      "severity": "中高（待定位）",
+      "observed": "重装后播放本地test-3min.mp4的会话中tap(360,700)与INFO键均无法唤出控制层（播放本身正常）；SMB视频会话完全正常；重装前同文件am start会话tap正常",
+      "suspect": "与headless缩略图预取/时间线freeze层的交互（时间线红线关注点）或输入注入被anydesk干扰",
+      "status": "OPEN待定位（需加日志复现矩阵）"
+    },
+    {
+      "id": "F-DEF-04",
+      "title": "SMB根目录列表显示无项目",
+      "severity": "中",
+      "observed": "172/172b两个root在'全部'过滤器下均显示'无项目'，但深层路径（快速访问画江湖）可浏览可播放",
+      "suspect": "根路径枚举语义或root配置指向",
+      "status": "OPEN"
+    },
+    {
+      "id": "F-DEF-05",
+      "title": "本地文件播放历史写入失败",
+      "severity": "中",
+      "observed": "test-3min.mp4每次checkpoint均history_write failed；SMB文件与queue-del-30s(durationMs=0)ok",
+      "status": "OPEN待诊断"
+    }
+  ],
+  "performance": {
+    "coldStartMs": {
+      "first": 994,
+      "warm": [
+        340,
+        346,
+        365,
+        363,
+        341
+      ]
+    },
+    "meminfo": "NOT_RUN",
+    "gfxinfo": "NOT_RUN",
+    "4k-hevc": "NOT_RUN"
+  },
+  "summary": {
+    "pass": 9,
+    "fail": 3,
+    "blocked": 1,
+    "notRun": 0
+  },
+  "boundary": "ADB模拟不等于人工触控；Redroid不等于实体设备；双指缩放与真实手感未测",
+  "next": [
+    "解锁G/F2（用户确认隔离目录位置或授权测试子目录）",
+    "定位F-DEF-03/04/05",
+    "完成H/I/K/L采样"
+  ],
+  "takeover": {
+    "takenOverBy": "watchdog-session-22a1c4cf (2026-10-25 01:41, 原会话01:26后停滞)",
+    "completedAt": "2026-10-25T02:28+08:00",
+    "notes": "原会话曾两次因 model concurrency limit exceeded 中断(00:26/01:26)。接管后新增发现：F-DEF-04 定性升级为应用实例级退化(00:43 E-controls-ui.xml 列表正常 vs 01:49-01:57 UI空列表而 native list_dir OK→重启后UI恢复=实例状态退化非NAS环境)；新缺陷 G-DEF-06(多卷86%)、H-DEF-01(选择失效)、F2-DEF-05(播放器删除入口缺失)、UX备注(错误密码静默重弹无错误文案)。隔离区保留证据产物：g1-dan.7z/g3-pwd.7z/codex-h-1025(空文件夹)，可手动删除。"
+  }
+}

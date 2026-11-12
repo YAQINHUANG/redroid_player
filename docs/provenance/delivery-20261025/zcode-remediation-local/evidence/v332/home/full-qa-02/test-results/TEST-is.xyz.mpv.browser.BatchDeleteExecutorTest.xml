@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="is.xyz.mpv.browser.BatchDeleteExecutorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:28:27.466Z" hostname="PC-Qin" time="0.006">
+  <properties/>
+  <testcase name="批量执行使用确认时冻结的删除策略和回收路径" classname="is.xyz.mpv.browser.BatchDeleteExecutorTest" time="0.003"/>
+  <testcase name="一个目标抛异常时记为未知错误并继续删除" classname="is.xyz.mpv.browser.BatchDeleteExecutorTest" time="0.002"/>
+  <testcase name="一个目标失败不阻止后续目标删除" classname="is.xyz.mpv.browser.BatchDeleteExecutorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

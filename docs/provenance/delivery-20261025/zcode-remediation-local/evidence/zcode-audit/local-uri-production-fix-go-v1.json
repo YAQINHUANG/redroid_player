@@ -1,0 +1,21 @@
+{
+  "createdUtc": "2026-10-25T05:55:55.856276+00:00",
+  "status": "GO_LOCAL_URI_MINIMAL_PRODUCTION_FIX_ONLY",
+  "parent": "local-c4-c5-c7-remediation-go-v1.json",
+  "freeze": "C5-LOCAL-DELETE-HISTORY-URI-20261025-f61c4c8-V1",
+  "red": "local-uri-tests/local-uri-business-red-report-v1.json",
+  "observed": "真实Activity raw路径null断言失败；特殊字符fileURI正控制PASS；2tests/1failure/0error/0skip，2158输入后验一致",
+  "productionBeforeSha256": "9865c49f06d668059f335aef029d7322b8469e19d826e1d4148fa2303bbfdf67",
+  "writer": "zcode_fixes_sol61_high_1025",
+  "allowlist": [
+    "github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt"
+  ],
+  "scope": "按最终0R计划建立Activity私有本地URI边界；CurrentDeleteTarget冻结原始playbackUri，mpv/queue/Snapshot/generation保持raw key；origin和Recorder边界用canonical fileURI；现确认/prepare/释放/timeout/cancel/旧回调保护保留",
+  "tests": "全部当前测试只读，High不得修改期待/测试；完整12行为与缺失竞态组稍后Medium补",
+  "notAuthorized": [
+    "Home/Gradle/构建脚本修改",
+    "公共PlaybackOrigin或Recorder策略扩宽",
+    "Native/SDK/第三方修改",
+    "设备/NAS/重构建/Git"
+  ]
+}

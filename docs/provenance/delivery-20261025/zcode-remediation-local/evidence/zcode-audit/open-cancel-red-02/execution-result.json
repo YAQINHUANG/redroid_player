@@ -1,0 +1,8 @@
+{
+  "outerExitCode": 1,
+  "firstError": "OPEN_CANCEL_CASE id=OPEN-CANCEL-ZIP-INSPECT status=FAIL code=8 expected=12 fired=1",
+  "elapsedSeconds": 168.497234582901,
+  "run": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02",
+  "snapshot": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/zcode-audit/open-cancel-red-02/snapshot",
+  "retry": false
+}

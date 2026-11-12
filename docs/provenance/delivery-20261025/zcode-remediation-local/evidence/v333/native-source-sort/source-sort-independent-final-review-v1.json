@@ -1,0 +1,82 @@
+{
+  "recordId": "ANDROID-NATIVE-SOURCE-SORT-INDEPENDENT-FINAL-REVIEW-20261025-V1",
+  "reviewer": "zcode_player_core_review_sol61_xhigh_1025",
+  "status": "PASS_BOUNDED_SOURCE_SORT_FIX_AND_ISOLATED_FULL_CONSUMER",
+  "findingCounts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "scope": "仅封包 producer 排序 R01 的静态增量、真实组件/完整 consumer 隔离证据和根 .gitattributes 五行改动；不重复既有 helper 全设计、S8、SDK、Core 或业务验收。",
+  "binding": {
+    "producer": "tmp/data/delivery-20261025/android-native-rebind/package_android_source_v1.ps1",
+    "oldProducerSha256": "856a046d829a43cfa5699271f1a5081ce666552c3cd4847b56dd8899150c02cc",
+    "producerSha256": "babb6405e7a9104feb1ae7f11480d09d42731cfe2df9ce31346e29b3a4e68f0e",
+    "producerBytes": 6549,
+    "consumerSha256Unchanged": "094286c319116265df9c97958a9bd9b12bfe003f48f25ba040b04ca6c3c46c21",
+    "launcherSha256Unchanged": "499ce4048ee9c101f67d443112c0d676dbe68810873cd58dec651cd4c22455bc",
+    "authorization": "tmp/data/delivery-20261025/android-native-rebind/root-source-sort-fix-go-v1.json",
+    "previousFinding": "tmp/data/delivery-20261025/android-native-rebind/source-sort-independent-finding-review-v1.json"
+  },
+  "staticReview": {
+    "exactDiff": "以已独立核 SHA 的 tests/green-01/R01-external/source 内旧 producer 原件与当前文件作 no-index 比较，恰两处 +6/-2，无其它 helper 代码变化。",
+    "catalog": {"line": 66, "result": "使用带 StringComparer.Ordinal 的 SortedSet[string]，得到精确去重且确定次序的路径数组；同一数组继续供 rows、JSON、ZIP、源后验使用。没有大小写转换或路径别名归一化。"},
+    "zip": {"line": 80, "result": "第81行复制 FullName 为 string[]，第82行 Array.Sort(StringComparer.Ordinal)，第83行保留原成员比较，finally 仍释放 ZIP。没有集合化、去重或过滤，重复/漏项/多项均能进入拒绝路径。"},
+    "consumer": "prepare.verify_inputs 第118行完整谓词及其固定 packageRoot/freeze/stages、hash/path/link、外部输入、mirror/cache 守卫未改；producer 的 GO/CreateNew、源前后和包绑定未改。",
+    "fiveLineAttributesDiff": {
+      "path": ".gitattributes",
+      "change": "仅新增本次 zcode-remediation-local/*.md 的 text eol=lf !whitespace、一行中文注释和三 helper 精确路径的 -text !whitespace，共五行。",
+      "observedAttributes": "git check-attr 实核三 helper 的 text=unset、eol=unspecified、whitespace=unspecified：保留原始字节，恢复默认空白检查。tmp/data 其它路径仍 text=unset/whitespace=unset；Home 生产源码仍默认属性。",
+      "diffCheckExit": 0,
+      "result": "范围限定成立，无放宽全局源码空白检查或转换已审 helper 字节。"
+    }
+  },
+  "behaviorEvidence": {
+    "root": "tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests",
+    "originalRed": {
+      "report": "consumer-sort-contract-red-v1.json",
+      "counts": {"checks": 10, "failures": 4},
+      "outerExit": 1,
+      "meaning": "执行实际 producer AST 和 consumer 原118断言的组件 RED；真实48目录与混合名称均有旧排序反例，旧 ZIP 重复拒绝仍通过。原件保留，未倒改为全函数执行。"
+    },
+    "componentGreen": {
+      "report": "green-01/consumer-sort-contract-green-v1.json",
+      "producerLock": "green-01/producer-expression-lock-v1.json",
+      "counts": {"checks": 14, "failures": 0},
+      "outerExit": 0,
+      "methodReviewed": "脚本按 AST 唯一边界抽取当前 producer 的 catalog 语句及实际 ZIP try 内语句，不复写生产排序或拒绝实现；Python 从未改 consumer AST 编译原118断言。独立 Python 谓词消除 expected SortedSet 与实现同源造成的假通过。",
+      "coverage": "真实 JNI 48名称与混合大小写/中文/空格/标点样本；两组正常乱序 ZIP 均接受，两组缺项、多项、重复 ZIP 各自拒绝。混合新清单为8项，旧文化去重为7项；新代码保留 A.mkv/a.mkv 两个精确身份。",
+      "testDelta": "v2 仅更换新输出目录并增加缺项/多项变体及对应期待，原正常和重复变体保留，consumer断言未改。"
+    },
+    "completeConsumer": {
+      "report": "green-01/full-verify-inputs-controls-v1.json",
+      "script": "green-01/run_full_consumer_controls_v1.py",
+      "outer": "green-01/full-consumer-outer-exit.json",
+      "checks": 4,
+      "outerExit": 0,
+      "observed": [
+        "同一48项隔离实文件、ordinal清单先通过完整 verify_inputs，证明夹具文件/锁/hash/固定包身份可达。",
+        "只换成已记录旧 producer 次序并真实重算绑定后，完整函数准确在 prepare_android_native_v1.py:118 AssertionError；不是缺文件、错锁、导入错误或超时。",
+        "新 producer 实际输出的48项清单通过完整函数，返回 rows 与 fixture 真实字节/摘要一致。",
+        "新 producer 混合8项清单通过同一完整函数。"
+      ],
+      "boundaryAudit": "复用已审 fixture.functions，只编译真实 FunctionDef，函数体无重写；仅注入 ROOT/SOURCE/PROJECT 等隔离路径和既有常量，固定逻辑 packageRoot/freeze/stages 保留。regular_file/sha/verify_mirror/immutable_cache 及 verify_inputs 未替身。source/ZIP/external/cache 为真实自建小文件，QA mirror 分支确实存在并执行。",
+      "helperBeforeAfter": "三 helper 前后摘要完全相同，均绑定本次 producer 与未改 consumer/launcher。",
+      "limits": "该用例以实际 catalog 构造受控 rows/ZIP，不是完整 PowerShell producer 入口或正式源包；完整函数已运行不代表每个 Mode 的真实 stage 分支、SDK/NDK/签名环境已验证。"
+    },
+    "relatedRegression": {
+      "report": "green-01/related-18-controls-report-v1.json",
+      "outer": "green-01/related-18-outer-exit.json",
+      "behaviorResult": "../tests/sort-related-green-01/behavior-results.json",
+      "launcherResult": "../tests/launcher-02/launcher-control-results.json",
+      "originalBehaviorMain": {"cases": 10, "exit": 0, "sha256": "e5899039efcc694428a8ee9dbc10b20ab1a63a285fdb43c2c8a38f6d5faa3e52"},
+      "originalLauncherMain": {"cases": 8, "exit": 0, "sha256": "bfed8ba569511ebe96733959843018130998d5c961d845c4c13c8ab97a3f859a"},
+      "outerExit": 0,
+      "reviewed": "wrapper 仅重定位 RUN 并调用原两个 main；本审核直接读取两份原结果、退出记录与日志，18项 status 均PASS。源/mirror/external/cache拒绝、正常metadata、同卷预算、postguard、child17首错、启动失败和超时阻断后续规则仍受保护；测试脚本摘要与报告一致，helper前后未变。"
+    }
+  },
+  "disposition": {
+    "NATIVE-PACKAGE-SORT-R01": "CLOSED_FOR_CURRENT_SORT_CONTRACT：两处最小修复、实际组件 GREEN、完整未改 consumer 旧118拒绝/新接受及原18回归均已核，当前范围0C/0R/0O。",
+    "remainingExistingGates": "正式全源封包须在全部 writer 关窗后用新 helper/manifest/ZIP 摘要绑定并通过真实 prepare，随后再准三 Mode Native/APK 构建及原有签名/QA/ordinary隔离门；本审核不代签或降低这些门。",
+    "notRunByThisReview": ["任何测试重跑", "正式全源封包或 prepare 入口", "三 Mode Native/APK 构建", "设备", "Core 因果 RED"],
+    "writtenByReviewer": ["tmp/data/delivery-20261025/android-native-rebind/source-sort-independent-final-review-v1.json"],
+    "implementationOrGitMutation": false,
+    "finalDeliveryClaim": false
+  }
+}

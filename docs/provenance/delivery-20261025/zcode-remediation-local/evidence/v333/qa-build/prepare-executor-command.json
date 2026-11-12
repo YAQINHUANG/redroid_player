@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "--exec",
+    "python3",
+    "-B",
+    "-u",
+    "/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind/launch_android_native_v1.py",
+    "QaSeam",
+    "prepare"
+  ],
+  "cwd": "E:\\Qin\\ai\\redroid_player",
+  "startUtc": "2026-10-25T07:56:11.2510933Z"
+}

@@ -3,6 +3,8 @@
 **修订历史:**
 
 - V1 (2026-08-25): 固化无人值守主编排、普通 Chat/Project/Pro 网页合同入口及最终治理裁决字段。
+- V2 (2026-10-30): 将正式网页审核改为选择当前账号可用的最新 Pro 模型，并记录实际可观察的模型标签与档位。
+- V3 (2026-10-30): 明确范围内小问题按本地切片闭环，网页审核按阶段、集成和重大风险触发。
 
 本文件是本仓库的短执行入口。完整现行流程见
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
@@ -80,26 +82,29 @@ WEB_CODEX_MODE = FORBIDDEN
 WEB_DEEP_RESEARCH_MODE = FORBIDDEN
 WEB_TEMPORARY_CHAT = FORBIDDEN
 WEB_MODEL_OPTION = PRO
-WEB_MODEL_EXPECTED = GPT-5.6_SOL_PRO
+WEB_MODEL_EXPECTED = LATEST_AVAILABLE_PRO
 ```
 
-网页模型合同中的 `GPT-5.6_SOL_PRO` 是 `Model Option = Pro` 的预期映射；
-界面、账号、额度、Project、Project-only memory 或模型 fallback 无法确认时必须 fail-closed。
+每次正式网页交接都必须在当前账号可用模型菜单中选择最新的 Pro 模型，并记录实际可观察的模型标签和 `Pro` 档位。
+如果页面只显示 `Pro`，只记录该可观察档位，不推断底层模型代号。界面、账号、额度、Project、Project-only memory、
+最新 Pro 选择或模型 fallback 无法确认时必须 fail-closed。
 
 任务启动时按最终产品结果而非“审核”“计划”或“Bug”等单个关键词自动归类，优先级为
 `EXPLICIT_MODE_OVERRIDE > PRODUCT_DELIVERY_WITH_WRITE_OUTCOME > AUDIT_ONLY`：
 
 - `PRODUCT_DELIVERY_WITH_WRITE_OUTCOME → TASK_INTENT = PRODUCT_DELIVERY`：功能、Bug 修复、产品改进、
-  “完成当前软件”、“审核并修复”或“检查后整改”等要求可运行产品结果的任务进入流程 C。C0～C4 使用产品意图信封
-  `P`；C5 Freeze 后自动建立范围 `X`、切换连续工作模式，并由常设授权推进范围内交付。用户不需要理解或指定工作模式。
+  “完成当前软件”、“审核并修复”或“检查后整改”等要求可运行产品结果的任务进入流程 C。已有冻结范围 `X` 覆盖的任务
+  直接复用 `X` 并继续当前阶段；只有没有可复用 `X` 的新产品范围才经 C0～C4 建立 `P`，并在 C5 Freeze 后建立 `X`。
+  用户不需要理解或指定工作模式。
 - `AUDIT_ONLY → TASK_INTENT = AUDIT_OR_GOVERNANCE`：最终交付物仅为报告、计划或审核结论，且没有实现、修复或交付
   要求的文档、流程、架构或代码审核元任务，默认采用审核后提交模式。
 - `TASK_INTENT = EXPLICIT_MODE_OVERRIDE`：用户明确要求只读、不得修改、只审核、改完先看或禁止 Git 时优先采用更严格
   限制；即使任务同时属于产品交付，也不得自动放宽该限制。仅当最终产品语义确实无法判定时，才以产品语言询问用户。
 
-产品请求先建立 `Product Intent Envelope P`，其 `Freeze reference = pending`。`P` 只允许 C1 基线读取、C2 Web A
-设计、C3 Web B 独立设计审核、C4 Local 可实施性审核、只读证据读取，以及通过 Preflight 和去重后的 C2/C3 网页
-Prompt；不得修改实现、创建 Issue、commit、push 或写入数据、设备、SMB/NAS。只有 C5 Freeze 才建立技术范围 `X`。
+没有可复用范围 `X` 的新产品请求先建立 `Product Intent Envelope P`，其 `Freeze reference = pending`。`P` 只允许 C1
+基线读取、阶段级触发时的 C2 Web A 设计和 C3 Web B 独立设计审核、C4 Local 可实施性审核、只读证据读取，以及通过
+Preflight 和去重后的 C2/C3 网页 Prompt；不得修改实现、创建 Issue、commit、push 或写入数据、设备、SMB/NAS。只有
+C5 Freeze 才建立技术范围 `X`。
 
 范围 `X` 必须写明用户产品目标已预先纳入的阶段和 Slice 集合。没有更严格用户限制时，凡明确列入冻结 `X` 的阶段或
 Slice，在 Freeze reference 未变化且既定门禁通过后，均受常设授权覆盖；Local Codex 可自主完成普通技术选择、开发、
@@ -131,6 +136,10 @@ Host/构建验证和正常 GitHub 流程（Issue、分支、PR、commit、push�
 它保留完整的外环 1→5 与每个已批准切片的内环①→⑧，不能压缩为“开发 → 测试 → 提交”。只取消范围 `X` 内
 已批准切片之间的等待点，不得自动跨阶段；C0～C4 的 `P` 不是连续模式，也不授予实现或 Git 权限。
 
+范围 `X` 内的小 Bug、局部功能切片、测试工具整改和针对性回归，沿用当前范围与阶段，由本地独立审核和相关测试闭环；
+不因单个问题或切片新建 `P`、追加逐项审批或逐项网页审核。网页审核按阶段完成或集成集中执行；新三级风险、重大架构、
+安全或冻结契约变化仍须执行相应阶段审查。
+
 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 是连续模式的项目级配置，不是第四种工作模式。在范围 `X`
 已冻结、全部门禁通过且不存在硬停条件时，Local Codex 可自行完成普通技术方案、Slice、测试、整改、Issue、分支、
 PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核、测试、证据和安全门。
@@ -147,8 +156,8 @@ PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核
 
 - 外环 1：审核现状；外环 2：阶段计划与事实对齐；外环 3：当前已批准阶段的切片循环；外环 4：
   阶段切换门；外环 5：批准范围总验收。
-- 每个已批准切片都执行内环①基线、②计划、③独立计划审核、④ RED→最小实现→GREEN、⑤测试、
-  ⑥独立代码审核、⑦整改/重测/真实文档同步、⑧本地验收→按授权执行 Git。
+- 每个已批准切片都执行本地内环：①基线、②计划、③独立计划审核、④ RED→最小实现→GREEN、⑤相关测试、
+  ⑥独立代码审核、⑦整改/重测/真实文档同步、⑧本地验收→按授权执行 Git；网页审核按阶段聚合，不逐问题或逐切片执行。
 - 阶段计划中写有“下一阶段”不等于它属于范围 `X`。当前阶段完成时，外环 4 只要确认下一阶段明确列入冻结 `X`、
   Freeze reference 未变、风险/计划/测试/硬门复核通过，即可连续推进，不逐阶段询问用户；否则停止并建立新的
   `Product Intent Envelope P`。外环 5 完成后必须停止。
@@ -159,15 +168,17 @@ PR、commit 和 push；但不得扩大范围 `X` 或跳过 Freeze、独立审核
 [AI 工程流程](docs/AI-ENGINEERING-WORKFLOW.md)。
 
 - `redroid_player-Web-A`：需求技术化、方案、阶段计划、主审核与阶段验收。
-- `redroid_player-Web-B`：独立对抗设计、计划、代码、修复和测试审核；不参与 Web A 第一版方案。
+- `redroid_player-Web-B`：独立对抗设计、计划和阶段级代码/修复/测试审核；不参与 Web A 第一版方案，也不逐问题或逐切片审核。
 - `redroid_player-Web-C`：仅处理严重分歧、三级数据/安全争议、正式 Release 与最终交付复核。
 
 三者必须使用相互独立的 Project-only memory。任何网页交接必须遵守
-[浏览器中继合同](docs/AI-BROWSER-RELAY.md)：目标是 ChatGPT 网页版普通 Chat，可观察模型必须为 `Pro`，其映射为
-`GPT-5.6 Sol Pro`；若页面只显示 `Pro` 则记录映射后继续，界面、账号、额度或模型 fallback 不能确认时 fail-closed。
+[浏览器中继合同](docs/AI-BROWSER-RELAY.md)：目标是 ChatGPT 网页版普通 Chat；必须从当前账号的可用模型菜单选择最新的
+Pro 模型，并记录实际可观察的模型标签和 `Pro` 档位。若页面只显示 `Pro`，只记录该档位，不推断底层代号；无法确认最新
+Pro 选择、界面、账号、额度或模型 fallback 时 fail-closed。
 
 正式网页节点必须按不可变顺序执行：Local Codex 打开 `chatgpt.com`，确认普通 Chat，搜索并打开角色完全匹配的
-Project，核对精确名称和 Project-only memory，在该 Project 内创建并核对新 Chat，选择 `Pro`，再发送 Prompt。
+Project，核对精确名称和 Project-only memory，在该 Project 内创建并核对新 Chat，从当前账号可用模型菜单选择最新的
+Pro 模型并记录实际可观察的模型标签和档位，再发送 Prompt。
 Project 不存在时只允许自动创建精确名称的 Project 并重新验证设置；无法确认时输出 `【网页项目阻断】`，不得退回全局 Chat。
 
 用户只会因真实产品语义、密码/2FA/CAPTCHA、付费、私有材料、不可逆真实数据或高风险环境、项目硬门、

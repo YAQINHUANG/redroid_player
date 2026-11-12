@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "recordId": "ROOT-SOURCE-READ-PATH-CLARIFICATION-20261025-V1",
+  "scope": "X-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1",
+  "fact": "execution Go的自然语言描述误写red-01；其明确批准并绑定fe1976fd...的已审v2 runner固定SOURCE_READ run为source-read-red-02。实际执行遵守该固定脚本。",
+  "actualRelativeRun": "tmp/data/delivery-20261025/source-read-error/source-read-red-02",
+  "actualOwnedRoot": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/source-read-error/source-read-red-02",
+  "decision": "当前以已批准runner的精确字节及固定路径为执行对象，位于新C5允许的source-read-error owned范围，无任意目录或自动重试。勘误自然语言描述，不变更冻结契约或执行输入。",
+  "preservation": "不编辑正在执行且受hash守卫保护的Go/lock/runner，不倒写先前文字；本条独立追加当前路径说明。",
+  "acceptance": "当前运行未终态；其结果仍须真实child/outer、所有final guards及首错分类完成才能接纳。"
+}

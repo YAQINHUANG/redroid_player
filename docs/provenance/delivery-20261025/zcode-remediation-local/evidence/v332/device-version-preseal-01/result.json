@@ -1,0 +1,184 @@
+{
+  "schema": "redroid-device-version-preseal-v1",
+  "recordedAtUtc": "2026-10-25T06:54:10.0057898+00:00",
+  "scope": "READ_ONLY_PACKAGE_VERSION_PRESEAL",
+  "address": "192.168.3.65",
+  "allowedSerials": [
+    "192.168.3.65:5551",
+    "192.168.3.65:5555",
+    "192.168.3.65:5556"
+  ],
+  "devicesListCommand": "adb devices -l (executed once)",
+  "commands": [
+    {
+      "id": "001-adb-devices-l",
+      "executable": "D:/Dev/Android/sdk/platform-tools/adb.exe",
+      "argv": [
+        "devices",
+        "-l"
+      ],
+      "startedUtc": "2026-10-25T06:54:09.6673130+00:00",
+      "endedUtc": "2026-10-25T06:54:09.7150357+00:00",
+      "timeoutSeconds": 8,
+      "outcome": "EXITED",
+      "exitCode": 0,
+      "stdoutFile": "commands/001-adb-devices-l.stdout.txt",
+      "stderrFile": "commands/001-adb-devices-l.stderr.txt"
+    },
+    {
+      "id": "002-get-state-192.168.3.65-5551",
+      "executable": "D:/Dev/Android/sdk/platform-tools/adb.exe",
+      "argv": [
+        "-s",
+        "192.168.3.65:5551",
+        "get-state"
+      ],
+      "startedUtc": "2026-10-25T06:54:09.7567352+00:00",
+      "endedUtc": "2026-10-25T06:54:09.7921759+00:00",
+      "timeoutSeconds": 8,
+      "outcome": "EXITED",
+      "exitCode": 0,
+      "stdoutFile": "commands/002-get-state-192.168.3.65-5551.stdout.txt",
+      "stderrFile": "commands/002-get-state-192.168.3.65-5551.stderr.txt"
+    },
+    {
+      "id": "003-dumpsys-package-192.168.3.65-5551",
+      "executable": "D:/Dev/Android/sdk/platform-tools/adb.exe",
+      "argv": [
+        "-s",
+        "192.168.3.65:5551",
+        "shell",
+        "dumpsys",
+        "package",
+        "is.xyz.mpv"
+      ],
+      "startedUtc": "2026-10-25T06:54:09.7977796+00:00",
+      "endedUtc": "2026-10-25T06:54:09.8719131+00:00",
+      "timeoutSeconds": 8,
+      "outcome": "EXITED",
+      "exitCode": 0,
+      "stdoutFile": "commands/003-dumpsys-package-192.168.3.65-5551.stdout.txt",
+      "stderrFile": "commands/003-dumpsys-package-192.168.3.65-5551.stderr.txt"
+    },
+    {
+      "id": "004-get-state-192.168.3.65-5556",
+      "executable": "D:/Dev/Android/sdk/platform-tools/adb.exe",
+      "argv": [
+        "-s",
+        "192.168.3.65:5556",
+        "get-state"
+      ],
+      "startedUtc": "2026-10-25T06:54:09.8948106+00:00",
+      "endedUtc": "2026-10-25T06:54:09.9313200+00:00",
+      "timeoutSeconds": 8,
+      "outcome": "EXITED",
+      "exitCode": 0,
+      "stdoutFile": "commands/004-get-state-192.168.3.65-5556.stdout.txt",
+      "stderrFile": "commands/004-get-state-192.168.3.65-5556.stderr.txt"
+    },
+    {
+      "id": "005-dumpsys-package-192.168.3.65-5556",
+      "executable": "D:/Dev/Android/sdk/platform-tools/adb.exe",
+      "argv": [
+        "-s",
+        "192.168.3.65:5556",
+        "shell",
+        "dumpsys",
+        "package",
+        "is.xyz.mpv"
+      ],
+      "startedUtc": "2026-10-25T06:54:09.9339129+00:00",
+      "endedUtc": "2026-10-25T06:54:10.0057898+00:00",
+      "timeoutSeconds": 8,
+      "outcome": "EXITED",
+      "exitCode": 0,
+      "stdoutFile": "commands/005-dumpsys-package-192.168.3.65-5556.stdout.txt",
+      "stderrFile": "commands/005-dumpsys-package-192.168.3.65-5556.stderr.txt"
+    }
+  ],
+  "endpointResults": [
+    {
+      "serial": "192.168.3.65:5551",
+      "devicesListState": "device",
+      "getState": {
+        "outcome": "EXITED",
+        "exitCode": 0,
+        "reported": "device",
+        "commandFile": "commands/002-get-state-192.168.3.65-5551.command.json"
+      },
+      "packageRead": {
+        "outcome": "EXITED",
+        "exitCode": 0,
+        "stdoutFile": "commands/003-dumpsys-package-192.168.3.65-5551.stdout.txt",
+        "stderrFile": "commands/003-dumpsys-package-192.168.3.65-5551.stderr.txt",
+        "commandFile": "commands/003-dumpsys-package-192.168.3.65-5551.command.json"
+      },
+      "versionCode": 4046,
+      "versionName": "2026-04-25-release",
+      "uid": "10094",
+      "packageSignaturesMetadata": [
+        "    signatures=PackageSignatures{4dce3a0 version:2, signatures:[79aae045], past signatures:[]}"
+      ],
+      "certificateVerification": "NOT_VERIFIED_BY_PACKAGE_METADATA",
+      "versionExtraction": "PARSED_FROM_SAVED_RAW_DUMPSYS",
+      "versionAvailability": "AVAILABLE"
+    },
+    {
+      "serial": "192.168.3.65:5555",
+      "devicesListState": "NOT_LISTED",
+      "getState": null,
+      "packageRead": null,
+      "versionCode": null,
+      "versionName": null,
+      "uid": null,
+      "packageSignaturesMetadata": [],
+      "certificateVerification": "NOT_VERIFIED_BY_PACKAGE_METADATA",
+      "versionAvailability": "NOT_AVAILABLE_NOT_LISTED"
+    },
+    {
+      "serial": "192.168.3.65:5556",
+      "devicesListState": "device",
+      "getState": {
+        "outcome": "EXITED",
+        "exitCode": 0,
+        "reported": "device",
+        "commandFile": "commands/004-get-state-192.168.3.65-5556.command.json"
+      },
+      "packageRead": {
+        "outcome": "EXITED",
+        "exitCode": 0,
+        "stdoutFile": "commands/005-dumpsys-package-192.168.3.65-5556.stdout.txt",
+        "stderrFile": "commands/005-dumpsys-package-192.168.3.65-5556.stderr.txt",
+        "commandFile": "commands/005-dumpsys-package-192.168.3.65-5556.command.json"
+      },
+      "versionCode": 4046,
+      "versionName": "2026-04-25-release",
+      "uid": "10100",
+      "packageSignaturesMetadata": [
+        "    signatures=PackageSignatures{a9be1b4 version:2, signatures:[79aae045], past signatures:[]}"
+      ],
+      "certificateVerification": "NOT_VERIFIED_BY_PACKAGE_METADATA",
+      "versionExtraction": "PARSED_FROM_SAVED_RAW_DUMPSYS",
+      "versionAvailability": "AVAILABLE"
+    }
+  ],
+  "maxObservedVersionCode": 4046.0,
+  "maxObservedVersionName": "2026-04-25-release",
+  "maxObservedOn": [
+    "192.168.3.65:5551",
+    "192.168.3.65:5556"
+  ],
+  "plannedVersionCode": 8047,
+  "planned8047Assessment": "UNKNOWN_INCOMPLETE_ENDPOINT_READBACK",
+  "certificateStatus": "NOT_VERIFIED: dumpsys PackageSignatures is metadata only; verify actual signing certificate against approved identity before installation.",
+  "prohibitedActionsPerformed": [],
+  "note": "No adb connect, app launch/stop, install, pull, SMB/NAS, Registry, private app data, device write, or Git operation was performed.",
+  "observedOnlinePackageCount": 2,
+  "planned8047ObservedComparison": "8047_GREATER_THAN_MAX_OBSERVED",
+  "collectionNote": "Initial local parser expected versionCode and versionName on one line; saved raw dumpsys places them on separate lines. Fields were corrected offline from saved raw output; no ADB command was retried. A final PowerShell summary expression also failed after capture, but all five ADB command results and raw outputs were already written; this file contains the corrected summary.",
+  "currentReadConclusion": "Two online packages read versionCode 4046/versionName 2026-04-25-release. 5555 was NOT_LISTED. Planned 8047 exceeds the observed maximum but overall suitability remains UNKNOWN until the missing endpoint is read; version ordering alone does not establish product suitability.",
+  "timeBasis": "UTC (timestamps taken verbatim from per-command records)",
+  "devicesListedOutsideRequestedScope": [
+    "192.168.3.65:5554 (observed in adb devices -l; not queried)"
+  ]
+}

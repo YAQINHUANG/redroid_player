@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host/tests/baseline-trace-preparation-20261025-01/core-test",
+    "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host/prefix/lib/libmpv.so.2.5.0",
+    "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-05/host/tests/baseline-trace-preparation-20261025-01/fixture.y4m",
+    "--baseline-trace-only"
+  ],
+  "timeoutSeconds": 65
+}

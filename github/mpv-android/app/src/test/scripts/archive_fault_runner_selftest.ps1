@@ -90,7 +90,21 @@ function Test-BuildContracts {
     if ($resolved.Path -notmatch 'FileSystem::' -or $resolved.ProviderPath -match 'FileSystem::' -or
         (Convert-ToWslPath $resolved.ProviderPath) -cne $existingSnapshot) {throw '实际 UNC ProviderPath 到 WSL 源路径转换失败'}
     $contractResults+=@{case='actualUncSourceProviderPath';accepted=$true;providerPath=$resolved.ProviderPath;wslPath=(Convert-ToWslPath $resolved.ProviderPath)}
-    $apkDirectory='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/player-control-ui-validation/android-debug-01/snapshot/github/mpv-android/app/build/outputs/apk/default/debug'
+    # 历史ext4产物可能已归档；将既有实际APK及metadata按原字节复制到本次独占路径夹具。
+    $existingApkRoot=Join-Path $PSScriptRoot '../../../build/outputs/apk/default/debug'
+    $existingMetadata=Get-Content -LiteralPath (Join-Path $existingApkRoot 'output-metadata.json') -Raw|ConvertFrom-Json
+    $existingUniversal=@($existingMetadata.elements|Where-Object type -CEQ 'UNIVERSAL')
+    if($existingUniversal.Count -ne 1){throw '既有实际APK元素不唯一'}
+    $apkDirectory='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-03/prebuild-contracts-'+(Split-Path -Leaf $OutputDirectory)+'/apk-path-fixture'
+    & wsl.exe -d Ubuntu --exec mkdir -p $apkDirectory
+    if($LASTEXITCODE -ne 0){throw '实际APK路径夹具目录创建失败'}
+    foreach($name in @('output-metadata.json',$existingUniversal[0].outputFile)){
+        $source=(Resolve-Path -LiteralPath (Join-Path $existingApkRoot $name)).ProviderPath
+        & wsl.exe -d Ubuntu --exec cp --no-clobber (Convert-ToWslPath $source) "$apkDirectory/$name"
+        if($LASTEXITCODE -ne 0){throw '实际APK路径夹具复制失败'}
+        $copy='\\wsl.localhost\Ubuntu'+"$apkDirectory/$name".Replace('/','\')
+        if((Get-FileHash -LiteralPath $source).Hash -cne (Get-FileHash -LiteralPath $copy).Hash){throw '实际APK路径夹具复制不符'}
+    }
     $apkUnc='\\wsl.localhost\Ubuntu'+$apkDirectory.Replace('/','\')
     $metadataFile=Get-Item -LiteralPath (Join-Path $apkUnc 'output-metadata.json')
     $metadataData=Get-Content -LiteralPath $metadataFile.FullName -Raw|ConvertFrom-Json
@@ -119,16 +133,38 @@ function Test-BuildContracts {
         if($accepted -ne ($case -eq 'allowedCandidateChange') -or (Test-Path -LiteralPath $published) -ne $accepted){throw "Native 最终守卫反例失败: $case"}
         $contractResults+=@{case=$case;accepted=$accepted;published=(Test-Path -LiteralPath $published);error=$message}
     }
+    # 固定产品路径由真实守卫核；五个共享包文件映射到独占夹具，禁止污染正式封包。
+    $fixedPackageRoot='E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind-03'
+    $sharedFixture=Join-Path $contracts 'shared-package'
+    New-Item -ItemType Directory -Path $sharedFixture|Out-Null
+    function Get-Content {
+        param([string]$LiteralPath,[switch]$Raw)
+        if($LiteralPath.Replace('\','/') -cin @('source-package-lock.json','package-binding.json','source-paths.json','source-before.json','source.zip'|ForEach-Object {"$fixedPackageRoot/$_"})){$LiteralPath="$sharedFixture/"+[IO.Path]::GetFileName($LiteralPath)}
+        Microsoft.PowerShell.Management\Get-Content -LiteralPath $LiteralPath -Raw:$Raw
+    }
+    function Get-FileHash {
+        param([string]$LiteralPath,[string]$Algorithm='SHA256')
+        if($LiteralPath.Replace('\','/') -cin @('source-package-lock.json','package-binding.json','source-paths.json','source-before.json','source.zip'|ForEach-Object {"$fixedPackageRoot/$_"})){$LiteralPath="$sharedFixture/"+[IO.Path]::GetFileName($LiteralPath)}
+        $virtualPrefix='\\wsl.localhost\Ubuntu'+$run.Replace('/','\')+'\'
+        if($LiteralPath.StartsWith($virtualPrefix)){$LiteralPath='\\wsl.localhost\Ubuntu'+$fixtureRun.Replace('/','\')+'\'+$LiteralPath.Substring($virtualPrefix.Length)}
+        Microsoft.PowerShell.Utility\Get-FileHash -LiteralPath $LiteralPath -Algorithm $Algorithm
+    }
+    [IO.File]::WriteAllText((Join-Path $sharedFixture 'source-before.json'),'[]')
+    [IO.File]::WriteAllBytes((Join-Path $sharedFixture 'source.zip'),[byte[]](1,2,3))
+    [IO.File]::WriteAllText((Join-Path $sharedFixture 'source-paths.json'),'[]')
+    $run='';$fixtureRun=''
+    $manifestHash=(Get-FileHash -LiteralPath (Join-Path $sharedFixture 'source-before.json')).Hash
+    $packageHash=(Get-FileHash -LiteralPath (Join-Path $sharedFixture 'source.zip')).Hash
+    $pathsHash=(Get-FileHash -LiteralPath (Join-Path $sharedFixture 'source-paths.json')).Hash
+    Save-Json (Join-Path $sharedFixture 'package-binding.json') @{packageRoot=$fixedPackageRoot;manifestSha256=$manifestHash;packageSha256=$packageHash;sourcePathsSha256=$pathsHash}
+    Save-Json (Join-Path $sharedFixture 'source-package-lock.json') @{packageRoot=$fixedPackageRoot;freezeReference='C5-ANDROID-BUILD-DEPENDENCY-CLOSURE-20261025-f61c4c8-V1';manifestSha256=$manifestHash;packageSha256=$packageHash;sourcePathsSha256=$pathsHash}
+    $lockHash=(Get-FileHash -LiteralPath (Join-Path $sharedFixture 'source-package-lock.json')).Hash
     foreach ($mode in @('QaSeam','Candidate','ReleaseCheck')) {
-        $stage=@{QaSeam='build-qa-02';Candidate='build-candidate-02';ReleaseCheck='build-release-02'}[$mode]
+        $stage=@{QaSeam='build-qa-01';Candidate='build-candidate-01';ReleaseCheck='build-release-01'}[$mode]
         $directory=Join-Path $contracts $stage
         New-Item -ItemType Directory -Path $directory|Out-Null
-        [IO.File]::WriteAllText((Join-Path $directory 'source-before.json'),'[]')
-        [IO.File]::WriteAllBytes((Join-Path $directory 'source.zip'),[byte[]](1,2,3))
-        $manifestHash=(Get-FileHash -LiteralPath (Join-Path $directory 'source-before.json') -Algorithm SHA256).Hash
-        $packageHash=(Get-FileHash -LiteralPath (Join-Path $directory 'source.zip') -Algorithm SHA256).Hash
-        Save-Json (Join-Path $directory 'package-binding.json') @{manifestSha256=$manifestHash;packageSha256=$packageHash}
-        $run='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-fault-g1-validation/prebuild-contracts-'+(Split-Path -Leaf $OutputDirectory)+'/'+$stage
+        $run="/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-03/$stage"
+        $fixtureRun='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-03/prebuild-contracts-'+(Split-Path -Leaf $OutputDirectory)+'/'+$stage
         $environment=[ordered]@{}
         foreach ($pair in @(@('HOME','home'),@('GRADLE_USER_HOME','gradle-home'),@('ANDROID_USER_HOME','android-user'),@('XDG_CACHE_HOME','xdg-cache'),@('XDG_CONFIG_HOME','xdg-config'),@('XDG_DATA_HOME','xdg-data'),@('TMPDIR','tmp'),@('TMP','tmp'),@('TEMP','tmp'))) {$environment[$pair[0]]="$run/$($pair[1])"}
         $environment.JAVA_HOME='/usr/lib/jvm/java-17-openjdk-amd64';$environment.ANDROID_HOME='/home/huang/android-sdk';$environment.ANDROID_SDK_ROOT='/home/huang/android-sdk';$environment.PYTHONDONTWRITEBYTECODE='1'
@@ -136,7 +172,7 @@ function Test-BuildContracts {
         $copies=@()
         if($mode -ne 'ReleaseCheck') {
             foreach($relative in @('android-user/debug.keystore','home/.android/debug.keystore')) {
-                $destination="$run/$relative"
+                $destination="$fixtureRun/$relative"
                 & wsl.exe -d Ubuntu --exec mkdir -p ($destination -replace '/[^/]+$','')
                 if($LASTEXITCODE -ne 0){throw '签名测试副本目录创建失败'}
                 & wsl.exe -d Ubuntu --exec cp --no-clobber /mnt/c/Users/huang/.android/debug.keystore $destination
@@ -146,7 +182,7 @@ function Test-BuildContracts {
                 $copies+=@{path="$run/$relative";sha256=$keyHash}
             }
         }
-        $record=[ordered]@{mode=$mode;stage=$stage;snapshot="$run/snapshot";environment=$environment;sourceManifestSha256=$manifestHash;packageSha256=$packageHash;goldenSigning=@{source='/mnt/c/Users/huang/.android/debug.keystore';sha256=$keyHash;certificateSha256=$goldenCertificate;copies=$copies}}
+        $record=[ordered]@{mode=$mode;stage=$stage;snapshot="$run/snapshot";packageRoot=$fixedPackageRoot;sourcePackageLockSha256=$lockHash;environment=$environment;sourceManifestSha256=$manifestHash;packageSha256=$packageHash;goldenSigning=@{source='/mnt/c/Users/huang/.android/debug.keystore';sha256=$keyHash;certificateSha256=$goldenCertificate;copies=$copies}}
         $json=$record|ConvertTo-Json -Depth 8
         foreach($case in @('valid','crossStage','wrongSnapshot','wrongSource','wrongPackage','missingEnvironment','foreignHome','foreignJavaHome','unknownEnvironment','wrongCertificate','missingKeyCopy','failedPostGuard')) {
             if($mode -eq 'ReleaseCheck' -and $case -eq 'missingKeyCopy'){continue}
@@ -166,7 +202,7 @@ function Test-BuildContracts {
             $success=$false;$message=$null
             $publication=Join-Path $directory "$case-manifest.json"
             try{
-                Assert-BuildEnvironment $inputRecord "$run/snapshot" $mode $directory
+                Assert-BuildEnvironment $inputRecord "$run/snapshot" $mode "$fixedPackageRoot/$stage"
                 Publish-SuccessManifest ([ordered]@{mode=$mode}) $publication @{passed=($case -ne 'failedPostGuard')}
                 $success=$true
             }catch{$message=$_.Exception.Message}
@@ -179,7 +215,7 @@ function Test-BuildContracts {
     $nativeText=$nativeAssignment.Right.Expression.Value
     $checker=[regex]::Match($nativeText,'(?ms)^check_native_symbols\(\) \{.*?^\}').Value
     if(-not $checker){throw '未找到真实静态符号检查函数'}
-    $symbolRoot='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-fault-g1-validation/prebuild-contracts-'+(Split-Path -Leaf $OutputDirectory)+'/symbols'
+    $symbolRoot='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-03/prebuild-contracts-'+(Split-Path -Leaf $OutputDirectory)+'/symbols'
     $symbolScript=@'
 set -euo pipefail
 test "$(awk '/MemAvailable:/{print $2}' /proc/meminfo)" -ge 4194304

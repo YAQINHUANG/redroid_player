@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "SOURCE-READ-TEST-DRAFT-INDEPENDENT-REVIEW-20261025-V2",
+  "reviewer": "zcode_archive_review_sol61_xhigh_1025",
+  "independence": "非v2 runner和轻量控制作者；本次仅作者外增量审核v1两项Required的修正及其现有证据。",
+  "verdict": "PASS_DRAFT_RUNNER_INCREMENTAL_REVIEW_AND_LIGHTWEIGHT_CONTROLS_ONLY",
+  "counts": {"Critical": 0, "Required": 0, "Optional": 0},
+  "scope": "X-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1；沿用native-error-prospective-c4-c5-v1.json三级范围。本报告不授源码提升、源锁封窗或Host执行。",
+  "priorReview": "tmp/data/delivery-20261025/zcode-audit/source-read-test-draft-independent-review-v1.json",
+  "bindings": [
+    {
+      "path": "tmp/data/delivery-20261025/source-read-error/drafts/run_source_read_red_v2.py.draft",
+      "bytes": 14114,
+      "sha256": "fe1976fdc821b1d0e41e7167702df5d816b4037787f9c7242ef8d69c8e5dde0b"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/source-read-error/drafts/test_runner_v2_controls.py",
+      "bytes": 7493,
+      "sha256": "3dfa80660cede927270ce0c07ba2ec135667d59ae2604bd73bb76526d5c79389"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/source-read-error/drafts/runner-v2-remediation-record-v1.json",
+      "bytes": 2727,
+      "sha256": "9b3a6e677760c3d128ef25ed0f9ec64a098112d4a2884f349c9bc5a73eb4cef8"
+    },
+    {
+      "path": "tmp/data/delivery-20261025/source-read-error/drafts/runner-v2-controls-01/control-results.json",
+      "bytes": 18390,
+      "sha256": "17dfec32b753149d1cff1197cfb4016663296a387b105e690f26e5845a87abb4"
+    }
+  ],
+  "closedRequired": [
+    {
+      "id": "R01-FINAL-GUARD-ADMISSION",
+      "status": "CLOSED_STATIC_AND_EXISTING_LIGHTWEIGHT_BEHAVIOR_EVIDENCE",
+      "locations": ["run_source_read_red_v2.py.draft:62-107", "run_source_read_red_v2.py.draft:155-158", "run_source_read_red_v2.py.draft:234-236"],
+      "evidence": "finish_execution先核原源manifest、镜像manifest及manifest/ZIP/package-binding/test-source-lock/Root执行GO的最终绑定，再计算admitted，最后仅写一次targeted-classified-result。任一最终守卫异常转FAILED_FINAL_GUARD_NOT_BUSINESS_RED；guardError与rawHostChildExitCode独立保存，outer保持非零，原业务首错不被后验覆盖。原源manifest读取异常也被捕获并形成execution-result。",
+      "controls": ["mirror-business-red", "package-counterevidence", "original-guard-exception", "manifest-counterevidence", "binding-counterevidence", "unchanged-business-red", "unchanged-counterevidence"],
+      "observed": "前五项实际修改隔离夹具或在原源读取边界抛错，均不接纳RED/反证，outer=1；原child=1/0分别保留。后两项输入不变，分别保留候选业务RED/outer1和反证/outer0。"
+    },
+    {
+      "id": "R02-PREPARATION-COMMAND-TIMEOUT",
+      "status": "CLOSED_STATIC_AND_EXISTING_LIGHTWEIGHT_BEHAVIOR_EVIDENCE",
+      "locations": ["run_source_read_red_v2.py.draft:40-43", "run_source_read_red_v2.py.draft:122-123", "run_source_read_red_v2.py.draft:226-236"],
+      "evidence": "资源查询统一check_output timeout=20，findmnt timeout=10；实际main的异常收尾保存preparation-first-error、FAILED_PREPARATION_NOT_BUSINESS_RED和非零outer，rawHostChildExitCode为空；无自动重试。后续资源查询复用同一带20秒限制的resources函数。",
+      "controls": ["findmnt-timeout", "powershell-timeout"],
+      "observed": "边界替身记录实际传入timeout10/20并抛TimeoutExpired，实际main生成准备失败终态；两项Host调用均0、outer均1、原准备首错保留。控制未等待真实10/20秒，也未调用真实CIM或findmnt。"
+    }
+  ],
+  "controlEvidence": {
+    "status": "PASS_EXISTING_LIGHTWEIGHT_CONTROLS_ONLY",
+    "count": 9,
+    "pass": 9,
+    "outerExitCode": 0,
+    "console": "tmp/data/delivery-20261025/source-read-error/drafts/runner-v2-controls-01-console.log",
+    "outerExit": "tmp/data/delivery-20261025/source-read-error/drafts/runner-v2-controls-01-outer-exit.txt",
+    "method": "test_runner_v2_controls.py:23-40从被绑定v2文件AST提取实际函数编译执行，替换owned路径和外部命令边界；guard控制调用实际finish_execution并修改真实隔离文件，准备控制调用实际main/resources。不是sourcecontains或另写一份判定实现。",
+    "readback": "本轮逐项读取九个隔离run的execution-result与targeted-classified-result，均与control-results对应observed一致；console九项PASS，独立outer原件为0，runner和控制脚本实文件SHA与报告相符。",
+    "boundary": "真实Native/CPP/Host、资源外部命令、密钥及设备调用均0；本轮没有重跑这些轻量控制。Host300秒超时分支不在这九项运行证据内，仅沿用静态检查，不宣称实测。"
+  },
+  "unchangedInputs": {
+    "status": "PASS_CURRENT_FILE_HASH_COMPARISON",
+    "run_source_read_red_v1.py.draft": "44c7090a6a74827b5693018fe6a0434a2453aaed3f3c49fc2ba3684719f3f546",
+    "source-read-tests-v1.patch": "99e949d976361be0dd23012ba799504e9d214a8a8c2e11490e5d703502c33595",
+    "archive_inspect_test.cpp.proposed": "b112ec1fa56c2626bf414116189dca5d0725b17df7af46753611056f9cc55f18",
+    "meaning": "CPP草稿和v1保留，与上一轮审核绑定及控制前后记录一致；上一轮CPP静态结论沿用。原32 FORMAT/12 AUTH/CJK/OpenCancel4/RAW/full17未因此取得新的运行PASS。"
+  },
+  "retainedRunnerBoundaries": {
+    "status": "PASS_STATIC_ONLY",
+    "evidence": "v2固定source-read-red-02且不覆盖旧run；缺源锁/Root GO拒绝，仍核三级scope、windowClosed/testWriterReleased、旧生产ab061a9f与新test/原Host runner身份。只targeted archive_inspect一次，首错停；完整旧矩阵加八项全过才可反证，明确SOURCE_READ失败才可候选业务RED。保留Win/WSL内存、D/ext4磁盘和single-heavy检查；没有扩大生产范围。"
+  },
+  "findings": [],
+  "notRun": ["补丁应用及测试源码提升", "CPP编译", "真实SOURCE_READ Host RED及原回归矩阵", "草稿runner实际执行或本轮控制重跑", "Native/Gradle/APK构建", "设备/NAS操作", "密钥读取", "Git操作"],
+  "sourceWindow": "未写当前2158封窗输入、生产或原test；未读取正在整改/控制验证的三Native helper。",
+  "onlyWrite": "tmp/data/delivery-20261025/zcode-audit/source-read-test-draft-independent-review-v2.json",
+  "next": "可交Root作草稿准入裁决；实际提升、闭窗源锁及一次RED仍须现有新scope的明确执行GO。未出现真实初始READ丢码RED前，不能把轻量控制PASS作为生产修复依据。",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

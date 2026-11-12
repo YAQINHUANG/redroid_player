@@ -1,0 +1,74 @@
+{
+  "recordId": "ROOT-CACHE-COMPLETION-C4-C5-20261025-V1",
+  "status": "FROZEN_DRAFT_WRITE_ONLY_NO_EXECUTION",
+  "taskIntent": "PRODUCT_DELIVERY",
+  "scope": "X-ANDROID-OFFLINE-CACHE-COMPLETE-20261025-f61c4c8-V1",
+  "freezeReference": "C5-ANDROID-OFFLINE-CACHE-COMPLETE-20261025-f61c4c8-V1",
+  "risk": 2,
+  "parentScope": "X-ANDROID-NATIVE-REBIND-20261025-f61c4c8-V1",
+  "baselineHead": "f61c4c85ff136da74c97b311d46d36390cf4d0b9",
+  "userAuthority": "继续完整软件交付，按指定模型分工；普通技术整改自主推进。此次仅既有依赖输入完备性与固定执行profile，不改产品或Native/SMB生命周期。",
+  "C4": "IMPLEMENTABLE_WITH_EXPLICIT_BOOTSTRAP_AND_OUTPUT_BOUNDARIES",
+  "plan": "cache-completion-plan-v1.json",
+  "planSha256": "cea0d9d5a83b82303a0202ffccb482cf40bce0384c014c99a9ad25b10a099621",
+  "review": "cache-completion-independent-plan-review-v1.json",
+  "roots": {
+    "windows": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind-02",
+    "wsl": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-02",
+    "stages": {
+      "Candidate": "build-candidate-01",
+      "ReleaseCheck": "build-release-01",
+      "QaSeam": "build-qa-01"
+    },
+    "seed": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-02/cache-preparation-01"
+  },
+  "writerAssignments": {
+    "Medium": [
+      "github/mpv-android/app/src/test/scripts/archive_fault_runner_selftest.ps1仅profile/freeze/夹具路径重绑，36/41/4不改",
+      "新02/cache-preparation-01/resolve_runtime_artifacts_v1.gradle真实四runtime工件验证代码",
+      "新02/tests范围内原18、sort14/fullconsumer4控制迁移与准备器/缺工件反例"
+    ],
+    "High": [
+      "新02三个同名package/prepare/launch helper，仅root/freeze/OLD字面量及新冻结文件加入封包清单",
+      "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1精确profile/root/freeze重绑",
+      "新02/cache-preparation-01/prepare_owned_cache_v1.py，仅隔离source/缓存准备与原守卫复用"
+    ]
+  },
+  "bootstrap": {
+    "failure": "Jar-only仍缺metadata/其它工件即非0停止保首错和完整missing清单，返Root精确补充；无自动global/bin合并、无网络、无refresh或正式build去offline",
+    "jar": "只读Linux已核1.0.jar3149B/e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069，复制进新seed同坐标；旧/global cache绝不改",
+    "layout": "seed根下直接gradle-home/caches/modules-2、gradle-home/wrapper、robolectric-jars，与snapshot平级；维持14私有环境，preflight不需要读/复制debug或正式密钥",
+    "after": "真实工件完备且后验通过/后代退出后关闭seed写窗，Root才创建最终02源包锁和逐stage执行GO",
+    "initialCacheLockSha256": "6c9ddb723b644570f922c73a4d7a2c109233e9dd61460073cf076c0f62640d49",
+    "initialCache": "只读原OLD jvm-linux-ext4-map-01；旧6c9锁仅作为cacheInputs/外部输入数据的原身份，不调用其已不适用的live source守卫",
+    "rule": "最终cacheInputs必须等真实四配置预检通过。缓存preparer独立消费新package-binding/source-paths/source-before/ZIP和Root准备GO及实际preparer/init hash；不得调用需要最终source-package-lock的正式prepare或verify_inputs以启动自身。"
+  },
+  "fixedAdditionalDataOutputs": [
+    "github/mpv-android/app/build/archive-fault-selftest/profile02-selftest-full-01",
+    "新02范围内tests及固定owned ext4测试子目录；按代码审查精确写测试GO，禁止覆盖旧输出"
+  ],
+  "controlsClarification": {
+    "selftestOutput": "保原app/build/archive-fault-selftest根校验，额外仅授上述固定新输出；不为迁移改其安全输出根规则",
+    "oldProducerInput": {
+      "allowed": "只读引用或按原字节复制到新02测试输入，不重写旧RED报告",
+      "sha256": "0b7da748746a6537553118b16f860c6c87d7de60b491cd2e5af080a489f827e7",
+      "bytes": 9279,
+      "path": "tmp/data/delivery-20261025/android-native-rebind/sort-contract-tests/producer-and-zip-behavior-v1.json"
+    },
+    "historicalUnc": "selftest原10/23真实UNC路径保留为历史只读路径阳性夹具，不盲替成尚不存在的新QA输出；缺失就首错停并精确定位，不造metadata",
+    "goldenDebug": "仅原selftest必要golden默认debug hash/受控副本守卫；全审与Root测试GO前不执行或读key内容"
+  },
+  "sourceSeal": "旧profile1/6c9/失败snapshot/cache/GO/原件不变。新02必须新封源包，除两PS及正式状态文档变更外业务/Kotlin/Native/依赖声明字节必须与旧包一致；新helper把本冻结JSON加入唯一source-paths。实际source差分不符先停。",
+  "validation": "独立代码审与相关实际函数控制：原18、sort14/fullconsumer4、新profile完整36/41/4；preparer和init的实际字节审核后Root另执行GO。四runtime实际Gradle/artifact验证必需，不以fake或graph充GREEN；此条不授权任何测试/Gradle/缓存复制/NDK。",
+  "resource": "实际准备和每stage前Root另核单heavy、两侧>=4GiB、D/VHDX同卷未来非重叠增量预算及10GiB底线，E/ext4>=5GiB；不删旧失败/缓存腾空间。",
+  "prohibited": [
+    "业务/Kotlin/Native/Gradle依赖声明改变",
+    "原profile原件写入或覆盖",
+    "第三方仓修改",
+    "网络获取或metadata盲合",
+    "设备/SMB/NAS/用户媒体/Git操作",
+    "未冻结Core/RenderNode7/8/延期HWC长片"
+  ],
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "UNATTENDED_MULTI_ENDPOINT_DELIVERY": "BLOCKED"
+}

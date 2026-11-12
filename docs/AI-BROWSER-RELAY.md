@@ -11,6 +11,8 @@
   不改变中继权限或项目硬门。
 - V5 (2026-08-25): 固化普通 Chat、精确 Project、项目内新 Chat、Pro 的不可变进入顺序，补充缺失 Project
   创建复核、版本隔离、发送状态、防重复和 `GATED_CANDIDATE_SHA` 会话字段，不改变项目硬门。
+- V6 (2026-10-30): 将正式网页审核改为选择当前账号可用的最新 Pro 模型，并记录实际可观察的模型标签与档位。
+- V7 (2026-10-30): 明确范围内小问题由本地闭环，网页审核按阶段、集成和重大风险集中执行。
 
 ## 定位与非目标
 
@@ -45,16 +47,21 @@ SMB/NAS 写入或任何 C6 之后的动作。
 
 ### C6 及之后：冻结范围的交付路径
 
-当且仅当下列条件同时成立，Local Codex 才可以在 C6 及之后自动交接网页、继续实施或使用 GitHub 工具完成范围内的
-正常流程：
+范围 `X` 内的实现与 Git 操作按《AI 工程流程》的 Freeze、常设授权和对应门禁执行，不因网页未触发或 Relay Preflight
+不可用而增加网页门槛。只有在实际触发 C6 及之后的网页交接时，Local Codex 才须同时满足下列条件：
 
 1. C5 已完成并建立 `Implementation Scope X`，Freeze reference 可复核。
 2. 当前处于连续工作模式，且 `FULL_DELIVERY_DELEGATION = STANDING_AUTHORIZATION` 对当前 `X` 内动作生效。
 3. Relay Preflight 通过。
 4. 不存在安全、模型、登录或外部条件阻断，且网页动作不突破项目专属硬门。
 
-任一条件不满足时必须 fail-closed。自动中继不可用但人工交接仍可安全完成时，记录 `MANUAL_WEB_HANDOFF`；人工交接
-也不可用时输出 `【网页交接条件阻断】`。不得跳过 Web 审核或把不可用的自动中继伪装成已闭环。
+任一条件不满足时，仅当前网页交接 fail-closed。自动中继不可用但人工交接仍可安全完成时，记录 `MANUAL_WEB_HANDOFF`；
+人工交接也不可用时输出 `【网页交接条件阻断】`。只阻断本次已触发且必需的网页节点及其后续依赖门，不影响无需该网页节点的
+范围内本地工作。不得跳过已触发的 Web 审核，也不得把不可用的自动中继伪装成已闭环。
+
+此权限不要求为范围 `X` 内的小 Bug、局部功能切片、测试工具整改或针对性回归逐项启动网页中继；这些工作由本地独立审核
+和相关测试闭环，不新建 `P` 或追加逐项审批。C9/C10/C11 按阶段聚合执行；重大架构/安全/冻结契约变化、新三级风险以及
+阶段完成、集成、RC/Release/最终交付继续使用相应网页节点。
 
 ## Relay Preflight
 
@@ -86,7 +93,8 @@ Local Codex 启动 Built-in Browser 或 Codex Chrome 扩展
 → 验证 Project 名称精确相等，且 Project Memory = Project-only
 → 在该 Project 内点击/创建新 Chat
 → 验证新 Chat 属于该 Project，而不是全局 Chat
-→ 选择 Model Option = Pro
+→ 在当前账号可用模型菜单中选择最新的 Pro 模型
+→ 记录实际可观察的模型标签和 Pro 档位
 → 再输入并发送正式 Prompt
 ```
 
@@ -134,13 +142,16 @@ Interface = ChatGPT 网页版普通 Chat
 每次新建或恢复 Chat 都必须重新确认可观察的 UI 门：
 
 ```text
+Latest Available Pro = Selected from current account model menu
 Model Option = Pro
+Observed Model Label = <actual visible label, or note that only Pro is shown>
 ```
 
-契约映射为 `Pro → GPT-5.6 Sol Pro`。如果网页额外显示完整底层模型标签，必须记录该标签；如果 UI 只显示
-`Pro`，不因此永久阻断。仍须确认账号正确、无额度提示、无 fallback 或模型切换提示。禁止 Instant、Medium、High、
-Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、自动切换到其他档、fallback、模型选择器不明确或
-页面明确显示非 Pro 时：
+每次正式交接都必须查看当前账号可用模型菜单并选择其中最新的 Pro 模型。记录实际可观察的模型标签与 `Pro` 档位；
+如果 UI 只显示 `Pro`，只记录 `Pro`，并注明页面未显示底层模型代号，不得推断其具体型号。若菜单显示比历史记录更新的
+Pro 模型，应选择该最新选项，不因版本标签不同而阻断。仍须确认账号正确、无额度提示、无 fallback 或模型切换提示。
+禁止 Instant、Medium、High、Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、无法确认已选择菜单中的最新
+Pro、自动切换到其他档、fallback、模型选择器不明确或页面明确显示非 Pro 时：
 
 ```text
 【模型条件阻断】
@@ -153,7 +164,7 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | 角色 | Project | 允许职责 |
 | --- | --- | --- |
 | Web A | `redroid_player-Web-A` | 需求技术化、方案、阶段计划、主审核和阶段验收。 |
-| Web B | `redroid_player-Web-B` | 独立对抗设计、计划、代码、修复和测试审核。 |
+| Web B | `redroid_player-Web-B` | 独立对抗设计、计划和阶段级代码、修复、测试审核；不逐问题或逐 Slice 审核。 |
 | Web C | `redroid_player-Web-C` | 严重分歧、三级争议、正式 Release 和最终交付复核。 |
 
 三个 Project 必须相互独立并使用 `Project Memory = Project-only`。Web B 不参加 Web A 第一版设计；Web C 不是
@@ -175,7 +186,7 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | `X ID` | 当前实现范围的不可变标识；C2/C3 明确 `NOT_CREATED` |
 | `Freeze Reference` | C2/C3 明确 `pending`；C6 及之后为 Scope、Architecture、Plan Freeze 的可复核引用 |
 | `Approved Scope X` | C2/C3 明确 `NOT_CREATED`；C6 及之后为已冻结的产品范围、非目标和退出条件 |
-| `Stage ID` / `Slice ID` | 当前阶段和切片；不适用时明确原因 |
+| `Stage ID` / `Slice ID(s)` | 当前阶段和本次审核覆盖的切片；阶段级审核须列出其聚合范围 |
 | `Role` | `WEB_A`、`WEB_B` 或 `WEB_C` |
 | `ChatGPT Project` | 与角色匹配的固定 Project |
 | `Expected Project` | 按 `Role` 计算出的精确 Project 名称 |
@@ -184,7 +195,7 @@ Extra High、自动路由和 fallback 模型。Pro 不可选、额度耗尽、�
 | `Chat ID / Sanitized Reference` | 可复核会话标识；不得保存敏感完整 URL |
 | `Interface` | `Chat` |
 | `Work Mode` | `Not Selected` |
-| `Model Option` / `Expected Model` | `Pro` / 映射的 `GPT-5.6 Sol Pro`；完整标签可见时记录 |
+| `Observed Model Label` / `Model Option` | 页面实际显示的模型标签 / `Pro`；仅显示 `Pro` 时注明底层代号不可观察 |
 | `Project Memory` | `Project-only` |
 | `Prompt Type` | 设计、设计审核、代码审核、修复复审、验收或 Release Gate |
 | `Prompt SHA256` | 发送前计算的完整 Prompt 哈希 |
@@ -229,7 +240,7 @@ PREFLIGHT_OK
 
 C2/C3 Prompt 必须携带会话合同中的基线、目标、`P`、`Freeze reference = pending`、角色、明确问题、非目标、
 所需裁决字段、证据边界与禁止操作，不得声称已有 `X`。C6 及之后的 Prompt 必须携带当前范围 `X`、Freeze reference、
-阶段、切片和对应 SHA。C12.5/C13/C14/C15 的 RC 合同、用户验收、处置和最终证明均由 Local Codex 生成并核验；网页
+阶段、审核覆盖的切片集合和对应 SHA。C12.5/C13/C14/C15 的 RC 合同、用户验收、处置和最终证明均由 Local Codex 生成并核验；网页
 Prompt 只能提供技术意见，不能写入、升级或替代这些记录。Relay State 和 Prompt 均不得保存或粘贴 SMB 凭证、用户媒体
 真实完整路径、NAS 私有地址、设备认证信息、密码、Token、Cookie、2FA、CAPTCHA、私钥、未脱敏真实数据或敏感完整 URL。
 网页不能被要求直接执行本地命令、修改仓库、设备、数据、NAS 或 GitHub。
@@ -277,7 +288,7 @@ Local Codex 不得自行将 `CONDITIONAL_PASS` 升级为 `PASS`。条件导致�
 8. 不存在模型切换提示。
 9. 当前 `Observed Project` 与 `Expected Project` 完全相等。
 10. 当前仍是 ChatGPT 网页版普通 Chat。
-11. 当前 `Model Option = Pro`，且无 fallback。
+11. 当前已从当前账号模型菜单选择最新可用的 Pro 模型，`Model Option = Pro`，且无 fallback。
 12. 固定裁决字段存在。
 13. 输出不是错误页或空白页。
 
@@ -361,8 +372,9 @@ Git/Chat 基线一致，并重新完成 Preflight 后，才可由新 owner 创�
 不得仅凭本地状态认定网页审核 `PASS`，也不得重复发送同一 Prompt。
 
 流程 C 的权威交付状态是 C0 用户需求接入至 C15 Final Integration Gate、merge/tag/release/Issue Close，完整定义见
-[AI 工程流程](AI-ENGINEERING-WORKFLOW.md)。中继只在 C2、C3、C9、C10、C11 或 C12 形成网页意见；其中 C2/C3
-使用 `P`，C9 及之后必须使用 `X`。C4 的 Local 技术裁决、C5 Freeze、C7 本地开发闭环、C8 的 Review SHA、C10 的
+[AI 工程流程](AI-ENGINEERING-WORKFLOW.md)。中继只在适用的 C2、C3、C9、C10、C11 或 C12 形成网页意见；C2/C3
+使用 `P`，C9/C10/C11 是阶段级审核，C9 及之后必须使用 `X`。范围内低风险小问题仍走本地 C7 闭环，不逐问题或逐 Slice
+触发网页审核。C4 的 Local 技术裁决、C5 Freeze、C7 本地开发闭环、C8 的 Review SHA、C10 的
 Fix SHA、C12.5 的不可变 RC 合同、C13 精确 RC 交付、C14 用户验收、`RELEASE_DISPOSITION`、Target Drift 检查和
 C15 Final Integration Attestation 均不能由网页替代或仅凭 `.ai/` 状态成立。
 
@@ -370,8 +382,9 @@ Local Codex 接收网页输出后，必须结合当前代码、Git diff、测试
 `LOCAL_TECHNICAL_DECISION`。只有 Local 判定可实施、当前工作模式允许且所有既定门禁通过时，才可交接到
 `git`、`gh` 或 GitHub Connector/API；浏览器不替代可靠 GitHub 操作。
 
-候选 Finding 必须先经 Web A → Web B → Local 只读验证 → 证据综合 → Finding Freeze，才能创建 Issue。C9 只能以
-`Baseline SHA → Review SHA` 进行首次代码审核；存在整改时，C10 必须产生新的 `Fix SHA`，并以
+候选 Finding 先由 Local Codex 只读验证并完成范围/风险分类。范围 `X` 内的小问题不因建立 Finding 或 Issue 而触发 Web A/B；
+重大架构、安全、冻结契约变化或新三级风险才进入相应 Web A/B/C 阶段审查和 Freeze。需要阶段级网页审核时，C9 只以
+`Baseline SHA → 阶段 Review SHA` 对聚合结果进行一次代码审核；存在整改时，C10 必须产生新的 `Fix SHA`，并以
 当前 `Fix SHA` 进行 Web B Fix Review。`CONDITIONAL_PASS` 和 `FAIL` 均不得离开 C10；只有当前 Fix SHA 的 `PASS`
 才可进入 C11。不得预先开启无条件 auto-merge、提前 merge 或关闭 Issue。
 
@@ -395,7 +408,7 @@ Reviewer 结论。
 | --- | --- | --- |
 | `【网页交接条件阻断】` | 非普通 Chat、角色/Project/会话字段不完整或隔离无法确认 | 新建或重新核验正确 Chat，再重新执行预检。 |
 | `【网页项目阻断】` | Project 不存在且创建后仍无法确认精确名称、角色映射、Project-only memory 或设置传播 | 仅在同一角色的精确 Project 设置可复核后重新预检。 |
-| `【模型条件阻断】` | Pro、预期模型、账号、额度或 fallback 合同不满足 | 恢复同一合同后重新预检；不得降级模型。 |
+| `【模型条件阻断】` | Pro、当前账号可用的最新 Pro 选择、账号、额度或 fallback 合同不满足 | 恢复同一合同后重新预检；不得降级模型。 |
 | `【网页输出不完整】` | 补全一次且自动重试至上限后仍无完整可裁决输出 | 保留证据，停止该网页环节，交由 Local Codex 报告阻断。 |
 | `【外部条件阻断】` | 所需账号、数据、设备、NAS、付费或外部环境不可用 | 仅在取得明确外部条件后继续；不得伪装为 PASS。 |
 

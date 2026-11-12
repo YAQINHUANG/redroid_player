@@ -1,0 +1,22 @@
+{
+  "recordId": "ROOT-ANDROID-SOURCE-PACKAGE-GO-20261025-V1",
+  "freezeReference": "C5-ANDROID-NATIVE-REBIND-20261025-f61c4c8-V1",
+  "packageRoot": "E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind",
+  "sourceWritersClosed": true,
+  "helperReviewPassed": true,
+  "sourceState": "f61c4c85ff136da74c97b311d46d36390cf4d0b9 + 当前独审后的Native/Activity/Home/S8修正与V332正式文档；源包锁按实际清单绑定",
+  "helperReview": "source-sort-independent-final-review-v1.json + 已审原helper-v2/S8-v2，incremental R01关闭",
+  "acceptedControls": "SourceSort14/完整consumer4/原相关18均通过；原RED和Root checker首错保留",
+  "closedWriters": [
+    "delivery_code_sol61_high_1025b",
+    "home_tests_sol61_medium_1025",
+    "delivery_docs_luna_max_1025"
+  ],
+  "resource": {
+    "eFreeBytes": 27944960000,
+    "windowsFreeKiB": 12385804,
+    "observedUtc": "2026-10-25T07:54:20.4310293+00:00"
+  },
+  "actions": "只准一次源包生成和之后Root锁；不由此授权设备/SMB/Git/正式候选",
+  "sourceChangePolicy": "真实prepare/各mode运行前后保原source guard；三mode结束前不再修改封定输入"
+}

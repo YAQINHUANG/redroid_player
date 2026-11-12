@@ -1,0 +1,92 @@
+{
+  "status": "PASS_TARGETED_AND_FULL_HOST_ONLY",
+  "stage": "full",
+  "exitCode": 0,
+  "firstError": null,
+  "counts": {
+    "formatPass": 32,
+    "authPass": 12,
+    "openCancelPass": 4,
+    "hostPass": [
+      "archive_smb_io",
+      "archive_transaction",
+      "archive_volume_transaction",
+      "smb_directory_handle_guard",
+      "smb_root_path_guard",
+      "smb_trash_delete",
+      "thumbnail_cancel_state",
+      "smb_stream_generation_session",
+      "thumbnail_headless_native_cancel",
+      "archive_recovery_marker",
+      "archive_qa_seam",
+      "smb_error_mapping",
+      "smb_text_codec",
+      "smb_text_file",
+      "archive_compress",
+      "archive_inspect",
+      "archive_password_security"
+    ],
+    "cjkPass": true,
+    "sourceReadPass": 8,
+    "sourceReadInjections": 8
+  },
+  "complete": true,
+  "stages": {
+    "targeted": {
+      "rawHostChildExitCode": 0,
+      "exitCode": 0,
+      "counts": {
+        "formatPass": 32,
+        "authPass": 12,
+        "openCancelPass": 4,
+        "hostPass": [
+          "archive_inspect"
+        ],
+        "cjkPass": true,
+        "sourceReadPass": 8,
+        "sourceReadInjections": 8
+      },
+      "complete": true,
+      "firstError": null
+    },
+    "full": {
+      "rawHostChildExitCode": 0,
+      "exitCode": 0,
+      "counts": {
+        "formatPass": 32,
+        "authPass": 12,
+        "openCancelPass": 4,
+        "hostPass": [
+          "archive_smb_io",
+          "archive_transaction",
+          "archive_volume_transaction",
+          "smb_directory_handle_guard",
+          "smb_root_path_guard",
+          "smb_trash_delete",
+          "thumbnail_cancel_state",
+          "smb_stream_generation_session",
+          "thumbnail_headless_native_cancel",
+          "archive_recovery_marker",
+          "archive_qa_seam",
+          "smb_error_mapping",
+          "smb_text_codec",
+          "smb_text_file",
+          "archive_compress",
+          "archive_inspect",
+          "archive_password_security"
+        ],
+        "cjkPass": true,
+        "sourceReadPass": 8,
+        "sourceReadInjections": 8
+      },
+      "complete": true,
+      "firstError": null
+    }
+  },
+  "failures": [],
+  "retry": false,
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "finalGuardsPassed": true,
+  "guardError": null,
+  "rawHostChildExitCode": 0
+}

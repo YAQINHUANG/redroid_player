@@ -1,0 +1,19 @@
+{
+  "productionPath": "github/mpv-android/app/src/main/jni/archive_7zip_bridge.cpp",
+  "scope": "X-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1",
+  "runnerSha256": "b3bdbfb0d2601e8d481d39676fcabaf86abcaaad172184afb0255823855dc289",
+  "executionHelperSha256": "962b93adb05615be68d6a723aa6851255139607a1199f36a7a755aa84a065710",
+  "schemaVersion": 1,
+  "status": "GREEN_FULL_INPUT_LOCKED_WRITER_RELEASED",
+  "executionHelperPath": "tmp/data/delivery-20261025/source-read-error/run_source_read_green_full_v1.py",
+  "execution": "PENDING_INCREMENTAL_REVIEW_RESOURCE_GATE",
+  "GATED_CANDIDATE_SHA": "NOT_CREATED",
+  "writerReleased": true,
+  "unchangedExpectations": true,
+  "productionSha256": "a4607d35c6f5ed71d1536beb0b9b7991f313b3201fa167442552919c0470cf2b",
+  "testSha256": "b112ec1fa56c2626bf414116189dca5d0725b17df7af46753611056f9cc55f18",
+  "createdUtc": "2026-10-25T06:38:59.8884681Z",
+  "testPath": "github/mpv-android/app/src/test/cpp/archive_inspect_test.cpp",
+  "authorization": "root-green-full-go-v1.json",
+  "freezeReference": "C5-ARCHIVE-INITIAL-SOURCE-READ-ERROR-20261025-f61c4c8-L3-V1"
+}

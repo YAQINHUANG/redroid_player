@@ -1,0 +1,252 @@
+{
+  "schema": "apk-static-signature-identity-v2",
+  "runStarted": "2026-10-25T14:01:21.8134638+08:00",
+  "runEnded": "2026-10-25T14:01:26.0334417+08:00",
+  "elapsedSeconds": 4.22,
+  "status": "PASS_STATIC_SIGNATURE_AND_IDENTITY",
+  "firstError": null,
+  "supersedesAttempt": "v1 invocation only; v1 first-error evidence retained unchanged.",
+  "scope": "Read-only analysis of already pulled base.apk files; no ADB/device calls.",
+  "prechecks": {
+    "javaExeExists": true,
+    "apksignerJarExists": true,
+    "aapt2Exists": true,
+    "pythonExists": true,
+    "sizesMatchV1AndPullEvidence": true,
+    "lastWriteTimesNotNewerThanV1HashTimes": true,
+    "pullEvidenceDidNotStoreMtime": true
+  },
+  "tools": {
+    "javaExe": "D:\\Dev\\Tools\\MicrosoftOpenJDK21\\jdk-21.0.11+10\\bin\\java.exe",
+    "apksignerJar": "D:\\Dev\\Android\\sdk\\build-tools\\36.1.0\\lib\\apksigner.jar",
+    "aapt2": "D:\\Dev\\Android\\sdk\\build-tools\\36.1.0\\aapt2.exe",
+    "python": "C:\\Users\\huang\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "javaHomeAppliedOnlyToDirectJavaChild": "D:\\Dev\\Tools\\MicrosoftOpenJDK21\\jdk-21.0.11+10",
+    "noCmdOrBatUsed": true,
+    "noKeytoolGradleOrDeviceCalls": true
+  },
+  "goldenCertificateLabel": "golden09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+  "expectedCertificateSha256": "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+  "apkFiles": [
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\device-identity-preflight-02\\apk-5551-base.apk",
+      "serial": "5551",
+      "sizeBytes": 45384262,
+      "lastWriteTimeUtc": "2026-10-25T05:51:27.8270564Z",
+      "lastWriteTimeNotNewerThanV1Hash": true,
+      "sha256ReusedFromV1": "688f989d433149c96c3121a3169731f7c0f1ab61531973b569265eef54f2eb29",
+      "v1HashRecordedAt": "2026-10-25T13:59:30.8370192+08:00",
+      "pullSizeBytes": 45384262,
+      "signatureVerification": {
+        "command": "java -jar apksigner verify --verbose --print-certs",
+        "start": "2026-10-25T14:01:21.9051611+08:00",
+        "end": "2026-10-25T14:01:23.2983712+08:00",
+        "durationSeconds": 1.393,
+        "timeoutSeconds": 30,
+        "timedOut": false,
+        "exitCode": 0,
+        "validApkSignature": true,
+        "signerCertificateSha256": [
+          "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347"
+        ],
+        "goldenLabel": "golden09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+        "expectedCertificateSha256": "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+        "matchesGolden": true,
+        "stderr": ""
+      },
+      "badging": {
+        "start": "2026-10-25T14:01:24.2923374+08:00",
+        "end": "2026-10-25T14:01:24.7807133+08:00",
+        "durationSeconds": 0.488,
+        "timeoutSeconds": 15,
+        "timedOut": false,
+        "exitCode": 0,
+        "packageName": "is.xyz.mpv",
+        "versionCode": "4046",
+        "versionName": "2026-04-25-release",
+        "debuggableFlagPresent": true,
+        "rawPackageLine": "package: name='is.xyz.mpv' versionCode='4046' versionName='2026-04-25-release'",
+        "stderr": ""
+      }
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\device-identity-preflight-02\\apk-5554-base.apk",
+      "serial": "5554",
+      "sizeBytes": 45384262,
+      "lastWriteTimeUtc": "2026-10-25T05:51:30.1255744Z",
+      "lastWriteTimeNotNewerThanV1Hash": true,
+      "sha256ReusedFromV1": "688f989d433149c96c3121a3169731f7c0f1ab61531973b569265eef54f2eb29",
+      "v1HashRecordedAt": "2026-10-25T13:59:30.905098+08:00",
+      "pullSizeBytes": 45384262,
+      "signatureVerification": {
+        "command": "java -jar apksigner verify --verbose --print-certs",
+        "start": "2026-10-25T14:01:21.9051611+08:00",
+        "end": "2026-10-25T14:01:23.2983712+08:00",
+        "durationSeconds": 1.393,
+        "timeoutSeconds": 30,
+        "timedOut": false,
+        "exitCode": 0,
+        "validApkSignature": true,
+        "signerCertificateSha256": [
+          "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347"
+        ],
+        "goldenLabel": "golden09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+        "expectedCertificateSha256": "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+        "matchesGolden": true,
+        "stderr": ""
+      },
+      "badging": {
+        "start": "2026-10-25T14:01:24.7922046+08:00",
+        "end": "2026-10-25T14:01:25.0261022+08:00",
+        "durationSeconds": 0.234,
+        "timeoutSeconds": 15,
+        "timedOut": false,
+        "exitCode": 0,
+        "packageName": "is.xyz.mpv",
+        "versionCode": "4046",
+        "versionName": "2026-04-25-release",
+        "debuggableFlagPresent": true,
+        "rawPackageLine": "package: name='is.xyz.mpv' versionCode='4046' versionName='2026-04-25-release'",
+        "stderr": ""
+      }
+    },
+    {
+      "path": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\device-identity-preflight-02\\apk-5556-base.apk",
+      "serial": "5556",
+      "sizeBytes": 45523126,
+      "lastWriteTimeUtc": "2026-10-25T05:51:34.5642236Z",
+      "lastWriteTimeNotNewerThanV1Hash": true,
+      "sha256ReusedFromV1": "0d18d10903c2ef8aee430969efc06cbc42bbaaff1a58d7777f0a70bca7cfb9f2",
+      "v1HashRecordedAt": "2026-10-25T13:59:30.9666048+08:00",
+      "pullSizeBytes": 45523126,
+      "signatureVerification": {
+        "command": "java -jar apksigner verify --verbose --print-certs",
+        "start": "2026-10-25T14:01:23.3529716+08:00",
+        "end": "2026-10-25T14:01:24.2844635+08:00",
+        "durationSeconds": 0.931,
+        "timeoutSeconds": 30,
+        "timedOut": false,
+        "exitCode": 0,
+        "validApkSignature": true,
+        "signerCertificateSha256": [
+          "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347"
+        ],
+        "goldenLabel": "golden09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+        "expectedCertificateSha256": "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+        "matchesGolden": true,
+        "stderr": ""
+      },
+      "badging": {
+        "start": "2026-10-25T14:01:25.0296593+08:00",
+        "end": "2026-10-25T14:01:25.2070401+08:00",
+        "durationSeconds": 0.177,
+        "timeoutSeconds": 15,
+        "timedOut": false,
+        "exitCode": 0,
+        "packageName": "is.xyz.mpv",
+        "versionCode": "4046",
+        "versionName": "2026-04-25-release",
+        "debuggableFlagPresent": true,
+        "rawPackageLine": "package: name='is.xyz.mpv' versionCode='4046' versionName='2026-04-25-release'",
+        "stderr": ""
+      }
+    }
+  ],
+  "uniqueApksignerVerifications": [
+    {
+      "command": "java -jar apksigner verify --verbose --print-certs",
+      "start": "2026-10-25T14:01:23.3529716+08:00",
+      "end": "2026-10-25T14:01:24.2844635+08:00",
+      "durationSeconds": 0.931,
+      "timeoutSeconds": 30,
+      "timedOut": false,
+      "exitCode": 0,
+      "validApkSignature": true,
+      "signerCertificateSha256": [
+        "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347"
+      ],
+      "goldenLabel": "golden09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+      "expectedCertificateSha256": "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+      "matchesGolden": true,
+      "stderr": ""
+    },
+    {
+      "command": "java -jar apksigner verify --verbose --print-certs",
+      "start": "2026-10-25T14:01:21.9051611+08:00",
+      "end": "2026-10-25T14:01:23.2983712+08:00",
+      "durationSeconds": 1.393,
+      "timeoutSeconds": 30,
+      "timedOut": false,
+      "exitCode": 0,
+      "validApkSignature": true,
+      "signerCertificateSha256": [
+        "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347"
+      ],
+      "goldenLabel": "golden09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+      "expectedCertificateSha256": "09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347",
+      "matchesGolden": true,
+      "stderr": ""
+    }
+  ],
+  "zipInspection": [
+    {
+      "apk": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\device-identity-preflight-02\\apk-5551-base.apk",
+      "libplayerSo": [
+        {
+          "compressedSizeBytes": 1056609,
+          "elfClassByte": 2,
+          "elfDataByte": 1,
+          "elfMachine": 62,
+          "elfMachineName": "EM_X86_64",
+          "entry": "lib/x86_64/libplayer.so",
+          "isELF": true,
+          "sha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3",
+          "sizeBytes": 2315104
+        }
+      ],
+      "nativeAbis": [
+        "x86_64"
+      ]
+    },
+    {
+      "apk": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\device-identity-preflight-02\\apk-5554-base.apk",
+      "libplayerSo": [
+        {
+          "compressedSizeBytes": 1056609,
+          "elfClassByte": 2,
+          "elfDataByte": 1,
+          "elfMachine": 62,
+          "elfMachineName": "EM_X86_64",
+          "entry": "lib/x86_64/libplayer.so",
+          "isELF": true,
+          "sha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3",
+          "sizeBytes": 2315104
+        }
+      ],
+      "nativeAbis": [
+        "x86_64"
+      ]
+    },
+    {
+      "apk": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\device-identity-preflight-02\\apk-5556-base.apk",
+      "libplayerSo": [
+        {
+          "compressedSizeBytes": 1056609,
+          "elfClassByte": 2,
+          "elfDataByte": 1,
+          "elfMachine": 62,
+          "elfMachineName": "EM_X86_64",
+          "entry": "lib/x86_64/libplayer.so",
+          "isELF": true,
+          "sha256": "8a2446d96f3f38b7a328034e96d3b0d60063bbe3dd62d3e45b4a5f25265a44b3",
+          "sizeBytes": 2315104
+        }
+      ],
+      "nativeAbis": [
+        "x86_64"
+      ]
+    }
+  ],
+  "commandCount": 6,
+  "commandLog": "E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261025\\device-identity-preflight-02\\apk-static-signature-identity-commands-v2.log"
+}

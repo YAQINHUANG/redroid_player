@@ -1,0 +1,5 @@
+List of devices attached
+192.168.3.65:5551      device product:redroid_x86_64 model:redroid12_x86_64 device:redroid_x86_64 transport_id:2
+192.168.3.65:5554      device product:redroid_x86_64 model:redroid13_x86_64 device:redroid_x86_64 transport_id:1
+192.168.3.65:5556      device product:redroid_x86_64 model:redroid13_x86_64 device:redroid_x86_64 transport_id:3
+

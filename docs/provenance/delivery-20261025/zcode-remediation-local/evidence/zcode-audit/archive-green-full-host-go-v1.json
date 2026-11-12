@@ -1,0 +1,24 @@
+{
+  "createdUtc": "2026-10-25T05:37:14.027196+00:00",
+  "status": "GO_TARGETED_THEN_FULL_HOST_ON_SAME_LOCKED_SNAPSHOT",
+  "freeze": "C5-ARCHIVE-OPEN-CANCEL-PRIORITY-20261025-f61c4c8-V1",
+  "productionSha256": "ab061a9fc349da4a5aa16964557a8eb6f8160e804f39e76d39503c52ab932fe8",
+  "testSha256": "1a7cde2cbb60d4b647f5a3f1fb49540858794f513f62c88a7a6c9c7566ab80a7",
+  "runId": "open-cancel-green-01",
+  "sequence": [
+    "actual resource/single-heavy gate",
+    "fixed source+22formatinputs package/manifest",
+    "archive_inspect:32FORMAT+12AUTH+CJK+new4 allPASS",
+    "only if targetPASS run original unfiltered full17 on same source/snapshot",
+    "raw argv cwd timestamps outer exit original+snapshot inputafter guards"
+  ],
+  "paths": "new owned output under tmp/data/delivery-20261025/zcode-audit only",
+  "preserve": "red01准备失败/red02业务RED/旧全部通过结果均原样保留",
+  "guards": "源码Native+CPP闭窗只读；其他独立Activity测试准备可以轻量进行但不得运行Gradle/重任务；首错或超时停，未过资源门不执行编译",
+  "productionWriterStopped": true,
+  "notAuthorized": [
+    "设备/NAS/提交/推送",
+    "改生产或测试期待",
+    "失败重试/跳过/降低断言"
+  ]
+}
