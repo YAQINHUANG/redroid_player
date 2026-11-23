@@ -1,0 +1,167 @@
+{
+  "commit": "ccba27f067d138cd4b6b9cd92bc27125f8aa723f",
+  "verifiedFiles": [
+    {
+      "path": "github/mpv-android/app/build.gradle",
+      "gitBlobSha": "8935834b39a3c1ee69f0b6c823653f225abca50d",
+      "bytes": 5283,
+      "sha256": "5df1bb09a0c1eb01d344aeb586fb6d27ed379f4bfdacecab18047b001d3cb73b"
+    },
+    {
+      "path": "github/mpv-android/build.gradle",
+      "gitBlobSha": "d59ccb25541ef6b1b7b82a35728c3bb01e0f1cdb",
+      "bytes": 621,
+      "sha256": "c2d94e8fde4342f98a27673089fcf00829a995dbce934c47ad92f47e960c978e"
+    },
+    {
+      "path": "github/mpv-android/settings.gradle",
+      "gitBlobSha": "e7b4def49cb53d9aa04228dd3edb14c9e635e003",
+      "bytes": 15,
+      "sha256": "4b919cfffaed71637d1ee9c89f21f4247273e14eb8433afdcd0672eba906b41f"
+    },
+    {
+      "path": "github/mpv-android/gradle.properties",
+      "gitBlobSha": "e64d0778fab981b394ac12435924c21843ecf4b5",
+      "bytes": 87,
+      "sha256": "78370b17ee3aa05f2673b0943eff6bfd73dd5974c3496b6d1f1173b187162e95"
+    },
+    {
+      "path": "github/mpv-android/.github/workflows/build.yml",
+      "gitBlobSha": "62abc86f19d686c54c77b6ac7d69c9d18067b845",
+      "bytes": 1169,
+      "sha256": "db1a3b68f24836c5411e225f0e49f4e4b169792b35da5e79f76da6ede270b5e8"
+    },
+    {
+      "path": "github/mpv-android/docs/release_process.md",
+      "gitBlobSha": "157e3c714013bc8777ac5e2f3b16727cbb6560c5",
+      "bytes": 1147,
+      "sha256": "d16d67ceb466ca0e6fd9992a1410eabbe23b93a7057d542d9bd5144003bcaee4"
+    },
+    {
+      "path": "github/mpv-android/buildscripts/buildall.sh",
+      "gitBlobSha": "005e5b9f95825a98509b68ca9b223a9bcb897b74",
+      "bytes": 4679,
+      "sha256": "9e8b09babfe6f191811b7af371e025b16b56684aaaf58703248d69480b8bd308"
+    },
+    {
+      "path": "github/mpv-android/buildscripts/scripts/mpv-android.sh",
+      "gitBlobSha": "81a6ae5d7cc0c632e5313c41943d7e45b5bdf0f2",
+      "bytes": 3124,
+      "sha256": "fbe4bb89545997e7d26387f29cbde0b87b9edc7bdac58635ca0a3b57452f7abe"
+    },
+    {
+      "path": "github/mpv-android/buildscripts/include/depinfo.sh",
+      "gitBlobSha": "4337b82b4ad67e4e29a009403727f312540dfd92",
+      "bytes": 1058,
+      "sha256": "efe14cad7e62020f1d198767d59e3288171ffc5cbf220c9f711250a42a06777e"
+    },
+    {
+      "path": "docs/THIRD-PARTY-NOTICES.md",
+      "gitBlobSha": "18212e19e34cbab8565c7d62fedc4e87e5a233cd",
+      "bytes": 2197,
+      "sha256": "12e0f008c701ab92de4a4f8f80e11f33de6c3f67b957e92f0c2c557701e45fac"
+    },
+    {
+      "path": "docs/provenance/delivery-20261106/test-candidate.md",
+      "gitBlobSha": "96d0192ad5bdab395886e20268b21994fa29dcb1",
+      "bytes": 18291,
+      "sha256": "32a44056c81546fcde5fc86e898a99156d0022b5dbb59b2206312e22d550f8da"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/archive_fault_runner_selftest.ps1",
+      "gitBlobSha": "2a48a0c0b340a027dcea3089f41ad552e11aeb86",
+      "bytes": 27804,
+      "sha256": "76dbca163054fd4a87c7b5ac16ce93168fcad81696eba0f3af133665795dfb9e"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/prepare_android_native_v1.py",
+      "gitBlobSha": "4dc2643f752efb22650d89d3eb8c528107e6383e",
+      "bytes": 26239,
+      "sha256": "e26b88eb99ba1befb236fdd48593e9eae0aacba4b5d5f1c8693862c996ecde37"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/launch_android_native_v1.py",
+      "gitBlobSha": "c3bc8e7de7e0562159a38fe2f1b0b8d5211602e8",
+      "bytes": 5424,
+      "sha256": "499ce4048ee9c101f67d443112c0d676dbe68810873cd58dec651cd4c22455bc"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/package_android_source_v1.ps1",
+      "gitBlobSha": "c5864fb26fb3e2f8ac090fc1b3ab6393393d5d8d",
+      "bytes": 7494,
+      "sha256": "3cda29fa98b2cbe61ce3eea45e007c99ceb0f47b8c09c7d637d6c69eb9e90d8c"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/package-binding.json",
+      "gitBlobSha": "71d62789423e234dbb62190a145d38e6d4fba47f",
+      "bytes": 519,
+      "sha256": "420cfd066641487b88a3364e7628d0f49980ccb3bbd5e781992e65369de69c25"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/tests/test_dependency_closure_controls_v1.py",
+      "gitBlobSha": "aee0f2bd079b9c167dd7778fd1eb0164c6ea54f0",
+      "bytes": 13731,
+      "sha256": "bd02b570fb6a63a4868bed73eb34df3623b733c1b8e2e9f1372b3d75ed84936b"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/tests/test_contextual_request_sources_v1.py",
+      "gitBlobSha": "e56c203e104966a7e9238fd1d601aeaf71c09baf",
+      "bytes": 9665,
+      "sha256": "528aff0578361446e55f7a78f974b357c7102c2fe52fdb1aa18493f5ff551e8b"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Android.mk",
+      "gitBlobSha": "e8d86de92a5948f0df92ca87262bba7a0ad8fc9c",
+      "bytes": 5183,
+      "sha256": "446596cc1dfddd571cb7053f683a3934d16e42d0cee079c75b31ac1dc6892146"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/Application.mk",
+      "gitBlobSha": "0c26848ddd938352781fdf32e4e7301be356edf5",
+      "bytes": 290,
+      "sha256": "32f7151a08f806dcf9ef96497ddec824105cd1baa7ef068e9a2899fae8d683de"
+    },
+    {
+      "path": "github/mpv-android/gradle/wrapper/gradle-wrapper.properties",
+      "gitBlobSha": "37f78a6af8379e9ac907b8527c9c68807bf42d20",
+      "bytes": 252,
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/build_archive_variants.ps1",
+      "gitBlobSha": "99b279517dc132704dc252a80826ed5bf4e9b176",
+      "bytes": 52653,
+      "sha256": "70cec7c432528c83a9e11e1330a5ddb17b1733cce10d7a4dbbf2f9076e630e7c"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/write_artifact_provenance.ps1",
+      "gitBlobSha": "1c684e7622efc154a9c7f4d27d1fff6dd42d4d1f",
+      "bytes": 5290,
+      "sha256": "5f905b9a38eefdbbe27cc2fa49ceee8a605d92cd891a515c45f3e7d63ec87b4b"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/scripts/run_archive_device_fault_matrix.ps1",
+      "gitBlobSha": "2bdfa2f786fb60b1ca7759798faf4ea49d8f9bf3",
+      "bytes": 15238,
+      "sha256": "f4d18b174d6599faf65aee3f85f1958054236630c4efbeed715b7139939d6633"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/cache-offline-preparation-01/prepare_owned_cache_v2.py",
+      "gitBlobSha": "d0416d443ef521aa90114ba6ddc71eb0a4a9006d",
+      "bytes": 71581,
+      "sha256": "44278950fc97ed38c9c07149110ffd8fc6babb3c56cc135b4d5fc076b44805b4"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/cache-offline-preparation-01/resolve_build_dependencies_v2.gradle",
+      "gitBlobSha": "32021ba8a48d7e820dc3a441c83e35e97757f981",
+      "bytes": 88660,
+      "sha256": "004e5116371b131ff8b2176405cab25c7ee352f6b3f1e4d4c961eef0a77b05e1"
+    },
+    {
+      "path": "tmp/data/delivery-20261030/android-source-closure-04/derive_contextual_request_sources_v2.py",
+      "gitBlobSha": "8a9a0a972fa40e2703873839670bf291613bc98d",
+      "bytes": 15540,
+      "sha256": "0bed809f2cb2755b9426d8cd8d0f5f807970c42d1d5d5742a2015bc06e334838"
+    }
+  ]
+}

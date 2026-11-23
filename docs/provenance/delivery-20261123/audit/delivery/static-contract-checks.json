@@ -1,0 +1,212 @@
+{
+  "githubRootWorkflows": [],
+  "nestedWorkflows": [
+    "github/mpv-android/.github/workflows/build.yml"
+  ],
+  "missingRequiredInputs": [
+    "tmp/data/delivery-20261025/android-native-rebind-03/source-package-lock.json",
+    "tmp/data/delivery-20261030/android-source-closure-04/source-package-lock.json",
+    "tmp/data/delivery-20261030/android-source-closure-04/tests/fixtures/fixture-source-binding-v1.json"
+  ],
+  "versionContract": {
+    "sourceVersion": 50,
+    "sourceVersionName": "2026-11-06",
+    "x64Split": 4050,
+    "universal": 8050,
+    "runnerVersionName": "2026-10-25",
+    "runnerVersionCodes": [
+      4047,
+      8047
+    ],
+    "wouldRejectCurrentSource": true
+  },
+  "selftestGlobals": {
+    "controlledRoot": {
+      "referencedInImportedFunction": true,
+      "assignedInSelftest": false
+    },
+    "is04": {
+      "referencedInImportedFunction": true,
+      "assignedInSelftest": false
+    }
+  },
+  "candidateEvidenceLinks": {
+    "count": 42,
+    "missing": 42,
+    "links": [
+      {
+        "path": "tmp/data/delivery-20261106/timeline-osd-fill-01/independent-code-review-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/browser-extract-refresh-01/independent-review-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/browser-extract-refresh-01/execution-v1/targeted-junit-result.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/browser-extract-refresh-01/execution-v1/assemble-exit.json",
+        "tracked": false
+      },
+      {
+        "path": "build_output/redroid-player-2026-11-06-v8050-test-x86_64.apk",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/browser-extract-refresh-01/execution-v1/candidate-result.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/browser-extract-refresh-01/execution-v1/apk-signature-result.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/browser-extract-refresh-01/device-deploy/root-adaptation-review-go-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02-5556/postinstall-v8050-hash-check-v2.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02-5551/postinstall-v8050-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/nas-v8050/extract-refresh-v8050-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/nas-v8050/extract-v8050-auto-refresh-v8050.png",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/nas-v8050/smb-playback-v8050-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/nas-v8050/return-home-after-smb-v8050-v2.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02-5551/playback-30s-v8050-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02-5551/return-home-v8050-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/b45-performance-window-v2.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/browser-extract-refresh-01/web-stage-preflight-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "build_output/redroid-player-2026-11-06-test-x86_64.apk",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-build-01/apk-verification.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-build-01/apk-badging.txt",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-build-01/apk-signature.txt",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-tests-01/result.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-review-01/review.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/direct-route-cnxn-v2.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/install-readback-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/peer-endpoints-readonly-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/install-readback-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/resume-transfer-v2.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/transport-diagnostic-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/home-start-artifacts-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/v2close-pause-stability-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/v2close-seek-drag-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/a90-home-reorder-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/a90-home-stopped-check-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/b45-home-select-pause-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/sequence-recovery-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/b45-runtime-metrics-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/b45-performance-window-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/transport-recover-performance-window-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/current-apk-device-02/push-5551-candidate-v1.json",
+        "tracked": false
+      },
+      {
+        "path": "tmp/data/delivery-20261106/cleanup-owned-cache-01/result.json",
+        "tracked": false
+      }
+    ]
+  },
+  "basis": {
+    "commit": "ccba27f067d138cd4b6b9cd92bc27125f8aa723f",
+    "tree": "409271fe8c317b06b085929bcbf89961e0529d91",
+    "type": "read-only-static-contract-checks; not Android/PowerShell execution"
+  }
+}
