@@ -80,14 +80,14 @@ def manifest_instrumentation(aapt2, apk):
 def aapt_identity(aapt2, apk):
     result = run(aapt2, "dump", "badging", apk)
     require(result.returncode == 0, f"aapt2 failed for {apk.name} ({result.returncode}): {result.stderr.strip()}")
-    packages = re.findall(r"^package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']*)'", result.stdout, re.M)
+    packages = re.findall(r"^package: name='([^']+)' versionCode='([0-9]*)' versionName='([^']*)'", result.stdout, re.M)
     require(len(packages) == 1, f"No unique manifest package/version in {apk.name}")
     package, code, version = packages[0]
     abi_lines = re.findall(r"^native-code:(.*)$", result.stdout, re.M)
     require(len(abi_lines) <= 1, f"Multiple manifest ABI listings in {apk.name}")
     return {
         "applicationId": package,
-        "versionCode": int(code),
+        "versionCode": int(code) if code else None,
         "versionName": version,
         "debuggable": bool(re.search(r"^application-debuggable(?:\s|$)", result.stdout, re.M)),
         "abis": [] if not abi_lines else re.findall(r"'([^']+)'", abi_lines[0]),
@@ -110,7 +110,10 @@ def output_version(contract, element, is_test):
     filters = element["filters"]
     if is_test:
         require(output_type == "SINGLE" and not filters, "AndroidTest output must be a single test APK")
-        return element["versionCode"]
+        # AGP represents an omitted AndroidTest version code as either absent or zero.
+        code = element.get("versionCode", 0)
+        require(type(code) is int and code >= 0, "Invalid AndroidTest version code in Gradle metadata")
+        return code or None
     if output_type == "UNIVERSAL" and not filters:
         return contract["versionCode"] + contract["universalVersionCodeOffset"]
     if output_type == "ONE_OF_MANY" and filters == [{"filterType": "ABI", "value": contract["abi"]}]:
@@ -234,7 +237,7 @@ def inspect_one(apk, metadata, contract, role, tools, native_output, signer, is_
     version_code = output_version(contract, element, is_test)
     identity = aapt_identity(tools["aapt2"], apk)
     require(identity["applicationId"] == package, f"APK manifest application ID mismatch: {apk.name}")
-    require(identity["versionCode"] == element["versionCode"] == version_code,
+    require(identity["versionCode"] == version_code and (is_test or element["versionCode"] == version_code),
             f"APK version code mismatch: {apk.name}")
     version_name = element.get("versionName", "") if is_test else contract["versionName"]
     require(identity["versionName"] == element.get("versionName", "") == version_name,

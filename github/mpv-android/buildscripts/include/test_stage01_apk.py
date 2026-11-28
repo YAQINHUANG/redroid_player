@@ -49,6 +49,7 @@ class Stage01ApkTest(unittest.TestCase):
         self.manifest_code = self.contract["versionCode"] + self.version_offset
         self.manifest_version = self.contract["versionName"]
         self.test_target = self.contract["applicationId"]
+        self.test_badging_version_code = "1"
         self.mock_tools = patch.object(CHECK, "run", side_effect=self.tools)
         self.mock_tools.start()
         self.addCleanup(self.mock_tools.stop)
@@ -81,16 +82,19 @@ class Stage01ApkTest(unittest.TestCase):
                           "versionName": self.contract["versionName"]}],
         }))
 
-    def write_test(self):
+    def write_test(self, version_code=1):
         self.args.test_apk = self.test_apk
         self.args.test_metadata = self.test_metadata
         with zipfile.ZipFile(self.test_apk, "w") as archive:
             archive.writestr("AndroidManifest.xml", b"instrumentation manifest")
             archive.writestr("classes.dex", b"tests")
+        element = {"outputFile": self.test_apk.name, "type": "SINGLE", "filters": []}
+        if version_code is not None:
+            element["versionCode"] = version_code
         self.test_metadata.write_text(json.dumps({
             "artifactType": {"type": "APK"}, "applicationId": self.contract["testApplicationId"],
             "variantName": self.contract["roles"]["QaSeam"]["androidTestVariant"],
-            "elements": [{"outputFile": self.test_apk.name, "type": "SINGLE", "filters": [], "versionCode": 1}],
+            "elements": [element],
         }))
 
     def tools(self, *argv):
@@ -107,7 +111,8 @@ class Stage01ApkTest(unittest.TestCase):
                 return subprocess.CompletedProcess(argv, 0, output, "")
             if name == self.test_apk.name:
                 package = self.contract['testApplicationId']
-                output = f"package: name='{package}' versionCode='1' versionName=''\napplication-debuggable\n"
+                output = (f"package: name='{package}' versionCode='{self.test_badging_version_code}' "
+                          "versionName=''\napplication-debuggable\n")
             else:
                 package = self.contract['applicationId']
                 output = f"package: name='{package}' versionCode='{self.manifest_code}' versionName='{self.manifest_version}'\n"
@@ -156,6 +161,19 @@ class Stage01ApkTest(unittest.TestCase):
         self.assertEqual(artifact["application"]["signature"], artifact["androidTest"]["signature"])
         self.assertTrue(artifact["application"]["nativeSeamTokens"])
 
+    def test_qa_accepts_a_versionless_android_test_only_with_matching_metadata(self):
+        self.args.role = "QaSeam"
+        self.write_app(qa_seams=True)
+        self.test_badging_version_code = ""
+        for metadata_code in (None, 0):
+            with self.subTest(metadata_code=metadata_code):
+                self.write_test(version_code=metadata_code)
+                manifest = CHECK.inspect(self.args)["androidTest"]["manifest"]
+                self.assertIsNone(manifest["versionCode"])
+        self.write_test()
+        with self.assertRaisesRegex(CHECK.VerificationError, "APK version code mismatch"):
+            CHECK.inspect(self.args)
+
     def test_universal_output_uses_contract_offset(self):
         self.version_offset = self.contract["universalVersionCodeOffset"]
         self.manifest_code = self.contract["versionCode"] + self.version_offset
@@ -167,7 +185,10 @@ class Stage01ApkTest(unittest.TestCase):
         self.manifest_code -= 1
         with self.assertRaisesRegex(CHECK.VerificationError, "version code mismatch"):
             CHECK.inspect(self.args)
-        self.manifest_code += 1
+        self.manifest_code = ""
+        with self.assertRaisesRegex(CHECK.VerificationError, "version code mismatch"):
+            CHECK.inspect(self.args)
+        self.manifest_code = self.contract["versionCode"] + self.version_offset
         self.update_metadata(lambda row: row["elements"][0].update(versionName="yesterday"))
         with self.assertRaisesRegex(CHECK.VerificationError, "version name mismatch"):
             CHECK.inspect(self.args)
