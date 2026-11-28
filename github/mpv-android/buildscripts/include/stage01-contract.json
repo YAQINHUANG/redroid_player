@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "applicationId": "is.xyz.mpv",
+  "testApplicationId": "is.xyz.mpv.test",
+  "testInstrumentationRunner": "androidx.test.runner.AndroidJUnitRunner",
+  "versionCode": 50,
+  "versionName": "2026-11-06",
+  "abi": "x86_64",
+  "abiVersionCodeOffset": 4000,
+  "universalVersionCodeOffset": 8000,
+  "requiredNativeLibraries": ["libmpv.so", "libplayer.so"],
+  "roles": {
+    "Candidate": {
+      "variant": "defaultDebug",
+      "tasks": [":app:assembleDefaultDebug"],
+      "debuggable": true,
+      "signing": "test",
+      "nativeTestSeams": false
+    },
+    "QaSeam": {
+      "variant": "defaultQa",
+      "androidTestVariant": "defaultQaAndroidTest",
+      "tasks": [":app:assembleDefaultQa", ":app:assembleDefaultQaAndroidTest"],
+      "debuggable": true,
+      "signing": "test",
+      "nativeTestSeams": true
+    },
+    "ReleaseCheck": {
+      "variant": "defaultRelease",
+      "tasks": [":app:assembleDefaultRelease"],
+      "debuggable": false,
+      "signing": "unsigned",
+      "nativeTestSeams": false
+    }
+  }
+}

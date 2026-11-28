@@ -8,7 +8,21 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $goldenCertificate = '09105C54ED0BB5ED979C5AC18BD3BE5CF5506C7C18FE2813527FDC87CFE41347'
-function Assert-BuildEnvironment($Record, [string]$Snapshot, [string]$BuildMode, [string]$EvidenceRoot) {
+# This entry point preserves the frozen Windows/WSL 03 and 04 inputs and APK identities.
+# Use the stage 1 Linux build for the current checkout.
+function Get-ControlledBuildRoot([string]$PackageRoot) {
+    switch -CaseSensitive ($PackageRoot) {
+        'E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind-03' {
+            [pscustomobject]@{packageRoot=$_;relativeRoot='tmp/data/delivery-20261025/android-native-rebind-03';guestRoot='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-03';freezeReference='C5-ANDROID-BUILD-DEPENDENCY-CLOSURE-20261025-f61c4c8-V1'}
+        }
+        'E:/Qin/ai/redroid_player/tmp/data/delivery-20261030/android-source-closure-04' {
+            [pscustomobject]@{packageRoot=$_;relativeRoot='tmp/data/delivery-20261030/android-source-closure-04';guestRoot='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261030/android-source-closure-04';freezeReference='C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1'}
+        }
+        default { throw '构建环境不属于固定03/04受控根' }
+    }
+}
+function Assert-BuildEnvironment($Record, [string]$Snapshot, [string]$BuildMode, [string]$EvidenceRoot, $ControlledRoot) {
+    $is04 = $ControlledRoot.freezeReference -ceq 'C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1'
     $stage = @{QaSeam='build-qa-01';Candidate='build-candidate-01';ReleaseCheck='build-release-01'}[$BuildMode]
     $run = $Snapshot -replace '/snapshot$', ''
     $packageRoot = $controlledRoot.packageRoot
@@ -83,15 +97,7 @@ if (-not $WslSnapshot -or -not (Test-Path -LiteralPath $GradleEnvironmentJson -P
 }
 $buildEnvironment = Get-Content -Raw -LiteralPath $GradleEnvironmentJson | ConvertFrom-Json
 # 只接原03和已冻结04，输入根不是可扩展配置。
-$controlledRoot = switch -CaseSensitive ($buildEnvironment.packageRoot) {
-    'E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind-03' {
-        [pscustomobject]@{packageRoot=$_;relativeRoot='tmp/data/delivery-20261025/android-native-rebind-03';guestRoot='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261025/android-native-rebind-03';freezeReference='C5-ANDROID-BUILD-DEPENDENCY-CLOSURE-20261025-f61c4c8-V1'}
-    }
-    'E:/Qin/ai/redroid_player/tmp/data/delivery-20261030/android-source-closure-04' {
-        [pscustomobject]@{packageRoot=$_;relativeRoot='tmp/data/delivery-20261030/android-source-closure-04';guestRoot='/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261030/android-source-closure-04';freezeReference='C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1'}
-    }
-    default { throw '构建环境不属于固定03/04受控根' }
-}
+$controlledRoot = Get-ControlledBuildRoot $buildEnvironment.packageRoot
 $is04 = $controlledRoot.freezeReference -ceq 'C5-ANDROID-SOURCE-CLOSURE-04-S1-S4-20261030-V1'
 $expectedStage = @{QaSeam='build-qa-01';Candidate='build-candidate-01';ReleaseCheck='build-release-01'}[$Mode]
 if ($WslSnapshot -cne "$($controlledRoot.guestRoot)/$expectedStage/snapshot") { throw 'WSL 源不是目标Mode的固定独占ext4镜像' }
@@ -102,7 +108,7 @@ $stageRoot = Split-Path -Parent ([IO.Path]::GetFullPath($GradleEnvironmentJson))
 $ownedValidation = [IO.Path]::GetFullPath($controlledRoot.packageRoot)
 $packageRoot = $ownedValidation
 if ($stageRoot -ine (Join-Path $ownedValidation $expectedStage) -or (Split-Path -Leaf $GradleEnvironmentJson) -cne 'build-environment.json') { throw '环境文件不属于目标 stage' }
-Assert-BuildEnvironment $buildEnvironment $WslSnapshot $Mode $stageRoot
+Assert-BuildEnvironment $buildEnvironment $WslSnapshot $Mode $stageRoot $controlledRoot
 $inputRows = Get-Content -Raw -LiteralPath (Join-Path $packageRoot 'source-before.json') | ConvertFrom-Json
 foreach ($row in $inputRows) {
     if ($row.path -match '(^/|\\|(^|/)\.\.(/|$))') { throw '非法镜像输入路径' }
@@ -852,7 +858,7 @@ try {
         $file=Join-Path $projectRoot $row.path
         if ((Get-Item -LiteralPath $file).Length -ne $row.bytes -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ine $row.sha256) { throw "最终源守卫失败: $($row.path)" }
     }
-    Assert-BuildEnvironment $buildEnvironment $WslSnapshot $Mode $stageRoot
+    Assert-BuildEnvironment $buildEnvironment $WslSnapshot $Mode $stageRoot $controlledRoot
     Invoke-InputLockGuard
 } catch { $guardFailure=$_ }
 if ($null -ne $firstFailure -or $null -ne $guardFailure) {
