@@ -15,6 +15,7 @@
 - V349 (2026-11-06): 新增第41节并更新当前导航；记录 v8050 两端安装、两项局部修复、定向验证和有限设备/NAS实测，保留性能、网页及其他最终门未完成的边界。
 - V350 (2026-11-23): 新增第42节与审核/分阶段交付路线；固定GitHub当前基线，记录两条Host数据保护反例、交付输入缺口和真实验证边界。仅提交文档及证据，不修改生产功能，不将历史8050或本轮Host结果升级为当前软件PASS。
 - V351 (2026-11-28): 新增第43节，按用户要求将六阶段拆成可接续的任务Draft PR，补充阶段执行索引并更新云Codex交接；本轮仅安排工作与验收，生产代码、正式Freeze和软件通过状态不变。
+- V352 (2026-11-28): 新增第44节，记录阶段一私有取件及独立复验、JVM 同一性补证与当前批准和 Web A 缺项。
 
 ## 第24节V331写入时点检查点（历史快照；V332写入时点见第25节；当前状态见第43节）
 
@@ -836,3 +837,11 @@ Root 已完成 S6/T02 有限本地软件接纳。GATED_CANDIDATE_SHA=NOT_CREATED
 - **审核和测试边界。** 本轮修改范围仅为总计划、交接、执行索引、本节及六份任务书；文档审查与实际发布核对结果留在总PR。Android/Gradle/Native业务测试、真实SMB、设备及Release本轮均未运行；不重报历史Host或8050为当前PASS。AGENTS、完整工程流程、长期Overlay和原始审核证据不改。
 - **当前唯一下一步。** 核实并完成阶段1启动门，在已有阶段1 PR内实现与验证，聚合后Web B→Web A审核。阶段2–6仅待办，前阶段通过及本阶段有效Freeze缺一不可；阶段2真实隔离SMB和阶段3真实人工双指/Native等既有门不得后移。产品用户不承担分支、测试和技术方案选择。
 - **交付状态。** 文档任务已获本轮明确GitHub提交授权；实际提交与PR是否创建成功以读回结果为准。未创建正式新缺陷Issue，未操作设备/NAS，未合并、发布或关闭Issue，未产生新测试包。`GATED_CANDIDATE_SHA=NOT_CREATED`、RC/Final未完成，`RELEASE_DISPOSITION=BLOCKED`、`UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED`继续保留。
+
+
+## 44. 阶段一私有产物复验与 JVM 补证（2026-11-28；V352）
+
+- **实际取件和复验。** 现有 Draft [PR #33](https://github.com/YAQINHUANG/redroid_player/pull/33) 的第二轮 6 Pro 审核使用 `02896a08fe03b2703e22c096d83dcee9aeef3312`，实取五份私有归档。当前新批六份 x86_64 应用 APK、配对 AndroidTest、实际原生输出、收据和签名的独立复验通过。本轮沿用该批次摘要及字节。 [产物记录](provenance/delivery-20261128/stage-01/private-rebuild-20261128.md)
+- **旧 JVM 结果。** 原始日志和 XML 已核对，两轮各 180 套件、1,279 项，集合相同。首跑有两项 UI 等待超时，复跑全过。旧现场源和实际初始化脚本前后清单缺失，超时原因仍未知；之后在原云环境另外执行受控 JVM 验证。 [JVM 同一性证据](provenance/delivery-20261128/stage-01/jvm-source-binding-20261128.md)
+- **新 JVM 结果。** 两轮各 1,279 项，前后源码和实际初始化脚本摘要一致，用例多重集与旧两轮一致。新首轮一项 UI 等待超时、一项合成恢复取消断言失败，退出 1。第二轮全过，退出 0。早期预检及配置失败、新运行的完整日志/XML 均保留，独立复核待完成。 [新证据清单](provenance/delivery-20261128/stage-01/jvm-source-binding-20261128.json)
+- **当前门。** Linux Native → Android x86_64 路线的正式用户批准及适用 C5 Freeze 未核实，当前提交阶段复核及正式 Web A 验收仍待完成。阶段一保持阻断，`releaseEligible=false`、`GATED_CANDIDATE_SHA=NOT_CREATED`。本轮未重建 Native 或 APK，未执行设备、ADB、SMB/NAS、发布或 #34。
