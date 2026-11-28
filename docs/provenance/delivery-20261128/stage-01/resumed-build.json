@@ -1,0 +1,783 @@
+{
+  "schemaVersion": 1,
+  "stageAcceptance": "PENDING_WEB_REVIEW",
+  "checkpoint": "e8234ef4a1f19e3afe1a500aef04fdcf28adafb1",
+  "initialEndToEndExitCode": 1,
+  "buildInputs": {
+    "libsmb2ArchiveSha256": "f6e65a2bea76ade88aad96db8cd70557a9ddd3d5c2da10f3e3cbc2e9464b5f67",
+    "mpvPatchSha256": "5395cb982c8f9941f74cd701bb0c849b59141aea560e1deb2ff4b5b5719d6480",
+    "nativeSourceLockSha256": "ed9a11e5e969d5b57ad69011056f12634e275b5c24ffa39ff9744d08607ae0fd",
+    "roles": [
+      "Candidate",
+      "QaSeam",
+      "ReleaseCheck"
+    ],
+    "source": {
+      "commit": "9d27bbe1ecccb422ea319cd61e672fef088d238a",
+      "contractSha256": "e6ecb08a79086da1fbbd93b24c168c5e241e0f104e4bedaa33feb49cdba29d62",
+      "tree": "1b6e6990fa58b8f6dc4cbec6682d9d4948e63842"
+    },
+    "toolchain": {
+      "androidJarSha256": "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b",
+      "buildTools": "36.0.0",
+      "git": "git version 2.56.1",
+      "gperf": "GNU gperf 3.2.1",
+      "gradle": "9.3.1",
+      "gradleDistributionSha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+      "javaReleaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+      "javac": "javac 21.0.13",
+      "make": "GNU Make 4.4.1",
+      "meson": "1.11.2",
+      "nasm": "NASM version 2.16.03",
+      "ndk": "29.0.14206865",
+      "ndkSourcePropertiesSha256": "716f3518a923198cfab037abb32dc3f1b1f7e9a9dcdcda6b66be5906215d2658",
+      "ninja": "1.12.1",
+      "pkg-config": "1.8.1",
+      "python3": "Python 3.12.14",
+      "sdkPlatform": 35
+    },
+    "vaapiSourceLockSha256": "704bd2db9199e692bcf2580f0a97dda7bacbb1e2ce6dcec3c3dc826b36943f36"
+  },
+  "buildInputsSha256": "9ffa9ab825786ea4c39ef7e1df96df880045c34b1e206b5df66eb046f7575bd9",
+  "buildSteps": {
+    "sources": {
+      "exitCode": 0,
+      "logSha256": "4dcbf66292aeb666d2a883d095de14e8a04270b1a7fd7d7090f99dc430affebe"
+    },
+    "mpv-patch-check": {
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mpv-patch": {
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "vaapi": {
+      "exitCode": 0,
+      "logSha256": "cd596cfb284cab2d02d48709fdec6d6443af92ff8e2e4a4042f8b9e773ee9552"
+    },
+    "native-mpv": {
+      "exitCode": 0,
+      "logSha256": "3e0c1a5e46c8378fa3731d786ed32461995ec7491834c2ab1fe25ac3bbed17b2"
+    }
+  },
+  "roles": {
+    "Candidate": {
+      "initialRunnerExitCode": 0,
+      "initialPackageResultsSha256": "1ca4f9a6ae0092b61dce155c47de4b806f6f1944e43225fa390f51847bf643d1",
+      "verificationToolCommit": "9d27bbe1ecccb422ea319cd61e672fef088d238a",
+      "commands": {
+        "ndk-build": {
+          "exitCode": 0,
+          "seconds": 33.12,
+          "logSha256": "d5d4558f803c9d32a685c02dd1726d78ba0947a913c69a5d01fc5ca0aedf4717"
+        },
+        "generate-test-keystore": {
+          "exitCode": 0
+        },
+        "test-certificate": {
+          "exitCode": 0,
+          "seconds": 0.29,
+          "logSha256": "a9342060f1f7617dfdb2a360a625728b702a8f9d54316d6e59d41b7c9174039f"
+        },
+        "gradle-assemble": {
+          "exitCode": 0,
+          "seconds": 184.88,
+          "logSha256": "b8054d29f00574d793bb1db9c6625f765395ca33b1439c661f3e61524c1fd244"
+        },
+        "inspect-universal": {
+          "exitCode": 0,
+          "seconds": 3.1,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inspect-one_of_many": {
+          "exitCode": 0,
+          "seconds": 2.64,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "outputs": [
+        {
+          "filename": "app-default-universal-debug.apk",
+          "bytes": 44849580,
+          "sha256": "1376a5d830ccb3eb7b76ac57d1e97232e52795536c70d08537f5bdb941a6d7ff",
+          "gradleMetadataSha256": "36247d9a5fb42c08e7976ba4aa7d46249aba7b8e9a598d69a615862ba73f5e56",
+          "outputType": "UNIVERSAL",
+          "filters": [],
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": true,
+            "instrumentation": [],
+            "versionCode": 8050,
+            "versionName": "2026-11-06"
+          },
+          "signature": {
+            "certificateSha256": "b08680a13e9f2c9cb174960dcc6ac3df91fdcbbde15d2e101973493919597d90",
+            "mode": "test"
+          },
+          "receiptSha256": "876316a7f3fd47b82fda524ad9b673cd0e3e44419e2e602d7460abe631779c46",
+          "verifierExitCode": 0,
+          "nativeLibraries": {
+            "libmpv.so": {
+              "bytes": 6763656,
+              "needed": [
+                "libEGL.so",
+                "libOpenSLES.so",
+                "libandroid.so",
+                "libavcodec.so",
+                "libavdevice.so",
+                "libavfilter.so",
+                "libavformat.so",
+                "libavutil.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libm.so",
+                "libswresample.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so",
+                "libz.so"
+              ],
+              "path": "lib/x86_64/libmpv.so",
+              "sha256": "94d2674df7e660f8b50f830501bfd348ac5c29b11072f421bd1b8c38bd15894f",
+              "soname": "libmpv.so"
+            },
+            "libplayer.so": {
+              "bytes": 2327024,
+              "needed": [
+                "libavcodec.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libdrm.so",
+                "libdrm_intel.so",
+                "libigdgmm.so",
+                "libjnigraphics.so",
+                "liblog.so",
+                "libm.so",
+                "libmpv.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so"
+              ],
+              "path": "lib/x86_64/libplayer.so",
+              "sha256": "e3c55771bfdb09b98f575afe2b084b4f7348e9e8ec4f4df11afcfafc25cc86da",
+              "soname": "libplayer.so"
+            }
+          },
+          "packagedNativeLibraryCount": 17,
+          "vaDriverPackaged": true,
+          "testSeamTokens": {
+            "native": [],
+            "dex": []
+          }
+        },
+        {
+          "filename": "app-default-x86_64-debug.apk",
+          "bytes": 44849580,
+          "sha256": "02b1550b2c1137220a6ea1bfdaee62ba884212cd5d593574fa75a478bdc71c42",
+          "gradleMetadataSha256": "36247d9a5fb42c08e7976ba4aa7d46249aba7b8e9a598d69a615862ba73f5e56",
+          "outputType": "ONE_OF_MANY",
+          "filters": [
+            {
+              "filterType": "ABI",
+              "value": "x86_64"
+            }
+          ],
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": true,
+            "instrumentation": [],
+            "versionCode": 4050,
+            "versionName": "2026-11-06"
+          },
+          "signature": {
+            "certificateSha256": "b08680a13e9f2c9cb174960dcc6ac3df91fdcbbde15d2e101973493919597d90",
+            "mode": "test"
+          },
+          "receiptSha256": "daff76af345fef28029c790b432b8f3eab416b50c88323754c2e1541ef940323",
+          "verifierExitCode": 0,
+          "nativeLibraries": {
+            "libmpv.so": {
+              "bytes": 6763656,
+              "needed": [
+                "libEGL.so",
+                "libOpenSLES.so",
+                "libandroid.so",
+                "libavcodec.so",
+                "libavdevice.so",
+                "libavfilter.so",
+                "libavformat.so",
+                "libavutil.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libm.so",
+                "libswresample.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so",
+                "libz.so"
+              ],
+              "path": "lib/x86_64/libmpv.so",
+              "sha256": "94d2674df7e660f8b50f830501bfd348ac5c29b11072f421bd1b8c38bd15894f",
+              "soname": "libmpv.so"
+            },
+            "libplayer.so": {
+              "bytes": 2327024,
+              "needed": [
+                "libavcodec.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libdrm.so",
+                "libdrm_intel.so",
+                "libigdgmm.so",
+                "libjnigraphics.so",
+                "liblog.so",
+                "libm.so",
+                "libmpv.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so"
+              ],
+              "path": "lib/x86_64/libplayer.so",
+              "sha256": "e3c55771bfdb09b98f575afe2b084b4f7348e9e8ec4f4df11afcfafc25cc86da",
+              "soname": "libplayer.so"
+            }
+          },
+          "packagedNativeLibraryCount": 17,
+          "vaDriverPackaged": true,
+          "testSeamTokens": {
+            "native": [],
+            "dex": []
+          }
+        }
+      ]
+    },
+    "QaSeam": {
+      "initialRunnerExitCode": 1,
+      "initialPackageResultsSha256": "1a471c1539a32457a517febe86c009a051f04eff8ade23e7e34e7f65f73c2c74",
+      "verificationToolCommit": "7f2174cfe1738b0345af373c1eb95539b53f251e",
+      "commands": {
+        "ndk-build": {
+          "exitCode": 0,
+          "seconds": 24.11,
+          "logSha256": "ac24d07d38f820a9483f8e232df38facf186684b49cd6ef3df605bc428548b6b"
+        },
+        "generate-test-keystore": {
+          "exitCode": 0
+        },
+        "test-certificate": {
+          "exitCode": 0,
+          "seconds": 0.23,
+          "logSha256": "7c4b547fc5c342eaaa27c689ba335a88ddf38d1e9a2a24e74f1568758adf76ab"
+        },
+        "gradle-assemble": {
+          "exitCode": 0,
+          "seconds": 162.68,
+          "logSha256": "9e42e6f63436a2f5dffccc17357c253dae99ed6443eb3b234341aaa361bb7994"
+        },
+        "inspect-universal": {
+          "exitCode": 1,
+          "seconds": 2.79,
+          "logSha256": "8a8cbd764eef29b993c9f8e0d6308fd53dcdb04d47be96cf0f121721e12af5dc"
+        }
+      },
+      "outputs": [
+        {
+          "filename": "app-default-universal-qa.apk",
+          "bytes": 44852825,
+          "sha256": "75ce420a0801e2fb07e790af8fa656d1bcb5d3fcac2f3e2c08885128a7e39679",
+          "gradleMetadataSha256": "7a3ea3e6350d45a306379403b064b77f124b8c268a5980fdfcdf8080e2ac8a14",
+          "outputType": "UNIVERSAL",
+          "filters": [],
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": true,
+            "instrumentation": [],
+            "versionCode": 8050,
+            "versionName": "2026-11-06"
+          },
+          "signature": {
+            "certificateSha256": "a1201d4ce53589dcceb0c622557319291d853748e6f0e5067d0d99a7708c8fb0",
+            "mode": "test"
+          },
+          "receiptSha256": "54a04b83c0ea978b21fd12fb9e4c1f33acee9b152eaca9423c50687de1d54448",
+          "verifierExitCode": 0,
+          "nativeLibraries": {
+            "libmpv.so": {
+              "bytes": 6763656,
+              "needed": [
+                "libEGL.so",
+                "libOpenSLES.so",
+                "libandroid.so",
+                "libavcodec.so",
+                "libavdevice.so",
+                "libavfilter.so",
+                "libavformat.so",
+                "libavutil.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libm.so",
+                "libswresample.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so",
+                "libz.so"
+              ],
+              "path": "lib/x86_64/libmpv.so",
+              "sha256": "94d2674df7e660f8b50f830501bfd348ac5c29b11072f421bd1b8c38bd15894f",
+              "soname": "libmpv.so"
+            },
+            "libplayer.so": {
+              "bytes": 2344416,
+              "needed": [
+                "libavcodec.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libdrm.so",
+                "libdrm_intel.so",
+                "libigdgmm.so",
+                "libjnigraphics.so",
+                "liblog.so",
+                "libm.so",
+                "libmpv.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so"
+              ],
+              "path": "lib/x86_64/libplayer.so",
+              "sha256": "06e8455f23760085c27517b34874ae318acc3e4cdd55972ccedb2a37d7ec5254",
+              "soname": "libplayer.so"
+            }
+          },
+          "packagedNativeLibraryCount": 17,
+          "vaDriverPackaged": true,
+          "testSeamTokens": {
+            "native": [
+              "NASPLAYER_TEST_SEAMS",
+              "nasplayer_test_seam_sentinel",
+              "nativeArmMarkerTamper"
+            ],
+            "dex": [
+              "ArchiveQaControl",
+              "nativeArmMarkerTamper"
+            ]
+          }
+        },
+        {
+          "filename": "app-default-x86_64-qa.apk",
+          "bytes": 44852838,
+          "sha256": "b38f9e4d3fd669348085b66ef5ad5a320f2bba94b3dd239df9b130f77be42c3c",
+          "gradleMetadataSha256": "7a3ea3e6350d45a306379403b064b77f124b8c268a5980fdfcdf8080e2ac8a14",
+          "outputType": "ONE_OF_MANY",
+          "filters": [
+            {
+              "filterType": "ABI",
+              "value": "x86_64"
+            }
+          ],
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": true,
+            "instrumentation": [],
+            "versionCode": 4050,
+            "versionName": "2026-11-06"
+          },
+          "signature": {
+            "certificateSha256": "a1201d4ce53589dcceb0c622557319291d853748e6f0e5067d0d99a7708c8fb0",
+            "mode": "test"
+          },
+          "receiptSha256": "fa05cc3c9cb0872f61e40197d527e37408c2eb5e4631a5c3458a431de2e2dc88",
+          "verifierExitCode": 0,
+          "nativeLibraries": {
+            "libmpv.so": {
+              "bytes": 6763656,
+              "needed": [
+                "libEGL.so",
+                "libOpenSLES.so",
+                "libandroid.so",
+                "libavcodec.so",
+                "libavdevice.so",
+                "libavfilter.so",
+                "libavformat.so",
+                "libavutil.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libm.so",
+                "libswresample.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so",
+                "libz.so"
+              ],
+              "path": "lib/x86_64/libmpv.so",
+              "sha256": "94d2674df7e660f8b50f830501bfd348ac5c29b11072f421bd1b8c38bd15894f",
+              "soname": "libmpv.so"
+            },
+            "libplayer.so": {
+              "bytes": 2344416,
+              "needed": [
+                "libavcodec.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libdrm.so",
+                "libdrm_intel.so",
+                "libigdgmm.so",
+                "libjnigraphics.so",
+                "liblog.so",
+                "libm.so",
+                "libmpv.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so"
+              ],
+              "path": "lib/x86_64/libplayer.so",
+              "sha256": "06e8455f23760085c27517b34874ae318acc3e4cdd55972ccedb2a37d7ec5254",
+              "soname": "libplayer.so"
+            }
+          },
+          "packagedNativeLibraryCount": 17,
+          "vaDriverPackaged": true,
+          "testSeamTokens": {
+            "native": [
+              "NASPLAYER_TEST_SEAMS",
+              "nasplayer_test_seam_sentinel",
+              "nativeArmMarkerTamper"
+            ],
+            "dex": [
+              "ArchiveQaControl",
+              "nativeArmMarkerTamper"
+            ]
+          }
+        }
+      ],
+      "initialFailureCategory": "ANDROIDTEST_VERSIONLESS_BADGING",
+      "artifactVerifierSha256": "2db207ff77f1101cc9033b9c3421582929c9544dbb339f34ccb9d507e35b37aa",
+      "androidTest": {
+        "filename": "app-default-qa-androidTest.apk",
+        "bytes": 497335,
+        "sha256": "5cddb4ce29cee3ac5cdb370a07ca3b05558b61175f18fe6584ddd74518a706f8",
+        "gradleMetadataSha256": "35e1c553af5d950cb29b7e1cd777bd0da5482bd9b36449dec87c1149e909de88",
+        "outputType": "SINGLE",
+        "filters": [],
+        "manifest": {
+          "abis": [],
+          "applicationId": "is.xyz.mpv.test",
+          "debuggable": true,
+          "instrumentation": [
+            {
+              "runner": "androidx.test.runner.AndroidJUnitRunner",
+              "target": "is.xyz.mpv"
+            },
+            {
+              "runner": "is.xyz.mpv.archive.R1RetainedReadOnlyInstrumentation",
+              "target": "is.xyz.mpv"
+            }
+          ],
+          "versionCode": null,
+          "versionName": ""
+        },
+        "signature": {
+          "certificateSha256": "a1201d4ce53589dcceb0c622557319291d853748e6f0e5067d0d99a7708c8fb0",
+          "mode": "test"
+        }
+      }
+    },
+    "ReleaseCheck": {
+      "initialRunnerExitCode": 0,
+      "initialPackageResultsSha256": "cef3f2906cd72057725f6e8268633086bb6a307daca359416e943326b178b9f5",
+      "verificationToolCommit": "9d27bbe1ecccb422ea319cd61e672fef088d238a",
+      "commands": {
+        "ndk-build": {
+          "exitCode": 0,
+          "seconds": 21.98,
+          "logSha256": "d7808baae66d2bfa15ee69f6b15ff71f44ab821de597ff5991ee1e965815e738"
+        },
+        "gradle-assemble": {
+          "exitCode": 0,
+          "seconds": 175.76,
+          "logSha256": "b55a9839b332a8de1f3b7a85f5fb9fdc552359d233170c2a4baae38b38d7656b"
+        },
+        "inspect-universal": {
+          "exitCode": 0,
+          "seconds": 1.22,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inspect-one_of_many": {
+          "exitCode": 0,
+          "seconds": 1.81,
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "outputs": [
+        {
+          "filename": "app-default-universal-release-unsigned.apk",
+          "bytes": 39376171,
+          "sha256": "67b938e57f677471de5fbb9add0c60a58c4aed0bdffd27394a6af5c77497be59",
+          "gradleMetadataSha256": "e35179669f6c4f31a0c5cd41fef88aaa2a7defa57f31efc4654c8c39e70bd615",
+          "outputType": "UNIVERSAL",
+          "filters": [],
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": false,
+            "instrumentation": [],
+            "versionCode": 8050,
+            "versionName": "2026-11-06"
+          },
+          "signature": {
+            "certificateSha256": null,
+            "mode": "unsigned"
+          },
+          "receiptSha256": "19167b80d1e4bb4f30a39b9f697206062a2b80afa3d14902a1da901b11691c60",
+          "verifierExitCode": 0,
+          "nativeLibraries": {
+            "libmpv.so": {
+              "bytes": 6763656,
+              "needed": [
+                "libEGL.so",
+                "libOpenSLES.so",
+                "libandroid.so",
+                "libavcodec.so",
+                "libavdevice.so",
+                "libavfilter.so",
+                "libavformat.so",
+                "libavutil.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libm.so",
+                "libswresample.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so",
+                "libz.so"
+              ],
+              "path": "lib/x86_64/libmpv.so",
+              "sha256": "94d2674df7e660f8b50f830501bfd348ac5c29b11072f421bd1b8c38bd15894f",
+              "soname": "libmpv.so"
+            },
+            "libplayer.so": {
+              "bytes": 2327024,
+              "needed": [
+                "libavcodec.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libdrm.so",
+                "libdrm_intel.so",
+                "libigdgmm.so",
+                "libjnigraphics.so",
+                "liblog.so",
+                "libm.so",
+                "libmpv.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so"
+              ],
+              "path": "lib/x86_64/libplayer.so",
+              "sha256": "da91403a8a70045ae2eeea57d65ebf092cdbfaafa2fc649236038fe8ababa5b0",
+              "soname": "libplayer.so"
+            }
+          },
+          "packagedNativeLibraryCount": 17,
+          "vaDriverPackaged": true,
+          "testSeamTokens": {
+            "native": [],
+            "dex": []
+          }
+        },
+        {
+          "filename": "app-default-x86_64-release-unsigned.apk",
+          "bytes": 39376167,
+          "sha256": "7385e98cfd615ff407113996f7e77ad25973131376f7766d3ec52aa3b9f5785f",
+          "gradleMetadataSha256": "e35179669f6c4f31a0c5cd41fef88aaa2a7defa57f31efc4654c8c39e70bd615",
+          "outputType": "ONE_OF_MANY",
+          "filters": [
+            {
+              "filterType": "ABI",
+              "value": "x86_64"
+            }
+          ],
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": false,
+            "instrumentation": [],
+            "versionCode": 4050,
+            "versionName": "2026-11-06"
+          },
+          "signature": {
+            "certificateSha256": null,
+            "mode": "unsigned"
+          },
+          "receiptSha256": "eb6183b5c5f41fa980ed92660db9583b5a450a90788e1b7d2a1938ea0750b649",
+          "verifierExitCode": 0,
+          "nativeLibraries": {
+            "libmpv.so": {
+              "bytes": 6763656,
+              "needed": [
+                "libEGL.so",
+                "libOpenSLES.so",
+                "libandroid.so",
+                "libavcodec.so",
+                "libavdevice.so",
+                "libavfilter.so",
+                "libavformat.so",
+                "libavutil.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libm.so",
+                "libswresample.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so",
+                "libz.so"
+              ],
+              "path": "lib/x86_64/libmpv.so",
+              "sha256": "94d2674df7e660f8b50f830501bfd348ac5c29b11072f421bd1b8c38bd15894f",
+              "soname": "libmpv.so"
+            },
+            "libplayer.so": {
+              "bytes": 2327024,
+              "needed": [
+                "libavcodec.so",
+                "libc++_shared.so",
+                "libc.so",
+                "libdl.so",
+                "libdrm.so",
+                "libdrm_intel.so",
+                "libigdgmm.so",
+                "libjnigraphics.so",
+                "liblog.so",
+                "libm.so",
+                "libmpv.so",
+                "libswscale.so",
+                "libva-drm.so",
+                "libva.so"
+              ],
+              "path": "lib/x86_64/libplayer.so",
+              "sha256": "da91403a8a70045ae2eeea57d65ebf092cdbfaafa2fc649236038fe8ababa5b0",
+              "soname": "libplayer.so"
+            }
+          },
+          "packagedNativeLibraryCount": 17,
+          "vaDriverPackaged": true,
+          "testSeamTokens": {
+            "native": [],
+            "dex": []
+          }
+        }
+      ]
+    }
+  },
+  "androidUnitTests": {
+    "command": ":app:testDefaultDebugUnitTest",
+    "actualGradleTask": ":app:testDefaultQaUnitTest",
+    "reportSource": "isolated JVM role, same exported Android app/test inputs",
+    "completeSourceFirst": {
+      "commit": "9d27bbe1ecccb422ea319cd61e672fef088d238a",
+      "tree": "1b6e6990fa58b8f6dc4cbec6682d9d4948e63842",
+      "trackedSourceBlobs": 1982,
+      "sourceFingerprintBefore": "c61d6e49a0caad7889fa9dc4b1e33a40c2e2e53cb25c38e437d3f9a46249243c",
+      "sourceFingerprintAfter": "c61d6e49a0caad7889fa9dc4b1e33a40c2e2e53cb25c38e437d3f9a46249243c",
+      "lockedJarCount": 5,
+      "exitCode": 1,
+      "xmlSuites": 180,
+      "tests": 1279,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failingSuites": {
+        "is.xyz.mpv.browser.FileBrowserArchiveConflictTest": 1
+      },
+      "logSha256": "8e811ecd0708f86341535a05e0d95e9edc30a70b47b2089445a9057df47003f6",
+      "failure": "FileBrowserArchiveConflictTest: dialog readiness timeout at line 352"
+    },
+    "completeSourceRetry": {
+      "commit": "9d27bbe1ecccb422ea319cd61e672fef088d238a",
+      "tree": "1b6e6990fa58b8f6dc4cbec6682d9d4948e63842",
+      "trackedSourceBlobs": 1982,
+      "sourceFingerprintBefore": "c61d6e49a0caad7889fa9dc4b1e33a40c2e2e53cb25c38e437d3f9a46249243c",
+      "sourceFingerprintAfter": "c61d6e49a0caad7889fa9dc4b1e33a40c2e2e53cb25c38e437d3f9a46249243c",
+      "lockedJarCount": 5,
+      "exitCode": 0,
+      "xmlSuites": 180,
+      "tests": 1279,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failingSuites": {},
+      "logSha256": "562a10c1dc072b04681b907e7b61c4b79234c71a9642ccfa4ce15a138714c1a8",
+      "gradleSeconds": 79
+    },
+    "checkpointAfterFixtureRepair": {
+      "xmlSuites": 180,
+      "tests": 1279,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "previouslyFailingSuites": {
+        "is.xyz.mpv.archive.SevenZipSupplyChainContractTest": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "is.xyz.mpv.browser.FileBrowserArchiveConflictTest": {
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "is.xyz.mpv.smb.SmbRecoveryServiceTest": {
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "logSha256": "69fa560c28081f414805c6f7b5f52710bc89d465bd997a9eda7af8467905a64f",
+      "exitCode": 0,
+      "commit": "e8234ef4a1f19e3afe1a500aef04fdcf28adafb1"
+    },
+    "checkpointDiagnosticPartialArchive": {
+      "exitCode": 1,
+      "xmlSuites": 180,
+      "tests": 1279,
+      "failures": 29,
+      "repositoryFixtureBootstrapFailures": 26,
+      "browserDialogTimeouts": 3
+    }
+  },
+  "officialToolArchiveSha256": {
+    "jdk21.0.13+9": "d7f5d5cf865a2902b70ff549b97586a7d3f234e016f041ab447ea740c7d66d1c",
+    "androidNdkR29": "4abbbcdc842f3d4879206e9695d52709603e52dd68d3c1fff04b3b5e7a308ecf",
+    "androidSdkPlatform35R02": "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
+    "androidBuildTools36.0.0": "5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b"
+  }
+}

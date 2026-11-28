@@ -1,0 +1,81 @@
+{
+  "sourceCommit": "e8234ef4a1f19e3afe1a500aef04fdcf28adafb1",
+  "sourceTree": "509ee70b482fc5b91e02934f397a627f90dd0932",
+  "identicalTestedSourcePathsAt": "9d27bbe1ecccb422ea319cd61e672fef088d238a",
+  "identityPaths": [
+    "github/mpv-android/app/src/main/jni",
+    "github/mpv-android/app/src/qa/jni",
+    "github/mpv-android/app/src/test/cpp",
+    "github/mpv-android/app/src/androidTest/jni",
+    "github/mpv-android/app/src/test/scripts"
+  ],
+  "gcc": "g++ (Debian 14.2.0-19) 14.2.0",
+  "mpvHeaderSource": {
+    "commit": "e5486b96d7d06dd148337899bfdc46bf25101663",
+    "tree": "0fc89b7685fea3e7cf492824c34fa707a045991c"
+  },
+  "hostArchiveNative": {
+    "command": "env -u NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh",
+    "startUtc": "2026-11-28T11:27:58Z",
+    "endUtc": "2026-11-28T11:29:56Z",
+    "exit": 0,
+    "passedBinaries": [
+      "archive_smb_io",
+      "archive_transaction",
+      "archive_volume_transaction",
+      "smb_directory_handle_guard",
+      "smb_root_path_guard",
+      "smb_trash_delete",
+      "thumbnail_cancel_state",
+      "smb_stream_generation_session",
+      "thumbnail_headless_native_cancel",
+      "archive_recovery_marker",
+      "archive_qa_seam",
+      "smb_error_mapping",
+      "smb_text_codec",
+      "smb_text_file",
+      "archive_compress",
+      "archive_inspect",
+      "archive_password_security"
+    ],
+    "caseCounts": {
+      "IDENTITY_CASE": {},
+      "EXTRACTION_CASE": {
+        "PASS": 11
+      },
+      "FORMAT_CASE": {
+        "NOT_READY": 2
+      },
+      "OPEN_CANCEL_CASE": {
+        "NOT_RUN": 4
+      },
+      "SOURCE_READ_CASE": {
+        "NOT_RUN": 8
+      }
+    },
+    "lastStatusLines": [
+      "IDENTITY_MATRIX cases=56 failures=0",
+      "FORMAT_MATRIX status=NOT_RUN reason=INPUT_DISABLED",
+      "MULTIVOLUME_CJK_BASENAME status=NOT_RUN reason=INPUT_DISABLED"
+    ],
+    "disabledFixedFixtureFileCount": 22
+  },
+  "additionalNativeHost": {
+    "thumbnail_rgba_copy": 0,
+    "r1_retained_readonly": 0
+  },
+  "legacyPowerShell": {
+    "version": "7.5.4",
+    "releaseTarballSha256": "1fd7983fe56ca9e6233f126925edb24bf6b6b33e356b69996d925c4db94e2fef",
+    "provenanceTestsPassed": 3,
+    "strictModeSyntheticBuildContextTestsPassed": 7,
+    "fullWindowsWslBuildAndSelfTest": "NOT_RUN"
+  },
+  "localLogSha256": {
+    "archive-host.log": "ea2a63d98cedf3cd614ca8095fb75898a8de03c5ba7a19d569e6e7be84838ddb",
+    "artifact-provenance.log": "c8fe52036d57bea3d5e553f5a07b3d6bc1622f11d20bcac0f2cb819a51281213",
+    "legacy-context.log": "293954c627ff445932360bda3c083570fcc2cf415cd7b84987ee9f3cbaebcb84",
+    "r1_retained_readonly.log": "f3d6aa677f16156ed45181605d026f5860aec7e99381a4833926309b855b9a54",
+    "thumbnail_rgba_copy.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
