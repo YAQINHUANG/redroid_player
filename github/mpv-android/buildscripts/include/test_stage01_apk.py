@@ -17,6 +17,9 @@ HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("stage01_apk", HERE / "stage01-apk.py")
 CHECK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECK)
+BUILD_SPEC = importlib.util.spec_from_file_location("stage01_build", HERE.parent / "stage01-build.py")
+BUILD = importlib.util.module_from_spec(BUILD_SPEC)
+BUILD_SPEC.loader.exec_module(BUILD)
 
 
 class Stage01ApkTest(unittest.TestCase):
@@ -39,6 +42,7 @@ class Stage01ApkTest(unittest.TestCase):
                                     test_signer_sha256=self.signer, test_apk=None, test_metadata=None)
         self.identity_abi = "x86_64"
         self.needed = {"libmpv.so": ["libc.so"], "libplayer.so": ["libmpv.so", "liblog.so"]}
+        self.sonames = {"libmpv.so": "libmpv.so", "libplayer.so": "libplayer.so"}
         self.debuggable = True
         self.actual_signer = self.signer
         self.version_offset = self.contract["abiVersionCodeOffset"]
@@ -115,7 +119,9 @@ class Stage01ApkTest(unittest.TestCase):
             if self.actual_signer is None:
                 return subprocess.CompletedProcess(argv, 1, "", "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF\n")
             return subprocess.CompletedProcess(argv, 0, f"Signer #1 certificate SHA-256 digest: {self.actual_signer}\n", "")
-        output = f"Dynamic section:\n 0x000e (SONAME) Library soname: [{name}]\n"
+        output = "Dynamic section:\n"
+        if name in self.sonames:
+            output += f" 0x000e (SONAME) Library soname: [{self.sonames[name]}]\n"
         output += "".join(f" 0x0001 (NEEDED) Shared library: [{dependency}]\n" for dependency in self.needed[name])
         return subprocess.CompletedProcess(argv, 0, output, "")
 
@@ -129,7 +135,8 @@ class Stage01ApkTest(unittest.TestCase):
         self.args.source_tree = "2" * 40
         self.args.receipt = self.root / "receipt.json"
         self.write_receipt({"schemaVersion": 1, "artifact": artifact,
-                            "source": {"commit": self.args.source_commit, "tree": self.args.source_tree}})
+                            "source": {"commit": self.args.source_commit, "tree": self.args.source_tree,
+                                       "contractSha256": artifact["contractSha256"]}})
 
     def write_receipt(self, receipt):
         self.args.receipt.write_text(json.dumps(receipt))
@@ -241,6 +248,14 @@ class Stage01ApkTest(unittest.TestCase):
         with self.assertRaisesRegex(CHECK.VerificationError, "does not match the current native build output"):
             CHECK.inspect(self.args)
 
+    def test_missing_or_versioned_mpv_soname_is_rejected(self):
+        del self.sonames["libmpv.so"]
+        with self.assertRaisesRegex(CHECK.VerificationError, "must declare SONAME libmpv.so"):
+            CHECK.inspect(self.args)
+        self.sonames["libmpv.so"] = "libmpv.so.2"
+        with self.assertRaisesRegex(CHECK.VerificationError, "ELF SONAME and APK path mismatch"):
+            CHECK.inspect(self.args)
+
     def test_old_artifact_and_wrong_source_or_receipt_are_rejected(self):
         artifact = CHECK.inspect(self.args)
         self.make_receipt(artifact)
@@ -248,6 +263,12 @@ class Stage01ApkTest(unittest.TestCase):
             with self.subTest(source=key), patch.object(self.args, f"source_{key}", "3" * 40):
                 with self.assertRaisesRegex(CHECK.VerificationError, f"Receipt source {key} mismatch"):
                     CHECK.verify_receipt(self.args, artifact)
+        receipt = json.loads(self.args.receipt.read_text())
+        wrong_source = receipt["source"] | {"contractSha256": "0" * 64}
+        self.write_receipt(receipt | {"source": wrong_source})
+        with self.assertRaisesRegex(CHECK.VerificationError, "Receipt source contract SHA-256 mismatch"):
+            CHECK.verify_receipt(self.args, artifact)
+        self.write_receipt(receipt)
         self.write_app(dex_suffix=b"previously built application", bind=False)
         stale = CHECK.inspect(self.args)
         self.assertEqual(stale["application"]["nativeLibraries"], artifact["application"]["nativeLibraries"])
@@ -256,6 +277,59 @@ class Stage01ApkTest(unittest.TestCase):
         self.args.receipt.write_text(self.args.receipt.read_text() + "\n")
         with self.assertRaisesRegex(CHECK.VerificationError, "Receipt SHA-256 does not match"):
             CHECK.verify_receipt(self.args, artifact)
+
+
+class Stage01ReceiptPublicationTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.evidence = self.root / "evidence"
+        self.evidence.mkdir()
+        (self.evidence / "build-inputs.json").write_text("{}")
+        self.output = self.root / "role"
+        self.output.mkdir()
+        self.identity = {"commit": "1" * 40, "tree": "2" * 40}
+        self.rows = [
+            {"path": f"{name}.apk", "metadataPath": "output-metadata.json", "inspection": {}}
+            for name in ("split", "universal")
+        ]
+        (self.output / "package-results.json").write_text(json.dumps({"status": "PASS", "apkResults": self.rows}))
+
+    def verify(self, fail_second=False):
+        checks = []
+
+        def independent_check(argv, cwd, env, evidence, step):
+            self.assertFalse(list(self.output.glob("*.receipt.json")))
+            self.assertFalse(list(self.evidence.glob("verify-*.json")))
+            staged = argv[argv.index("--receipt") + 1]
+            self.assertTrue(staged.is_file())
+            self.assertEqual(BUILD.digest(staged), argv[argv.index("--receipt-sha256") + 1])
+            checks.append(step)
+            if fail_second and len(checks) == 2:
+                raise subprocess.CalledProcessError(1, argv)
+
+        with patch.object(BUILD, "run", side_effect=independent_check):
+            BUILD.verify_package(self.root, self.output, "Candidate", self.identity, self.root,
+                                 self.root, self.evidence, {})
+        self.assertEqual(len(checks), 2)
+
+    def test_receipts_publish_with_durable_recheck_paths_after_both_checks(self):
+        self.verify()
+        for name in ("split", "universal"):
+            receipt = self.output / f"{name}.receipt.json"
+            recheck = json.loads((self.evidence / f"verify-Candidate-{name}.json").read_text())
+            argv = recheck["argv"]
+            self.assertEqual(Path(argv[argv.index("--receipt") + 1]), receipt)
+            self.assertEqual(argv[argv.index("--receipt-sha256") + 1], BUILD.digest(receipt))
+            self.assertEqual(recheck["executedCheck"], f"check-Candidate-{name}.json")
+
+    def test_second_failed_check_publishes_no_receipts(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.verify(fail_second=True)
+        self.assertFalse(list(self.output.glob("*.receipt.json")))
+        self.assertFalse(list(self.output.glob(".receipts-*")))
+        self.assertFalse(list(self.evidence.glob("verify-*.json")))
 
 
 if __name__ == "__main__":

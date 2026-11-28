@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tarfile
+import tempfile
 import zipfile
 
 
@@ -172,32 +173,44 @@ def build(args):
 
 
 def verify_package(app, output, role, identity, sdk, ndk, evidence, env):
-    package = json.loads((output / 'package-results.json').read_text(encoding='utf-8'))
+    package_results = output / 'package-results.json'
+    package = json.loads(package_results.read_text(encoding='utf-8'))
     rows = package['apkResults']
     if package['status'] != 'PASS' or len(rows) != 2:
         raise ValueError(f'Missing passing package results for {role}')
     verifier = app / 'buildscripts/include/stage01-apk.py'
     readelf = ndk / 'toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf'
-    for row in rows:
-        apk = output / row['path']
-        receipt = output / f'{apk.stem}.receipt.json'
-        record = {'schemaVersion': 1, 'source': identity, 'artifact': row['inspection'],
-                  'inputsSha256': digest(evidence / 'build-inputs.json'),
-                  'packageResultsSha256': digest(output / 'package-results.json'),
-                  'releaseEligible': False}
-        write_json(receipt, record)
-        command = [sys.executable, '-B', verifier, 'verify', '--receipt', receipt,
-                   '--receipt-sha256', digest(receipt), '--source-commit', identity['commit'],
-                   '--source-tree', identity['tree'], '--contract', verifier.with_name('stage01-contract.json'),
-                   '--role', role, '--apk', apk, '--metadata', output / row['metadataPath'],
-                   '--native-output', output / 'jni-libs', '--build-tools', sdk / 'build-tools' / BUILD_TOOLS,
-                   '--readelf', readelf]
-        if signer := package.get('testCertificateSha256'):
-            command.extend(['--test-signer-sha256', signer])
-        if test_apk := package.get('androidTestArtifact'):
-            command.extend(['--test-apk', output / test_apk['path'],
-                            '--test-metadata', output / test_apk['metadataPath']])
-        run(command, app, env, evidence, f'verify-{role}-{apk.stem}')
+    record = {'schemaVersion': 1, 'source': identity,
+              'inputsSha256': digest(evidence / 'build-inputs.json'),
+              'packageResultsSha256': digest(package_results), 'releaseEligible': False}
+    pending = []
+    with tempfile.TemporaryDirectory(prefix='.receipts-', dir=output) as staging:
+        for row in rows:
+            apk = output / row['path']
+            receipt = output / f'{apk.stem}.receipt.json'
+            staged_receipt = Path(staging) / f'{apk.stem}.json'
+            write_json(staged_receipt, record | {'artifact': row['inspection']})
+            verifier_command = [sys.executable, '-B', verifier, 'verify']
+            options = ['--receipt-sha256', digest(staged_receipt), '--source-commit', identity['commit'],
+                       '--source-tree', identity['tree'], '--contract', verifier.with_name('stage01-contract.json'),
+                       '--role', role, '--apk', apk, '--metadata', output / row['metadataPath'],
+                       '--native-output', output / 'jni-libs', '--build-tools', sdk / 'build-tools' / BUILD_TOOLS,
+                       '--readelf', readelf]
+            if signer := package.get('testCertificateSha256'):
+                options.extend(['--test-signer-sha256', signer])
+            if test_apk := package.get('androidTestArtifact'):
+                options.extend(['--test-apk', output / test_apk['path'],
+                                '--test-metadata', output / test_apk['metadataPath']])
+            step = f'{role}-{apk.stem}'
+            run([*verifier_command, '--receipt', staged_receipt, *options], app, env, evidence, f'check-{step}')
+            recheck = [*verifier_command, '--receipt', receipt, *options]
+            pending.append((staged_receipt, receipt, step, recheck))
+
+        for staged_receipt, receipt, step, recheck in pending:
+            staged_receipt.replace(receipt)
+            write_json(evidence / f'verify-{step}.json', {
+                'argv': list(map(str, recheck)), 'cwd': str(app), 'executedCheck': f'check-{step}.json',
+            })
 
 
 def main():

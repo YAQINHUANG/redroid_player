@@ -218,6 +218,7 @@ def inspect_zip(archive, contract, readelf, native_output, is_test):
             built = native_output / contract["abi"] / name
             require(built.is_file() and sha256(built) == inventory[name]["sha256"],
                     f"APK library does not match the current native build output: {name}")
+        require(inventory["libmpv.so"]["soname"] == "libmpv.so", "libmpv.so must declare SONAME libmpv.so")
         require("libmpv.so" in inventory["libplayer.so"]["needed"], "libplayer.so does not link to libmpv.so")
         for name in dex:
             with archive.open(name) as stream:
@@ -315,6 +316,7 @@ def verify_receipt(args, artifact):
         expected = getattr(args, f"source_{identity}")
         require(re.fullmatch(r"[a-f0-9]{40}", expected) and source[identity] == expected,
                 f"Receipt source {identity} mismatch")
+    require(source.get("contractSha256") == artifact["contractSha256"], "Receipt source contract SHA-256 mismatch")
     require(receipt["artifact"] == artifact, "Receipt APK, native, role, ABI or metadata identity mismatch")
     return {"receiptSha256": digest, "source": {"commit": source["commit"], "tree": source["tree"]}, "artifact": artifact}
 
