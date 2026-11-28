@@ -14,8 +14,9 @@
 - V348 (2026-11-06): 新增第40节并更新当前导航；记录5556候选安装和基础播放、拖动seek、Home选播实测，说明5551仍在传输、性能专窗与NAS/网页/RC/Final门未完成，整体交付保持阻断。
 - V349 (2026-11-06): 新增第41节并更新当前导航；记录 v8050 两端安装、两项局部修复、定向验证和有限设备/NAS实测，保留性能、网页及其他最终门未完成的边界。
 - V350 (2026-11-23): 新增第42节与审核/分阶段交付路线；固定GitHub当前基线，记录两条Host数据保护反例、交付输入缺口和真实验证边界。仅提交文档及证据，不修改生产功能，不将历史8050或本轮Host结果升级为当前软件PASS。
+- V351 (2026-11-28): 新增第43节，按用户要求将六阶段拆成可接续的任务Draft PR，补充阶段执行索引并更新云Codex交接；本轮仅安排工作与验收，生产代码、正式Freeze和软件通过状态不变。
 
-## 第24节V331写入时点检查点（历史快照；V332写入时点见第25节；当前状态见第42节）
+## 第24节V331写入时点检查点（历史快照；V332写入时点见第25节；当前状态见第43节）
 
 - Archive open-cancel 已完成局部 Host RED→GREEN：新 4 项与完整 Host 17 段通过，作者外审核 0R、Root `PASS_LIMITED`。Local URI 同两方法 RED→GREEN，Activity19+Wiring23 共42全绿；完整 QA 为178类/1263独立方法，0F/E/Skip，同源后验通过，作者外审核0R、Root `PASS_LIMITED`。
 - Core S1 的53步有限构建实际来自 owned `-05`；新 R04 裁决修正路径，不追认旧 `-03/-04` 授权或失败。Core 业务行为仍未测。
@@ -772,7 +773,7 @@ Root 已完成 S6/T02 有限本地软件接纳。GATED_CANDIDATE_SHA=NOT_CREATED
 - **恢复与交付边界。** Core 元数据修复和私有 Host sanitizer 预备整改仍在静态审查，尚未获准新执行；Core C/G 既有有限接纳不扩大。Root 于约06:00Z提前释放重型窗口。本日未重探5556，历史离线不能作为当前实测；RAR 样例与许可证/有效试用仍缺。无设备/NAS/Git 写或新 APK/Candidate，`GATED_CANDIDATE_SHA=NOT_CREATED`，RC/Final 未完成，整体交付 `BLOCKED`，目标仍 active。
 - **本次文档切片边界。** 仅更新本进度文档并新建V4检查点及本次原始 Git 状态清单；没有新增构建、测试、WSL、资源、设备或 NAS 操作。缓存 Markdownlint、UTF-8/LF、JSON 与哈希核对结果记于 V4。Root 封包前本文件闭窗；后续需 Root 再次开放阶段窗口。
 
-## 39. 当前 x86_64 Debug 软件测试候选（2026-11-06；V347历史写入时点，当前状态见第42节）
+## 39. 当前 x86_64 Debug 软件测试候选（2026-11-06；V347历史写入时点，当前状态见第43节）
 
 本节记录当前软件测试候选，不是 RC、Final 或全项目交付通过。详细包身份、构建与门禁证据见[阶段说明](provenance/delivery-20261106/test-candidate.md)。
 
@@ -784,7 +785,7 @@ Root 已完成 S6/T02 有限本地软件接纳。GATED_CANDIDATE_SHA=NOT_CREATED
 - **缓存清理。** 仅清理旧失败 seed 的12个任务自有重复缓存目录，逻辑回收 `4,759,241,006` 字节；源码快照、失败与子进程日志保留，未压缩 VHDX，详见[清理结果](../tmp/data/delivery-20261106/cleanup-owned-cache-01/result.json)。
 - **阶段门。** `GATED_CANDIDATE_SHA=NOT_CREATED`；RC/Final 未完成；`UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED`（设备外部验收及网页复审均未完成，软件测试候选已产出）。本节记录候选构建与验证时点；后续提交和推送以 Git 历史及交付完成报告为准。
 
-## 40. 当前软件交付阶段实测与未完成门（2026-11-06；V348历史写入时点，当前状态见第42节）
+## 40. 当前软件交付阶段实测与未完成门（2026-11-06；V348历史写入时点，当前状态见第43节）
 
 本节更新第39节之后的设备结果。APK构建、92项定向JVM/Robolectric结果和产品差分静态审查沿用第39节原时点证据；本次没有重跑这些项目。完整候选记录见[阶段说明](provenance/delivery-20261106/test-candidate.md)。
 
@@ -823,3 +824,15 @@ Root 已完成 S6/T02 有限本地软件接纳。GATED_CANDIDATE_SHA=NOT_CREATED
 - **交付路线。** 阶段1可重复构建2–4日；阶段2数据安全4–7日；阶段3播放与时间线6–10日；阶段4全功能收尾2–4日；阶段5目标综合验收3–5日；阶段6RC与交付1–2日。合计18–32有效工程日，不含外部等待，阶段1结束后重估。阶段内小问题本地闭环，阶段提交一个聚合PR，经当前SHA的Web B与Web A验收有效通过后，才进入下一有效冻结阶段。既定真机/人工/Native硬门不得一律后移。
 - **本轮Git边界。** 用户明确要求将报告/计划更新GitHub；本轮仅在独立派生分支提交文档和证据，Draft PR指向当前开发分支，远端提交/PR身份以实际GitHub结果为准。未创建正式新缺陷Issue，未合并、发布、关闭Issue或启动后续生产阶段。独立文档复核只支持文档提交，不授予产品阶段PASS或Implementation Freeze。
 - **当前门。** 阶段0审核/计划交付；阶段1–6待各自有效审核与Freeze。`GATED_CANDIDATE_SHA=NOT_CREATED`，RC/Final未完成，`RELEASE_DISPOSITION=BLOCKED`，`UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED`。下一步限定阶段1，先把当前代码形成可重复、可核验的版本，再逐阶段收口。
+
+## 43. 六阶段任务PR与云Codex接续（2026-11-28；V351）
+
+本节只更新任务承载与接续方式，不把任务书当实现成果。总入口为[PR #32](https://github.com/YAQINHUANG/redroid_player/pull/32)，六个实际阶段PR编号/链接及当前head从总PR阶段表与GitHub实时读取；分支、任务书、验收和恢复规则见[阶段PR执行索引](superpowers/plans/2026-11-28-stage-pr-index-chatgpt.md)。
+
+- **本轮授权与基线。** 用户明确要求现在更新全部阶段PR，写清各阶段完成事项以加快交付。本轮GitHub读回产品分支`codex/tl-perf-01-stage1-20260903`仍为`ccba27f067d138cd4b6b9cd92bc27125f8aa723f`；总PR更新前head为`85bee47c854792d7f341afc0e5e292df8042d2ed`。默认/main仍为`def94cbe363c06415ce07a0daa7307db8ea257d3`。以上是安排输入，不是后续强制回退点；本轮未取得用户工作站WIP。
+- **六阶段安排。** 每阶段一个带真实任务书差分的Draft PR，内容包括工作清单、前置条件、产品验收、证据、Issue归属及退出门。顺序仍为构建2–4日、数据安全4–7日、播放/时间线6–10日、全功能2–4日、综合验收3–5日、RC/正式交付1–2日；合计18–32有效工程日，不含外部等待，阶段1后重估。初始实施、测试与正式阶段验收全部未完成。
+- **接续方式。** 六阶段候选串联保留差分，后续在既有PR内追加本阶段成果，不另开重复阶段PR，也不将实现混入总PR。前阶段当前SHA有效通过后，下一阶段才普通merge精确已审SHA、记录接续身份并完成相关复核；预建旧代码不等于可直接开始。父分支/产品主线前进时先检查变化和审核有效性；不强推、不逐层合并PR、不提前稳定集成。
+- **云端接续。** [交接说明](superpowers/plans/2026-11-28-cloud-codex-handoff-chatgpt.md)已改为使用既有阶段1候选`codex/delivery-stage-01-build-20261128`。云端先核实环境和实际refs，复用有效范围；缺正式阶段启动审核/Freeze则补可审材料与既定门，不把本轮文档独审冒充Web B。当前对话未取得云任务内部环境，先前只读云任务列表返回401且没有任务数据；不说明用户自己的云环境不可用。
+- **审核和测试边界。** 本轮修改范围仅为总计划、交接、执行索引、本节及六份任务书；文档审查与实际发布核对结果留在总PR。Android/Gradle/Native业务测试、真实SMB、设备及Release本轮均未运行；不重报历史Host或8050为当前PASS。AGENTS、完整工程流程、长期Overlay和原始审核证据不改。
+- **当前唯一下一步。** 核实并完成阶段1启动门，在已有阶段1 PR内实现与验证，聚合后Web B→Web A审核。阶段2–6仅待办，前阶段通过及本阶段有效Freeze缺一不可；阶段2真实隔离SMB和阶段3真实人工双指/Native等既有门不得后移。产品用户不承担分支、测试和技术方案选择。
+- **交付状态。** 文档任务已获本轮明确GitHub提交授权；实际提交与PR是否创建成功以读回结果为准。未创建正式新缺陷Issue，未操作设备/NAS，未合并、发布或关闭Issue，未产生新测试包。`GATED_CANDIDATE_SHA=NOT_CREATED`、RC/Final未完成，`RELEASE_DISPOSITION=BLOCKED`、`UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED`继续保留。

@@ -1,6 +1,6 @@
 # redroid_player 云 Codex 开发交接
 
-日期：2026-11-28（Asia/Shanghai）。
+日期：2026-11-28（Asia/Shanghai）；V2：按用户新要求接续六个预建阶段任务PR。
 
 本文件把现有交付计划转换成云端接续任务，不修改产品范围、历史审核结论或工程门禁；不等于阶段1 Freeze 或阶段通过。
 
@@ -10,25 +10,25 @@
 | --- | --- |
 | 仓库 | `YAQINHUANG/redroid_player` |
 | 总审核/计划PR | [PR #32](https://github.com/YAQINHUANG/redroid_player/pull/32)，open、draft、未合并 |
-| 本次更新前PR head | `7c80b8b3236225f9525555e8ca5c11524f3be3ae` |
+| 本次更新前PR head | `85bee47c854792d7f341afc0e5e292df8042d2ed` |
 | PR所在分支 | `codex/delivery-audit-plan-20261123` |
 | 当前产品开发分支 | `codex/tl-perf-01-stage1-20260903` |
 | 当前产品HEAD | `ccba27f067d138cd4b6b9cd92bc27125f8aa723f` |
 | 默认分支与main | 仍同为`def94cbe363c06415ce07a0daa7307db8ea257d3`；不是当前开发HEAD |
-| 实现PR | 本次查询全部PR仅返回#32，阶段1–6实现PR尚未创建 |
-| 正式阶段审查 | #32没有返回任何评论/审核记录；原文档独审不构成正式Web B或Freeze |
+| 阶段PR | 按本轮用户要求分别预建阶段1–6任务Draft PR；实际编号/链接见#32阶段表，初始只有任务书，没有新增实现 |
+| 正式阶段审查 | 原文档独审不构成正式Web B或Freeze；实际结论及绑定SHA每次从当前PR读取 |
 
-完整六阶段工作已经写入[分阶段交付计划](2026-11-23-phased-delivery-plan-chatgpt.md)。每阶段产生真实代码与验证成果后再建立实现PR；PR编号和阶段编号没有一一对应关系，不预建空PR，也不将规划PR说成所有阶段已完成。
+完整六阶段工作已经写入[分阶段交付计划](2026-11-23-phased-delivery-plan-chatgpt.md)，本次进一步拆为六份有工作清单、验收、依赖和证据要求的任务书。具体分支与承接步骤见[阶段PR执行索引](2026-11-28-stage-pr-index-chatgpt.md)。云Codex须复用既有阶段PR，逐阶段追加实现与证据，不另建重复PR，也不把预建任务当实现完成。
 
 本次新文档提交会改变#32的head；云端启动时必须重新读取真实head并固定完整SHA。以上更新前SHA只是已核对的参照点，不是要求回退到旧提交。
 
 ## 2. 产品代码与未合并计划的接续
 
-建议云任务选取仓库`YAQINHUANG/redroid_player`，从实际产品开发分支启动。先核对remote、分支、HEAD、工作区改动和远端最新状态，并从实际产品HEAD读取AGENTS.md、AI-ENGINEERING-WORKFLOW.md、PROJECT-PROGRESS.md和PROJECT-AGENT-OVERLAY.md四个入口；不要从较旧的默认分支直接开始整改，也不要强制reset覆盖已有修改。
+云任务选取仓库`YAQINHUANG/redroid_player`，本轮接续既有阶段1分支`codex/delivery-stage-01-build-20261128`。先核对remote、分支、HEAD、工作区改动和远端最新状态，同时读取实际产品开发分支及阶段候选的AGENTS.md、AI-ENGINEERING-WORKFLOW.md、PROJECT-PROGRESS.md和PROJECT-AGENT-OVERLAY.md四个入口；不要从较旧的默认分支直接开始整改，也不要强制reset覆盖已有修改。
 
 #32未合并，云工作区可能没有这份计划。此时应通过已授权GitHub接口或fetch后的PR引用，读取#32当前固定head中的进度增补、审核报告、分阶段计划和本交接文件，并比对其中四入口与实际产品HEAD的差异。保留产品源码基线与规划文档来源这两个不同身份；未合并规划不能自动覆盖当前执行基线的治理和状态。若存在较新规则、状态或授权差异，先按现行流程裁决，不能只因PR编号已知就沿用旧约束。文件未出现在当前checkout不表示GitHub没有提交。
 
-可以用只读`git show <已核实PR_HEAD_SHA>:<文档路径>`读取规划输入，无需先合并#32。根据真实产品分支创建独立阶段1实现分支；实现PR的目标分支与后续集成策略由开发负责人结合已记录的21/7分叉审查确定，不交给产品用户选择。不得修改规划PR分支来混入生产实现，也不得覆盖其他Agent工作。
+可以用只读`git show <已核实PR_HEAD_SHA>:<文档路径>`读取规划输入，无需先合并#32。阶段1候选已从总计划候选派生，继承相同产品源码；核对其真实父链后在该分支工作。六个阶段PR的base构成串联审查链，后续阶段开始前必须普通merge前阶段精确已审SHA，按执行索引处理漂移和必要回归；不能从预建旧代码直接做后续阶段。实际稳定目标与最终集成策略由开发负责人结合21/7分叉审查确定，不交给产品用户选择。不得将生产实现混入总PR #32或覆盖其他Agent工作，不逐层把阶段PR合回上游。
 
 若实际refs已经前进，先核对新增提交与当前范围，再接续；不机械套用本文件的旧SHA，不将其他人的新增成果清除。
 
@@ -42,7 +42,7 @@
 
 | 检查 | 应报告的事实 |
 | --- | --- |
-| 代码身份 | 实际仓库、分支、HEAD、PR32文档head、WIP分类 |
+| 代码身份 | 实际仓库、阶段1分支/PR/HEAD、产品分支HEAD、PR32文档head、WIP分类 |
 | 操作系统与资源 | 实际OS/架构、可用磁盘和内存，是否足以开展当前构建 |
 | 工具链 | Git、JDK、Gradle wrapper、Android SDK/NDK、CMake/Ninja、C/C++编译器、Python、PowerShell的实际可用性/版本 |
 | 依赖与来源 | 当前锁文件、来源材料、测试夹具、Native输入是否存在且可验证 |
@@ -60,7 +60,7 @@
 
 阶段1目标：**当前代码能从明确输入生成可重复、可核验的测试包。**
 
-范围沿用总计划第4节，不扩展为播放/归档功能修复：
+范围沿用总计划第4节及`docs/superpowers/plans/delivery-20261128/stage-01-reproducible-build-chatgpt.md`，不扩展为播放/归档功能修复：
 
 1. 对齐当前版本与构建验收条件，保留错误版本/ABI/角色的拒绝验证。
 2. 修复构建自检上下文，恢复或建立有来源证明的当前输入锁与测试夹具；不倒造历史材料。
@@ -77,7 +77,7 @@
 
 ## 5. 阶段交付、审核和暂停点
 
-阶段1实施后，独立复核具体变更与测试；完成范围白名单和必要检查后，按授权commit/push并创建或更新真实的阶段1 Draft PR，关联#8/#31与#32。#32继续保留为规划入口，不提前关闭问题、不自动合并或发布。
+阶段1实施后，独立复核具体变更与测试；完成范围白名单和必要检查后，按授权commit/push并更新既有阶段1 Draft PR，关联#8/#31与#32。不新建重复阶段PR。#32继续保留为规划入口，不提前关闭问题、不自动合并或发布。
 
 阶段PR应清楚给出：
 
@@ -96,12 +96,13 @@
 ## 6. 可直接粘贴给云 Codex 的提示词
 
 ```text
-请接续开发 YAQINHUANG/redroid_player，按 PR #32 的六阶段交付路线推进。本次只处理阶段1“建立可重复的当前版本”，完成后提交阶段PR供ChatGPT审核，未获当前阶段有效审核通过，不进入阶段2。
+请接续开发 YAQINHUANG/redroid_player，按 PR #32 的六阶段交付路线推进。六个阶段任务Draft PR已经预建，请从PR32的阶段表读取实际链接。本次只处理阶段1“建立可重复的当前版本”，在既有阶段1 PR追加实现和证据，完成后提交审核，未获当前阶段有效审核通过，不进入阶段2。
 
 入口：https://github.com/YAQINHUANG/redroid_player/pull/32
 产品开发分支：codex/tl-perf-01-stage1-20260903。
 规划分支：codex/delivery-audit-plan-20261123。
-先重新读取两者真实HEAD及PR32当前head。先从实际产品HEAD读取：
+本次工作分支：codex/delivery-stage-01-build-20261128。
+先重新读取三者真实HEAD及PR32和阶段1 PR当前状态。从实际产品HEAD与阶段候选读取：
 - AGENTS.md
 - docs/AI-ENGINEERING-WORKFLOW.md
 - docs/PROJECT-PROGRESS.md
@@ -110,13 +111,15 @@ PR32尚未合并，再从其已核实head读取进度增补及以下规划：
 - docs/superpowers/reviews/2026-11-23-full-chain-audit-chatgpt.md
 - docs/superpowers/plans/2026-11-23-phased-delivery-plan-chatgpt.md
 - docs/superpowers/plans/2026-11-28-cloud-codex-handoff-chatgpt.md
+- docs/superpowers/plans/2026-11-28-stage-pr-index-chatgpt.md
+阶段1分支还须读取 docs/superpowers/plans/delivery-20261128/stage-01-reproducible-build-chatgpt.md。
 同时查看当前相关PR/Issue并比较两份四入口。区分产品源码基线与规划输入；未合并规划不自动覆盖当前执行治理，较新规则/状态或授权冲突先裁决。不从旧默认分支直接开工，不强制回退或覆盖已有工作。
 
 先实际核实本云任务的OS、资源、JDK/SDK/NDK、Gradle/Native工具、PowerShell、依赖/输入锁/夹具、网络及GitHub权限，输出环境就绪结果。不要假定Windows路径、缓存、VPN或设备权限已经迁移。
 
 复用有效Freeze；缺阶段启动正式复审/Local可实施性/Freeze时先完成可审材料并走既定入口，不能把规划PR或云子代理当正式Web B。门齐备后立即开展阶段1实际整改、测试、独立复核，不要只重写总体计划。阶段内连续执行完整外环1→5、内环①→⑧，不逐项询问用户技术决定。
 
-已授权在有效冻结范围内创建独立实现分支，修改必要代码/测试/文档，完成审核后commit/push并创建或更新阶段1 Draft PR。不要把实现混入PR32规划分支；不要合并、强推、改默认分支、关闭Issue或发布。阶段1只解决当前构建合同、自检、输入来源、产物绑定和证据闭环，不展开阶段2–6产品改动。
+在有效冻结范围内，使用既有阶段1候选分支修改必要代码/测试/文档，完成本地审核后commit/push并更新对应Draft PR。不要重建阶段PR或把实现混入PR32；不要合并PR/稳定分支、强推、改默认分支、关闭Issue或发布。阶段1只解决当前构建合同、自检、输入来源、产物绑定和证据闭环，不展开阶段2–6产品改动。后续阶段只有在前阶段当前精确SHA有效通过后，按索引将该已审SHA普通merge到下一候选并复核，才能开始下一有效冻结阶段。
 
 不操作5555；5556和NAS/SMB写入须另有具体授权；不删用户媒体，不泄露凭证，不启动额外付费或外部Agent任务。Host/静态/历史包结果不能替代当前构建、真机或Release通过。
 
