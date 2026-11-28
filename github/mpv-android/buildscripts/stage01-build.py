@@ -72,7 +72,8 @@ def install_gradle(args):
 
 def tool_versions(args, ndk, launcher):
     java = checked([str(args.java_home / 'bin/javac'), '-version']).splitlines()[-1]
-    env = os.environ | {'JAVA_HOME': str(args.java_home)}
+    env = os.environ | {'JAVA_HOME': str(args.java_home),
+                        'GRADLE_USER_HOME': str(args.work / 'gradle-home')}
     gradle = subprocess.check_output([str(launcher), '--version'], env=env, text=True)
     if java != f'javac {JAVA}' or f'Gradle {GRADLE}\n' not in gradle:
         raise RuntimeError(f'Expected javac {JAVA} and Gradle {GRADLE}')
