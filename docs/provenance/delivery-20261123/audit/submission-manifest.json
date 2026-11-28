@@ -1,0 +1,175 @@
+{
+  "source_sha": "ccba27f067d138cd4b6b9cd92bc27125f8aa723f",
+  "base_tree_sha": "409271fe8c317b06b085929bcbf89961e0529d91",
+  "scope": "Documentation and audit evidence only; no product changes; this manifest excludes itself to avoid self-reference",
+  "files": [
+    {
+      "path": "docs/PROJECT-PROGRESS.md",
+      "bytes": 241005,
+      "sha256": "a5d9f0e8a61e796065025dde140268875a27f298dfa21d65387bce937d0ea4da",
+      "git_blob": "a7065b9d6e6ae51e6727c0093d32b73fb27927ca"
+    },
+    {
+      "path": "docs/superpowers/reviews/2026-11-23-full-chain-audit-chatgpt.md",
+      "bytes": 24975,
+      "sha256": "fb1f7cc29c155beb76ab4d7278a2d43b55bd15be900c4393109926fc31e3dd5a",
+      "git_blob": "c8345df64f275553659bc8beefae106041759e87"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-23-phased-delivery-plan-chatgpt.md",
+      "bytes": 25073,
+      "sha256": "0b92f9b97ef71d9ae127a6b104c6403381891d2646cd0cfada7f2ca9143071cd",
+      "git_blob": "fe514a7945356a5a1d4a2baf0f8af534f1a89ee6"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/README.md",
+      "bytes": 4332,
+      "sha256": "7dcfd02623e294008c974c04ac0a6a972104f090e09e3007dcf7f54033d8a7e8",
+      "git_blob": "02b7123cfbe01d02c306510125d7a62ce7d1f805"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/README.md",
+      "bytes": 5229,
+      "sha256": "43da609fbffac912fa316a940aa238a64b83e32e459c99ce48b11a370543d16e",
+      "git_blob": "d3ffeedc1f097adb132d751dc6d9e8adc94bb959"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/SHA256SUMS",
+      "bytes": 932,
+      "sha256": "f4cefb944139e239ce6f6c3ee226d3c4e901c9c0bd48a1cebdc2d735983e120f",
+      "git_blob": "585d40b2afe6c8362e0cec003b247b85a40b07a7"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/archive_foreign_temp_probe.cpp",
+      "bytes": 1228,
+      "sha256": "bf60e040d80a2492280184d6e80f7eed91e7afadd5bcd37668ee119eed129c6c",
+      "git_blob": "1c3d435839a68f70511a423aad8245dc0cb25086"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/archive_replaced_temp_probe.cpp",
+      "bytes": 1576,
+      "sha256": "7955d0454b7b33ca11f8e8dd814f4596ac8ed05fb4fd6c3467e4082d83127513",
+      "git_blob": "ad85ba0295794a5a8246268eda506934901bac07"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/local-evidence-review.md",
+      "bytes": 5312,
+      "sha256": "1c839c206d9306f473acac3d7103dbd35c4c87c850e36e21a82f4a7639ac839f",
+      "git_blob": "a3887c1fe1e71cf4066c1d1192bd00b879daeef8"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/original-host-results.json",
+      "bytes": 10243,
+      "sha256": "2b6fd5830cf633ab413f3d0e61c6e2c6a966554c2bb86ee982a7d48464cb7b2b",
+      "git_blob": "6afbb97f82c7c5e6c7a61028de794f02a63fe73d"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/original-host-results.log",
+      "bytes": 1874,
+      "sha256": "8af0cabf4668d338451acae2f5fb77091bb90c80301ede5af4f466befe688032",
+      "git_blob": "ad13d01b015304409f3a0b344bc92d3ad89b9098"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/portable-rerun/portable-host-results.json",
+      "bytes": 13810,
+      "sha256": "8b5e4b63867b4def2763cea72d7a328115e0b5ce9b7deacf1e8df94fd8cdc85b",
+      "git_blob": "b29fb7476c87fa83fd3cc81486cc7b8102048ab9"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/portable-rerun/portable-host-results.log",
+      "bytes": 2419,
+      "sha256": "e497a3f927770d706b4ca2911104a181dd3b7fff6ff7a338cb06f63815d5c6fa",
+      "git_blob": "d267c92a56811d1d53f48b839f0929c52ac093c0"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/run-host-probes.py",
+      "bytes": 8878,
+      "sha256": "db810ab63bf8586677b1c9efe92218301ed04d0b0600be0ff5b52ddec24e4f7f",
+      "git_blob": "9c59f5be0e907b0cdaa0a116c4f8963b80ed6bb9"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/archive/source-inputs.json",
+      "bytes": 3912,
+      "sha256": "71a78af55fcdf367195caad47eaeee08190160719688071c797a34fe706bd3ed",
+      "git_blob": "4b63ba02a9a492ef2d061f8d3b353664a0287ca3"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/baseline.json",
+      "bytes": 4358,
+      "sha256": "11b90a1e851faef3634756ed849bee4c852a636a8b809c4f4e47b0674dda6d8b",
+      "git_blob": "c48569c92d0e2859b3ea4cec6dfbc383a9c2d31b"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/delivery/README.md",
+      "bytes": 2274,
+      "sha256": "a9a842903bffa8c83d12fda996bb40f286c2acd297d1d180123029fc8fb020bd",
+      "git_blob": "1b2c58e4f9bd044cdada9ff7da58536ae3889540"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/delivery/contextual-test-import-failure.log",
+      "bytes": 2062,
+      "sha256": "2aad20c9def9e685c740d76c70cd795312503a6ce42c0791fd62e3783049763d",
+      "git_blob": "adf441743e0bce60f20a425856f4978fb8effc57"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/delivery/github-actions-runs.json",
+      "bytes": 37,
+      "sha256": "fc5753fa7f5380199fb73c07a084e2125b722a06993132cdf348bc7e41367728",
+      "git_blob": "9a22bc1191feaf6fd94bea580543ac3cb77647df"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/delivery/source-file-identity.json",
+      "bytes": 7171,
+      "sha256": "2a3fbffdc6e26b7b0f474d79b26160fc0e572d630a57d080c73c92b32b784cd2",
+      "git_blob": "8c849d076ebd16c1c396ca6a7ecd2ab1fa6f6cdc"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/delivery/static-contract-checks.json",
+      "bytes": 7102,
+      "sha256": "3b5ef452feb48a5520cb287e04495d25a61a3b83ce6a70dee58ad47f48f7dd38",
+      "git_blob": "72705e71cdb665602d3f3d202beecefb0bfeb761"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/local-document-review.md",
+      "bytes": 4683,
+      "sha256": "d96f275a20de4f87a5ccce3ecd9eac272b5d663f48f83ba3714eb309efb00aab",
+      "git_blob": "f6edf5591720153e59a2808758e0ae72ae671759"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/sanitizer/README.md",
+      "bytes": 1114,
+      "sha256": "57690c6e28e9802460bd40eb8cf26c5fe93cbba05558df06ef5fd669a2dc50fa",
+      "git_blob": "b41889ef8976322cbd6926b200cd8649ac02f66c"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/sanitizer/compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/sanitizer/original-attempt.py",
+      "bytes": 3351,
+      "sha256": "edc4a77fed4b5c798debfc8f2d5e28b68007d41984ee9266ce9b9a56ce287aa3",
+      "git_blob": "52ccfe3144d992bdd0f7dd2f8dc6bfa883888bbb"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/sanitizer/original-results.json",
+      "bytes": 2601,
+      "sha256": "ee53de277b814b0ecc950f43bad45c50dd616af6154f1c22d56362d1bb719d28",
+      "git_blob": "0b56ec516be99d7821c97af80b4a5e11997beba3"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/sanitizer/run.log",
+      "bytes": 222,
+      "sha256": "610799dc65fa45c9f0d3012f675dbffd7dc3f6f02c03a489c6f73046744f1e69",
+      "git_blob": "3c7c40c24c1a554097cd760ef0a6d1da579e454c"
+    },
+    {
+      "path": "docs/provenance/delivery-20261123/audit/source-inventory.json",
+      "bytes": 159496,
+      "sha256": "9a5e48f68218647d0c36e23c255aee98a129a103a109a1bdb3fddd92ded4bbae",
+      "git_blob": "58741ac3622e75a806b1ee894c842c5f18054488"
+    }
+  ]
+}

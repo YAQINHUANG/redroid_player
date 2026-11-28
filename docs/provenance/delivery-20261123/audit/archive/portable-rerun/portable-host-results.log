@@ -1,0 +1,46 @@
+BASELINE ccba27f067d138cd4b6b9cd92bc27125f8aa723f
+PORTABLE_RERUN; original evidence is retained separately.
+HOST ONLY; EXPECTED_DEFECT_OBSERVED IS NOT PRODUCT OR RELEASE PASS.
+WORKING_DIRECTORY /workspace/scratch/1fcfb95f482a/redroid_player
+All eleven source inputs verified before and after execution.
+$ g++ --version
+compiler_exit=0
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+
+
+existing_volume_suite: HOST_ONLY_PASS
+$ g++ -std=c++17 -Wall -Wextra -Werror -O0 -g -I github/mpv-android/app/src/main/jni -I github/mpv-android/app/src/test/cpp github/mpv-android/app/src/test/cpp/archive_volume_transaction_test.cpp github/mpv-android/app/src/main/jni/archive_volume_transaction.cpp -o /tmp/redroid-archive-probe-work-pm2jtw0c/existing_volume_suite
+build_exit=0
+
+
+$ TMPDIR=/tmp/redroid-archive-probe-work-pm2jtw0c/fixtures /tmp/redroid-archive-probe-work-pm2jtw0c/existing_volume_suite
+run_exit=0
+
+
+
+unowned_planned_temp: EXPECTED_DEFECT_OBSERVED
+$ g++ -std=c++17 -Wall -Wextra -Werror -O0 -g -I github/mpv-android/app/src/main/jni -I github/mpv-android/app/src/test/cpp docs/provenance/delivery-20261123/audit/archive/archive_foreign_temp_probe.cpp github/mpv-android/app/src/main/jni/archive_volume_transaction.cpp -o /tmp/redroid-archive-probe-work-pm2jtw0c/unowned_planned_temp
+build_exit=0
+
+
+$ TMPDIR=/tmp/redroid-archive-probe-work-pm2jtw0c/fixtures /tmp/redroid-archive-probe-work-pm2jtw0c/unowned_planned_temp
+run_exit=0
+prepared=0 exclusive_create=7 before=1 after=0 aborted=7 residuals=0
+
+
+
+replacement_after_close: EXPECTED_DEFECT_OBSERVED
+$ g++ -std=c++17 -Wall -Wextra -Werror -O0 -g -I github/mpv-android/app/src/main/jni -I github/mpv-android/app/src/test/cpp -ffunction-sections -fdata-sections -Wl,--gc-sections docs/provenance/delivery-20261123/audit/archive/archive_replaced_temp_probe.cpp github/mpv-android/app/src/main/jni/archive_transaction.cpp github/mpv-android/app/src/main/jni/archive_sha256.cpp -o /tmp/redroid-archive-probe-work-pm2jtw0c/replacement_after_close
+build_exit=0
+
+
+$ TMPDIR=/tmp/redroid-archive-probe-work-pm2jtw0c/fixtures /tmp/redroid-archive-probe-work-pm2jtw0c/replacement_after_close
+run_exit=0
+prepared=0 replacement_injected=1 foreign_after=0 owned_after=1 aborted=12 residuals=0
+
+

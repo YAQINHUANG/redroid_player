@@ -1,0 +1,87 @@
+{
+  "baseline": "ccba27f067d138cd4b6b9cd92bc27125f8aa723f",
+  "branch_at_audit": "codex/tl-perf-01-stage1-20260903",
+  "scope": "Only the eleven exact production/test source inputs below are accepted; documentation-only commits may differ. No baseline bypass exists.",
+  "repository_inputs": [
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_volume_transaction.cpp",
+      "size": 18868,
+      "sha256": "4aac6695eec873ab07056c327b9a0be60844c269d4f4b516cce27a91c4e5d3ef",
+      "git_blob": "bde4793251f417717d9ab005024cd5848fa34123"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_volume_transaction.h",
+      "size": 3576,
+      "sha256": "ca50a545e6bc32d729cb8fed74ef09adb7ac51437d36b47287e3a4fbbfdc454d",
+      "git_blob": "959c1d51825e0ddcf7fa9f6cff540a5135f3a4e0"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_transaction.h",
+      "size": 3985,
+      "sha256": "c19aedfac32e0acb657af2734c570ff8b02cb626e72c5d3cca4dfdc463d5d082",
+      "git_blob": "4e001b6f6d1048fb33fa011753a38961eb56276e"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_smb_io.h",
+      "size": 6881,
+      "sha256": "20118c0d4a0d24a162bc8c8b554608d61e31c4085bfcbf51e568aaae35cd02fa",
+      "git_blob": "f579bafa3b527b1e2051344740d761c1fabff82b"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_utf8.h",
+      "size": 1878,
+      "sha256": "619995777e9527d51adcc1243b0939428ab3dcc7dba88abbb87b339ef862ebaf",
+      "git_blob": "44ebc6c822b3bb2be59f290138091c1691c5fa21"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_transaction.cpp",
+      "size": 25437,
+      "sha256": "71546d072f4e5c36894f6c6abbbb1079f1bf04b5f1effba3e2d05d658f010c5c",
+      "git_blob": "2c7ae8000e895da6a5295e98260db618f678d861"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_sha256.cpp",
+      "size": 5896,
+      "sha256": "470b02f7512ca2505cb8d1a7b7795e9eac49c0491b3263dcd913ecba9ac160b4",
+      "git_blob": "b1b2a8645c46e241a14117e88f52266c1d1f036a"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_sha256.h",
+      "size": 418,
+      "sha256": "1154d0993bcd62a10a2c1a7e05c4a0ce58c64fcdf152b16e0f3815f19f43f4ce",
+      "git_blob": "75e86bab5120432b812667f11f6c767194abcd69"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/archive_extract.h",
+      "size": 4556,
+      "sha256": "a2f872844477f6f87d1a81b24054037507023c9e197e74b39d832283423841f4",
+      "git_blob": "73d1904628b52fe3ccc7eab5203adb373137eb55"
+    },
+    {
+      "path": "github/mpv-android/app/src/main/jni/smb_directory_handle_guard.h",
+      "size": 1848,
+      "sha256": "30d94dd9d6d202ea4a79bd21e7779a6be213eacfeca5bd7b70b46fba94882747",
+      "git_blob": "bcb0910bb04191247342dfd676ad5c9e34e21b39"
+    },
+    {
+      "path": "github/mpv-android/app/src/test/cpp/archive_volume_transaction_test.cpp",
+      "size": 16543,
+      "sha256": "b22b752b767ad3e4edface622d6d64e627e4a950c69e5e59c2ab6fefcc2fe94b",
+      "git_blob": "68ca0f8aa7fdb531bc747507f648a4c89489fe69"
+    }
+  ],
+  "probe_relocation": [
+    {
+      "path": "archive_foreign_temp_probe.cpp",
+      "original_sha256": "66ee6c94761563892c973b8e79e60aa4bf1a4242564654cfeb909d1d84dd6a51",
+      "portable_sha256": "bf60e040d80a2492280184d6e80f7eed91e7afadd5bcd37668ee119eed129c6c",
+      "only_change": "Replace scratch-relative include with archive_volume_transaction_test.cpp resolved by the compiler test include directory"
+    },
+    {
+      "path": "archive_replaced_temp_probe.cpp",
+      "original_sha256": "861218b276a1aed41ca08039d463b94b19a8eb207c5c5d202d42539e3c546c5d",
+      "portable_sha256": "7955d0454b7b33ca11f8e8dd814f4596ac8ed05fb4fd6c3467e4082d83127513",
+      "only_change": "Replace scratch-relative include with archive_volume_transaction_test.cpp resolved by the compiler test include directory"
+    }
+  ]
+}

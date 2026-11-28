@@ -1,0 +1,64 @@
+{
+  "repository": "YAQINHUANG/redroid_player",
+  "retrieval_date_asia_shanghai": "2026-11-23",
+  "source_of_truth": "GitHub API immutable commit and tree; user workstation WIP was not accessible",
+  "active_branch": "codex/tl-perf-01-stage1-20260903",
+  "source_sha": "ccba27f067d138cd4b6b9cd92bc27125f8aa723f",
+  "tree_sha": "409271fe8c317b06b085929bcbf89961e0529d91",
+  "commit_time_utc": "2026-11-12T02:57:38Z",
+  "commit_message": "归档开发草稿与历史证据并整理工作区\n\n更新点：\n- 保存 Core seek 生产草稿、正式 Host 测试 C、构建与行为入口，以及直接调用的一方工具和冻结权威输入。\n- 保存 Android 构建脚本、独立控制测试、03/04 入口及现存来源绑定；缺失的历史输入保持缺失，不重建追认。\n- 同步工程流程、浏览器中继合同与第三方依赖声明，归档既有历史文档、工具和文本证据。\n- 补充本地临时数据、工作树副本、Python 缓存、设备 UI 导出和测试 Native 产物的忽略规则，保留实际文件。\n- 保留冻结输入及历史证据原字节；对既有 CRLF 输入识别真实行尾，继续检查尾随空格。\n\n详细说明：\n- 本次为现状归档，不是产品验收、Release 或最终交付；保留 PRODUCTION_DRAFT_NOT_BUILT_NOT_TESTED、NOT_RUN 和历史失败边界。\n- 未修改播放器产品版本；现有 x86_64 Debug 版本仍为 8050。本次不新增 APK，不操作设备、NAS 或第三方仓。\n- 已知 archive_fault_runner_selftest 的 BuildContracts 未绑定 controlledRoot/is04，StrictMode 最小调用失败；保持原代码，不宣称自检通过。\n- android-native-rebind-03 与 android-source-closure-04 活动目录缺少 source-package-lock.json；现状归档不构成可重放构建闭合。\n- Native/Gradle 完整构建、业务矩阵、设备测试、RC 和最终集成未运行或未完成，不升级历史结论。\n\n验证：\n- 两个独立视角同意有限 WIP 快照归档，并核对直接依赖与本地保留边界。\n- 98 个 Python AST、7 个 PowerShell Parser、706 个 JSON、363 个 XML 解析通过；9 份 Markdown 检查无问题。\n- 两个现有 Core inspect 入口退出码为 0；7 项无写入纯 Host 检查通过，均不代表 Native 业务测试。\n- git diff --cached --check 通过；暂存范围 1287 文件，无 APK/SO/ZIP/缓存等二进制产物。\n- 1278 个冻结源码及历史证据的暂存字节与现存文件一致。",
+  "default_branch": "codex/playlist-delete-hotfix-20260810",
+  "branches": [
+    {
+      "name": "codex/playlist-delete-hotfix-20260810",
+      "sha": "def94cbe363c06415ce07a0daa7307db8ea257d3"
+    },
+    {
+      "name": "codex/timeline-v2-stage0c-provenance-20260825",
+      "sha": "4d779f3d9a34a54366fcb3b048c1d80447c9fcd0"
+    },
+    {
+      "name": "codex/tl-perf-01-stage1-20260903",
+      "sha": "ccba27f067d138cd4b6b9cd92bc27125f8aa723f"
+    },
+    {
+      "name": "main",
+      "sha": "def94cbe363c06415ce07a0daa7307db8ea257d3"
+    }
+  ],
+  "comparison_to_main_and_default": {
+    "repository": "YAQINHUANG/redroid_player",
+    "base": "def94cbe363c06415ce07a0daa7307db8ea257d3",
+    "head": "ccba27f067d138cd4b6b9cd92bc27125f8aa723f",
+    "status": "diverged",
+    "ahead_by": 21,
+    "behind_by": 7,
+    "total_commits": 21,
+    "too_large": null,
+    "returned_files": 300,
+    "merge_base_commit": {
+      "sha": "13f7c556739becbfb3a6d7e44aaee33a47473520",
+      "url": "https://api.github.com/repos/YAQINHUANG/redroid_player/commits/13f7c556739becbfb3a6d7e44aaee33a47473520",
+      "html_url": "https://github.com/YAQINHUANG/redroid_player/commit/13f7c556739becbfb3a6d7e44aaee33a47473520"
+    },
+    "base_commit": {
+      "sha": "def94cbe363c06415ce07a0daa7307db8ea257d3",
+      "url": "https://api.github.com/repos/YAQINHUANG/redroid_player/commits/def94cbe363c06415ce07a0daa7307db8ea257d3",
+      "html_url": "https://github.com/YAQINHUANG/redroid_player/commit/def94cbe363c06415ce07a0daa7307db8ea257d3"
+    }
+  },
+  "audit_start_counts": {
+    "open_issues": 31,
+    "all_state_pull_requests": 0,
+    "releases": 0,
+    "github_actions_runs": 0
+  },
+  "tree_counts": {
+    "entries": 8851,
+    "blobs": 7858,
+    "truncated": false
+  },
+  "formal_web_review": "NOT_PERFORMED",
+  "product_release": "BLOCKED",
+  "no_device_or_smb_operation_this_audit": true
+}

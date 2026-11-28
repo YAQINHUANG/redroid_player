@@ -1,0 +1,28 @@
+test_contextual_request_sources_v1 (unittest.loader._FailedTest.test_contextual_request_sources_v1) ... ERROR
+
+======================================================================
+ERROR: test_contextual_request_sources_v1 (unittest.loader._FailedTest.test_contextual_request_sources_v1)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_contextual_request_sources_v1
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/1fcfb95f482a/redroid_player/tmp/data/delivery-20261030/android-source-closure-04/tests/test_contextual_request_sources_v1.py", line 13, in <module>
+    BINDING = json.loads((FIXTURES / "fixture-source-binding-v1.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/1fcfb95f482a/redroid_player/tmp/data/delivery-20261030/android-source-closure-04/tests/fixtures/fixture-source-binding-v1.json'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
