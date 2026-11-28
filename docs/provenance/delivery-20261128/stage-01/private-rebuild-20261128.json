@@ -1,0 +1,2269 @@
+{
+  "androidUnitRuns": [
+    {
+      "errors": 0,
+      "exitCode": 1,
+      "failures": 2,
+      "run": "unit-first",
+      "skipped": 0,
+      "suites": 180,
+      "tests": 1279
+    },
+    {
+      "errors": 0,
+      "exitCode": 0,
+      "failures": 0,
+      "run": "unit-retry",
+      "skipped": 0,
+      "suites": 180,
+      "tests": 1279
+    }
+  ],
+  "archives": [
+    {
+      "bytes": 10689768,
+      "filename": "redroid-player-pr33-stage01-rebuild-39cd0c36-inputs.tar.gz",
+      "files": {
+        "evidence/build-inputs.json": {
+          "bytes": 1442,
+          "sha256": "adba2ee93e94510c114b1d0c9e676a533f1b70ed873cc9c492fe4716aef95fb2"
+        },
+        "evidence/mpv-patch-check.json": {
+          "bytes": 376,
+          "sha256": "1e1e4d0a5006a9d98f3e0b0e788a2ddeac8c9e7bae304d516f92118df860101d"
+        },
+        "evidence/mpv-patch-check.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "evidence/mpv-patch.json": {
+          "bytes": 361,
+          "sha256": "dd29774b9e64658ce3d4b490413cce3bf3f0f3ab6c1431f718520b61e5c98efe"
+        },
+        "evidence/mpv-patch.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "evidence/official-tool-archives.json": {
+          "bytes": 4363,
+          "sha256": "10132329cf8da0761c93782b737ec56e491b35db9549d272e200b06424bb1718"
+        },
+        "evidence/sources-fetch.log": {
+          "bytes": 5541,
+          "sha256": "4dcbf66292aeb666d2a883d095de14e8a04270b1a7fd7d7090f99dc430affebe"
+        },
+        "evidence/sources.json": {
+          "bytes": 651,
+          "sha256": "a360ee1e7243f0f7124727d9e08c3fd929b886c456909ca38a760df5e6227111"
+        },
+        "evidence/sources.log": {
+          "bytes": 5541,
+          "sha256": "4dcbf66292aeb666d2a883d095de14e8a04270b1a7fd7d7090f99dc430affebe"
+        },
+        "evidence/vaapi.json": {
+          "bytes": 546,
+          "sha256": "1fd5bc8cc36e4ffae596bdb8d55c93de89d364645fe7918e69fc7f7ca5f6d3c0"
+        },
+        "evidence/vaapi.log": {
+          "bytes": 29027,
+          "sha256": "56cdecd51101da11a16eafffa7b8ac79b6d4836bddf1e4048a0dec8aa3b2c16d"
+        },
+        "native-prefix/iHD_drv_video.so": {
+          "bytes": 41893520,
+          "sha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362"
+        },
+        "native-prefix/libdrm.so": {
+          "bytes": 104208,
+          "sha256": "bf1ce1de3f50b43bee13fb146ae259d6a15e76a26771dcd01164fb99c749998f"
+        },
+        "native-prefix/libdrm_intel.so": {
+          "bytes": 158632,
+          "sha256": "a99f98e77d3d0b43fa788f128885fb871772b46d365225d6992725314928c21c"
+        },
+        "native-prefix/libigdgmm.so": {
+          "bytes": 683928,
+          "sha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277"
+        },
+        "native-prefix/libva-drm.so": {
+          "bytes": 9016,
+          "sha256": "419369193e7ce5dfb0b644e55d6c14f78a99028fa926e6868559d576425e7df3"
+        },
+        "native-prefix/libva.so": {
+          "bytes": 247656,
+          "sha256": "3162f33abccf9bc775a1591886d1c2354549c380ae04e6c0997c41f9b9a89be1"
+        }
+      },
+      "sha256": "aac1c278bf38e164fb803d348d9c1e2d801592d27c7e2ea67f399ba90b92dbc7"
+    },
+    {
+      "bytes": 114108850,
+      "filename": "redroid-player-pr33-stage01-rebuild-39cd0c36-candidate.tar.gz",
+      "files": {
+        "Candidate/app-default-universal-debug.receipt.json": {
+          "bytes": 8496,
+          "sha256": "b04470d769b636c737d14e480166cb0ad1f6fa454a556db7f8979bfed3871f67"
+        },
+        "Candidate/app-default-x86_64-debug.receipt.json": {
+          "bytes": 8581,
+          "sha256": "9ea55f781fb6775367a4b60f84489026db53db6258fdb8e41887cfd21ce80bca"
+        },
+        "Candidate/generate-test-keystore.log": {
+          "bytes": 801,
+          "sha256": "b0b9d33c51c1b0a4ca53542ba9a7572fb4c64493aabf90f138e20ab57da44fcd"
+        },
+        "Candidate/gradle-assemble.log": {
+          "bytes": 28916,
+          "sha256": "d8479852e02a4e5b7ac2b41b9a92b8220af68b886693d8a7fb04345917bc22ca"
+        },
+        "Candidate/gradle-build/app/outputs/apk/default/debug/app-default-universal-debug.apk": {
+          "bytes": 44849581,
+          "sha256": "34bfd9619d51e22a532e97548c5fab270d645895826ff6c49ee35139b7f943dd"
+        },
+        "Candidate/gradle-build/app/outputs/apk/default/debug/app-default-x86_64-debug.apk": {
+          "bytes": 44849586,
+          "sha256": "d8a32959d5361a727f346d5dc50b9743abd554e34294f0c20e7bca8123dfcd79"
+        },
+        "Candidate/gradle-build/app/outputs/apk/default/debug/output-metadata.json": {
+          "bytes": 716,
+          "sha256": "36247d9a5fb42c08e7976ba4aa7d46249aba7b8e9a598d69a615862ba73f5e56"
+        },
+        "Candidate/inspect-one_of_many.json": {
+          "bytes": 7581,
+          "sha256": "1334b44f1dc2ee2460eea62e3874b96dae41022c9981811fd03351dd918b9343"
+        },
+        "Candidate/inspect-one_of_many.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Candidate/inspect-universal.json": {
+          "bytes": 7506,
+          "sha256": "8fa87ca8d68b50bb7febef6f9c31cbe40d4802faa54388b3bba8d0a4c82716e7"
+        },
+        "Candidate/inspect-universal.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "Candidate/jni-libs/x86_64/iHD_drv_video.so": {
+          "bytes": 41893520,
+          "sha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362"
+        },
+        "Candidate/jni-libs/x86_64/libavcodec.so": {
+          "bytes": 16580160,
+          "sha256": "77f007bd26b86fb9e760f596071bf9f91421b627ddd3af609591cb991f904277"
+        },
+        "Candidate/jni-libs/x86_64/libavdevice.so": {
+          "bytes": 9160,
+          "sha256": "ff3e4e15c9f09d81f0375b1b057f383c9854b2ec16bd6504681e055355a3d82f"
+        },
+        "Candidate/jni-libs/x86_64/libavfilter.so": {
+          "bytes": 5435008,
+          "sha256": "553ad67cd24b4ad6802e288820d1ad6148a3e81dc8ec973ae2f7a5a1cfc6e798"
+        },
+        "Candidate/jni-libs/x86_64/libavformat.so": {
+          "bytes": 3387464,
+          "sha256": "830ae7551db70dc3541a147bbf251ff556974b9d89039e92b97549b29f87ea9e"
+        },
+        "Candidate/jni-libs/x86_64/libavutil.so": {
+          "bytes": 909848,
+          "sha256": "20e77980f537b9b3a88851353a345597d82797351cfd0612859907cf8cc066c7"
+        },
+        "Candidate/jni-libs/x86_64/libc++_shared.so": {
+          "bytes": 9015544,
+          "sha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3"
+        },
+        "Candidate/jni-libs/x86_64/libdrm.so": {
+          "bytes": 90768,
+          "sha256": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe"
+        },
+        "Candidate/jni-libs/x86_64/libdrm_intel.so": {
+          "bytes": 145880,
+          "sha256": "3babd63a2aed3e8b09900fdc84f4360f64893e4204cb1b548fc5438e99eb6bc1"
+        },
+        "Candidate/jni-libs/x86_64/libigdgmm.so": {
+          "bytes": 683928,
+          "sha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277"
+        },
+        "Candidate/jni-libs/x86_64/libmpv.so": {
+          "bytes": 6763624,
+          "sha256": "6c85979bd7b482186f77414aa041f3b19187bc087faec8ea0283fb7afa5d7369"
+        },
+        "Candidate/jni-libs/x86_64/libplayer.so": {
+          "bytes": 2327024,
+          "sha256": "b042938d21c129286b1e79183b3198979b3a3ad010ec3229cfee0dfad5bac111"
+        },
+        "Candidate/jni-libs/x86_64/libswresample.so": {
+          "bytes": 137888,
+          "sha256": "bd2316813e7476d6f3fce14b52def476150ac4985536bed3c9edcd1d3407fbd1"
+        },
+        "Candidate/jni-libs/x86_64/libswscale.so": {
+          "bytes": 1556608,
+          "sha256": "d7e31673002048c98c078c451b918a277ae857b85440eb55b5946e449c4d83fe"
+        },
+        "Candidate/jni-libs/x86_64/libva-drm.so": {
+          "bytes": 7192,
+          "sha256": "8b74161f08bb2ab6c65feba59fd4f7eb7550c1f6911118f3eae1bc62b8993b2c"
+        },
+        "Candidate/jni-libs/x86_64/libva.so": {
+          "bytes": 237128,
+          "sha256": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f"
+        },
+        "Candidate/ndk-build.log": {
+          "bytes": 69294,
+          "sha256": "36f2f06562f5c23c99bf3d85743eb243b2f5215c1d05288bea25ff00ae224fd7"
+        },
+        "Candidate/package-results.json": {
+          "bytes": 27699,
+          "sha256": "b6c8bbb90095a38d2c1cc6f95b3c7aa1985e90c4062cb83e9a63d2ccb9c28ef1"
+        },
+        "Candidate/test-certificate.log": {
+          "bytes": 652,
+          "sha256": "1095781d99f994749a1f17f5421dbbb26b879270a4827393e71e5df2d640ba54"
+        }
+      },
+      "sha256": "0a5889cff9aca1723d28dacf2bf22460832dab562643e7c7595e02dba744c652"
+    },
+    {
+      "bytes": 114611938,
+      "filename": "redroid-player-pr33-stage01-rebuild-39cd0c36-qaseam.tar.gz",
+      "files": {
+        "QaSeam/app-default-universal-qa.receipt.json": {
+          "bytes": 9717,
+          "sha256": "670ea31cfbf2f17b5ebc83f6414263d3503044b655533c8824b23979874ccf64"
+        },
+        "QaSeam/app-default-x86_64-qa.receipt.json": {
+          "bytes": 9802,
+          "sha256": "2f71d683944fdbf750425f8ba66890ca9620878cc3d93ea0c3f297d5f441d0b2"
+        },
+        "QaSeam/generate-test-keystore.log": {
+          "bytes": 792,
+          "sha256": "69b3941f54f43a1194869fa84deb05a9ae93a100545ddaeb50056c315ff4c305"
+        },
+        "QaSeam/gradle-assemble.log": {
+          "bytes": 30509,
+          "sha256": "fb42db2dac2efc5013bc36dd0a87253da301ee5c4063891bb40af9154fee8dd0"
+        },
+        "QaSeam/gradle-build/app/outputs/apk/androidTest/default/qa/app-default-qa-androidTest.apk": {
+          "bytes": 497331,
+          "sha256": "ffb67f412d50474082bc3dac47ae3f751106d199dc1927d90daacadd7032d019"
+        },
+        "QaSeam/gradle-build/app/outputs/apk/androidTest/default/qa/output-metadata.json": {
+          "bytes": 426,
+          "sha256": "35e1c553af5d950cb29b7e1cd777bd0da5482bd9b36449dec87c1149e909de88"
+        },
+        "QaSeam/gradle-build/app/outputs/apk/default/qa/app-default-universal-qa.apk": {
+          "bytes": 44852839,
+          "sha256": "8d96746b5433bdb3b1f05a87213ed0c303302ca844e263fbf005b8eef8ab1e85"
+        },
+        "QaSeam/gradle-build/app/outputs/apk/default/qa/app-default-x86_64-qa.apk": {
+          "bytes": 44852836,
+          "sha256": "b5ceddde79855c9a88ae73a7a2b718d0703dc1cefb39df4070bd1f0a85ab3e6b"
+        },
+        "QaSeam/gradle-build/app/outputs/apk/default/qa/output-metadata.json": {
+          "bytes": 707,
+          "sha256": "7a3ea3e6350d45a306379403b064b77f124b8c268a5980fdfcdf8080e2ac8a14"
+        },
+        "QaSeam/inspect-one_of_many.json": {
+          "bytes": 8724,
+          "sha256": "b3a4ddb32653a6413fa48bf82377faaeb282cc5a4a32e5e14945b13adac73813"
+        },
+        "QaSeam/inspect-one_of_many.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "QaSeam/inspect-universal.json": {
+          "bytes": 8649,
+          "sha256": "0cbd707e7472ace66f153ba1a4b41c10a01f16f4b5fbd164c9efa6120e54af41"
+        },
+        "QaSeam/inspect-universal.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "QaSeam/jni-libs/x86_64/iHD_drv_video.so": {
+          "bytes": 41893520,
+          "sha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362"
+        },
+        "QaSeam/jni-libs/x86_64/libavcodec.so": {
+          "bytes": 16580160,
+          "sha256": "77f007bd26b86fb9e760f596071bf9f91421b627ddd3af609591cb991f904277"
+        },
+        "QaSeam/jni-libs/x86_64/libavdevice.so": {
+          "bytes": 9160,
+          "sha256": "ff3e4e15c9f09d81f0375b1b057f383c9854b2ec16bd6504681e055355a3d82f"
+        },
+        "QaSeam/jni-libs/x86_64/libavfilter.so": {
+          "bytes": 5435008,
+          "sha256": "553ad67cd24b4ad6802e288820d1ad6148a3e81dc8ec973ae2f7a5a1cfc6e798"
+        },
+        "QaSeam/jni-libs/x86_64/libavformat.so": {
+          "bytes": 3387464,
+          "sha256": "830ae7551db70dc3541a147bbf251ff556974b9d89039e92b97549b29f87ea9e"
+        },
+        "QaSeam/jni-libs/x86_64/libavutil.so": {
+          "bytes": 909848,
+          "sha256": "20e77980f537b9b3a88851353a345597d82797351cfd0612859907cf8cc066c7"
+        },
+        "QaSeam/jni-libs/x86_64/libc++_shared.so": {
+          "bytes": 9015544,
+          "sha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3"
+        },
+        "QaSeam/jni-libs/x86_64/libdrm.so": {
+          "bytes": 90768,
+          "sha256": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe"
+        },
+        "QaSeam/jni-libs/x86_64/libdrm_intel.so": {
+          "bytes": 145880,
+          "sha256": "3babd63a2aed3e8b09900fdc84f4360f64893e4204cb1b548fc5438e99eb6bc1"
+        },
+        "QaSeam/jni-libs/x86_64/libigdgmm.so": {
+          "bytes": 683928,
+          "sha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277"
+        },
+        "QaSeam/jni-libs/x86_64/libmpv.so": {
+          "bytes": 6763624,
+          "sha256": "6c85979bd7b482186f77414aa041f3b19187bc087faec8ea0283fb7afa5d7369"
+        },
+        "QaSeam/jni-libs/x86_64/libplayer.so": {
+          "bytes": 2344416,
+          "sha256": "9778728394d6ced0d55405bebc7b93ea300af6f226fee2ca467484847d7e2b33"
+        },
+        "QaSeam/jni-libs/x86_64/libswresample.so": {
+          "bytes": 137888,
+          "sha256": "bd2316813e7476d6f3fce14b52def476150ac4985536bed3c9edcd1d3407fbd1"
+        },
+        "QaSeam/jni-libs/x86_64/libswscale.so": {
+          "bytes": 1556608,
+          "sha256": "d7e31673002048c98c078c451b918a277ae857b85440eb55b5946e449c4d83fe"
+        },
+        "QaSeam/jni-libs/x86_64/libva-drm.so": {
+          "bytes": 7192,
+          "sha256": "8b74161f08bb2ab6c65feba59fd4f7eb7550c1f6911118f3eae1bc62b8993b2c"
+        },
+        "QaSeam/jni-libs/x86_64/libva.so": {
+          "bytes": 237128,
+          "sha256": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f"
+        },
+        "QaSeam/ndk-build.log": {
+          "bytes": 67781,
+          "sha256": "0297e32b39d678422209f467929cfb6e4cedc9d4055066d8064d11ef9a8b8ca0"
+        },
+        "QaSeam/package-results.json": {
+          "bytes": 31275,
+          "sha256": "89592c25470508b92d02eee4289368a7d8c8831bbab6ed4c8f34ab3261d65c0f"
+        },
+        "QaSeam/test-certificate.log": {
+          "bytes": 643,
+          "sha256": "a4bbcbfbefc5ce26e89155a26071c8c0f898ec0ee74444c6203b3b1d476ed7ea"
+        }
+      },
+      "sha256": "bb2d7565033b512b639d62aa78fe5b8240e75eb0a7e4dc60454b1a621b63519a"
+    },
+    {
+      "bytes": 103607271,
+      "filename": "redroid-player-pr33-stage01-rebuild-39cd0c36-releasecheck.tar.gz",
+      "files": {
+        "ReleaseCheck/app-default-universal-release-unsigned.receipt.json": {
+          "bytes": 8453,
+          "sha256": "5f236b71e3a2169b73519a1745a92cab2f6a38b90c07c89bd6a65c14c71dcb6f"
+        },
+        "ReleaseCheck/app-default-x86_64-release-unsigned.receipt.json": {
+          "bytes": 8538,
+          "sha256": "147cec1ff54d77f6bffb1271efb236550c3a5025ac2e9a5b7d9cc58bf0ce8111"
+        },
+        "ReleaseCheck/gradle-assemble.log": {
+          "bytes": 29350,
+          "sha256": "7628405f3e627d83459125f9e9e306d1325a7c6f223da6ff2074c23fa1f26efc"
+        },
+        "ReleaseCheck/gradle-build/app/outputs/apk/default/release/app-default-universal-release-unsigned.apk": {
+          "bytes": 39376491,
+          "sha256": "e06b908e524aa39fba1d26bc06205187d2e842d630829539124b708133a6899c"
+        },
+        "ReleaseCheck/gradle-build/app/outputs/apk/default/release/app-default-x86_64-release-unsigned.apk": {
+          "bytes": 39376487,
+          "sha256": "49b3289e15374a8cadae2581f63f657f12999e3bc7184b1bd0255e610df8de68"
+        },
+        "ReleaseCheck/gradle-build/app/outputs/apk/default/release/output-metadata.json": {
+          "bytes": 1234,
+          "sha256": "e35179669f6c4f31a0c5cd41fef88aaa2a7defa57f31efc4654c8c39e70bd615"
+        },
+        "ReleaseCheck/inspect-one_of_many.json": {
+          "bytes": 7538,
+          "sha256": "e16cdac7cd6c6f24f7763baf9cb6508d9c61e4ae14831f7adbe50504a99627e5"
+        },
+        "ReleaseCheck/inspect-one_of_many.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "ReleaseCheck/inspect-universal.json": {
+          "bytes": 7463,
+          "sha256": "c95cf99a43fe26031d7ac5c7469aa0bc260cbe2dc39e49c30a614165d334d351"
+        },
+        "ReleaseCheck/inspect-universal.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "ReleaseCheck/jni-libs/x86_64/iHD_drv_video.so": {
+          "bytes": 41893520,
+          "sha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libavcodec.so": {
+          "bytes": 16580160,
+          "sha256": "77f007bd26b86fb9e760f596071bf9f91421b627ddd3af609591cb991f904277"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libavdevice.so": {
+          "bytes": 9160,
+          "sha256": "ff3e4e15c9f09d81f0375b1b057f383c9854b2ec16bd6504681e055355a3d82f"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libavfilter.so": {
+          "bytes": 5435008,
+          "sha256": "553ad67cd24b4ad6802e288820d1ad6148a3e81dc8ec973ae2f7a5a1cfc6e798"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libavformat.so": {
+          "bytes": 3387464,
+          "sha256": "830ae7551db70dc3541a147bbf251ff556974b9d89039e92b97549b29f87ea9e"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libavutil.so": {
+          "bytes": 909848,
+          "sha256": "20e77980f537b9b3a88851353a345597d82797351cfd0612859907cf8cc066c7"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libc++_shared.so": {
+          "bytes": 9015544,
+          "sha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libdrm.so": {
+          "bytes": 90768,
+          "sha256": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libdrm_intel.so": {
+          "bytes": 145880,
+          "sha256": "3babd63a2aed3e8b09900fdc84f4360f64893e4204cb1b548fc5438e99eb6bc1"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libigdgmm.so": {
+          "bytes": 683928,
+          "sha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libmpv.so": {
+          "bytes": 6763624,
+          "sha256": "6c85979bd7b482186f77414aa041f3b19187bc087faec8ea0283fb7afa5d7369"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libplayer.so": {
+          "bytes": 2327024,
+          "sha256": "6447fb6065d443b85a59b709de5c7ad595c850ddf573dbbfafd904a7bd8bf4d6"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libswresample.so": {
+          "bytes": 137888,
+          "sha256": "bd2316813e7476d6f3fce14b52def476150ac4985536bed3c9edcd1d3407fbd1"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libswscale.so": {
+          "bytes": 1556608,
+          "sha256": "d7e31673002048c98c078c451b918a277ae857b85440eb55b5946e449c4d83fe"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libva-drm.so": {
+          "bytes": 7192,
+          "sha256": "8b74161f08bb2ab6c65feba59fd4f7eb7550c1f6911118f3eae1bc62b8993b2c"
+        },
+        "ReleaseCheck/jni-libs/x86_64/libva.so": {
+          "bytes": 237128,
+          "sha256": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f"
+        },
+        "ReleaseCheck/ndk-build.log": {
+          "bytes": 71028,
+          "sha256": "64224f86f343ab100bde57e3d6d7fe421520aa47cc03eb534b753fffed632228"
+        },
+        "ReleaseCheck/package-results.json": {
+          "bytes": 26070,
+          "sha256": "2ad27d68647ee73eb5c9555ece56f433e11ecd035bd16ec58458d14231dcf10b"
+        }
+      },
+      "sha256": "fdc56124e415b210bd3c7dcb86eb7d3b41c975c110832f805cdac8e1a1f908be"
+    },
+    {
+      "bytes": 3298919,
+      "filename": "redroid-player-pr33-stage01-rebuild-39cd0c36-logs-and-test-xml.tar.gz",
+      "files": {
+        "evidence/build-exit.txt": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "evidence/build.log": {
+          "bytes": 13423,
+          "sha256": "7a613a361b6d58e21c7ce1fc40fe1b55c5932544f71620c73b12e72d98c85d92"
+        },
+        "evidence/check-Candidate-app-default-universal-debug.json": {
+          "bytes": 1628,
+          "sha256": "fa07b8341e64e1db168cf6d84106b670f5d5eec9c87b6f908dfc5e2a0719cf3e"
+        },
+        "evidence/check-Candidate-app-default-universal-debug.log": {
+          "bytes": 8263,
+          "sha256": "b13ec95ef81712ad5442d9ca3361f0b13042c80dfff6d0c73ad54c219e2065ef"
+        },
+        "evidence/check-Candidate-app-default-x86_64-debug.json": {
+          "bytes": 1622,
+          "sha256": "18e2bf7a4d2996598fb6c15eced5272de114c5f3e2c8a869e3a2d487acbc65f9"
+        },
+        "evidence/check-Candidate-app-default-x86_64-debug.log": {
+          "bytes": 8348,
+          "sha256": "979dbfc9b00bce1f84df4e5f57a2ea06c6ea53f83b6a1af98652fd70515819f9"
+        },
+        "evidence/check-QaSeam-app-default-universal-qa.json": {
+          "bytes": 1910,
+          "sha256": "78de602bff22f607b3e5977169df6f7061a4128547f49f1da6b446db3d52c8d9"
+        },
+        "evidence/check-QaSeam-app-default-universal-qa.log": {
+          "bytes": 9484,
+          "sha256": "8b51e11aca8c16f746d3a1cd05bd19a0f7c26b7ea5f535873f262deeaf04c7ed"
+        },
+        "evidence/check-QaSeam-app-default-x86_64-qa.json": {
+          "bytes": 1904,
+          "sha256": "8a9d18a5ffdd5c75c953be107f0074dcc517b6b37a10e279b23ed36b7faa7819"
+        },
+        "evidence/check-QaSeam-app-default-x86_64-qa.log": {
+          "bytes": 9569,
+          "sha256": "ae6e6d5e39b7592966a04256ea64dcf8284aa1e75d385b0080bbbf86ca330bd6"
+        },
+        "evidence/check-ReleaseCheck-app-default-universal-release-unsigned.json": {
+          "bytes": 1569,
+          "sha256": "d30a554ed6d22e951785f7acba8152772473765e901289a459b565b1d7766673"
+        },
+        "evidence/check-ReleaseCheck-app-default-universal-release-unsigned.log": {
+          "bytes": 8220,
+          "sha256": "6f17d142f57aba20b0abfebc9b02e493b73be59da13be09d916c10f0408b1333"
+        },
+        "evidence/check-ReleaseCheck-app-default-x86_64-release-unsigned.json": {
+          "bytes": 1563,
+          "sha256": "a1bb4eaa700e624f139d97ec2f63c9f8f249751313fc6eb84567377c3b7bf841"
+        },
+        "evidence/check-ReleaseCheck-app-default-x86_64-release-unsigned.log": {
+          "bytes": 8305,
+          "sha256": "1d94dbf394e12a5fd14916e88a6cb90b716933553af66657490cbc659cb8c26e"
+        },
+        "evidence/gradle-resolved-cache-inventory.json": {
+          "bytes": 177869,
+          "sha256": "8eb80255ce5f4eca1fe882aceaba05704aee17e00e90e8a7530979ed199c681b"
+        },
+        "evidence/native-mpv.json": {
+          "bytes": 373,
+          "sha256": "060f83b72c0e710b2abaa97d0604c2c73facce2af6be0d28227d0bcdf78a5e03"
+        },
+        "evidence/native-mpv.log": {
+          "bytes": 346185,
+          "sha256": "6db733165e521bf52499d58af42c47e9a86504c4753db4907a6e5b893ab067d0"
+        },
+        "evidence/package-Candidate.json": {
+          "bytes": 835,
+          "sha256": "ca373190d260cc2ee967aac83aebf18157e2bc6ea28a1141157f2deec5831dd9"
+        },
+        "evidence/package-Candidate.log": {
+          "bytes": 176,
+          "sha256": "66d27f20410b387695b4166c0b409045518614b4d5678c8f189636bc72371db0"
+        },
+        "evidence/package-QaSeam.json": {
+          "bytes": 829,
+          "sha256": "ec8c0194f0729a92bdfbf7b41d9caf72fe1f8c8a0466c52e73652e8cbc36ce48"
+        },
+        "evidence/package-QaSeam.log": {
+          "bytes": 158,
+          "sha256": "b1184f41744acc7ebd4c383517669bcefdc0c4f982c42684eb8b447bbf4c871d"
+        },
+        "evidence/package-ReleaseCheck.json": {
+          "bytes": 841,
+          "sha256": "4055654c946966af8e3cf57a157577518d4b69f3743be33d83d5adf74e3d0950"
+        },
+        "evidence/package-ReleaseCheck.log": {
+          "bytes": 124,
+          "sha256": "34d10443afdca6ef8e18be88719a623ecebd564bd749da876c30ef2990f0a607"
+        },
+        "evidence/verify-Candidate-app-default-universal-debug.json": {
+          "bytes": 1588,
+          "sha256": "35a5241961a5a72b8f8a9110f4f5870b34034585417387ddc8ed16fd78e079ef"
+        },
+        "evidence/verify-Candidate-app-default-x86_64-debug.json": {
+          "bytes": 1579,
+          "sha256": "aeaaa628286a5496c3635f7abf31930fc193a0452c29893158fb5e0a7c731d82"
+        },
+        "evidence/verify-QaSeam-app-default-universal-qa.json": {
+          "bytes": 1864,
+          "sha256": "7a9f321079bad87a8ae5dfab7a8acc90e556bf9e832e594333490095067eeef6"
+        },
+        "evidence/verify-QaSeam-app-default-x86_64-qa.json": {
+          "bytes": 1855,
+          "sha256": "8cde919659024585424e6d9771fdf88fcb087c33f48d8ae5f4e4b89a5d081bd4"
+        },
+        "evidence/verify-ReleaseCheck-app-default-universal-release-unsigned.json": {
+          "bytes": 1543,
+          "sha256": "99a7cad1a1fcecceca063157fa92cabb65cc5d830e2bd115a9935a76f4d0bb55"
+        },
+        "evidence/verify-ReleaseCheck-app-default-x86_64-release-unsigned.json": {
+          "bytes": 1534,
+          "sha256": "7805f824c9f974692530773fa65c6c3188141261a80595c5d483c0a69a2c65d0"
+        },
+        "native-prefix/libmpv.so": {
+          "bytes": 7490720,
+          "sha256": "ca736c70dcb16d12acd51c32c4feedb69e52a8eeb8deda1d534a805321c09c11"
+        },
+        "unit-first/argv.txt": {
+          "bytes": 500,
+          "sha256": "4cb852e250dc93d63879dac8f2d4c367d41afb5362bb7d1a0cbb80040efda29f"
+        },
+        "unit-first/exit.txt": {
+          "bytes": 2,
+          "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.BaseMPVViewSurfaceWiringTest.xml": {
+          "bytes": 481,
+          "sha256": "963d8308974a96ab787ea9dad824926ddf9735ee0a536690ba2afcadfa187d03"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.MPVActivityCustomIntentIngressTest.xml": {
+          "bytes": 902,
+          "sha256": "7e5625e7db1f491ec85cf661fccaf2454ad966cd2b457aaea04569f2ec8fa119"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.NotificationButtonReceiverWiringTest.xml": {
+          "bytes": 499,
+          "sha256": "7be0e16f8e2d833fb07b60de30495a269900e6695609c8e438deb6a005e57bb1"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.PlayerBackNavigationTest.xml": {
+          "bytes": 785,
+          "sha256": "86f9efb24aa3769810083c465caabefb8513366b917ccfad45a37a61527652f0"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.SmokeTest.xml": {
+          "bytes": 399,
+          "sha256": "4e0213976a1890169c9f50b5e69dd6562c63efe6ed4a715d3198d4cf1d5982d0"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.SurfaceLifecycleCoordinatorTest.xml": {
+          "bytes": 1905,
+          "sha256": "a762c9f6ebf57282456853c6e97f99459bcf1c7eb9a4d39c7a2db993c52f4441"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml": {
+          "bytes": 691,
+          "sha256": "232f4b0cdcf917c6f1a2033d58c61a72d8e9633478f597f23c734751d3afeeb7"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml": {
+          "bytes": 1296,
+          "sha256": "8ef896b1e0284682b03d84ed8f067b54f9404bcda43b781e0f9ed0c20573ac42"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml": {
+          "bytes": 1123,
+          "sha256": "0d60a5332ad65a665544960d959d39974e76ba813e4a468e1d509515c01f3de7"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveExecutionPayloadTest.xml": {
+          "bytes": 6293,
+          "sha256": "2f1bd8a9cd319ee8f5f5e5e6efb90e6f8a75fde2bc405cd7896e51dcb1a2b696"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveExtractionPlannerTest.xml": {
+          "bytes": 1273,
+          "sha256": "4319f6297cd378aec61389cf2f74f0842d78f30f4497ece88ff70afbd6d010c1"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveManifestParserTest.xml": {
+          "bytes": 1224,
+          "sha256": "a70caae0e5f2511c0e59665b038a3708dd88e1e1461f71c4d779c6a61d3755c4"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchivePasswordSecretTest.xml": {
+          "bytes": 749,
+          "sha256": "ac8d1a46a1b80cb2e7d512b55e7100ae23dcfc6958304530871acac34fb0f872"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchivePathPolicyTest.xml": {
+          "bytes": 727,
+          "sha256": "9bce92b61db3a620656f9a0c753da224a53363450c9430fea3e52c7bb8d84285"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchivePreflightControllerTest.xml": {
+          "bytes": 643,
+          "sha256": "cc47874f3c87df6d01afe60d2584b5b52bdb4841bac05b9b82b7742a32ce573a"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveSafetyLimitsTest.xml": {
+          "bytes": 602,
+          "sha256": "7c0fb77558c602dd341e3998b16afe734ed6eae636b2a2f6a0270d2568cc5fe4"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveVolumeResolverTest.xml": {
+          "bytes": 1030,
+          "sha256": "dbbf79af1a0c8696e8db2c074367381706d63e74f322b4c018f4c58fd8ada3a4"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.SevenZipSupplyChainContractTest.xml": {
+          "bytes": 1077,
+          "sha256": "78d963519424b32d9f888b43ff0c3d2ef628cd6c6655ab665efa6408d04b29d4"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BatchDeleteExecutorTest.xml": {
+          "bytes": 765,
+          "sha256": "95d70b4cb4f2b3013c66b3b114588ef55d2af736fcf49eddef06ae3800929c4a"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserBackNavigationTest.xml": {
+          "bytes": 857,
+          "sha256": "d38fc3990004e5b58b9e5e56a86cceef57ab5bb0ecfa95339a53104893de082b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserDeletionRefreshGateTest.xml": {
+          "bytes": 604,
+          "sha256": "6602b1410ac2a8cecee16cc7c1cbc5c3c21000844fe2ef5e4871f67317d6f54e"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserDirectoryLoadGateTest.xml": {
+          "bytes": 601,
+          "sha256": "060234a243615da46bc3f072cfda436298212f3e4fad839401befefcb7fef02c"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserEntryIconPolicyTest.xml": {
+          "bytes": 464,
+          "sha256": "c26f5e8d96e9a8aa0fed212311ab456ff3a5a4e3dd41f4bfc6f7b827cb333bfb"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserEntryMetadataTest.xml": {
+          "bytes": 756,
+          "sha256": "27fbc060f8a366896990b50b0c2dafc819d7d4fb668e74a73a4d6c9c1e742015"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserEntryMetadataWiringTest.xml": {
+          "bytes": 642,
+          "sha256": "cafa1dbdef8ad3a4fb3e3d899a26a07eec776e24cd0b482410b53aabfc628739"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserFolderCountLoaderTest.xml": {
+          "bytes": 1302,
+          "sha256": "68487cb4b325a7f9b4a8d9d206b68c23c70c9b26d1b9b2fbdf43c0a1fded05fd"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserFolderCountRequestTest.xml": {
+          "bytes": 773,
+          "sha256": "0b66650722932b698facc7d15f0a57de8c742aaee2a7e5cf8a8bc24c188f9d8c"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest.xml": {
+          "bytes": 642,
+          "sha256": "7853cfc49419c956f671323f2eb3fb93516359ec96effa1740141e7f84c1bc18"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserPlaybackPlannerTest.xml": {
+          "bytes": 1068,
+          "sha256": "478f761a2831be30d8f0fb8c64b54ae624b8157fea598708e88bb1f673202257"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserPlaybackWiringTest.xml": {
+          "bytes": 632,
+          "sha256": "d1b07933397f68e5db2382d6d6ae9e36ef5aa8ac598790ced544a62d83805e67"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserScrollMemoryTest.xml": {
+          "bytes": 880,
+          "sha256": "ebe649b66ad1eeb8cd21e506ec7afe0526e7bb034ba1bcd5cb5a6abfc873d8d9"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserScrollRestoreWiringTest.xml": {
+          "bytes": 801,
+          "sha256": "5ca2e3ab4c537daff15f6de445bc8634bcf03c10e188c66a72b8af70cc30e2c3"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserThumbnailRequestTest.xml": {
+          "bytes": 908,
+          "sha256": "aad301457920d45636e49c195cea9495abdcbd2bc0f28c88558e9d1c7985d8c6"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest.xml": {
+          "bytes": 1855,
+          "sha256": "ca8cbe436d1b0553121f1254131f14b62cbef85ca4232d39c93dd85cf96fd4df"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserVideoThumbnailLoaderTest.xml": {
+          "bytes": 1598,
+          "sha256": "91a88951f0bda01df6470b49351b9b577c6d7a245a5a3b8166af81e07e69808c"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml": {
+          "bytes": 10703,
+          "sha256": "ed1c5cf607c58e394e287770ae4553a1165388f83750b4abcdec1a5d55d0a896"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml": {
+          "bytes": 5632,
+          "sha256": "bc7535aafafec565ac564524e5fb7712e746af9ffb8be14eea521f5d732bfaac"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest.xml": {
+          "bytes": 770,
+          "sha256": "23d9ab64a9c316adc85244f5f79cc71e7d8d17b88f3781c5318dd187320801af"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserFolderCountWiringTest.xml": {
+          "bytes": 651,
+          "sha256": "f087010d9b3f8dee2d2d1d4a65350001a201a1592719ba687c9b75acf4416b76"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserRefreshWiringTest.xml": {
+          "bytes": 1863,
+          "sha256": "b0912aa8baeeab5ce784a65f783b73b8afc5d5634b4a36ce5d5dbbb4e9c7bc43"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserSha256WiringTest.xml": {
+          "bytes": 621,
+          "sha256": "d7480f3f5a225c9b4342beb935fdad978bb18323253f690a4623b28fb127ade8"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.SearchFilterTest.xml": {
+          "bytes": 835,
+          "sha256": "cab3fec41d4ecd6489b6a9b2b4265ee40debff50a15b8f8f5cabdb697ac29f3b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.SelectionTrackerTest.xml": {
+          "bytes": 1009,
+          "sha256": "1481d650c6338191257e06eb7dd8b65bcd146c2dc38a927ea817bf473504b599"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.SortManagerTest.xml": {
+          "bytes": 824,
+          "sha256": "e36edcfb3c98ae0d6337986652a9f7721e5ab5faa4813ab7c64f3ac9578adab3"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.data.CredentialMigrationTest.xml": {
+          "bytes": 750,
+          "sha256": "66ebf8ea0c7a9b32857c5160136a41c820b811db8c1a82a1fd92573faaea8cbf"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.data.RecentPlaybackRecorderTest.xml": {
+          "bytes": 1224,
+          "sha256": "7aeb1b190ece8fa2114c81d6c691ee69313a34fcba963af7b63fd2db1c10ee4f"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.data.dao.ManualRecentDaoTest.xml": {
+          "bytes": 1124,
+          "sha256": "d1210c9f842f2c2d86d36bd12a4008dba12eee18ae68dfe803c0e67074a2c24c"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.diagnostics.DiagnosticSnapshotTest.xml": {
+          "bytes": 1057,
+          "sha256": "c015e7adddbaa2b7102fbebb77da19da7132daf9c83e855a40bb4a6a01f97ab8"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest.xml": {
+          "bytes": 3208,
+          "sha256": "ee5ca52ef16dcec7320bb31483ff0899ba5a1558fa3875feaf7eac6de430ffd1"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest.xml": {
+          "bytes": 613,
+          "sha256": "7e2061c022ea9a25f9c0d2331d85bf53b802221c57e74ede79704b7c08253d80"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.diagnostics.MediaInfoSectionBuilderTest.xml": {
+          "bytes": 1200,
+          "sha256": "7de8f8f62cb15168fee156f9bbf14c8140750b515372d741ae19a043956cee12"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.ConflictResolverTest.xml": {
+          "bytes": 2356,
+          "sha256": "7a2ed7164a730338bfbdc845500584cddec12ebf18df3e57fa2d236c2210cddb"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileCopyResultTest.xml": {
+          "bytes": 607,
+          "sha256": "ed7f39fd4bfc67d73fbe65477033df5c54042a706ad8a4541d1c906403bcc567"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml": {
+          "bytes": 3497,
+          "sha256": "7533de4e483297d3a445263fc8c42065ea8467376d8efd07929d1b5a6cf51bee"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileOperationManagerTest.xml": {
+          "bytes": 5950,
+          "sha256": "b02425eca821538051de1018e011bf9c5ac428c4d9aebe33da2888ab0022c15a"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileOperationServiceWiringTest.xml": {
+          "bytes": 655,
+          "sha256": "6a59d09dbaa1e062468e7d9d837cb4de29d1aecaea7e50a5ec3e09d764581869"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileOperationTaskTest.xml": {
+          "bytes": 2428,
+          "sha256": "733b66145761b0fd3f02b825e67a11eeaf560a0dd350216bf935fb2d0528c5c9"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.TransferListAdapterTest.xml": {
+          "bytes": 4966,
+          "sha256": "965b8f225e8a7e5fec852cd80bf1990eb95112994c5f19c17651b3c2fe826e95"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.TransferRefreshGateTest.xml": {
+          "bytes": 924,
+          "sha256": "aa06ca59eba21f37938147ad5edae17e2e653dbfe78bfe299f12e873311de6c4"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.TransferRefreshWiringTest.xml": {
+          "bytes": 506,
+          "sha256": "3091456028b0fdbcdc35e10bd0d7af02c8b7ff877f31d4c1f01a8ecc9c9b2596"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.home.HomeLocalLaunchBehaviorTest.xml": {
+          "bytes": 1275,
+          "sha256": "72f6ddadabe68044f910b66a912bfc31cf1a3d64f91e198bd28098349711ed3a"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.ActivityUiGateTest.xml": {
+          "bytes": 1095,
+          "sha256": "056cf7b26b92a9c2b0c1d7fd18290f19e69d1514238e4168e1ae051dcbdf7d44"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.ActivityUiWiringTest.xml": {
+          "bytes": 3095,
+          "sha256": "5dc2f3a6a919c64b2d1b27d7cb4a03a07cbd9ef77fea962911c3976c7219e0c6"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.AspectOptionsTest.xml": {
+          "bytes": 961,
+          "sha256": "391ded6341c96fea78279242e7631923b75db128f549d73cac1b8bf386d489fa"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.AudioTrackPanelPrototypeTest.xml": {
+          "bytes": 1226,
+          "sha256": "2fd5d681da147ab1bc8822a3b1d03680ce4f9a77fea947b26c51c5dea20763d6"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.BrowserPlaybackIntentWiringTest.xml": {
+          "bytes": 1326,
+          "sha256": "1a97608d23bf01802a7547b4f9d2101b3d44ded17a38e512212892cbd4ed1b9f"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.BrowserReturnPolicyTest.xml": {
+          "bytes": 731,
+          "sha256": "c4853e0e00fd9c9779237f56304f3216f018b0aa293a799393f9c29b2dfd8e0c"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.BrowserReturnWiringTest.xml": {
+          "bytes": 778,
+          "sha256": "2313c5b021da06c926e05e1f0c08f58c1672ce422eed9c90eed6e059a9081761"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml": {
+          "bytes": 2118,
+          "sha256": "30764692e8569d51a8f2767c4178aa187ad895c23e922668d5c8890000fc0484"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml": {
+          "bytes": 808,
+          "sha256": "583745390096238e8846b1f172f4138167de604c5542fd67efc76b92d5f2bc19"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest.xml": {
+          "bytes": 771,
+          "sha256": "7a9f23f5840948c0aaeaa4090854e37609e1033f7323dbd310b5df998466745b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.DecodeModePanelTokenTest.xml": {
+          "bytes": 704,
+          "sha256": "b1e8076f933a8c960d9fb4eec9a55eaed6d361b6769e580c0ae347ff104b80e3"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.ExternalSubtitleMatcherTest.xml": {
+          "bytes": 2670,
+          "sha256": "433b010d968cea9f5aee86ed34953641d2d7e9df0849519ffb1dd2c188b637ec"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.FavoriteControllerConcurrencyTest.xml": {
+          "bytes": 477,
+          "sha256": "f4c43a5d3c59d7e1cf84f125f291a8464a88a6cb77680d238e894ab5dc348333"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.FavoriteControllerTest.xml": {
+          "bytes": 1079,
+          "sha256": "5298609f5b9ee427432cae4200fc5f8ce50a74074740dc570d10299ffc04d918"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.GestureZoneTest.xml": {
+          "bytes": 409,
+          "sha256": "503b337e77bae8d2ab937b127fb372ce8a274a87647a545c97d9ec0da318721e"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest.xml": {
+          "bytes": 998,
+          "sha256": "99fccfa13b089385882567ce23be66fb7bafc2a0818e88c7ab36d18a298f4f23"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml": {
+          "bytes": 3891,
+          "sha256": "e5edbbbeabe51db3b9c8e25a11ffbc3444b955c9ecf850f7fa3853c2c0b2137d"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PendingPlaylistStartControllerTest.xml": {
+          "bytes": 1398,
+          "sha256": "2312c6be2625cbd4990ee36f069e199e31b27f569fc2ab3ad753fa7922828bad"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PendingTrackPreferenceAddTest.xml": {
+          "bytes": 755,
+          "sha256": "decac0dbb06656afecb7b5af9887d7664eea8c579e4e805696dd42b310e7e3ef"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml": {
+          "bytes": 1161,
+          "sha256": "1a60760c393f923bb231876ec9f8766f21c83e29a95d5ea1e333946de3386760"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml": {
+          "bytes": 1069,
+          "sha256": "110991f87516da322969f73acadcfda8f89e7cc010f3ae39fbc7dde5ddc66722"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackOriginTest.xml": {
+          "bytes": 1322,
+          "sha256": "ae7b3cbf56a7df3948ef114125dce8cc8d7ab698225f2df00823cdfc20214221"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackResumePolicyTest.xml": {
+          "bytes": 936,
+          "sha256": "c271e0328ffeb2b910412330c62c8a53679a603dc22a2469b77a663009e71bcc"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackTimingPolicyTest.xml": {
+          "bytes": 1954,
+          "sha256": "036382e9ee8faff6cb779d7d2da560c8e8ba3e0bf2af1ae0f6de6c2ec9240f83"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackTimingWiringTest.xml": {
+          "bytes": 477,
+          "sha256": "42ec8ad2822d617e1bdf33e11d23251f3d3a4e4e0307a3c471bf261cf3f83b76"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlayerControlLayoutTest.xml": {
+          "bytes": 4903,
+          "sha256": "b6dc63f707780f011b56524c7d1efcbf91a6232d29c1d46f4a0db8250d28612b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml": {
+          "bytes": 4460,
+          "sha256": "26a19eb6cb899332697cb68402ec2e8188906d5c0306afd0cd10c3d981bb3ec3"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml": {
+          "bytes": 3748,
+          "sha256": "cf4abdabdf4d9868eca81d9d74edda40efa2096f4732b9022580804f8f7f111a"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlayerPanelIndigoTokenTest.xml": {
+          "bytes": 727,
+          "sha256": "bd86a3afa7aee67c30c258a621ffdd8b693e58cf3c789ad2dd5aea50543a3e0b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaylistDialogIsolationWiringTest.xml": {
+          "bytes": 490,
+          "sha256": "490a675a668ed5dcabaf980d3383e5c9b0371264e9504a3d999a66698a26fd07"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaylistNavigationControllerTest.xml": {
+          "bytes": 638,
+          "sha256": "174af803600b334374bc0f6894028cddab0378ad53d61156c89adc89f871a829"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.SeekControllerTest.xml": {
+          "bytes": 811,
+          "sha256": "74ebd302f5b631a0893d23979f1a754125f6f36aa1ea0557e186dc319beff915"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.SpeedPresetsTest.xml": {
+          "bytes": 748,
+          "sha256": "dfbf39975781b2ebfdddf008033f39c17b4f6d97f2f9661d17668d18ddecefd0"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.SubtitleOptionsTest.xml": {
+          "bytes": 519,
+          "sha256": "7588f9442a21fbe493c386766e759d8c7163668b3091795def2a2311cc4e924a"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.SubtitlePanelPrototypeTest.xml": {
+          "bytes": 938,
+          "sha256": "d0207ef0e750dbfc32c99ae1f5015cc905312da05b560f8cd45e561f1af5e318"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TouchGesturesTest.xml": {
+          "bytes": 2118,
+          "sha256": "16d75c8e7ab97e572a993d4e6b3e5de5fadf9f7c27cd564bcc6b5f4b81e0d00f"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceApplierTest.xml": {
+          "bytes": 3294,
+          "sha256": "65b31bf3cfd67d9c52b68c935845158fa7302dcfe443e4c1a4eaaef28e083b07"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceFlowTest.xml": {
+          "bytes": 484,
+          "sha256": "5a540cc469f56c036ff806e94f4839442075885bb239b6599b365504b7c4db72"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceSessionGateTest.xml": {
+          "bytes": 598,
+          "sha256": "d2fefde08ecb1174541c1d56b7352fd4fdd031a11cdab90e93caf19b2667563a"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceStoreTest.xml": {
+          "bytes": 3028,
+          "sha256": "c5cd7043061b59046deb23be814a51a9e2ae1435cc7c4b3a818d25ca3d8152ef"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceWiringTest.xml": {
+          "bytes": 1415,
+          "sha256": "459c09dd7ffae8fb8f75ab4f6f3bfbaee73aaf89ee6463f2e5a33a6f5dfd3a12"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackRowExternalTest.xml": {
+          "bytes": 539,
+          "sha256": "2acb5219c5453ce5255ce05263df22a1d7c0c603f70679697f7ab2dd584a947f"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.security.SecureWindowLeaseTest.xml": {
+          "bytes": 605,
+          "sha256": "5d5186749e3673841af73c82c39610aa0ce5cfacb8ba66a169dba78cbf68c45b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest.xml": {
+          "bytes": 743,
+          "sha256": "61b60fff25bfb30ef748d722ab431647722ab08710aaceec306b20df43c832dc"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.settings.DecodeModeTest.xml": {
+          "bytes": 1027,
+          "sha256": "5daa0ddb5ab931d514bd5bf1ea2e72c80665b609c778c8e063346a5e8a3f9520"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.settings.PathRedactorTest.xml": {
+          "bytes": 859,
+          "sha256": "78d52d15f6f4fe452baa8a0a5c9c228d1e8f2d368b40e38bec4b5cc968ed487e"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.settings.SmbRootOrderTest.xml": {
+          "bytes": 418,
+          "sha256": "9649e234b140aab439507b8ef239274b69f8ba99073896a410d0565593469d16"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbConfigWiringTest.xml": {
+          "bytes": 770,
+          "sha256": "9d2c4529b5fdb190865dc95f9ea44067165e08c663a138de6360006d13381d5c"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest.xml": {
+          "bytes": 776,
+          "sha256": "cfe1682ccac2311cb9313e87a1d9fe4aa7558d4c20f378de023fcbe9569446e7"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbEntryTypeClassifierTest.xml": {
+          "bytes": 977,
+          "sha256": "bd436d0dad6fc033e4084617dca1f4375b50487d9bb328f1e90a95b9a55021ba"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbNativeSafetyWiringTest.xml": {
+          "bytes": 7606,
+          "sha256": "f57e6273705ba0a73982ff770fc55aba735cb26b29458e65035b4e13cc8adca1"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbPathPolicyTest.xml": {
+          "bytes": 1183,
+          "sha256": "dd1d7c45e4e77afbd038f0bc7bfc07ce7c70e5dccee9619a2e2f90e7e7a6e6c0"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRecoveryRegistryTest.xml": {
+          "bytes": 911,
+          "sha256": "8c7f1183b7adba160ee5e793c434f09a7123135a906568b5a838d807b75fbed6"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml": {
+          "bytes": 3294,
+          "sha256": "5b1d2415f30e0bd25fc84d3b79448899cbfed6052e63b19b285b560cdc7eacdd"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml": {
+          "bytes": 5120,
+          "sha256": "ede888583734650257ee37d7f8dc9b0a76d151ee68dbf1f8427238086845045b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml": {
+          "bytes": 2028,
+          "sha256": "ce0970e3c4bc07f4e7ca1bbb1385811bc353e79e6d010f9ea0da122d94140df3"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml": {
+          "bytes": 729,
+          "sha256": "ab60d540740f09256324e1a10029be046dd7715402e093194ef67bee3328e169"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml": {
+          "bytes": 4219,
+          "sha256": "2c76952d4edb9ce4671a34c49765c893c26f1b87bd733c11598c004657775da7"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest.xml": {
+          "bytes": 3200,
+          "sha256": "c693c84c2cec317c09ada879f1b8dd41e93e23dce176a5688304d9c81a692218"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbSafetySourceContractTest.xml": {
+          "bytes": 1410,
+          "sha256": "5ef1fe3b285956e6b09b3e51a622c7e9c926adda04585844a4419f0bf7419fc5"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbStableErrorCodeContractTest.xml": {
+          "bytes": 470,
+          "sha256": "f056e6bafe38049920ba958db20fd10db5d00e3c2030612c191dade927810cd7"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbTotalSizeCalculatorTest.xml": {
+          "bytes": 1522,
+          "sha256": "1ec4b04f5edbb8ac6e20db788d18d7031343369a760b046e1cd9a8e1fd6998bd"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbUriBuilderTest.xml": {
+          "bytes": 1362,
+          "sha256": "bbe5d6b805d804fca0f95fa2308909e45d9195381b2a07799bf0affd61edf87f"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextCodecTest.xml": {
+          "bytes": 1210,
+          "sha256": "fcb48de7bb43f3959363e16584474b2e110bb2490f053f8681bdac61e65f2c9d"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextEditorWiringTest.xml": {
+          "bytes": 605,
+          "sha256": "50876cb5dc99d40f4c172538461e02a9d8c5488102941022a8b7eeaff32b16be"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextFilePolicyTest.xml": {
+          "bytes": 698,
+          "sha256": "4f4fe011d915c1a31cb3285a4bbe6a3efd82f8ad3a4d6662e78839bf76e4c95b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextNativeWireTest.xml": {
+          "bytes": 1705,
+          "sha256": "d858e9c7f2b6b7511c48e457bf32c4e03cb0f7aaf51a3a246a0a59ffec1da5b5"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextReadOnlyChunkerTest.xml": {
+          "bytes": 592,
+          "sha256": "234d88ae6d0e77f9f64def541adba411a643efd5b6fb20434d12de81b19e2dda"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextSaveCoordinatorTest.xml": {
+          "bytes": 1319,
+          "sha256": "49bdcee36e90869f58f79c9f6164632c3333133e0360d75c8f0cc12095709985"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextSaveOutcomeMapperTest.xml": {
+          "bytes": 905,
+          "sha256": "671bd3acaa3b31c012e611fba14988567ec39a4dbfd8d11342031631d394abf7"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.FilmstripBitmapFitTest.xml": {
+          "bytes": 1379,
+          "sha256": "8f76d351f7fa30418257ea949f73b6a58c6c114cd7edb6a0414148d32509a127"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.FilmstripDrawPlanTest.xml": {
+          "bytes": 591,
+          "sha256": "3bd11160dbc10e287c1ac9d83b1877b42d694f4243aacbc3f974d268ef4c6870"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.FilmstripSlotGeometryTest.xml": {
+          "bytes": 1660,
+          "sha256": "d4db26a2d3f7fe31cfe221839343f6e639d95723ce71a459af62da0a7768c3b2"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest.xml": {
+          "bytes": 1729,
+          "sha256": "d6a653d42b3eb69194c5afda0e3c680b152aee3291b9012b61338a22c3806728"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest.xml": {
+          "bytes": 1847,
+          "sha256": "cdaed6ba56e1530383d02a07a4a0eecbf96a87640b495ebffffe786a164493a0"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.IdleCurrentFrameFillSchedulerTest.xml": {
+          "bytes": 1418,
+          "sha256": "5582f6f596743355fb8acb1f1b14d84b50a343b96bb143e4bf5498654def4512"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.MainGrabThumbnailProviderRemovedTest.xml": {
+          "bytes": 492,
+          "sha256": "42ce8a220cbb8fac107476fea18a9c8c83d1dcde583ca2ce1357f5504320e1ce"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.MpvCommandGateGestureEpochTest.xml": {
+          "bytes": 932,
+          "sha256": "8e6050f525672fe68c5ceffdd20d3354b393c147766e95001743b3f93cd7ffe9"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest.xml": {
+          "bytes": 634,
+          "sha256": "5378f1f67a971a32c6f33816513868dab7d7af728d4a56345aba399990bb8471"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest.xml": {
+          "bytes": 974,
+          "sha256": "32b0324d2c08f1b41e85341a54a497e0d2a48b14837a5926a24dc0aa45fca390"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.PausedAdjacentFillSessionTest.xml": {
+          "bytes": 1119,
+          "sha256": "515e26d369946d340dd8134f42fd680879940216eba0d0f5d504a7a704d0b002"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.PlaybackPositionCacheTest.xml": {
+          "bytes": 605,
+          "sha256": "d1b2193dde56219d81fa7cbd5faf17cf9773047443b8f79d2f301ee0b780eeb5"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ScrubStateMachineTest.xml": {
+          "bytes": 895,
+          "sha256": "f1da9ca01dd4b1adf6f6a7523be43419a4dc18cc40937e296d82701be6524001"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ThumbnailCacheKeyTest.xml": {
+          "bytes": 823,
+          "sha256": "17fa36b1e1061176148c2577113548a935a1c4be5f4faa34986315dcd4558f5b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ThumbnailDiskCacheTest.xml": {
+          "bytes": 565,
+          "sha256": "de2f72635abbda6f65ccc8efba13506e73bb194bb15eb35dd8e5355c26ec8f59"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ThumbnailMemoryCacheTest.xml": {
+          "bytes": 706,
+          "sha256": "0bf98cd3290b31dbe5f194835ca9d45e083b8638bd8d9f6ac555a425c9f94488"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ThumbnailSlotPlannerTest.xml": {
+          "bytes": 718,
+          "sha256": "fa3fc911459db53c1c29bc3dd5ccdb7ace70d0f55887ad4d5ac64592233b8e69"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineControlChromeDrawTest.xml": {
+          "bytes": 854,
+          "sha256": "039fb2af9c10f2359a45699455429abede9cff53f43708b4e6bb428beefc7035"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineControllerRenderModeTest.xml": {
+          "bytes": 807,
+          "sha256": "012b6f3eebf3805802f1050e819fd6240d3365ca44d6b4810d446a70a169a97b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineControllerScrubTest.xml": {
+          "bytes": 3090,
+          "sha256": "6579d7e2cec11946e5bbb4f01b5e144e8ddd7e368856246b989bf417d80f25f6"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineCoordinateModelTest.xml": {
+          "bytes": 2186,
+          "sha256": "0c5a0b2a74d35ad2595e5e285bd77dfded7c86d1991821092af095c7c1b2a4d4"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineDegradeTest.xml": {
+          "bytes": 714,
+          "sha256": "dc3950be55a03ba9c6e0d21aaa5bf19e44fe4ac65e3c994a32c07ecc247918c3"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineDensityQuiescenceTest.xml": {
+          "bytes": 494,
+          "sha256": "5888f5499ccc9e1f7df3d9ae86817459d8e5faeccb9006b0d4ffb449c7227165"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineDetailLayoutTest.xml": {
+          "bytes": 489,
+          "sha256": "80b41b0ca828488eceebd84d602bc35f3d7da63e2ed953366bc2fd9090f97428"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineGestureLockTest.xml": {
+          "bytes": 665,
+          "sha256": "2af1b9cd3abdfe5a9cf9e2188ffa76ea9b47b54a02f276fbddc24a34f28cd334"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest.xml": {
+          "bytes": 2327,
+          "sha256": "d8efd14f59fa4eedd3135fe408ab4a6aa2407f14c7d7f25a2c4019700f546f29"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineMetricRegistryTest.xml": {
+          "bytes": 890,
+          "sha256": "6fd4860b78b005a3d2c88ad27b3427080edbd62fddc93ff8fd10be971e9b71a2"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineMetricsTest.xml": {
+          "bytes": 2468,
+          "sha256": "4968d1798c29afc804f1ce0a58d276e345d7883fb266ec23cc848f33c811d955"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest.xml": {
+          "bytes": 1821,
+          "sha256": "f5600ef055ef3781bc6fa948712a074fc7ca8ef4a13f3e4433c18f2f579f6995"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePausedCacheFillTest.xml": {
+          "bytes": 2365,
+          "sha256": "1f2c7622373b8b15870f5b53b90127324cfbca0a737d788082044ec5f159d54e"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest.xml": {
+          "bytes": 1451,
+          "sha256": "ee710665ecd2ead28b939fd6e7cf03843a88a4951079573c7dac4c0c69376bb5"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePlaybackPerfTest.xml": {
+          "bytes": 1287,
+          "sha256": "4f86cf6114bcbccc3979ddbb1fcfaffc459dffee5384d334fcf3a7eb7e7844eb"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePlayingLookaheadFillTest.xml": {
+          "bytes": 1399,
+          "sha256": "67cb0e36e42f37b975a6e1705ee98ff7d9a994c714385eebc67de858378c0687"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePlayingPathZeroSideEffectTest.xml": {
+          "bytes": 484,
+          "sha256": "8c623d46959ede4871412d06032a6eb25fc0d97eb409bbb2b2d3b3c304f352b4"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest.xml": {
+          "bytes": 777,
+          "sha256": "e50d7996cefdccdb2b7671e458090bf16c8c98be9aca314f93e8459225441a59"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineReleaseSafetyWiringTest.xml": {
+          "bytes": 915,
+          "sha256": "7f4ca69ffa43c842dc7c8a3ae2e8e4480650a959c65f1f2f700eea55d86e3143"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineRenderModeTest.xml": {
+          "bytes": 997,
+          "sha256": "41951e8044d46485d04a845f7acae388b9d5dddbb50917efda955fac53c6b78f"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineSeekCoordinatorTest.xml": {
+          "bytes": 2197,
+          "sha256": "b8685524a59481f6da4c3af516ecd3dfd5377654a004a53461e9d4fb84764509"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineStripViewRenderModeTest.xml": {
+          "bytes": 1238,
+          "sha256": "1308a9f06c8315a6f8282c7ddd88dfcad2cbb36822451690456616c8e8df2946"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest.xml": {
+          "bytes": 2211,
+          "sha256": "b16c3aa4f7a9ae9e4089de91c1579cebd53a43a5aadda8b198e9ed2069439aa0"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineSurfaceIsolationTest.xml": {
+          "bytes": 1564,
+          "sha256": "241868cd88b22e1906ec91f4b3caebee9acff32e7f6f8a5ec4a536745f228a54"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineThumbSafeFillGateTest.xml": {
+          "bytes": 908,
+          "sha256": "b5eb22d5f04f1748eb450e3da3c1bf34571594954a3f8b4eb1f8962843a9fb9b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineThumbnailKeysTest.xml": {
+          "bytes": 725,
+          "sha256": "a91727ecf053018b70451dcb9016821ada5b43ac69aa412d87d8f18cd7a48710"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineTraceTest.xml": {
+          "bytes": 446,
+          "sha256": "e2dd6f9444cad0d610f291eea5dc199abd87a1876820635bdb97f82bb3fdda15"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest.xml": {
+          "bytes": 598,
+          "sha256": "c449aeaf2336b38782b88ffb072a8b385ef5b054246210d4e6891665a78924cb"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest.xml": {
+          "bytes": 735,
+          "sha256": "6ed4201f89132d99891302d04fecd5f67ea51da3df832edcad154d34249b1b6b"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.trash.RecycleBinManagerTest.xml": {
+          "bytes": 1308,
+          "sha256": "0ce69a08f489bd3dc53ff5287d5d19ff5f88db459b2dfc65dbf2f12f3c61721f"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest.xml": {
+          "bytes": 848,
+          "sha256": "7897e81a9d12befc58b3080a1ec83148f9a2c3f5ef6355155e3f4e94b9680aeb"
+        },
+        "unit-first/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.trash.RecycleBinTransactionTest.xml": {
+          "bytes": 1819,
+          "sha256": "202eee50d584e20909139a9511ef7edcef0a436bd6c92b5e19a16dc54bbc1973"
+        },
+        "unit-first/gradle-unit-tests.log": {
+          "bytes": 32671,
+          "sha256": "98542d588093c24f5174852bb2f3e47a31ffc1619db28a637978c8356b9a35bf"
+        },
+        "unit-retry/argv.txt": {
+          "bytes": 500,
+          "sha256": "1a2d69f156baf783ba633ef4878e9f14ef5e9e1172d01dfd9740f84b6b5e10fd"
+        },
+        "unit-retry/exit.txt": {
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.BaseMPVViewSurfaceWiringTest.xml": {
+          "bytes": 481,
+          "sha256": "42def4ba3addd56c336a34eb250a78f41a6c90520ea18ea69efccd6cb70d0e26"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.MPVActivityCustomIntentIngressTest.xml": {
+          "bytes": 903,
+          "sha256": "9fcaa6854c17296431bac40b3ca807f21c60ffe9dcc868973fc312374552f6c8"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.NotificationButtonReceiverWiringTest.xml": {
+          "bytes": 499,
+          "sha256": "fba1f68d9d0e56d5dc39ab1abd5a00427e7bc884dca3733f7735f275069d7d69"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.PlayerBackNavigationTest.xml": {
+          "bytes": 785,
+          "sha256": "faf1bea8519d16ccd8cb0f2ae077810cbc3d5db410562ea9983575bb81d18967"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.SmokeTest.xml": {
+          "bytes": 401,
+          "sha256": "f289bb6496fe97e53e40d80bb3209ed119ccf019ce55c130c46d6bbc90f10244"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.SurfaceLifecycleCoordinatorTest.xml": {
+          "bytes": 1907,
+          "sha256": "438fe29bc39c3019ef940332f9b162ed098876a585c2feb594aae00f704d612f"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveCompressionManifestBuilderTest.xml": {
+          "bytes": 690,
+          "sha256": "e16a02b7f32b9df0845d395e6f7a41e90472c0a0c9aaf5e1bce55e874cc6621c"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveCompressionOptionsTest.xml": {
+          "bytes": 1298,
+          "sha256": "ee8235eee530e0d909b4fcb90b063a873d768b7b1b600159ee2d3266939c1996"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveCompressionSubmissionGateTest.xml": {
+          "bytes": 1121,
+          "sha256": "e2c2385b86baa32d5bb9dd2ee6be1b32534706b822d68edf46bcbaf4693d7243"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveExecutionPayloadTest.xml": {
+          "bytes": 6305,
+          "sha256": "e53f4e2d824053df6ba36ddccb60aa71cfaea52e203878c106765f8928148e0c"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveExtractionPlannerTest.xml": {
+          "bytes": 1275,
+          "sha256": "2911d7cca0528ff9d6c3b5a0993d73067db07f299dbc510674d31dd9feddfa81"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveManifestParserTest.xml": {
+          "bytes": 1221,
+          "sha256": "6d76dbb2466a05f73a67a1dd64a4038a301b9ad661e7c163ea84e4e6f9ba411f"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchivePasswordSecretTest.xml": {
+          "bytes": 749,
+          "sha256": "485c6c4fc9d0efe02cd4c82df67014dcc2d9482397cfe6e816617d9694a789d0"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchivePathPolicyTest.xml": {
+          "bytes": 727,
+          "sha256": "4608d7f17cde3f76fce13c45952484b985cd95b735dcede6e82de3e19f34edab"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchivePreflightControllerTest.xml": {
+          "bytes": 643,
+          "sha256": "a90a183fe2370a3c6b2c16ef4e0d22ecde00d0849ebfe3ca62cd4693fd6f0be5"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveSafetyLimitsTest.xml": {
+          "bytes": 604,
+          "sha256": "91152d59b72cb5fb3b2f84ea0f07cceca80dc7377ac4305d8833815934b183ac"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.ArchiveVolumeResolverTest.xml": {
+          "bytes": 1028,
+          "sha256": "b389787a51b829512f6a65305aabb1a06f6e6bf127be56f344a70a7fb0320971"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.archive.SevenZipSupplyChainContractTest.xml": {
+          "bytes": 1075,
+          "sha256": "8b51b7d502a9857bfafdba757808bfb2ac4fa11b57e8e80f727fa25d086790f6"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BatchDeleteExecutorTest.xml": {
+          "bytes": 765,
+          "sha256": "cffe67af21b4876c6af32e46e99650c639d0619da44920b2ca2cce874e2a9481"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserBackNavigationTest.xml": {
+          "bytes": 855,
+          "sha256": "6036b607622895fa601e2495d85126efaf1dac3682247a4d669dff62f8c70dca"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserDeletionRefreshGateTest.xml": {
+          "bytes": 602,
+          "sha256": "7d0404e86186c754b9bbe62d7e8de26f6d2c5a92bbde26bfb4a4f82db45b804b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserDirectoryLoadGateTest.xml": {
+          "bytes": 601,
+          "sha256": "4359a29428ac22ed1962a1e7b339dcbe2e02f1a0b7c6d8c30e2beabb4bc12a84"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserEntryIconPolicyTest.xml": {
+          "bytes": 468,
+          "sha256": "30f25172aa8bb94084399c1605d86e19dc0278309910da7fa9322db3d8ce10d9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserEntryMetadataTest.xml": {
+          "bytes": 758,
+          "sha256": "92286e6b836cba3ad2c35d97b780cfea7a60f729f63effed4b4efb5213b337df"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserEntryMetadataWiringTest.xml": {
+          "bytes": 640,
+          "sha256": "7963a5e35c3ed93d08afebe47bf8325294db6d101ca6e7a734c2c494a9e86330"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserFolderCountLoaderTest.xml": {
+          "bytes": 1301,
+          "sha256": "72c4eb7ccbca3c201071fd050b1a0274e9635e5278e7b325f589615d58c538eb"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserFolderCountRequestTest.xml": {
+          "bytes": 771,
+          "sha256": "4bb26db6e04343f47892dc496a7ad52dc9130081907af9799e14921b67c63abe"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest.xml": {
+          "bytes": 642,
+          "sha256": "126736ae045b90e87aaf3aad01e82d99aad07241a500f34d510fce9b650a6162"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserPlaybackPlannerTest.xml": {
+          "bytes": 1070,
+          "sha256": "28ed2608f1f8d8f0b6b7b30c7e568c82c4f473fe49342795cf10d195af03ca68"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserPlaybackWiringTest.xml": {
+          "bytes": 633,
+          "sha256": "5c104580c4b439a1e3319700eb9df9340ca9965f974d932c2cd89bba0ead3024"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserScrollMemoryTest.xml": {
+          "bytes": 878,
+          "sha256": "804df3bad0e1b7ea3199c7cc992e7e73ea3d98c0775ede47d9a841fae4413b37"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserScrollRestoreWiringTest.xml": {
+          "bytes": 802,
+          "sha256": "b42a4b7028b95815fb5be5c5fac15b56941972d0deabeadb0df80ca3e0b49455"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserThumbnailRequestTest.xml": {
+          "bytes": 904,
+          "sha256": "a1f02b9063fca3d3a6cc1986d0e9cee1642fed5a58a7856286187759144dcc82"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserTransferRefreshPolicyTest.xml": {
+          "bytes": 1855,
+          "sha256": "a92012f93ee4122eef7fb3407546e5e2fc6a473aac5d765391cde62964176369"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.BrowserVideoThumbnailLoaderTest.xml": {
+          "bytes": 1598,
+          "sha256": "c375d0f6eab1afebdcbee896a25e0a0aca6296076f28a8dd8fed5ee92c31fc01"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserArchiveConflictTest.xml": {
+          "bytes": 6542,
+          "sha256": "bbf8526372eca0e5bb4be5a2354dec6468b561cc687d8bb971adf6d0178bd5d5"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest.xml": {
+          "bytes": 5633,
+          "sha256": "e8dbff7420d43ebf23e8df319890079a9521282d9ca82782dd759ff7d1434890"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest.xml": {
+          "bytes": 770,
+          "sha256": "4ccadb79b94c22fa8a5b4dc0ac840eb4daf5a22487f237377d5180033e793473"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserFolderCountWiringTest.xml": {
+          "bytes": 651,
+          "sha256": "268d64a86f21902efb9f8a1a7d873cc5160d3d1aef61e8fca1726ed5f9f28f21"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserRefreshWiringTest.xml": {
+          "bytes": 1863,
+          "sha256": "91834115ba6bb153ceac22f9ca7a80524570378971bc648ffbbb311b492851cf"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.FileBrowserSha256WiringTest.xml": {
+          "bytes": 619,
+          "sha256": "d1a64fa5efeef2b586294e0a54fd2e47f60e024783f22ef8b88af6340c3d0b69"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.SearchFilterTest.xml": {
+          "bytes": 835,
+          "sha256": "edf3164227e525de13e4fa3840cb911a9e71f85d831bb3f3113853dc86f221f1"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.SelectionTrackerTest.xml": {
+          "bytes": 1009,
+          "sha256": "6536ef8613bbb969f4059f79facaa539a3c735459ffbb904ae95efa89a69eb28"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.browser.SortManagerTest.xml": {
+          "bytes": 824,
+          "sha256": "ea529833dd539078f66faa5002576e99dfac0734d0432c7175ee4161ed759d5d"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.data.CredentialMigrationTest.xml": {
+          "bytes": 750,
+          "sha256": "5ff0a3edc5eb15107854a1704efd2980d1efbc68a8f0242e3f286427fbe6c847"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.data.RecentPlaybackRecorderTest.xml": {
+          "bytes": 1224,
+          "sha256": "8752b30c26039d552bade1ee52e4201413a4bfe8fa57f5e1367d7a08daf3d518"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.data.dao.ManualRecentDaoTest.xml": {
+          "bytes": 1124,
+          "sha256": "1d5cdea24d889075b538a25f0a2a8b3d32e4d0c1b46d12f628513b2a14142a21"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.diagnostics.DiagnosticSnapshotTest.xml": {
+          "bytes": 1057,
+          "sha256": "fb818b6b1b1c14f7384275ba0af48e6d5111dbe2fa324d8726d41adbd99b5641"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudControllerFallbackTest.xml": {
+          "bytes": 3206,
+          "sha256": "2db501cf576dec0ff056440fdbd2ec4707c9274d050cc95f56a499c2efd0b582"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest.xml": {
+          "bytes": 613,
+          "sha256": "9b418f8226eceff592ee667b33045da64ac81e9925d2bf3fb2937782f6525586"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.diagnostics.MediaInfoSectionBuilderTest.xml": {
+          "bytes": 1199,
+          "sha256": "380a3df03a876bac09704e00cace9c09fa825cd7346a3201d2a7c0b5c62a3b1b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.ConflictResolverTest.xml": {
+          "bytes": 2353,
+          "sha256": "d31459c251ff3e5f2702d676919f44dc8a9936c5c1f014b7f303e68ffa69a723"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileCopyResultTest.xml": {
+          "bytes": 607,
+          "sha256": "40563a23a738a7e6bbd141a36acd2d16385f715e005ce96366c63cdca66b63bc"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileOperationManagerArchiveTest.xml": {
+          "bytes": 3495,
+          "sha256": "8f672871e797b5e195e7f83ca583be8ae24a2853209f173454881f131e308e8e"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileOperationManagerTest.xml": {
+          "bytes": 5945,
+          "sha256": "109ce75c51d2a16024300de6ee24e87a01b4515eb70b29a529ea5f408c291a98"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileOperationServiceWiringTest.xml": {
+          "bytes": 657,
+          "sha256": "3391874820867ce624b9f34a637aa967974bc791ea2efc5b305fb6372fa02af9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.FileOperationTaskTest.xml": {
+          "bytes": 2428,
+          "sha256": "e1b7f5c3ffa1c985d949eb2442b85684be7ce3c9baf62d39dd8145cdfbf85370"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.TransferListAdapterTest.xml": {
+          "bytes": 4980,
+          "sha256": "76d2641bc0ed0d23b74284eaeebd1d2d93d95b77105f145d5d284e7f9320bcbb"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.TransferRefreshGateTest.xml": {
+          "bytes": 924,
+          "sha256": "3d8da1b0bc4fb8692aa29ce5f3d5fa676c32ab2a4f92926848dfb17f14cffde6"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.fileoperation.TransferRefreshWiringTest.xml": {
+          "bytes": 508,
+          "sha256": "ab2179f8841f3011b8b85de93d9f3bcdfc271dcbef8c27a4b2f4926b18b706e9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.home.HomeLocalLaunchBehaviorTest.xml": {
+          "bytes": 1276,
+          "sha256": "c6591c0d60c565f55e26a71d4f0aad098b17bcb5f3e8e2b90c69dd31c95f361b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.ActivityUiGateTest.xml": {
+          "bytes": 1095,
+          "sha256": "9a5af00ab7cdf51487e81c2f8309753ded058d25b2405d7f98953b2cf229b5a6"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.ActivityUiWiringTest.xml": {
+          "bytes": 3091,
+          "sha256": "4627278715b1bbdb4a816c5218f6eaa134fb6035748cd2285bb92416108113f9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.AspectOptionsTest.xml": {
+          "bytes": 961,
+          "sha256": "6f1c1fe3cf2c727f2ee4c9c2ac140d7e7c18bff0435a52758f900ea9c6c3a36f"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.AudioTrackPanelPrototypeTest.xml": {
+          "bytes": 1225,
+          "sha256": "bb6940853f348445083ead6be767b1fe9181590f3ed9cb3ed49e8cc800197aac"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.BrowserPlaybackIntentWiringTest.xml": {
+          "bytes": 1328,
+          "sha256": "a4f316d640be048fcac1571f9741515ea550ed07d9f2cfe55b14547da4eb5717"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.BrowserReturnPolicyTest.xml": {
+          "bytes": 731,
+          "sha256": "e98dbe7030414610666a85076188e4b93859dbb5e291d29f206edef373405eb1"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.BrowserReturnWiringTest.xml": {
+          "bytes": 776,
+          "sha256": "311e6ec5725d151821a64dbf059f1cadc5de3db9860b712214143a7947684416"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.CurrentMediaDeleteCoordinatorTest.xml": {
+          "bytes": 2116,
+          "sha256": "ed7c2d7d7458074406d33ddaf2b3a863370b074c2cf946039cca3dcd4fb53299"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.CurrentMediaDeleteWiringTest.xml": {
+          "bytes": 806,
+          "sha256": "fae70710d51cc299661c1b23cbbf52e207fff8560ec56245c0750400b1ef2f55"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest.xml": {
+          "bytes": 771,
+          "sha256": "7223e842e471e1590f482de631153545424a53ab3ee2a51db6434e8545f50361"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.DecodeModePanelTokenTest.xml": {
+          "bytes": 704,
+          "sha256": "2c387dbbbd1eba2c90a497ff7ab6662de9c6d247ad917a93b452e5469df0fe94"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.ExternalSubtitleMatcherTest.xml": {
+          "bytes": 2678,
+          "sha256": "12a3784e70b99ae0779b5ace863fc4ec543c14f138773fb74f60d2685e9f2d17"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.FavoriteControllerConcurrencyTest.xml": {
+          "bytes": 477,
+          "sha256": "21021ebda25b2740be8a8efe7573c0e48d3411f847214e51eaab2720ae482498"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.FavoriteControllerTest.xml": {
+          "bytes": 1077,
+          "sha256": "1fd5d2f75c7ef3d12c5856694ab806119f10bdb334d5ae94f0fea36d72880523"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.GestureZoneTest.xml": {
+          "bytes": 409,
+          "sha256": "2fb8de43466b4591c9d6797e4ac05fb15d932c0ea6de182a6fa81486991d08e9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.MPVActivityHomeLaunchBehaviorTest.xml": {
+          "bytes": 999,
+          "sha256": "9bb4d80c87ecba223f3d42548460199adddd561344f6dce3aaa061e8e531f1db"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest.xml": {
+          "bytes": 3892,
+          "sha256": "ea3a618de3507921dbf259496b2f405619f01d869e18743a4c515172460c903a"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PendingPlaylistStartControllerTest.xml": {
+          "bytes": 1398,
+          "sha256": "7a5326383e7985893ca716406ac7d8695c52e500d2cf32cbe65ee93167845904"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PendingTrackPreferenceAddTest.xml": {
+          "bytes": 755,
+          "sha256": "86e963a023011a455e2f2529ec1631980a8c26c25f61e35bb42fc5f9bcfb76c9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackCheckpointControllerTest.xml": {
+          "bytes": 1161,
+          "sha256": "752229d55da023bafef8d8e647042308e745fc28dd9a4fe2cb1f87c8ec15f8cf"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackHistoryWiringTest.xml": {
+          "bytes": 1069,
+          "sha256": "69cdb99032844f7fcd98feb1cc9ee81e9aa53390ce07a67adad35cf789674864"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackOriginTest.xml": {
+          "bytes": 1318,
+          "sha256": "3d5271aa01f6200f58f0531fac360b6b2dddd4b41f61714eb34d01239a108d2a"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackResumePolicyTest.xml": {
+          "bytes": 936,
+          "sha256": "8224af4c9e449df36e3dd73602eaf62e728ecb9f7a2819244274085ab45c616b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackTimingPolicyTest.xml": {
+          "bytes": 1952,
+          "sha256": "c8d46f87a8852b1612bfd8e398c5235692e539cfd972e2eb9b4dfe1cc792b0b7"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaybackTimingWiringTest.xml": {
+          "bytes": 477,
+          "sha256": "753ab4143bbd1e2434eead29c083c3093a0821f9d1587ef8662f5117e6d5ab97"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlayerControlLayoutTest.xml": {
+          "bytes": 4903,
+          "sha256": "85d5c9f9c86ae88cb39814ae7ec7d6a890aee1a2a6c174cabfcdef30966f6c3c"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlayerControlTouchRoutingTest.xml": {
+          "bytes": 4460,
+          "sha256": "04cdc63797be059928e4cca3c0ae2f26f0e4aedec0e745b7fcdab7798844a253"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlayerDeleteWiringTest.xml": {
+          "bytes": 3749,
+          "sha256": "06a24446b93255d9a8ef085d1faf28119f1147daf07d23f35e57c8391903b0a7"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlayerPanelIndigoTokenTest.xml": {
+          "bytes": 726,
+          "sha256": "ef8d52abcb8b4b4b78b1d95c3b6651f75c94792bfc9f9d6d4c563a3fc9c5f569"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaylistDialogIsolationWiringTest.xml": {
+          "bytes": 492,
+          "sha256": "e51cb747c7848337331246231ec7dde5ce51e0b61a4586b1e8ee229cb333ac3d"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.PlaylistNavigationControllerTest.xml": {
+          "bytes": 636,
+          "sha256": "4415507626075d2770e8f9b1af4006215d1258ee00e1c864f753b5cd11591e6d"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.SeekControllerTest.xml": {
+          "bytes": 811,
+          "sha256": "f0a2b88a56ccab99cfbb7a795e9e8b0bdaf7ba00d1f09ed5679eb00d1f0ac022"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.SpeedPresetsTest.xml": {
+          "bytes": 748,
+          "sha256": "a1cca7c2b4d83de8bd595034ae994cd6366ecd69dea2ea20d870051ba7e0b3c8"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.SubtitleOptionsTest.xml": {
+          "bytes": 519,
+          "sha256": "952b319fe5c452d505044ea33f31bc5481ba2c276f3e2982c30f052974134733"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.SubtitlePanelPrototypeTest.xml": {
+          "bytes": 940,
+          "sha256": "a699d82394a2ac601c7272105bc6bd93617bfd6e32c96b372135870fd2f60b8e"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TouchGesturesTest.xml": {
+          "bytes": 2118,
+          "sha256": "378b51902ddfc2460e7e8c5da8fb2f1c9e5245af02a878f9f474e6df8003dade"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceApplierTest.xml": {
+          "bytes": 3296,
+          "sha256": "db1814d16709a54f7d469824a7a82b508c9f34ed81ed5a2f1c3de3a601d42961"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceFlowTest.xml": {
+          "bytes": 484,
+          "sha256": "6c021b563bfc692c19af6bfdaabc8ac7db2f0e0d5457f8eac9302f34ba948738"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceSessionGateTest.xml": {
+          "bytes": 594,
+          "sha256": "742de9a9f1b1c0b1acce67b2227d891c939e95923fbb237df201b5a90d0de7e4"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceStoreTest.xml": {
+          "bytes": 3028,
+          "sha256": "a4fb7d9610e904711780bde9efaa5648999f0ab7e353cd32512881b20bc04dd0"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackPreferenceWiringTest.xml": {
+          "bytes": 1415,
+          "sha256": "cd33125cae3f949ffff4153eb259a780606c00591d8a8624e798a7ccc4c5ed10"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.player.TrackRowExternalTest.xml": {
+          "bytes": 539,
+          "sha256": "b0dfb59e8dd24c03b5beabfacf004819bc036f5b01695d768f5923c0b1e25419"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.security.SecureWindowLeaseTest.xml": {
+          "bytes": 605,
+          "sha256": "fe60990180269fa19ce64a7dd3a70e5e18e3fbcc05d706e8740c6465bc2224b4"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest.xml": {
+          "bytes": 741,
+          "sha256": "c90e796e1d08ac430af52e0fbb7c97612f02d8eb855f64178093cf2c18a83be5"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.settings.DecodeModeTest.xml": {
+          "bytes": 1029,
+          "sha256": "8056ad8acddd48b9382a6b2c16f6a8bb675e7fcdb8f946b4c787cea52b5c4d54"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.settings.PathRedactorTest.xml": {
+          "bytes": 859,
+          "sha256": "c8944d696d5be20cb1cc62676f1486314e54070612017280986175128fc68cec"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.settings.SmbRootOrderTest.xml": {
+          "bytes": 418,
+          "sha256": "e6f258a2f69c66a01b32991c311f22f77daa60c8564ca417bc8d682dbc45020b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbConfigWiringTest.xml": {
+          "bytes": 770,
+          "sha256": "7f0a646211d14ee434d0a24a66327e02b7de3e8f6874d8c385da9a691658c2f9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest.xml": {
+          "bytes": 777,
+          "sha256": "d76f6989dc5e3c64c64341348d2cd3578e55c9f5cd244fcf8427d47860b48dcd"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbEntryTypeClassifierTest.xml": {
+          "bytes": 979,
+          "sha256": "65eaae07e103e9538b49700ff969e7dbd8af7ccec966b4c1a6e9c78ee78d8689"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbNativeSafetyWiringTest.xml": {
+          "bytes": 7606,
+          "sha256": "88644076ca63428c20a5811e88f44a613ca27c0d25c2e7ae4ce5ee8bfeb890f8"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbPathPolicyTest.xml": {
+          "bytes": 1181,
+          "sha256": "cd91cc367165c9ef796fb90f7505dca98a904a10486cd20c00a58967d6ff88d0"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRecoveryRegistryTest.xml": {
+          "bytes": 911,
+          "sha256": "214ea1bfcbf5133bbf6af7c83e5e24805ff180664689dca14823821cbb06604b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRecoveryServiceTest.xml": {
+          "bytes": 3293,
+          "sha256": "a39adc9fde49a45242d34d901dcf566e3140992ed6455a96e4bfcc0d7d33a8f5"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositoryArchiveTest.xml": {
+          "bytes": 5118,
+          "sha256": "965fb4f435aa8c4001f32603a4bb6bc02f045c5de98477198edcd7e4c8e660bf"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositoryCopyTest.xml": {
+          "bytes": 2027,
+          "sha256": "132c43c1ab24d4f0e81b605a9361fc09ff6dc31212c9065fef803cbb69509976"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositorySha256Test.xml": {
+          "bytes": 729,
+          "sha256": "f7959637212bcfa198f7aaacfe7d34360cb7e10d61304b096c1c8e0c6060a994"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositoryTest.xml": {
+          "bytes": 4217,
+          "sha256": "0986bbd8ffab9594d5cd530fb0c821bbc25afb917f034cf85c16f4596da15cf4"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest.xml": {
+          "bytes": 3199,
+          "sha256": "a3cb6ebfb0a31a53bfc574f4bd443e0f39c916deed46bf46d8fd10cd510e62ca"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbSafetySourceContractTest.xml": {
+          "bytes": 1411,
+          "sha256": "5c601459d01fd4d4f9ed4a16b58c15bc09d3c236e02a8a9b5bc4749a6113b849"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbStableErrorCodeContractTest.xml": {
+          "bytes": 470,
+          "sha256": "b54b2f2fed2886938ac2170643753ade5c1909048653a1454130db59e69e617a"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbTotalSizeCalculatorTest.xml": {
+          "bytes": 1523,
+          "sha256": "81ee61643221232e12a17bd7ea98e66acd772002e23be9e14d6f0bfc069419f9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.smb.SmbUriBuilderTest.xml": {
+          "bytes": 1362,
+          "sha256": "fcec23df6730d86e6a28385541c0c2749ac46c0629048eb976f6e884c8b610e5"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextCodecTest.xml": {
+          "bytes": 1208,
+          "sha256": "eb49adcb7df405626bae6b6c41861611e1584a18d053f023725fb4f02b178339"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextEditorWiringTest.xml": {
+          "bytes": 603,
+          "sha256": "0788b9a4c5c3eab72f978b4840736fc8510772f8ac36676343e6ad7c05405580"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextFilePolicyTest.xml": {
+          "bytes": 692,
+          "sha256": "72202929ff06788e36b308c1590648029612dc331e1a1099ccef971eb6f483b9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextNativeWireTest.xml": {
+          "bytes": 1707,
+          "sha256": "6a703bbb73555511f6ff55eabfc8a6d873901e11dc267eeadee92a3e2b973f58"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextReadOnlyChunkerTest.xml": {
+          "bytes": 592,
+          "sha256": "63365c4ffa181188f6760dc7d30466b77faaf5bd877628d855936ae1fdaeada4"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextSaveCoordinatorTest.xml": {
+          "bytes": 1317,
+          "sha256": "40b340241030ca3cfbd44cb31bc660e65a03f6804943aaa48502dfdd2ff7aebc"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.text.TextSaveOutcomeMapperTest.xml": {
+          "bytes": 903,
+          "sha256": "50e4c0a63bcb94e1b9c6e593825dc523407fbcb5b073ebe9eca8670678000113"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.FilmstripBitmapFitTest.xml": {
+          "bytes": 1375,
+          "sha256": "fcdb7509ff5b59a8eceb78538129d94784aae7ffb009cc678f069bb00f3a6fe9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.FilmstripDrawPlanTest.xml": {
+          "bytes": 587,
+          "sha256": "1df4ff98b6e03f0eb65355755df9f4f0ac9912ebb88d712e711a40acede066a0"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.FilmstripSlotGeometryTest.xml": {
+          "bytes": 1658,
+          "sha256": "ee3cd809c5268082b67ef1935328ed80bafc6bd2b3b67a651a6a534edc355f94"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.FilmstripThumbnailWorkerTest.xml": {
+          "bytes": 1729,
+          "sha256": "9cefdbbef5d9d25df167a45e0dbbfc5af319184066cd69e45f688bf34d971bd2"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.HeadlessNativeSafetyWiringTest.xml": {
+          "bytes": 1845,
+          "sha256": "a97df3ac15e73fea9554bd8b7f0049d036dfe4209136ad23c7666f22f0416139"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.IdleCurrentFrameFillSchedulerTest.xml": {
+          "bytes": 1418,
+          "sha256": "850af4b21eef7de673a70d8ce1a8c494c4bf7befc1819de216b26ba80c864279"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.MainGrabThumbnailProviderRemovedTest.xml": {
+          "bytes": 496,
+          "sha256": "8717c9c673586d4eb8f4b06135435343b2e86a52a00d23daa620cd1a869d14b3"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.MpvCommandGateGestureEpochTest.xml": {
+          "bytes": 933,
+          "sha256": "6196e70e5de01466c87daea50c5a1db15387bde9ca5994d5c1caba9cc9bb56ee"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.MpvCommandGateMediaGenerationTest.xml": {
+          "bytes": 634,
+          "sha256": "3218dea78e36444ce04e7d56164db5ff4e958313a2195b5ccb683d80d9234e33"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.PausedAdjacentFillPlannerTest.xml": {
+          "bytes": 974,
+          "sha256": "2537f9f4f056e3bd3d07369f225dd3097db01cbc636a50764046dbc50bb3529b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.PausedAdjacentFillSessionTest.xml": {
+          "bytes": 1121,
+          "sha256": "5b41d3c8682269912cde753cb1e6ae23777dd434260666d2d8325ae190a4cc2b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.PlaybackPositionCacheTest.xml": {
+          "bytes": 607,
+          "sha256": "e78ec0cdc0c023cebdec85d516b1bcdc7f50425779898439aaaadfbee2452a3d"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ScrubStateMachineTest.xml": {
+          "bytes": 895,
+          "sha256": "1e2ddc6e78bb33529a29f4f129ce42d3cd359dfb9e8b3f109c5fd4d3354111db"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ThumbnailCacheKeyTest.xml": {
+          "bytes": 826,
+          "sha256": "742acc20a7b665a1b453d35f2b21fb107f756a81a651d76cdb421c29d873a339"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ThumbnailDiskCacheTest.xml": {
+          "bytes": 565,
+          "sha256": "fb0fc378a44cf8289f4cd7325f0fa0de62c8b87ccbadff3ded7e828cd4bf0bd2"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ThumbnailMemoryCacheTest.xml": {
+          "bytes": 706,
+          "sha256": "64a0db71eac1e20f6c9ad762e4c4ff89e943688f01c1618f7d9d124580d7ca27"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.ThumbnailSlotPlannerTest.xml": {
+          "bytes": 716,
+          "sha256": "cf8bfebe8ab74b62cbab6f29e058dac76e51e0204953a7c9f669db3cad4f599c"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineControlChromeDrawTest.xml": {
+          "bytes": 854,
+          "sha256": "0789082ceebf879ee902593d16000152d086768876aa8fdd7a8bc98da22a4330"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineControllerRenderModeTest.xml": {
+          "bytes": 807,
+          "sha256": "74dc8330ce607912674f65d05fb34fe1315777ad407fd4a9809fe5309d85a16b"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineControllerScrubTest.xml": {
+          "bytes": 3090,
+          "sha256": "75844f4288de8c162125f516bceb213c37fe9c0f32ebb1d29d53eec78fe1125c"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineCoordinateModelTest.xml": {
+          "bytes": 2186,
+          "sha256": "f1eeeabc9877b121828e94d006d1ff8e1d817f6b14bf1fe8082507a47a81febd"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineDegradeTest.xml": {
+          "bytes": 712,
+          "sha256": "8a076427f5a148fb41e4a5e2edb63ea5386e46dc611f2ccc2751715aa636f32d"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineDensityQuiescenceTest.xml": {
+          "bytes": 494,
+          "sha256": "ac0d34712d84d7a120f722430f77e0610c5b379b2fd191f2cfa4b05c761918c0"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineDetailLayoutTest.xml": {
+          "bytes": 489,
+          "sha256": "1c82c6ed2a2debea745fa776d6efb36fc1722eefd3595d236bed60114b55a6e1"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineGestureLockTest.xml": {
+          "bytes": 665,
+          "sha256": "34478a6be50d64aa4a4af5122b070f63290b323525c147ef4390303633dcd4b2"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineIdleThumbnailFillTest.xml": {
+          "bytes": 2328,
+          "sha256": "62410167997521e132e7d6f1b29bd2408c78987c9eb96f2ce283c7848c952903"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineMetricRegistryTest.xml": {
+          "bytes": 890,
+          "sha256": "2d4a84ac2150ebcaa385110ed7597d86fbf0e7c1715d9cb64f14ef9528553f9e"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineMetricsTest.xml": {
+          "bytes": 2469,
+          "sha256": "8c5c14a4740fa2f01c32087e57e85bfd44e7f3c3e70459916a400159dc85f4a1"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePausedAdjacentFillTest.xml": {
+          "bytes": 1820,
+          "sha256": "49bb847b96231d881978f7fb8833bf5962098e0e68ba39e9914cd763a96d0107"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePausedCacheFillTest.xml": {
+          "bytes": 2364,
+          "sha256": "f95d59de3f6864bac4f831da44a9b562754e07aa52d18e3b80873c4275eca351"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePinchZoomZeroSideEffectTest.xml": {
+          "bytes": 1450,
+          "sha256": "d107569b49e044a992947f688729319ac1fc7006718dff1828c9a4d39dcc8242"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePlaybackPerfTest.xml": {
+          "bytes": 1288,
+          "sha256": "f00bfbfbaa430013bc602aa726fc06416d9ecdf83685a6a1e832188c65435547"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePlayingLookaheadFillTest.xml": {
+          "bytes": 1399,
+          "sha256": "5952e43010d0f709d4cf340dd826935e5160aed27d2369c7be7f678c469911f0"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelinePlayingPathZeroSideEffectTest.xml": {
+          "bytes": 484,
+          "sha256": "f5519df9294f042935b213510512a1f27770680d13b213246c8777bbe840e981"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineProvisionalFrameIndexTest.xml": {
+          "bytes": 777,
+          "sha256": "ba670e08cfd84db39126a2066a4943c5dd79053e4df24183694abad862e31353"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineReleaseSafetyWiringTest.xml": {
+          "bytes": 911,
+          "sha256": "15ec4fd7721d090ff45aa628975f942cc9fc1052468e7d199c88a99a47dc39b9"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineRenderModeTest.xml": {
+          "bytes": 997,
+          "sha256": "48d4c3515fbeffd4828afbf1149548e4fdc6194370af9526374bdf2aab3c36e6"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineSeekCoordinatorTest.xml": {
+          "bytes": 2197,
+          "sha256": "2e6ae56cb22f3c3f86f1b81aed080c1a3eb324cc432dc86b43c85685494ccb85"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineStripViewRenderModeTest.xml": {
+          "bytes": 1238,
+          "sha256": "21abd76a50c7fa54d53af30ef4e4214092d5205b45e3ba4771f2ad4f29599555"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineStripViewZoomHotPathTest.xml": {
+          "bytes": 2212,
+          "sha256": "f74dc82da1f49d526160dc895d88a3dac6d9049ada5bd56dbf72a8c04670e858"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineSurfaceIsolationTest.xml": {
+          "bytes": 1565,
+          "sha256": "1b1c7a8824f75d5b22d6472dc44e93e3bfc86a449e6f8c3b2ddceb61cff9e7cd"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineThumbSafeFillGateTest.xml": {
+          "bytes": 908,
+          "sha256": "23f3e835b5f20c1b260828d058e19044ff07bc21ec49e20b6749bd419efa33b0"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineThumbnailKeysTest.xml": {
+          "bytes": 725,
+          "sha256": "8dc1324cafbe330bd3675c8eb693d23f65e32cb10d7a184dfb512e7789be3e89"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineTraceTest.xml": {
+          "bytes": 448,
+          "sha256": "27dea3aa0f47af0f13d158fae2d49849aa3a3468874eabade8f292ea6b49adfb"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineUiFrameCoalescerTest.xml": {
+          "bytes": 596,
+          "sha256": "a658e48273f92a4f4d0a084c3c2c00207a9ddae879400803131df57ff1e35aa5"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.timeline.TimelineZoomFrameCoordinatorTest.xml": {
+          "bytes": 731,
+          "sha256": "0da9d218c3e78dbd265e26467ae7ac28c34d42a70ac6f983610dcd8ec96bc5b1"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.trash.RecycleBinManagerTest.xml": {
+          "bytes": 1308,
+          "sha256": "b293fb650b7b95523a979d66d4a3a41670aeace5860202c6e13ce7dc04ad895a"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest.xml": {
+          "bytes": 846,
+          "sha256": "260f384bb9ff929131fdccc159c3ae5a76da70fe55102dca136f6e95ada0989d"
+        },
+        "unit-retry/gradle-build/app/test-results/testDefaultQaUnitTest/TEST-is.xyz.mpv.trash.RecycleBinTransactionTest.xml": {
+          "bytes": 1819,
+          "sha256": "f88ae73fea0e05d630f0b2208440825029408ec6072d00ec90be20f9cbb5947a"
+        },
+        "unit-retry/gradle-unit-tests.log": {
+          "bytes": 31034,
+          "sha256": "104fea8dc08f72c92df6932e795494fc1b7458c1ea5661010eee360ba9972422"
+        }
+      },
+      "sha256": "528a44d42c092533f38419072ce952d4af4d062713a75f5434050c562743ba41"
+    }
+  ],
+  "batch": "redroid-player-pr33-stage01-rebuild-39cd0c36",
+  "buildInputs": "evidence/build-inputs.json",
+  "previousBuildCommit": "9d27bbe1ecccb422ea319cd61e672fef088d238a",
+  "roles": {
+    "Candidate": {
+      "nativeOutput": "Candidate/jni-libs",
+      "outputs": [
+        {
+          "apk": "Candidate/gradle-build/app/outputs/apk/default/debug/app-default-universal-debug.apk",
+          "bytes": 44849581,
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": true,
+            "instrumentation": [],
+            "versionCode": 8050,
+            "versionName": "2026-11-06"
+          },
+          "metadata": "Candidate/gradle-build/app/outputs/apk/default/debug/output-metadata.json",
+          "outputType": "UNIVERSAL",
+          "receipt": "Candidate/app-default-universal-debug.receipt.json",
+          "receiptSha256": "b04470d769b636c737d14e480166cb0ad1f6fa454a556db7f8979bfed3871f67",
+          "sha256": "34bfd9619d51e22a532e97548c5fab270d645895826ff6c49ee35139b7f943dd",
+          "signature": {
+            "certificateSha256": "c51cc33f07f432a57d5708a7eefcf2a750757b91105aaa198f2334f0c2b60918",
+            "mode": "test"
+          }
+        },
+        {
+          "apk": "Candidate/gradle-build/app/outputs/apk/default/debug/app-default-x86_64-debug.apk",
+          "bytes": 44849586,
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": true,
+            "instrumentation": [],
+            "versionCode": 4050,
+            "versionName": "2026-11-06"
+          },
+          "metadata": "Candidate/gradle-build/app/outputs/apk/default/debug/output-metadata.json",
+          "outputType": "ONE_OF_MANY",
+          "receipt": "Candidate/app-default-x86_64-debug.receipt.json",
+          "receiptSha256": "9ea55f781fb6775367a4b60f84489026db53db6258fdb8e41887cfd21ce80bca",
+          "sha256": "d8a32959d5361a727f346d5dc50b9743abd554e34294f0c20e7bca8123dfcd79",
+          "signature": {
+            "certificateSha256": "c51cc33f07f432a57d5708a7eefcf2a750757b91105aaa198f2334f0c2b60918",
+            "mode": "test"
+          }
+        }
+      ],
+      "packageResults": "Candidate/package-results.json",
+      "signerSha256": "c51cc33f07f432a57d5708a7eefcf2a750757b91105aaa198f2334f0c2b60918"
+    },
+    "QaSeam": {
+      "androidTest": {
+        "apk": "QaSeam/gradle-build/app/outputs/apk/androidTest/default/qa/app-default-qa-androidTest.apk",
+        "bytes": 497331,
+        "manifest": {
+          "abis": [],
+          "applicationId": "is.xyz.mpv.test",
+          "debuggable": true,
+          "instrumentation": [
+            {
+              "runner": "androidx.test.runner.AndroidJUnitRunner",
+              "target": "is.xyz.mpv"
+            },
+            {
+              "runner": "is.xyz.mpv.archive.R1RetainedReadOnlyInstrumentation",
+              "target": "is.xyz.mpv"
+            }
+          ],
+          "versionCode": null,
+          "versionName": ""
+        },
+        "metadata": "QaSeam/gradle-build/app/outputs/apk/androidTest/default/qa/output-metadata.json",
+        "sha256": "ffb67f412d50474082bc3dac47ae3f751106d199dc1927d90daacadd7032d019",
+        "signature": {
+          "certificateSha256": "fd1042ee811bc7ece0ce2f4ffb9d5dad0fff4a0763864393a0f945bcb7a1e05c",
+          "mode": "test"
+        }
+      },
+      "nativeOutput": "QaSeam/jni-libs",
+      "outputs": [
+        {
+          "apk": "QaSeam/gradle-build/app/outputs/apk/default/qa/app-default-universal-qa.apk",
+          "bytes": 44852839,
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": true,
+            "instrumentation": [],
+            "versionCode": 8050,
+            "versionName": "2026-11-06"
+          },
+          "metadata": "QaSeam/gradle-build/app/outputs/apk/default/qa/output-metadata.json",
+          "outputType": "UNIVERSAL",
+          "receipt": "QaSeam/app-default-universal-qa.receipt.json",
+          "receiptSha256": "670ea31cfbf2f17b5ebc83f6414263d3503044b655533c8824b23979874ccf64",
+          "sha256": "8d96746b5433bdb3b1f05a87213ed0c303302ca844e263fbf005b8eef8ab1e85",
+          "signature": {
+            "certificateSha256": "fd1042ee811bc7ece0ce2f4ffb9d5dad0fff4a0763864393a0f945bcb7a1e05c",
+            "mode": "test"
+          }
+        },
+        {
+          "apk": "QaSeam/gradle-build/app/outputs/apk/default/qa/app-default-x86_64-qa.apk",
+          "bytes": 44852836,
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": true,
+            "instrumentation": [],
+            "versionCode": 4050,
+            "versionName": "2026-11-06"
+          },
+          "metadata": "QaSeam/gradle-build/app/outputs/apk/default/qa/output-metadata.json",
+          "outputType": "ONE_OF_MANY",
+          "receipt": "QaSeam/app-default-x86_64-qa.receipt.json",
+          "receiptSha256": "2f71d683944fdbf750425f8ba66890ca9620878cc3d93ea0c3f297d5f441d0b2",
+          "sha256": "b5ceddde79855c9a88ae73a7a2b718d0703dc1cefb39df4070bd1f0a85ab3e6b",
+          "signature": {
+            "certificateSha256": "fd1042ee811bc7ece0ce2f4ffb9d5dad0fff4a0763864393a0f945bcb7a1e05c",
+            "mode": "test"
+          }
+        }
+      ],
+      "packageResults": "QaSeam/package-results.json",
+      "signerSha256": "fd1042ee811bc7ece0ce2f4ffb9d5dad0fff4a0763864393a0f945bcb7a1e05c"
+    },
+    "ReleaseCheck": {
+      "nativeOutput": "ReleaseCheck/jni-libs",
+      "outputs": [
+        {
+          "apk": "ReleaseCheck/gradle-build/app/outputs/apk/default/release/app-default-universal-release-unsigned.apk",
+          "bytes": 39376491,
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": false,
+            "instrumentation": [],
+            "versionCode": 8050,
+            "versionName": "2026-11-06"
+          },
+          "metadata": "ReleaseCheck/gradle-build/app/outputs/apk/default/release/output-metadata.json",
+          "outputType": "UNIVERSAL",
+          "receipt": "ReleaseCheck/app-default-universal-release-unsigned.receipt.json",
+          "receiptSha256": "5f236b71e3a2169b73519a1745a92cab2f6a38b90c07c89bd6a65c14c71dcb6f",
+          "sha256": "e06b908e524aa39fba1d26bc06205187d2e842d630829539124b708133a6899c",
+          "signature": {
+            "certificateSha256": null,
+            "mode": "unsigned"
+          }
+        },
+        {
+          "apk": "ReleaseCheck/gradle-build/app/outputs/apk/default/release/app-default-x86_64-release-unsigned.apk",
+          "bytes": 39376487,
+          "manifest": {
+            "abis": [
+              "x86_64"
+            ],
+            "applicationId": "is.xyz.mpv",
+            "debuggable": false,
+            "instrumentation": [],
+            "versionCode": 4050,
+            "versionName": "2026-11-06"
+          },
+          "metadata": "ReleaseCheck/gradle-build/app/outputs/apk/default/release/output-metadata.json",
+          "outputType": "ONE_OF_MANY",
+          "receipt": "ReleaseCheck/app-default-x86_64-release-unsigned.receipt.json",
+          "receiptSha256": "147cec1ff54d77f6bffb1271efb236550c3a5025ac2e9a5b7d9cc58bf0ce8111",
+          "sha256": "49b3289e15374a8cadae2581f63f657f12999e3bc7184b1bd0255e610df8de68",
+          "signature": {
+            "certificateSha256": null,
+            "mode": "unsigned"
+          }
+        }
+      ],
+      "packageResults": "ReleaseCheck/package-results.json",
+      "signerSha256": null
+    }
+  },
+  "schemaVersion": 1,
+  "source": {
+    "commit": "39cd0c36e0a804742b695a5e473915d48212c853",
+    "contractSha256": "e6ecb08a79086da1fbbd93b24c168c5e241e0f104e4bedaa33feb49cdba29d62",
+    "tree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+    "verifierSha256": "2db207ff77f1101cc9033b9c3421582929c9544dbb339f34ccb9d507e35b37aa"
+  }
+}
