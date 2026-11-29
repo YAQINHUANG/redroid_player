@@ -807,6 +807,128 @@ class MPVActivityHomeLaunchBehaviorTest {
         }
     }
 
+    @Test fun anUnshownAppendFailureSurvivesActivityRecreation() {
+        verifyAppendFailureAcrossRecreation(beforeSave = 1, afterSave = 0)
+    }
+
+    @Test fun multipleAppendFailuresIncludeRejectionsAfterTheSavedCheckpoint() {
+        verifyAppendFailureAcrossRecreation(beforeSave = 1, afterSave = 2)
+    }
+
+    @Test fun anEmptyCheckpointStillAcceptsALaterFailureBeforeDestroy() {
+        verifyAppendFailureAcrossRecreation(beforeSave = 0, afterSave = 1)
+    }
+
+    private fun verifyAppendFailureAcrossRecreation(beforeSave: Int, afterSave: Int) {
+        val checkpoint = Bundle()
+        val current = Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/recreation-A.mkv"))
+        val before = ShadowToast.shownToastCount()
+        val oldOwner = PlayerFixture().use { old ->
+            old.submitFailureRequest(current)
+            old.startEntry()
+            old.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
+            old.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            old.pump()
+            HomeLaunchMpvShadow.queue.add("/synthetic/recreation-A.mkv")
+            old.h.set("playerReady", true)
+            repeat(beforeSave) { old.rejectAppend() }
+            old.attachFragmentHost()
+            old.h.call("onSaveInstanceState", checkpoint)
+            assertEquals("/synthetic/recreation-A.mkv", checkpoint.getString("playback_item"))
+            assertFalse(checkpoint.toString().contains("private-append-B"))
+            repeat(afterSave) { old.rejectAppend() }
+            assertEquals(before, ShadowToast.shownToastCount())
+            assertFalse(HomeLaunchMpvShadow.paused)
+            old.h.call("onDestroy")
+            old.instanceOwnerId
+        }
+        HomeLaunchMpvShadow.queue.clear()
+
+        val afterConsumption = Bundle()
+        PlayerFixture().use { rebuilt ->
+            rebuilt.h.activity.intent = current
+            rebuilt.stageSavedQueue(checkpoint)
+            rebuilt.shutdown(oldOwner)
+            rebuilt.pump()
+            assertFalse(rebuilt.h.activity.isFinishing)
+            rebuilt.attachSurfaceAndConsume()
+            assertEquals(listOf("/synthetic/recreation-A.mkv"), HomeLaunchMpvShadow.queue)
+            rebuilt.startEntry()
+            rebuilt.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
+            rebuilt.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            rebuilt.attachFragmentHost()
+            rebuilt.h.call("onResume")
+            assertEquals("Each rejected append must be offered after recreation",
+                before + beforeSave + afterSave, ShadowToast.shownToastCount())
+            assertEquals(rebuilt.h.activity.getString(R.string.playback_append_failed), ShadowToast.getTextOfLatestToast())
+            rebuilt.h.call("onSaveInstanceState", afterConsumption)
+            rebuilt.h.call("onDestroy")
+        }
+        HomeLaunchMpvShadow.queue.clear()
+
+        PlayerFixture().use { rebuilt ->
+            rebuilt.h.activity.intent = current
+            // Exercise reuse of a prior checkpoint as well as a fresh save after consumption.
+            rebuilt.stageSavedQueue(if (afterSave > 0) checkpoint else afterConsumption)
+            rebuilt.attachSurfaceAndConsume()
+            rebuilt.startEntry()
+            rebuilt.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
+            rebuilt.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            rebuilt.attachFragmentHost()
+            rebuilt.h.call("onResume")
+            assertEquals(before + beforeSave + afterSave, ShadowToast.shownToastCount())
+            assertFalse(HomeLaunchMpvShadow.paused)
+            assertEquals(current.data, rebuilt.h.activity.intent.data)
+            rebuilt.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_EOF)
+            rebuilt.shutdown()
+            rebuilt.pump()
+            val result = shadowOf(rebuilt.h.activity)
+            assertEquals(Activity.RESULT_OK, result.resultCode)
+            assertEquals(MPVLib.MpvEvent.MPV_END_FILE_REASON_EOF, result.resultIntent.getIntExtra("mpv_end_file_reason", -1))
+            assertFalse(result.resultIntent.hasExtra(MPVActivity.EXTRA_MEDIA_DELETED))
+        }
+    }
+
+    @Test fun aNaturalQueueAdvanceKeepsTheTaskFailurePending() {
+        PlayerFixture().use { player ->
+            player.submitFailureRequest(Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/session-A.mkv")))
+            player.startEntry()
+            player.rejectAppend()
+            val before = ShadowToast.shownToastCount()
+            val next = Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/queued-C.mkv"))
+            player.accept(next)
+            player.startEntry()
+            player.pump()
+            assertEquals(next.data, player.h.activity.intent.data)
+            player.attachFragmentHost()
+            player.h.call("onResume")
+            assertEquals(before + 1, ShadowToast.shownToastCount())
+            player.h.call("onResume")
+            assertEquals(before + 1, ShadowToast.shownToastCount())
+        }
+    }
+
+    @Test fun explicitNewPlaybackDoesNotInheritThePendingAppendFailure() {
+        val home = Robolectric.buildActivity(HomeActivity::class.java).create().start().resume()
+        try {
+            PlayerFixture().use { player ->
+                player.submitFailureRequest(Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/session-A.mkv")))
+                player.startEntry()
+                player.rejectAppend()
+                val before = ShadowToast.shownToastCount()
+                val next = startFromHome(home.get(), "explicit-new-session")
+                player.submitFailureRequest(next)
+                player.startEntry()
+                player.attachFragmentHost()
+                player.h.call("onResume")
+                assertEquals(next.data, player.h.activity.intent.data)
+                assertEquals(before, ShadowToast.shownToastCount())
+            }
+        } finally {
+            home.pause().stop().destroy()
+        }
+    }
+
     @Test fun confirmedDeletionFollowsItsRequestAcrossContinuationAndReplacement() {
         for (deleteInNewRequest in listOf(false, true)) {
             for (sameUri in listOf(false, true)) {
@@ -995,8 +1117,17 @@ class MPVActivityHomeLaunchBehaviorTest {
 
         fun stageSavedQueue(state: Bundle) {
             val pending = checkNotNull(h.call("readSavedPlayback", state))
-            h.call("selectPlaybackRequest", ReflectionHelpers.getField<Any>(pending, "owner"))
+            h.call("selectPlaybackRequest", ReflectionHelpers.getField<Any>(pending, "owner"), state)
             h.set("pendingPlayback", pending)
+        }
+
+        fun rejectAppend() {
+            val accepted = HomeLaunchMpvShadow.loadReceipts.size
+            HomeLaunchMpvShadow.rejectNextLoad = true
+            accept(Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/private-append-B.mkv")))
+            assertTrue(listOf("loadfile", "/synthetic/private-append-B.mkv", "append") in HomeLaunchMpvShadow.events)
+            assertEquals(accepted, HomeLaunchMpvShadow.loadReceipts.size)
+            assertFalse(HomeLaunchMpvShadow.rejectNextLoad)
         }
 
         fun accept(intent: Intent) {

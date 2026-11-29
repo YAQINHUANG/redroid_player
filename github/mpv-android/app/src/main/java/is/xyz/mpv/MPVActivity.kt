@@ -1,5 +1,6 @@
 package `is`.xyz.mpv
 
+import `is`.xyz.mpv.player.AppendFailureInbox
 import `is`.xyz.mpv.player.DecodeModePanel
 import `is`.xyz.mpv.diagnostics.DiagnosticsHudController
 import `is`.xyz.mpv.diagnostics.MediaInfoPanel
@@ -612,7 +613,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private var didApplyStartupStats = false
     private val playbackRequests = PlaybackRequestLifecycle()
-    private var pendingAppendFailures = 0
+    private var appendFailureInbox: AppendFailureInbox? = null
 
     private data class PendingPlayback(
         val request: ParsedPlaybackRequest,
@@ -686,7 +687,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
         val pending = restored ?: PendingPlayback(playbackRequest, initial = true, intent,
             owner = newPlaybackRequest(intent, icicle))
-        selectPlaybackRequest(pending.owner)
+        selectPlaybackRequest(pending.owner, icicle.takeIf { restored != null })
         pendingPlayback = pending
         initTrackPreference()
         playerActivityOwner.acquire(activePlaybackOwnerId) {
@@ -724,6 +725,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         savePlaybackState(outState)
+        if (outState.getString(STATE_PLAYBACK_ITEM) != null) {
+            appendFailureInbox?.save()?.let { outState.putString(STATE_APPEND_FAILURE_TICKET, it) }
+        }
         playbackRequests.result()?.let { result ->
             PlaybackFailureNotice.save(result.request.notice, outState)
             outState.putBoolean(STATE_PLAYBACK_DELETED, result.deleted)
@@ -785,8 +789,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             if (state?.getBoolean(STATE_PLAYBACK_DELETED) == true) playbackRequests.recordDeletion(this)
         }
 
-    private fun selectPlaybackRequest(request: PlaybackRequestLifecycle.Request): Boolean {
+    private fun selectPlaybackRequest(
+        request: PlaybackRequestLifecycle.Request,
+        savedPlayback: Bundle? = null,
+    ): Boolean {
         if (!playbackRequests.select(request)) return false
+        appendFailureInbox = AppendFailureInbox.open(
+            taskId, activePlaybackOwnerId, savedPlayback?.getString(STATE_APPEND_FAILURE_TICKET),
+        )
         publishPlaybackRequest(request)
         return true
     }
@@ -815,6 +825,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     ) {
         // Refer to http://mpv-android.github.io/mpv-android/intent.html
         if (isFinishing || !playbackRequests.claimClose(requestResult?.request)) return
+        appendFailureInbox?.detach(finishing = true)
         val source = requestResult?.request?.source ?: intent
         val result = Intent(RESULT_INTENT)
         result.data = if (source.data?.scheme == "file") null else source.data
@@ -860,7 +871,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         activityUiGate.onDestroy()
         playbackIntent.destroy()
         playbackRequests.close()
-        pendingAppendFailures = 0
+        appendFailureInbox?.detach(isFinishing)
         playerActivityOwner.cancelWaiting(activePlaybackOwnerId)
         pendingPlayback = null
         if (ownsPlayer) {
@@ -1035,7 +1046,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (submission == PlaybackRequestLifecycle.Submission.REJECTED) {
             when {
                 failure == PlaybackFailureNotice.Phase.APPEND -> {
-                    pendingAppendFailures++
+                    appendFailureInbox?.recordRejection()
                     showPendingPlaybackFailure()
                 }
                 failure != null && playbackRequests.selected() === owner -> owner.notice?.let {
@@ -2244,6 +2255,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
         } else if (target?.origin?.kind == PlaybackOrigin.Kind.SMB && target.origin.rootId != null) {
             if (!playbackRequests.claimClose(request)) return
+            appendFailureInbox?.detach(finishing = true)
             startActivity(
                 BrowserReturnPolicy.intent(
                     this@MPVActivity,
@@ -3018,8 +3030,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun showPendingPlaybackFailure() {
         if (!activityUiGate.allowsUi() || isFinishing) return
-        val appendFailures = pendingAppendFailures
-        pendingAppendFailures = 0
+        val appendFailures = appendFailureInbox?.consume() ?: 0
         repeat(appendFailures) { showToast(getString(PlaybackFailureNotice.Phase.APPEND.messageRes)) }
         playbackRequests.selected()?.notice?.let { session ->
             PlaybackFailureNotice.consume(session) { showToast(getString(it.messageRes)) }
@@ -4844,6 +4855,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
         }
 
+        private const val STATE_APPEND_FAILURE_TICKET = "append_failure_ticket"
         private const val STATE_PLAYBACK_DELETED = "playback_request_deleted"
         private const val STATE_PLAYBACK_ITEM = "playback_item"
         private const val STATE_PLAYBACK_INDEX = "playback_index"
