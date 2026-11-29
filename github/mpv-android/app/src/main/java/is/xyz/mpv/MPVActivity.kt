@@ -612,6 +612,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private var didApplyStartupStats = false
     private val playbackRequests = PlaybackRequestLifecycle()
+    private var pendingAppendFailures = 0
 
     private data class PendingPlayback(
         val request: ParsedPlaybackRequest,
@@ -696,6 +697,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     filesDir.path,
                     cacheDir.path,
                     playlistStartIndex = pendingPlayback?.request?.playlistStartIndex,
+                    instanceOwnerId = activePlaybackOwnerId,
                 )
                 mediaSession = initMediaSession()
                 updateMediaSession()
@@ -783,9 +785,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             if (state?.getBoolean(STATE_PLAYBACK_DELETED) == true) playbackRequests.recordDeletion(this)
         }
 
-    private fun selectPlaybackRequest(request: PlaybackRequestLifecycle.Request) {
-        playbackRequests.select(request)
+    private fun selectPlaybackRequest(request: PlaybackRequestLifecycle.Request): Boolean {
+        if (!playbackRequests.select(request)) return false
         publishPlaybackRequest(request)
+        return true
     }
 
     private fun publishPlaybackRequest(request: PlaybackRequestLifecycle.Request) {
@@ -857,6 +860,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         activityUiGate.onDestroy()
         playbackIntent.destroy()
         playbackRequests.close()
+        pendingAppendFailures = 0
         playerActivityOwner.cancelWaiting(activePlaybackOwnerId)
         pendingPlayback = null
         if (ownsPlayer) {
@@ -926,30 +930,35 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         Log.v(TAG, "onNewIntent($intent)")
         super.onNewIntent(intent)
 
-        if (deleteBusy || intent == null || isFinishing) return
+        if (deleteBusy || intent == null || isFinishing || !playbackRequests.acceptsPlayback()) return
         val playbackRequest = parsePlaybackRequest(intent) ?: return
         val initial = !hasSubmittedPlayback
         val append = !intent.getBooleanExtra(EXTRA_FOREGROUND_PLAYBACK_REQUEST, false) &&
             !initial && activityUiGate.isBackground() && didResumeBackgroundPlayback && !newIntentReplace
         val request = newPlaybackRequest(intent)
-        if (!append || playbackRequests.selected() == null) {
-            selectPlaybackRequest(request)
+        val selectionChanges = !append || playbackRequests.selected() == null
+        if (selectionChanges) {
+            if (!selectPlaybackRequest(request)) return
             beginPendingPlaylistStart(null)
+            onUserPlaybackAction()
+            restoredQueueStart.set(null)
         }
-        onUserPlaybackAction()
-        restoredQueueStart.set(null)
         pendingPlayback = PendingPlayback(playbackRequest, initial, intent, request, append)
         if (!playerReady) return
         player.clearPendingPlayback()
-        invalidateMpvMediaGeneration()
-        flushHistoryCheckpoint()
+        if (selectionChanges) {
+            invalidateMpvMediaGeneration()
+            flushHistoryCheckpoint()
+        }
         consumePendingPlayback()
     }
 
     private fun consumePendingPlayback() {
         val pending = pendingPlayback ?: return
         val play = {
-            if (pendingPlayback === pending && !activityUiGate.isDestroyed() && !deleteBusy) {
+            if (pendingPlayback === pending && !activityUiGate.isDestroyed() && !deleteBusy &&
+                playbackRequests.acceptsPlayback()
+            ) {
                 pendingPlayback = null
                 submitPlayback(pending)
             }
@@ -994,7 +1003,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         val foregroundRequest = pending.intent?.getBooleanExtra(EXTRA_FOREGROUND_PLAYBACK_REQUEST, false) == true
         if (!pending.append) beginPendingPlaylistStart(playbackRequest.playlistStartIndex)
         if (pending.append) {
-            if (!loadRequestEntry(pending.owner, filepath, "append")) return
+            val appended = loadRequestEntry(
+                pending.owner, filepath, "append", failure = PlaybackFailureNotice.Phase.APPEND,
+            )
+            if (!appended) return
             showToast(getString(R.string.notice_file_appended))
             if (activityUiGate.isBackground() && didResumeBackgroundPlayback) moveTaskToBack(true)
         } else if (foregroundRequest && !pending.initial) {
@@ -1015,15 +1027,23 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun loadRequestEntry(
         owner: PlaybackRequestLifecycle.Request,
         vararg args: String,
-        reportFailure: Boolean = true,
+        failure: PlaybackFailureNotice.Phase? = PlaybackFailureNotice.Phase.OPENING,
     ): Boolean {
-        val loaded = playbackRequests.submit(owner, replacing = args.getOrNull(1) != "append") {
+        val submission = playbackRequests.submit(owner, replacing = args.getOrNull(1) != "append") {
             MPVLib.loadFileWithEntryId(args)
         }
-        if (!loaded && reportFailure && playbackRequests.selected() === owner) {
-            owner.notice?.let { PlaybackFailureNotice.post(it, PlaybackFailureNotice.Phase.OPENING, ::showPendingPlaybackFailure) }
+        if (submission == PlaybackRequestLifecycle.Submission.REJECTED) {
+            when {
+                failure == PlaybackFailureNotice.Phase.APPEND -> {
+                    pendingAppendFailures++
+                    showPendingPlaybackFailure()
+                }
+                failure != null && playbackRequests.selected() === owner -> owner.notice?.let {
+                    PlaybackFailureNotice.post(it, failure, ::showPendingPlaybackFailure)
+                }
+            }
         }
-        return loaded
+        return submission == PlaybackRequestLifecycle.Submission.ACCEPTED
     }
 
     private fun updateAudioPresence() {
@@ -1929,6 +1949,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         deleteBusy = false
         restorePlayerAfterDelete()
         if (currentFilepath == snapshot.uri) player.paused = !snapshot.wasPlaying
+        finishAfterInstanceShutdown()
         postActivityUi {
             timelineController?.setPlaybackUri(currentFilepath)
             setDeleteBusy(false)
@@ -2091,7 +2112,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         executeMpvCommand {
             try {
                 val request = deletingPlayback?.takeIf { it.operationId == effect.sessionId }?.attempt?.request
-                if (request == null || !loadRequestEntry(request, effect.snapshot.uri, "replace", reportFailure = false)) {
+                if (request == null || !loadRequestEntry(request, effect.snapshot.uri, "replace", failure = null)) {
                     eventUiHandler.post { failDeleteRecovery(effect.sessionId) }
                 }
             } catch (e: Exception) {
@@ -2163,6 +2184,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     showToast(getString(deleteRecoveryMessageRes))
                 }
                 deleteRecoveryMessageRes = R.string.player_delete_failed
+                finishAfterInstanceShutdown()
             }
         }
     }
@@ -2188,12 +2210,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
         if (isHistoryCurrent(historyGeneration)) applyHistoryResumeIfReady()
         showToast(getString(R.string.player_delete_recovery_failed))
+        finishAfterInstanceShutdown()
     }
 
     private fun completeDeleteSuccess(effect: CurrentMediaDeleteCoordinator.Effect.Success) {
         if (activityUiGate.isDestroyed()) return
         val deletion = deletingPlayback?.takeIf { it.operationId == effect.sessionId } ?: return
-        if (!activityUiGate.allowsUi()) {
+        if (!activityUiGate.allowsUi() && !playbackRequests.isInstanceShutDown()) {
             pendingDeleteSuccess = effect
             return
         }
@@ -2208,7 +2231,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             Log.e(TAG, "media deleted but recent history commit failed")
             showToast(getString(R.string.player_delete_history_failed))
         }
-        if (plan != null && plan.nextUri != null && plan.nextIndex != null) {
+        if (!playbackRequests.isInstanceShutDown() && plan != null && plan.nextUri != null && plan.nextIndex != null) {
             continueAfterDeleteSuccess(effect, plan, request)
             return
         }
@@ -2252,12 +2275,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 MPVLib.command(arrayOf("playlist-clear"))
                 MPVLib.setPropertyString("playlist-start", nextIndex.toString())
                 deleteBusy = false
-                val loaded = loadRequestEntry(request, playlistUri, "replace", reportFailure = false)
+                val loaded = loadRequestEntry(request, playlistUri, "replace", failure = null)
                 deleteCoordinator.onSuccessHandled(effect.sessionId)
                 eventUiHandler.post {
                     if (!activityUiGate.isDestroyed() && playbackRequests.selected() === request) {
                         setDeleteBusy(false)
-                        if (!loaded) finishWithResult(RESULT_OK)
+                        if (loaded) finishAfterInstanceShutdown() else finishWithResult(RESULT_OK)
                     }
                 }
             } catch (e: Exception) {
@@ -2994,7 +3017,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun showPendingPlaybackFailure() {
-        if (!activityUiGate.allowsUi()) return
+        if (!activityUiGate.allowsUi() || isFinishing) return
+        val appendFailures = pendingAppendFailures
+        pendingAppendFailures = 0
+        repeat(appendFailures) { showToast(getString(PlaybackFailureNotice.Phase.APPEND.messageRes)) }
         playbackRequests.selected()?.notice?.let { session ->
             PlaybackFailureNotice.consume(session) { showToast(getString(it.messageRes)) }
         }
@@ -4523,18 +4549,32 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         postActivityUi { eventUi(eventId) }
     }
 
+    override fun eventShutdown(instanceOwnerId: Long) {
+        if (instanceOwnerId != activePlaybackOwnerId || activityUiGate.isDestroyed() ||
+            !playbackRequests.onInstanceShutdown()
+        ) return
+
+        eventUiHandler.post {
+            if (activityUiGate.isDestroyed()) return@post
+            pendingPlayback = null
+            player.clearPendingPlayback()
+            finishAfterInstanceShutdown()
+        }
+    }
+
+    private fun finishAfterInstanceShutdown() {
+        if (activityUiGate.isDestroyed() || !playbackRequests.isInstanceShutDown()) return
+        // An in-flight delete must settle before the single shutdown can close this Activity.
+        pendingDeleteSuccess?.let { effect ->
+            pendingDeleteSuccess = null
+            completeDeleteSuccess(effect)
+            return
+        }
+        if (!deleteCoordinator.shouldHoldShutdown) finishPlayback()
+    }
+
     override fun eventPlaybackEntry(entryId: Long, eventId: Int) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
-
-        if (eventId == MpvEvent.MPV_EVENT_SHUTDOWN && !deleteCoordinator.shouldHoldShutdown) {
-            val shutdown = playbackRequests.resultOnShutdown(entryId) ?: return
-            eventUiHandler.post {
-                if (activityUiGate.isDestroyed() || pendingPlayback != null ||
-                    deleteCoordinator.shouldHoldShutdown || playbackRequests.resultOnShutdown(entryId) != shutdown
-                ) return@post
-                finishPlayback(requestResult = shutdown.result)
-            }
-        }
 
         if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART && !playbackRequests.playbackRestarted(entryId)) return
 

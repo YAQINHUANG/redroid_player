@@ -18,36 +18,40 @@ internal class PlaybackRequestLifecycle {
     data class Deletion(val operationId: Long, val attempt: Attempt)
     data class Terminal(val attempt: Attempt, val failure: PlaybackFailureNotice.Phase?)
     data class Result(val request: Request, val outcome: PlaybackOpenState.Outcome, val deleted: Boolean)
-    data class Shutdown(val attempt: Attempt, val result: Result)
+    enum class Submission { ACCEPTED, REJECTED, SKIPPED }
+
+    private enum class InstanceState { RUNNING, SHUT_DOWN, CLOSED }
 
     private val entries = mutableMapOf<Long, Request>()
     private var selected: Request? = null
     private var attempt: Attempt? = null
-    private var closed = false
+    private var instanceState = InstanceState.RUNNING
 
     @Synchronized
-    fun select(request: Request) {
+    fun select(request: Request): Boolean {
+        if (!acceptsPlayback()) return false
         selected = request
         entries.clear()
         attempt = null
+        return true
     }
 
     @Synchronized
     fun selected() = selected
 
     @Synchronized
-    fun submit(request: Request, replacing: Boolean, load: () -> Long): Boolean {
+    fun submit(request: Request, replacing: Boolean, load: () -> Long): Submission {
         // START can already be queued when loadfile returns. Publish its receipt before handling it.
-        if (closed || (replacing && selected !== request)) return false
+        if (!acceptsPlayback() || (replacing && selected !== request)) return Submission.SKIPPED
         val entryId = load()
-        if (entryId <= 0L) return false
+        if (entryId <= 0L) return Submission.REJECTED
         if (replacing) {
             entries.clear()
             attempt = null
             request.outcome = PlaybackOpenState.Outcome(played = false, endReason = null)
         }
         entries[entryId] = request
-        return true
+        return Submission.ACCEPTED
     }
 
     @Synchronized
@@ -110,24 +114,36 @@ internal class PlaybackRequestLifecycle {
     fun result(): Result? = selected?.let { Result(it, it.outcome, it.deleted) }
 
     @Synchronized
-    fun resultOnShutdown(entryId: Long): Shutdown? {
-        val last = attempt?.takeIf { it.entryId == entryId } ?: return null
-        val result = result()?.takeIf { it.request === last.request } ?: return null
-        return Shutdown(last, result)
+    fun acceptsPlayback() = instanceState == InstanceState.RUNNING
+
+    @Synchronized
+    fun isInstanceShutDown() = instanceState == InstanceState.SHUT_DOWN
+
+    /** Closes admission immediately, while the selected request remains available for the result. */
+    @Synchronized
+    fun onInstanceShutdown(): Boolean {
+        if (!acceptsPlayback()) return false
+        instanceState = InstanceState.SHUT_DOWN
+        retireEntries()
+        return true
     }
 
     @Synchronized
     fun claimClose(expected: Request?): Boolean {
-        if (closed || selected !== expected) return false
+        if (instanceState == InstanceState.CLOSED || selected !== expected) return false
         close()
         return true
     }
 
     @Synchronized
     fun close() {
-        closed = true
+        instanceState = InstanceState.CLOSED
+        retireEntries()
+        // A notice already posted for this request can still reach its launcher during teardown.
+    }
+
+    private fun retireEntries() {
         entries.clear()
         attempt = null
-        // A notice already posted for this request can still reach its launcher during teardown.
     }
 }

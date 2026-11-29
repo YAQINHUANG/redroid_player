@@ -15,7 +15,7 @@ class BrowserPlaybackIntentWiringTest {
     fun `新播放器在mpv init前设置playlist-start`() {
         val source = source("java/is/xyz/mpv/BaseMPVView.kt")
         val option = source.indexOf("setOptionString(\"playlist-start\"")
-        val init = source.indexOf("MPVLib.init()")
+        val init = source.indexOf("MPVLib.init(instanceOwnerId)")
         assertTrue(option >= 0)
         assertTrue(init > option)
     }

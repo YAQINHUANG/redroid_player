@@ -499,7 +499,7 @@ static archive::ArchiveRecoveryMarkerResult write_and_authorize_recovery_marker(
 
 extern "C" {
     jni_func(void, create, jobject appctx);
-    jni_func(void, init);
+    jni_func(void, init, jlong instance_owner_id);
     jni_func(void, destroy);
 
     jni_func(void, command, jobjectArray jarray);
@@ -622,6 +622,8 @@ std::atomic<bool> g_event_thread_request_exit(false);
 std::string g_recovery_directory;
 
 static pthread_t event_thread_id;
+// Replaced only after the previous event thread has been joined in destroy().
+static MpvEventContext event_thread_context{};
 
 static bool set_recovery_directory(JNIEnv *env, jobject appctx) {
     if (!env || !appctx) return false;
@@ -703,7 +705,7 @@ jni_func(void, create, jobject appctx) {
     mpv_set_option_string(g_mpv, "msg-level", "all=v");
 }
 
-jni_func(void, init) {
+jni_func(void, init, jlong instance_owner_id) {
     if (!g_mpv)
         die("mpv is not created");
 
@@ -713,7 +715,8 @@ jni_func(void, init) {
     smb_stream_register(g_mpv);
 
     g_event_thread_request_exit = false;
-    if (pthread_create(&event_thread_id, NULL, event_thread, NULL) != 0)
+    event_thread_context = {g_mpv, instance_owner_id};
+    if (pthread_create(&event_thread_id, NULL, event_thread, &event_thread_context) != 0)
         die("thread create failed");
     pthread_setname_np(event_thread_id, "event_thread");
 }

@@ -37,6 +37,7 @@
     <!-- Less simple strings -->
     <string name="title_speed_dialog">播放速度</string>
     <string name="playback_open_failed">无法打开媒体文件</string>
+    <string name="playback_append_failed">无法将媒体文件添加到播放列表</string>
     <string name="playback_interrupted_error">播放因媒体错误而停止</string>
     <string name="playback_resume_unavailable">暂时无法恢复播放，请重试</string>
     <string name="error_no_file">没有指定文件，正在退出</string>

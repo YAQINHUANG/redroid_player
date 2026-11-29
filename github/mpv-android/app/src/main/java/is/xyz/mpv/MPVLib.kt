@@ -16,7 +16,7 @@ object MPVLib {
     }
 
     external fun create(appctx: Context)
-    external fun init()
+    external fun init(instanceOwnerId: Long = 0L)
     external fun destroy()
     external fun attachSurface(surface: Surface)
     external fun detachSurface()
@@ -287,6 +287,14 @@ object MPVLib {
     }
 
     @JvmStatic
+    fun eventShutdown(instanceOwnerId: Long) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventShutdown(instanceOwnerId)
+        }
+    }
+
+    @JvmStatic
     fun eventStartFile(entryId: Long) {
         synchronized(observers) {
             for (o in observers)
@@ -341,6 +349,9 @@ object MPVLib {
         fun eventProperty(property: String, value: String)
         fun eventProperty(property: String, value: Double)
         fun event(eventId: Int)
+        fun eventShutdown(instanceOwnerId: Long) {
+            event(MpvEvent.MPV_EVENT_SHUTDOWN)
+        }
         fun eventStartFile(entryId: Long) {
             event(MpvEvent.MPV_EVENT_START_FILE)
         }

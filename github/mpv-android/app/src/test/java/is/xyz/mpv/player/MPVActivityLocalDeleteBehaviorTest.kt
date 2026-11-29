@@ -464,7 +464,8 @@ class MPVActivityLocalDeleteBehaviorTest {
             val request = PlaybackRequestLifecycle.Request(h.activity.intent, null)
             requests.select(request)
             entryId++
-            check(requests.submit(request, replacing = false) { entryId })
+            check(requests.submit(request, replacing = false) { entryId } ==
+                PlaybackRequestLifecycle.Submission.ACCEPTED)
             check(requests.admit(checkNotNull(requests.start(entryId))))
             h.set("currentFilepath", uri)
             LocalDeleteMpvShadow.playlist = listOf(uri)

@@ -48,6 +48,6 @@ class CurrentMediaDeleteWiringTest {
         val block = source.substringAfter("override fun onNewIntent")
             .substringBefore("private fun updateAudioPresence")
 
-        assertTrue(block.indexOf("if (deleteBusy || intent == null || isFinishing) return") in 0 until block.indexOf("selectPlaybackRequest"))
+        assertTrue(block.indexOf("if (deleteBusy || intent == null || isFinishing || !playbackRequests.acceptsPlayback()) return") in 0 until block.indexOf("selectPlaybackRequest"))
     }
 }

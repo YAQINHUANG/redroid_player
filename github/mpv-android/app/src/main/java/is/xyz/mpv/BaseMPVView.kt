@@ -71,6 +71,7 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
         configDir: String,
         cacheDir: String,
         playlistStartIndex: Int? = null,
+        instanceOwnerId: Long = 0L,
     ) {
         destroyed = false
         MPVLib.create(context)
@@ -86,7 +87,7 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
             MPVLib.setOptionString("playlist-start", playlistStartIndex.toString())
         }
 
-        MPVLib.init()
+        MPVLib.init(instanceOwnerId)
 
         /* 加载 SMB：优先 ManualSmbRootDao（Keystore），兼容 legacy 明文 SP */
         loadSmbConfig(context)

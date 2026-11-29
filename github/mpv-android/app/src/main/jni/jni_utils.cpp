@@ -46,6 +46,7 @@ void init_methods_cache(JNIEnv *env)
     mpv_MPVLib_eventProperty_Sd = env->GetStaticMethodID(mpv_MPVLib, "eventProperty", "(Ljava/lang/String;D)V"); // eventProperty(String, double)
     mpv_MPVLib_eventProperty_SS = env->GetStaticMethodID(mpv_MPVLib, "eventProperty", "(Ljava/lang/String;Ljava/lang/String;)V"); // eventProperty(String, String)
     mpv_MPVLib_event = env->GetStaticMethodID(mpv_MPVLib, "event", "(I)V"); // event(int)
+    mpv_MPVLib_eventShutdown = env->GetStaticMethodID(mpv_MPVLib, "eventShutdown", "(J)V");
     mpv_MPVLib_eventPlaybackEntry = env->GetStaticMethodID(mpv_MPVLib, "eventPlaybackEntry", "(JI)V");
     mpv_MPVLib_eventStartFile = env->GetStaticMethodID(mpv_MPVLib, "eventStartFile", "(J)V");
     mpv_MPVLib_eventEndFile = env->GetStaticMethodID(mpv_MPVLib, "eventEndFile", "(JIJI)V");

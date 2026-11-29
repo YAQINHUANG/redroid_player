@@ -11,6 +11,7 @@ import `is`.xyz.mpv.R
 internal object PlaybackFailureNotice {
     enum class Phase(val messageRes: Int) {
         OPENING(R.string.playback_open_failed),
+        APPEND(R.string.playback_append_failed),
         PLAYING(R.string.playback_interrupted_error),
     }
 

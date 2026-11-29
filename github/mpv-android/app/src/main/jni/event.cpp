@@ -2,6 +2,7 @@
 
 #include <mpv/client.h>
 
+#include "event.h"
 #include "globals.h"
 #include "jni_utils.h"
 #include "log.h"
@@ -70,6 +71,7 @@ static void sendLogMessageToJava(JNIEnv *env, mpv_event_log_message *msg)
 
 void *event_thread(void *arg)
 {
+    const auto context = *static_cast<const MpvEventContext *>(arg);
     JNIEnv *env = NULL;
     acquire_jni_env(g_vm, &env);
     if (!env)
@@ -81,7 +83,7 @@ void *event_thread(void *arg)
         mpv_event_property *mp_property = NULL;
         mpv_event_log_message *msg = NULL;
 
-        mp_event = mpv_wait_event(g_mpv, -1.0);
+        mp_event = mpv_wait_event(context.handle, -1.0);
 
         if (g_event_thread_request_exit)
             break;
@@ -120,9 +122,12 @@ void *event_thread(void *arg)
             entry_id = 0;
             sendEventToJava(env, mp_event->event_id);
             break;
+        case MPV_EVENT_SHUTDOWN:
+            env->CallStaticVoidMethod(mpv_MPVLib, mpv_MPVLib_eventShutdown,
+                                      (jlong)context.instance_owner_id);
+            break;
         case MPV_EVENT_FILE_LOADED:
         case MPV_EVENT_PLAYBACK_RESTART:
-        case MPV_EVENT_SHUTDOWN:
             // These events carry no entry in their payload. The event stream supplies the
             // most recent START_FILE ID, including a START_FILE superseded at the UI layer.
             env->CallStaticVoidMethod(mpv_MPVLib, mpv_MPVLib_eventPlaybackEntry,
