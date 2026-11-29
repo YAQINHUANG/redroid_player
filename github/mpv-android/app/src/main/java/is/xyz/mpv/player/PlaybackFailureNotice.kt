@@ -47,11 +47,14 @@ internal object PlaybackFailureNotice {
     private val visible = mutableMapOf<String, Pair<Inbox, (Phase) -> Unit>>()
     private var current: Session? = null
 
-    fun begin(intent: Intent, state: Bundle? = null): Session? {
+    fun fromLaunch(intent: Intent, state: Bundle? = null): Session? {
         val savedId = state?.getString(STATE_SESSION)
         if (state != null && current != null) return current?.takeIf { it.id == savedId }
         return Session(savedId ?: UUID.randomUUID().toString(), intent.getStringExtra(EXTRA_ORIGIN))
-            .also { current = it }
+    }
+
+    fun activate(session: Session?) {
+        current = session
     }
 
     fun save(session: Session?, state: Bundle) {
@@ -65,10 +68,15 @@ internal object PlaybackFailureNotice {
             intent
         }
 
-    fun post(session: Session, phase: Phase, presentInPlayer: () -> Unit) {
+    fun post(
+        session: Session,
+        phase: Phase,
+        presentInPlayer: () -> Unit,
+        isCurrent: () -> Boolean = { true },
+    ) {
         // The Activity's UI callback queue may be cleared as it returns to its launcher.
         main.post {
-            if (session !== current) return@post
+            if (session !== current || !isCurrent()) return@post
             session.pending = phase
             presentInPlayer()
             visible[session.origin]?.second?.let { consume(session, it) }

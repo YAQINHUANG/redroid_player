@@ -170,7 +170,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             player.h.set("historyQueryFinished", true)
             player.h.set("pendingHistory", history)
             player.h.call("requestPlaybackPause", true)
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
             player.pump()
             assertTrue(HomeLaunchMpvShadow.events.none { it.firstOrNull() == "seek" })
         }
@@ -179,9 +179,9 @@ class MPVActivityHomeLaunchBehaviorTest {
     @Test fun failedOpen_returnsCancelledWithTheEndFileReason() {
         PlayerFixture().use { player ->
             val activity = player.h.activity
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
-            activity.eventEndFile(4)
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
+            player.startEntry()
+            player.endEntry(4)
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
             player.pump()
 
             val shadow = shadowOf(activity)
@@ -195,8 +195,8 @@ class MPVActivityHomeLaunchBehaviorTest {
             player.submitFailureRequest(Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/back")))
             val activity = player.h.activity
             player.h.gate.onResume()
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
-            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            player.startEntry()
+            player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
             player.pump()
             assertEquals(activity.getString(R.string.playback_open_failed), ShadowToast.getTextOfLatestToast())
             player.h.call("onBackPressedImpl")
@@ -211,8 +211,8 @@ class MPVActivityHomeLaunchBehaviorTest {
     @Test fun exitingStoppedPipAfterOpeningError_preservesTheErrorResult() {
         PlayerFixture().use { player ->
             val activity = player.h.activity
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
-            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            player.startEntry()
+            player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
             player.h.set("activityIsStopped", true)
             player.h.call("onPiPModeChangedImpl", false)
 
@@ -242,7 +242,7 @@ class MPVActivityHomeLaunchBehaviorTest {
     @Test fun restoredQueueStartsPausedAtBAndItsNextButtonPlaysC() {
         PlayerFixture().use { player ->
             val state = savedQueue()
-            player.h.set("pendingPlayback", player.h.call("readSavedPlayback", state))
+            player.stageSavedQueue(state)
             player.attachSurfaceAndConsume()
 
             assertEquals(listOf(
@@ -261,7 +261,7 @@ class MPVActivityHomeLaunchBehaviorTest {
 
     @Test fun explicitIntentReplacesAQueueWaitingForItsSurface() {
         PlayerFixture().use { player ->
-            player.h.set("pendingPlayback", player.h.call("readSavedPlayback", savedQueue()))
+            player.stageSavedQueue(savedQueue())
             player.h.call("onNewIntent", Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/explicit")))
             player.attachSurfaceAndConsume()
             assertEquals(listOf(listOf("loadfile", "/synthetic/explicit")),
@@ -441,7 +441,7 @@ class MPVActivityHomeLaunchBehaviorTest {
                 player.h.call("onPause")
                 player.h.call("onNewIntent", Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/B.mkv"))
                     .putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true))
-                player.h.activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
+                player.startEntry()
             }
             repeat(3) { player.pump() }
             assertTrue(HomeLaunchMpvShadow.paused)
@@ -460,9 +460,9 @@ class MPVActivityHomeLaunchBehaviorTest {
                 player.submitFailureRequest(launch)
                 val before = ShadowToast.shownToastCount()
                 val activity = player.h.activity
-                activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
-                activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
-                activity.event(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
+                player.startEntry()
+                player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+                player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
                 player.pump()
                 val result = shadowOf(activity)
                 assertEquals(Activity.RESULT_CANCELED, result.resultCode)
@@ -495,8 +495,8 @@ class MPVActivityHomeLaunchBehaviorTest {
                 home.pause()
                 player.submitFailureRequest(launch)
                 val before = ShadowToast.shownToastCount()
-                activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
-                activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+                player.startEntry()
+                player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
                 player.pump()
                 assertEquals(before, ShadowToast.shownToastCount())
 
@@ -505,7 +505,7 @@ class MPVActivityHomeLaunchBehaviorTest {
                 assertEquals(activity.getString(R.string.playback_open_failed), ShadowToast.getTextOfLatestToast())
                 home.pause().resume()
                 assertEquals(before + 1, ShadowToast.shownToastCount())
-                activity.event(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
+                player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
                 player.pump()
                 val shadow = shadowOf(activity)
                 assertEquals(Activity.RESULT_CANCELED, shadow.resultCode)
@@ -523,12 +523,12 @@ class MPVActivityHomeLaunchBehaviorTest {
             player.submitFailureRequest(Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/runtime")))
             val activity = player.h.activity
             val before = ShadowToast.shownToastCount()
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
-            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
-            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
-            activity.eventEndFile(2) // MPV_END_FILE_REASON_STOP
+            player.startEntry()
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            player.endEntry(2) // MPV_END_FILE_REASON_STOP
             player.pump()
             assertEquals(before, ShadowToast.shownToastCount())
 
@@ -540,7 +540,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             player.h.call("onResume")
             assertEquals(before + 1, ShadowToast.shownToastCount())
 
-            activity.event(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
             player.pump()
             val shadow = shadowOf(activity)
             assertEquals(Activity.RESULT_CANCELED, shadow.resultCode)
@@ -555,8 +555,8 @@ class MPVActivityHomeLaunchBehaviorTest {
             PlayerFixture().use { player ->
                 player.submitFailureRequest(startFromHome(home.get(), "visible-home-error"))
                 val before = ShadowToast.shownToastCount()
-                player.h.activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
-                player.h.activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+                player.startEntry()
+                player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
                 player.pump()
                 assertEquals(before + 1, ShadowToast.shownToastCount())
                 assertEquals(home.get().getString(R.string.playback_open_failed),
@@ -574,16 +574,17 @@ class MPVActivityHomeLaunchBehaviorTest {
             PlayerFixture().use { player ->
                 val activity = player.h.activity
                 player.submitFailureRequest(clickBrowserVideo(browser.get()))
-                activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
+                val oldEntry = player.entryId
+                player.startEntry(oldEntry)
                 player.h.call("onNewIntent", startFromHome(home.get(), "replacement"))
                 player.attachSurfaceAndConsume()
                 val before = ShadowToast.shownToastCount()
-                activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+                player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR, oldEntry)
                 player.pump()
                 assertEquals(before, ShadowToast.shownToastCount())
 
-                activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
-                activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+                player.startEntry()
+                player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
                 player.pump()
                 assertEquals(before + 1, ShadowToast.shownToastCount())
                 assertEquals(home.get().getString(R.string.playback_open_failed), ShadowToast.getTextOfLatestToast())
@@ -594,6 +595,140 @@ class MPVActivityHomeLaunchBehaviorTest {
             home.pause().stop().destroy()
             browser.pause().stop().destroy()
         }
+    }
+
+    @Test fun replacementRequestUsesItsOwnEntryForReadyFailureAndShutdown() {
+        for (sameUri in listOf(false, true)) {
+            for (oldStartsBeforeNewSubmission in listOf(false, true)) {
+                for (oldEndsAfterNewStart in listOf(false, true)) {
+                    verifyReplacementOrder(sameUri, oldStartsBeforeNewSubmission, oldEndsAfterNewStart)
+                }
+            }
+        }
+    }
+
+    private fun verifyReplacementOrder(sameUri: Boolean, oldStartsFirst: Boolean, oldEndsLast: Boolean) {
+        val browser = Robolectric.buildActivity(FileBrowserActivity::class.java).create().start().resume()
+        val home = Robolectric.buildActivity(HomeActivity::class.java).create().start().resume()
+        try {
+            PlayerFixture().use { player ->
+                val first = clickBrowserVideo(browser.get())
+                browser.pause()
+                player.submitFailureRequest(first)
+                val a = player.entryId
+                if (oldStartsFirst) player.startEntry(a)
+                val next = if (sameUri) startFromHomeRecent(home.get(), first.data.toString())
+                    else startFromHome(home.get(), "replacement-matrix")
+                player.submitFailureRequest(next)
+                val b = player.entryId
+                assertNotEquals(a, b)
+                assertEquals(sameUri, first.data == next.data)
+                val before = ShadowToast.shownToastCount()
+                if (!oldStartsFirst) player.startEntry(a)
+                if (oldEndsLast) player.startEntry(b)
+                player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED, a)
+                player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART, a)
+                player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR, a)
+                player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN, a)
+                player.pump()
+                assertEquals("Old START/END must not reach the new launcher", before, ShadowToast.shownToastCount())
+                assertFalse(player.h.activity.isFinishing)
+
+                if (!oldEndsLast) player.startEntry(b)
+                val newEndReason = if (oldEndsLast) MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR else {
+                    player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED, b)
+                    player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART, b)
+                    MPVLib.MpvEvent.MPV_END_FILE_REASON_EOF
+                }
+                player.endEntry(newEndReason, b)
+                player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN, b)
+                player.pump()
+                val result = shadowOf(player.h.activity)
+                assertEquals(newEndReason, result.resultIntent.getIntExtra("mpv_end_file_reason", -1))
+                if (oldEndsLast) {
+                    assertEquals(Activity.RESULT_CANCELED, result.resultCode)
+                    assertEquals(before + 1, ShadowToast.shownToastCount())
+                    assertEquals(home.get().getString(R.string.playback_open_failed), ShadowToast.getTextOfLatestToast())
+                } else {
+                    assertEquals(Activity.RESULT_OK, result.resultCode)
+                    assertEquals(before, ShadowToast.shownToastCount())
+                }
+                browser.resume()
+                assertEquals(before + if (oldEndsLast) 1 else 0, ShadowToast.shownToastCount())
+            }
+        } finally {
+            home.pause().stop().destroy()
+            browser.pause().stop().destroy()
+        }
+    }
+
+    @Test fun confirmedDeletionFollowsItsRequestAcrossContinuationAndReplacement() {
+        for (deleteInNewRequest in listOf(false, true)) {
+            for (sameUri in listOf(false, true)) {
+                PlayerFixture().use { player ->
+                    val a = Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/A.mkv"))
+                    val b = if (sameUri) Intent(a) else Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/B.mkv"))
+                    player.submitFailureRequest(a)
+                    player.startEntry()
+                    if (!deleteInNewRequest) player.simulateDeletionAndContinue()
+                    player.submitFailureRequest(b.putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true))
+                    player.startEntry()
+                    if (deleteInNewRequest) player.simulateDeletionAndContinue()
+                    player.h.gate.onPause()
+                    player.startEntry()
+                    player.endEntry(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+                    player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
+                    player.pump()
+                    val result = shadowOf(player.h.activity)
+                    assertEquals(Activity.RESULT_CANCELED, result.resultCode)
+                    assertEquals(deleteInNewRequest,
+                        result.resultIntent.getBooleanExtra(MPVActivity.EXTRA_MEDIA_DELETED, false))
+                    assertEquals(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR,
+                        result.resultIntent.getIntExtra("mpv_end_file_reason", -1))
+                }
+            }
+        }
+    }
+
+    @Test fun queuedExplicitPlayOrPauseSurvivesFocusAndHomeInEitherOrder() {
+        for (userPauses in listOf(false, true)) {
+            for (focusReturnsBeforeHome in listOf(false, true)) {
+                for (backgroundAllowed in listOf(false, true)) {
+                    PlayerFixture(realVideo = true).use { player ->
+                        player.preparePausedForHome()
+                        HomeLaunchMpvShadow.paused = !userPauses
+                        player.h.set("backgroundPlayMode", if (backgroundAllowed) "always" else "never")
+                        player.withBusyCommandQueue(assertPaused = !userPauses) {
+                            assertTrue(player.h.binding.playBtn.performClick())
+                            player.audioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+                            if (focusReturnsBeforeHome) player.audioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+                            player.h.call("onPause")
+                        }
+                        if (!focusReturnsBeforeHome) {
+                            if (userPauses) player.awaitNativeCommand(listOf("pause", "true"))
+                            assertTrue(HomeLaunchMpvShadow.paused)
+                            assertFalse(listOf("pause", "false") in HomeLaunchMpvShadow.events)
+                            player.audioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+                        }
+                        if (!userPauses && backgroundAllowed) {
+                            player.awaitNativeCommand(listOf("pause", "false"))
+                        } else {
+                            repeat(3) { player.pump() }
+                            assertTrue(HomeLaunchMpvShadow.paused)
+                            assertFalse(listOf("pause", "false") in HomeLaunchMpvShadow.events)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun startFromHomeRecent(home: HomeActivity, uri: String): Intent {
+        val fragment = home.supportFragmentManager.fragments.single()
+        val recent = RecentEntity(uri = uri, title = "Synthetic", lastPlayed = 1)
+        ReflectionHelpers.callInstanceMethod<Unit>(fragment, "onRecentClick",
+            ReflectionHelpers.ClassParameter.from(RecentEntity::class.java, recent))
+        return checkNotNull(shadowOf(home).nextStartedActivity)
     }
 
     private fun clickBrowserVideo(browser: FileBrowserActivity): Intent {
@@ -652,7 +787,7 @@ class MPVActivityHomeLaunchBehaviorTest {
 
         HomeLaunchMpvShadow.reset()
         PlayerFixture().use { rebuilt ->
-            rebuilt.h.set("pendingPlayback", rebuilt.h.call("readSavedPlayback", state))
+            rebuilt.stageSavedQueue(state)
             rebuilt.attachSurfaceAndConsume()
             assertTrue(HomeLaunchMpvShadow.paused)
             assertEquals("/synthetic/B", HomeLaunchMpvShadow.queue[HomeLaunchMpvShadow.playingIndex])
@@ -673,6 +808,8 @@ class MPVActivityHomeLaunchBehaviorTest {
     /** 已有后台A、真实历史切换和真实onNewIntent；Native命令仅在边界记录。 */
     private class PlayerFixture(replace: Boolean = false, realVideo: Boolean = false) : AutoCloseable {
         val h = PlayerControlHarness(realVideo = realVideo)
+        private val initialEntry = 1L
+        val entryId get() = HomeLaunchMpvShadow.loadReceipts.lastOrNull() ?: initialEntry
         val a = Uri.fromFile(File("tmp/data/delivery-20261025/home-launch-tests/fixtures/background-A.mkv").absoluteFile).toString()
         init {
             HomeLaunchActivityShadow.moveTaskToBackCalls = 0
@@ -687,10 +824,31 @@ class MPVActivityHomeLaunchBehaviorTest {
                 cache.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(cache, value)
             }
             h.call("beginHistorySession", a)
+            val requests = h.value<PlaybackRequestLifecycle>("playbackRequests")
+            val request = PlaybackRequestLifecycle.Request(h.activity.intent, null)
+            requests.select(request)
+            check(requests.submit(request, replacing = false) { initialEntry })
+            check(requests.admit(checkNotNull(requests.start(initialEntry))))
+            MPVLib.addObserver(h.activity)
             h.gate.onPause()
             assertTrue("后台条件正控制", h.gate.isBackground())
             HomeLaunchMpvShadow.events.clear()
+            HomeLaunchMpvShadow.loadReceipts.clear()
         }
+
+        fun startEntry(id: Long = entryId) = MPVLib.eventStartFile(id)
+
+        fun endEntry(reason: Int, id: Long = entryId, insertedId: Long = 0L, insertedCount: Int = 0) =
+            MPVLib.eventEndFile(id, reason, insertedId, insertedCount)
+
+        fun entryEvent(event: Int, id: Long = entryId) = MPVLib.eventPlaybackEntry(id, event)
+
+        fun stageSavedQueue(state: Bundle) {
+            val pending = checkNotNull(h.call("readSavedPlayback", state))
+            h.call("selectPlaybackRequest", ReflectionHelpers.getField<Any>(pending, "owner"))
+            h.set("pendingPlayback", pending)
+        }
+
         fun accept(intent: Intent) {
             h.set("playerReady", true)
             h.set("hasSubmittedPlayback", true)
@@ -722,6 +880,25 @@ class MPVActivityHomeLaunchBehaviorTest {
             h.call("onNewIntent", intent)
             attachSurfaceAndConsume()
             h.set("playerReady", false)
+        }
+
+        fun simulateDeletionAndContinue() {
+            val coordinator = h.value<CurrentMediaDeleteCoordinator>("deleteCoordinator")
+            val attempt = checkNotNull(h.value<PlaybackRequestLifecycle>("playbackRequests").playing())
+            val uri = checkNotNull(attempt.request.source?.data).toString()
+            val operation = coordinator.confirm(CurrentMediaDeleteCoordinator.Snapshot(uri, 10L, 120L, true))
+                as CurrentMediaDeleteCoordinator.Effect.Prepare
+            coordinator.onPreparationCompleted(operation.sessionId)
+            coordinator.onEndFile(operation.sessionId, activePathReleased = true)
+            val success = coordinator.onDeleteFinished(operation.sessionId, success = true)
+                as CurrentMediaDeleteCoordinator.Effect.Success
+            h.gate.onResume()
+            h.set("deletingPlayback", PlaybackRequestLifecycle.Deletion(operation.sessionId, attempt))
+            h.set("deletePlaylistPlan", CurrentMediaPlaylistPlan(listOf("/synthetic/remaining.mkv"),
+                "/synthetic/remaining.mkv", 0))
+            h.call("completeDeleteSuccess", success)
+            pump()
+            h.gate.onPause()
         }
 
         fun preparePausedForHome() {
@@ -768,7 +945,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             fail("Expected native command: $command")
         }
 
-        fun withBusyCommandQueue(action: () -> Unit) {
+        fun withBusyCommandQueue(assertPaused: Boolean = true, action: () -> Unit) {
             val entered = CountDownLatch(1)
             val release = CountDownLatch(1)
             MpvCommandGate.executeForCurrentMedia {
@@ -778,7 +955,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             assertTrue(entered.await(2, TimeUnit.SECONDS))
             try {
                 action()
-                assertTrue("尚未达到静默，不能恢复播放", HomeLaunchMpvShadow.paused)
+                if (assertPaused) assertTrue("尚未达到静默，不能恢复播放", HomeLaunchMpvShadow.paused)
                 assertFalse(listOf("pause", "false") in HomeLaunchMpvShadow.events)
             } finally {
                 release.countDown()
@@ -786,7 +963,7 @@ class MPVActivityHomeLaunchBehaviorTest {
         }
 
         fun verifyResumeWaitsForQueue(requestResume: () -> Unit) {
-            withBusyCommandQueue(requestResume)
+            withBusyCommandQueue(action = requestResume)
             awaitNativeCommand(listOf("pause", "false"))
             assertFalse(HomeLaunchMpvShadow.paused)
         }
@@ -797,6 +974,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             assertFalse("应用内显式选播不能再次退后台", HomeLaunchActivityShadow.moveTaskToBackCalls > 0)
         }
         override fun close() {
+            MPVLib.removeObserver(h.activity)
             h.value<CoroutineScope>("historyScope").cancel()
             h.value<Handler>("eventUiHandler").removeCallbacksAndMessages(null)
             h.close()
@@ -815,6 +993,11 @@ class MPVActivityHomeLaunchBehaviorTest {
 /** 独立于URI测试Shadow，支持playlist-start=auto且不替换生产控制流。 */
 @Implements(MPVLib::class)
 class HomeLaunchMpvShadow {
+    @Implementation fun loadFileWithEntryId(args: Array<out String>): Long {
+        command(arrayOf("loadfile", *args))
+        return nextEntryId.incrementAndGet().toLong().also { loadReceipts.add(it) }
+    }
+
     @Implementation fun command(command: Array<out String>) {
         events.add(command.toList())
         if (command.firstOrNull() == "loadfile" && command.getOrNull(2) == "append") queue.add(command[1])
@@ -845,13 +1028,16 @@ class HomeLaunchMpvShadow {
     }
     companion object {
         val events = Collections.synchronizedList(mutableListOf<List<String>>())
+        val loadReceipts = Collections.synchronizedList(mutableListOf<Long>())
+        private val nextEntryId = java.util.concurrent.atomic.AtomicInteger(100)
         val queue = mutableListOf<String>()
         var playingIndex = 0
         var paused = false
-        fun reset() { events.clear(); queue.clear(); playingIndex = 0; paused = false }
+        fun reset() { events.clear(); loadReceipts.clear(); queue.clear(); playingIndex = 0; paused = false }
         @JvmStatic @Implementation fun __staticInitializer__() {
             val instance = MPVLib::class.java.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
             ReflectionHelpers.setStaticField(MPVLib::class.java, "INSTANCE", instance)
+            ReflectionHelpers.setStaticField(MPVLib::class.java, "observers", mutableListOf<MPVLib.EventObserver>())
         }
     }
 }

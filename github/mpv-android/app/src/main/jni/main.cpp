@@ -4,6 +4,7 @@
 #include <time.h>
 #include <locale.h>
 #include <atomic>
+#include <cstring>
 #include <memory>
 #include <map>
 #include <set>
@@ -502,6 +503,7 @@ extern "C" {
     jni_func(void, destroy);
 
     jni_func(void, command, jobjectArray jarray);
+    jni_func(jlong, loadFileWithEntryId, jobjectArray jargs);
     jni_func(void, smbSetConfig, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare);
     jni_func(jboolean, smbTestConnection, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare);
     jni_func(jstring, smbGetLastError);
@@ -731,6 +733,21 @@ jni_func(void, destroy) {
     g_mpv = NULL;
 }
 
+static bool command_arguments(JNIEnv *env, jobjectArray jarray,
+                              std::vector<std::string> &storage, const char **arguments)
+{
+    for (size_t i = 0; i < storage.size(); ++i) {
+        jstring value = (jstring)env->GetObjectArrayElement(jarray, i);
+        if (!value || !jstring_to_utf8(env, value, storage[i])) {
+            if (value) env->DeleteLocalRef(value);
+            return false;
+        }
+        arguments[i] = storage[i].c_str();
+        env->DeleteLocalRef(value);
+    }
+    return true;
+}
+
 jni_func(void, command, jobjectArray jarray) {
     CHECK_MPV_INIT();
 
@@ -738,20 +755,39 @@ jni_func(void, command, jobjectArray jarray) {
     int len = env->GetArrayLength(jarray);
     if (len >= ARRAYLEN(arguments))
         die("too many command arguments");
+    std::vector<std::string> storage(static_cast<size_t>(len));
+    if (command_arguments(env, jarray, storage, arguments))
+        mpv_command(g_mpv, arguments);
+}
 
-    std::vector<std::string> argument_storage(static_cast<size_t>(len));
+jni_func(jlong, loadFileWithEntryId, jobjectArray jargs) {
+    const char *arguments[6] = {"loadfile"};
+    if (!g_mpv || !jargs)
+        return 0;
+    const auto len = env->GetArrayLength(jargs);
+    if (len < 1 || len > 4)
+        return 0;
 
-    for (int i = 0; i < len; ++i) {
-        jstring value = (jstring)env->GetObjectArrayElement(jarray, i);
-        if (!value || !jstring_to_utf8(env, value, argument_storage[i])) {
-            if (value) env->DeleteLocalRef(value);
-            return;
+    std::vector<std::string> storage(static_cast<size_t>(len));
+    if (!command_arguments(env, jargs, storage, arguments + 1))
+        return 0;
+
+    mpv_node result{};
+    if (mpv_command_ret(g_mpv, arguments, &result) < 0)
+        return 0;
+    int64_t entry_id = 0;
+    if (result.format == MPV_FORMAT_NODE_MAP) {
+        const mpv_node_list *map = result.u.list;
+        for (int i = 0; i < map->num; ++i) {
+            if (strcmp(map->keys[i], "playlist_entry_id") == 0 &&
+                map->values[i].format == MPV_FORMAT_INT64) {
+                entry_id = map->values[i].u.int64;
+                break;
+            }
         }
-        arguments[i] = argument_storage[i].c_str();
-        env->DeleteLocalRef(value);
     }
-
-    mpv_command(g_mpv, arguments);
+    mpv_free_node_contents(&result);
+    return (jlong) entry_id;
 }
 
 static std::string recovery_key_path() {

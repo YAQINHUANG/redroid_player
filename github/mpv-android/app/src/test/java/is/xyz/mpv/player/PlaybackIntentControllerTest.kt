@@ -35,8 +35,25 @@ class PlaybackIntentControllerTest {
         assertTrue(intent.allowsGestureResume(2))
         val secondDialog = intent.interrupt(2, false, Interruption.DIALOG)
         intent.destroy()
-        intent.enterForeground()
+        intent.enterForeground(2, observedPaused = true)
         assertNull(intent.release(2, secondDialog.token))
         assertNull(intent.request(2, observedPaused = true, paused = false))
+    }
+
+    @Test
+    fun returningToForegroundUsesCurrentExplicitIntentAfterBackgroundWasForbidden() {
+        for (focusReturnsFirst in listOf(false, true)) {
+            val intent = PlaybackIntentController()
+            assertFalse(intent.request(7, observedPaused = true, paused = false)!!.paused)
+            val focus = intent.interrupt(7, true, Interruption.AUDIO_FOCUS)
+            assertNull(intent.enterBackground(7, observedPaused = true, mayPlay = false))
+            if (focusReturnsFirst) {
+                assertNull(intent.release(7, focus.token))
+                assertFalse(intent.enterForeground(7, observedPaused = true)!!.paused)
+            } else {
+                assertNull(intent.enterForeground(7, observedPaused = true))
+                assertFalse(intent.release(7, focus.token)!!.paused)
+            }
+        }
     }
 }

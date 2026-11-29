@@ -366,7 +366,7 @@ class MPVActivityLocalDeleteBehaviorTest {
             val canonical = Uri.fromFile(file).toString()
             assertNull(runBlocking { f.recorder.getByUri(canonical) })
             assertEquals(listOf("insert:$canonical", "delete:$canonical"), f.dao.operations.toList())
-            f.h.activity.eventEndFile(MpvEvent.MPV_END_FILE_REASON_EOF)
+            f.h.activity.eventEndFile(f.entryId, MpvEvent.MPV_END_FILE_REASON_EOF, 0L, 0)
             f.h.call("flushHistoryCheckpoint")
             f.joinHistory()
             assertNull("迟到EOF和checkpoint不得复活删除历史", runBlocking { f.recorder.getByUri(canonical) })
@@ -429,7 +429,7 @@ class MPVActivityLocalDeleteBehaviorTest {
         val file = media("完成 +%.mkv")
         Fixture().use { f ->
             f.current(file.absolutePath)
-            f.h.activity.eventEndFile(MpvEvent.MPV_END_FILE_REASON_EOF)
+            f.h.activity.eventEndFile(f.entryId, MpvEvent.MPV_END_FILE_REASON_EOF, 0L, 0)
             f.joinHistory()
             val saved = runBlocking { f.recorder.getByUri(Uri.fromFile(file).toString()) }
             assertNotNull(saved)
@@ -456,7 +456,16 @@ class MPVActivityLocalDeleteBehaviorTest {
             }
         }
 
+        var entryId = 0L
+            private set
+
         fun current(uri: String) {
+            val requests = h.value<PlaybackRequestLifecycle>("playbackRequests")
+            val request = PlaybackRequestLifecycle.Request(h.activity.intent, null)
+            requests.select(request)
+            entryId++
+            check(requests.submit(request, replacing = false) { entryId })
+            check(requests.admit(checkNotNull(requests.start(entryId))))
             h.set("currentFilepath", uri)
             LocalDeleteMpvShadow.playlist = listOf(uri)
             LocalDeleteMpvShadow.activePath = uri
@@ -565,6 +574,10 @@ class MPVActivityLocalDeleteBehaviorTest {
 /** 只替换 JNI 边界；不替换 Activity、真实文件删除、历史写入或协调器。 */
 @Implements(MPVLib::class)
 class LocalDeleteMpvShadow {
+    @Implementation fun loadFileWithEntryId(args: Array<out String>): Long {
+        command(arrayOf("loadfile", *args))
+        return entryIds.incrementAndGet().toLong()
+    }
     @Implementation fun getPropertyBoolean(property: String): Boolean? =
         if (property == "pause") paused else false
     @Implementation fun setPropertyBoolean(property: String, value: Boolean) {
@@ -609,6 +622,7 @@ class LocalDeleteMpvShadow {
     @Implementation fun smbGetActivePlayPath(): String? = activePath
 
     companion object {
+        private val entryIds = AtomicInteger(1000)
         var playlist = emptyList<String>()
         var playlistPosition = 0
         var prepareEntered: CountDownLatch? = null

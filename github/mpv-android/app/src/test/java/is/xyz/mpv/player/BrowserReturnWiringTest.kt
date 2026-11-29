@@ -29,7 +29,7 @@ class BrowserReturnWiringTest {
         val deleteBlock = activity.substringAfter("private fun completeDeleteSuccess")
             .substringBefore("private fun recordHistoryPosition")
         assertTrue(deleteBlock.contains("finishWithResult"))
-        assertTrue(deleteBlock.contains("EXTRA_MEDIA_DELETED"))
+        assertTrue(deleteBlock.contains("playbackRequests.recordDeletion(request)"))
         assertTrue(!deleteBlock.contains("FileBrowserActivity::class.java"))
     }
 

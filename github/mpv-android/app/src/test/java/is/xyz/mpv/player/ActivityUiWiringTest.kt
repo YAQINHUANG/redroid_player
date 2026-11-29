@@ -97,7 +97,7 @@ class ActivityUiWiringTest {
 
     @Test
     fun `后台END_FILE必须先清理媒体状态再决定是否更新UI`() {
-        val endStart = source.indexOf("override fun eventEndFile(reason: Int)")
+        val endStart = source.indexOf("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
         val endEnd = source.indexOf("override fun event(eventId: Int)", endStart)
         val endBody = source.substring(endStart, endEnd)
         val stateClear = endBody.indexOf("if (currentFilepath == endedUri)")

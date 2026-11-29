@@ -9,7 +9,6 @@ internal class PlaybackIntentController {
         val media: Long,
         val revision: Long,
         val paused: Boolean,
-        val userRequested: Boolean,
     )
     data class Interrupted(val token: Token, val command: Command?)
 
@@ -21,7 +20,8 @@ internal class PlaybackIntentController {
     private var pauseBeforeInterruption: Boolean? = null
     private var pauseBeforeBackground: Boolean? = null
     // Visibility governs command admission. Interruptions belong to the dialog/media or focus
-    // owner and survive visibility changes. Background playback only carries queued user intent.
+    // owner and survive visibility changes. An explicit intent belongs to the media and survives
+    // both constraints. Automatic interruption recovery only acts on release.
     private enum class Presentation(val canPlay: Boolean) {
         FOREGROUND(true), BACKGROUND_PLAYABLE(true), BACKGROUND_PAUSED(false), DESTROYED(false),
     }
@@ -34,15 +34,11 @@ internal class PlaybackIntentController {
 
     fun request(media: Long, observedPaused: Boolean, paused: Boolean?): Command? {
         bind(media)
-        val desired = paused ?: !(if (interruptions.isNotEmpty()) {
-            userPaused ?: pauseBeforeInterruption ?: observedPaused
-        } else {
-            pending?.paused ?: observedPaused
-        })
+        val desired = paused ?: !(userPaused ?: pauseBeforeInterruption ?: pending?.paused ?: observedPaused)
         userPaused = desired
         if (!presentation.canPlay || mediaEnded) return null
         if (interruptions.isNotEmpty() && !desired) return null
-        return issue(media, desired, userRequested = true)
+        return issue(media, desired)
     }
 
     fun interrupt(media: Long, observedPaused: Boolean, kind: Interruption): Interrupted {
@@ -68,22 +64,25 @@ internal class PlaybackIntentController {
     fun enterBackground(media: Long, observedPaused: Boolean, mayPlay: Boolean): Command? {
         bind(media)
         if (presentation == Presentation.DESTROYED) return null
-        val queuedUserIntent = pending?.takeIf { it.userRequested }
         pauseBeforeBackground = pausedForSave(media, observedPaused)
         invalidateCommand()
         presentation = if (mayPlay) Presentation.BACKGROUND_PLAYABLE else Presentation.BACKGROUND_PAUSED
-        if (!presentation.canPlay || mediaEnded) return null
-        if (interruptions.isNotEmpty()) return if (observedPaused) null else issue(media, true)
-        if (queuedUserIntent != null && queuedUserIntent.paused != observedPaused) {
-            return issue(media, queuedUserIntent.paused, userRequested = true)
-        }
-        return if (!observedPaused && userPaused == true) issue(media, true) else null
+        return reconcileExplicitIntent(media, observedPaused)
     }
 
-    fun enterForeground() {
-        if (presentation == Presentation.DESTROYED) return
+    fun enterForeground(media: Long, observedPaused: Boolean): Command? {
+        bind(media)
+        if (presentation == Presentation.DESTROYED) return null
+        val wasBlocked = presentation == Presentation.BACKGROUND_PAUSED
         pauseBeforeBackground = null
         presentation = Presentation.FOREGROUND
+        return if (wasBlocked) reconcileExplicitIntent(media, observedPaused) else null
+    }
+
+    private fun reconcileExplicitIntent(media: Long, observedPaused: Boolean): Command? {
+        if (!presentation.canPlay || mediaEnded) return null
+        val desired = if (interruptions.isNotEmpty()) true else userPaused
+        return if (desired != null && desired != observedPaused) issue(media, desired) else null
     }
 
     fun startMedia(media: Long) = bind(media)
@@ -142,6 +141,6 @@ internal class PlaybackIntentController {
         pending = null
     }
 
-    private fun issue(media: Long, paused: Boolean, userRequested: Boolean = false): Command =
-        Command(media, ++revision, paused, userRequested).also { pending = it }
+    private fun issue(media: Long, paused: Boolean): Command =
+        Command(media, ++revision, paused).also { pending = it }
 }
