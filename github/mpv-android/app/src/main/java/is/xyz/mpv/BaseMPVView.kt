@@ -128,6 +128,10 @@ abstract class BaseMPVView(context: Context, attrs: AttributeSet) : SurfaceView(
         surfaceLifecycle.playFile(filePath)
     }
 
+    internal fun whenSurfaceAttached(play: () -> Unit) = surfaceLifecycle.whenAttached(play)
+
+    internal fun clearPendingPlayback() = surfaceLifecycle.clearPendingPlayback()
+
     /**
      * Sets the VO to use.
      * It is automatically disabled/enabled when the surface dis-/appears.

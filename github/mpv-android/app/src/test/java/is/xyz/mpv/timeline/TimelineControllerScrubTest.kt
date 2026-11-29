@@ -114,10 +114,83 @@ class TimelineControllerScrubTest {
         val controller = TimelineController(host = host, enabled = true)
 
         controller.beginDensityGestureForTest()
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
         assertEquals(true, host.isPaused())
 
         controller.endDensityGestureForTest()
         assertEquals(false, host.isPaused())
+    }
+
+    @Test
+    fun pauseThenPlayBeforeDispatch_doesNotGrabFromTheOldPause() {
+        val host = AppHost(paused = true)
+        val source = CountingFrameSource()
+        val grabs = ArrayDeque<() -> Unit>()
+        val controller = TimelineController(
+            host = host,
+            memoryCache = ThumbnailMemoryCache(),
+            frameSource = source,
+            idleGrabDispatcher = IdleGrabDispatcher { grabs.addLast(it) },
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onHostPauseChanged(true)
+        assertTrue(grabs.isNotEmpty())
+
+        // The pause event changed before the synchronous host property caught up.
+        controller.onHostPauseChanged(false)
+        while (grabs.isNotEmpty()) grabs.removeFirst()()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(0, source.grabCount)
+    }
+
+    @Test
+    fun quickPinchRelease_waitsForAdmittedCommandToFinish() {
+        val entered = CountDownLatch(1)
+        val unblock = CountDownLatch(1)
+        val releasedEarly = java.util.concurrent.atomic.AtomicBoolean(false)
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host = host, commandExecutor = {})
+        controller.attachStripListeners()
+        controller.beginScrubForTest()
+        assertTrue(host.isPaused())
+        MpvCommandGate.executeForCurrentMedia {
+            entered.countDown()
+            if (!unblock.await(1, TimeUnit.SECONDS)) releasedEarly.set(true)
+        }
+        assertTrue(entered.await(3, TimeUnit.SECONDS))
+        try {
+            controller.beginDensityGestureForTest()
+            assertFalse(host.detail.listener!!.canApplyDensityGesture())
+            controller.endDensityGestureForTest()
+            assertFalse(releasedEarly.get())
+            assertTrue(host.isPaused())
+        } finally {
+            unblock.countDown()
+        }
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(host.isPaused())
+    }
+
+    @Test
+    fun oldPositionAndUncorrelatedRestart_doNotSettleNewExactSeek() {
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host = host, commandExecutor = {})
+        controller.beginScrubForTest()
+        controller.endScrubForTest(host.timePosSec())
+        drainMpvCommandGate()
+        controller.onMpvPlaybackRestart()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(host.isPaused())
+        assertTrue(controller.isScrubbingForTest)
+        shadowOf(Looper.getMainLooper()).idleFor(
+            Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100)
+        )
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(host.isPaused())
+        assertFalse(controller.isScrubbingForTest)
     }
 
     @Test
@@ -382,14 +455,18 @@ class TimelineControllerScrubTest {
 
         controller.beginScrubForTest()
         assertTrue(host.isPaused())
-        // 无 in-flight Fast：松手立即 Exact，便于在 gate 失败回调前确认。
         controller.endScrubForTest(50.0)
-        controller.onMpvTimePos(50.0)
+        controller.onPlaybackTime(50.0)
         shadowOf(Looper.getMainLooper()).idle()
         drainMpvCommandGate()
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertFalse("松手 Exact 确认后应恢复播放", host.isPaused())
+        shadowOf(Looper.getMainLooper()).idleFor(
+            Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100)
+        )
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse("跳转等待结束后应恢复播放", host.isPaused())
         assertEquals(0, source.grabCount)
         assertFalse(controller.pausedFillActiveForTest)
         assertEquals(TimelineInteractionPhase.IdlePlaying, controller.interactionPhaseForTest())
@@ -413,6 +490,8 @@ class TimelineControllerScrubTest {
         shadowOf(Looper.getMainLooper()).idleFor(
             Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100)
         )
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertFalse(
             "Exact 失败后仍须恢复拖动前播放状态",

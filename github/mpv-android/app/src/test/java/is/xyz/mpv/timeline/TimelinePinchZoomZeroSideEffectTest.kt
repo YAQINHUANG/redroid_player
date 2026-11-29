@@ -30,6 +30,11 @@ class TimelinePinchZoomZeroSideEffectTest {
         TimelineController.useMainSeekFill = true
     }
 
+    private fun awaitDensityAcknowledgement() {
+        assertTrue(MpvCommandGate.awaitIdle(3_000L))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     @Test
     fun pinchBegin_abandonsPausedFillWithoutRestoreSeek() {
         val seeks = mutableListOf<Double>()
@@ -93,6 +98,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         val hudBaseline = host.hudCount
 
         controller.beginDensityGestureForTest()
+        awaitDensityAcknowledgement()
         assertTrue(host.isPaused())
         assertEquals(TimelineInteractionPhase.PinchZooming, controller.interactionPhaseForTest())
         // 手势中禁止补图/seek；禁止 HUD / 条带重绑
@@ -123,6 +129,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         controller.beginDensityGestureForTest()
         controller.beginDensityGestureForTest()
         controller.endDensityGestureForTest()
+        awaitDensityAcknowledgement()
 
         val markers = ShadowLog.getLogsForTag("TimelinePerf")
             .map { it.msg }
@@ -160,6 +167,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertTrue(host.isPaused())
 
         controller.beginDensityGestureForTest()
+        awaitDensityAcknowledgement()
         assertTrue(host.isPaused())
         assertFalse("双指起手后不得残留 Scrub 状态", controller.isScrubbingForTest)
         assertEquals(TimelineInteractionPhase.PinchZooming, controller.interactionPhaseForTest())
@@ -265,6 +273,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         val miniModelBefore = host.mini.model
 
         host.detail.listener?.onDensityGestureStart()
+        awaitDensityAcknowledgement()
         assertTrue(host.isPaused())
         assertEquals(TimelineInteractionPhase.PinchZooming, controller.interactionPhaseForTest())
         host.detail.simulatePinchVelocityForTest(600f, 0L)

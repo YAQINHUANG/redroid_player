@@ -111,6 +111,70 @@ class MPVActivityHomeLaunchBehaviorTest {
         }
     }
 
+    @Test fun coldIntents_waitForReadinessInsteadOfLoadingIntoThePreviousOwner() {
+        PlayerFixture().use { player ->
+            player.h.call("onNewIntent", Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/a.mkv")))
+            player.h.call("onNewIntent", Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/b.mkv")))
+            repeat(10) {
+                player.pump()
+                Thread.sleep(10)
+            }
+            assertTrue(HomeLaunchMpvShadow.events.none { it.firstOrNull() == "loadfile" })
+
+            player.h.set("playerReady", true)
+            val surface = ReflectionHelpers.getField<Any>(player.h.binding.player, "surfaceLifecycle")
+            ReflectionHelpers.setField(surface, "attached", true)
+            player.h.call("consumePendingPlayback")
+            player.pump()
+            assertEquals(
+                listOf(listOf("loadfile", "/synthetic/b.mkv")),
+                HomeLaunchMpvShadow.events.filter { it.firstOrNull() == "loadfile" },
+            )
+        }
+    }
+
+    @Test fun savedStateCapturesTheQueueItemCurrentlyPlaying() {
+        PlayerFixture().use { player ->
+            player.h.set("currentFilepath", "/synthetic/queue-next.mkv")
+            val state = android.os.Bundle()
+            player.h.call("savePlaybackState", state)
+            assertEquals("/synthetic/queue-next.mkv", state.getString("playback_item"))
+        }
+    }
+
+    @Test fun delayedHistoryCannotSeekAfterTheUserTakesPlaybackControl() {
+        PlayerFixture().use { player ->
+            val activity = player.h.activity
+            val history = RecentEntity(
+                uri = player.a,
+                title = "synthetic",
+                position = 25_000L,
+                duration = 120_000L,
+                lastPlayed = 1L,
+            )
+            player.h.set("historyQueryFinished", true)
+            player.h.set("pendingHistory", history)
+            player.h.call("requestPlaybackPause", true)
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
+            player.pump()
+            assertTrue(HomeLaunchMpvShadow.events.none { it.firstOrNull() == "seek" })
+        }
+    }
+
+    @Test fun failedOpen_returnsCancelledWithTheEndFileReason() {
+        PlayerFixture().use { player ->
+            val activity = player.h.activity
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
+            activity.eventEndFile(4)
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
+            player.pump()
+
+            val shadow = shadowOf(activity)
+            assertEquals(Activity.RESULT_CANCELED, shadow.resultCode)
+            assertEquals(4, shadow.resultIntent.getIntExtra("mpv_end_file_reason", -1))
+        }
+    }
+
     /** 已有后台A、真实历史切换和真实onNewIntent；Native命令仅在边界记录。 */
     private class PlayerFixture(replace: Boolean = false) : AutoCloseable {
         val h = PlayerControlHarness()
@@ -133,6 +197,8 @@ class MPVActivityHomeLaunchBehaviorTest {
             HomeLaunchMpvShadow.events.clear()
         }
         fun accept(intent: Intent) {
+            h.set("playerReady", true)
+            h.set("hasSubmittedPlayback", true)
             h.call("onNewIntent", intent)
             val deadline = System.nanoTime() + 3_000_000_000L
             while (HomeLaunchMpvShadow.events.none { it.firstOrNull() == "loadfile" } && System.nanoTime() < deadline) {
@@ -173,6 +239,7 @@ class MPVActivityHomeLaunchBehaviorTest {
 @Implements(MPVLib::class)
 class HomeLaunchMpvShadow {
     @Implementation fun command(command: Array<out String>) { events.add(command.toList()) }
+    @Implementation fun smbSetActivePlayPath(ownerId: Long, uri: String?) {}
     @Implementation fun setPropertyString(property: String, value: String) { events.add(listOf("set", property, value)) }
     @Implementation fun getPropertyString(property: String): String? = null
     @Implementation fun getPropertyBoolean(property: String): Boolean? = false

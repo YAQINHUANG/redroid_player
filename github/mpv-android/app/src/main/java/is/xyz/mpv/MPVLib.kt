@@ -354,6 +354,7 @@ object MPVLib {
         const val MPV_EVENT_START_FILE: Int = 6
         const val MPV_EVENT_END_FILE: Int = 7
         const val MPV_END_FILE_REASON_EOF: Int = 0
+        const val MPV_END_FILE_REASON_ERROR: Int = 4
         const val MPV_EVENT_FILE_LOADED: Int = 8
         @Deprecated("")
         const val MPV_EVENT_IDLE: Int = 11

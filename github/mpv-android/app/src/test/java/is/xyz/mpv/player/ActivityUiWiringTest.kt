@@ -160,27 +160,25 @@ class ActivityUiWiringTest {
         assertTrue(source.contains("captureCommandToken()"))
         assertTrue(source.contains("isCommandCurrent(token)"))
 
-        val destroyStart = source.indexOf("override fun onDestroy()")
-        val destroyEnd = source.indexOf("override fun onNewIntent", destroyStart)
-        val destroyBody = source.substring(destroyStart, destroyEnd)
+        val destroyBody = source.substringAfter("private fun destroyPlayerAfterMpvCommandsDrain")
+            .substringBefore("override fun onDestroy()")
         val drainIndex = destroyBody.indexOf("MpvCommandGate.awaitIdle")
         val playerDestroyIndex = destroyBody.indexOf("player.destroy()")
         assertTrue(drainIndex >= 0)
         assertTrue(playerDestroyIndex > drainIndex)
+        assertTrue(destroyBody.indexOf("playerActivityOwner.release") > playerDestroyIndex)
     }
 
     @Test
-    fun `销毁屏障超时不得与运行中命令并发销毁播放器`() {
-        val destroyStart = source.indexOf("override fun onDestroy()")
-        val destroyEnd = source.indexOf("override fun onNewIntent", destroyStart)
-        val destroyBody = source.substring(destroyStart, destroyEnd)
-
-        assertTrue(destroyBody.contains("destroyPlayerAfterMpvCommandsDrain()"))
-        val deferredStart = source.indexOf("private fun destroyPlayerAfterMpvCommandsDrain")
-        val deferredEnd = source.indexOf("override fun onDestroy()", deferredStart)
-        val deferredBody = source.substring(deferredStart, deferredEnd)
+    fun `销毁屏障未排空不得与运行中命令并发销毁播放器`() {
+        val destroyBody = source.substringAfter("override fun onDestroy()")
+            .substringBefore("override fun onNewIntent")
+        assertTrue(destroyBody.contains("destroyPlayerAfterMpvCommandsDrain(timelineToRelease)"))
+        val deferredBody = source.substringAfter("private fun destroyPlayerAfterMpvCommandsDrain")
+            .substringBefore("override fun onDestroy()")
         assertTrue(deferredBody.contains("awaitIdle(Long.MAX_VALUE)"))
-        assertTrue(deferredBody.contains("playerToDestroy.destroy()"))
+        assertTrue(deferredBody.indexOf("return@launch") in 0 until deferredBody.indexOf("player.destroy()"))
+        assertTrue(deferredBody.indexOf("initialization?.join()") < deferredBody.indexOf("player.destroy()"))
     }
 
     @Test

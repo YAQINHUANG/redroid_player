@@ -53,10 +53,11 @@ class MpvCommandGateGestureEpochTest {
     }
 
     @Test
-    fun `Pinch epoch失效不得与正在执行的媒体命令重叠`() {
+    fun `Pinch失效立即返回且静默确认等待在途命令`() {
         val commandEntered = CountDownLatch(1)
         val releaseCommand = CountDownLatch(1)
         val invalidationDone = CountDownLatch(1)
+        val quiesced = CountDownLatch(1)
         val mediaGeneration = MpvCommandGate.currentMediaGeneration()
         val gestureEpoch = MpvCommandGate.currentGestureEpoch()
         val invalidator = Executors.newSingleThreadExecutor()
@@ -74,15 +75,14 @@ class MpvCommandGateGestureEpochTest {
 
             invalidator.execute {
                 MpvCommandGate.invalidateGestureEpoch()
+                MpvCommandGate.afterQueuedCommands { quiesced.countDown() }
                 invalidationDone.countDown()
             }
-            assertFalse(
-                "Pinch epoch 必须等待正在执行的媒体命令临界区结束",
-                invalidationDone.await(100, TimeUnit.MILLISECONDS)
-            )
+            assertTrue(invalidationDone.await(1, TimeUnit.SECONDS))
+            assertFalse(quiesced.await(100, TimeUnit.MILLISECONDS))
 
             releaseCommand.countDown()
-            assertTrue(invalidationDone.await(3, TimeUnit.SECONDS))
+            assertTrue(quiesced.await(3, TimeUnit.SECONDS))
             assertTrue(MpvCommandGate.awaitIdle(3_000L))
         } finally {
             releaseCommand.countDown()

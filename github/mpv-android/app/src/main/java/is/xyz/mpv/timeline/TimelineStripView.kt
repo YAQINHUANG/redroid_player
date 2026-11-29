@@ -40,6 +40,7 @@ class TimelineStripView @JvmOverloads constructor(
         fun onScrubCancel()
         fun onOpenDetailRequested()
         fun onDensityGestureStart()
+        fun canApplyDensityGesture(): Boolean = true
         fun onDensityGestureEnd()
         fun onDensityChanged()
     }
@@ -254,6 +255,10 @@ class TimelineStripView @JvmOverloads constructor(
 
     private fun applyPendingZoomFrame() {
         zoomFramePosted = false
+        if (listener?.canApplyDensityGesture() == false) {
+            zoomFrames.reset()
+            return
+        }
         val sample = zoomFrames.consumeFrame(SystemClock.uptimeMillis()) ?: return
         model?.zoomBySpanVelocity(sample.velocityPxPerSec, sample.elapsedMs)
         // 密度已就地更新；本 View 自行重绘即可，禁止经 Controller 重绑普通条带/HUD。
@@ -582,7 +587,7 @@ class TimelineStripView @JvmOverloads constructor(
                 span - lastPinchSpanPx,
                 elapsedMs,
             )
-            if (velocity != 0f) {
+            if (velocity != 0f && listener?.canApplyDensityGesture() != false) {
                 zoomFrames.record(velocity, eventTime)
                 scheduleZoomFrame()
             }
