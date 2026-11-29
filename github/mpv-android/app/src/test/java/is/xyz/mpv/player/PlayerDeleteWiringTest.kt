@@ -94,7 +94,7 @@ class PlayerDeleteWiringTest {
     @Test
     fun `删除会话期间END_FILE不得清空删除目标`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val endFileBlock = source.substringAfter("override fun eventEndFile(reason: Int)")
+        val endFileBlock = source.substringAfter("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
             .substringBefore("override fun event(eventId: Int)")
 
         assertTrue(endFileBlock.contains("if (!deleteBusy)"))
@@ -105,7 +105,7 @@ class PlayerDeleteWiringTest {
     @Test
     fun `END_FILE必须先读回活动路径再清除Native保护`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val endFileBlock = source.substringAfter("override fun eventEndFile(reason: Int)")
+        val endFileBlock = source.substringAfter("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
             .substringBefore("override fun event(eventId: Int)")
         val deleteCheck = endFileBlock.indexOf("onDeleteEndFile()")
         val clearActivePath = endFileBlock.indexOf(
@@ -119,7 +119,7 @@ class PlayerDeleteWiringTest {
     @Test
     fun `END_FILE清除Native保护后必须唤醒等待释放的删除会话`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val endFileBlock = source.substringAfter("override fun eventEndFile(reason: Int)")
+        val endFileBlock = source.substringAfter("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
             .substringBefore("override fun event(eventId: Int)")
         val clearActivePath = endFileBlock.indexOf(
             "MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)"

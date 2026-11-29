@@ -39,10 +39,15 @@ class TrackPreferenceWiringTest {
     fun `新Intent不提前覆盖当前播放路径`() {
         val block = source
             .substringAfter("override fun onNewIntent")
-            .substringBefore("private fun updateAudioPresence")
+            .substringBefore("private fun consumePendingPlayback")
 
         assertFalse(block.contains("currentFilepath ="))
         assertFalse(block.contains("timelineController?.setPlaybackUri"))
+        val submit = source.substringAfter("private fun submitPlayback")
+            .substringBefore("private fun updateAudioPresence")
+        val initial = submit.substringAfter("if (pending.initial)").substringBefore("val foregroundRequest")
+        assertTrue(initial.contains("currentFilepath ="))
+        assertFalse(submit.substringAfter("val foregroundRequest").contains("currentFilepath ="))
     }
 
     @Test

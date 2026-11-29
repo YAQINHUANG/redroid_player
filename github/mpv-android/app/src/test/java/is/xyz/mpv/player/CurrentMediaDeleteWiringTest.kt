@@ -28,10 +28,10 @@ class CurrentMediaDeleteWiringTest {
         assertTrue(continuation.contains("beginPendingPlaylistStart(plan.nextIndex)"))
         assertTrue(continuation.contains("memoryPlaylistUri(plan.remainingUris)"))
         assertTrue(continuation.contains("playlist-clear"))
-        assertTrue(continuation.contains("loadfile"))
+        assertTrue(continuation.contains("loadRequestEntry"))
         assertTrue(continuation.contains("onSuccessHandled"))
-        assertTrue(continuation.indexOf("deleteBusy = false") < continuation.indexOf("loadfile"))
-        assertTrue(continuation.indexOf("setDeleteBusy(false)") > continuation.indexOf("loadfile"))
+        assertTrue(continuation.indexOf("deleteBusy = false") < continuation.indexOf("loadRequestEntry"))
+        assertTrue(continuation.indexOf("setDeleteBusy(false)") > continuation.indexOf("loadRequestEntry"))
     }
 
     @Test
@@ -39,7 +39,7 @@ class CurrentMediaDeleteWiringTest {
         val finish = source.substringAfter("private fun finishWithResult")
             .substringBefore("private fun destroyPlayerAfterMpvCommandsDrain")
 
-        assertTrue(finish.contains("mediaDeletedDuringSession"))
+        assertTrue(finish.contains("requestResult?.deleted == true"))
         assertTrue(finish.contains("EXTRA_MEDIA_DELETED"))
     }
 
@@ -48,6 +48,6 @@ class CurrentMediaDeleteWiringTest {
         val block = source.substringAfter("override fun onNewIntent")
             .substringBefore("private fun updateAudioPresence")
 
-        assertTrue(block.indexOf("if (deleteBusy) return") < block.indexOf("setIntent"))
+        assertTrue(block.indexOf("if (deleteBusy || intent == null || isFinishing || !playbackRequests.acceptsPlayback()) return") in 0 until block.indexOf("selectPlaybackRequest"))
     }
 }

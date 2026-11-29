@@ -24,7 +24,8 @@ class FilmstripThumbnailWorker(
     private val releaseDone = CountDownLatch(1)
     private val lock = Any()
     private val queue = ArrayDeque<ThumbSlot>()
-    private val quiescenceCallbacks = ArrayDeque<() -> Unit>()
+    private val quiescenceCallbacks = ArrayDeque<(Boolean) -> Unit>()
+    private var sessionQuiesced = true
     private var running = false
     private var currentUri: String = ""
     private var onFrame: ((ThumbSlot, Bitmap?) -> Unit)? = null
@@ -39,16 +40,12 @@ class FilmstripThumbnailWorker(
         onFrame: (ThumbSlot, Bitmap?) -> Unit,
         onDone: () -> Unit
     ) {
-        if (released.get()) {
-            mainHandler.post(onDone)
-            return
-        }
-        if (uri.isEmpty() || slots.isEmpty()) {
-            mainHandler.post(onDone)
-            return
-        }
-        val gen = generation.incrementAndGet()
         synchronized(lock) {
+            if (released.get() || uri.isEmpty() || slots.isEmpty()) {
+                mainHandler.post(onDone)
+                return
+            }
+            val gen = generation.incrementAndGet()
             queue.clear()
             queue.addAll(slots)
             currentUri = uri
@@ -56,7 +53,8 @@ class FilmstripThumbnailWorker(
             this.onDone = onDone
             if (!running) {
                 running = true
-                executor.execute { drain(gen) }
+                val needsRelease = !sessionQuiesced
+                executor.execute { drain(gen, needsRelease) }
             }
         }
     }
@@ -66,34 +64,35 @@ class FilmstripThumbnailWorker(
     }
 
     /** 取消当前批次，并在在途 decode 与会话释放完成后回调。 */
-    fun cancelAndNotifyQuiesced(onQuiesced: () -> Unit) {
+    fun cancelAndNotifyQuiesced(onQuiesced: (Boolean) -> Unit) {
         cancel(notifyDone = true, onQuiesced = onQuiesced)
     }
 
-    private fun cancel(notifyDone: Boolean, onQuiesced: (() -> Unit)? = null) {
-        generation.incrementAndGet()
-        try {
-            source.cancelPending()
-        } catch (_: Throwable) {
-        }
-        var notifyQuiescedNow = false
-        synchronized(lock) {
+    private fun cancel(notifyDone: Boolean, onQuiesced: ((Boolean) -> Unit)? = null) {
+        val notifyQuiescedNow = synchronized(lock) {
+            val cancelledGeneration = generation.incrementAndGet()
             queue.clear()
             onFrame = null
             val done = onDone
             onDone = null
-            if (notifyDone && done != null) mainHandler.post(done)
-            if (onQuiesced != null) {
-                if (running) {
-                    quiescenceCallbacks.addLast(onQuiesced)
-                } else {
-                    notifyQuiescedNow = true
+            if (notifyDone && done != null) postIfCurrent(cancelledGeneration, done)
+            when {
+                running -> {
+                    // Signal cancellation before another batch can enter the source.
+                    runCatching { source.cancelPending() }
+                    onQuiesced?.let(quiescenceCallbacks::addLast)
+                    null
                 }
+                !sessionQuiesced && onQuiesced != null && !released.get() -> {
+                    quiescenceCallbacks.addLast(onQuiesced)
+                    running = true
+                    executor.execute { drain(cancelledGeneration) }
+                    null
+                }
+                else -> sessionQuiesced
             }
         }
-        if (notifyQuiescedNow) {
-            onQuiesced?.invoke()
-        }
+        if (notifyQuiescedNow != null) onQuiesced?.invoke(notifyQuiescedNow)
     }
 
     fun release() {
@@ -129,8 +128,12 @@ class FilmstripThumbnailWorker(
             return await(releaseDone, timeoutMs)
         }
         val done = CountDownLatch(1)
-        cancel(notifyDone = true, onQuiesced = { done.countDown() })
-        return await(done, timeoutMs)
+        val quiesced = AtomicBoolean()
+        cancel(notifyDone = true) { confirmed ->
+            quiesced.set(confirmed)
+            done.countDown()
+        }
+        return await(done, timeoutMs) && quiesced.get()
     }
 
     private fun await(latch: CountDownLatch) {
@@ -155,107 +158,70 @@ class FilmstripThumbnailWorker(
         }
     }
 
-    private fun notifyQuiesced() {
-        val callbacks = synchronized(lock) {
-            if (quiescenceCallbacks.isEmpty()) {
-                emptyList()
-            } else {
-                val copied = quiescenceCallbacks.toList()
-                quiescenceCallbacks.clear()
-                copied
-            }
-        }
-        callbacks.forEach { callback ->
-            try {
-                callback()
-            } catch (_: Throwable) {
-            }
+    private fun postIfCurrent(gen: Int, callback: () -> Unit) {
+        mainHandler.post {
+            if (gen == generation.get() && !released.get()) callback()
         }
     }
 
-    /** 当前代次失效后释放会话；若取消期间又排入新批次，继续复用同一串行 drain。 */
-    private fun finishCanceledGeneration(): Int? {
-        try {
-            source.releaseSession()
-        } catch (_: Throwable) {
-        }
-        notifyQuiesced()
-        return synchronized(lock) {
-            if (released.get() || queue.isEmpty()) {
-                running = false
-                null
-            } else {
-                generation.get()
-            }
-        }
-    }
-
-    private fun drain(genAtStart: Int) {
+    private fun drain(genAtStart: Int, needsRelease: Boolean = false) {
         var activeGeneration = genAtStart
+        var mayDecode = !needsRelease
         while (true) {
-            if (activeGeneration != generation.get()) {
-                activeGeneration = finishCanceledGeneration() ?: return
+            val work = synchronized(lock) {
+                if (mayDecode && activeGeneration == generation.get()) {
+                    queue.pollFirst()?.let {
+                        sessionQuiesced = false
+                        Work(currentUri, it, onFrame)
+                    }
+                } else {
+                    null
+                }
+            }
+            if (work != null) {
+                val bmp = if (activeGeneration == generation.get()) {
+                    runCatching {
+                        source.decode(work.uri, work.slot.tCenter, DECODE_WIDTH, DECODE_HEIGHT)
+                    }.getOrNull()
+                } else {
+                    null
+                }
+                work.onFrame?.let { callback ->
+                    postIfCurrent(activeGeneration) { callback(work.slot, bmp) }
+                }
                 continue
             }
-            val slot: ThumbSlot?
-            val uri: String
-            val frameCb: ((ThumbSlot, Bitmap?) -> Unit)?
-            val doneCb: (() -> Unit)?
-            synchronized(lock) {
-                slot = queue.pollFirst()
-                uri = currentUri
-                frameCb = onFrame
-                doneCb = onDone
-            }
-            if (slot == null) {
-                if (activeGeneration != generation.get()) {
-                    activeGeneration = finishCanceledGeneration() ?: return
-                    continue
-                }
-                if (doneCb != null) mainHandler.post(doneCb)
-                try {
-                    source.releaseSession()
-                } catch (_: Throwable) {
-                }
-                if (activeGeneration != generation.get()) {
-                    notifyQuiesced()
-                    activeGeneration = synchronized(lock) {
-                        if (released.get() || queue.isEmpty()) {
-                            running = false
-                            onFrame = null
-                            onDone = null
-                            null
-                        } else {
-                            generation.get()
-                        }
-                    } ?: return
-                    continue
-                }
-                synchronized(lock) {
-                    running = false
+
+            val confirmed = runCatching { source.releaseSession() }.isSuccess
+            val (nextGeneration, callbacks) = synchronized(lock) {
+                val currentGeneration = generation.get()
+                sessionQuiesced = confirmed
+                val callbacks = quiescenceCallbacks.toList()
+                quiescenceCallbacks.clear()
+                // The decision to keep draining and retirement of old callbacks are atomic.
+                val nextGeneration = if (confirmed && !released.get() && queue.isNotEmpty()) {
+                    currentGeneration
+                } else {
+                    onDone?.let { postIfCurrent(currentGeneration, it) }
+                    queue.clear()
                     onFrame = null
                     onDone = null
+                    running = false
+                    null
                 }
-                return
+                nextGeneration to callbacks
             }
-            val bmp = try {
-                source.decode(uri, slot.tCenter, DECODE_WIDTH, DECODE_HEIGHT)
-            } catch (_: Throwable) {
-                null
-            }
-            if (activeGeneration != generation.get()) {
-                activeGeneration = finishCanceledGeneration() ?: return
-                continue
-            }
-            val cb = frameCb
-            if (cb != null) {
-                val callbackGeneration = activeGeneration
-                mainHandler.post {
-                    if (callbackGeneration == generation.get()) cb(slot, bmp)
-                }
-            }
+            callbacks.forEach { callback -> runCatching { callback(confirmed) } }
+            activeGeneration = nextGeneration ?: return
+            mayDecode = true
         }
     }
+
+    private data class Work(
+        val uri: String,
+        val slot: ThumbSlot,
+        val onFrame: ((ThumbSlot, Bitmap?) -> Unit)?,
+    )
 
     companion object {
         const val DECODE_WIDTH = TimelineThumbnailKeys.OUT_W

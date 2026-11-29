@@ -66,6 +66,8 @@ class TimelineThumbSafeFillGateTest {
 
         host.setPaused(false)
         controller.beginDensityGestureForTest()
+        assertTrue(MpvCommandGate.awaitIdle(3_000L))
+        shadowOf(Looper.getMainLooper()).idle()
         assertTrue(host.isPaused())
         assertFalse("捏合期禁止补图", controller.canFillThumbnailsForTest())
         assertFalse(
@@ -170,11 +172,14 @@ class TimelineThumbSafeFillGateTest {
         controller.beginScrubForTest()
         assertFalse(controller.canFillThumbnailsForTest())
         controller.endScrubForTest(50.0)
-        controller.onMpvTimePos(50.0)
+        controller.onPlaybackTime(50.0)
         shadowOf(Looper.getMainLooper()).idle()
         MpvCommandGate.submit { null }.get(2, TimeUnit.SECONDS)
         shadowOf(Looper.getMainLooper()).idle()
 
+        shadowOf(Looper.getMainLooper()).idleFor(
+            TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100, TimeUnit.MILLISECONDS
+        )
         assertTrue("原暂停松手后仍应暂停", host.isPaused())
         assertTrue(
             "§3.0：恢复后仍暂停应允许补图",

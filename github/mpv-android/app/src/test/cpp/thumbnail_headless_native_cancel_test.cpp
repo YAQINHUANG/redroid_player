@@ -22,6 +22,7 @@ void thumbnail_host_test_set_handle(mpv_handle *);
 void thumbnail_host_test_reset_cancel(void);
 int thumbnail_host_test_run_screenshot_raw(mpv_handle *);
 int thumbnail_host_test_is_canceled(void);
+int thumbnail_host_test_stop_and_wait(mpv_handle *, int timeout_ms);
 void Java_is_xyz_mpv_MPVLib_thumbCancel(JNIEnv *, jobject);
 }
 
@@ -33,6 +34,9 @@ struct FakeMpv {
     mpv_event event{};
     bool wake_requested = false;
     bool screenshot_started = false;
+    int stop_result = 0;
+    bool idle = false;
+    bool path_available = false;
 };
 
 FakeMpv *fake_mpv(mpv_handle *handle) {
@@ -78,6 +82,29 @@ extern "C" int mpv_command_async(
     mpv_wakeup(handle);
     return 0;
 }
+
+extern "C" int mpv_command(mpv_handle *handle, const char **args) {
+    require(args && std::strcmp(args[0], "stop") == 0, "release sends stop");
+    return fake_mpv(handle)->stop_result;
+}
+
+extern "C" int mpv_get_property(
+        mpv_handle *handle, const char *name, mpv_format format, void *out) {
+    FakeMpv *fake = fake_mpv(handle);
+    if (std::strcmp(name, "idle-active") == 0 && format == MPV_FORMAT_FLAG) {
+        *static_cast<int *>(out) = fake->idle;
+        return 0;
+    }
+    if (std::strcmp(name, "path") == 0 && format == MPV_FORMAT_STRING) {
+        if (!fake->path_available)
+            return MPV_ERROR_PROPERTY_UNAVAILABLE;
+        *static_cast<char **>(out) = strdup("/synthetic/loaded.mkv");
+        return 0;
+    }
+    return MPV_ERROR_PROPERTY_NOT_FOUND;
+}
+
+extern "C" void mpv_free(void *value) { std::free(value); }
 
 extern "C" int mpv_command_node(
         mpv_handle *handle, mpv_node *, mpv_node *) {
@@ -157,6 +184,22 @@ int main() {
     require(thumbnail_host_test_is_canceled() == 1,
             "headless cancel state remains observable until the next request");
     smb_host_test_release_read();
+
+    fake.idle = true;
+    fake.path_available = false;
+    fake.stop_result = MPV_ERROR_COMMAND;
+    require(thumbnail_host_test_stop_and_wait(handle, 10) == MPV_ERROR_COMMAND,
+            "a failed stop command is never reported as quiescence");
+
+    fake.stop_result = 0;
+    fake.path_available = true;
+    require(thumbnail_host_test_stop_and_wait(handle, 30) < 0,
+            "idle state does not acknowledge quiescence while a file is still unloading");
+
+    fake.path_available = false;
+    require(thumbnail_host_test_stop_and_wait(handle, 10) == 0,
+            "successful stop with no active file confirms quiescence");
+    std::cout << "PASS stop command error, delayed unload, confirmed unload" << std::endl;
 
     return 0;
 }

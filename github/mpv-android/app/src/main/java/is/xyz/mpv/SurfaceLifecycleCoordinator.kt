@@ -24,7 +24,8 @@ internal class SurfaceLifecycleCoordinator(
 
     private var destroyed = false
     private var attached = false
-    private var pendingFile: String? = null
+    private var voDisabled = false
+    private var pendingPlayback: (() -> Unit)? = null
 
     fun initialize(surface: SurfaceLifecycleState) {
         destroyed = false
@@ -33,13 +34,19 @@ internal class SurfaceLifecycleCoordinator(
         attachIfReady(surface)
     }
 
-    fun playFile(path: String) {
+    fun playFile(path: String) = whenAttached { operations.loadFile(path) }
+
+    fun whenAttached(play: () -> Unit) {
         if (destroyed) return
         if (attached) {
-            operations.loadFile(path)
+            play()
         } else {
-            pendingFile = path
+            pendingPlayback = play
         }
+    }
+
+    fun clearPendingPlayback() {
+        pendingPlayback = null
     }
 
     fun onSurfaceCreated(surface: SurfaceLifecycleState) {
@@ -59,6 +66,7 @@ internal class SurfaceLifecycleCoordinator(
     fun onSurfaceDestroyed() {
         if (destroyed || !attached) return
         operations.setVo("null")
+        voDisabled = true
         operations.disableForceWindow()
         operations.detachSurface()
         attached = false
@@ -66,8 +74,9 @@ internal class SurfaceLifecycleCoordinator(
 
     fun destroy() {
         destroyed = true
-        pendingFile = null
+        clearPendingPlayback()
         attached = false
+        voDisabled = false
     }
 
     private fun attachIfReady(surface: SurfaceLifecycleState) {
@@ -78,13 +87,11 @@ internal class SurfaceLifecycleCoordinator(
         attached = true
         operations.enableForceWindow()
 
-        val file = pendingFile
-        pendingFile = null
-        if (file != null) {
-            operations.loadFile(file)
-        } else {
-            operations.restoreVo()
-        }
+        val play = pendingPlayback
+        clearPendingPlayback()
+        if (voDisabled || play == null) operations.restoreVo()
+        voDisabled = false
+        play?.invoke()
     }
 
     private fun applySurfaceSize(surface: SurfaceLifecycleState) {

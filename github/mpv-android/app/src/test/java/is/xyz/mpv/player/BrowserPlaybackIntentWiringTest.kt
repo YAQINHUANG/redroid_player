@@ -15,7 +15,7 @@ class BrowserPlaybackIntentWiringTest {
     fun `新播放器在mpv init前设置playlist-start`() {
         val source = source("java/is/xyz/mpv/BaseMPVView.kt")
         val option = source.indexOf("setOptionString(\"playlist-start\"")
-        val init = source.indexOf("MPVLib.init()")
+        val init = source.indexOf("MPVLib.init(instanceOwnerId)")
         assertTrue(option >= 0)
         assertTrue(init > option)
     }
@@ -23,13 +23,13 @@ class BrowserPlaybackIntentWiringTest {
     @Test
     fun `复用实例的浏览器前台请求先清旧列表再设置起播项和replace且不退后台`() {
         val source = source("java/is/xyz/mpv/MPVActivity.kt")
-        val requestStart = source.indexOf("val foregroundRequest")
+        val requestStart = source.indexOf("else if (foregroundRequest && !pending.initial)")
         val requestEnd = source.indexOf("} else if (activityUiGate.isBackground()", requestStart)
         val foregroundBlock = source.substring(requestStart, requestEnd)
         assertTrue(foregroundBlock.indexOf("playlist-clear") >= 0)
-        assertTrue(foregroundBlock.indexOf("playlist-clear") < foregroundBlock.indexOf("loadfile"))
+        assertTrue(foregroundBlock.indexOf("playlist-clear") < foregroundBlock.indexOf("loadRequestEntry"))
         assertTrue(foregroundBlock.indexOf("playlist-start") >= 0)
-        assertTrue(foregroundBlock.indexOf("playlist-start") < foregroundBlock.indexOf("loadfile"))
+        assertTrue(foregroundBlock.indexOf("playlist-start") < foregroundBlock.indexOf("loadRequestEntry"))
         assertTrue(!foregroundBlock.contains("moveTaskToBack(true)"))
     }
 
@@ -40,7 +40,7 @@ class BrowserPlaybackIntentWiringTest {
             .substringBefore("private fun startCurrentFileSession")
         val sessionBlock = source.substringAfter("private fun startCurrentFileSession")
             .substringBefore("override fun event")
-        val block = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
+        val block = source.substringAfter("override fun eventStartFile(entryId: Long)")
             .substringBefore("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
         val gate = block.indexOf("pendingPlaylistStartAction()")
         assertTrue(gate >= 0)
@@ -48,7 +48,7 @@ class BrowserPlaybackIntentWiringTest {
         assertTrue(actionBlock.contains("playlist-playing-pos"))
         assertTrue(sessionBlock.contains("beginHistorySession(uri)"))
         assertTrue(sessionBlock.contains("startTrackPreferenceSession(uri, generation)"))
-        assertTrue(block.indexOf("startCurrentFileSession()") > gate)
+        assertTrue(block.indexOf("startCurrentFileSession(attempt)") > gate)
         assertTrue(block.contains("return"))
     }
 
@@ -58,7 +58,7 @@ class BrowserPlaybackIntentWiringTest {
         val retry = source.substringAfter("private fun retryPendingPlaylistStart")
             .substringBefore("private fun pendingPlaylistStartAction")
 
-        assertTrue(retry.contains("startCurrentFileSession()"))
+        assertTrue(retry.contains("startCurrentFileSession(attempt)"))
         assertTrue(retry.contains("MpvEvent.MPV_EVENT_START_FILE"))
     }
 
@@ -67,15 +67,15 @@ class BrowserPlaybackIntentWiringTest {
         val source = source("java/is/xyz/mpv/MPVActivity.kt")
         val retry = source.substringAfter("private fun retryPendingPlaylistStart")
             .substringBefore("private fun pendingPlaylistStartAction")
-        val event = source.substringAfter("if (eventId == MpvEvent.MPV_EVENT_START_FILE)")
+        val event = source.substringAfter("override fun eventStartFile(entryId: Long)")
             .substringBefore("if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED)")
 
         assertTrue(retry.substringAfter("is PlaylistStartAction.Switch")
             .substringBefore("PlaylistStartAction.Accept")
-            .contains("schedulePendingPlaylistStartRetry()"))
+            .contains("schedulePendingPlaylistStartRetry(attempt)"))
         assertTrue(event.substringAfter("is PlaylistStartAction.Switch")
             .substringBefore("PlaylistStartAction.Accept")
-            .contains("schedulePendingPlaylistStartRetry()"))
+            .contains("schedulePendingPlaylistStartRetry(attempt)"))
     }
 
     @Test

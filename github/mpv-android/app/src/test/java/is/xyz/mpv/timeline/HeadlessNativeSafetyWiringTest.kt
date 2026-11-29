@@ -98,12 +98,13 @@ class HeadlessNativeSafetyWiringTest {
         val controller = source(
             "src/main/java/is/xyz/mpv/timeline/TimelineController.kt"
         )
-        val releaseIndex = activity.indexOf("timelineToRelease?.release()")
-        val playerDestroyIndex = activity.lastIndexOf("player.destroy()")
-
+        val onDestroy = activity.substringAfter("override fun onDestroy()").substringBefore("override fun onNewIntent")
+        val releaseIndex = onDestroy.indexOf("timelineToRelease?.release()")
         assertTrue(releaseIndex >= 0)
-        assertTrue(playerDestroyIndex > releaseIndex)
-        assertTrue(activity.contains("timelineToRelease?.releaseAndWait()"))
+        assertTrue(onDestroy.indexOf("destroyPlayerAfterMpvCommandsDrain(timelineToRelease)") > releaseIndex)
+        val teardown = activity.substringAfter("private fun destroyPlayerAfterMpvCommandsDrain")
+            .substringBefore("override fun onDestroy()")
+        assertTrue(teardown.indexOf("timelineToRelease?.releaseAndWait()") in 0 until teardown.indexOf("player.destroy()"))
         assertTrue(controller.contains("filmstripWorker?.releaseAndWait()"))
     }
 

@@ -449,7 +449,7 @@ class FileBrowserFragment : Fragment() {
                     rootId = root.id,
                     parentPath = currentSmbPath(),
                     plan = plan,
-                ),
+                ).let { (requireActivity() as FileBrowserActivity).tagPlaybackLaunch(it) },
             )
         }
     }

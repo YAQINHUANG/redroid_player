@@ -450,6 +450,11 @@ class TimelineStripViewZoomHotPathTest {
                 60f,
             )
         )
+        assertTrue(MpvCommandGate.awaitIdle(3_000L))
+        shadowOf(Looper.getMainLooper()).idle()
+        host.detail.onTouchEvent(twoFingerEvent(
+            downTime, downTime + 15L, MotionEvent.ACTION_MOVE, 360f, 60f, 440f, 60f,
+        ))
         host.detail.simulatePinchVelocityForTest(4000f, downTime + 20L)
         val newBucket = planner.bucketFor(model, sourceCenterSec)
         val newCenterSec = (newBucket + 0.5) * planner.slotDurationSec(model)

@@ -26,9 +26,9 @@ class PlaybackHistoryWiringTest {
         val activitySource = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
         val nativeSource = source("src/main/jni/event.cpp")
 
-        assertTrue(activitySource.contains("override fun eventEndFile(reason: Int)"))
+        assertTrue(activitySource.contains("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)"))
         assertFalse(
-            activitySource.substringAfter("override fun eventEndFile(reason: Int)")
+            activitySource.substringAfter("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
                 .substringBefore("override fun event(eventId: Int)")
                 .contains("getPropertyBoolean(\"eof-reached\")"),
         )

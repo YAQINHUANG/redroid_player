@@ -378,7 +378,7 @@ class PlayerControlTouchRoutingTest {
             assertTrue("真实 Strip 必须进入 Controller scrub", f.controller.isScrubbingForTest)
             if (forceHide) { if (pip) f.pip(true) else f.call("lockUI") } else f.sendSingle(MotionEvent.ACTION_CANCEL)
             f.flush()
-            f.controller.onMpvTimePos(12.0)
+            f.controller.onPlaybackTime(12.0)
             f.flush()
             assertEquals("真实 scrub target 只收到一次 cancel", 1, f.scrubCancels)
             val after = f.mediaCounts()
@@ -638,6 +638,7 @@ internal class PlayerControlHarness(fontScale: Float = 1f, private val realVideo
         binding.timelineDetailStrip.listener = object : TimelineStripView.Listener by actual {
             override fun onDensityGestureStart() { densityStarts++; actual.onDensityGestureStart() }
             override fun onDensityGestureEnd() { densityEnds++; actual.onDensityGestureEnd() }
+            override fun onDensityGestureCancel() { densityEnds++; actual.onDensityGestureCancel() }
             override fun onScrubCancel() { scrubCancels++; actual.onScrubCancel() }
         }
         for (group in listOf(binding.botRow5, binding.topBar)) {

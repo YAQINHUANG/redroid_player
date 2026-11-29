@@ -87,7 +87,7 @@ class ActivityUiWiringTest {
 
     @Test
     fun `暂停不得清空承载历史删除和偏好状态任务的事件队列`() {
-        val pauseStart = source.indexOf("private fun onPauseImpl()")
+        val pauseStart = source.indexOf("private fun onPauseImpl(")
         val pauseEnd = source.indexOf("private fun readSettings()", pauseStart)
         val pauseBody = source.substring(pauseStart, pauseEnd)
 
@@ -97,7 +97,7 @@ class ActivityUiWiringTest {
 
     @Test
     fun `后台END_FILE必须先清理媒体状态再决定是否更新UI`() {
-        val endStart = source.indexOf("override fun eventEndFile(reason: Int)")
+        val endStart = source.indexOf("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
         val endEnd = source.indexOf("override fun event(eventId: Int)", endStart)
         val endBody = source.substring(endStart, endEnd)
         val stateClear = endBody.indexOf("if (currentFilepath == endedUri)")
@@ -111,15 +111,17 @@ class ActivityUiWiringTest {
 
     @Test
     fun `暂停必须退出已激活的长按倍速再关闭手势门`() {
-        val pauseStart = source.indexOf("private fun onPauseImpl()")
-        val pauseEnd = source.indexOf("private fun readSettings()", pauseStart)
-        val pauseBody = source.substring(pauseStart, pauseEnd)
+        val pauseBody = source.substringAfter("override fun onPause()")
+            .substringBefore("private fun tryStartForegroundService")
+        val leaveBody = source.substringAfter("private fun leavePlaybackPresentation")
+            .substringBefore("override fun onPause()")
         val finishIndex = pauseBody.indexOf("finishLongPressSpeed()")
-        val gateIndex = pauseBody.indexOf("activityUiGate.onPause()")
+        val leaveIndex = pauseBody.indexOf("leavePlaybackPresentation(shouldBackground)")
 
         assertTrue(source.contains("private var longPressSpeedActive = false"))
         assertTrue(finishIndex >= 0)
-        assertTrue(gateIndex > finishIndex)
+        assertTrue(leaveIndex > finishIndex)
+        assertTrue(leaveBody.contains("activityUiGate.onPause()"))
 
         val helperStart = source.indexOf("private fun finishLongPressSpeed()")
         val helperEnd = source.indexOf("override fun onPropertyChange", helperStart)
@@ -160,27 +162,25 @@ class ActivityUiWiringTest {
         assertTrue(source.contains("captureCommandToken()"))
         assertTrue(source.contains("isCommandCurrent(token)"))
 
-        val destroyStart = source.indexOf("override fun onDestroy()")
-        val destroyEnd = source.indexOf("override fun onNewIntent", destroyStart)
-        val destroyBody = source.substring(destroyStart, destroyEnd)
+        val destroyBody = source.substringAfter("private fun destroyPlayerAfterMpvCommandsDrain")
+            .substringBefore("override fun onDestroy()")
         val drainIndex = destroyBody.indexOf("MpvCommandGate.awaitIdle")
         val playerDestroyIndex = destroyBody.indexOf("player.destroy()")
         assertTrue(drainIndex >= 0)
         assertTrue(playerDestroyIndex > drainIndex)
+        assertTrue(destroyBody.indexOf("playerActivityOwner.release") > playerDestroyIndex)
     }
 
     @Test
-    fun `销毁屏障超时不得与运行中命令并发销毁播放器`() {
-        val destroyStart = source.indexOf("override fun onDestroy()")
-        val destroyEnd = source.indexOf("override fun onNewIntent", destroyStart)
-        val destroyBody = source.substring(destroyStart, destroyEnd)
-
-        assertTrue(destroyBody.contains("destroyPlayerAfterMpvCommandsDrain()"))
-        val deferredStart = source.indexOf("private fun destroyPlayerAfterMpvCommandsDrain")
-        val deferredEnd = source.indexOf("override fun onDestroy()", deferredStart)
-        val deferredBody = source.substring(deferredStart, deferredEnd)
+    fun `销毁屏障未排空不得与运行中命令并发销毁播放器`() {
+        val destroyBody = source.substringAfter("override fun onDestroy()")
+            .substringBefore("override fun onNewIntent")
+        assertTrue(destroyBody.contains("destroyPlayerAfterMpvCommandsDrain(timelineToRelease)"))
+        val deferredBody = source.substringAfter("private fun destroyPlayerAfterMpvCommandsDrain")
+            .substringBefore("override fun onDestroy()")
         assertTrue(deferredBody.contains("awaitIdle(Long.MAX_VALUE)"))
-        assertTrue(deferredBody.contains("playerToDestroy.destroy()"))
+        assertTrue(deferredBody.indexOf("return@launch") in 0 until deferredBody.indexOf("player.destroy()"))
+        assertTrue(deferredBody.indexOf("initialization?.join()") < deferredBody.indexOf("player.destroy()"))
     }
 
     @Test

@@ -16,12 +16,15 @@ object MPVLib {
     }
 
     external fun create(appctx: Context)
-    external fun init()
+    external fun init(instanceOwnerId: Long = 0L)
     external fun destroy()
     external fun attachSurface(surface: Surface)
     external fun detachSurface()
 
     external fun command(cmd: Array<out String>)
+
+    /** Arguments after loadfile. Returns mpv's playlist entry ID, or 0 when no receipt exists. */
+    external fun loadFileWithEntryId(args: Array<out String>): Long
 
     external fun setOptionString(name: String, value: String): Int
 
@@ -284,10 +287,34 @@ object MPVLib {
     }
 
     @JvmStatic
-    fun eventEndFile(reason: Int) {
+    fun eventShutdown(instanceOwnerId: Long) {
         synchronized(observers) {
             for (o in observers)
-                o.eventEndFile(reason)
+                o.eventShutdown(instanceOwnerId)
+        }
+    }
+
+    @JvmStatic
+    fun eventStartFile(entryId: Long) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventStartFile(entryId)
+        }
+    }
+
+    @JvmStatic
+    fun eventPlaybackEntry(entryId: Long, eventId: Int) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventPlaybackEntry(entryId, eventId)
+        }
+    }
+
+    @JvmStatic
+    fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventEndFile(entryId, reason, insertedId, insertedCount)
         }
     }
 
@@ -322,7 +349,16 @@ object MPVLib {
         fun eventProperty(property: String, value: String)
         fun eventProperty(property: String, value: Double)
         fun event(eventId: Int)
-        fun eventEndFile(reason: Int) {
+        fun eventShutdown(instanceOwnerId: Long) {
+            event(MpvEvent.MPV_EVENT_SHUTDOWN)
+        }
+        fun eventStartFile(entryId: Long) {
+            event(MpvEvent.MPV_EVENT_START_FILE)
+        }
+        fun eventPlaybackEntry(entryId: Long, eventId: Int) {
+            event(eventId)
+        }
+        fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int) {
             event(MpvEvent.MPV_EVENT_END_FILE)
         }
     }
@@ -354,6 +390,9 @@ object MPVLib {
         const val MPV_EVENT_START_FILE: Int = 6
         const val MPV_EVENT_END_FILE: Int = 7
         const val MPV_END_FILE_REASON_EOF: Int = 0
+        const val MPV_END_FILE_REASON_STOP: Int = 2
+        const val MPV_END_FILE_REASON_ERROR: Int = 4
+        const val MPV_END_FILE_REASON_REDIRECT: Int = 5
         const val MPV_EVENT_FILE_LOADED: Int = 8
         @Deprecated("")
         const val MPV_EVENT_IDLE: Int = 11

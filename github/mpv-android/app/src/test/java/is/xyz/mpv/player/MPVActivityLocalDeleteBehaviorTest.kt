@@ -15,9 +15,14 @@ import `is`.xyz.mpv.data.dao.RecentDao
 import `is`.xyz.mpv.data.entity.RecentEntity
 import `is`.xyz.mpv.timeline.MpvCommandGate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
@@ -263,21 +268,32 @@ class MPVActivityLocalDeleteBehaviorTest {
     }
 
     @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun lateCapabilityA_afterSwitchToB_cannotRestoreADeleteTarget() {
         val a = media("迟到能力A.mkv")
         val b = media("能力B.mkv")
-        Fixture().use { f ->
-            f.current(a.absolutePath)
-            f.h.call("refreshDeleteCapability", a.absolutePath)
-            val pending = f.h.activity.lifecycleScope.coroutineContext[Job]!!.children.toList()
-            assertTrue("必须观察到未完成的真实能力解析", pending.any { !it.isCompleted })
-            assertNull(f.h.value<Any?>("deleteTarget"))
-            f.current(b.absolutePath)
-            f.await { pending.all { it.isCompleted } }
-            assertNull("A迟到解析不得覆盖B会话", f.h.value<Any?>("deleteTarget"))
-            assertEquals(b.absolutePath, f.h.value<String>("currentFilepath"))
-            assertTrue(a.exists())
-            assertTrue(b.exists())
+        val mainDispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(mainDispatcher)
+        try {
+            Fixture().use { f ->
+                f.current(a.absolutePath)
+                f.h.call("refreshDeleteCapability", a.absolutePath)
+                val pending = f.h.activity.lifecycleScope.coroutineContext[Job]!!.children.toList()
+                assertTrue("A 的能力解析已排队", pending.any { !it.isCompleted })
+                assertNull(f.h.value<Any?>("deleteTarget"))
+                // Let the real lifecycle coroutine deliver its result only after B is current.
+                f.current(b.absolutePath)
+                f.await {
+                    mainDispatcher.scheduler.runCurrent()
+                    pending.all { it.isCompleted }
+                }
+                assertNull("A迟到解析不得覆盖B会话", f.h.value<Any?>("deleteTarget"))
+                assertEquals(b.absolutePath, f.h.value<String>("currentFilepath"))
+                assertTrue(a.exists())
+                assertTrue(b.exists())
+            }
+        } finally {
+            Dispatchers.resetMain()
         }
     }
 
@@ -350,7 +366,7 @@ class MPVActivityLocalDeleteBehaviorTest {
             val canonical = Uri.fromFile(file).toString()
             assertNull(runBlocking { f.recorder.getByUri(canonical) })
             assertEquals(listOf("insert:$canonical", "delete:$canonical"), f.dao.operations.toList())
-            f.h.activity.eventEndFile(MpvEvent.MPV_END_FILE_REASON_EOF)
+            f.h.activity.eventEndFile(f.entryId, MpvEvent.MPV_END_FILE_REASON_EOF, 0L, 0)
             f.h.call("flushHistoryCheckpoint")
             f.joinHistory()
             assertNull("迟到EOF和checkpoint不得复活删除历史", runBlocking { f.recorder.getByUri(canonical) })
@@ -413,7 +429,7 @@ class MPVActivityLocalDeleteBehaviorTest {
         val file = media("完成 +%.mkv")
         Fixture().use { f ->
             f.current(file.absolutePath)
-            f.h.activity.eventEndFile(MpvEvent.MPV_END_FILE_REASON_EOF)
+            f.h.activity.eventEndFile(f.entryId, MpvEvent.MPV_END_FILE_REASON_EOF, 0L, 0)
             f.joinHistory()
             val saved = runBlocking { f.recorder.getByUri(Uri.fromFile(file).toString()) }
             assertNotNull(saved)
@@ -440,7 +456,17 @@ class MPVActivityLocalDeleteBehaviorTest {
             }
         }
 
+        var entryId = 0L
+            private set
+
         fun current(uri: String) {
+            val requests = h.value<PlaybackRequestLifecycle>("playbackRequests")
+            val request = PlaybackRequestLifecycle.Request(h.activity.intent, null)
+            requests.select(request)
+            entryId++
+            check(requests.submit(request, replacing = false) { entryId } ==
+                PlaybackRequestLifecycle.Submission.ACCEPTED)
+            check(requests.admit(checkNotNull(requests.start(entryId))))
             h.set("currentFilepath", uri)
             LocalDeleteMpvShadow.playlist = listOf(uri)
             LocalDeleteMpvShadow.activePath = uri
@@ -549,6 +575,10 @@ class MPVActivityLocalDeleteBehaviorTest {
 /** 只替换 JNI 边界；不替换 Activity、真实文件删除、历史写入或协调器。 */
 @Implements(MPVLib::class)
 class LocalDeleteMpvShadow {
+    @Implementation fun loadFileWithEntryId(args: Array<out String>): Long {
+        command(arrayOf("loadfile", *args))
+        return entryIds.incrementAndGet().toLong()
+    }
     @Implementation fun getPropertyBoolean(property: String): Boolean? =
         if (property == "pause") paused else false
     @Implementation fun setPropertyBoolean(property: String, value: Boolean) {
@@ -593,6 +623,7 @@ class LocalDeleteMpvShadow {
     @Implementation fun smbGetActivePlayPath(): String? = activePath
 
     companion object {
+        private val entryIds = AtomicInteger(1000)
         var playlist = emptyList<String>()
         var playlistPosition = 0
         var prepareEntered: CountDownLatch? = null
