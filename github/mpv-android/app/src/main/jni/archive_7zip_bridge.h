@@ -79,6 +79,7 @@ public:
             const ArchiveCancellationToken* cancellation) const;
 
     static void cancel(uint64_t token);
+    static void clear_pending_cancellation(uint64_t token);
     static uint64_t progress();
     static uint64_t total();
 

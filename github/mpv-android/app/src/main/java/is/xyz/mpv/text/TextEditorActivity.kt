@@ -253,14 +253,18 @@ class TextEditorActivity : AppCompatActivity() {
                 showCommittedWarning(result.residualPaths, result.code)
             is TextSaveOutcome.Failed -> {
                 val actual = result.actualVersion
-                if (result.code == SmbErrorCode.REMOTE_CHANGED && actual != null) {
+                if (result.residualPaths.isEmpty() && result.code == SmbErrorCode.REMOTE_CHANGED && actual != null) {
                     showConflict(actual)
                 } else {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.text_editor_save_failed, errorText(result.code)),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    if (result.residualPaths.isNotEmpty()) {
+                        showSaveNeedsVerification(result)
+                    } else {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.text_editor_save_failed, errorText(result.code)),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                     editor?.isEnabled = true
                     saveButton.isEnabled = current.dirty
                 }
@@ -284,6 +288,18 @@ class TextEditorActivity : AppCompatActivity() {
                 editor?.isEnabled = true
                 saveButton.isEnabled = session?.dirty == true
             }
+            .show()
+    }
+
+    private fun showSaveNeedsVerification(result: TextSaveOutcome.Failed) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.text_editor_save_needs_verification_title)
+            .setMessage(getString(
+                R.string.text_editor_save_needs_verification,
+                errorText(result.code),
+                result.residualPaths.joinToString("\n")
+            ))
+            .setPositiveButton(android.R.string.ok, null)
             .show()
     }
 

@@ -36,11 +36,13 @@ struct ArchiveEntryMetadata {
 };
 
 struct ArchiveInspectRequest {
-    ArchiveInspectRequest() : source_path(), volume_paths(), operation_token(0) {}
+    ArchiveInspectRequest() : source_path(), volume_paths(), operation_token(0), encrypted_indices() {}
 
     std::string source_path;
     std::vector<std::string> volume_paths;
     uint64_t operation_token;
+    // Empty for metadata-only inspection. Otherwise decode the selected encrypted files in test mode.
+    std::vector<uint32_t> encrypted_indices;
 };
 
 struct ArchiveVolumeSnapshot {

@@ -42,10 +42,15 @@ import `is`.xyz.mpv.text.TextVersion
 import `is`.xyz.mpv.fileoperation.FileCopyResult
 import `is`.xyz.mpv.fileoperation.FileOperationRepo
 import `is`.xyz.mpv.fileoperation.FileStatResult
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
@@ -486,6 +491,57 @@ class SmbRepository(
         volumePaths: List<String>,
         password: CharArray?,
         token: Long
+    ): ArchiveContractResult<ArchiveInspection> = inspectArchiveInternal(rootId, archivePath, volumePaths, password, token)
+
+    suspend fun verifyArchivePassword(
+        rootId: Long,
+        inspection: ArchiveInspection,
+        encryptedIndices: IntArray,
+        password: CharArray,
+        token: Long
+    ): ArchiveContractResult<ArchiveInspection> = coroutineScope {
+        suspendCancellableCoroutine { continuation ->
+            val lock = Any()
+            var finished = false
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                continuation.invokeOnCancellation {
+                    synchronized(lock) {
+                        if (!finished) cancelArchive(token)
+                    }
+                }
+                try {
+                    if (continuation.isActive) {
+                        val result = inspectArchiveInternal(
+                            rootId, inspection.canonicalArchivePath, inspection.volumePaths, password,
+                            token, encryptedIndices
+                        )
+                        continuation.resume(result)
+                    }
+                } catch (e: CancellationException) {
+                    continuation.cancel(e)
+                    throw e
+                } finally {
+                    synchronized(lock) {
+                        finished = true
+                        // A cancellation can arrive before registration or after native has returned.
+                        try {
+                            native.smbClearArchivePasswordCancellation(token)
+                        } catch (_: UnsatisfiedLinkError) {
+                            // This native version cannot start a password verification.
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun inspectArchiveInternal(
+        rootId: Long,
+        archivePath: String,
+        volumePaths: List<String>,
+        password: CharArray?,
+        token: Long,
+        encryptedIndices: IntArray? = null
     ): ArchiveContractResult<ArchiveInspection> {
         val operationId = java.lang.Long.toHexString(System.nanoTime())
         Log.i(
@@ -544,7 +600,14 @@ class SmbRepository(
             val passwordCopy = password?.copyOf()
             try {
                 val json = try {
-                    native.smbInspectArchive(rootId, archivePath, volumePaths.toTypedArray(), passwordCopy, token)
+                    if (encryptedIndices == null) {
+                        native.smbInspectArchive(rootId, archivePath, volumePaths.toTypedArray(), passwordCopy, token)
+                    } else {
+                        native.smbVerifyArchivePassword(
+                            rootId, archivePath, volumePaths.toTypedArray(), encryptedIndices,
+                            checkNotNull(passwordCopy), token
+                        )
+                    }
                 } catch (_: UnsatisfiedLinkError) {
                     return@withContext ArchiveContractResult.Failure(
                         ArchiveErrorCode.NATIVE_UNAVAILABLE

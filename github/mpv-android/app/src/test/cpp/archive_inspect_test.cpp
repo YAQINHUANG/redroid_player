@@ -480,8 +480,9 @@ public:
         ++rename_calls;
         archive::ArchiveRemoteStat destination_stat;
         const auto status = stat(destination, &destination_stat);
-        if (status.ok()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
-        if (status.code != archive::ARCHIVE_REMOTE_NOT_FOUND) return status;
+        if (status.ok()) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+        if (status.code != archive::ARCHIVE_REMOTE_NOT_FOUND)
+            return archive::ArchiveRemoteStatus::rename_rejected(status.code);
         return move_object(normalize(source), normalize(destination));
     }
 
@@ -490,7 +491,7 @@ public:
         ++rename_calls;
         const auto found = handles_.find(handle);
         if (found == handles_.end() || !(handle_flags_.at(handle) & archive::ARCHIVE_REMOTE_OPEN_DELETE))
-            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+            return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_PROTOCOL);
         return move_object(path_of(found->second), normalize(destination));
     }
 
@@ -498,7 +499,7 @@ public:
         ++unlink_calls;
         const auto found = handles_.find(handle);
         if (found == handles_.end() || !(handle_flags_.at(handle) & archive::ARCHIVE_REMOTE_OPEN_DELETE))
-            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+            return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_PROTOCOL);
         return remove_object(path_of(found->second));
     }
 
@@ -506,10 +507,10 @@ public:
         record_parent_guard(source);
         record_parent_guard(destination);
         const std::map<std::string, std::shared_ptr<Object> >::iterator file = objects_.find(source);
-        if (file == objects_.end()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
-        if (directory_held(file->second)) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_FILE_IN_USE);
+        if (file == objects_.end()) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_NOT_FOUND);
+        if (directory_held(file->second)) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_FILE_IN_USE);
         if (objects_.find(destination) != objects_.end())
-            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+            return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
         objects_[destination] = file->second;
         objects_.erase(file);
         return archive::ArchiveRemoteStatus();
@@ -1356,7 +1357,7 @@ bool fixture_write_control() {
 }
 
 bool create_extraction_fixture(ExtractionFixture& fixture, int method, bool encrypted,
-        bool chinese, bool split) {
+        bool chinese, bool split, bool encrypt_headers = true) {
     fixture.ops.put_directory("source");
     fixture.ops.put_directory("media");
     fixture.ops.put_file("output/stranger.txt", {7, 4, 1});
@@ -1391,7 +1392,7 @@ bool create_extraction_fixture(ExtractionFixture& fixture, int method, bool encr
     };
     for (const auto& directory : fixture.directories) add(directory, true, {});
     for (const auto& file : fixture.expected) add(file.first, false, file.second);
-    request.method = method; request.password = fixture.password.get(); request.encrypt_headers = encrypted;
+    request.method = method; request.password = fixture.password.get(); request.encrypt_headers = encrypted && encrypt_headers;
     request.operation_token = coverage_token();
     request.volume_size = split ? 8192 : 0;
     if (split) {
@@ -1403,7 +1404,7 @@ bool create_extraction_fixture(ExtractionFixture& fixture, int method, bool encr
     if (!coverage_code("fixture_creator", result.code, archive::ARCHIVE_REMOTE_OK)) return false;
     assert(fixture.ops.open_handle_count() == 0 && fixture.ops.old_bytes_preserved(before));
     fixture.volumes = result.output_paths;
-    persist_created_fixture(fixture);
+    if (encrypt_headers) persist_created_fixture(fixture);
     assert(!fixture.volumes.empty() && (!split || fixture.volumes.size() >= 3));
     assert(fixture.ops.file(fixture.volumes[0]).size() >= 6);
     const std::vector<uint8_t> magic = {0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c};
@@ -2696,9 +2697,88 @@ int test_initial_source_read_errors() {
     return 0;
 }
 
+bool test_selected_content_password() {
+    // Info-ZIP ZIP with one plain stored entry and one test-only ZipCrypto entry.
+    const std::vector<uint8_t> mixed_zip = {
+        0x50, 0x4b, 0x03, 0x04, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0xaa, 0xb1,
+        0x6e, 0x57, 0x58, 0x64, 0x6e, 0x6a, 0x0e, 0x00, 0x00, 0x00, 0x0e, 0x00,
+        0x00, 0x00, 0x09, 0x00, 0x00, 0x00, 0x70, 0x6c, 0x61, 0x69, 0x6e, 0x2e,
+        0x74, 0x78, 0x74, 0x70, 0x6c, 0x61, 0x69, 0x6e, 0x20, 0x66, 0x69, 0x78,
+        0x74, 0x75, 0x72, 0x65, 0x0a, 0x50, 0x4b, 0x03, 0x04, 0x0a, 0x00, 0x09,
+        0x00, 0x00, 0x00, 0xaa, 0xb1, 0x6e, 0x57, 0x36, 0xfe, 0x05, 0x5a, 0x1e,
+        0x00, 0x00, 0x00, 0x12, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x6c,
+        0x6f, 0x63, 0x6b, 0x65, 0x64, 0x2e, 0x74, 0x78, 0x74, 0x13, 0x42, 0x73,
+        0x76, 0x7f, 0xd8, 0x09, 0x9e, 0x8d, 0xd5, 0x59, 0x4b, 0x1d, 0x54, 0xa5,
+        0x3d, 0x65, 0x2e, 0x87, 0x8e, 0x33, 0x5b, 0xcf, 0xbb, 0xcd, 0xca, 0xf4,
+        0xeb, 0xda, 0x8f, 0x50, 0x4b, 0x07, 0x08, 0x36, 0xfe, 0x05, 0x5a, 0x1e,
+        0x00, 0x00, 0x00, 0x12, 0x00, 0x00, 0x00, 0x50, 0x4b, 0x01, 0x02, 0x1e,
+        0x03, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0xaa, 0xb1, 0x6e, 0x57, 0x58,
+        0x64, 0x6e, 0x6a, 0x0e, 0x00, 0x00, 0x00, 0x0e, 0x00, 0x00, 0x00, 0x09,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80,
+        0x81, 0x00, 0x00, 0x00, 0x00, 0x70, 0x6c, 0x61, 0x69, 0x6e, 0x2e, 0x74,
+        0x78, 0x74, 0x50, 0x4b, 0x01, 0x02, 0x1e, 0x03, 0x0a, 0x00, 0x09, 0x00,
+        0x00, 0x00, 0xaa, 0xb1, 0x6e, 0x57, 0x36, 0xfe, 0x05, 0x5a, 0x1e, 0x00,
+        0x00, 0x00, 0x12, 0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x81, 0x35, 0x00, 0x00, 0x00,
+        0x6c, 0x6f, 0x63, 0x6b, 0x65, 0x64, 0x2e, 0x74, 0x78, 0x74, 0x50, 0x4b,
+        0x05, 0x06, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x02, 0x00, 0x6f, 0x00,
+        0x00, 0x00, 0x8b, 0x00, 0x00, 0x00, 0x00, 0x00,
+    };
+    ExtractionFixture sevenzip;
+    if (!create_extraction_fixture(sevenzip, archive::ARCHIVE_CREATE_LZMA2, true, true, false, false))
+        return false;
+    ZipExtractRemoteFileOps zip;
+    zip.put_file("mixed.zip", mixed_zip);
+    const uint16_t zip_code_units[] = {' ', 'A', 'b', '9', '!', ' '};
+    const uint16_t wrong_code_units[] = {'A', 'b', '9', '!'};
+    const archive::ArchivePassword zip_password(zip_code_units, 6);
+    const archive::ArchivePassword wrong(wrong_code_units, 4);
+    const archive::ArchivePassword empty(nullptr, 0);
+    const auto control = [&](const char* name, ZipExtractRemoteFileOps& ops, const std::string& path,
+            const archive::ArchivePassword* password) {
+        const auto original = ops.file_bytes();
+        archive::ArchiveInspectRequest request;
+        request.source_path = path;
+        request.volume_paths = {path};
+        request.operation_token = coverage_token();
+        archive::Archive7zipBridge bridge(ops);
+        const auto listed = bridge.inspect(request, nullptr);
+        if (!coverage_code(name, listed.code, archive::ARCHIVE_EXTRACT_OK)) return false;
+        for (const auto& entry : listed.entries) {
+            if (entry.is_directory) continue;
+            if (entry.is_encrypted) request.encrypted_indices.push_back(entry.index);
+            else assert(path == "mixed.zip" || entry.unpacked_size == 0);
+        }
+        assert(!request.encrypted_indices.empty());
+        const auto check = [&](const char* label, const archive::ArchivePassword* attempt, int expected) {
+            const auto status = bridge.inspect(request, attempt);
+            return coverage_code(label, status.code, expected) && ops.no_mutations() &&
+                ops.open_handle_count() == 0 && ops.file_bytes() == original;
+        };
+        if (!check("content_missing", nullptr, archive::ARCHIVE_EXTRACT_PASSWORD_REQUIRED) ||
+            !check("content_empty", &empty, archive::ARCHIVE_EXTRACT_PASSWORD_REQUIRED) ||
+            !check("content_wrong", &wrong, archive::ARCHIVE_EXTRACT_WRONG_PASSWORD) ||
+            !check("content_correct", password, archive::ARCHIVE_EXTRACT_OK)) return false;
+        archive::Archive7zipBridge::cancel(request.operation_token);
+        if (!check("content_canceled", password, archive::ARCHIVE_REMOTE_CANCELED)) return false;
+        if (path == "mixed.zip") {
+            assert(listed.entries.size() == 2 && request.encrypted_indices == std::vector<uint32_t>({1}));
+            request.encrypted_indices = {0};
+            if (!check("content_plain_index", password, archive::ARCHIVE_EXTRACT_INVALID_REQUEST)) return false;
+        }
+        return true;
+    };
+    return control("zip_metadata_without_password", zip, "mixed.zip", &zip_password) &&
+        control("7z_metadata_without_password", sevenzip.ops, sevenzip.volumes.front(), sevenzip.password.get());
+}
+
 }  // namespace
 
 int main() {
+    if (std::getenv("NASPLAYER_ARCHIVE_PASSWORD_PREFLIGHT_ONLY")) {
+        return test_selected_content_password() ? 0 : 1;
+    }
+    if (!test_selected_content_password()) return 1;
     test_volume_resolver_rejects_escape_and_keeps_sibling();
     test_password_scope_wipes_all_code_units();
     test_input_stream_supports_random_read_and_seek_from_end();

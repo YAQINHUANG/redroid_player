@@ -80,6 +80,11 @@ object MPVLib {
 
     // V1.8 SMB 归档：密码仅以临时 CharArray 传入，不写入任务或配置。
     external fun smbInspectArchive(rootId: Long, archivePath: String, volumePaths: Array<String>, password: CharArray?, token: Long): String?
+    external fun smbVerifyArchivePassword(
+        rootId: Long, archivePath: String, volumePaths: Array<String>, indices: IntArray,
+        password: CharArray, token: Long
+    ): String?
+    external fun smbClearArchivePasswordCancellation(token: Long)
     external fun smbExtractArchive(
         rootId: Long,
         archivePath: String,
