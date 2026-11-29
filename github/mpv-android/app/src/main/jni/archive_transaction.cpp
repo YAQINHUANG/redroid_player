@@ -153,10 +153,15 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::begin() {
         ARCHIVE_REMOTE_OPEN_DELETE;
     ArchiveRemoteStatus open_status = ops_.open(
         temp_path_, temp_flags, &handle_);
-    if (!open_status.ok()) {
+    if (!open_status.ok() || handle_ == kArchiveRemoteInvalidHandle) {
         if (destination_handle_ != kArchiveRemoteInvalidHandle)
             ops_.close(&destination_handle_);
-        return ArchiveTransactionResult(open_status.code);
+        result.code = open_status.ok() ? ARCHIVE_REMOTE_PROTOCOL : open_status.code;
+        if (open_status.creation_uncertain || open_status.ok()) {
+            result.residual_paths.push_back(temp_path_);
+            state_ = STATE_ABORTED;
+        }
+        return result;
     }
     state_ = STATE_WRITING;
     return result;

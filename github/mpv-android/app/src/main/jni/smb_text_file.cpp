@@ -340,6 +340,7 @@ SmbTextSaveResult SmbTextFile::save(
     const ArchiveTransactionResult prepared = transaction.begin();
     if (!prepared.ok()) {
         result.code = prepared.code;
+        result.residual_paths = prepared.residual_paths;
         return result;
     }
     ArchiveRecoveryMarkerMapping recovery_mapping;

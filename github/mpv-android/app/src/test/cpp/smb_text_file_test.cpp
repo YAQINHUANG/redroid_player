@@ -42,6 +42,7 @@ public:
     std::string created_storage;
     std::string fault_destination;
     int install_failures = 0;
+    bool create_result_uncertain = false;
     int unlink_error = archive::ARCHIVE_REMOTE_OK;
     std::function<void(const std::string&)> before_stat;
     std::function<void(const std::string&)> before_rename;
@@ -67,6 +68,7 @@ public:
             return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
         if (!exists) {
             file(path);
+            if (create_result_uncertain) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_TIMEOUT, true);
             if (!created_storage.empty()) files.at(path)->storage = created_storage;
         }
         *handle = next_handle++;
@@ -627,6 +629,20 @@ static void test_create_install_races_preserve_foreign_target() {
     }
 }
 
+static void test_text_create_reports_possible_residual() {
+    FakeTextRemoteFileOps ops;
+    ops.create_result_uncertain = true;
+    archive::SmbTextSaveRequest request;
+    request.path = "docs/readme.txt";
+    request.bytes = {'n', 'e', 'w'};
+    const auto result = archive::SmbTextFile(ops).save(request, 929);
+    const std::string temporary = "docs/.readme.txt.mpv-extract-929.tmp";
+    assert(result.code == archive::ARCHIVE_REMOTE_TIMEOUT && !result.committed);
+    assert(result.residual_paths == std::vector<std::string>({temporary}));
+    assert(ops.files.count(temporary) == 1 && ops.files.count(request.path) == 0);
+    assert(ops.write_calls == 0 && ops.unlink_calls == 0 && ops.handles.empty());
+}
+
 static void test_create_failures_and_update_rollback() {
     for (int kind = 0; kind < 5; ++kind) {
         FakeTextRemoteFileOps ops;
@@ -729,6 +745,7 @@ int main() {
     std::printf("S4_NATIVE_CASE id=N03 status=PASS\n");
     test_create_install_races_preserve_foreign_target();
     std::printf("S4_NATIVE_CASE id=N04 status=PASS\n");
+    test_text_create_reports_possible_residual();
     test_create_failures_and_update_rollback();
     std::printf("S4_NATIVE_CASE id=N05 status=PASS\n");
     test_committed_failures_preserve_commit_and_real_residuals();

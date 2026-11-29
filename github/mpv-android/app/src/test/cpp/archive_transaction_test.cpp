@@ -32,6 +32,8 @@ public:
     std::vector<std::string> rename_history;
     std::vector<archive::ArchiveRemoteHandle> unlink_handle_history;
     bool supports_handle_delete = true;
+    bool create_without_handle = false;
+    int create_code = archive::ARCHIVE_REMOTE_OK;
     int write_error = archive::ARCHIVE_REMOTE_OK;
     size_t max_write = static_cast<size_t>(-1);
     uint64_t last_write_offset = 0;
@@ -114,7 +116,10 @@ public:
             return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
         if (!exists && !(flags & archive::ARCHIVE_REMOTE_OPEN_CREATE_EXCLUSIVE))
             return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
-        if (!exists) put_file(path, std::vector<uint8_t>());
+        if (!exists) {
+            put_file(path, std::vector<uint8_t>());
+            if (create_without_handle) return archive::ArchiveRemoteStatus(create_code, true);
+        }
         *handle = next_handle++;
         handles[*handle] = file_paths.at(path);
         handle_flags[*handle] = flags;
@@ -506,6 +511,21 @@ static void test_crc_failure_and_cleanup_failure_report_only_own_residual_path()
     assert(!ops.has_file("out/movie.mkv"));
 }
 
+static void test_create_without_a_handle_reports_residual() {
+    for (int code : {archive::ARCHIVE_REMOTE_OK, archive::ARCHIVE_REMOTE_NETWORK}) {
+        FakeArchiveRemoteFileOps ops;
+        ops.create_without_handle = true;
+        ops.create_code = code;
+        archive::ArchiveSingleFileTransaction transaction = make_transaction(ops, archive::ARCHIVE_COMMIT_CREATE);
+        const auto result = transaction.begin();
+        assert(result.code == (code == archive::ARCHIVE_REMOTE_OK ? archive::ARCHIVE_REMOTE_PROTOCOL : code));
+        assert(result.residual_paths == std::vector<std::string>({transaction.temporary_path()}));
+        assert(ops.has_file(transaction.temporary_path()) && ops.handles.empty());
+        assert(ops.unlink_handle_history.empty());
+        assert(transaction.begin().code == archive::ARCHIVE_REMOTE_PROTOCOL);
+    }
+}
+
 static void test_abort_uses_only_exclusive_create_handle() {
     FakeArchiveRemoteFileOps ops;
     archive::ArchiveSingleFileTransaction transaction = make_transaction(ops, archive::ARCHIVE_COMMIT_CREATE);
@@ -523,7 +543,9 @@ static void test_abort_without_ownership_or_delete_capability_leaves_files() {
     FakeArchiveRemoteFileOps unknown;
     unknown.put_file(temporary, {7});
     archive::ArchiveSingleFileTransaction unstarted = make_transaction(unknown, archive::ARCHIVE_COMMIT_CREATE);
-    assert(unstarted.begin().code == archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+    const auto collision = unstarted.begin();
+    assert(collision.code == archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+    assert(collision.residual_paths.empty());
     const auto rejected = unstarted.abort(archive::ARCHIVE_REMOTE_CANCELED);
     assert(rejected.residual_paths.empty());
     assert(unstarted.begin().code == archive::ARCHIVE_REMOTE_PROTOCOL);
@@ -677,6 +699,7 @@ static void test_directory_cleanup_keeps_guarded_residual_and_existing_foreign_d
 }  // namespace
 
 int main() {
+    test_create_without_a_handle_reports_residual();
     test_abort_uses_only_exclusive_create_handle();
     test_abort_without_ownership_or_delete_capability_leaves_files();
     test_create_rejects_existing_destination_without_overwrite();

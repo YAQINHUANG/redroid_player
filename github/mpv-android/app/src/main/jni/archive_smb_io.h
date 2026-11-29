@@ -36,11 +36,14 @@ enum ArchiveRemoteErrorCode {
 };
 
 struct ArchiveRemoteStatus {
-    explicit ArchiveRemoteStatus(int value = ARCHIVE_REMOTE_OK) : code(value) {}
+    explicit ArchiveRemoteStatus(int value = ARCHIVE_REMOTE_OK, bool uncertain_creation = false)
+        : code(value), creation_uncertain(uncertain_creation) {}
 
     bool ok() const { return code == ARCHIVE_REMOTE_OK; }
 
     int code;
+    // A failed exclusive open may have created the file without returning a usable handle.
+    bool creation_uncertain;
 };
 
 typedef uint64_t ArchiveRemoteHandle;

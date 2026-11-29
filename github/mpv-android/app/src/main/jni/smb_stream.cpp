@@ -3492,9 +3492,10 @@ struct SmbArchiveHandle {
 };
 
 struct ArchiveCreateWaitResult {
+    bool queued;
     bool finished;
-    int status;
-    uint32_t nterror;
+    uint32_t status;
+    bool file_id_available;
     smb2_file_id file_id;
 };
 
@@ -3502,9 +3503,9 @@ static void archive_create_callback(
         struct smb2_context *, int status, void *command_data, void *private_data) {
     ArchiveCreateWaitResult *result = static_cast<ArchiveCreateWaitResult *>(private_data);
     if (!result) return;
-    result->status = status;
-    result->nterror = status == SMB2_STATUS_SUCCESS ? 0 : static_cast<uint32_t>(status);
-    if (status == SMB2_STATUS_SUCCESS && command_data) {
+    result->status = static_cast<uint32_t>(status);
+    result->file_id_available = result->status == SMB2_STATUS_SUCCESS && command_data;
+    if (result->file_id_available) {
         const struct smb2_create_reply *reply =
             static_cast<const struct smb2_create_reply *>(command_data);
         memcpy(result->file_id, reply->file_id, SMB2_FD_SIZE);
@@ -3516,7 +3517,8 @@ static int archive_open_with_share(
         struct smb2_context *smb2,
         const char *path,
         int flags,
-        struct smb2fh **fh) {
+        struct smb2fh **fh,
+        ArchiveCreateWaitResult &result) {
     if (!smb2 || !path || !fh) return SMB_ERROR_PROTOCOL;
     *fh = nullptr;
     struct smb2_create_request request = {};
@@ -3553,10 +3555,10 @@ static int archive_open_with_share(
             ? SMB2_FILE_DIRECTORY_FILE : SMB2_FILE_NON_DIRECTORY_FILE;
     request.name = path;
 
-    ArchiveCreateWaitResult result = {false, 0, 0, {}};
     struct smb2_pdu *pdu = smb2_cmd_create_async(
         smb2, &request, archive_create_callback, &result);
     if (!pdu) return smb_error_from_failure(-EIO, static_cast<uint32_t>(smb2_get_nterror(smb2)));
+    result.queued = true;
     smb2_queue_pdu(smb2, pdu);
     const long long deadline = monotonic_millis() + SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
     while (!result.finished) {
@@ -3581,8 +3583,9 @@ static int archive_open_with_share(
         }
     }
     if (result.status != SMB2_STATUS_SUCCESS) {
-        return smb_error_from_failure(-EIO, result.nterror);
+        return smb_error_from_failure(-EIO, result.status);
     }
+    if (!result.file_id_available) return SMB_ERROR_PROTOCOL;
     *fh = smb2_fh_from_file_id(smb2, &result.file_id);
     return *fh ? SMB_ERROR_OK : SMB_ERROR_UNKNOWN;
 }
@@ -3728,15 +3731,21 @@ public:
         }
         const std::string full_path = build_full_path(cfg, path.c_str());
         struct smb2fh *fh = nullptr;
+        // Keep the callback data alive through any context teardown.
+        ArchiveCreateWaitResult create = {};
         const int open_code = archive_open_with_share(
-            smb2, full_path.c_str(), flags, &fh);
+            smb2, full_path.c_str(), flags, &fh, create);
         if (open_code != SMB_ERROR_OK || !fh) {
+            const bool creation_uncertain = (flags & archive::ARCHIVE_REMOTE_OPEN_CREATE_EXCLUSIVE) &&
+                create.queued && (!create.finished || create.status == SMB2_STATUS_SUCCESS ||
+                    open_code == SMB_ERROR_NETWORK || open_code == SMB_ERROR_TIMEOUT ||
+                    open_code == SMB_ERROR_PROTOCOL || open_code == SMB_ERROR_UNKNOWN);
             ALOGE("smb_stream: archive open failed rootId=%ld code=%d ntstatus=%u",
                   root_id_, open_code,
                   static_cast<unsigned int>(smb2_get_nterror(smb2)));
             smb2_disconnect_share(smb2);
             smb2_destroy_context(smb2);
-            return archive::ArchiveRemoteStatus(open_code);
+            return archive::ArchiveRemoteStatus(open_code, creation_uncertain);
         }
         SmbArchiveHandle *state = new SmbArchiveHandle(smb2, fh, root_id_, full_path);
         pthread_mutex_init(&state->mutex, nullptr);
