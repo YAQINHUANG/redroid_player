@@ -609,6 +609,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private var didApplyStartupStats = false
     private val playbackOpenState = PlaybackOpenState()
+    @Volatile
+    private var playbackFailureSession: PlaybackFailureNotice.Session? = null
+    @Volatile
+    private var submittedFailureSession: PlaybackFailureNotice.Session? = null
+    @Volatile
+    private var mediaFailureSession: PlaybackFailureNotice.Session? = null
 
     private data class PendingPlayback(
         val request: ParsedPlaybackRequest,
@@ -680,6 +686,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             return
         }
 
+        playbackFailureSession = PlaybackFailureNotice.begin(intent, icicle)
         pendingPlayback = restored ?: PendingPlayback(playbackRequest, initial = true, intent)
         initTrackPreference()
         playerActivityOwner.acquire(activePlaybackOwnerId) {
@@ -716,6 +723,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         savePlaybackState(outState)
+        PlaybackFailureNotice.save(playbackFailureSession, outState)
     }
 
     private fun readSavedPlayback(state: Bundle?): PendingPlayback? {
@@ -768,9 +776,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         return SavedPlaybackQueue(files, index, paused, position)
     }
 
+    private fun currentPlaybackOutcome(): PlaybackOpenState.Outcome =
+        if (playbackFailureSession === mediaFailureSession) playbackOpenState.outcome()
+        else PlaybackOpenState.Outcome(played = false, endReason = null)
+
     private fun finishPlayback(
         includeTimePos: Boolean = false,
-        outcome: PlaybackOpenState.Outcome = playbackOpenState.outcome(),
+        outcome: PlaybackOpenState.Outcome = currentPlaybackOutcome(),
     ) {
         finishWithResult(if (outcome.played) RESULT_OK else RESULT_CANCELED, includeTimePos) { result ->
             outcome.endReason?.let { result.putExtra(EXTRA_END_FILE_REASON, it) }
@@ -795,7 +807,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         extras(result)
         setResult(code, result)
         BrowserReturnPolicy.from(intent)?.let { target ->
-            startActivity(BrowserReturnPolicy.intent(this, target))
+            startActivity(PlaybackFailureNotice.tagBrowserReturn(
+                playbackFailureSession, BrowserReturnPolicy.intent(this, target),
+            ))
         }
         finish()
     }
@@ -825,6 +839,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // Suppress any further callbacks
         finishLongPressSpeed()
         activityUiGate.onDestroy()
+        playbackIntent.destroy()
         playerActivityOwner.cancelWaiting(activePlaybackOwnerId)
         pendingPlayback = null
         if (ownsPlayer) {
@@ -897,6 +912,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (deleteBusy || intent == null) return
         val playbackRequest = parsePlaybackRequest(intent) ?: return
         setIntent(intent)
+        playbackFailureSession = PlaybackFailureNotice.begin(intent)
         onUserPlaybackAction()
         playbackRequestGeneration++
         restoredQueueStart.set(null)
@@ -925,6 +941,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun submitPlayback(pending: PendingPlayback) {
+        submittedFailureSession = playbackFailureSession
+        if (!hasSubmittedPlayback) mediaFailureSession = submittedFailureSession
         val playbackRequest = pending.request
         val restoredQueue = pending.restoredQueue
         if (restoredQueue != null) {
@@ -2924,8 +2942,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun showPendingPlaybackFailure() {
-        if (activityUiGate.allowsUi()) {
-            PlaybackFailureNotice.consume { showToast(getString(it.messageRes)) }
+        if (!activityUiGate.allowsUi()) return
+        playbackFailureSession?.let { session ->
+            PlaybackFailureNotice.consume(session) { showToast(getString(it.messageRes)) }
         }
     }
 
@@ -4248,19 +4267,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun eventEndFile(reason: Int) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
         val failure = playbackOpenState.onEndFile(reason).takeUnless { deleteBusy }
+        val failureSession = mediaFailureSession
+        val endedMedia = currentPlaybackMedia()
         invalidateMpvMediaGeneration()
         val endedGeneration = playbackCommandGeneration.get()
         val requestGeneration = playbackRequestGeneration
         eventUiHandler.post {
-            if (activityUiGate.isDestroyed() || requestGeneration != playbackRequestGeneration) return@post
-            if (endedGeneration == playbackCommandGeneration.get()) timelineController?.setPlaybackUri(null)
+            if (activityUiGate.isDestroyed()) return@post
+            if (endedMedia == currentPlaybackMedia()) playbackIntent.endMedia(endedMedia)
+            if (requestGeneration == playbackRequestGeneration &&
+                endedGeneration == playbackCommandGeneration.get()
+            ) timelineController?.setPlaybackUri(null)
         }
-        if (failure != null) {
-            PlaybackFailureNotice.post(
-                failure,
-                isCurrent = { requestGeneration == playbackRequestGeneration },
-                presentInPlayer = ::showPendingPlaybackFailure,
-            )
+        if (failure != null && failureSession != null) {
+            PlaybackFailureNotice.post(failureSession, failure, ::showPendingPlaybackFailure)
         }
         val endedUri = currentFilepath
         val generation = historyGeneration
@@ -4379,7 +4399,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
 
         didApplyStartupStats = true
+        val startingFailureSession = submittedFailureSession
         playbackOpenState.onStartFile()
+        mediaFailureSession = startingFailureSession
+        eventUiHandler.post {
+            if (trackPrefSession.isCurrent(generation)) playbackIntent.startMedia(generation)
+        }
 
         // path 是 mpv 当前实际播放项，覆盖 Intent append 和播放列表切换场景。
         val uri = try {
@@ -4409,7 +4434,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
 
         if (eventId == MpvEvent.MPV_EVENT_SHUTDOWN && !deleteCoordinator.shouldHoldShutdown) {
-            val outcome = playbackOpenState.outcome()
+            val outcome = currentPlaybackOutcome()
             val requestGeneration = playbackRequestGeneration
             eventUiHandler.post {
                 if (activityUiGate.isDestroyed() || pendingPlayback != null ||

@@ -51,7 +51,7 @@ class HomeFragment : Fragment() {
                     setClass(requireContext(), MPVActivity::class.java)
                     putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
                 }
-                startActivity(intent)
+                (requireActivity() as HomeActivity).launchPlayback(intent)
             }
         }
     }
@@ -122,7 +122,7 @@ class HomeFragment : Fragment() {
                     data = Uri.parse(uri)
                     putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
                 }
-                startActivity(intent)
+                (requireActivity() as HomeActivity).launchPlayback(intent)
             }
             "local_video" -> {
                 // 本地视频：item.path 是完整 file:///content:// URI（FavoriteController.parsePath 直接存原 path）
@@ -131,7 +131,7 @@ class HomeFragment : Fragment() {
                     data = Uri.parse(item.path)
                     putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
                 }
-                startActivity(intent)
+                (requireActivity() as HomeActivity).launchPlayback(intent)
             }
             "smb_dir" -> {
                 val intent = Intent(requireContext(), FileBrowserActivity::class.java).apply {
@@ -168,6 +168,6 @@ class HomeFragment : Fragment() {
             data = Uri.parse(item.uri)
             putExtra(MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
         }
-        startActivity(intent)
+        (requireActivity() as HomeActivity).launchPlayback(intent)
     }
 }
