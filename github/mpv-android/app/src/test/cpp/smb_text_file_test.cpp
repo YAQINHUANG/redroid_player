@@ -162,10 +162,10 @@ public:
             return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NETWORK);
         }
         const std::map<std::string, FileObject>::iterator source_it = files.find(source);
-        if (source_it == files.end()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
-        if (held_directory(source_it->second)) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_FILE_IN_USE);
+        if (source_it == files.end()) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_NOT_FOUND);
+        if (held_directory(source_it->second)) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_FILE_IN_USE);
         if (files.find(destination) != files.end())
-            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+            return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
         files[destination] = source_it->second;
         files.erase(source_it);
         return archive::ArchiveRemoteStatus();
@@ -184,18 +184,18 @@ public:
         const std::map<archive::ArchiveRemoteHandle, FileObject>::const_iterator handle_it =
             handles.find(handle);
         if (handle_it == handles.end() || files.find(destination) != files.end())
-            return archive::ArchiveRemoteStatus(
+            return archive::ArchiveRemoteStatus::rename_rejected(
                 files.find(destination) != files.end()
                     ? archive::ARCHIVE_REMOTE_ALREADY_EXISTS
                     : archive::ARCHIVE_REMOTE_NOT_FOUND);
         for (auto source_it = files.begin(); source_it != files.end(); ++source_it) {
             if (source_it->second != handle_it->second) continue;
-            if (held_directory(source_it->second)) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_FILE_IN_USE);
+            if (held_directory(source_it->second)) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_FILE_IN_USE);
             files[destination] = source_it->second;
             files.erase(source_it);
             return archive::ArchiveRemoteStatus();
         }
-        return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
+        return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_NOT_FOUND);
     }
 
     archive::ArchiveRemoteStatus unlink(const std::string& path) override {
@@ -643,6 +643,32 @@ static void test_text_create_reports_possible_residual() {
     assert(ops.write_calls == 0 && ops.unlink_calls == 0 && ops.handles.empty());
 }
 
+static void test_text_backup_unconfirmed_reports_paths_and_keeps_prepared_phase() {
+    FakeTextRemoteFileOps ops;
+    const auto original = document(ops).bytes;
+    archive::SmbTextSaveRequest request;
+    request.path = "docs/readme.txt";
+    request.bytes = {'n', 'e', 'w'};
+    request.expected_present = true;
+    request.expected = read_document(ops).fingerprint;
+    bind_owned_parent(ops, request);
+    const std::string backup = "docs/.readme.txt.mpv-extract-928.bak";
+    std::vector<int> phases;
+    request.recovery_phase_writer = [&](int phase, const archive::ArchiveRecoveryMarkerMapping& mapping) {
+        assert(mapping.backup_path == backup);
+        phases.push_back(phase);
+        return archive::ARCHIVE_REMOTE_OK;
+    };
+    ops.fault_destination = backup;
+    ops.install_failures = 1;
+    const auto result = archive::SmbTextFile(ops).save(request, 928);
+    assert(!result.committed && result.code == archive::ARCHIVE_REMOTE_NETWORK);
+    assert(result.residual_paths == std::vector<std::string>({request.path, backup}));
+    assert(phases == std::vector<int>({1, 2}));
+    assert(ops.files.at(request.path)->bytes == original && ops.handles.empty());
+    assert(ops.rename_calls == 1 && ops.unlink_calls == 1);
+}
+
 static void test_create_failures_and_update_rollback() {
     for (int kind = 0; kind < 5; ++kind) {
         FakeTextRemoteFileOps ops;
@@ -746,6 +772,7 @@ int main() {
     test_create_install_races_preserve_foreign_target();
     std::printf("S4_NATIVE_CASE id=N04 status=PASS\n");
     test_text_create_reports_possible_residual();
+    test_text_backup_unconfirmed_reports_paths_and_keeps_prepared_phase();
     test_create_failures_and_update_rollback();
     std::printf("S4_NATIVE_CASE id=N05 status=PASS\n");
     test_committed_failures_preserve_commit_and_real_residuals();

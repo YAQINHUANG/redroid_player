@@ -212,6 +212,8 @@
     <string name="text_editor_mixed_line_endings">混合换行，仅允许只读查看</string>
     <string name="text_editor_saved">已保存</string>
     <string name="text_editor_save_failed">保存失败：%1$s</string>
+    <string name="text_editor_save_needs_verification_title">保存状态需核实</string>
+    <string name="text_editor_save_needs_verification">无法确认保存成功（%1$s）。重试前请核实这些位置的状态：\n%2$s</string>
     <string name="text_editor_load_failed">打开失败：%1$s</string>
     <string name="text_editor_unsaved">存在未保存修改。</string>
     <string name="text_editor_discard">放弃修改</string>

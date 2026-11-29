@@ -65,7 +65,7 @@ private:
 
     ArchiveTransactionResult cleanup_temp(
         int result_code, bool close_destination_handle = true, bool temp_may_be_published = false);
-    ArchiveTransactionResult fail_after_backup(int result_code, bool backup_created);
+    ArchiveTransactionResult fail_after_backup(ArchiveRemoteStatus publication, bool backup_created);
     static bool is_safe_token(const std::string& token);
     static std::string hidden_sibling_path(
             const std::string& destination_path,

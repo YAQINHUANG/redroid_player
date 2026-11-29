@@ -26,7 +26,7 @@ public:
     uint64_t next_object_id = 1;
     archive::ArchiveRemoteHandle next_handle = 1;
     std::map<std::string, int> stat_errors;
-    std::map<std::string, int> rename_errors;
+    std::map<std::string, archive::ArchiveRemoteStatus> rename_errors;
     std::map<std::string, int> unlink_errors;
     std::map<std::string, int> rmdir_errors;
     std::vector<std::string> rename_history;
@@ -218,9 +218,8 @@ public:
     archive::ArchiveRemoteStatus rename(const std::string& source, const std::string& destination) override {
         rename_history.push_back(source + "->" + destination);
         const std::string key = source + "->" + destination;
-        const std::map<std::string, int>::const_iterator injected = rename_errors.find(key);
-        if (injected != rename_errors.end())
-            return archive::ArchiveRemoteStatus(injected->second);
+        const auto injected = rename_errors.find(key);
+        if (injected != rename_errors.end()) return injected->second;
         const std::map<std::string, uint64_t>::iterator file = file_paths.find(source);
         if (file == file_paths.end()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
         if (has_file(destination))
@@ -323,7 +322,8 @@ static void test_overwrite_commits_via_backup_then_temp() {
 static void test_backup_rename_failure_keeps_old_destination_and_reports_closed_temp() {
     FakeArchiveRemoteFileOps ops;
     ops.put_file("out/movie.mkv", {1});
-    ops.rename_errors["out/movie.mkv->out/.movie.mkv.mpv-extract-token-1.bak"] = archive::ARCHIVE_REMOTE_NETWORK;
+    ops.rename_errors["out/movie.mkv->out/.movie.mkv.mpv-extract-token-1.bak"] =
+        archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_NETWORK);
     archive::ArchiveSingleFileTransaction transaction = make_transaction(ops, archive::ARCHIVE_COMMIT_OVERWRITE);
     assert(transaction.begin().ok());
     const uint8_t bytes[] = {2};
@@ -336,10 +336,40 @@ static void test_backup_rename_failure_keeps_old_destination_and_reports_closed_
     assert(ops.file(transaction.temporary_path()) == std::vector<uint8_t>({2}));
 }
 
+static void test_backup_failure_reports_paths_only_if_unconfirmed() {
+    using archive::ArchiveRemoteStatus;
+    for (const auto status : {ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_UNKNOWN),
+            ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_UNKNOWN)}) {
+        FakeArchiveRemoteFileOps ops;
+        const std::string original = "out/movie.mkv";
+        ops.put_file(original, {1});
+        archive::ArchiveRemoteStat expected;
+        assert(ops.stat(original, &expected).ok());
+        archive::ArchiveSingleFileTransaction transaction(
+            ops, original, "token-1", archive::ARCHIVE_COMMIT_OVERWRITE, nullptr, &expected);
+        const std::string backup_rename = original + "->" + transaction.backup_path();
+        ops.rename_errors[backup_rename] = status;
+        assert(transaction.begin().ok());
+        const auto owned_temp = transaction.temporary_handle();
+        const auto result = transaction.commit();
+        assert(!result.committed && result.code == status.code);
+        if (status.rename_unperformed) {
+            assert(result.residual_paths.empty());
+        } else {
+            assert(result.residual_paths == std::vector<std::string>({original, transaction.backup_path()}));
+        }
+        assert(ops.rename_history == std::vector<std::string>({backup_rename}));
+        assert(ops.unlink_handle_history == std::vector<archive::ArchiveRemoteHandle>({owned_temp}));
+        assert(ops.file(original) == std::vector<uint8_t>({1}));
+        assert(!ops.has_file(transaction.temporary_path()) && ops.handles.empty());
+    }
+}
+
 static void test_temp_rename_failure_rolls_back_and_reports_closed_temp() {
     FakeArchiveRemoteFileOps ops;
     ops.put_file("out/movie.mkv", {1});
-    ops.rename_errors["out/.movie.mkv.mpv-extract-token-1.tmp->out/movie.mkv"] = archive::ARCHIVE_REMOTE_NETWORK;
+    ops.rename_errors["out/.movie.mkv.mpv-extract-token-1.tmp->out/movie.mkv"] =
+        archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NETWORK);
     archive::ArchiveSingleFileTransaction transaction = make_transaction(ops, archive::ARCHIVE_COMMIT_OVERWRITE);
     assert(transaction.begin().ok());
     const uint8_t bytes[] = {2};
@@ -359,7 +389,7 @@ static void test_bound_destination_rollback_uses_original_handle() {
     archive::ArchiveRemoteStat expected;
     assert(ops.stat("out/movie.mkv", &expected).ok());
     ops.rename_errors["out/.movie.mkv.mpv-extract-token-1.tmp->out/movie.mkv"] =
-        archive::ARCHIVE_REMOTE_NETWORK;
+        archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NETWORK);
     archive::ArchiveSingleFileTransaction transaction(
         ops,
         "out/movie.mkv",
@@ -705,6 +735,7 @@ int main() {
     test_create_rejects_existing_destination_without_overwrite();
     test_unsafe_token_cannot_escape_destination_directory();
     test_overwrite_commits_via_backup_then_temp();
+    test_backup_failure_reports_paths_only_if_unconfirmed();
     test_backup_rename_failure_keeps_old_destination_and_reports_closed_temp();
     test_temp_rename_failure_rolls_back_and_reports_closed_temp();
     test_bound_destination_rollback_uses_original_handle();

@@ -3599,15 +3599,17 @@ static void archive_set_info_callback(
     result->finished = true;
 }
 
-static int archive_rename_handle_no_replace(
+static archive::ArchiveRemoteStatus archive_rename_handle_no_replace(
         SmbArchiveHandle *state, const std::string &destination) {
+    using archive::ArchiveRemoteStatus;
     if (!state || !state->smb2 || !state->fh || destination.empty())
-        return SMB_ERROR_PROTOCOL;
+        return ArchiveRemoteStatus::rename_rejected(SMB_ERROR_PROTOCOL);
     smb2_file_id *file_id = smb2_get_file_id(state->fh);
-    if (!file_id) return SMB_ERROR_PROTOCOL;
+    if (!file_id) return ArchiveRemoteStatus::rename_rejected(SMB_ERROR_PROTOCOL);
 
     SmbRootConfig cfg;
-    if (!get_root_config(state->root_id, cfg)) return SMB_ERROR_NOT_FOUND;
+    if (!get_root_config(state->root_id, cfg))
+        return ArchiveRemoteStatus::rename_rejected(SMB_ERROR_NOT_FOUND);
     const std::string full_destination = build_full_path(cfg, destination.c_str());
     std::string normalized_destination(full_destination);
     for (char &ch : normalized_destination) {
@@ -3623,38 +3625,49 @@ static int archive_rename_handle_no_replace(
     request.input_data = &rename_info;
 
     ArchiveSetInfoWaitResult &result = state->rename;
-    if (!result.finished) return SMB_ERROR_PROTOCOL;
+    if (!result.finished) return ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
     struct smb2_pdu *pdu = smb2_cmd_set_info_async(
         state->smb2, &request, archive_set_info_callback, &result);
-    if (!pdu) return smb_error_from_failure(-EIO,
-        static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+    if (!pdu) return ArchiveRemoteStatus::rename_rejected(smb_error_from_failure(
+        -EIO, static_cast<uint32_t>(smb2_get_nterror(state->smb2))));
     result.finished = false;
     smb2_queue_pdu(state->smb2, pdu);
     const long long deadline = monotonic_millis() + SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
     while (!result.finished) {
         const long long remaining = deadline - monotonic_millis();
-        if (remaining <= 0) return SMB_ERROR_TIMEOUT;
+        if (remaining <= 0) return ArchiveRemoteStatus(SMB_ERROR_TIMEOUT);
         struct pollfd poll_data = {};
         poll_data.fd = smb2_get_fd(state->smb2);
         poll_data.events = smb2_which_events(state->smb2);
-        if (poll_data.fd < 0) return SMB_ERROR_NETWORK;
+        if (poll_data.fd < 0) return ArchiveRemoteStatus(SMB_ERROR_NETWORK);
         const int wait_ms = remaining > 1000 ? 1000 : static_cast<int>(remaining);
         const int poll_rc = poll(&poll_data, 1, wait_ms);
         if (poll_rc < 0) {
             if (errno == EINTR) continue;
-            return smb_error_from_failure(-errno,
-                static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+            return ArchiveRemoteStatus(smb_error_from_failure(
+                -errno, static_cast<uint32_t>(smb2_get_nterror(state->smb2))));
         }
         const int service_rc = smb2_service(
             state->smb2, poll_rc > 0 ? poll_data.revents : 0);
         if (service_rc < 0 && !result.finished) {
-            return smb_error_from_failure(service_rc,
-                static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+            return ArchiveRemoteStatus(smb_error_from_failure(
+                service_rc, static_cast<uint32_t>(smb2_get_nterror(state->smb2))));
         }
     }
-    return result.status == SMB2_STATUS_SUCCESS
-        ? SMB_ERROR_OK
-        : smb_error_from_failure(-EIO, static_cast<uint32_t>(result.status));
+    const uint32_t status = static_cast<uint32_t>(result.status);
+    const int code = status == SMB2_STATUS_SUCCESS ? SMB_ERROR_OK : smb_error_from_failure(-EIO, status);
+    // Only explicit SET_INFO rejections prove that this rename was not performed.
+    switch (status) {
+        case SMB2_STATUS_OBJECT_NAME_COLLISION:
+        case SMB2_STATUS_ACCESS_DENIED:
+        case SMB2_STATUS_SHARING_VIOLATION:
+        case SMB2_STATUS_INVALID_PARAMETER:
+        case SMB2_STATUS_OBJECT_NAME_NOT_FOUND:
+        case SMB2_STATUS_OBJECT_PATH_NOT_FOUND:
+            return ArchiveRemoteStatus::rename_rejected(code);
+        default:
+            return ArchiveRemoteStatus(code);
+    }
 }
 
 static int archive_unlink_handle(SmbArchiveHandle *state) {
@@ -3924,12 +3937,12 @@ public:
             const std::string &destination) override {
         if (!validate_mutation_path(source.c_str()) ||
                 !validate_mutation_path(destination.c_str()))
-            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+            return archive::ArchiveRemoteStatus::rename_rejected(SMB_ERROR_PROTOCOL);
         archive::ArchiveRemoteHandle handle = archive::kArchiveRemoteInvalidHandle;
         const archive::ArchiveRemoteStatus open_status = open(
             source, archive::ARCHIVE_REMOTE_OPEN_READ | archive::ARCHIVE_REMOTE_OPEN_DELETE,
             &handle);
-        if (!open_status.ok()) return open_status;
+        if (!open_status.ok()) return archive::ArchiveRemoteStatus::rename_rejected(open_status.code);
         archive::ArchiveRemoteStatus result = rename_handle_no_replace(handle, destination);
         const archive::ArchiveRemoteStatus close_status = close(&handle);
         if (result.ok() && !close_status.ok()) result = close_status;
@@ -3942,13 +3955,13 @@ public:
             archive::ArchiveRemoteHandle handle,
             const std::string &destination) override {
         if (!validate_mutation_path(destination.c_str()))
-            return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+            return archive::ArchiveRemoteStatus::rename_rejected(SMB_ERROR_PROTOCOL);
         SmbArchiveHandle *state = decode(handle);
-        if (!state) return archive::ArchiveRemoteStatus(SMB_ERROR_PROTOCOL);
+        if (!state) return archive::ArchiveRemoteStatus::rename_rejected(SMB_ERROR_PROTOCOL);
         pthread_mutex_lock(&state->mutex);
-        const int code = archive_rename_handle_no_replace(state, destination);
+        const auto result = archive_rename_handle_no_replace(state, destination);
         pthread_mutex_unlock(&state->mutex);
-        return archive::ArchiveRemoteStatus(code);
+        return result;
     }
 
     archive::ArchiveRemoteStatus unlink_handle(

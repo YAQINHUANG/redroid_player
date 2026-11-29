@@ -480,8 +480,9 @@ public:
         ++rename_calls;
         archive::ArchiveRemoteStat destination_stat;
         const auto status = stat(destination, &destination_stat);
-        if (status.ok()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
-        if (status.code != archive::ARCHIVE_REMOTE_NOT_FOUND) return status;
+        if (status.ok()) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+        if (status.code != archive::ARCHIVE_REMOTE_NOT_FOUND)
+            return archive::ArchiveRemoteStatus::rename_rejected(status.code);
         return move_object(normalize(source), normalize(destination));
     }
 
@@ -490,7 +491,7 @@ public:
         ++rename_calls;
         const auto found = handles_.find(handle);
         if (found == handles_.end() || !(handle_flags_.at(handle) & archive::ARCHIVE_REMOTE_OPEN_DELETE))
-            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+            return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_PROTOCOL);
         return move_object(path_of(found->second), normalize(destination));
     }
 
@@ -498,7 +499,7 @@ public:
         ++unlink_calls;
         const auto found = handles_.find(handle);
         if (found == handles_.end() || !(handle_flags_.at(handle) & archive::ARCHIVE_REMOTE_OPEN_DELETE))
-            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_PROTOCOL);
+            return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_PROTOCOL);
         return remove_object(path_of(found->second));
     }
 
@@ -506,10 +507,10 @@ public:
         record_parent_guard(source);
         record_parent_guard(destination);
         const std::map<std::string, std::shared_ptr<Object> >::iterator file = objects_.find(source);
-        if (file == objects_.end()) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_NOT_FOUND);
-        if (directory_held(file->second)) return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_FILE_IN_USE);
+        if (file == objects_.end()) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_NOT_FOUND);
+        if (directory_held(file->second)) return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_FILE_IN_USE);
         if (objects_.find(destination) != objects_.end())
-            return archive::ArchiveRemoteStatus(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
+            return archive::ArchiveRemoteStatus::rename_rejected(archive::ARCHIVE_REMOTE_ALREADY_EXISTS);
         objects_[destination] = file->second;
         objects_.erase(file);
         return archive::ArchiveRemoteStatus();

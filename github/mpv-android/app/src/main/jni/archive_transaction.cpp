@@ -234,14 +234,13 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::cleanup_temp(
 }
 
 ArchiveTransactionResult ArchiveSingleFileTransaction::fail_after_backup(
-        int result_code,
+        ArchiveRemoteStatus publication,
         bool backup_created) {
     const bool keep_destination_handle = backup_created && bind_destination_handle_ &&
         destination_handle_ != kArchiveRemoteInvalidHandle;
     // A failed final rename may have reached the server despite the error.
-    const bool temp_may_be_published = result_code != ARCHIVE_REMOTE_ALREADY_EXISTS;
     ArchiveTransactionResult result = cleanup_temp(
-        result_code, !keep_destination_handle, temp_may_be_published);
+        publication.code, !keep_destination_handle, !publication.rename_unperformed);
     if (!backup_created) return result;
     ArchiveRemoteStatus rollback_status = keep_destination_handle
         ? ops_.rename_handle_no_replace(destination_handle_, destination_path_)
@@ -302,14 +301,22 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::commit(bool keep_backup) 
         ArchiveRemoteStatus backup_status = bind_destination_handle_
             ? ops_.rename_handle_no_replace(destination_handle_, backup_path_)
             : ops_.rename_no_replace(destination_path_, backup_path_);
-        if (!backup_status.ok()) return cleanup_temp(backup_status.code);
+        if (!backup_status.ok()) {
+            ArchiveTransactionResult result = cleanup_temp(backup_status.code);
+            if (!backup_status.rename_unperformed) {
+                // The original may still be at either path. Neither is safe to mutate here.
+                result.residual_paths.push_back(destination_path_);
+                result.residual_paths.push_back(backup_path_);
+            }
+            return result;
+        }
         backup_created = true;
     }
 
     ArchiveRemoteStatus commit_status = use_temp_handle
         ? ops_.rename_handle_no_replace(handle_, destination_path_)
         : ops_.rename_no_replace(temp_path_, destination_path_);
-    if (!commit_status.ok()) return fail_after_backup(commit_status.code, backup_created);
+    if (!commit_status.ok()) return fail_after_backup(commit_status, backup_created);
     backup_created_ = backup_created;
     if (use_temp_handle) {
         ArchiveRemoteStatus close_temp_status = ops_.close(&handle_);
