@@ -1,0 +1,273 @@
+{
+  "archive": {
+    "bytes": 10982058,
+    "filename": "redroid-player-pr33-stage01-jvm-targeted-evidence.tar.gz",
+    "memberCount": 65,
+    "memberManifest": {
+      "bytes": 9865,
+      "sha256": "87014aea08800eebd7fc6d1f35923104b19831661971165e5361c922a93b0e7b"
+    },
+    "sha256": "b34dc13dcbea1dec6781436c15492d94355652e034bb86681b3c4e7137d53be7"
+  },
+  "earlierTargetedAttempt": {
+    "rawGradleLog": {
+      "bytes": 32858,
+      "sha256": "3fb28ac9610d5dbbe301a2e43d32662f58c480f6da7af2a397e9d559654218ce"
+    },
+    "result": {
+      "errors": 0,
+      "exitCode": 1,
+      "failureDetails": [
+        {
+          "kind": "failure",
+          "message": "java.lang.AssertionError: 取消后必须保持零 Native 事件，实际=[addRoot]",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs13CancellationAtNormalDaoReturnAllowsNoNativeEvents"
+          ]
+        }
+      ],
+      "failures": 1,
+      "rawXmlManifest": {
+        "bytes": 295,
+        "sha256": "5c72c76428c67e9e310d3e6fa6c2404c050ebf9d8b14cd7311decbb82dd518a5"
+      },
+      "run": "targeted-01",
+      "skipped": 0,
+      "sourceAndInitMatch": true,
+      "suites": 2,
+      "testCases": {
+        "bytes": 324,
+        "sha256": "329545a9a94da87229fc6ff50100d21083cbfdd00fa12bb344872d77a0528b76"
+      },
+      "tests": 3
+    },
+    "source": {
+      "actualInitAfter": {
+        "initScript": {
+          "bytes": 504,
+          "mode": 292,
+          "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+        },
+        "runtimeInit": {
+          "bytes": 1936,
+          "sha256": "e86633bdc7c5fd5724629b37e0324679ee9437610005eebe3d3f1424bde31758"
+        },
+        "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+        "sourceManifest": {
+          "bytes": 1579987,
+          "sha256": "9580c1ecc8a71957565eb99ca195c4eb7826d9959236051a69c16bf3d15058d2"
+        },
+        "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+        "utc": "2026-11-28T23:59:57.088147+00:00"
+      },
+      "actualInitBefore": {
+        "initScript": {
+          "bytes": 504,
+          "mode": 292,
+          "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+        },
+        "runtimeInit": {
+          "bytes": 1936,
+          "sha256": "e86633bdc7c5fd5724629b37e0324679ee9437610005eebe3d3f1424bde31758"
+        },
+        "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+        "sourceManifest": {
+          "bytes": 1579987,
+          "sha256": "9580c1ecc8a71957565eb99ca195c4eb7826d9959236051a69c16bf3d15058d2"
+        },
+        "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+        "utc": "2026-11-28T23:57:55.429714+00:00"
+      },
+      "argvEnvironment": {
+        "bytes": 2050,
+        "sha256": "10a9d8c1f0f75c3c537662cecd142195340408bb9d2d6861338a8f73a024fd36"
+      },
+      "sourceAfter": {
+        "bytes": 1579987,
+        "sha256": "9580c1ecc8a71957565eb99ca195c4eb7826d9959236051a69c16bf3d15058d2"
+      },
+      "sourceBefore": {
+        "bytes": 1579987,
+        "sha256": "9580c1ecc8a71957565eb99ca195c4eb7826d9959236051a69c16bf3d15058d2"
+      },
+      "sourceFileCount": 7909,
+      "testOnlyChanges": {
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserArchiveConflictTest.kt": {
+          "baseline": {
+            "bytes": 40269,
+            "sha256": "5dc47a4ccacc994a1d249cd2ef7009480371d04eb4306a0247fa6fa8d4b9b879"
+          },
+          "targeted": {
+            "bytes": 44054,
+            "sha256": "933c7d66c74a28ffe0535cc68c95325103d126dfb7c3ce39da09cc9d89f12ab3"
+          }
+        },
+        "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRecoveryServiceTest.kt": {
+          "baseline": {
+            "bytes": 37938,
+            "sha256": "6a34d96d24a11c1b6d6c57186bf19318c194188cb6b11202d74d8558267b8e06"
+          },
+          "targeted": {
+            "bytes": 42984,
+            "sha256": "cc93aa0cb8fb2e9d197385683eabac6b63f95a82e1fa80adba3cb89f8c3df111"
+          }
+        }
+      },
+      "testOnlyPatch": {
+        "bytes": 18962,
+        "sha256": "adc1cd4962ed7581860f290111455e991700c68b4d0d73c308ab6e458f3e134e"
+      }
+    }
+  },
+  "frozenGitFileCount": 7904,
+  "inputCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+  "inputTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+  "lockedJarCount": 5,
+  "privateInputComparison": {
+    "bytes": 1586392,
+    "sha256": "7b8893ceb6c7a5d48612bfa34c400d549584172d8ef069158a66af790b4fea29"
+  },
+  "rawGradleLog": {
+    "bytes": 33639,
+    "sha256": "c15bc61845c554693ea19f15eeeee0aa470cc21f8710205d27c389ebbcfa8125"
+  },
+  "releaseEligible": false,
+  "runtimeClasspath": {
+    "configuration": "defaultQaUnitTestRuntimeClasspath",
+    "coroutineArtifacts": [
+      {
+        "artifact": "kotlinx-coroutines-android-1.7.3.jar (org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3)",
+        "component": "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3",
+        "sha256": "59fffb26bee12c32dadcfa5d420c2a7db85d3253518128b170efda726613256d"
+      },
+      {
+        "artifact": "kotlinx-coroutines-core-jvm-1.7.3.jar (org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.7.3)",
+        "component": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.7.3",
+        "sha256": "1ab3acc38f3e7355c4f9d1ec62107a46fa73c899f3070d055e5d4373dfe67e12"
+      },
+      {
+        "artifact": "kotlinx-coroutines-test-jvm-1.7.3.jar (org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.7.3)",
+        "component": "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.7.3",
+        "sha256": "d19742a65dbdabc9ffdcb9f84a15c776e511a14da602d54ea4e078d6f7227a26"
+      }
+    ],
+    "observedTraces": {
+      "bytes": 4745,
+      "sha256": "ec55d8c26444f7174938b70e3f8785df3102dc56a2f88a889dea214024d715ce"
+    },
+    "report": {
+      "bytes": 139583,
+      "sha256": "15f2616044f276199e5974319dc746f67ae9c4025552bec5613f8776e82ff90a"
+    },
+    "selectedArtifactCount": 137,
+    "testWorkerFileCount": 207
+  },
+  "schemaVersion": 1,
+  "sourceLockSha256": "ed9a11e5e969d5b57ad69011056f12634e275b5c24ffa39ff9744d08607ae0fd",
+  "targetedInput": {
+    "actualInitAfter": {
+      "initScript": {
+        "bytes": 504,
+        "mode": 292,
+        "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+      },
+      "runtimeInit": {
+        "bytes": 1936,
+        "sha256": "e86633bdc7c5fd5724629b37e0324679ee9437610005eebe3d3f1424bde31758"
+      },
+      "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+      "sourceManifest": {
+        "bytes": 1579987,
+        "sha256": "99fb503b41384818f77dfc29d6039fec7d81aaba5d6c151e472f4f79963c423e"
+      },
+      "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+      "utc": "2026-11-29T00:02:42.267714+00:00"
+    },
+    "actualInitBefore": {
+      "initScript": {
+        "bytes": 504,
+        "mode": 292,
+        "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+      },
+      "runtimeInit": {
+        "bytes": 1936,
+        "sha256": "e86633bdc7c5fd5724629b37e0324679ee9437610005eebe3d3f1424bde31758"
+      },
+      "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+      "sourceManifest": {
+        "bytes": 1579987,
+        "sha256": "99fb503b41384818f77dfc29d6039fec7d81aaba5d6c151e472f4f79963c423e"
+      },
+      "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+      "utc": "2026-11-29T00:00:50.848397+00:00"
+    },
+    "argvEnvironment": {
+      "bytes": 2116,
+      "sha256": "03a87332a4a430ff0a6486d51f8e04340b33644ddd55eb0690753d47ebe4a84b"
+    },
+    "sourceAfter": {
+      "bytes": 1579987,
+      "sha256": "99fb503b41384818f77dfc29d6039fec7d81aaba5d6c151e472f4f79963c423e"
+    },
+    "sourceBefore": {
+      "bytes": 1579987,
+      "sha256": "99fb503b41384818f77dfc29d6039fec7d81aaba5d6c151e472f4f79963c423e"
+    },
+    "sourceFileCount": 7909,
+    "testOnlyChanges": {
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/browser/FileBrowserArchiveConflictTest.kt": {
+        "baseline": {
+          "bytes": 40269,
+          "sha256": "5dc47a4ccacc994a1d249cd2ef7009480371d04eb4306a0247fa6fa8d4b9b879"
+        },
+        "targeted": {
+          "bytes": 44156,
+          "sha256": "ab8ac9e044f1e87f090078987480c292238cbc9f73a2dba7becf3ffde69cc2b2"
+        }
+      },
+      "github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbRecoveryServiceTest.kt": {
+        "baseline": {
+          "bytes": 37938,
+          "sha256": "6a34d96d24a11c1b6d6c57186bf19318c194188cb6b11202d74d8558267b8e06"
+        },
+        "targeted": {
+          "bytes": 43033,
+          "sha256": "6b2808d21d6705eb791ff620661a4bce5afe828625b037e0f584468eb395fd87"
+        }
+      }
+    },
+    "testOnlyPatch": {
+      "bytes": 19040,
+      "sha256": "8a3316fcb892dfc04ab27d1164448862b09e06eecf9b1cd2d9298ee46e78540a"
+    }
+  },
+  "targetedRun": {
+    "errors": 0,
+    "exitCode": 1,
+    "failureDetails": [
+      {
+        "kind": "failure",
+        "message": "java.lang.AssertionError: 取消后必须保持零 Native 事件，实际=[addRoot]",
+        "test": [
+          "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+          "rs13CancellationAtNormalDaoReturnAllowsNoNativeEvents"
+        ]
+      }
+    ],
+    "failures": 1,
+    "rawXmlManifest": {
+      "bytes": 295,
+      "sha256": "5454e4a22de68cfbebbddc10f5baa1d7c58eb62481991e16e86c1d894d3873c4"
+    },
+    "run": "targeted-01",
+    "skipped": 0,
+    "sourceAndInitMatch": true,
+    "suites": 2,
+    "testCases": {
+      "bytes": 324,
+      "sha256": "329545a9a94da87229fc6ff50100d21083cbfdd00fa12bb344872d77a0528b76"
+    },
+    "tests": 3
+  }
+}

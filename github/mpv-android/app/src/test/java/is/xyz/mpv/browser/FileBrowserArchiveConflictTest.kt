@@ -1,6 +1,7 @@
 package `is`.xyz.mpv.browser
 
 import android.os.Bundle
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -58,9 +59,11 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.*
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowPausedLooper
 import org.robolectric.shadows.ShadowToast
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -160,7 +163,9 @@ class FileBrowserArchiveConflictTest {
         val firstStarted = CompletableDeferred<Unit>()
         val releaseFirst = CompletableDeferred<Unit>()
         val secondPassword = CompletableDeferred<CharArray?>()
+        val releaseTargetScope = CountDownLatch(1)
         val executions = AtomicInteger()
+        val stages = mutableListOf<String>()
         val workerRepo = object : FileOperationRepo by backing {
             override suspend fun extractArchive(
                 inspection: ArchiveInspection,
@@ -184,23 +189,50 @@ class FileBrowserArchiveConflictTest {
             existingTarget = false,
             passwordRequired = true,
             operations = backing,
-            workerRepo = workerRepo
+            workerRepo = workerRepo,
+            rootStatGate = releaseTargetScope
         )
         try {
             assertTrue(fixture.manager.acceptArchive(blockerTask(), blockerPayload()))
             runBlocking { withTimeout(5_000) { firstStarted.await() } }
+            stages += "blocker-running"
             fixture.openExtractFromRealRow()
-            val passwordDialog = fixture.awaitDialog(R.string.browser_extract_password_title)
+            fixture.advanceArchiveStage("password-visible") {
+                fixture.visibleArchiveDialog(R.string.browser_extract_password_title) != null
+            }
+            val passwordDialog = checkNotNull(fixture.visibleArchiveDialog(R.string.browser_extract_password_title))
+            stages += "password-visible"
             fixture.findPasswordInput(passwordDialog.window!!.decorView).setText("secret")
             passwordDialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-            fixture.awaitDialog(R.string.browser_extract_confirm_title)
-                .getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-            fixture.awaitCondition { fixture.manager.snapshot().size == 2 }
+            stages += "password-confirmed"
+            fixture.advanceArchiveStage("target-scope-started") {
+                fixture.passwordInspectionReturned.count == 0L && fixture.rootStatStarted.count == 0L
+            }
+            assertNull("根身份未返回时不能弹总确认", fixture.visibleArchiveDialog(R.string.browser_extract_confirm_title))
+            assertEquals("根身份未返回时不能入队", 1, fixture.manager.snapshot().size)
+            stages += "password-inspection-returned,target-scope-held"
+            releaseTargetScope.countDown()
+            fixture.advanceArchiveStage("total-confirmation-visible") {
+                fixture.rootStatReturned.count == 0L &&
+                    fixture.visibleArchiveDialog(R.string.browser_extract_confirm_title) != null
+            }
+            val confirm = checkNotNull(fixture.visibleArchiveDialog(R.string.browser_extract_confirm_title))
+            stages += "target-scope-returned,total-confirmation-visible"
+            confirm.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            fixture.advanceArchiveStage("accepted") { fixture.manager.snapshot().size == 2 }
+            assertNotNull(fixture.observedPayload)
+            assertEquals(1, fixture.serviceStartCalls.get())
+            assertFalse("首任务释放前第二任务不能执行", secondPassword.isCompleted)
+            stages += "accepted"
             fixture.detachFragment()
+            assertTrue("Fragment 和视图都必须已销毁", fixture.archiveViewDestroyed())
+            assertFalse(secondPassword.isCompleted)
+            stages += "view-destroyed"
             releaseFirst.complete(Unit)
             val actual = runBlocking { withTimeout(5_000) { secondPassword.await() } }
             try {
                 assertTrue("worker 未得到密码", actual?.contentEquals("secret".toCharArray()) == true)
+                stages += "worker-password-matched"
             } finally {
                 actual?.fill('\u0000')
             }
@@ -211,7 +243,10 @@ class FileBrowserArchiveConflictTest {
             assertEquals(TaskState.COMPLETED, fixture.awaitArchiveTerminal().state)
             assertTrue(fixture.payloadCleared())
             assertEquals(2, executions.get())
+            stages += "completed,payload-cleared"
         } finally {
+            println("stage01-ui stages=${stages.joinToString(">")}; ${fixture.archiveVisibleState()}")
+            releaseTargetScope.countDown()
             releaseFirst.complete(Unit)
             fixture.close()
         }
@@ -675,6 +710,7 @@ class FileBrowserArchiveConflictTest {
         }
         val inspectionStarted = CountDownLatch(1)
         val inspectionReturned = CountDownLatch(1)
+        val passwordInspectionReturned = CountDownLatch(1)
         val rootStatStarted = CountDownLatch(1)
         val rootStatReturned = CountDownLatch(1)
         private val statPaths = java.util.Collections.synchronizedList(mutableListOf<String>())
@@ -699,8 +735,10 @@ class FileBrowserArchiveConflictTest {
                 inspectionStarted.countDown()
                 check(inspectGate?.await(5, TimeUnit.SECONDS) != false) { "预检释放超时" }
                 inspectionReturned.countDown()
-                return if (passwordRequired && password == null) """{"errorCode":100}"""
+                val result = if (passwordRequired && password == null) """{"errorCode":100}"""
                 else fakeNative.smbInspectArchive(rootId, archivePath, volumePaths, password, token)
+                if (password != null) passwordInspectionReturned.countDown()
+                return result
             }
         }
         private val repository = SmbRepository(dao, encryptor, native, recoveryRegistry = null)
@@ -842,6 +880,36 @@ class FileBrowserArchiveConflictTest {
                 dialog != null && titleIds.any { dialogTitle(dialog) == activity.getString(it) }
             }
             return ShadowDialog.getLatestDialog() as AlertDialog
+        }
+
+        fun visibleArchiveDialog(titleId: Int): AlertDialog? =
+            (ShadowDialog.getLatestDialog() as? AlertDialog)?.takeIf {
+                it.isShowing && dialogTitle(it) == activity.getString(titleId)
+            }
+
+        fun advanceArchiveStage(stage: String, ready: () -> Boolean) {
+            val main = shadowOf(Looper.getMainLooper()) as ShadowPausedLooper
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while (true) {
+                main.idle()
+                if (ready()) return
+                val remaining = deadline - System.nanoTime()
+                if (remaining <= 0) break
+                // A fake may signal before the background continuation posts back to Main.
+                main.poll(TimeUnit.NANOSECONDS.toMillis(remaining).coerceIn(1L, 50L))
+            }
+            assertTrue("$stage: ${archiveVisibleState()}", ready())
+        }
+
+        fun archiveViewDestroyed(): Boolean = !fragment.isAdded && fragment.view == null
+
+        fun archiveVisibleState(): String {
+            val latest = ShadowDialog.getLatestDialog() as? AlertDialog
+            return "dialog=${latest?.let(::dialogTitle)}, showing=${latest?.isShowing}, " +
+                "fragmentAdded=${fragment.isAdded}, viewPresent=${fragment.view != null}, " +
+                "taskStates=${manager.snapshot().map { it.state }}, " +
+                "passwordInspectionPending=${passwordInspectionReturned.count}, " +
+                "targetScopePending=${rootStatStarted.count}/${rootStatReturned.count}"
         }
 
         fun awaitArchiveTerminal(): FileOperationTask =

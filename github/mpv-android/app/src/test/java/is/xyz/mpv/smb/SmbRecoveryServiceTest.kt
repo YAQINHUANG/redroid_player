@@ -12,6 +12,7 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
@@ -23,8 +24,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -445,24 +449,75 @@ class SmbRecoveryServiceTest {
     @Test
     fun rs13CancellationDuringSuspendingDaoPreparationPropagates() = runBlocking {
         val scenario = scenario()
-        withHarness { tasks ->
-            val entered = CompletableDeferred<Unit>()
-            val release = CompletableDeferred<Unit>()
-            tasks.release { release.complete(Unit) }
-            scenario.dao.onRead = {
-                entered.complete(Unit)
-                release.await()
+        val evidence = RecoveryCancellationTrace("suspended-dao", scenario)
+        val suspended = CompletableDeferred<Unit>()
+        Executors.newSingleThreadExecutor().asCoroutineDispatcher().use { dispatcher ->
+            withHarness { tasks ->
+                scenario.dao.onRead = { id ->
+                    withContext(dispatcher) {
+                        evidence.record("dao.enter rootId=$id")
+                        // The queued signal cannot run on this executor until awaitCancellation suspends.
+                        dispatcher.dispatch(currentCoroutineContext(), Runnable {
+                            evidence.record("dao.suspended")
+                            suspended.complete(Unit)
+                        })
+                        try {
+                            awaitCancellation()
+                        } catch (error: CancellationException) {
+                            evidence.record("dao.cancelled")
+                            throw error
+                        }
+                    }
+                }
+                val recovery = tasks.task { scenario.service().recoverAll() }
+                try {
+                    withTimeout(BOUND_MS) { suspended.await() }
+                    evidence.record("test.cancel")
+                    recovery.cancel()
+                    withTimeout(BOUND_MS) { recovery.join() }
+                    assertCancellationResult(scenario, recovery, evidence)
+                } finally {
+                    evidence.print()
+                }
             }
-            val recovery = tasks.task { scenario.service().recoverAll() }
-            withTimeout(BOUND_MS) { entered.await() }
-            recovery.cancel()
-            release.complete(Unit)
-            withTimeout(BOUND_MS) { recovery.join() }
-            assertTrue(recovery.isCancelled)
-            assertTrue(scenario.native.events.isEmpty())
-            assertRetained(scenario)
-            assertLocksAvailable(scenario.records.single())
         }
+    }
+
+    @Test
+    fun rs13CancellationAtNormalDaoReturnAllowsNoNativeEvents() = runBlocking {
+        val scenario = scenario()
+        val evidence = RecoveryCancellationTrace("normal-dao-return", scenario)
+        withHarness { tasks ->
+            scenario.dao.onRead = { id ->
+                val job = checkNotNull(currentCoroutineContext()[Job])
+                evidence.record("dao.enter rootId=$id")
+                evidence.record("dao.cancel active=${job.isActive}")
+                job.cancel()
+                evidence.record("dao.cancelled value=${job.isCancelled}")
+                // Return to the normal getById path without a suspending call after cancellation.
+            }
+            scenario.dao.onReturn = { root -> evidence.record("dao.return rootId=${root?.id}") }
+            val recovery = tasks.task { scenario.service().recoverAll() }
+            try {
+                withTimeout(BOUND_MS) { recovery.join() }
+                assertCancellationResult(scenario, recovery, evidence)
+            } finally {
+                evidence.print()
+            }
+        }
+    }
+
+    private suspend fun assertCancellationResult(
+        scenario: Scenario, recovery: Job, evidence: RecoveryCancellationTrace
+    ) {
+        evidence.record("joined cancelled=${recovery.isCancelled}")
+        assertTrue(recovery.isCancelled)
+        assertRetained(scenario)
+        evidence.record("registry-unchanged")
+        assertLocksAvailable(scenario.records.single())
+        evidence.record("directory-and-config-locks-available")
+        assertTrue("取消后必须保持零 Native 事件，实际=${scenario.native.events}", scenario.native.events.isEmpty())
+        evidence.record("zero-native-events")
     }
 
     @Test
@@ -739,11 +794,12 @@ class SmbRecoveryServiceTest {
         val readIds = CopyOnWriteArrayList<Long>()
         val roots = ConcurrentHashMap<Long, SmbRootEntity>().apply { put(latestRoot.id, latestRoot) }
         var onRead: suspend (Long) -> Unit = { }
+        var onReturn: ((SmbRootEntity?) -> Unit)? = null
 
         override suspend fun getById(id: Long): SmbRootEntity? {
             readIds += id
             onRead(id)
-            return roots[id]
+            return roots[id].also { onReturn?.invoke(it) }
         }
 
         override suspend fun getAll(): List<SmbRootEntity> = roots.values.toList()
@@ -759,6 +815,7 @@ class SmbRecoveryServiceTest {
         val responses = CopyOnWriteArrayList<String>()
         var onAddRoot: () -> Int = { SmbErrorCode.OK }
         var onRecover: ((List<Any>) -> String?)? = null
+        var trace: ((String) -> Unit)? = null
         private val active = AtomicInteger()
         val maxActive = AtomicInteger()
         private val registeredRoots = ConcurrentHashMap.newKeySet<Long>()
@@ -767,8 +824,10 @@ class SmbRecoveryServiceTest {
             rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String
         ): Int {
             events += "addRoot"
+            trace?.invoke("addRoot.enter rootId=$rootId")
             addRootArguments += listOf(rootId, host, port, user, pass, share, subpath)
             val code = onAddRoot()
+            trace?.invoke("addRoot.return code=$code")
             if (code == SmbErrorCode.OK) registeredRoots += rootId
             return code
         }
@@ -787,6 +846,7 @@ class SmbRecoveryServiceTest {
             parentStorageIdentity: String
         ): String? {
             events += "recover"
+            trace?.invoke("recover.enter rootId=$rootId kind=$kind phase=$phase")
             val arguments = listOf(
                 rootId, directory, token, sessionEpoch, generation, kind, phase, storageIdentity,
                 markerSha256, parentDirectoryIndex, parentStorageIdentity
@@ -797,9 +857,47 @@ class SmbRecoveryServiceTest {
             return try {
                 val raw = if (!registeredRoots.contains(rootId)) "{\"code\":20,\"residualPaths\":[]}"
                     else onRecover?.invoke(arguments) ?: if (onRecover == null) "{\"code\":0,\"residualPaths\":[]}" else null
+                trace?.invoke("recover.return response=$raw")
                 raw?.also { responses += it }
             } finally {
                 active.decrementAndGet()
+            }
+        }
+    }
+
+    private class RecoveryCancellationTrace(private val name: String, private val scenario: Scenario) {
+        private val events = CopyOnWriteArrayList<String>()
+
+        init {
+            scenario.native.trace = ::record
+        }
+
+        fun record(event: String) { events += event }
+
+        fun print() {
+            println("stage01-rs13 $name trace=${events.joinToString(">")}; " +
+                "nativeEvents=${scenario.native.events}; daoReads=${scenario.dao.readIds}")
+            for (type in listOf(Job::class.java, Dispatchers::class.java, Dispatchers.Main::class.java, CompletableDeferred::class.java,
+                kotlinx.coroutines.test.TestCoroutineScheduler::class.java)) {
+                val resource = type.getResource("/" + type.name.replace('.', '/') + ".class")
+                val codeSource = type.protectionDomain?.codeSource?.location
+                val jar = (resource?.openConnection() as? java.net.JarURLConnection)?.jarFileURL ?: codeSource
+                val sha256 = jar?.takeIf { it.protocol == "file" }?.let {
+                    Paths.get(it.toURI()).takeIf { path -> Files.isRegularFile(path) }?.let { path ->
+                        val digest = MessageDigest.getInstance("SHA-256")
+                        Files.newInputStream(path).use { stream ->
+                            val buffer = ByteArray(64 * 1024)
+                            var size = stream.read(buffer)
+                            while (size != -1) {
+                                digest.update(buffer, 0, size)
+                                size = stream.read(buffer)
+                            }
+                        }
+                        digest.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+                    }
+                }
+                println("stage01-coroutines class=${type.name} loader=${type.classLoader.javaClass.name}" +
+                    " codeSource=$codeSource classResource=$resource jar=$jar sha256=$sha256")
             }
         }
     }
