@@ -139,6 +139,7 @@ class SmbRecoveryServiceTest {
         val expected = listOf(listOf("addRoot", "recover"), emptyList<SmbRecoveryRecord>(), true)
         assertEquals("必须先 addRoot→recover，并将旧记录从可信持久化 Registry 清退", expected, actual)
         assertTrue(registry.load().records.isEmpty())
+        println("stage01-recovery healthy events=${native.events}; code=${response.getInt("code")}; registry-empty=true")
     }
 
     @Test
@@ -543,6 +544,8 @@ class SmbRecoveryServiceTest {
             assertTrue("同步addRoot必须确实返回OK后才观察取消", logMessages().contains("phase=preparation code=0 count=1"))
             assertRetained(scenario)
             assertLocksAvailable(scenario.records.first())
+            println("stage01-recovery cancelled-after-registration events=${scenario.native.events}; " +
+                "addRootCode=0; registry-unchanged=true; locks-available=true")
         }
     }
 
@@ -569,7 +572,27 @@ class SmbRecoveryServiceTest {
             assertRetained(scenario)
             assertFalse(logMessages().any { it.startsWith("phase=cleanup_confirmed") })
             assertLocksAvailable(scenario.records.first())
+            println("stage01-recovery cancelled-after-recover events=${scenario.native.events}; " +
+                "recoverCode=0; registry-unchanged=true; locks-available=true")
         }
+
+        val service = scenario.service()
+        scenario.native.onRecover = { response(SmbErrorCode.OK) }
+        service.recoverAll()
+        assertEquals(
+            listOf(recoveryArguments(scenario.records.first())) + scenario.records.map(::recoveryArguments),
+            scenario.native.recoverCalls.toList()
+        )
+        assertCleared(scenario)
+        val completedEvents = scenario.native.events.toList()
+        val clearedDigest = digest(scenario.directory)
+        service.recoverAll()
+        assertEquals("已确认清退的记录不得再次进入 Native", completedEvents, scenario.native.events.toList())
+        assertEquals(clearedDigest, digest(scenario.directory))
+        assertCleared(scenario)
+        assertLocksAvailable(scenario.records.first())
+        println("stage01-recovery retry recoveredRows=${scenario.records.size}; " +
+            "registry-empty=true; repeat-native-events=0; locks-available=true")
     }
 
     @Test
