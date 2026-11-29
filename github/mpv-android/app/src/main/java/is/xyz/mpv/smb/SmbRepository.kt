@@ -105,7 +105,12 @@ class SmbRepository(
         SmbConfigRuntimeGate.withExclusive {
             currentCoroutineContext().ensureActive()
             val preparationCode = try {
-                ensureNativeRootLocked(record.rootId)
+                mapMissingRootJni {
+                    val prepared = loadNativeRootLocked(record.rootId)
+                    // Loading can suspend. Observe cancellation before handing the result to Native.
+                    currentCoroutineContext().ensureActive()
+                    registerNativeRoot(prepared)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -117,6 +122,7 @@ class SmbRepository(
             if (preparationCode != SmbErrorCode.OK) {
                 return@withExclusive RecoveryResult.PreparationFailed(preparationCode)
             }
+            currentCoroutineContext().ensureActive()
             Log.i("SmbRecovery", "phase=native_call code=0 count=1")
             val result = try {
                 val raw = native.smbRecoverRecovery(
@@ -1404,34 +1410,47 @@ class SmbRepository(
         }
     }
 
-    // 调用方须持有配置 Gate；读取最新配置后注入，避免重入同一把锁。
-    private suspend fun ensureNativeRootLocked(rootId: Long): Int {
-        return try {
-            val latestRoot = smbRootDao.getById(rootId) ?: return SmbErrorCode.NOT_FOUND
-            if (!SmbPathPolicy.isSafePath(latestRoot.subpath)) {
-                return SmbErrorCode.PROTOCOL
-            }
-            val pass = try {
-                encryptor.decrypt(latestRoot.encryptedPass)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // Keystore 不可用时从会话内存储取明文凭证
-                SmbSessionStore.get(latestRoot.host) ?: return SmbErrorCode.AUTH_FAILED
-            }
-            native.smbAddRoot(
-                latestRoot.id,
-                latestRoot.host,
-                latestRoot.port,
-                latestRoot.user,
-                pass,
-                latestRoot.share,
-                latestRoot.subpath
-            )
-        } catch (e: UnsatisfiedLinkError) {
-            android.util.Log.w("SmbRepository", "smbAddRoot JNI missing in this APK")
-            SmbErrorCode.NATIVE_UNAVAILABLE
+    // 普通调用方沿用原有准备与登记顺序。调用期间须持有配置 Gate。
+    private suspend fun ensureNativeRootLocked(rootId: Long): Int = mapMissingRootJni {
+        registerNativeRoot(loadNativeRootLocked(rootId))
+    }
+
+    private sealed interface NativeRootPreparation {
+        class Ready(val root: SmbRootEntity, val password: String) : NativeRootPreparation
+        class Rejected(val code: Int) : NativeRootPreparation
+    }
+
+    // 从同一份配置读取解析参数，不改变 Native 根映射。
+    private suspend fun loadNativeRootLocked(rootId: Long): NativeRootPreparation {
+        val root = smbRootDao.getById(rootId)
+            ?: return NativeRootPreparation.Rejected(SmbErrorCode.NOT_FOUND)
+        if (!SmbPathPolicy.isSafePath(root.subpath)) {
+            return NativeRootPreparation.Rejected(SmbErrorCode.PROTOCOL)
         }
+        val password = try {
+            encryptor.decrypt(root.encryptedPass)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Keystore 不可用时从会话内存储取明文凭证
+            SmbSessionStore.get(root.host) ?: return NativeRootPreparation.Rejected(SmbErrorCode.AUTH_FAILED)
+        }
+        return NativeRootPreparation.Ready(root, password)
+    }
+
+    private fun registerNativeRoot(prepared: NativeRootPreparation): Int = when (prepared) {
+        is NativeRootPreparation.Rejected -> prepared.code
+        is NativeRootPreparation.Ready -> {
+            val root = prepared.root
+            native.smbAddRoot(root.id, root.host, root.port, root.user, prepared.password, root.share, root.subpath)
+        }
+    }
+
+    private inline fun mapMissingRootJni(action: () -> Int): Int = try {
+        action()
+    } catch (e: UnsatisfiedLinkError) {
+        android.util.Log.w("SmbRepository", "smbAddRoot JNI missing in this APK")
+        SmbErrorCode.NATIVE_UNAVAILABLE
     }
 
     // V1.5 B7 文件防护：检查文件是否正在播放（URI 全等比对），供 FileOperationManager MOVE 时调用

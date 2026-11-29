@@ -11,6 +11,16 @@ else
 	exit 255
 fi
 
+if [[ "${STAGE01_NATIVE:-}" == "1" ]]; then
+	unset CC CXX
+	build=_build$ndk_suffix
+	meson setup "$build" --cross-file "$prefix_dir/crossfile.txt" \
+		-Dauto_features=disabled -Dfontconfig=enabled -Dlibunibreak=enabled -Dasm=enabled
+	ninja -C "$build" -j"$cores"
+	DESTDIR="$prefix_dir" ninja -C "$build" install
+	exit 0
+fi
+
 [ -f configure ] || ./autogen.sh
 
 mkdir -p _build$ndk_suffix

@@ -15,6 +15,9 @@
 - V349 (2026-11-06): 新增第41节并更新当前导航；记录 v8050 两端安装、两项局部修复、定向验证和有限设备/NAS实测，保留性能、网页及其他最终门未完成的边界。
 - V350 (2026-11-23): 新增第42节与审核/分阶段交付路线；固定GitHub当前基线，记录两条Host数据保护反例、交付输入缺口和真实验证边界。仅提交文档及证据，不修改生产功能，不将历史8050或本轮Host结果升级为当前软件PASS。
 - V351 (2026-11-28): 新增第43节，按用户要求将六阶段拆成可接续的任务Draft PR，补充阶段执行索引并更新云Codex交接；本轮仅安排工作与验收，生产代码、正式Freeze和软件通过状态不变。
+- V352 (2026-11-28): 新增第44节，记录阶段一私有取件及独立复验、JVM 同一性补证与当前批准和 Web A 缺项。
+- V353 (2026-11-29): 新增第45节，记录阶段一定向 JVM 正路径、RS13 两种取消边界和私有输入复验。
+- V354 (2026-11-29) 新增第46节，记录用户批准的恢复链路单项整改和 22 项 JVM 定向复验。
 
 ## 第24节V331写入时点检查点（历史快照；V332写入时点见第25节；当前状态见第43节）
 
@@ -836,3 +839,26 @@ Root 已完成 S6/T02 有限本地软件接纳。GATED_CANDIDATE_SHA=NOT_CREATED
 - **审核和测试边界。** 本轮修改范围仅为总计划、交接、执行索引、本节及六份任务书；文档审查与实际发布核对结果留在总PR。Android/Gradle/Native业务测试、真实SMB、设备及Release本轮均未运行；不重报历史Host或8050为当前PASS。AGENTS、完整工程流程、长期Overlay和原始审核证据不改。
 - **当前唯一下一步。** 核实并完成阶段1启动门，在已有阶段1 PR内实现与验证，聚合后Web B→Web A审核。阶段2–6仅待办，前阶段通过及本阶段有效Freeze缺一不可；阶段2真实隔离SMB和阶段3真实人工双指/Native等既有门不得后移。产品用户不承担分支、测试和技术方案选择。
 - **交付状态。** 文档任务已获本轮明确GitHub提交授权；实际提交与PR是否创建成功以读回结果为准。未创建正式新缺陷Issue，未操作设备/NAS，未合并、发布或关闭Issue，未产生新测试包。`GATED_CANDIDATE_SHA=NOT_CREATED`、RC/Final未完成，`RELEASE_DISPOSITION=BLOCKED`、`UNATTENDED_MULTI_ENDPOINT_DELIVERY=BLOCKED`继续保留。
+
+
+## 44. 阶段一私有产物复验与 JVM 补证（2026-11-28；V352）
+
+- **实际取件和复验。** 现有 Draft [PR #33](https://github.com/YAQINHUANG/redroid_player/pull/33) 的第二轮 6 Pro 审核使用 `02896a08fe03b2703e22c096d83dcee9aeef3312`，实取五份私有归档。当前新批六份 x86_64 应用 APK、配对 AndroidTest、实际原生输出、收据和签名的独立复验通过。本轮沿用该批次摘要及字节。 [产物记录](provenance/delivery-20261128/stage-01/private-rebuild-20261128.md)
+- **旧 JVM 结果。** 原始日志和 XML 已核对，两轮各 180 套件、1,279 项，集合相同。首跑有两项 UI 等待超时，复跑全过。旧现场源和实际初始化脚本前后清单缺失，超时原因仍未知；之后在原云环境另外执行受控 JVM 验证。 [JVM 同一性证据](provenance/delivery-20261128/stage-01/jvm-source-binding-20261128.md)
+- **新 JVM 结果。** 两轮各 1,279 项，前后源码和实际初始化脚本摘要一致，用例多重集与旧两轮一致。新首轮一项 UI 等待超时、一项合成恢复取消断言失败，退出 1。第二轮全过，退出 0。早期预检及配置失败、新运行的完整日志/XML 均保留，独立复核待完成。 [新证据清单](provenance/delivery-20261128/stage-01/jvm-source-binding-20261128.json)
+- **当前门。** Linux Native → Android x86_64 路线的正式用户批准及适用 C5 Freeze 未核实，当前提交阶段复核及正式 Web A 验收仍待完成。阶段一保持阻断，`releaseEligible=false`、`GATED_CANDIDATE_SHA=NOT_CREATED`。本轮未重建 Native 或 APK，未执行设备、ADB、SMB/NAS、发布或 #34。
+
+
+## 45. 阶段一 JVM 定向复验（2026-11-29；V353）
+
+独立 6 Pro 对 `a5261b79a84c9dcf97092c96f84c5c98ad81698f` 的 JVM 续审要求补证。两次定向执行各三项，UI 总确认至 worker 密码交接及清理通过。已挂起 DAO 后取消保持零事件，紧邻正常 DAO 返回时取消仍调用合成 `addRoot`，未调用 `recover`，记录不变、两类锁可取。两次均退出 1，零事件失败保留。固定 Git 与 JAR 对比共 7,909 项，源码归档通过已有私有 Git 对象和私有 JAR/测试差分复原，未重包旧 APK。 [定向记录](provenance/delivery-20261128/stage-01/jvm-targeted-20261128.md)
+
+已通过的产物复验沿用。生产取消守卫仅为提案。阶段一仍阻断，`releaseEligible=false`。路线、Freeze、Web A 和 #34 未推进。
+
+
+## 46. 阶段一恢复链路取消交接整改（2026-11-29，V354）
+
+- Quinn 在 #33 上一轮定向证据之后明确批准，仅整理恢复链路中读取配置到 Native 登记的交接，并执行 JVM 定向复验。此批准范围为本单项恢复路径。 [阶段一任务账](superpowers/plans/delivery-20261128/stage-01-reproducible-build-chatgpt.md#5-pr证据和阻断记录)
+- 恢复在目录锁和配置 Gate 内分开配置准备与同步登记，在交接处观察取消。按原语义保留记录、处理确认清退并支持可重试。合成用例覆盖 DAO 已挂起取消、正常返回交界取消、同步登记及恢复返回后的取消、重试和 UI 密码交接。
+- 离线 `:app:testDefaultQaUnitTest` 定向 22 项全过，退出 0。Git 文件、五个 JAR 及两份初始化脚本在前后指纹一致。旧全量首跑的失败、旧复跑及定向反例保留原件。 [本轮证据和固定摘要](provenance/delivery-20261128/stage-01/recovery-cancellation-20261129.md)
+- 保持 Draft 与 `releaseEligible=false`。旧 APK 产物证据绑定 `39cd0c36e0a804742b695a5e473915d48212c853`。当前源码待独立复核，Linux 路线正式批准、适用 Freeze 与 Web A 仍待核实。

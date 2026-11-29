@@ -73,7 +73,7 @@ function Test-BuildContracts {
     $tokens=$null;$errors=$null
     $ast=[Management.Automation.Language.Parser]::ParseFile($buildScript,[ref]$tokens,[ref]$errors)
     if ($errors.Count) { throw '构建脚本语法错误' }
-    foreach ($name in @('Assert-BuildEnvironment','Publish-SuccessManifest','Get-SourceNativeInventory','Assert-NativeInventory','Convert-ToWslPath','Get-ElementPath')) {
+    foreach ($name in @('Get-ControlledBuildRoot','Assert-BuildEnvironment','Publish-SuccessManifest','Get-SourceNativeInventory','Assert-NativeInventory','Convert-ToWslPath','Get-ElementPath')) {
         $function=$ast.FindAll({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst]},$true) | Where-Object Name -CEQ $name
         Invoke-Expression $function.Extent.Text
     }
@@ -135,6 +135,7 @@ function Test-BuildContracts {
     }
     # 固定产品路径由真实守卫核；五个共享包文件映射到独占夹具，禁止污染正式封包。
     $fixedPackageRoot='E:/Qin/ai/redroid_player/tmp/data/delivery-20261025/android-native-rebind-03'
+    $controlledRoot=Get-ControlledBuildRoot $fixedPackageRoot
     $sharedFixture=Join-Path $contracts 'shared-package'
     New-Item -ItemType Directory -Path $sharedFixture|Out-Null
     function Get-Content {
@@ -202,7 +203,7 @@ function Test-BuildContracts {
             $success=$false;$message=$null
             $publication=Join-Path $directory "$case-manifest.json"
             try{
-                Assert-BuildEnvironment $inputRecord "$run/snapshot" $mode "$fixedPackageRoot/$stage"
+                Assert-BuildEnvironment $inputRecord "$run/snapshot" $mode "$fixedPackageRoot/$stage" $controlledRoot
                 Publish-SuccessManifest ([ordered]@{mode=$mode}) $publication @{passed=($case -ne 'failedPostGuard')}
                 $success=$true
             }catch{$message=$_.Exception.Message}

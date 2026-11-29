@@ -1,0 +1,744 @@
+{
+  "archive": {
+    "bytes": 7433156,
+    "filename": "redroid-player-pr33-stage01-jvm-source-binding-20261128.tar.gz",
+    "memberCount": 846,
+    "memberManifest": {
+      "bytes": 171149,
+      "sha256": "c20dfed07b3da7218d071b393aacc2332fd8251cc546da150fad41806825ea69"
+    },
+    "sha256": "b7588a2ad036afab6f5dc9e6072bb84936e353af20da10646664ed787d0f935a"
+  },
+  "baseline": {
+    "commit": "39cd0c36e0a804742b695a5e473915d48212c853",
+    "dependencies": {
+      "gradleModules": {
+        "bytes": 272047,
+        "sha256": "627f2caf1861f63b174482b9a7cf44964ff70d10350f33a2551da4a790b32b81"
+      },
+      "robolectricSeed": {
+        "bytes": 1028,
+        "sha256": "785e7867ed4b1c520079ab526d97d8de35b20e39d5fbb8bacf00311e5d63a927"
+      }
+    },
+    "expectedSourceManifest": {
+      "bytes": 1579987,
+      "sha256": "f798b0d15815f9f5158c8898d30c1bd66ecfe7493ee8f9e98f9ec4f0ebab6c59"
+    },
+    "initScript": {
+      "bytes": 504,
+      "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+    },
+    "sourceFileCount": 7909,
+    "sourceRootMode": 320,
+    "sourceTar": {
+      "bytes": 335124480,
+      "sha256": "61276fe6a1b53e13c0b5702332dc355cec993f248a8d2df74fe48ae87015b47e"
+    },
+    "tools": {
+      "androidJar": {
+        "bytes": 27092450,
+        "sha256": "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b"
+      },
+      "buildToolsAapt2": {
+        "bytes": 5735384,
+        "sha256": "1a6a396b9cd071f7040071fdd108718cb98c3c9f4960044f373b288993d19eb7"
+      },
+      "gradleLauncher": {
+        "bytes": 8700,
+        "sha256": "e8aca393bbb50d5096c2c6f624f282dd2ab7f065a730209588be92f4a6100dd7"
+      },
+      "gradleZip": {
+        "bytes": 137037885,
+        "sha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06"
+      },
+      "java": {
+        "bytes": 14384,
+        "sha256": "1a7e0b17c39003c75b457d686775ccb032e56fa9c8afe3c492d8eb3715e8951a"
+      },
+      "jdkRelease": {
+        "bytes": 1208,
+        "sha256": "9ea31b3dc0252da52ff041118beb6f39aa27a45ed94464abe8589f21817bb3d0"
+      }
+    },
+    "tree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+    "writableProjectDirectories": [
+      "github/mpv-android",
+      "github/mpv-android/app"
+    ],
+    "writableSyntheticFixtureDirectories": [
+      "tmp/data/recovery-startup-tests",
+      "github/mpv-android/app/tmp/data/delivery-20261025/home-launch-tests/fixtures",
+      "github/mpv-android/app/tmp/data/delivery-20261025/zcode-audit/local-uri-tests/fixtures"
+    ]
+  },
+  "historicalArchiveRuns": [
+    {
+      "errors": 0,
+      "failureDetails": [
+        {
+          "kind": "failure",
+          "message": "java.lang.AssertionError: 界面状态未在有界时间内就绪",
+          "test": [
+            "is.xyz.mpv.browser.FileBrowserArchiveConflictTest",
+            "导航立即关闭待确认对话框且旧按钮不能提交"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.lang.AssertionError: 界面状态未在有界时间内就绪",
+          "test": [
+            "is.xyz.mpv.browser.FileBrowserArchiveConflictTest",
+            "服务启动失败不交接密码载荷且真实Manager没有任务"
+          ]
+        }
+      ],
+      "failures": 2,
+      "rawXmlManifest": {
+        "bytes": 26430,
+        "sha256": "803638087dc4a3cfe47fcee931d9ee55bbd6e502bee11949569575e188ce009f"
+      },
+      "recordedExitCode": 1,
+      "recordedInitNow": {
+        "bytes": 504,
+        "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+      },
+      "recordedLog": {
+        "bytes": 32671,
+        "sha256": "98542d588093c24f5174852bb2f3e47a31ffc1619db28a637978c8356b9a35bf"
+      },
+      "run": "unit-first",
+      "skipped": 0,
+      "suites": 180,
+      "testCases": {
+        "bytes": 129196,
+        "sha256": "bfd27f0524852fd24b521c4baf0c5b4609bd44c65b34ebd91f9c44c3f627e0ff"
+      },
+      "tests": 1279
+    },
+    {
+      "errors": 0,
+      "failureDetails": [],
+      "failures": 0,
+      "rawXmlManifest": {
+        "bytes": 26429,
+        "sha256": "aab66a9a426c60713154dc83bd605f7215b21a9c23ad08fdc2bea6e5f1067937"
+      },
+      "recordedExitCode": 0,
+      "recordedInitNow": {
+        "bytes": 504,
+        "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+      },
+      "recordedLog": {
+        "bytes": 31034,
+        "sha256": "104fea8dc08f72c92df6932e795494fc1b7458c1ea5661010eee360ba9972422"
+      },
+      "run": "unit-retry",
+      "skipped": 0,
+      "suites": 180,
+      "testCases": {
+        "bytes": 129196,
+        "sha256": "bfd27f0524852fd24b521c4baf0c5b4609bd44c65b34ebd91f9c44c3f627e0ff"
+      },
+      "tests": 1279
+    }
+  ],
+  "initialControlled": [
+    {
+      "errors": 0,
+      "exitCode": 1,
+      "failureDetails": [
+        {
+          "kind": "failure",
+          "message": "java.lang.AssertionError: 必须观察到未完成的真实能力解析",
+          "test": [
+            "is.xyz.mpv.player.MPVActivityLocalDeleteBehaviorTest",
+            "lateCapabilityA_afterSwitchToB_cannotRestoreADeleteTarget"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs05DecryptionCancellationPropagatesDespiteValidFallback"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs09EightSyntheticRecordsRunSeriallyAndRetainOnlyFailures"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs01PreparesRootBeforeRecoveringAndRetiresTrustedRecord"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs16UntrustedRegistryAtRemovalStopsBatchWithoutSuccessCount"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs04PreparationFailuresNeverRecoverOrChangeConfiguration"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs13CancellationDuringSynchronousRootRegistrationPreventsRecovery"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs06NativeFailuresAndInvalidOrResidualResponsesRetainRecord"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs15LateCancellationDoesNotRebuildConfirmedRetiredRecord"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs11ConfigurationGateCoversLatestDaoRootAndRecoveryWithoutGap"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs02MissingDaoRootRetainsRecordWithoutNativeRecovery"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs08CurrentSessionIsSkippedWhileOldSessionIsRecovered"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs10NormalizedDirectoryMutationBlocksPreparation"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs13CancellationDuringSuspendingDaoPreparationPropagates"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs16DiagnosticsUseFixedFieldsWithoutSensitiveSentinels"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs07TamperedAndTruncatedRegistryNeverReachesNative"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs14CancellationDuringSynchronousRecoveryRetainsRecordAfterOkResponse"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs12CancellationWhileWaitingForConfigurationReleasesDirectory"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs02RootRegistrationNotFoundCannotActAsMissingMarker"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs04OrdinaryDecryptionFailureUsesValidSessionFallback"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs12CancellationWhileWaitingForDirectoryReleasesAllLocks"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-controlled-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs03MissingMarkerAfterPreparationAllowsTrustedRetirement"
+          ]
+        }
+      ],
+      "failures": 22,
+      "rawXmlManifest": {
+        "bytes": 26430,
+        "sha256": "b91e82e1feab7de2c56b3f88aa55c1cd5f3dad8a5067a47765f235e52ead36f2"
+      },
+      "run": "controlled-01",
+      "skipped": 0,
+      "sourceAndInitMatch": false,
+      "suites": 180,
+      "testCases": {
+        "bytes": 129196,
+        "sha256": "bfd27f0524852fd24b521c4baf0c5b4609bd44c65b34ebd91f9c44c3f627e0ff"
+      },
+      "tests": 1279
+    }
+  ],
+  "intermediateControlled": [
+    {
+      "errors": 0,
+      "exitCode": 1,
+      "failureDetails": [
+        {
+          "kind": "failure",
+          "message": "java.lang.AssertionError",
+          "test": [
+            "is.xyz.mpv.browser.FileBrowserArchiveConflictTest",
+            "取消按钮和真实返回键均不提交"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs05DecryptionCancellationPropagatesDespiteValidFallback"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs09EightSyntheticRecordsRunSeriallyAndRetainOnlyFailures"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs01PreparesRootBeforeRecoveringAndRetiresTrustedRecord"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs16UntrustedRegistryAtRemovalStopsBatchWithoutSuccessCount"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs04PreparationFailuresNeverRecoverOrChangeConfiguration"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs13CancellationDuringSynchronousRootRegistrationPreventsRecovery"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs06NativeFailuresAndInvalidOrResidualResponsesRetainRecord"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs15LateCancellationDoesNotRebuildConfirmedRetiredRecord"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs11ConfigurationGateCoversLatestDaoRootAndRecoveryWithoutGap"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs02MissingDaoRootRetainsRecordWithoutNativeRecovery"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs08CurrentSessionIsSkippedWhileOldSessionIsRecovered"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs10NormalizedDirectoryMutationBlocksPreparation"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs13CancellationDuringSuspendingDaoPreparationPropagates"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs16DiagnosticsUseFixedFieldsWithoutSensitiveSentinels"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs07TamperedAndTruncatedRegistryNeverReachesNative"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs14CancellationDuringSynchronousRecoveryRetainsRecordAfterOkResponse"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs12CancellationWhileWaitingForConfigurationReleasesDirectory"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs02RootRegistrationNotFoundCannotActAsMissingMarker"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs04OrdinaryDecryptionFailureUsesValidSessionFallback"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs12CancellationWhileWaitingForDirectoryReleasesAllLocks"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.nio.file.AccessDeniedException: /workspace/stage01-jvm-bound-20261128/source/tmp/data/recovery-startup-tests",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs03MissingMarkerAfterPreparationAllowsTrustedRetirement"
+          ]
+        }
+      ],
+      "failures": 22,
+      "rawXmlManifest": {
+        "bytes": 26430,
+        "sha256": "19349eb6449708aa77d377370efc671eeb288ef6e49fe34e0aa125998c2dc55d"
+      },
+      "run": "controlled-01",
+      "skipped": 0,
+      "sourceAndInitMatch": false,
+      "suites": 180,
+      "testCases": {
+        "bytes": 129196,
+        "sha256": "bfd27f0524852fd24b521c4baf0c5b4609bd44c65b34ebd91f9c44c3f627e0ff"
+      },
+      "tests": 1279
+    }
+  ],
+  "kind": "NEW_EXECUTION_NOT_HISTORICAL_ATTESTATION",
+  "preflight": [
+    {
+      "errors": 0,
+      "exitCode": 1,
+      "failureDetails": [],
+      "failures": 0,
+      "rawXmlManifest": {
+        "bytes": 3,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      },
+      "run": "validation-01",
+      "skipped": 0,
+      "sourceAndInitMatch": true,
+      "suites": 0,
+      "testCases": {
+        "bytes": 3,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "tests": 0
+    },
+    {
+      "errors": 0,
+      "exitCode": 1,
+      "failureDetails": [],
+      "failures": 0,
+      "rawXmlManifest": {
+        "bytes": 3,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      },
+      "run": "validation-02",
+      "skipped": 0,
+      "sourceAndInitMatch": true,
+      "suites": 0,
+      "testCases": {
+        "bytes": 3,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "tests": 0
+    }
+  ],
+  "priorRetainedObservations": {
+    "unit-first": {
+      "rawItemsCheckedAgainstPriorPinnedArchive": 183,
+      "retainedInitInspectedAfterExecution": {
+        "bytes": 504,
+        "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+      }
+    },
+    "unit-retry": {
+      "rawItemsCheckedAgainstPriorPinnedArchive": 183,
+      "retainedInitInspectedAfterExecution": {
+        "bytes": 504,
+        "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+      }
+    }
+  },
+  "releaseEligible": false,
+  "runs": [
+    {
+      "command": {
+        "bytes": 1481,
+        "sha256": "5c1064ece4ca994588e0a0bfda07a60c5753e5015ef53127e841a6bd670097d5"
+      },
+      "errors": 0,
+      "execution": {
+        "exitCode": 1,
+        "log": {
+          "bytes": 31606,
+          "sha256": "fc64423d78fa81db41ded162deec4faea15e7634fa82d3838ff0b57723e87b91"
+        },
+        "seconds": 173.331,
+        "sourceAndInitMatch": true
+      },
+      "exitCode": 1,
+      "failureDetails": [
+        {
+          "kind": "failure",
+          "message": "java.lang.AssertionError: 界面状态未在有界时间内就绪",
+          "test": [
+            "is.xyz.mpv.browser.FileBrowserArchiveConflictTest",
+            "确认后销毁视图排队任务仍由真实worker读取原密码"
+          ]
+        },
+        {
+          "kind": "failure",
+          "message": "java.lang.AssertionError",
+          "test": [
+            "is.xyz.mpv.smb.SmbRecoveryServiceTest",
+            "rs13CancellationDuringSuspendingDaoPreparationPropagates"
+          ]
+        }
+      ],
+      "failures": 2,
+      "inputsAfter": {
+        "initScript": {
+          "bytes": 504,
+          "mode": 292,
+          "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+        },
+        "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+        "sourceManifest": {
+          "bytes": 1579987,
+          "sha256": "f798b0d15815f9f5158c8898d30c1bd66ecfe7493ee8f9e98f9ec4f0ebab6c59"
+        },
+        "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+        "utc": "2026-11-28T14:25:38.396184+00:00"
+      },
+      "inputsBefore": {
+        "initScript": {
+          "bytes": 504,
+          "mode": 292,
+          "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+        },
+        "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+        "sourceManifest": {
+          "bytes": 1579987,
+          "sha256": "f798b0d15815f9f5158c8898d30c1bd66ecfe7493ee8f9e98f9ec4f0ebab6c59"
+        },
+        "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+        "utc": "2026-11-28T14:22:45.066287+00:00"
+      },
+      "rawXmlManifest": {
+        "bytes": 26429,
+        "sha256": "1aa6c580c6947e714f4ee3f645afc3d378a0c212c298cbee6e692240fb4418a0"
+      },
+      "run": "controlled-01",
+      "skipped": 0,
+      "sourceAndInitMatch": true,
+      "suites": 180,
+      "testCases": {
+        "bytes": 129196,
+        "sha256": "bfd27f0524852fd24b521c4baf0c5b4609bd44c65b34ebd91f9c44c3f627e0ff"
+      },
+      "tests": 1279
+    },
+    {
+      "command": {
+        "bytes": 1481,
+        "sha256": "9a72af9a8d7cc0124b9a46afe448ff9e0ceb353eb1a943855c370aa10a9999b8"
+      },
+      "errors": 0,
+      "execution": {
+        "exitCode": 0,
+        "log": {
+          "bytes": 30827,
+          "sha256": "74e99b4c4b801b6ae7e5445fc27f86e8eb62fe4e76bf854f6bd980725829708a"
+        },
+        "seconds": 182.997,
+        "sourceAndInitMatch": true
+      },
+      "exitCode": 0,
+      "failureDetails": [],
+      "failures": 0,
+      "inputsAfter": {
+        "initScript": {
+          "bytes": 504,
+          "mode": 292,
+          "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+        },
+        "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+        "sourceManifest": {
+          "bytes": 1579987,
+          "sha256": "f798b0d15815f9f5158c8898d30c1bd66ecfe7493ee8f9e98f9ec4f0ebab6c59"
+        },
+        "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+        "utc": "2026-11-28T14:28:46.352262+00:00"
+      },
+      "inputsBefore": {
+        "initScript": {
+          "bytes": 504,
+          "mode": 292,
+          "sha256": "d8173bcbd98ab20c1985201987cca887cc75476a296ff1f7a7e01b9c21098971"
+        },
+        "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+        "sourceManifest": {
+          "bytes": 1579987,
+          "sha256": "f798b0d15815f9f5158c8898d30c1bd66ecfe7493ee8f9e98f9ec4f0ebab6c59"
+        },
+        "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+        "utc": "2026-11-28T14:25:43.355385+00:00"
+      },
+      "rawXmlManifest": {
+        "bytes": 26429,
+        "sha256": "3fb34c539408d3183d43690806c1023a81c0d3254cd33bf24a8a6b847e46e352"
+      },
+      "run": "controlled-02",
+      "skipped": 0,
+      "sourceAndInitMatch": true,
+      "suites": 180,
+      "testCases": {
+        "bytes": 129196,
+        "sha256": "bfd27f0524852fd24b521c4baf0c5b4609bd44c65b34ebd91f9c44c3f627e0ff"
+      },
+      "tests": 1279
+    }
+  ],
+  "sameTestSetAsHistorical": true,
+  "schemaVersion": 1,
+  "sourceCommit": "39cd0c36e0a804742b695a5e473915d48212c853",
+  "sourceTree": "f987151249184c00d297fbaf577dbfdf7ef53faa",
+  "startedFromReviewHead": "02896a08fe03b2703e22c096d83dcee9aeef3312"
+}

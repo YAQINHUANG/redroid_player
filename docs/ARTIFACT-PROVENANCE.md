@@ -2,6 +2,7 @@
 
 **修订历史:**
 
+- V8 (2026-11-28): 区分本地工件观察与构建收据。旧脚本生成的记录始终保持来源未绑定。
 - V7 (2026-08-17): 按产品目标重新说明设备证据层级：Redroid Android 13 x86_64 是本项目目标运行时，
   因此当前 `10.144.144.1:5556` 的 APK、启动和只读 SMB 场景可以作为 Redroid 目标证据；它们不证明
   #6/#7 所要求的人工双指时间窗，但也不要求额外寻找非 Redroid 实体 Android。人工双指仍须单独记录，
@@ -26,14 +27,14 @@
 
 1. Source：Git commit 与 tree，以及必要时的工作树快照。
 2. Binary：APK、APK 内 Native 和独立 Native 文件的 SHA-256。
-3. Provenance：机器可读 JSON，把 Source 与 Binary 哈希绑定。
+3. Build receipt：在受控构建中记录源提交、构建输入、命令和实际产物摘要，为 Source 与 Binary 建立可核对的关系。
 4. Device：已安装 APK 的精确哈希和场景证据状态。
 
 Source 等价、Binary 等价、APK provenance 和设备证据不能互相替代。
 
 ## 生成本地工件记录
 
-在 `github/mpv-android` 下，构建完成后执行：
+在 `github/mpv-android` 下，使用旧脚本记录现有 APK 和 Native 文件的字节身份：
 
 ```powershell
 .\app\src\test\scripts\write_artifact_provenance.ps1 `
@@ -52,9 +53,11 @@ Source 等价、Binary 等价、APK provenance 和设备证据不能互相替代
   -AllowDirtyWorktree
 ```
 
-脏工作树记录的 `source.binding` 必须是
-`HEAD_PLUS_WORKTREE_SNAPSHOT`，`releaseEligible` 必须为 `false`；它不能冒充
-`CURRENT_HEAD` 产物。输出默认位于 `app/build/provenance/`，不应进入 Git。
+脚本生成的版本 2 JSON 将当前 checkout 信息和工件摘要分别记录。
+`source.binding` 始终为 `UNBOUND`，原因为 `BUILD_RECEIPT_NOT_VERIFIED`，
+`releaseEligible` 始终为 `false`。干净 checkout 也只表明记录时的源码状态。
+旧 APK 和匹配的旧 Native 同样可能通过字节比较。输出默认位于
+`app/build/provenance/`，不应进入 Git。
 
 脚本会拒绝 APK 内 `lib/x86_64/libplayer.so` 与独立 Native 哈希不一致的记录。
 
@@ -63,10 +66,8 @@ Candidate 和 Release 若分别运行 Native 构建，Native 二进制可能因�
 `app/build/provenance/native/candidate-libplayer.so` 和 `release-libplayer.so`，并将对应文件传给
 `-NativePath`；不能把后来被另一变体覆盖的 `src/main/jniLibs/x86_64/libplayer.so` 交叉绑定。
 
-Release 构建也必须写入 provenance。当前工作树未提交时，即使
-`:app:assembleDefaultRelease` 成功，输出为 unsigned APK，记录仍必须保持
-`source.binding=HEAD_PLUS_WORKTREE_SNAPSHOT` 和 `releaseEligible=false`；它只能证明当前快照的
-构建与 APK/Native 哈希关系，不能作为可发布包或设备发布验收。
+ReleaseCheck 也需要由实际构建生成的收据。旧脚本记录和未签名工件均不足以证明发布资格。
+历史版本 1 记录保持原样，需结合当时独立保存的构建证据解释其来源结论。
 
 ## 设备绑定
 
@@ -124,9 +125,7 @@ SHA-256 与 provenance manifest 完全一致时才建立 `EXACT_APK_HASH_MATCH`�
 该记录只允许观察 SMB 枚举、`smb_stream` 打开和播放器启动；不得借此执行删除、移动、回收站、
 配置写入或用户媒体破坏性测试。日志中的凭据、加密密码和其他敏感配置不得写入报告。
 
-## 本轮边界
+## 历史记录边界
 
-本轮仍禁止 commit、push；允许的 5556 只用于当前 Candidate 的覆盖安装和只读证据采集，
-不得清数据、卸载、修改真实 SMB 配置或操作用户媒体。脏工作树只能形成
-`HEAD_PLUS_WORKTREE_SNAPSHOT` 证据，不能冒充 `CURRENT_HEAD` 发布级产物。历史 APK、旧 Native
-哈希和旧设备 PASS 不得填充本轮 provenance。
+V7 对应的历史授权仅限当时 Candidate 的 5556 覆盖安装和只读证据采集。
+设备记录仅证明指定 APK 的实际场景。当前来源、Native 和设备结论均须使用当前候选的独立证据。

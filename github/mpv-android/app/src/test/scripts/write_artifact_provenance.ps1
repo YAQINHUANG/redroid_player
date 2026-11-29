@@ -127,7 +127,7 @@ $outputDirectory = Split-Path -Parent $output
 New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
 
 $record = [ordered]@{
-    schemaVersion = 1
+    schemaVersion = 2
     generatedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
     variant = $Variant
     source = [ordered]@{
@@ -135,8 +135,10 @@ $record = [ordered]@{
         headCommit = $headCommit
         headTree = $headTree
         worktreeDirty = $dirty
-        binding = if ($dirty) { 'HEAD_PLUS_WORKTREE_SNAPSHOT' } else { 'CURRENT_HEAD' }
-        releaseEligible = -not $dirty
+        # This script inspects existing files and never observes the build.
+        binding = 'UNBOUND'
+        bindingReason = 'BUILD_RECEIPT_NOT_VERIFIED'
+        releaseEligible = $false
         worktreeSnapshotSha256 = $snapshotSha256
         trackedDiffSha256 = $trackedDiffSha256
         statusLines = $statusLines
