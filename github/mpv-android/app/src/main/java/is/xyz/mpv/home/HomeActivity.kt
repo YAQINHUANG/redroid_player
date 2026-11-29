@@ -3,6 +3,8 @@ package `is`.xyz.mpv.home
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import `is`.xyz.mpv.player.PlaybackFailureNotice
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.GravityCompat
@@ -97,7 +99,15 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        PlaybackFailureNotice.homeResumed(this) {
+            Toast.makeText(this, it.messageRes, Toast.LENGTH_SHORT).show()
+        }
         loadDrawerEntries()
+    }
+
+    override fun onPause() {
+        PlaybackFailureNotice.homePaused(this)
+        super.onPause()
     }
 
     private fun loadDrawerEntries() {

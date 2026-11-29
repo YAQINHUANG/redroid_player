@@ -87,7 +87,7 @@ class ActivityUiWiringTest {
 
     @Test
     fun `暂停不得清空承载历史删除和偏好状态任务的事件队列`() {
-        val pauseStart = source.indexOf("private fun onPauseImpl()")
+        val pauseStart = source.indexOf("private fun onPauseImpl(")
         val pauseEnd = source.indexOf("private fun readSettings()", pauseStart)
         val pauseBody = source.substring(pauseStart, pauseEnd)
 
@@ -111,15 +111,17 @@ class ActivityUiWiringTest {
 
     @Test
     fun `暂停必须退出已激活的长按倍速再关闭手势门`() {
-        val pauseStart = source.indexOf("private fun onPauseImpl()")
-        val pauseEnd = source.indexOf("private fun readSettings()", pauseStart)
-        val pauseBody = source.substring(pauseStart, pauseEnd)
+        val pauseBody = source.substringAfter("override fun onPause()")
+            .substringBefore("private fun tryStartForegroundService")
+        val leaveBody = source.substringAfter("private fun leavePlaybackPresentation")
+            .substringBefore("override fun onPause()")
         val finishIndex = pauseBody.indexOf("finishLongPressSpeed()")
-        val gateIndex = pauseBody.indexOf("activityUiGate.onPause()")
+        val leaveIndex = pauseBody.indexOf("leavePlaybackPresentation(shouldBackground)")
 
         assertTrue(source.contains("private var longPressSpeedActive = false"))
         assertTrue(finishIndex >= 0)
-        assertTrue(gateIndex > finishIndex)
+        assertTrue(leaveIndex > finishIndex)
+        assertTrue(leaveBody.contains("activityUiGate.onPause()"))
 
         val helperStart = source.indexOf("private fun finishLongPressSpeed()")
         val helperEnd = source.indexOf("override fun onPropertyChange", helperStart)

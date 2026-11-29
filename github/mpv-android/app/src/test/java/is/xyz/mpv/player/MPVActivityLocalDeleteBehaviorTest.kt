@@ -15,9 +15,14 @@ import `is`.xyz.mpv.data.dao.RecentDao
 import `is`.xyz.mpv.data.entity.RecentEntity
 import `is`.xyz.mpv.timeline.MpvCommandGate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
@@ -263,21 +268,32 @@ class MPVActivityLocalDeleteBehaviorTest {
     }
 
     @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun lateCapabilityA_afterSwitchToB_cannotRestoreADeleteTarget() {
         val a = media("迟到能力A.mkv")
         val b = media("能力B.mkv")
-        Fixture().use { f ->
-            f.current(a.absolutePath)
-            f.h.call("refreshDeleteCapability", a.absolutePath)
-            val pending = f.h.activity.lifecycleScope.coroutineContext[Job]!!.children.toList()
-            assertTrue("必须观察到未完成的真实能力解析", pending.any { !it.isCompleted })
-            assertNull(f.h.value<Any?>("deleteTarget"))
-            f.current(b.absolutePath)
-            f.await { pending.all { it.isCompleted } }
-            assertNull("A迟到解析不得覆盖B会话", f.h.value<Any?>("deleteTarget"))
-            assertEquals(b.absolutePath, f.h.value<String>("currentFilepath"))
-            assertTrue(a.exists())
-            assertTrue(b.exists())
+        val mainDispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(mainDispatcher)
+        try {
+            Fixture().use { f ->
+                f.current(a.absolutePath)
+                f.h.call("refreshDeleteCapability", a.absolutePath)
+                val pending = f.h.activity.lifecycleScope.coroutineContext[Job]!!.children.toList()
+                assertTrue("A 的能力解析已排队", pending.any { !it.isCompleted })
+                assertNull(f.h.value<Any?>("deleteTarget"))
+                // Let the real lifecycle coroutine deliver its result only after B is current.
+                f.current(b.absolutePath)
+                f.await {
+                    mainDispatcher.scheduler.runCurrent()
+                    pending.all { it.isCompleted }
+                }
+                assertNull("A迟到解析不得覆盖B会话", f.h.value<Any?>("deleteTarget"))
+                assertEquals(b.absolutePath, f.h.value<String>("currentFilepath"))
+                assertTrue(a.exists())
+                assertTrue(b.exists())
+            }
+        } finally {
+            Dispatchers.resetMain()
         }
     }
 

@@ -13,6 +13,8 @@ import `is`.xyz.mpv.data.dao.RecentDao
 import `is`.xyz.mpv.data.entity.QuickAccessEntity
 import `is`.xyz.mpv.data.entity.RecentEntity
 import `is`.xyz.mpv.home.HomeLaunchFixture
+import `is`.xyz.mpv.home.HomeActivity
+import org.robolectric.Robolectric
 import `is`.xyz.mpv.smb.SmbUriBuilder
 import `is`.xyz.mpv.timeline.MpvCommandGate
 import kotlinx.coroutines.CoroutineScope
@@ -44,7 +46,10 @@ import java.util.Collections
 @Config(sdk = [34], instrumentedPackages = ["is.xyz.mpv.home"], shadows = [HomeLaunchMpvShadow::class, HomeLaunchActivityShadow::class])
 class MPVActivityHomeLaunchBehaviorTest {
     @get:Rule val files = TemporaryFolder(File("tmp/data/delivery-20261025/home-launch-tests/fixtures").apply { mkdirs() })
-    @Before fun resetBoundary() = HomeLaunchMpvShadow.reset()
+    @Before fun resetBoundary() {
+        HomeLaunchMpvShadow.reset()
+        PlaybackFailureNotice.consume { }
+    }
 
     @Test fun bothPickerCallbacks_replaceBackgroundAWithSpecialPathBInForeground() {
         val b = files.newFile("中文 空格+%23#?.mkv")
@@ -287,6 +292,170 @@ class MPVActivityHomeLaunchBehaviorTest {
         }
     }
 
+    @Test fun dismissingPlaylistWhileFocusIsLostWaitsForFocusGain() {
+        verifyOverlappingInterruptions(dialogFirst = true, userPauses = false)
+    }
+
+    @Test fun gainingFocusWhilePlaylistIsOpenWaitsForDismissal() {
+        verifyOverlappingInterruptions(dialogFirst = false, userPauses = false)
+    }
+
+    @Test fun explicitPauseWinsWhenBothInterruptionsEnd() {
+        verifyOverlappingInterruptions(dialogFirst = true, userPauses = true)
+        verifyOverlappingInterruptions(dialogFirst = false, userPauses = true)
+    }
+
+    private fun verifyOverlappingInterruptions(dialogFirst: Boolean, userPauses: Boolean) {
+        HomeLaunchMpvShadow.reset()
+        PlayerFixture(realVideo = true).use { player ->
+            if (dialogFirst) {
+                player.openNormalPlaylist()
+                player.audioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+            } else {
+                player.audioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+                player.pump()
+                player.openNormalPlaylist()
+            }
+            player.pump()
+            assertTrue(HomeLaunchMpvShadow.paused)
+            if (userPauses) player.h.call("requestPlaybackPause", true)
+
+            val dialog = checkNotNull(ShadowDialog.getLatestDialog())
+            if (dialogFirst) dialog.dismiss() else player.audioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+            repeat(3) { player.pump() }
+            assertTrue("The remaining interruption still owns the pause", HomeLaunchMpvShadow.paused)
+            assertFalse(listOf("pause", "false") in HomeLaunchMpvShadow.events)
+
+            if (dialogFirst) player.audioFocusChange(AudioManager.AUDIOFOCUS_GAIN) else dialog.dismiss()
+            if (userPauses) {
+                repeat(3) { player.pump() }
+                assertTrue(HomeLaunchMpvShadow.paused)
+                assertFalse(listOf("pause", "false") in HomeLaunchMpvShadow.events)
+            } else {
+                player.awaitNativeCommand(listOf("pause", "false"))
+                assertFalse(HomeLaunchMpvShadow.paused)
+            }
+        }
+    }
+
+    @Test fun backgroundOpeningErrorIsShownOnceByHomeAndKeepsCancelledResult() {
+        PlayerFixture().use { player ->
+            val activity = player.h.activity
+            val before = ShadowToast.shownToastCount()
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
+            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            player.pump()
+            assertEquals(before, ShadowToast.shownToastCount())
+
+            val home = Robolectric.buildActivity(HomeActivity::class.java).create().start().resume()
+            try {
+                assertEquals(before + 1, ShadowToast.shownToastCount())
+                assertEquals(activity.getString(`is`.xyz.mpv.R.string.playback_open_failed),
+                    ShadowToast.getTextOfLatestToast())
+                home.pause().resume()
+                assertEquals(before + 1, ShadowToast.shownToastCount())
+                activity.event(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
+                player.pump()
+                val shadow = shadowOf(activity)
+                assertEquals(Activity.RESULT_CANCELED, shadow.resultCode)
+                assertEquals(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR,
+                    shadow.resultIntent.getIntExtra("mpv_end_file_reason", -1))
+                assertEquals(before + 1, ShadowToast.shownToastCount())
+            } finally {
+                home.pause().stop().destroy()
+            }
+        }
+    }
+
+    @Test fun backgroundRuntimeErrorWaitsForThePlayerAndSurvivesAnExtraStopEvent() {
+        PlayerFixture().use { player ->
+            val activity = player.h.activity
+            val before = ShadowToast.shownToastCount()
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            activity.eventEndFile(2) // MPV_END_FILE_REASON_STOP
+            player.pump()
+            assertEquals(before, ShadowToast.shownToastCount())
+
+            player.attachFragmentHost()
+            player.h.call("onResume")
+            assertEquals(before + 1, ShadowToast.shownToastCount())
+            assertEquals(activity.getString(`is`.xyz.mpv.R.string.playback_interrupted_error),
+                ShadowToast.getTextOfLatestToast())
+            player.h.call("onResume")
+            assertEquals(before + 1, ShadowToast.shownToastCount())
+
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_SHUTDOWN)
+            player.pump()
+            val shadow = shadowOf(activity)
+            assertEquals(Activity.RESULT_CANCELED, shadow.resultCode)
+            assertEquals(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR,
+                shadow.resultIntent.getIntExtra("mpv_end_file_reason", -1))
+        }
+    }
+
+    @Test fun HomeAlreadyVisibleShowsTheNextBackgroundErrorImmediately() {
+        val home = Robolectric.buildActivity(HomeActivity::class.java).create().start().resume()
+        try {
+            PlayerFixture().use { player ->
+                val before = ShadowToast.shownToastCount()
+                player.h.activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
+                player.h.activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+                player.pump()
+                assertEquals(before + 1, ShadowToast.shownToastCount())
+                assertEquals(home.get().getString(`is`.xyz.mpv.R.string.playback_open_failed),
+                    ShadowToast.getTextOfLatestToast())
+            }
+        } finally {
+            home.pause().stop().destroy()
+        }
+    }
+
+    @Test fun queuedExplicitPauseSurvivesReturningHomeAndRebuildingBThenSelectingC() {
+        val state = Bundle()
+        PlayerFixture(realVideo = true).use { player ->
+            HomeLaunchMpvShadow.queue.addAll(listOf("/synthetic/A", "/synthetic/B", "/synthetic/C"))
+            HomeLaunchMpvShadow.playingIndex = 1
+            player.h.set("playerReady", true)
+            player.h.set("currentFilepath", "/synthetic/B")
+            player.h.gate.onResume()
+            player.h.call("initListeners")
+            val admitted = CountDownLatch(1)
+            val release = CountDownLatch(1)
+            MpvCommandGate.executeForCurrentMedia {
+                admitted.countDown()
+                release.await(3, TimeUnit.SECONDS)
+            }
+            assertTrue(admitted.await(2, TimeUnit.SECONDS))
+            try {
+                assertTrue(player.h.binding.playBtn.performClick())
+                assertFalse(HomeLaunchMpvShadow.paused)
+                player.attachFragmentHost()
+                player.h.call("onPause")
+                player.h.call("onSaveInstanceState", state)
+                assertTrue("Capture the requested pause, even while the native queue was still blocked",
+                    state.getBoolean("playback_paused"))
+            } finally {
+                release.countDown()
+            }
+            player.pump()
+        }
+
+        HomeLaunchMpvShadow.reset()
+        PlayerFixture().use { rebuilt ->
+            rebuilt.h.set("pendingPlayback", rebuilt.h.call("readSavedPlayback", state))
+            rebuilt.attachSurfaceAndConsume()
+            assertTrue(HomeLaunchMpvShadow.paused)
+            assertEquals("/synthetic/B", HomeLaunchMpvShadow.queue[HomeLaunchMpvShadow.playingIndex])
+            rebuilt.h.call("playlistNext")
+            rebuilt.awaitNativeCommand(listOf("playlist-play-index", "2"))
+            assertEquals("/synthetic/C", HomeLaunchMpvShadow.queue[HomeLaunchMpvShadow.playingIndex])
+        }
+    }
+
     private fun savedQueue() = Bundle().apply {
         putString("playback_item", "/synthetic/B")
         putInt("playback_index", 1)
@@ -334,6 +503,24 @@ class MPVActivityHomeLaunchBehaviorTest {
             assertTrue(MpvCommandGate.awaitIdle(1000))
             shadowOf(Looper.getMainLooper()).idle()
         }
+        fun openNormalPlaylist() {
+            h.gate.onResume()
+            h.call("initListeners")
+            h.value<`is`.xyz.mpv.timeline.TimelineController>("timelineController").release()
+            h.set("timelineController", h.controller)
+            assertTrue(h.binding.playlistBtn.performClick())
+            pump()
+        }
+
+        fun attachFragmentHost() {
+            // PlayerControlHarness constructs the Activity without starting its native engine.
+            ReflectionHelpers.getField<androidx.savedstate.SavedStateRegistryController>(
+                h.activity, "mSavedStateRegistryController",
+            ).performRestore(null)
+            ReflectionHelpers.getField<androidx.fragment.app.FragmentController>(h.activity, "mFragments")
+                .attachHost(null)
+        }
+
         fun audioFocusChange(type: Int) {
             MPVActivity::class.java.getDeclaredMethod(
                 "onAudioFocusChange", Int::class.javaPrimitiveType, String::class.java,
