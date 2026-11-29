@@ -454,6 +454,55 @@ class FilmstripThumbnailWorkerTest {
         }
     }
 
+    @Test
+    fun failedNativeRelease_isNotReportedAsQuiescent() {
+        val inDecode = CountDownLatch(1)
+        val allowDecode = CountDownLatch(1)
+        val source = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? {
+                inDecode.countDown()
+                allowDecode.await(3, TimeUnit.SECONDS)
+                return null
+            }
+
+            override fun cancelPending() { allowDecode.countDown() }
+            override fun releaseSession() { error("synthetic stop failure") }
+        }
+        val executor = Executors.newSingleThreadExecutor()
+        val worker = FilmstripThumbnailWorker(source, executor)
+        try {
+            worker.enqueue("file:///synthetic", listOf(ThumbSlot(1, 1.5)), { _, _ -> }, {})
+            assertTrue(inDecode.await(3, TimeUnit.SECONDS))
+            assertFalse(worker.cancelAndWait(2_000L))
+        } finally {
+            allowDecode.countDown()
+            worker.release()
+            executor.shutdown()
+        }
+    }
+
+    @Test
+    fun retryOfFailedRelease_reportsExactlyOneConfirmedResult() {
+        var releases = 0
+        val source = object : FilmstripFrameSource {
+            override fun decode(uri: String, tSec: Double, maxWidth: Int, maxHeight: Int): Bitmap? = null
+
+            override fun releaseSession() {
+                if (++releases == 1) error("synthetic first stop failure")
+            }
+        }
+        val worker = FilmstripThumbnailWorker(source, java.util.concurrent.Executor { it.run() })
+        try {
+            worker.enqueue("file:///synthetic", listOf(ThumbSlot(1, 1.5)), { _, _ -> }, {})
+            val confirmations = mutableListOf<Boolean>()
+            worker.cancelAndNotifyQuiesced { confirmations.add(it) }
+            assertEquals(2, releases)
+            assertEquals(listOf(true), confirmations)
+        } finally {
+            worker.release()
+        }
+    }
+
     private fun awaitWithMainIdle(latch: CountDownLatch, timeoutMs: Long = 3000): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {

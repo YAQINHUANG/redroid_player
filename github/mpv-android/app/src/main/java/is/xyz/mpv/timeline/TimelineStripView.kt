@@ -42,6 +42,7 @@ class TimelineStripView @JvmOverloads constructor(
         fun onDensityGestureStart()
         fun canApplyDensityGesture(): Boolean = true
         fun onDensityGestureEnd()
+        fun onDensityGestureCancel() = onDensityGestureEnd()
         fun onDensityChanged()
     }
 
@@ -167,6 +168,7 @@ class TimelineStripView @JvmOverloads constructor(
     private var pinching = false
     /** 已通知控制器进入密度手势；用于 POINTER_DOWN/UP 与 ScaleDetector 去重。 */
     private var densityGestureActive = false
+    private var densityFramesCaptured = false
     private val zoomFrames = TimelineZoomFrameCoordinator()
     private var zoomFramePosted = false
     /** 自管双指间距，绕过 ScaleGestureDetector spanSlop（中线小间距死区）。 */
@@ -232,17 +234,21 @@ class TimelineStripView @JvmOverloads constructor(
     private fun startDensityGesture() {
         if (densityGestureActive) return
         densityGestureActive = true
+        densityFramesCaptured = false
         listener?.onDensityGestureStart()
-        captureProvisionalFrames()
+        if (listener?.canApplyDensityGesture() != false) {
+            densityFramesCaptured = true
+            captureProvisionalFrames()
+        }
     }
 
-    private fun finishDensityGesture() {
+    private fun finishDensityGesture(cancelled: Boolean = false) {
         if (!densityGestureActive) return
-        applyPendingZoomFrame()
+        if (!cancelled) applyPendingZoomFrame()
         zoomFrames.reset()
         densityGestureActive = false
         pinching = false
-        listener?.onDensityGestureEnd()
+        if (cancelled) listener?.onDensityGestureCancel() else listener?.onDensityGestureEnd()
     }
 
     private fun scheduleZoomFrame() {
@@ -574,6 +580,14 @@ class TimelineStripView @JvmOverloads constructor(
      */
     private fun recordPinchSpanVelocity(event: MotionEvent) {
         if (!allowPinch || event.pointerCount < 2) return
+        if (listener?.canApplyDensityGesture() == false) {
+            resetPinchSpanTracker()
+            return
+        }
+        if (!densityFramesCaptured) {
+            densityFramesCaptured = true
+            captureProvisionalFrames()
+        }
         val span = TimelinePinchSpanMath.fingerSpanPx(
             event.getX(0),
             event.getY(0),
@@ -587,7 +601,7 @@ class TimelineStripView @JvmOverloads constructor(
                 span - lastPinchSpanPx,
                 elapsedMs,
             )
-            if (velocity != 0f && listener?.canApplyDensityGesture() != false) {
+            if (velocity != 0f) {
                 zoomFrames.record(velocity, eventTime)
                 scheduleZoomFrame()
             }
@@ -674,7 +688,7 @@ class TimelineStripView @JvmOverloads constructor(
             MotionEvent.ACTION_CANCEL -> {
                 parent?.requestDisallowInterceptTouchEvent(false)
                 resetPinchSpanTracker()
-                finishDensityGesture()
+                finishDensityGesture(cancelled = true)
                 if (scrubbing) listener?.onScrubCancel()
                 scrubbing = false
                 return true

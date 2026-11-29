@@ -57,13 +57,10 @@ class MpvHeadlessFilmstripFrameSource(
      */
     override fun releaseSession() {
         if (!initialized) return
-        currentUri?.let {
-            try {
-                MPVLib.thumbLoadFile("")  // 空 URI = stop
-            } catch (_: Throwable) {
-            }
-        }
+        // An interrupted open can have reached libmpv without assigning currentUri.
         currentUri = null
+        val result = MPVLib.thumbLoadFile("")
+        check(result == 0) { "Headless playback did not stop ($result)" }
     }
 
     /**

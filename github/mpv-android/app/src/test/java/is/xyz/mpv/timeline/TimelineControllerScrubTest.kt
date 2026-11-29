@@ -119,6 +119,8 @@ class TimelineControllerScrubTest {
         assertEquals(true, host.isPaused())
 
         controller.endDensityGestureForTest()
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
         assertEquals(false, host.isPaused())
     }
 
@@ -168,9 +170,70 @@ class TimelineControllerScrubTest {
         } finally {
             unblock.countDown()
         }
-        drainMpvCommandGate()
-        shadowOf(Looper.getMainLooper()).idle()
+        repeat(2) {
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
         assertFalse(host.isPaused())
+    }
+
+    @Test
+    fun backgroundCancelsEarlyPinchRestoreEvenIfTheActivityHasResumedBeforeTheAck() {
+        assertPendingPinchCannotResume { controller, _ ->
+            controller.onHostPresentationPaused()
+            controller.onHostPresentationResumed()
+        }
+    }
+
+    @Test
+    fun explicitPauseInvalidatesEarlyPinchRestore() {
+        assertPendingPinchCannotResume { controller, _ ->
+            controller.onHostPlaybackRequested()
+        }
+    }
+
+    @Test
+    fun touchCancellationInvalidatesEarlyPinchRestore() {
+        assertPendingPinchCannotResume { _, listener -> listener.onDensityGestureCancel() }
+    }
+
+    @Test
+    fun timedOutPinchDoesNotResumeWhenItsQueueFinallyDrains() {
+        assertPendingPinchCannotResume { _, _ ->
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_100))
+        }
+    }
+
+    private fun assertPendingPinchCannotResume(
+        invalidate: (TimelineController, TimelineStripView.Listener) -> Unit,
+    ) {
+        val entered = CountDownLatch(1)
+        val unblock = CountDownLatch(1)
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host = host, commandExecutor = {})
+        controller.attachStripListeners()
+        controller.beginScrubForTest()
+        assertTrue(host.isPaused())
+        MpvCommandGate.executeForCurrentMedia {
+            entered.countDown()
+            unblock.await(3, TimeUnit.SECONDS)
+        }
+        assertTrue(entered.await(3, TimeUnit.SECONDS))
+        val listener = host.detail.listener!!
+        try {
+            listener.onDensityGestureStart()
+            listener.onDensityGestureEnd()
+            invalidate(controller, listener)
+        } finally {
+            unblock.countDown()
+        }
+        repeat(2) {
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertFalse(listener.canApplyDensityGesture())
+        assertTrue(host.isPaused())
+        controller.release()
     }
 
     @Test
@@ -447,7 +510,8 @@ class TimelineControllerScrubTest {
             memoryCache = ThumbnailMemoryCache(),
             enabled = true,
             frameSource = source,
-            idleGrabDispatcher = IdleGrabDispatcher { it() }
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            commandExecutor = {},
         )
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(10.0)
@@ -479,19 +543,18 @@ class TimelineControllerScrubTest {
     @Test
     fun scrubExactFail_restoresWasPlaying() {
         val host = AppHost(paused = false)
-        val controller = TimelineController(host = host, enabled = true)
+        val controller = TimelineController(
+            host = host,
+            commandExecutor = { error("synthetic exact-command failure") },
+        )
         controller.onDurationOrViewport(120.0, 800f)
         controller.beginScrubForTest()
         assertTrue(host.isPaused())
         controller.endScrubForTest(50.0)
-        drainMpvCommandGate()
-        shadowOf(Looper.getMainLooper()).idle()
-        // 若 native command 未立刻失败，走 Exact 确认超时。
-        shadowOf(Looper.getMainLooper()).idleFor(
-            Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100)
-        )
-        drainMpvCommandGate()
-        shadowOf(Looper.getMainLooper()).idle()
+        repeat(2) {
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
 
         assertFalse(
             "Exact 失败后仍须恢复拖动前播放状态",

@@ -9,6 +9,7 @@ internal class PlaybackOpenState {
     private var ready = false
     private var endReason: Int? = null
 
+    @Synchronized
     fun onStartFile() {
         loading = true
         loaded = false
@@ -16,20 +17,24 @@ internal class PlaybackOpenState {
         endReason = null
     }
 
+    @Synchronized
     fun onFileLoaded() {
         if (loading) loaded = true
     }
 
+    @Synchronized
     fun onPlaybackRestart() {
         if (loading && loaded) ready = true
     }
 
+    @Synchronized
     fun onEndFile(reason: Int) {
         loading = false
         if (reason == MpvEvent.MPV_END_FILE_REASON_ERROR) ready = false
         endReason = reason
     }
 
+    @Synchronized
     fun outcome() = Outcome(ready, endReason)
 
     data class Outcome(val played: Boolean, val endReason: Int?)

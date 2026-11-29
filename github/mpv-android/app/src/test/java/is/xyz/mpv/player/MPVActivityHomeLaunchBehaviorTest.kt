@@ -30,6 +30,12 @@ import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.shadows.ShadowActivity
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
+import android.media.AudioManager
+import android.os.Bundle
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.io.File
 import java.util.Collections
 
@@ -175,9 +181,123 @@ class MPVActivityHomeLaunchBehaviorTest {
         }
     }
 
+    @Test fun backAfterKnownOpeningError_preservesTheErrorResult() {
+        PlayerFixture().use { player ->
+            val activity = player.h.activity
+            player.h.gate.onResume()
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
+            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            player.pump()
+            assertEquals(activity.getString(`is`.xyz.mpv.R.string.playback_open_failed), ShadowToast.getTextOfLatestToast())
+            player.h.call("onBackPressedImpl")
+
+            val shadow = shadowOf(activity)
+            assertEquals(Activity.RESULT_CANCELED, shadow.resultCode)
+            assertEquals(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR,
+                shadow.resultIntent.getIntExtra("mpv_end_file_reason", -1))
+        }
+    }
+
+    @Test fun exitingStoppedPipAfterOpeningError_preservesTheErrorResult() {
+        PlayerFixture().use { player ->
+            val activity = player.h.activity
+            activity.event(MPVLib.MpvEvent.MPV_EVENT_START_FILE)
+            activity.eventEndFile(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR)
+            player.h.set("activityIsStopped", true)
+            player.h.call("onPiPModeChangedImpl", false)
+
+            val shadow = shadowOf(activity)
+            assertEquals(Activity.RESULT_CANCELED, shadow.resultCode)
+            assertEquals(MPVLib.MpvEvent.MPV_END_FILE_REASON_ERROR,
+                shadow.resultIntent.getIntExtra("mpv_end_file_reason", -1))
+        }
+    }
+
+    @Test fun savedStateIncludesTheEntireQueueAndSelectedPlaybackState() {
+        PlayerFixture().use { player ->
+            HomeLaunchMpvShadow.queue.addAll(listOf("/synthetic/A", "/synthetic/B", "/synthetic/C"))
+            HomeLaunchMpvShadow.playingIndex = 1
+            player.h.set("playerReady", true)
+            player.h.set("currentFilepath", "/synthetic/B")
+            val state = android.os.Bundle()
+            player.h.call("savePlaybackState", state)
+            assertEquals(listOf("/synthetic/A", "/synthetic/B", "/synthetic/C"),
+                state.getStringArrayList("playback_queue"))
+            assertEquals(1, state.getInt("playback_index", -1))
+            assertEquals(12000L, state.getLong("playback_position_ms"))
+            assertFalse(state.getBoolean("playback_paused", true))
+        }
+    }
+
+    @Test fun restoredQueueStartsPausedAtBAndItsNextButtonPlaysC() {
+        PlayerFixture().use { player ->
+            val state = savedQueue()
+            player.h.set("pendingPlayback", player.h.call("readSavedPlayback", state))
+            player.attachSurfaceAndConsume()
+
+            assertEquals(listOf(
+                listOf("pause", "true"),
+                listOf("loadfile", "/synthetic/A", "append"),
+                listOf("loadfile", "/synthetic/B", "append", "-1", "start=25.5"),
+                listOf("loadfile", "/synthetic/C", "append"),
+                listOf("playlist-play-index", "1"),
+            ), HomeLaunchMpvShadow.events.toList())
+            assertTrue(HomeLaunchMpvShadow.paused)
+            player.h.call("playlistNext")
+            player.awaitNativeCommand(listOf("playlist-play-index", "2"))
+            assertEquals("/synthetic/C", HomeLaunchMpvShadow.queue[HomeLaunchMpvShadow.playingIndex])
+        }
+    }
+
+    @Test fun explicitIntentReplacesAQueueWaitingForItsSurface() {
+        PlayerFixture().use { player ->
+            player.h.set("pendingPlayback", player.h.call("readSavedPlayback", savedQueue()))
+            player.h.call("onNewIntent", Intent(Intent.ACTION_VIEW, Uri.parse("file:///synthetic/explicit")))
+            player.attachSurfaceAndConsume()
+            assertEquals(listOf(listOf("loadfile", "/synthetic/explicit")),
+                HomeLaunchMpvShadow.events.filter { it.firstOrNull() == "loadfile" })
+        }
+    }
+
+    @Test fun closingTheNormalPlaylistDialogWaitsForAdmittedMediaWork() {
+        PlayerFixture(realVideo = true).use { player ->
+            player.h.gate.onResume()
+            player.h.call("initListeners")
+            player.h.value<`is`.xyz.mpv.timeline.TimelineController>("timelineController").release()
+            player.h.set("timelineController", player.h.controller)
+            assertTrue(player.h.binding.playlistBtn.performClick())
+            player.pump()
+            assertTrue(HomeLaunchMpvShadow.paused)
+            player.verifyResumeWaitsForQueue {
+                checkNotNull(ShadowDialog.getLatestDialog()).dismiss()
+                shadowOf(Looper.getMainLooper()).idle()
+            }
+        }
+    }
+
+    @Test fun audioFocusGainWaitsForAdmittedMediaWork() {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            player.audioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+            player.pump()
+            assertTrue(HomeLaunchMpvShadow.paused)
+            player.verifyResumeWaitsForQueue {
+                player.audioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+            }
+        }
+    }
+
+    private fun savedQueue() = Bundle().apply {
+        putString("playback_item", "/synthetic/B")
+        putInt("playback_index", 1)
+        putStringArrayList("playback_queue", arrayListOf("/synthetic/A", "/synthetic/B", "/synthetic/C"))
+        putBoolean("playback_paused", true)
+        putLong("playback_position_ms", 25_500)
+    }
+
     /** 已有后台A、真实历史切换和真实onNewIntent；Native命令仅在边界记录。 */
-    private class PlayerFixture(replace: Boolean = false) : AutoCloseable {
-        val h = PlayerControlHarness()
+    private class PlayerFixture(replace: Boolean = false, realVideo: Boolean = false) : AutoCloseable {
+        val h = PlayerControlHarness(realVideo = realVideo)
         val a = Uri.fromFile(File("tmp/data/delivery-20261025/home-launch-tests/fixtures/background-A.mkv").absoluteFile).toString()
         init {
             HomeLaunchActivityShadow.moveTaskToBackCalls = 0
@@ -214,6 +334,49 @@ class MPVActivityHomeLaunchBehaviorTest {
             assertTrue(MpvCommandGate.awaitIdle(1000))
             shadowOf(Looper.getMainLooper()).idle()
         }
+        fun audioFocusChange(type: Int) {
+            MPVActivity::class.java.getDeclaredMethod(
+                "onAudioFocusChange", Int::class.javaPrimitiveType, String::class.java,
+            ).apply { isAccessible = true }.invoke(h.activity, type, "synthetic")
+        }
+
+        fun attachSurfaceAndConsume() {
+            h.set("playerReady", true)
+            val surface = ReflectionHelpers.getField<Any>(h.binding.player, "surfaceLifecycle")
+            ReflectionHelpers.setField(surface, "attached", true)
+            h.call("consumePendingPlayback")
+            pump()
+        }
+
+        fun awaitNativeCommand(command: List<String>) {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+            do {
+                pump()
+                if (command in HomeLaunchMpvShadow.events) return
+                Thread.sleep(5)
+            } while (System.nanoTime() < deadline)
+            fail("Expected native command: $command")
+        }
+
+        fun verifyResumeWaitsForQueue(requestResume: () -> Unit) {
+            val entered = CountDownLatch(1)
+            val release = CountDownLatch(1)
+            MpvCommandGate.executeForCurrentMedia {
+                entered.countDown()
+                release.await(3, TimeUnit.SECONDS)
+            }
+            assertTrue(entered.await(2, TimeUnit.SECONDS))
+            try {
+                requestResume()
+                assertTrue("尚未达到静默，不能恢复播放", HomeLaunchMpvShadow.paused)
+                assertFalse(listOf("pause", "false") in HomeLaunchMpvShadow.events)
+            } finally {
+                release.countDown()
+            }
+            awaitNativeCommand(listOf("pause", "false"))
+            assertFalse(HomeLaunchMpvShadow.paused)
+        }
+
         fun assertForegroundReplacement(b: String) {
             assertEquals("应用内显式选播应清旧队列再替换，不能追加", listOf(
                 listOf("playlist-clear"), listOf("set", "playlist-start", "auto"), listOf("loadfile", b, "replace")), HomeLaunchMpvShadow.events)
@@ -238,22 +401,40 @@ class MPVActivityHomeLaunchBehaviorTest {
 /** 独立于URI测试Shadow，支持playlist-start=auto且不替换生产控制流。 */
 @Implements(MPVLib::class)
 class HomeLaunchMpvShadow {
-    @Implementation fun command(command: Array<out String>) { events.add(command.toList()) }
+    @Implementation fun command(command: Array<out String>) {
+        events.add(command.toList())
+        if (command.firstOrNull() == "loadfile" && command.getOrNull(2) == "append") queue.add(command[1])
+        if (command.firstOrNull() == "playlist-play-index") playingIndex = command[1].toInt()
+    }
     @Implementation fun smbSetActivePlayPath(ownerId: Long, uri: String?) {}
     @Implementation fun setPropertyString(property: String, value: String) { events.add(listOf("set", property, value)) }
-    @Implementation fun getPropertyString(property: String): String? = null
-    @Implementation fun getPropertyBoolean(property: String): Boolean? = false
-    @Implementation fun setPropertyBoolean(property: String, value: Boolean) {}
-    @Implementation fun getPropertyInt(property: String): Int? = 0
+    @Implementation fun getPropertyString(property: String): String? =
+        Regex("playlist/([0-9]+)/filename").matchEntire(property)?.groupValues?.get(1)
+            ?.toInt()?.let(queue::getOrNull)
+    @Implementation fun getPropertyBoolean(property: String): Boolean? = property == "pause" && paused
+    @Implementation fun setPropertyBoolean(property: String, value: Boolean) {
+        if (property == "pause") {
+            paused = value
+            events.add(listOf("pause", value.toString()))
+        }
+    }
+    @Implementation fun getPropertyInt(property: String): Int? = when (property) {
+        "playlist-count" -> queue.size
+        "playlist-playing-pos", "playlist-pos" -> playingIndex
+        else -> 0
+    }
     @Implementation fun getPropertyDouble(property: String): Double? = when (property) {
-        "time-pos" -> 12.0
+        "time-pos", "time-pos/full" -> 12.0
         "duration" -> 120.0
         "speed" -> 1.0
         else -> 0.0
     }
     companion object {
         val events = Collections.synchronizedList(mutableListOf<List<String>>())
-        fun reset() { events.clear() }
+        val queue = mutableListOf<String>()
+        var playingIndex = 0
+        var paused = false
+        fun reset() { events.clear(); queue.clear(); playingIndex = 0; paused = false }
         @JvmStatic @Implementation fun __staticInitializer__() {
             val instance = MPVLib::class.java.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
             ReflectionHelpers.setStaticField(MPVLib::class.java, "INSTANCE", instance)

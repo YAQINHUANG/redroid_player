@@ -98,6 +98,7 @@ class TimelineController(
     private var exactInFlight: Boolean = false
     private var previewSeekInFlight: Boolean = false
     private var densityWasPlaying: Boolean? = null
+    private var presentationActive = true
     @Volatile
     private var lastHostPaused: Boolean? = null
     private var commitTimeout: Runnable? = null
@@ -281,9 +282,8 @@ class TimelineController(
             }
             override fun onDensityGestureStart() = beginDensityGesture()
             override fun canApplyDensityGesture() = densityGestureActive && densityMediaQuiesced
-            override fun onDensityGestureEnd() {
-                endDensityGesture()
-            }
+            override fun onDensityGestureEnd() = endDensityGesture()
+            override fun onDensityGestureCancel() = endDensityGesture(cancelled = true)
             override fun onDensityChanged() {
                 // 详情条带自身已更新模型，只需触发当前画面的重绘。
                 host.detailStrip()?.invalidate()
@@ -411,7 +411,7 @@ class TimelineController(
     }
 
     private fun beginScrub() {
-        if (!enabled || mediaAccessSuspended || !densityMediaQuiesced || densityGestureActive) return
+        if (!enabled || !presentationActive || mediaAccessSuspended || !densityMediaQuiesced || densityGestureActive) return
         if (!coordinator.canBegin || exactInFlight) return
         if (!gestureLock.tryAcquire(GestureLockOwner.TIMELINE) &&
             gestureLock.owner != GestureLockOwner.TIMELINE
@@ -436,7 +436,7 @@ class TimelineController(
     }
 
     private fun beginDensityGesture() {
-        if (!enabled || mediaAccessSuspended || densityGestureActive) return
+        if (!enabled || !presentationActive || mediaAccessSuspended || densityGestureActive) return
         densityGestureActive = true
         host.onDensityGestureRequested()
         MpvCommandGate.invalidateGestureEpoch()
@@ -445,33 +445,20 @@ class TimelineController(
         refreshSlotsRequested = false
         uiCoalescer.cancel()
         cancelIdleFill()
-        if (coordinator.scrubbingActive) {
-            clearPreviewIntervalWake()
-            clearPreviewSeekTimeout()
-            if (previewSeekInFlight) armPreviewRestartQuarantine()
-            previewSeekGeneration++
-            previewSeekInFlight = false
-            deferredFastSeek = null
-            clearExactSeek()
-            coordinator.abortForDensityGesture()
-            snapshot = null
-            gestureLock.release(GestureLockOwner.TIMELINE)
-            host.setUserOperatingTimeline(false)
-            setOperatingFlag(false)
-        }
-
+        abandonScrub()
         // The worker owns headless decode. The command queue owns main-player seeks and grabs.
         // After both acknowledge, work admitted before the gesture has exited.
-        cancelPausedAdjacentFill(dispatchRestore = false) {
+        cancelPausedAdjacentFill(dispatchRestore = false) { confirmed ->
             MpvCommandGate.afterQueuedCommands {
-                main.post { acknowledgeDensityQuiescence(requestId) }
+                main.post { acknowledgeDensityQuiescence(requestId, confirmed) }
             }
         }
         coordinator.suspendPreview()
         Log.d(PERF_TAG, "pinch_begin wasPlaying=$densityWasPlaying")
     }
 
-    private fun endDensityGesture() {
+    private fun endDensityGesture(cancelled: Boolean = false) {
+        if (cancelled) densityWasPlaying = null
         if (!densityGestureActive) return
         densityGestureActive = false
         MpvCommandGate.invalidateGestureEpoch()
@@ -482,9 +469,8 @@ class TimelineController(
         val wasPlaying = densityWasPlaying
         densityWasPlaying = null
         coordinator.resumePreview()
-        if (wasPlaying == true) {
-            onHostResuming()
-            host.setPaused(false)
+        if (wasPlaying == true && presentationActive) {
+            resumeAfterGesture()
         }
         Log.d(PERF_TAG, "pinch_end restorePlaying=$wasPlaying")
         scheduleUiRefresh()
@@ -501,8 +487,7 @@ class TimelineController(
         densityQuiescenceTimeout?.let(main::removeCallbacks)
         val timeout = Runnable {
             if (requestId != densityQuiescenceRequestId || densityMediaQuiesced) return@Runnable
-            densityQuiescencePending = false
-            densityGestureActive = false
+            abandonDensityRestoration()
             Log.w(PERF_TAG, "pinch quiescence acknowledgement timeout")
         }
         densityQuiescenceTimeout = timeout
@@ -510,18 +495,60 @@ class TimelineController(
         return requestId
     }
 
-    private fun acknowledgeDensityQuiescence(requestId: Long) {
+    private fun acknowledgeDensityQuiescence(requestId: Long, confirmed: Boolean) {
         if (released || requestId != densityQuiescenceRequestId) return
         if (commandMediaGeneration != MpvCommandGate.currentMediaGeneration()) return
         densityQuiescenceTimeout?.let(main::removeCallbacks)
         densityQuiescenceTimeout = null
-        densityQuiescencePending = false
-        densityMediaQuiesced = true
-        if (densityGestureActive) {
-            host.setPaused(true)
-        } else {
-            finishDensityGesture()
+        if (!confirmed) {
+            abandonDensityRestoration()
+            Log.w(PERF_TAG, "pinch quiescence failed")
+            return
         }
+        densityQuiescencePending = false
+        if (densityGestureActive && presentationActive) host.setPaused(true)
+        densityMediaQuiesced = true
+        if (!densityGestureActive) finishDensityGesture()
+    }
+
+    private fun abandonScrub() {
+        if (!coordinator.scrubbingActive) return
+        clearPreviewIntervalWake()
+        clearPreviewSeekTimeout()
+        if (previewSeekInFlight) armPreviewRestartQuarantine()
+        previewSeekGeneration++
+        previewSeekInFlight = false
+        deferredFastSeek = null
+        clearExactSeek()
+        coordinator.abortForDensityGesture()
+        snapshot = null
+        gestureLock.release(GestureLockOwner.TIMELINE)
+        host.setUserOperatingTimeline(false)
+        setOperatingFlag(false)
+    }
+
+    private fun abandonDensityRestoration() {
+        densityWasPlaying = null
+        densityGestureActive = false
+        densityQuiescencePending = false
+        coordinator.resumePreview()
+    }
+
+    private fun resumeAfterGesture() {
+        onHostResuming(onQuiesced = { if (presentationActive) host.setPaused(false) })
+    }
+
+    fun onHostPresentationPaused() {
+        presentationActive = false
+        MpvCommandGate.invalidateGestureEpoch()
+        abandonDensityRestoration()
+        abandonScrub()
+        cancelIdleFill()
+        cancelPausedAdjacentFill(dispatchRestore = false)
+    }
+
+    fun onHostPresentationResumed() {
+        presentationActive = true
     }
 
     private fun invalidateDensityQuiescence() {
@@ -611,27 +638,48 @@ class TimelineController(
     }
 
     fun onHostPlaybackRequested() {
-        snapshot = snapshot?.copy(wasPlaying = false)
+        MpvCommandGate.invalidateGestureEpoch()
+        abandonScrub()
         densityWasPlaying = null
-        if (densityGestureActive) endDensityGesture()
+        if (densityGestureActive) endDensityGesture(cancelled = true)
     }
 
-    fun onHostResuming(onQuiesced: (() -> Unit)? = null) {
+    fun onHostResuming(onQuiesced: (() -> Unit)? = null, onUnavailable: (() -> Unit)? = null) {
         lastHostPaused = false
         cancelIdleFill()
+        if (onQuiesced == null) {
+            cancelPausedAdjacentFill(dispatchRestore = false)
+            return
+        }
+
         val generation = MpvCommandGate.currentMediaGeneration()
         val gestureEpoch = MpvCommandGate.currentGestureEpoch()
-        cancelPausedAdjacentFill(dispatchRestore = false, onQuiesced = onQuiesced?.let { resume ->
-            {
-                MpvCommandGate.afterQueuedCommands {
-                    main.post {
-                        if (!released && generation == MpvCommandGate.currentMediaGeneration() &&
-                            gestureEpoch == MpvCommandGate.currentGestureEpoch()
-                        ) resume()
+        var settled = false
+        fun isCurrent() = !released && generation == MpvCommandGate.currentMediaGeneration() &&
+            gestureEpoch == MpvCommandGate.currentGestureEpoch()
+        val timeout = Runnable {
+            settled = true
+            if (isCurrent()) onUnavailable?.invoke()
+        }
+        main.postDelayed(timeout, RESUME_QUIESCENCE_TIMEOUT_MS)
+        cancelPausedAdjacentFill(dispatchRestore = false) { confirmed ->
+            MpvCommandGate.afterQueuedCommands {
+                main.post {
+                    if (!settled) {
+                        settled = true
+                        main.removeCallbacks(timeout)
+                        if (isCurrent()) {
+                            if (confirmed) {
+                                if (!densityGestureActive) densityMediaQuiesced = true
+                                onQuiesced()
+                            } else {
+                                onUnavailable?.invoke()
+                            }
+                        }
                     }
                 }
             }
-        })
+        }
     }
 
     /** A reported resume closes admission even while the host's pause property is catching up. */
@@ -786,8 +834,8 @@ class TimelineController(
         gestureLock.release(GestureLockOwner.TIMELINE)
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
-        if (snap?.wasPlaying == true && densityWasPlaying == null) {
-            onHostResuming { host.setPaused(false) }
+        if (snap?.wasPlaying == true && densityWasPlaying == null && presentationActive) {
+            resumeAfterGesture()
         }
         model.playheadT = host.timePosSec()
         runCatching {
@@ -861,7 +909,7 @@ class TimelineController(
      */
     private fun canFillThumbnails(treatAsPaused: Boolean = false): Boolean {
         if (!isThumbnailIdentityCurrent(captureThumbnailIdentity())) return false
-        if (densityGestureActive || !densityMediaQuiesced || lastHostPaused == false) return false
+        if (!presentationActive || densityGestureActive || !densityMediaQuiesced || lastHostPaused == false) return false
         if (coordinator.scrubbingActive) return false
         if (exactInFlight) return false
         if (operatingTimeline) return false
@@ -1007,7 +1055,7 @@ class TimelineController(
      */
     private fun cancelPausedAdjacentFill(
         dispatchRestore: Boolean,
-        onQuiesced: (() -> Unit)? = null
+        onQuiesced: ((Boolean) -> Unit)? = null
     ): Double? {
         cancelCacheFill(onQuiesced)
         clearPausedFillSeekTimeout()
@@ -1031,17 +1079,15 @@ class TimelineController(
         return null
     }
 
-    private fun cancelCacheFill(onQuiesced: (() -> Unit)? = null) {
+    private fun cancelCacheFill(onQuiesced: ((Boolean) -> Unit)? = null) {
         cacheFillGeneration++
-        val w = filmstripWorker
-        if (w != null && (cacheFillActive || w.isBusy)) {
-            if (onQuiesced != null) {
-                w.cancelAndNotifyQuiesced(onQuiesced)
-            } else {
-                w.cancel()
-            }
+        val worker = filmstripWorker
+        if (worker != null && onQuiesced != null) {
+            worker.cancelAndNotifyQuiesced(onQuiesced)
+        } else if (worker != null && (cacheFillActive || worker.isBusy)) {
+            worker.cancel()
         } else {
-            onQuiesced?.invoke()
+            onQuiesced?.invoke(true)
         }
         cacheFillActive = false
     }
@@ -1511,6 +1557,7 @@ class TimelineController(
         /** 预览 seek 等待 PLAYBACK_RESTART 的上限；超时后释放 in-flight 以追逐最新目标。 */
         internal const val PREVIEW_SEEK_TIMEOUT_MS = 1_500L
         private const val DENSITY_QUIESCENCE_TIMEOUT_MS = 1_000L
+        private const val RESUME_QUIESCENCE_TIMEOUT_MS = 3_000L
         /** 播放倍速达到该阈值时跳过播放中 Idle 填槽（暂停仍可填）。 */
         internal const val PLAYING_IDLE_SKIP_SPEED = 2.0
         private const val IDLE_GRAB_DIMENSION = 384

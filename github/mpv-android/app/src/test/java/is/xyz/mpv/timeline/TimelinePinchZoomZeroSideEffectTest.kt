@@ -111,7 +111,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertEquals(hudBaseline, host.hudCount)
 
         controller.endDensityGestureForTest()
-        shadowOf(Looper.getMainLooper()).idle()
+        repeat(2) { awaitDensityAcknowledgement() }
 
         assertFalse("松手应恢复原播放", host.isPaused())
         // §3.0 ④：恢复播放后禁止 fill seek/grab（canFillThumbnails 统一门禁归 Task D）
@@ -174,7 +174,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertEquals("从 Scrub 切换到双指不得补发 seek", 0, seeks.size)
 
         controller.endDensityGestureForTest()
-        shadowOf(Looper.getMainLooper()).idle()
+        repeat(2) { awaitDensityAcknowledgement() }
 
         assertFalse("结束双指后应恢复进入组合手势前的播放态", host.isPaused())
         assertFalse(controller.isScrubbingForTest)
@@ -229,7 +229,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertEquals(0, source.grabCount)
 
         controller.endDensityGestureForTest()
-        shadowOf(Looper.getMainLooper()).idle()
+        repeat(2) { awaitDensityAcknowledgement() }
         assertTrue(host.isPaused())
         // §3.0：仍暂停可补图；手势期计数已钉死为 0
         TimelineController.setOperatingFlag(false)
@@ -289,7 +289,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertEquals("手势期不得 cache refresh", slotBaseline, controller.slotRefreshCountForTest)
 
         host.detail.listener?.onDensityGestureEnd()
-        shadowOf(Looper.getMainLooper()).idle()
+        awaitDensityAcknowledgement()
 
         assertFalse("§3.0 ② 松手恢复原播放", host.isPaused())
         assertEquals("§3.0 ④ 恢复播放后禁止 fill seek", 0, seeks.size)

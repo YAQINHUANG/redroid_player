@@ -638,6 +638,7 @@ internal class PlayerControlHarness(fontScale: Float = 1f, private val realVideo
         binding.timelineDetailStrip.listener = object : TimelineStripView.Listener by actual {
             override fun onDensityGestureStart() { densityStarts++; actual.onDensityGestureStart() }
             override fun onDensityGestureEnd() { densityEnds++; actual.onDensityGestureEnd() }
+            override fun onDensityGestureCancel() { densityEnds++; actual.onDensityGestureCancel() }
             override fun onScrubCancel() { scrubCancels++; actual.onScrubCancel() }
         }
         for (group in listOf(binding.botRow5, binding.topBar)) {
