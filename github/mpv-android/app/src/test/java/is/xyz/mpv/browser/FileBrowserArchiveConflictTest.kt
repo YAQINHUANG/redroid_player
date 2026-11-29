@@ -127,6 +127,96 @@ class FileBrowserArchiveConflictTest {
     }
 
     @Test
+    fun content_encryption_prompts_before_final_confirmation() {
+        val fixture = Fixture(
+            existingTarget = false,
+            entriesJson = """{"index":0,"path":"clip.txt","directory":false,
+                "unpackedBytes":4,"packedBytes":4,"encrypted":true}"""
+        )
+        try {
+            fixture.openExtractFromRealRow()
+            fixture.awaitDialog(R.string.browser_extract_password_title, R.string.browser_extract_confirm_title)
+            assertNotNull(fixture.visibleArchiveDialog(R.string.browser_extract_password_title))
+            assertTrue(fixture.manager.snapshot().isEmpty())
+        } finally {
+            fixture.close()
+        }
+    }
+
+    @Test
+    fun content_password_retries_empty_and_wrong_then_checks_only_encrypted_selection() {
+        val correct = " 课\uD83D\uDE00  "
+        val fixture = Fixture(existingTarget = false, entriesJson = mixedEncryptionEntries, totalUnpackedBytes = 8L,
+            passwordCheck = { password -> if (password.contentEquals(correct.toCharArray())) 0 else 101 })
+        try {
+            fixture.openExtractFromRealRow()
+            fun submit(input: String) {
+                val dialog = checkNotNull(fixture.visibleArchiveDialog(R.string.browser_extract_password_title))
+                fixture.findPasswordInput(dialog.window!!.decorView).setText(input)
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+                fixture.advanceArchiveStage("next dialogue") {
+                    val next = ShadowDialog.getLatestDialog() as? AlertDialog
+                    next != null && next !== dialog && next.isShowing
+                }
+            }
+            fixture.awaitDialog(R.string.browser_extract_password_title)
+            submit("")
+            assertEquals(emptyList<List<Int>>(), fixture.verifiedSelections.toList())
+            submit(correct.trim())
+            assertEquals(listOf(listOf(0)), fixture.verifiedSelections.toList())
+            assertNull(fixture.visibleArchiveDialog(R.string.browser_extract_confirm_title))
+            assertTrue(fixture.manager.snapshot().isEmpty())
+            submit(correct)
+            assertEquals(listOf(listOf(0), listOf(0)), fixture.verifiedSelections.toList())
+            fixture.clickConfirm()
+            assertEquals(TaskState.COMPLETED, fixture.awaitArchiveTerminal().state)
+        } finally {
+            fixture.close()
+        }
+    }
+
+    @Test
+    fun skipped_encrypted_entry_does_not_prompt_for_plain_selection() {
+        val fixture = Fixture(existingTarget = true, entriesJson = mixedEncryptionEntries, totalUnpackedBytes = 8L)
+        try {
+            fixture.openExtractFromRealRow()
+            fixture.clickConflict(R.id.btnSkip)
+            fixture.clickConfirm()
+            assertEquals(emptyList<List<Int>>(), fixture.verifiedSelections.toList())
+            assertEquals(TaskState.COMPLETED, fixture.awaitArchiveTerminal().state)
+            assertEquals(listOf(1), fixture.operations.archiveExtractInputs.single().scope.targets.map { it.nativeIndex })
+        } finally {
+            fixture.close()
+        }
+    }
+
+    @Test
+    fun leaving_directory_cancels_body_verification_and_discards_late_success() {
+        val gate = CountDownLatch(1)
+        val fixture = Fixture(existingTarget = false, entriesJson = mixedEncryptionEntries, totalUnpackedBytes = 8L,
+            passwordCheck = {
+                check(gate.await(5, TimeUnit.SECONDS))
+                0
+            })
+        try {
+            fixture.openExtractFromRealRow()
+            val dialog = fixture.awaitDialog(R.string.browser_extract_password_title)
+            fixture.findPasswordInput(dialog.window!!.decorView).setText("sample")
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            fixture.advanceArchiveStage("body inspection started") { fixture.verifyStarted.count == 0L }
+            fixture.navigateToRootList()
+            fixture.advanceArchiveStage("native cancellation sent") { fixture.verifyCanceled.count == 0L }
+            gate.countDown()
+            fixture.advanceArchiveStage("native cancellation cleared") { fixture.verifyFinished.count == 0L }
+            assertNull(fixture.visibleArchiveDialog(R.string.browser_extract_confirm_title))
+            assertTrue(fixture.manager.snapshot().isEmpty())
+        } finally {
+            gate.countDown()
+            fixture.close()
+        }
+    }
+
+    @Test
     fun `服务启动失败不交接密码载荷且真实Manager没有任务`() {
         val failure = IllegalStateException("测试注入启动失败")
         val fixture = Fixture(
@@ -648,6 +738,13 @@ class FileBrowserArchiveConflictTest {
         )), emptyList(), targets
     )
 
+    private companion object {
+        const val mixedEncryptionEntries = """
+            {"index":0,"path":"clip.txt","directory":false,"unpackedBytes":4,"packedBytes":4,"encrypted":true},
+            {"index":1,"path":"plain.txt","directory":false,"unpackedBytes":4,"packedBytes":4,"encrypted":false}
+        """
+    }
+
     private class Fixture(
         existingTarget: Boolean,
         passwordRequired: Boolean = false,
@@ -661,7 +758,8 @@ class FileBrowserArchiveConflictTest {
         inspectGate: CountDownLatch? = null,
         splitVolume: Boolean = false,
         rootStatCode: Int = SmbErrorCode.OK,
-        rootStatGate: CountDownLatch? = null
+        rootStatGate: CountDownLatch? = null,
+        passwordCheck: (CharArray) -> Int = { 0 }
     ) {
         private val root = SmbRootEntity(
             id = 1L,
@@ -713,6 +811,11 @@ class FileBrowserArchiveConflictTest {
         val passwordInspectionReturned = CountDownLatch(1)
         val rootStatStarted = CountDownLatch(1)
         val rootStatReturned = CountDownLatch(1)
+        val verifiedSelections = java.util.Collections.synchronizedList(mutableListOf<List<Int>>())
+        val verifyStarted = CountDownLatch(1)
+        val verifyCanceled = CountDownLatch(1)
+        val verifyFinished = CountDownLatch(1)
+        @Volatile private var verifyToken: Long? = null
         private val statPaths = java.util.Collections.synchronizedList(mutableListOf<String>())
         private val native: SmbNative = object : SmbNative by fakeNative {
             override fun smbStat(rootId: Long, path: String): String? {
@@ -739,6 +842,28 @@ class FileBrowserArchiveConflictTest {
                 else fakeNative.smbInspectArchive(rootId, archivePath, volumePaths, password, token)
                 if (password != null) passwordInspectionReturned.countDown()
                 return result
+            }
+            override fun smbVerifyArchivePassword(
+                rootId: Long,
+                archivePath: String,
+                volumePaths: Array<String>,
+                indices: IntArray,
+                password: CharArray,
+                token: Long
+            ): String? {
+                verifyToken = token
+                verifiedSelections.add(indices.toList())
+                verifyStarted.countDown()
+                val code = passwordCheck(password)
+                return if (code == 0) fakeNative.archiveInspectResult else """{"errorCode":$code}"""
+            }
+
+            override fun smbCancelArchive(token: Long) {
+                if (token == verifyToken) verifyCanceled.countDown()
+            }
+
+            override fun smbClearArchivePasswordCancellation(token: Long) {
+                if (token == verifyToken) verifyFinished.countDown()
             }
         }
         private val repository = SmbRepository(dao, encryptor, native, recoveryRegistry = null)

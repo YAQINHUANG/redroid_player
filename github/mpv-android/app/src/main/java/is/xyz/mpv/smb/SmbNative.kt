@@ -37,6 +37,13 @@ interface SmbNative {
     /** V1.8 归档预检；默认实现返回 null，兼容未编入归档 JNI 的旧 APK。 */
     fun smbInspectArchive(rootId: Long, archivePath: String, volumePaths: Array<String>, password: CharArray?, token: Long): String? = null
 
+    fun smbVerifyArchivePassword(
+        rootId: Long, archivePath: String, volumePaths: Array<String>, indices: IntArray,
+        password: CharArray, token: Long
+    ): String? = null
+
+    fun smbClearArchivePasswordCancellation(token: Long) {}
+
     /** 解压只接纳冻结身份；Default 到 JNI 的边界才展开数组。 */
     fun smbExtractArchive(
         inspection: ArchiveInspection,
@@ -188,6 +195,14 @@ interface SmbNative {
         override fun smbGetCopyTotal(): Long = MPVLib.smbGetCopyTotal()
         override fun smbInspectArchive(rootId: Long, archivePath: String, volumePaths: Array<String>, password: CharArray?, token: Long): String? =
             MPVLib.smbInspectArchive(rootId, archivePath, volumePaths, password, token)
+        override fun smbVerifyArchivePassword(
+            rootId: Long, archivePath: String, volumePaths: Array<String>, indices: IntArray,
+            password: CharArray, token: Long
+        ): String? = MPVLib.smbVerifyArchivePassword(rootId, archivePath, volumePaths, indices, password, token)
+
+        override fun smbClearArchivePasswordCancellation(token: Long) =
+            MPVLib.smbClearArchivePasswordCancellation(token)
+
         override fun smbExtractArchive(
             inspection: ArchiveInspection,
             plans: List<ArchiveEntryPlan>,

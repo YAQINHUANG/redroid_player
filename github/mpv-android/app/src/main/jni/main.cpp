@@ -531,6 +531,9 @@ extern "C" {
     /* V1.8 SMB 归档契约；完整 7-Zip factory/codec 闭包接入前返回稳定阻断码。 */
     jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jobjectArray jvolumePaths,
              jcharArray jpassword, jlong jtoken);
+    jni_func(jstring, smbVerifyArchivePassword, jlong jrootId, jstring jarchivePath,
+             jobjectArray jvolumePaths, jintArray jindices, jcharArray jpassword, jlong jtoken);
+    jni_func(void, smbClearArchivePasswordCancellation, jlong jtoken);
     jni_func(jstring, smbExtractArchive,
          jlong jrootId,
          jstring jarchivePath,
@@ -1035,16 +1038,20 @@ jni_func(jlong, smbGetCopyTotal) {
     return (jlong)smb_get_copy_total();
 }
 
-jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jobjectArray jvolumePaths,
-         jcharArray jpassword, jlong jtoken) {
+static jstring inspect_smb_archive(
+        JNIEnv *env, jlong jrootId, jstring jarchivePath, jobjectArray jvolumePaths,
+        jintArray jindices, jcharArray jpassword, jlong jtoken) {
+    const auto invalid = [&]() {
+        archive::ArchiveInspectResult result;
+        result.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+        result.upstream_revision = archive::kArchive7zipUpstreamRevision;
+        return archive_inspect_result(env, result);
+    };
     std::string archive_path_utf8;
     if (!jstring_to_utf8(env, jarchivePath, archive_path_utf8) ||
         !archive_path_is_safe(archive_path_utf8) || !jvolumePaths ||
         env->GetArrayLength(jvolumePaths) == 0) {
-        archive::ArchiveInspectResult invalid;
-        invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
-        invalid.upstream_revision = archive::kArchive7zipUpstreamRevision;
-        return archive_inspect_result(env, invalid);
+        return invalid();
     }
     std::unique_ptr<archive::ArchiveRemoteFileOps> ops(smb_create_archive_file_ops((long)jrootId));
     if (!ops) {
@@ -1062,13 +1069,19 @@ jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jobjec
         std::string path;
         const bool valid = volume && jstring_to_utf8(env, volume, path) && archive_path_is_safe(path);
         if (volume) env->DeleteLocalRef(volume);
-        if (!valid) {
-            archive::ArchiveInspectResult invalid;
-            invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
-            invalid.upstream_revision = archive::kArchive7zipUpstreamRevision;
-            return archive_inspect_result(env, invalid);
-        }
+        if (!valid) return invalid();
         request.volume_paths.push_back(path);
+    }
+    if (jindices) {
+        const jsize count = env->GetArrayLength(jindices);
+        if (count <= 0 || count > 20000) return invalid();
+        std::vector<jint> indices(static_cast<size_t>(count));
+        env->GetIntArrayRegion(jindices, 0, count, indices.data());
+        if (env->ExceptionCheck()) return nullptr;
+        for (jint index : indices) {
+            if (index < 0) return invalid();
+            request.encrypted_indices.push_back(static_cast<uint32_t>(index));
+        }
     }
     request.operation_token = static_cast<uint64_t>(jtoken);
     const std::unique_ptr<archive::ArchivePassword> password =
@@ -1076,6 +1089,25 @@ jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jobjec
     const archive::ArchiveInspectResult result = archive::Archive7zipBridge(*ops).inspect(
         request, password.get());
     return archive_inspect_result(env, result);
+}
+
+jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jobjectArray jvolumePaths,
+         jcharArray jpassword, jlong jtoken) {
+    return inspect_smb_archive(env, jrootId, jarchivePath, jvolumePaths, nullptr, jpassword, jtoken);
+}
+
+jni_func(jstring, smbVerifyArchivePassword, jlong jrootId, jstring jarchivePath,
+         jobjectArray jvolumePaths, jintArray jindices, jcharArray jpassword, jlong jtoken) {
+    if (!jindices) {
+        archive::ArchiveInspectResult invalid;
+        invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+        return archive_inspect_result(env, invalid);
+    }
+    return inspect_smb_archive(env, jrootId, jarchivePath, jvolumePaths, jindices, jpassword, jtoken);
+}
+
+jni_func(void, smbClearArchivePasswordCancellation, jlong jtoken) {
+    archive::Archive7zipBridge::clear_pending_cancellation(static_cast<uint64_t>(jtoken));
 }
 
 jni_func(jstring, smbExtractArchive,

@@ -120,6 +120,8 @@ public:
         if (stat_status.code != ARCHIVE_REMOTE_NOT_FOUND) return stat_status;
         return rename(source, destination);
     }
+    /* For a new file, keep the exclusive-create handle through publication where supported. */
+    virtual bool supports_handle_rename() const { return false; }
     /* 供支持 SMB2 SET_INFO 的后端覆盖；默认实现拒绝降级。 */
     virtual ArchiveRemoteStatus rename_handle_no_replace(
             ArchiveRemoteHandle handle, const std::string& destination) {

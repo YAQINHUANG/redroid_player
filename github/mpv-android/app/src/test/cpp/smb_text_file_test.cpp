@@ -169,6 +169,8 @@ public:
         return archive::ArchiveRemoteStatus();
     }
 
+    bool supports_handle_rename() const override { return true; }
+
     archive::ArchiveRemoteStatus rename_handle_no_replace(
             archive::ArchiveRemoteHandle handle, const std::string& destination) override {
         ++rename_calls;
@@ -649,7 +651,7 @@ static void test_create_failures_and_update_rollback() {
         assert(result.code == ((kind == 0 || kind == 4) ? archive::ARCHIVE_REMOTE_TIMEOUT : archive::ARCHIVE_REMOTE_NETWORK));
         assert(!result.committed && ops.files.count(request.path) == 0 && ops.handles.empty());
         assert(phases == ((kind == 2 || kind == 3) ? std::vector<int>({1, 2}) : std::vector<int>({1})));
-        if (kind == 4) {
+        if (kind == 3 || kind == 4) {
             assert(result.residual_paths == std::vector<std::string>({temporary}) && ops.files.count(temporary) == 1);
         } else assert(result.residual_paths.empty() && ops.files.size() == 1);
     }
@@ -663,8 +665,10 @@ static void test_create_failures_and_update_rollback() {
     ops.fault_destination = request.path; ops.install_failures = 1;
     const auto result = archive::SmbTextFile(ops).save(request, 939);
     assert(result.code == archive::ARCHIVE_REMOTE_NETWORK && !result.committed);
-    assert(ops.files.size() == 1 && ops.files.at(request.path)->bytes == original && ops.files.at(request.path)->index == identity);
-    assert(result.residual_paths.empty() && ops.handles.empty());
+    assert(ops.files.size() == 2 && ops.files.at(request.path)->bytes == original && ops.files.at(request.path)->index == identity);
+    const std::string temporary = "docs/.readme.txt.mpv-extract-939.tmp";
+    assert(result.residual_paths == std::vector<std::string>({temporary}) &&
+           ops.files.at(temporary)->bytes == request.bytes && ops.handles.empty());
 }
 
 static void test_committed_failures_preserve_commit_and_real_residuals() {

@@ -483,13 +483,15 @@ HRESULT password_to_bstr(const ArchivePassword *password, BSTR *result) {
     return *result ? S_OK : E_OUTOFMEMORY;
 }
 
-std::shared_ptr<ArchiveCancellationToken> register_operation(uint64_t token) {
+std::shared_ptr<ArchiveCancellationToken> register_operation(uint64_t token, bool reset_progress = true) {
     std::shared_ptr<ArchiveCancellationToken> operation(new ArchiveCancellationToken());
     std::lock_guard<std::mutex> lock(g_operation_mutex);
     if (g_pending_cancellations.erase(token) != 0) operation->cancel();
     g_operations[token] = operation;
-    g_progress.store(0);
-    g_total.store(0);
+    if (reset_progress) {
+        g_progress.store(0);
+        g_total.store(0);
+    }
     return operation;
 }
 
@@ -737,6 +739,7 @@ Z7_CLASS_IMP_COM_3(
     ArchiveVolumeResolver resolver_;
     const ArchivePassword *password_;
     const ArchiveCancellationToken *cancellation_;
+    const bool publish_progress_;
     std::vector<std::string> allowed_paths_;
     std::map<std::string, size_t> path_positions_;
     std::vector<CMyComPtr<IInStream>> held_streams_;
@@ -757,9 +760,11 @@ public:
             const std::vector<std::string> &volume_paths,
             const ArchivePassword *password,
             const ArchiveCancellationToken *cancellation,
-            const std::vector<ArchiveVolumeSnapshot>* expected_volumes = nullptr)
+            const std::vector<ArchiveVolumeSnapshot>* expected_volumes = nullptr,
+            bool publish_progress = true)
         : ops_(ops), resolver_(source_path), password_(password),
-          cancellation_(cancellation), allowed_paths_(volume_paths), path_positions_(),
+          cancellation_(cancellation), publish_progress_(publish_progress),
+          allowed_paths_(volume_paths), path_positions_(),
           held_streams_(), stream_objects_(), initial_stats_(),
           input_error_(new ArchiveInputError),
           logical_stream_(), initial_open_code_(ARCHIVE_REMOTE_OK),
@@ -878,14 +883,14 @@ int ArchiveOpenCallback::finalize_snapshots(std::vector<ArchiveVolumeSnapshot> *
 Z7_COM7F_IMF(ArchiveOpenCallback::SetTotal(const UInt64 *files, const UInt64 *bytes))
 {
     (void)files;
-    if (bytes) g_total.store(*bytes);
+    if (publish_progress_ && bytes) g_total.store(*bytes);
     return S_OK;
 }
 
 Z7_COM7F_IMF(ArchiveOpenCallback::SetCompleted(const UInt64 *files, const UInt64 *bytes))
 {
     (void)files;
-    if (bytes) g_progress.store(*bytes);
+    if (publish_progress_ && bytes) g_progress.store(*bytes);
     if (cancellation_ && cancellation_->is_canceled()) return E_ABORT;
     return S_OK;
 }
@@ -974,11 +979,12 @@ OpenArchiveContext open_archive(
         const std::string &format,
         const ArchivePassword *password,
         const ArchiveCancellationToken *cancellation,
-        const std::vector<ArchiveVolumeSnapshot>* expected_volumes = nullptr) {
+        const std::vector<ArchiveVolumeSnapshot>* expected_volumes = nullptr,
+        bool publish_progress = true) {
     ensure_7zip_crc_table();
     OpenArchiveContext context;
     ArchiveOpenCallback *callback = new ArchiveOpenCallback(
-        ops, source_path, volume_paths, password, cancellation, expected_volumes);
+        ops, source_path, volume_paths, password, cancellation, expected_volumes, publish_progress);
     context.callback_interface = static_cast<IArchiveOpenCallback *>(callback);
     context.callback = callback;
     if (callback->initial_open_code() != ARCHIVE_REMOTE_OK) {
@@ -1374,6 +1380,100 @@ Z7_COM7F_IMF(ArchiveExtractCallback::CryptoGetTextPassword(BSTR *password))
     return password_to_bstr(password_, password);
 }
 
+Z7_CLASS_IMP_COM_2(
+    ArchivePasswordCheckCallback,
+    IArchiveExtractCallback,
+    ICryptoGetTextPassword
+)
+    const ArchivePassword *password_;
+    const ArchiveCancellationToken *cancellation_;
+    std::set<UInt32> pending_;
+    UInt32 index_;
+    bool testing_;
+    bool password_requested_;
+    int failure_;
+public:
+    ArchivePasswordCheckCallback(
+            const ArchivePassword *password, const ArchiveCancellationToken *cancellation,
+            const std::vector<UInt32> &indices)
+        : password_(password), cancellation_(cancellation), pending_(indices.begin(), indices.end()),
+          index_(0), testing_(false), password_requested_(false), failure_(ARCHIVE_EXTRACT_OK) {}
+
+    HRESULT SetTotal(UInt64) throw() override { return check_cancellation(); }
+    HRESULT SetCompleted(const UInt64 *) throw() override { return check_cancellation(); }
+
+    HRESULT check_cancellation() const {
+        return cancellation_->is_canceled() ? E_ABORT : S_OK;
+    }
+
+    int result(HRESULT status) const {
+        if (cancellation_->is_canceled()) return ARCHIVE_REMOTE_CANCELED;
+        if (failure_ != ARCHIVE_EXTRACT_OK) return failure_;
+        if (status != S_OK || !pending_.empty() || !password_requested_)
+            return ARCHIVE_EXTRACT_INVALID_REQUEST;
+        return ARCHIVE_EXTRACT_OK;
+    }
+};
+
+Z7_COM7F_IMF(ArchivePasswordCheckCallback::GetStream(
+        UInt32 index, ISequentialOutStream **output, Int32 ask_mode))
+{
+    *output = nullptr;
+    index_ = index;
+    testing_ = ask_mode == NArchive::NExtract::NAskMode::kTest && pending_.count(index) != 0;
+    return check_cancellation();
+}
+
+Z7_COM7F_IMF(ArchivePasswordCheckCallback::PrepareOperation(Int32))
+{
+    return check_cancellation();
+}
+
+Z7_COM7F_IMF(ArchivePasswordCheckCallback::SetOperationResult(Int32 result))
+{
+    using namespace NArchive::NExtract::NOperationResult;
+    if (result != kOK) {
+        // With encrypted content these decoder failures may indicate an incorrect password.
+        if (result == kWrongPassword || (password_requested_ && (result == kDataError || result == kCRCError)))
+            failure_ = ARCHIVE_EXTRACT_WRONG_PASSWORD;
+        else
+            failure_ = result == kCRCError ? ARCHIVE_EXTRACT_CRC_FAILED : ARCHIVE_EXTRACT_INVALID_REQUEST;
+        return E_FAIL;
+    }
+    if (testing_) pending_.erase(index_);
+    testing_ = false;
+    return check_cancellation();
+}
+
+Z7_COM7F_IMF(ArchivePasswordCheckCallback::CryptoGetTextPassword(BSTR *password))
+{
+    if (check_cancellation() != S_OK) return E_ABORT;
+    password_requested_ = true;
+    return password_to_bstr(password_, password);
+}
+
+int verify_encrypted_entries(
+        IInArchive *archive, const std::vector<ArchiveEntryMetadata> &entries,
+        std::vector<UInt32> indices, const ArchivePassword *password,
+        const ArchiveCancellationToken *cancellation) {
+    if (cancellation->is_canceled()) return ARCHIVE_REMOTE_CANCELED;
+    std::sort(indices.begin(), indices.end());
+    if (std::adjacent_find(indices.begin(), indices.end()) != indices.end())
+        return ARCHIVE_EXTRACT_INVALID_REQUEST;
+    for (UInt32 index : indices) {
+        if (index >= entries.size() || entries[index].index != index ||
+                entries[index].is_directory || !entries[index].is_encrypted)
+            return ARCHIVE_EXTRACT_INVALID_REQUEST;
+    }
+    if (!password || !password->is_present()) return ARCHIVE_EXTRACT_PASSWORD_REQUIRED;
+    ArchivePasswordCheckCallback *callback = new ArchivePasswordCheckCallback(password, cancellation, indices);
+    CMyComPtr<IArchiveExtractCallback> holder;
+    holder = static_cast<IArchiveExtractCallback *>(callback);
+    const HRESULT status = archive->Extract(
+        indices.data(), static_cast<UInt32>(indices.size()), 1, callback);
+    return callback->result(status);
+}
+
 int enumerate_entries(IInArchive* archive, std::vector<ArchiveEntryMetadata>* entries,
         uint64_t* total_unpacked_bytes) {
     UInt32 item_count = 0;
@@ -1450,7 +1550,8 @@ OpenArchiveContext open_for_request(
         const std::vector<std::string> &volume_paths,
         const ArchivePassword *password,
         const ArchiveCancellationToken *cancellation,
-        const std::vector<ArchiveVolumeSnapshot>* expected_volumes = nullptr) {
+        const std::vector<ArchiveVolumeSnapshot>* expected_volumes = nullptr,
+        bool publish_progress = true) {
     if (!valid_volume_request(source_path, volume_paths)) {
         OpenArchiveContext result;
         result.code = ARCHIVE_EXTRACT_INVALID_REQUEST;
@@ -1462,7 +1563,8 @@ OpenArchiveContext open_for_request(
         result.code = ARCHIVE_EXTRACT_UNSUPPORTED_FORMAT;
         return result;
     }
-    return open_archive(ops, source_path, volume_paths, format, password, cancellation, expected_volumes);
+    return open_archive(
+        ops, source_path, volume_paths, format, password, cancellation, expected_volumes, publish_progress);
 }
 
 }  // namespace
@@ -1594,10 +1696,11 @@ ArchiveInspectResult Archive7zipBridge::inspect(
         result.code = ARCHIVE_EXTRACT_INVALID_REQUEST;
         return result;
     }
+    const bool metadata_only = request.encrypted_indices.empty();
     const std::shared_ptr<ArchiveCancellationToken> operation =
-        register_operation(request.operation_token);
+        register_operation(request.operation_token, metadata_only);
     const OpenArchiveContext context = open_for_request(
-        ops_, request.source_path, request.volume_paths, password, operation.get());
+        ops_, request.source_path, request.volume_paths, password, operation.get(), nullptr, metadata_only);
     result.code = open_context_code(context);
     if (result.code != ARCHIVE_EXTRACT_OK) {
         unregister_operation(request.operation_token);
@@ -1612,13 +1715,18 @@ ArchiveInspectResult Archive7zipBridge::inspect(
         unregister_operation(request.operation_token);
         return result;
     }
+    if (!request.encrypted_indices.empty()) {
+        result.code = verify_encrypted_entries(
+            context.archive, result.entries, request.encrypted_indices, password, operation.get());
+    }
     if (context.callback->volume_error_code() != ARCHIVE_REMOTE_OK) {
         context.archive->Close();
         result.code = context.callback->volume_error_code();
         unregister_operation(request.operation_token);
         return result;
     }
-    result.code = context.callback->finalize_snapshots(&result.volume_snapshots);
+    if (result.code == ARCHIVE_EXTRACT_OK)
+        result.code = context.callback->finalize_snapshots(&result.volume_snapshots);
     if (result.code != ARCHIVE_EXTRACT_OK) {
         context.archive->Close();
         unregister_operation(request.operation_token);
@@ -1742,6 +1850,11 @@ void Archive7zipBridge::cancel(uint64_t token) {
     } else {
         g_pending_cancellations.insert(token);
     }
+}
+
+void Archive7zipBridge::clear_pending_cancellation(uint64_t token) {
+    std::lock_guard<std::mutex> lock(g_operation_mutex);
+    g_pending_cancellations.erase(token);
 }
 
 uint64_t Archive7zipBridge::progress() {

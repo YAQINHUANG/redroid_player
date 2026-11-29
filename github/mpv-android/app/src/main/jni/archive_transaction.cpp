@@ -150,7 +150,7 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::begin() {
     }
 
     const int temp_flags = ARCHIVE_REMOTE_OPEN_WRITE | ARCHIVE_REMOTE_OPEN_CREATE_EXCLUSIVE |
-        (bind_destination_handle_ ? ARCHIVE_REMOTE_OPEN_DELETE : 0);
+        ARCHIVE_REMOTE_OPEN_DELETE;
     ArchiveRemoteStatus open_status = ops_.open(
         temp_path_, temp_flags, &handle_);
     if (!open_status.ok()) {
@@ -206,21 +206,24 @@ ArchiveRemoteStatus ArchiveSingleFileTransaction::write(const uint8_t* bytes, si
 
 ArchiveTransactionResult ArchiveSingleFileTransaction::cleanup_temp(
         int result_code,
-        bool close_destination_handle) {
+        bool close_destination_handle,
+        bool temp_may_be_published) {
     ArchiveTransactionResult result(result_code);
+    bool removed = false;
     if (handle_ != kArchiveRemoteInvalidHandle) {
-        ArchiveRemoteStatus close_status = ops_.close(&handle_);
+        // Exclusive creation binds ownership to this handle for its lifetime.
+        const bool marked = !temp_may_be_published && ops_.unlink_handle(handle_).ok();
+        const ArchiveRemoteStatus close_status = ops_.close(&handle_);
+        removed = marked && close_status.ok();
         if (!close_status.ok() && result.code == ARCHIVE_REMOTE_OK)
             result.code = close_status.code;
     }
+    if (!removed) result.residual_paths.push_back(temp_path_);
     if (close_destination_handle && destination_handle_ != kArchiveRemoteInvalidHandle) {
         ArchiveRemoteStatus close_status = ops_.close(&destination_handle_);
         if (!close_status.ok() && result.code == ARCHIVE_REMOTE_OK)
             result.code = close_status.code;
     }
-    ArchiveRemoteStatus unlink_status = ops_.unlink(temp_path_);
-    if (!unlink_status.ok() && unlink_status.code != ARCHIVE_REMOTE_NOT_FOUND)
-        result.residual_paths.push_back(temp_path_);
     state_ = STATE_ABORTED;
     return result;
 }
@@ -230,7 +233,10 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::fail_after_backup(
         bool backup_created) {
     const bool keep_destination_handle = backup_created && bind_destination_handle_ &&
         destination_handle_ != kArchiveRemoteInvalidHandle;
-    ArchiveTransactionResult result = cleanup_temp(result_code, !keep_destination_handle);
+    // A failed final rename may have reached the server despite the error.
+    const bool temp_may_be_published = result_code != ARCHIVE_REMOTE_ALREADY_EXISTS;
+    ArchiveTransactionResult result = cleanup_temp(
+        result_code, !keep_destination_handle, temp_may_be_published);
     if (!backup_created) return result;
     ArchiveRemoteStatus rollback_status = keep_destination_handle
         ? ops_.rename_handle_no_replace(destination_handle_, destination_path_)
@@ -280,7 +286,8 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::commit(bool keep_backup) 
             return cleanup_temp(path_status.code == ARCHIVE_REMOTE_NOT_FOUND || path_status.ok()
                 ? ARCHIVE_REMOTE_REMOTE_CHANGED : path_status.code);
     }
-    if (!bind_destination_handle_) {
+    const bool use_temp_handle = bind_destination_handle_ || ops_.supports_handle_rename();
+    if (!use_temp_handle) {
         ArchiveRemoteStatus close_status = ops_.close(&handle_);
         if (!close_status.ok()) return cleanup_temp(close_status.code);
     }
@@ -294,12 +301,12 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::commit(bool keep_backup) 
         backup_created = true;
     }
 
-    ArchiveRemoteStatus commit_status = bind_destination_handle_
+    ArchiveRemoteStatus commit_status = use_temp_handle
         ? ops_.rename_handle_no_replace(handle_, destination_path_)
         : ops_.rename_no_replace(temp_path_, destination_path_);
     if (!commit_status.ok()) return fail_after_backup(commit_status.code, backup_created);
     backup_created_ = backup_created;
-    if (bind_destination_handle_) {
+    if (use_temp_handle) {
         ArchiveRemoteStatus close_temp_status = ops_.close(&handle_);
         if (!close_temp_status.ok()) {
             ArchiveTransactionResult result;
@@ -371,8 +378,9 @@ ArchiveTransactionResult ArchiveSingleFileTransaction::abort(int reason_code) {
         result.committed = true;
         return result;
     }
-    if (state_ == STATE_ABORTED) return ArchiveTransactionResult(reason_code);
-    return cleanup_temp(reason_code);
+    if (state_ == STATE_WRITING || state_ == STATE_COMMITTING) return cleanup_temp(reason_code);
+    state_ = STATE_ABORTED;
+    return ArchiveTransactionResult(reason_code);
 }
 
 ArchiveTaskDirectoryTracker::ArchiveTaskDirectoryTracker(ArchiveRemoteFileOps& ops,

@@ -50,6 +50,19 @@ class ArchivePreflightControllerTest {
     }
 
     @Test
+    fun `successful password probe must match the inspected snapshot`() = runBlocking {
+        val controller = ArchivePreflightController { ArchiveContractResult.Success(inspection) }
+        assertEquals(ArchivePreflightState.CONFIRMABLE, controller.begin())
+        ArchivePasswordSecret(charArrayOf('x')).use { secret ->
+            assertEquals(ArchivePreflightState.FAILED, controller.verifyContentPassword(secret) { expected, _ ->
+                ArchiveContractResult.Success(expected.copy(packedBytes = expected.packedBytes + 1))
+            })
+        }
+        assertEquals(ArchiveErrorCode.INVALID_REQUEST, controller.failureCode)
+        assertTrue(!controller.submit())
+    }
+
+    @Test
     fun `cancel transitions terminal and prevents later submit`() = runBlocking {
         val controller = ArchivePreflightController { ArchiveContractResult.Success(inspection) }
         controller.cancel()

@@ -53,6 +53,35 @@ class ArchivePreflightController(
         return state
     }
 
+    suspend fun verifyContentPassword(
+        secret: ArchivePasswordSecret,
+        verify: suspend (ArchiveInspection, CharArray) -> ArchiveContractResult<ArchiveInspection>
+    ): ArchivePreflightState {
+        if (state != ArchivePreflightState.CONFIRMABLE && state != ArchivePreflightState.PASSWORD_REQUIRED) {
+            return state
+        }
+        val expected = inspection ?: return state
+        state = ArchivePreflightState.INSPECTING
+        val requestGeneration = ++generation
+        val password = secret.copyForNative()
+        try {
+            val result = if (password.isEmpty()) {
+                ArchiveContractResult.Failure(ArchiveErrorCode.PASSWORD_REQUIRED)
+            } else {
+                verify(expected, password)
+            }
+            acceptResult(
+                requestGeneration,
+                if (result is ArchiveContractResult.Success && result.value != expected)
+                    ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
+                else result
+            )
+        } finally {
+            password.fill('\u0000')
+        }
+        return state
+    }
+
     /** 仅接受当前 generation 且仍在等待 Native 的结果。 */
     @Synchronized
     fun acceptResult(

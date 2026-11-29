@@ -3468,19 +3468,27 @@ char *smb_copy_file_result(
 
 namespace {
 
+struct ArchiveSetInfoWaitResult {
+    bool finished;
+    int status;
+};
+
 struct SmbArchiveHandle {
     SmbArchiveHandle(
             struct smb2_context *context,
             struct smb2fh *file,
             long root_id,
             const std::string &path)
-        : smb2(context), fh(file), root_id(root_id), path(path), mutex() {}
+        : smb2(context), fh(file), root_id(root_id), path(path), mutex(), rename{true, -EIO}, deletion{true, -EIO} {}
 
     struct smb2_context *smb2;
     struct smb2fh *fh;
     long root_id;
     std::string path;
     pthread_mutex_t mutex;
+    // Queued SET_INFO callbacks can complete while closing the SMB context.
+    ArchiveSetInfoWaitResult rename;
+    ArchiveSetInfoWaitResult deletion;
 };
 
 struct ArchiveCreateWaitResult {
@@ -3579,11 +3587,6 @@ static int archive_open_with_share(
     return *fh ? SMB_ERROR_OK : SMB_ERROR_UNKNOWN;
 }
 
-struct ArchiveSetInfoWaitResult {
-    bool finished;
-    int status;
-};
-
 static void archive_set_info_callback(
         struct smb2_context *, int status, void *, void *private_data) {
     ArchiveSetInfoWaitResult *result =
@@ -3616,11 +3619,13 @@ static int archive_rename_handle_no_replace(
     memcpy(request.file_id, *file_id, SMB2_FD_SIZE);
     request.input_data = &rename_info;
 
-    ArchiveSetInfoWaitResult result = {false, -EIO};
+    ArchiveSetInfoWaitResult &result = state->rename;
+    if (!result.finished) return SMB_ERROR_PROTOCOL;
     struct smb2_pdu *pdu = smb2_cmd_set_info_async(
         state->smb2, &request, archive_set_info_callback, &result);
     if (!pdu) return smb_error_from_failure(-EIO,
         static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+    result.finished = false;
     smb2_queue_pdu(state->smb2, pdu);
     const long long deadline = monotonic_millis() + SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
     while (!result.finished) {
@@ -3662,11 +3667,13 @@ static int archive_unlink_handle(SmbArchiveHandle *state) {
     memcpy(request.file_id, *file_id, SMB2_FD_SIZE);
     request.input_data = &disposition;
 
-    ArchiveSetInfoWaitResult result = {false, -EIO};
+    ArchiveSetInfoWaitResult &result = state->deletion;
+    if (!result.finished) return SMB_ERROR_PROTOCOL;
     struct smb2_pdu *pdu = smb2_cmd_set_info_async(
         state->smb2, &request, archive_set_info_callback, &result);
     if (!pdu) return smb_error_from_failure(-EIO,
         static_cast<uint32_t>(smb2_get_nterror(state->smb2)));
+    result.finished = false;
     smb2_queue_pdu(state->smb2, pdu);
     const long long deadline = monotonic_millis() + SMB_OPERATION_TIMEOUT_SECONDS * 1000LL;
     while (!result.finished) {
@@ -3919,6 +3926,8 @@ public:
         if (result.ok() && !close_status.ok()) result = close_status;
         return result;
     }
+
+    bool supports_handle_rename() const override { return true; }
 
     archive::ArchiveRemoteStatus rename_handle_no_replace(
             archive::ArchiveRemoteHandle handle,

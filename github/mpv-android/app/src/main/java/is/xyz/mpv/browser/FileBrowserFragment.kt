@@ -709,21 +709,14 @@ class FileBrowserFragment : Fragment() {
             var secureLease: SecureWindowLease? = null
             var activeDialog: AlertDialog? = null
             try {
-                suspend fun inspectWithPrompt(): Boolean {
-                    controller.begin()
-                    if (!isCurrent()) {
-                        controller.cancel()
-                        return false
-                    }
-                    if (controller.state != ArchivePreflightState.PASSWORD_REQUIRED) {
-                        return controller.state == ArchivePreflightState.CONFIRMABLE
-                    }
+                suspend fun promptForPassword(): Boolean {
                     if (secureLease == null) {
                         secureLease = SecureWindowLease.acquire(requireActivity().window)
                     }
                     val input = EditText(requireContext()).apply {
                         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                         hint = getString(R.string.browser_extract_password_hint)
+                        isSaveEnabled = false
                         filters = arrayOf(InputFilter.LengthFilter(ArchivePasswordSecret.MAX_CODE_UNITS))
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
@@ -737,46 +730,41 @@ class FileBrowserFragment : Fragment() {
                         .setPositiveButton(android.R.string.ok, null)
                         .setNegativeButton(android.R.string.cancel) { _, _ -> accepted.complete(false) }
                         .create()
-                    dialog.setOnDismissListener { input.text.clear() }
-                    dialog.setOnShowListener {
-                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                            secret?.close()
-                            val password = CharArray(input.text.length) { index -> input.text[index] }
-                            secret = ArchivePasswordSecret(password)
-                            password.fill('\u0000')
-                            dialog.dismiss()
-                            accepted.complete(true)
-                        }
-                        dialog.setOnCancelListener { accepted.complete(false) }
+                    dialog.setOnDismissListener {
+                        input.text.clear()
+                        accepted.complete(false)
                     }
+                    dialog.setOnCancelListener { accepted.complete(false) }
                     activeDialog = dialog
                     dialog.show()
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        secret?.close()
+                        val password = CharArray(input.text.length) { index -> input.text[index] }
+                        secret = ArchivePasswordSecret(password)
+                        password.fill('\u0000')
+                        accepted.complete(true)
+                    }
                     val passwordAccepted = try {
                         accepted.await()
                     } finally {
                         dialog.dismiss()
                         if (activeDialog === dialog) activeDialog = null
                     }
-                    if (!passwordAccepted) return false
-                    if (!isCurrent()) {
-                        controller.cancel()
-                        return false
-                    }
-                    val current = secret ?: return false
-                    controller.submitPassword(current)
-                    if (!isCurrent()) {
-                        controller.cancel()
-                        return false
-                    }
-                    if (controller.state == ArchivePreflightState.PASSWORD_REQUIRED) {
-                        toast(R.string.browser_extract_wrong_password)
-                        return inspectWithPrompt()
-                    }
-                    return controller.state == ArchivePreflightState.CONFIRMABLE
+                    return passwordAccepted && isCurrent()
                 }
-                val ready = inspectWithPrompt()
-                if (!ready || !isCurrent() || controller.state != ArchivePreflightState.CONFIRMABLE) {
-                    if (controller.state != ArchivePreflightState.PASSWORD_REQUIRED) {
+
+                controller.begin()
+                while (isCurrent() && controller.state == ArchivePreflightState.PASSWORD_REQUIRED) {
+                    if (!promptForPassword()) return@launch
+                    controller.submitPassword(checkNotNull(secret))
+                    if (isCurrent() && controller.state == ArchivePreflightState.PASSWORD_REQUIRED) {
+                        secret?.close()
+                        secret = null
+                        toast(R.string.browser_extract_wrong_password)
+                    }
+                }
+                if (!isCurrent() || controller.state != ArchivePreflightState.CONFIRMABLE) {
+                    if (isCurrent() && controller.state == ArchivePreflightState.FAILED) {
                         controller.failureCode?.let { code ->
                             toast(getString(R.string.browser_extract_error, code.name))
                         }
@@ -857,6 +845,41 @@ class FileBrowserFragment : Fragment() {
                 val plans = (planned as ArchiveContractResult.Success).value.map { plan ->
                     renamedPaths[plan.outputPath]?.let { plan.copy(outputPath = it, conflictMode = ArchiveConflictMode.CREATE) }
                         ?: plan
+                }
+                val encryptedFiles = inspection.entries.asSequence()
+                    .filter { it.encrypted && !it.isDirectory }
+                    .map { it.nativeIndex }
+                    .toSet()
+                val encryptedSelection = plans.asSequence()
+                    .filter { it.conflictMode != ArchiveConflictMode.SKIP && it.nativeIndex in encryptedFiles }
+                    .map { it.nativeIndex }
+                    .toList()
+                    .toIntArray()
+                if (encryptedSelection.isNotEmpty()) {
+                    do {
+                        if (!isCurrent() || (secret == null && !promptForPassword())) return@launch
+                        val verificationToken = UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE
+                        val state = controller.verifyContentPassword(checkNotNull(secret)) { expected, password ->
+                            repo.verifyArchivePassword(root.id, expected, encryptedSelection, password, verificationToken)
+                        }
+                        if (!isCurrent()) return@launch
+                        when (state) {
+                            ArchivePreflightState.PASSWORD_REQUIRED -> {
+                                toast(R.string.browser_extract_wrong_password)
+                                secret?.close()
+                                secret = null
+                            }
+                            ArchivePreflightState.CONFIRMABLE -> break
+                            else -> {
+                                if (state == ArchivePreflightState.FAILED) {
+                                    controller.failureCode?.let { code ->
+                                        toast(getString(R.string.browser_extract_error, code.name))
+                                    }
+                                }
+                                return@launch
+                            }
+                        }
+                    } while (true)
                 }
                 val outputFiles = plans.asSequence()
                     .filter { !it.isDirectory && it.conflictMode != ArchiveConflictMode.SKIP }
