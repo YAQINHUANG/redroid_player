@@ -372,7 +372,22 @@ class SmbNativeSafetyWiringTest {
         assertFalse(mainSource.substring(listStart, listEnd).contains("GetStringUTFChars"))
         val commandStart = mainSource.indexOf("jni_func(void, command, jobjectArray jarray) {")
         val commandEnd = mainSource.indexOf("jni_func(void, smbSetConfig, jstring jhost", commandStart)
-        assertTrue(mainSource.substring(commandStart, commandEnd).contains("jstring_to_utf8"))
+        val commandBody = mainSource.substring(commandStart, commandEnd)
+        val argumentsStart = mainSource.indexOf("static bool command_arguments(")
+        assertTrue(argumentsStart in 0 until commandStart)
+        val argumentsBody = mainSource.substring(argumentsStart, commandStart)
+        assertTrue(argumentsBody.contains("for (size_t i = 0; i < storage.size(); ++i)"))
+        assertTrue(argumentsBody.contains("GetObjectArrayElement(jarray, i)"))
+        assertTrue(argumentsBody.contains("arguments[i] = storage[i].c_str()"))
+        val rejectInvalidArgument = Regex(
+            """if \(!value \|\| !jstring_to_utf8\(env, value, storage\[i\]\)\)\s*\{[^}]*return false\s*;\s*\}""",
+        )
+        assertTrue(rejectInvalidArgument.containsMatchIn(argumentsBody))
+        val guardedDispatch = Regex(
+            """if \(command_arguments\(env, jarray, storage, arguments\)\)\s*mpv_command\(g_mpv, arguments\);""",
+        )
+        assertTrue(guardedDispatch.containsMatchIn(commandBody))
+        assertTrue(Regex("""\bmpv_command\s*\(""").findAll(commandBody).count() == 1)
     }
 
     @Test
