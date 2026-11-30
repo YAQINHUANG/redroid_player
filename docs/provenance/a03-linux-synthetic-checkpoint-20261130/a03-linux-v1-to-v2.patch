@@ -1,0 +1,482 @@
+diff --git a/gate/linux_gate.py b/gate/linux_gate.py
+--- a/gate/linux_gate.py
++++ b/gate/linux_gate.py
+@@ -81,7 +81,7 @@
+         os.close(fd)
+ 
+ 
+-def publish(path, data):
++def publish(path, data, deadline_ns=None):
+     pending = path.parent / ('.pending-' + uuid.uuid4().hex)
+     fd = os.open(pending, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+     try:
+@@ -89,6 +89,8 @@
+             stream.write(data)
+             stream.flush()
+             os.fsync(stream.fileno())
++        if deadline_ns is not None:
++            require(time.monotonic_ns() < deadline_ns, 'permit deadline expired before publication')
+         os.link(pending, path, follow_symlinks=False)
+     finally:
+         pending.unlink()
+@@ -151,16 +153,43 @@
+     require(libc.prctl(option, value, 0, 0, 0) == 0, 'Linux child control unavailable')
+ 
+ 
+-def estimate_memory():
++def observe_resources():
++    started_ns = time.monotonic_ns()
+     lines = Path('/proc/meminfo').read_text().splitlines()
+     available = int(next(line.split()[1] for line in lines if line.startswith('MemAvailable:'))) * 1024
+-    # The managed executor exposes cgroup v2 at its namespace root. Other layouts fail closed.
+-    require('0::/' in Path('/proc/self/cgroup').read_text().splitlines(), 'unsupported cgroup layout')
+-    limit = Path('/sys/fs/cgroup/memory.max').read_text().strip()
+-    if limit != 'max':
+-        current = int(Path('/sys/fs/cgroup/memory.current').read_text())
+-        available = min(available, max(0, int(limit) - current))
+-    return available
++    mount = Path('/sys/fs/cgroup')
++    mounts = [line.split() for line in Path('/proc/self/mountinfo').read_text().splitlines()
++              if ' - cgroup2 ' in line]
++    roots = [row for row in mounts if row[3:5] == ['/', str(mount)]]
++    require(len(roots) == 1, 'unsupported cgroup v2 mount')
++    groups = [line[3:] for line in Path('/proc/self/cgroup').read_text().splitlines()
++              if line.startswith('0::')]
++    require(len(groups) == 1, 'unsupported cgroup membership')
++    group = Path(groups[0])
++    require(group.is_absolute() and '..' not in group.parts and str(group) == groups[0],
++            'invalid cgroup membership')
++    current = mount.joinpath(*group.parts[1:])
++    levels = []
++    for path in (current, *current.parents):
++        controls = {name: (path / name).read_text().strip() for name in (
++            'memory.max', 'memory.current', 'memory.high', 'cpu.max', 'pids.max')}
++        levels.append({'visiblePath': '/' + (str(path.relative_to(mount)) if path != mount else ''),
++                       **controls})
++        if path == mount:
++            break
++    bounded = [item for item in levels if item['memory.max'] != 'max']
++    headroom = min((max(0, int(item['memory.max']) - int(item['memory.current']))
++                    for item in bounded), default=None)
++    cpu_set = (current / 'cpuset.cpus.effective').read_text().strip()
++    require('0::' + str(group) in Path('/proc/self/cgroup').read_text().splitlines(),
++            'cgroup membership changed during resource sampling')
++    return {'sampleStartedNs': started_ns, 'sampleFinishedNs': time.monotonic_ns(),
++            'hostMemAvailableBytes': available, 'visibleCgroupHeadroomBytes': headroom,
++            'visibleMemoryLimitBytes': min((int(item['memory.max']) for item in bounded), default=None),
++            'visibleLevels': levels, 'membership': str(group), 'mountOptions': roots[0][5].split(','),
++            'effectiveCpuSet': cpu_set,
++            'limitsReadOnly': True, 'namespaceMayHideAncestorLimits': True,
++            'separateActionCgroup': False, 'resourcePressureExecuted': False}
+ 
+ 
+ def free_bytes(path):
+@@ -169,10 +198,15 @@
+ 
+ 
+ def preflight(root):
+-    actual = {'availableMemoryBytes': estimate_memory(), 'rootFreeBytes': free_bytes('/'),
++    observation = observe_resources()
++    headroom = observation['visibleCgroupHeadroomBytes']
++    available = observation['hostMemAvailableBytes']
++    if headroom is not None:
++        available = min(available, headroom)
++    actual = {'availableMemoryBytes': available, 'rootFreeBytes': free_bytes('/'),
+               'ownedFreeBytes': free_bytes(root.parent)}
+     require(all(actual[key] >= POLICY[key] for key in actual), 'resource threshold not met')
+-    return actual
++    return {**actual, 'memoryObservation': observation}
+ 
+ 
+ def ledger_rows(path):
+@@ -231,12 +265,49 @@
+     return canonical({'kind': 'SYNTHETIC_BYTES_ONLY', 'nonce': binding['nonce']})
+ 
+ 
++def parent_lost(fd, timeout_ms=0):
++    poll = select.poll()
++    poll.register(fd, select.POLLHUP | select.POLLERR | select.POLLIN)
++    events = poll.poll(timeout_ms)
++    require(not events or events[0][1] == select.POLLHUP, 'unexpected parent liveness pipe state')
++    return bool(events)
++
++
++def check_inherited_lease(root, fd):
++    inherited = os.fstat(fd)
++    named = (root.parent / 'writer.lock').lstat()
++    require(stat.S_ISREG(named.st_mode) and
++            (inherited.st_dev, inherited.st_ino) == (named.st_dev, named.st_ino),
++            'fixture did not inherit its writer lease')
++
++
++def close_orphan(root, binding, child=None, descendant=None):
++    if child is not None:
++        # This Popen child has not been reaped, so its PID cannot be reused.
++        child.kill()
++        child.wait(timeout=CLEANUP_SECONDS)
++    publish(root / 'orphan-cleanup.json', canonical({
++        'worker': binding['worker'], 'descendant': descendant,
++        'descendantReaped': child is not None, 'workerExitPendingObservation': True,
++    }))
++    return 13
++
++
++def fixture_descendant(args):
++    child_control(1, signal.SIGKILL)
++    require(os.getppid() == args.parent, 'fixture descendant lost its launching worker')
++    check_inherited_lease(resolve_root(args.root), args.lease_fd)
++    signal.pause()
++    return 12
++
++
+ def worker(args):
+     root = resolve_root(args.root)
+     require(private_directory(root).st_dev == private_directory(root.parent).st_dev,
+             'worker root is on another volume')
+-    parent = int(args.parent)
+-    child_control(1, signal.SIGKILL)
++    parent = args.parent
++    check_inherited_lease(root, args.lease_fd)
++    require(stat.S_ISFIFO(os.fstat(args.parent_fd).st_mode), 'worker lacks its liveness pipe')
+     launch = parse(read_regular(root / 'launch.json'))
+     require(os.getppid() == parent and launch['parent'] == identity(parent),
+             'worker is not bound to its launching parent')
+@@ -260,18 +331,26 @@
+     permit_path = root / 'permit.json'
+     while not permit_path.exists():
+         require(time.monotonic_ns() < binding['deadlineNs'], 'worker permit timeout')
+-        time.sleep(0.005)
++        if parent_lost(args.parent_fd, 5):
++            return close_orphan(root, binding)
+     permit = parse(read_regular(permit_path))
+     require(permit == {'binding': binding, 'readySha256': sha(canonical(binding)),
+                        'eventSha256': permit.get('eventSha256')} and
+             isinstance(permit.get('eventSha256'), str) and len(permit['eventSha256']) == 64 and
+             time.monotonic_ns() < binding['deadlineNs'], 'invalid or expired synthetic permit')
++    if parent_lost(args.parent_fd):
++        return close_orphan(root, binding)
+     if fixture == 'await-interruption':
+-        time.sleep(20)
++        parent_lost(args.parent_fd, None)
++        return close_orphan(root, binding)
+     if fixture == 'timeout-tree':
+-        child = subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(20)'])
+-        publish(root / 'descendant.json', canonical(identity(child.pid)))
+-        time.sleep(20)
++        child = subprocess.Popen([sys.executable, '-I', '-B', str(ENTRY), '_fixture_descendant',
++                                  '--parent', str(os.getpid()), '--root', str(root),
++                                  '--lease-fd', str(args.lease_fd)], pass_fds=(args.lease_fd,))
++        descendant = identity(child.pid)
++        publish(root / 'descendant.json', canonical(descendant))
++        parent_lost(args.parent_fd, None)
++        return close_orphan(root, binding, child, descendant)
+     payload = synthetic_bytes(binding)
+     publish(root / 'synthetic.bin', payload)
+     receipt = expected_receipt(binding, permit, payload, time.monotonic_ns())
+@@ -346,7 +425,7 @@
+             'descendantsReaped': sorted(reaped), 'terminal': 'GONE'}
+ 
+ 
+-def observe(root, shared, lock, resources, ledger, rows):
++def observe(root, shared, lock, resources, ledger, rows, lease_fd, parent_fd):
+     parent = identity(os.getpid())
+     started = time.monotonic_ns()
+     launch = {**shared, 'parent': parent, 'fixture': lock['fixture'],
+@@ -355,8 +434,10 @@
+     child_control(36, 1)
+     with (root / 'worker.log').open('xb') as log:
+         child = subprocess.Popen([sys.executable, '-I', '-B', str(ENTRY), '_worker',
+-                                  '--root', str(root), '--parent', str(parent['pid'])],
+-                                 cwd=root, stdout=log, stderr=log, start_new_session=True)
++                                  '--root', str(root), '--parent', str(parent['pid']),
++                                  '--parent-fd', str(parent_fd), '--lease-fd', str(lease_fd)],
++                                 cwd=root, stdout=log, stderr=log, start_new_session=True,
++                                 pass_fds=(lease_fd, parent_fd))
+     try:
+         fd = os.pidfd_open(child.pid)
+     except OSError:
+@@ -382,8 +463,10 @@
+                 'READY process identity mismatch')
+         require(time.monotonic_ns() < launch['deadlineNs'], 'permit deadline expired')
+         append_event(ledger, rows, 'ACQUIRED', shared, {'binding': binding, 'resources': resources})
++        require(time.monotonic_ns() < launch['deadlineNs'], 'permit deadline expired after ACQUIRED sync')
++        require(exit_fact(fd) is None, 'worker exited before permit')
+         permit = {'binding': binding, 'readySha256': sha(ready), 'eventSha256': rows[-1]['eventSha256']}
+-        publish(root / 'permit.json', canonical(permit))
++        publish(root / 'permit.json', canonical(permit), deadline_ns=launch['deadlineNs'])
+         poll = select.poll()
+         poll.register(fd, select.POLLIN)
+         remaining = max(0, (launch['deadlineNs'] - time.monotonic_ns()) // 1_000_000)
+@@ -495,7 +578,14 @@
+                      {'resources': resources, 'policy': POLICY, 'action': lock['action'],
+                       'originalActionSeconds': BUDGETS[lock['action']],
+                       'fixtureDeadlineNs': FIXTURE_DEADLINE_NS})
+-        report = observe(root, shared, lock, resources, ledger, rows)
++        parent_read, parent_write = os.pipe2(os.O_CLOEXEC)
++        try:
++            # Only the observer owns the write end. Its exit delivers EOF to the worker.
++            # Inherited references retain the same flock until the owned tree is stopped.
++            report = observe(root, shared, lock, resources, ledger, rows, fd, parent_read)
++        finally:
++            os.close(parent_read)
++            os.close(parent_write)
+         print(canonical({'result': 'SYNTHETIC_RELEASED', **report}).decode(), end='')
+         return 0
+     finally:
+@@ -511,10 +601,20 @@
+     synthetic.add_argument('--lock', required=True)
+     internal = actions.add_parser('_worker', help=argparse.SUPPRESS)
+     internal.add_argument('--root', required=True)
+-    internal.add_argument('--parent', required=True)
++    internal.add_argument('--parent', required=True, type=int)
++    internal.add_argument('--parent-fd', required=True, type=int)
++    internal.add_argument('--lease-fd', required=True, type=int)
++    descendant = actions.add_parser('_fixture_descendant', help=argparse.SUPPRESS)
++    descendant.add_argument('--parent', required=True, type=int)
++    descendant.add_argument('--root', required=True)
++    descendant.add_argument('--lease-fd', required=True, type=int)
+     args = parser.parse_args()
+     try:
+-        return worker(args) if args.command == '_worker' else run(args)
++        if args.command == '_worker':
++            return worker(args)
++        if args.command == '_fixture_descendant':
++            return fixture_descendant(args)
++        return run(args)
+     except (Rejected, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+         print('REFUSED: ' + str(error), file=sys.stderr)
+         return 1
+diff --git a/gate/test_linux_gate.py b/gate/test_linux_gate.py
+--- a/gate/test_linux_gate.py
++++ b/gate/test_linux_gate.py
+@@ -231,8 +231,18 @@
+             proc.kill()
+         finally:
+             self.assertEqual(self.finish(argv, proc), -signal.SIGKILL)
+-        _, exit_status = os.waitpid(worker, 0)
+-        self.assertEqual(os.waitstatus_to_exitcode(exit_status), -signal.SIGKILL)
++        deadline = time.monotonic() + 4
++        while True:
++            reaped, exit_status = os.waitpid(worker, os.WNOHANG)
++            if reaped:
++                break
++            self.assertLess(time.monotonic(), deadline)
++            time.sleep(.005)
++        self.assertEqual(os.waitstatus_to_exitcode(exit_status), 13)
++        report = json.loads((root / 'orphan-cleanup.json').read_text())
++        self.assertEqual(report['worker']['pid'], worker)
++        self.assertTrue(report['workerExitPendingObservation'])
++        self.assertIsNone(report['descendant'])
+         next_root, next_lock = self.fixture(name='next')
+         self.reject(next_root, next_lock, 'previous handoff is not released')
+         self.assertFalse(next_root.exists())
+diff --git a/evidence/test_v2_regressions.py b/evidence/test_v2_regressions.py
+new file mode 100644
+--- /dev/null
++++ b/evidence/test_v2_regressions.py
+@@ -0,0 +1,205 @@
++#!/usr/bin/env python3
++"""Run the same low-resource boundary cases against a selected synthetic gate."""
++import importlib.util
++import json
++import os
++from pathlib import Path
++import signal
++import subprocess
++import sys
++import tempfile
++import time
++import unittest
++
++ENTRY = Path(sys.argv.pop(1)).resolve(strict=True)
++spec = importlib.util.spec_from_file_location('synthetic_gate', ENTRY)
++gate = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(gate)
++
++# Normal blocking sync is delayed until after the already-fixed deadline. Each
++# injector runs only in the launcher for this synthetic case, never in worker.
++SLOW_SYNC = """
++import importlib.util, json, os, sys, time
++from pathlib import Path
++path, where, root, lock = sys.argv[1:]
++spec = importlib.util.spec_from_file_location('gate', path)
++gate = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(gate)
++sync = os.fsync
++def slow(fd):
++    target = Path(os.readlink(f'/proc/self/fd/{fd}'))
++    if where == 'acquired' and target.name == 'ledger.jsonl':
++        last = json.loads(target.read_bytes().splitlines()[-1])
++        hit = last['event'] == 'ACQUIRED'
++    elif where == 'publish' and target.name.startswith('.pending-'):
++        row = json.loads(target.read_bytes())
++        hit = 'readySha256' in row and 'eventSha256' in row
++    else:
++        hit = False
++    if hit:
++        deadline = json.loads((Path(root)/'launch.json').read_bytes())['deadlineNs']
++        while time.monotonic_ns() <= deadline:
++            time.sleep(.005)
++        print('fixture sync crossed original deadline', file=sys.stderr)
++    return sync(fd)
++os.fsync = slow
++sys.argv = [path, 'run', '--root', root, '--lock', lock]
++sys.exit(gate.main())
++"""
++
++
++def wait_reap(pid):
++    deadline = time.monotonic() + 5
++    while time.monotonic() < deadline:
++        child, status = os.waitpid(pid, os.WNOHANG)
++        if child:
++            return os.waitstatus_to_exitcode(status)
++        time.sleep(.005)
++    raise AssertionError(f'own fixture PID {pid} was not reaped')
++
++
++def process_state(pid):
++    raw = Path(f'/proc/{pid}/stat').read_text()
++    return raw[raw.rfind(')') + 2:].split()[0]
++
++
++class V2Boundaries(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        os.umask(0o077)
++        gate.FIXTURE_HOME.mkdir(mode=0o700, exist_ok=True)
++        gate.child_control(36, 1)
++
++    def setUp(self):
++        self.case = Path(tempfile.mkdtemp(prefix='v2-boundary-', dir=gate.FIXTURE_HOME))
++
++    def fixture(self, name, kind):
++        root = self.case / ('run-' + name)
++        lock = self.case / ('lock-' + name + '.json')
++        lock.write_bytes(gate.canonical({'kind': gate.LOCK_KIND, 'root': str(root),
++                                         'action': 'behavior', 'fixture': kind,
++                                         'policy': gate.POLICY}))
++        argv = [sys.executable, '-I', '-B', str(ENTRY), 'run', '--root', str(root), '--lock', str(lock)]
++        return root, lock, argv
++
++    def save(self, label, argv, code, out, err):
++        record = {'label': label, 'argv': argv, 'exitCode': code, 'stdout': out, 'stderr': err}
++        with (self.case / 'invocations.jsonl').open('a') as stream:
++            stream.write(json.dumps(record) + '\n')
++
++    def invoke(self, label, argv):
++        proc = subprocess.run(argv, capture_output=True, text=True, timeout=8)
++        self.save(label, argv, proc.returncode, proc.stdout, proc.stderr)
++        return proc
++
++    def slow_case(self, where, reason):
++        root, lock, _ = self.fixture(where, 'ok')
++        argv = [sys.executable, '-I', '-B', '-c', SLOW_SYNC, str(ENTRY), where, str(root), str(lock)]
++        proc = self.invoke(where, argv)
++        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
++        self.assertIn('fixture sync crossed original deadline', proc.stderr)
++        self.assertFalse((root / 'permit.json').exists(), 'permit was published after the deadline')
++        self.assertIn(reason, proc.stderr)
++        rows = gate.ledger_rows(self.case / 'ledger.jsonl')
++        self.assertEqual([row['event'] for row in rows], ['PREPARED', 'ACQUIRED', 'BLOCKED'])
++        self.assertEqual(rows[-1]['data']['terminal'], 'GONE')
++        self.assertTrue(rows[-1]['data']['workerReaped'])
++        self.assertFalse((root / 'observer.json').exists())
++
++    def test_slow_acquired_fsync(self):
++        self.slow_case('acquired', 'permit deadline expired after ACQUIRED sync')
++
++    def test_slow_permit_staging_fsync(self):
++        self.slow_case('publish', 'permit deadline expired before publication')
++
++    def test_parent_kill_with_live_worker_and_grandchild(self):
++        root, _, argv = self.fixture('orphan', 'timeout-tree')
++        parent = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
++        worker = grandchild = worker_fd = grandchild_fd = None
++        try:
++            until = time.monotonic() + 3
++            while not (root / 'descendant.json').is_file():
++                self.assertIsNone(parent.poll())
++                self.assertLess(time.monotonic(), until)
++                time.sleep(.005)
++            worker = json.loads((root / 'ready.json').read_bytes())['worker']
++            grandchild = json.loads((root / 'descendant.json').read_bytes())
++            worker_fd = os.pidfd_open(worker['pid'])
++            grandchild_fd = os.pidfd_open(grandchild['pid'])
++            self.assertEqual(worker, gate.identity(worker['pid']))
++            self.assertEqual(grandchild, gate.identity(grandchild['pid']))
++            signal.pidfd_send_signal(worker_fd, signal.SIGSTOP)
++            until = time.monotonic() + .5
++            while process_state(worker['pid']) not in {'T', 't'}:
++                self.assertLess(time.monotonic(), until)
++                time.sleep(.002)
++            self.assertNotIn(process_state(grandchild['pid']), {'Z', 'X', 'x'})
++            parent.kill()
++            out, err = parent.communicate(timeout=6)
++            self.save('killed-parent', argv, parent.returncode, out, err)
++            self.assertEqual(parent.returncode, -signal.SIGKILL)
++            self.assertEqual(gate.identity(grandchild['pid']), grandchild)
++            self.assertNotIn(process_state(grandchild['pid']), {'Z', 'X', 'x'})
++            successor, _, next_argv = self.fixture('next', 'ok')
++            blocked = self.invoke('successor-during-live-old-tree', next_argv)
++            self.assertEqual(blocked.returncode, 1)
++            self.assertIn('another writer holds this fixture lease', blocked.stderr)
++            self.assertFalse(successor.exists())
++            signal.pidfd_send_signal(worker_fd, signal.SIGCONT)
++            self.assertEqual(wait_reap(worker['pid']), 13)
++            with self.assertRaises((ProcessLookupError, FileNotFoundError)):
++                gate.identity(grandchild['pid'])
++            report = json.loads((root / 'orphan-cleanup.json').read_bytes())
++            self.assertEqual(report['worker'], worker)
++            self.assertEqual(report['descendant'], grandchild)
++            self.assertTrue(report['descendantReaped'])
++            self.assertTrue(report['workerExitPendingObservation'])
++            fenced = self.invoke('successor-after-reap', next_argv)
++            self.assertEqual(fenced.returncode, 1)
++            self.assertIn('previous handoff is not released', fenced.stderr)
++            self.assertFalse(successor.exists())
++            self.assertEqual([r['event'] for r in gate.ledger_rows(self.case / 'ledger.jsonl')],
++                             ['PREPARED', 'ACQUIRED'])
++        finally:
++            # Cleanup paths on V1 and failed tests use only captured fixture pidfds.
++            for record, fd in ((grandchild, grandchild_fd), (worker, worker_fd)):
++                if fd is not None:
++                    try:
++                        signal.pidfd_send_signal(fd, signal.SIGKILL)
++                    except ProcessLookupError:
++                        pass
++                    os.close(fd)
++            if parent.poll() is None:
++                parent.kill()
++                parent.communicate(timeout=6)
++            for record in (worker, grandchild):
++                if record is not None:
++                    try:
++                        wait_reap(record['pid'])
++                    except ChildProcessError:
++                        pass
++
++    def test_resource_observation_scope(self):
++        root, _, argv = self.fixture('resources', 'ok')
++        proc = self.invoke('observed-budget', argv)
++        self.assertEqual(proc.returncode, 0, proc.stderr)
++        rows = gate.ledger_rows(self.case / 'ledger.jsonl')
++        resources = rows[0]['data']['resources']
++        self.assertIn('memoryObservation', resources)
++        observed = resources['memoryObservation']
++        self.assertGreaterEqual(resources['availableMemoryBytes'], 4 * 1024 ** 3)
++        available = observed['hostMemAvailableBytes']
++        headroom = observed['visibleCgroupHeadroomBytes']
++        self.assertEqual(resources['availableMemoryBytes'],
++                         min(available, headroom) if headroom is not None else available)
++        self.assertTrue(observed['limitsReadOnly'])
++        self.assertFalse(observed['separateActionCgroup'])
++        self.assertFalse(observed['resourcePressureExecuted'])
++        self.assertTrue(observed['namespaceMayHideAncestorLimits'])
++        self.assertLessEqual(observed['sampleStartedNs'], observed['sampleFinishedNs'])
++        self.assertIsInstance(observed['visibleLevels'], list)
++        self.assertTrue(observed['visibleLevels'])
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)

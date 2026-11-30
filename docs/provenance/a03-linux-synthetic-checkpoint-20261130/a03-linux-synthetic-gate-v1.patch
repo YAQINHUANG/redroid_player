@@ -1,0 +1,795 @@
+diff --git a/gate/linux_gate.py b/gate/linux_gate.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ba914859b64258cc48dbc5e53586315b3a41f5f
+--- /dev/null
++++ b/gate/linux_gate.py
+@@ -0,0 +1,524 @@
++#!/usr/bin/env python3
++"""Linux observer candidate for built-in synthetic fixtures only."""
++
++import argparse
++import ctypes
++import fcntl
++import hashlib
++import json
++import os
++from pathlib import Path
++import select
++import signal
++import stat
++import subprocess
++import sys
++import time
++import uuid
++
++
++ENTRY = Path(__file__).resolve()
++FIXTURE_HOME = ENTRY.parent / 'fixture-runs'
++BOOT_PATH = Path('/proc/sys/kernel/random/boot_id')
++GIB = 1024 ** 3
++BUDGETS = {'prepare': 120, 'materialize': 900, 'build': 1800, 'behavior': 100}
++POLICY = {'availableMemoryBytes': 4 * GIB, 'rootFreeBytes': 10 * GIB,
++          'ownedFreeBytes': 5 * GIB, 'jobs': 2, 'wrapMode': '--wrap-mode=nofallback',
++          'actionSeconds': BUDGETS}
++FIXTURES = {'ok', 'wrong-pid', 'reused-pid', 'timeout-tree', 'forged-receipt',
++            'duplicate-receipt', 'exit-before-ready', 'exit-after-ready', 'await-interruption'}
++FIXTURE_DEADLINE_NS = 1_500_000_000
++CLEANUP_SECONDS = 2
++LOCK_KIND = 'A03_LINUX_SYNTHETIC_LOCK_V1'
++LEDGER_SCHEMA = 'A03_LINUX_SYNTHETIC_LEDGER_V1'
++
++
++class Rejected(RuntimeError):
++    pass
++
++
++def require(condition, message):
++    if not condition:
++        raise Rejected(message)
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode() + b'\n'
++
++
++def sha(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def strict_pairs(pairs):
++    result = {}
++    for key, value in pairs:
++        require(key not in result, 'duplicate JSON field')
++        result[key] = value
++    return result
++
++
++def parse(raw):
++    require(len(raw) <= 512 * 1024, 'record too large')
++    return json.loads(raw, object_pairs_hook=strict_pairs)
++
++
++def read_regular(path):
++    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
++        info = os.fstat(stream.fileno())
++        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and
++                info.st_mode & 0o077 == 0, 'record is not a private owned regular file')
++        data = stream.read(512 * 1024 + 1)
++    require(len(data) <= 512 * 1024, 'record too large')
++    return data
++
++
++def sync_dir(path):
++    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++    try:
++        os.fsync(fd)
++    finally:
++        os.close(fd)
++
++
++def publish(path, data):
++    pending = path.parent / ('.pending-' + uuid.uuid4().hex)
++    fd = os.open(pending, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
++    try:
++        with os.fdopen(fd, 'wb') as stream:
++            stream.write(data)
++            stream.flush()
++            os.fsync(stream.fileno())
++        os.link(pending, path, follow_symlinks=False)
++    finally:
++        pending.unlink()
++        sync_dir(path.parent)
++
++
++def private_directory(path):
++    info = path.lstat()
++    require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and
++            info.st_mode & 0o077 == 0, 'directory is not private and owned')
++    return info
++
++
++def resolve_root(value):
++    root = Path(value)
++    require(root.is_absolute() and str(root) == value and '..' not in root.parts,
++            'root must be an absolute canonical path')
++    require(root.parent.parent == FIXTURE_HOME and root.name.startswith('run-'),
++            'root must be under a dedicated fixture case')
++    require(root.parent.resolve(strict=True) == root.parent, 'root has a symlink ancestor')
++    home = private_directory(FIXTURE_HOME)
++    anchor = private_directory(root.parent)
++    require(private_directory(ENTRY.parent).st_dev == home.st_dev == anchor.st_dev,
++            'fixture root must use the same volume')
++    return root
++
++
++def load_lock(path, root):
++    lock_path = Path(path)
++    require(lock_path.is_absolute() and lock_path.parent == root.parent and
++            lock_path.name.startswith('lock-') and lock_path.suffix == '.json',
++            'synthetic lock path is outside its fixture case')
++    lock_bytes = read_regular(lock_path)
++    data = parse(lock_bytes)
++    require(isinstance(data, dict) and 'cloudRebuildCandidate' not in data and
++            data.get('kind') == LOCK_KIND, 'review or non-synthetic lock refused')
++    require(set(data) == {'kind', 'root', 'action', 'fixture', 'policy'},
++            'unexpected synthetic lock fields')
++    require(isinstance(data['action'], str) and data['action'] in BUDGETS and
++            isinstance(data['fixture'], str) and data['fixture'] in FIXTURES and
++            canonical(data['policy']) == canonical(POLICY) and data['root'] == str(root),
++            'wrong root, fixture, action or policy in synthetic lock')
++    return data, sha(lock_bytes)
++
++
++def process_stat(pid):
++    record = (Path('/proc') / str(pid) / 'stat').read_text()
++    rest = record[record.rfind(')') + 2:].split()
++    return {'parentPid': int(rest[1]), 'group': int(rest[2]),
++            'session': int(rest[3]), 'starttime': int(rest[19])}
++
++
++def identity(pid):
++    return {'bootId': BOOT_PATH.read_text().strip(), 'pid': pid,
++            'starttime': process_stat(pid)['starttime']}
++
++
++def child_control(option, value):
++    libc = ctypes.CDLL(None, use_errno=True)
++    require(libc.prctl(option, value, 0, 0, 0) == 0, 'Linux child control unavailable')
++
++
++def estimate_memory():
++    lines = Path('/proc/meminfo').read_text().splitlines()
++    available = int(next(line.split()[1] for line in lines if line.startswith('MemAvailable:'))) * 1024
++    # The managed executor exposes cgroup v2 at its namespace root. Other layouts fail closed.
++    require('0::/' in Path('/proc/self/cgroup').read_text().splitlines(), 'unsupported cgroup layout')
++    limit = Path('/sys/fs/cgroup/memory.max').read_text().strip()
++    if limit != 'max':
++        current = int(Path('/sys/fs/cgroup/memory.current').read_text())
++        available = min(available, max(0, int(limit) - current))
++    return available
++
++
++def free_bytes(path):
++    info = os.statvfs(path)
++    return info.f_bavail * info.f_frsize
++
++
++def preflight(root):
++    actual = {'availableMemoryBytes': estimate_memory(), 'rootFreeBytes': free_bytes('/'),
++              'ownedFreeBytes': free_bytes(root.parent)}
++    require(all(actual[key] >= POLICY[key] for key in actual), 'resource threshold not met')
++    return actual
++
++
++def ledger_rows(path):
++    try:
++        raw = read_regular(path)
++    except FileNotFoundError:
++        return []
++    require(raw.endswith(b'\n'), 'incomplete ledger must be recovered independently')
++    previous = None
++    rows = []
++    transitions = {None: {'PREPARED'}, 'PREPARED': {'ACQUIRED', 'BLOCKED'},
++                   'ACQUIRED': {'RELEASED', 'BLOCKED'}, 'RELEASED': {'PREPARED'},
++                   'BLOCKED': set()}
++    for index, line in enumerate(raw.splitlines(), 1):
++        row = parse(line)
++        require(isinstance(row, dict) and set(row) ==
++                {'schema', 'sequence', 'previousSha256', 'event', 'root', 'lockSha256',
++                 'nonce', 'data', 'eventSha256'}, 'invalid ledger schema')
++        body = {key: value for key, value in row.items() if key != 'eventSha256'}
++        require(row['schema'] == LEDGER_SCHEMA and row['sequence'] == index and
++                row['eventSha256'] == sha(canonical(body)) and
++                row['previousSha256'] == (previous['eventSha256'] if previous else None) and
++                row['event'] in transitions[previous['event'] if previous else None],
++                'invalid ledger transition or digest')
++        if row['event'] != 'PREPARED':
++            require(all(row[key] == previous[key] for key in ('root', 'lockSha256', 'nonce')),
++                    'ledger activity identity changed')
++        rows.append(row)
++        previous = row
++    return rows
++
++
++def append_event(path, rows, event, shared, data):
++    row = {'schema': LEDGER_SCHEMA, 'sequence': len(rows) + 1,
++           'previousSha256': rows[-1]['eventSha256'] if rows else None, 'event': event,
++           **shared, 'data': data}
++    row['eventSha256'] = sha(canonical(row))
++    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
++    with os.fdopen(fd, 'ab') as stream:
++        info = os.fstat(stream.fileno())
++        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and
++                info.st_mode & 0o077 == 0 and info.st_nlink == 1, 'untrusted ledger file')
++        stream.write(canonical(row))
++        stream.flush()
++        os.fsync(stream.fileno())
++    sync_dir(path.parent)
++    rows.append(row)
++
++
++def expected_receipt(binding, permit, payload, submitted):
++    return {'binding': binding, 'permitSha256': sha(canonical(permit)), 'submittedNs': submitted,
++            'artifact': {'name': 'synthetic.bin', 'bytes': len(payload), 'sha256': sha(payload)}}
++
++
++def synthetic_bytes(binding):
++    return canonical({'kind': 'SYNTHETIC_BYTES_ONLY', 'nonce': binding['nonce']})
++
++
++def worker(args):
++    root = resolve_root(args.root)
++    require(private_directory(root).st_dev == private_directory(root.parent).st_dev,
++            'worker root is on another volume')
++    parent = int(args.parent)
++    child_control(1, signal.SIGKILL)
++    launch = parse(read_regular(root / 'launch.json'))
++    require(os.getppid() == parent and launch['parent'] == identity(parent),
++            'worker is not bound to its launching parent')
++    require(launch['fixture'] in FIXTURES and launch['root'] == str(root),
++            'worker launch is not a fixture')
++    binding = {'root': str(root), 'nonce': launch['nonce'], 'parent': launch['parent'],
++               'worker': identity(os.getpid()), 'lockSha256': launch['lockSha256'],
++               'deadlineNs': launch['deadlineNs']}
++    ready = dict(binding, worker=dict(binding['worker']))
++    fixture = launch['fixture']
++    if fixture == 'exit-before-ready':
++        return 12
++    if fixture == 'wrong-pid':
++        ready['worker']['pid'] += 1
++    if fixture == 'reused-pid':
++        ready['worker']['starttime'] += 1
++    publish(root / 'ready.json', canonical(ready))
++    if fixture == 'exit-after-ready':
++        return 12
++
++    permit_path = root / 'permit.json'
++    while not permit_path.exists():
++        require(time.monotonic_ns() < binding['deadlineNs'], 'worker permit timeout')
++        time.sleep(0.005)
++    permit = parse(read_regular(permit_path))
++    require(permit == {'binding': binding, 'readySha256': sha(canonical(binding)),
++                       'eventSha256': permit.get('eventSha256')} and
++            isinstance(permit.get('eventSha256'), str) and len(permit['eventSha256']) == 64 and
++            time.monotonic_ns() < binding['deadlineNs'], 'invalid or expired synthetic permit')
++    if fixture == 'await-interruption':
++        time.sleep(20)
++    if fixture == 'timeout-tree':
++        child = subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(20)'])
++        publish(root / 'descendant.json', canonical(identity(child.pid)))
++        time.sleep(20)
++    payload = synthetic_bytes(binding)
++    publish(root / 'synthetic.bin', payload)
++    receipt = expected_receipt(binding, permit, payload, time.monotonic_ns())
++    if fixture == 'forged-receipt':
++        receipt['artifact']['sha256'] = '0' * 64
++    publish(root / 'receipt.json', canonical(receipt))
++    if fixture == 'duplicate-receipt':
++        publish(root / 'receipt.json', canonical(receipt))
++    return 0
++
++
++def exit_fact(fd):
++    return os.waitid(os.P_PIDFD, fd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++
++
++def group_children(leader):
++    records = {}
++    for path in Path('/proc').iterdir():
++        if path.name.isdigit() and int(path.name) != leader:
++            pid = int(path.name)
++            try:
++                info = process_stat(pid)
++            except (FileNotFoundError, ProcessLookupError):
++                continue
++            if info['session'] == leader:
++                records[pid] = info['starttime']
++    return records
++
++
++def exact_kill(fd):
++    try:
++        signal.pidfd_send_signal(fd, signal.SIGKILL)
++    except ProcessLookupError:
++        pass
++
++
++def cleanup(child, fd):
++    # Keeping the leader unreaped prevents reuse of the synthetic session's ID.
++    exact_kill(fd)
++    observed = exit_fact(fd)
++    limit = time.monotonic() + CLEANUP_SECONDS
++    while observed is None:
++        require(time.monotonic() < limit, 'worker exit unobserved')
++        time.sleep(0.005)
++        observed = exit_fact(fd)
++    descendants = group_children(child.pid)
++    for pid, started in descendants.items():
++        try:
++            descendant_fd = os.pidfd_open(pid)
++        except ProcessLookupError:
++            continue
++        try:
++            info = process_stat(pid)
++            require(info['starttime'] == started and info['session'] == child.pid,
++                    'descendant identity changed')
++            exact_kill(descendant_fd)
++        finally:
++            os.close(descendant_fd)
++    reaped = []
++    while group_children(child.pid):
++        for pid in descendants:
++            try:
++                done, _ = os.waitpid(pid, os.WNOHANG)
++                if done:
++                    reaped.append(done)
++            except ChildProcessError:
++                continue
++        require(time.monotonic() < limit, 'descendants not gone and reaped')
++        time.sleep(0.005)
++    exit_code = child.wait(timeout=CLEANUP_SECONDS)
++    return {'workerReaped': True, 'workerExit': exit_code, 'descendantsObserved': sorted(descendants),
++            'descendantsReaped': sorted(reaped), 'terminal': 'GONE'}
++
++
++def observe(root, shared, lock, resources, ledger, rows):
++    parent = identity(os.getpid())
++    started = time.monotonic_ns()
++    launch = {**shared, 'parent': parent, 'fixture': lock['fixture'],
++              'deadlineNs': started + FIXTURE_DEADLINE_NS}
++    publish(root / 'launch.json', canonical(launch))
++    child_control(36, 1)
++    with (root / 'worker.log').open('xb') as log:
++        child = subprocess.Popen([sys.executable, '-I', '-B', str(ENTRY), '_worker',
++                                  '--root', str(root), '--parent', str(parent['pid'])],
++                                 cwd=root, stdout=log, stderr=log, start_new_session=True)
++    try:
++        fd = os.pidfd_open(child.pid)
++    except OSError:
++        child.kill()
++        child.wait(timeout=CLEANUP_SECONDS)
++        raise
++
++    reaped = False
++    try:
++        expected_worker = identity(child.pid)
++        stats = process_stat(child.pid)
++        require(stats['parentPid'] == parent['pid'] and stats['group'] == child.pid and
++                stats['session'] == child.pid, 'worker was not launched into its owned session')
++        binding = {**shared, 'parent': parent, 'worker': expected_worker, 'deadlineNs': launch['deadlineNs']}
++        ready_path = root / 'ready.json'
++        while not ready_path.exists():
++            require(exit_fact(fd) is None, 'worker exited before READY')
++            require(time.monotonic_ns() < launch['deadlineNs'], 'READY deadline expired')
++            time.sleep(0.005)
++        require(exit_fact(fd) is None, 'worker exited before permit')
++        ready = read_regular(ready_path)
++        require(ready == canonical(binding) and identity(child.pid) == expected_worker,
++                'READY process identity mismatch')
++        require(time.monotonic_ns() < launch['deadlineNs'], 'permit deadline expired')
++        append_event(ledger, rows, 'ACQUIRED', shared, {'binding': binding, 'resources': resources})
++        permit = {'binding': binding, 'readySha256': sha(ready), 'eventSha256': rows[-1]['eventSha256']}
++        publish(root / 'permit.json', canonical(permit))
++        poll = select.poll()
++        poll.register(fd, select.POLLIN)
++        remaining = max(0, (launch['deadlineNs'] - time.monotonic_ns()) // 1_000_000)
++        poll.poll(remaining + 1)
++        observed = exit_fact(fd)
++        observed_ns = time.monotonic_ns()
++        require(observed is not None and observed_ns < launch['deadlineNs'],
++                'worker exit deadline expired')
++        require(observed.si_pid == child.pid and observed.si_code == os.CLD_EXITED and
++                observed.si_status == 0 and identity(child.pid) == expected_worker,
++                'worker nonzero or changed exit identity')
++        require(not group_children(child.pid), 'worker left owned processes')
++        require(child.wait(timeout=CLEANUP_SECONDS) == 0, 'worker wait returned nonzero')
++        reaped = True
++        raw = read_regular(root / 'receipt.json')
++        receipt = parse(raw)
++        payload = read_regular(root / 'synthetic.bin')
++        submitted = receipt.get('submittedNs') if isinstance(receipt, dict) else None
++        require(type(submitted) is int and started <= submitted <= observed_ns and
++                payload == synthetic_bytes(binding) and
++                raw == canonical(expected_receipt(binding, permit, payload, submitted)),
++                'synthetic receipt or actual artifact mismatch')
++        require(time.monotonic_ns() < launch['deadlineNs'], 'receipt validation deadline expired')
++        report = {'scope': 'SYNTHETIC_FIXTURE_ONLY', 'workerExit': 0,
++                  'workerReaped': True, 'terminal': 'GONE', 'binding': binding,
++                  'exitObservedNs': observed_ns, 'receiptSha256': sha(raw),
++                  'artifactSha256': sha(payload)}
++        publish(root / 'observer.json', canonical(report))
++        verified_ns = time.monotonic_ns()
++        require(verified_ns < launch['deadlineNs'], 'observer publication deadline expired')
++        # RELEASED persists a fact already verified before the action deadline.
++        append_event(ledger, rows, 'RELEASED', shared,
++                     {'observerSha256': sha(canonical(report)), 'receiptSha256': sha(raw),
++                      'workerExit': 0, 'terminal': 'GONE', 'observedNs': observed_ns,
++                      'verifiedNs': verified_ns, 'deadlineNs': launch['deadlineNs']})
++        return report
++    except (Rejected, OSError, ValueError, KeyError, TypeError) as error:
++        termination = {'terminal': 'GONE', 'workerReaped': True} if reaped else {'terminal': 'UNKNOWN'}
++        if not reaped:
++            try:
++                termination = cleanup(child, fd)
++            except (Rejected, OSError, subprocess.SubprocessError) as cleanup_error:
++                termination['cleanupError'] = str(cleanup_error)
++        if rows[-1]['event'] != 'RELEASED':
++            append_event(ledger, rows, 'BLOCKED', shared, {'error': str(error), **termination})
++        raise
++    finally:
++        os.close(fd)
++
++
++def verify_release(anchor, acquired, released):
++    root = resolve_root(released['root'])
++    require(root.parent == anchor, 'previous root is outside the fixture lease')
++    require(private_directory(root).st_dev == private_directory(anchor).st_dev,
++            'previous root is on another volume')
++    observer = read_regular(root / 'observer.json')
++    report = parse(observer)
++    receipt = read_regular(root / 'receipt.json')
++    receipt_record = parse(receipt)
++    payload = read_regular(root / 'synthetic.bin')
++    permit = parse(read_regular(root / 'permit.json'))
++    binding = acquired['data']['binding']
++    event = released['data']
++    require(event['workerExit'] == report['workerExit'] == 0 and report['workerReaped'] is True and
++            event['terminal'] == report['terminal'] == 'GONE' and
++            event['observerSha256'] == sha(observer) and
++            event['receiptSha256'] == report['receiptSha256'] == sha(receipt) and
++            report['artifactSha256'] == sha(payload) and payload == synthetic_bytes(binding) and
++            report['scope'] == 'SYNTHETIC_FIXTURE_ONLY' and report['binding'] == binding and
++            permit['binding'] == binding and permit['eventSha256'] == acquired['eventSha256'] and
++            permit['readySha256'] == sha(read_regular(root / 'ready.json')) and
++            receipt == canonical(expected_receipt(binding, permit, payload, receipt_record['submittedNs'])) and
++            type(receipt_record['submittedNs']) is int and
++            binding['deadlineNs'] - FIXTURE_DEADLINE_NS <= receipt_record['submittedNs'] <=
++            report['exitObservedNs'] == event['observedNs'] <= event['verifiedNs'] <
++            event['deadlineNs'] == binding['deadlineNs'],
++            'previous RELEASED evidence does not match')
++
++
++def run(args):
++    root = resolve_root(args.root)
++    lock, lock_sha = load_lock(args.lock, root)
++    anchor = root.parent
++    fd = os.open(anchor / 'writer.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
++    try:
++        info = os.fstat(fd)
++        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and
++                info.st_mode & 0o077 == 0 and info.st_nlink == 1, 'unsafe writer lease')
++        try:
++            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError as error:
++            raise Rejected('another writer holds this fixture lease') from error
++        sync_dir(anchor)
++        ledger = anchor / 'ledger.jsonl'
++        rows = ledger_rows(ledger)
++        require(not rows or rows[-1]['event'] == 'RELEASED', 'previous handoff is not released')
++        for previous, event in zip(rows, rows[1:]):
++            if event['event'] == 'RELEASED':
++                verify_release(anchor, previous, event)
++        require(all(row['root'] != str(root) for row in rows), 'root was already used')
++        resources = preflight(root)
++        private_directory(anchor)
++        os.mkdir(root, 0o700)
++        require(private_directory(root).st_dev == private_directory(anchor).st_dev,
++                'owned root is on another volume')
++        sync_dir(anchor)
++        shared = {'root': str(root), 'lockSha256': lock_sha, 'nonce': uuid.uuid4().hex}
++        append_event(ledger, rows, 'PREPARED', shared,
++                     {'resources': resources, 'policy': POLICY, 'action': lock['action'],
++                      'originalActionSeconds': BUDGETS[lock['action']],
++                      'fixtureDeadlineNs': FIXTURE_DEADLINE_NS})
++        report = observe(root, shared, lock, resources, ledger, rows)
++        print(canonical({'result': 'SYNTHETIC_RELEASED', **report}).decode(), end='')
++        return 0
++    finally:
++        os.close(fd)
++
++
++def main():
++    os.umask(0o077)
++    parser = argparse.ArgumentParser(description=__doc__)
++    actions = parser.add_subparsers(dest='command', required=True)
++    synthetic = actions.add_parser('run')
++    synthetic.add_argument('--root', required=True)
++    synthetic.add_argument('--lock', required=True)
++    internal = actions.add_parser('_worker', help=argparse.SUPPRESS)
++    internal.add_argument('--root', required=True)
++    internal.add_argument('--parent', required=True)
++    args = parser.parse_args()
++    try:
++        return worker(args) if args.command == '_worker' else run(args)
++    except (Rejected, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
++        print('REFUSED: ' + str(error), file=sys.stderr)
++        return 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/gate/test_linux_gate.py b/gate/test_linux_gate.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..53ae9ddf08d66f14d7bd5e03913716a1cd1a612d
+--- /dev/null
++++ b/gate/test_linux_gate.py
+@@ -0,0 +1,259 @@
++#!/usr/bin/env python3
++"""Exercise the Linux gate via its CLI with built-in synthetic fixtures only."""
++
++import copy
++import hashlib
++import importlib.util
++import json
++import os
++from pathlib import Path
++import signal
++import subprocess
++import sys
++import tempfile
++import time
++import unittest
++
++ENTRY = Path(__file__).with_name('linux_gate.py').resolve()
++SPEC = importlib.util.spec_from_file_location('linux_gate', ENTRY)
++gate = importlib.util.module_from_spec(SPEC)
++SPEC.loader.exec_module(gate)
++
++
++class GateTest(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        os.umask(0o077)
++        gate.FIXTURE_HOME.mkdir(mode=0o700, exist_ok=True)
++        gate.child_control(36, 1)
++
++    def setUp(self):
++        self.case = Path(tempfile.mkdtemp(prefix=self._testMethodName + '-', dir=gate.FIXTURE_HOME))
++
++    def fixture(self, kind='ok', name='one', action='prepare', mutate=None):
++        root = self.case / ('run-' + name)
++        lock = self.case / ('lock-' + name + '.json')
++        data = {'kind': gate.LOCK_KIND, 'root': str(root), 'action': action, 'fixture': kind,
++                'policy': copy.deepcopy(gate.POLICY)}
++        if mutate:
++            mutate(data)
++        lock.write_bytes(gate.canonical(data))
++        return root, lock
++
++    def argv(self, root, lock):
++        return [sys.executable, '-I', '-B', str(ENTRY), 'run', '--root', str(root), '--lock', str(lock)]
++
++    def invoke(self, root, lock):
++        argv = self.argv(root, lock)
++        result = subprocess.run(argv, capture_output=True, text=True, timeout=8, check=False)
++        with (self.case / 'invocations.jsonl').open('a') as log:
++            log.write(json.dumps({'argv': argv, 'exitCode': result.returncode,
++                                  'stdout': result.stdout, 'stderr': result.stderr}) + '\n')
++        return result
++
++    def ledger(self):
++        path = self.case / 'ledger.jsonl'
++        if not path.exists():
++            return []
++        rows = [json.loads(line) for line in path.read_text().splitlines()]
++        previous = None
++        for index, row in enumerate(rows, 1):
++            payload = dict(row)
++            described = payload.pop('eventSha256')
++            raw = (json.dumps(payload, sort_keys=True, separators=(',', ':')) + '\n').encode()
++            self.assertEqual(hashlib.sha256(raw).hexdigest(), described)
++            self.assertEqual(row['sequence'], index)
++            self.assertEqual(row['previousSha256'], previous)
++            previous = described
++        return rows
++
++    def wait_path(self, path, proc):
++        deadline = time.monotonic() + 3
++        while not path.is_file():
++            self.assertIsNone(proc.poll())
++            self.assertLess(time.monotonic(), deadline)
++            time.sleep(0.005)
++
++    def spawn(self, root, lock):
++        argv = self.argv(root, lock)
++        return argv, subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
++
++    def finish(self, argv, proc):
++        out, err = proc.communicate(timeout=6)
++        with (self.case / 'invocations.jsonl').open('a') as log:
++            log.write(json.dumps({'argv': argv, 'exitCode': proc.returncode,
++                                  'stdout': out, 'stderr': err}) + '\n')
++        return proc.returncode
++
++    def reject(self, root, lock, message):
++        result = self.invoke(root, lock)
++        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
++        self.assertIn(message, result.stderr)
++        self.assertEqual(result.stdout, '')
++        return result
++
++    def test_positive_and_predecessor(self):
++        self.assertEqual(gate.POLICY, {
++            'availableMemoryBytes': 4 * 1024 ** 3, 'rootFreeBytes': 10 * 1024 ** 3,
++            'ownedFreeBytes': 5 * 1024 ** 3, 'jobs': 2, 'wrapMode': '--wrap-mode=nofallback',
++            'actionSeconds': {'prepare': 120, 'materialize': 900, 'build': 1800, 'behavior': 100}})
++        for name, action in [('one', 'prepare'), ('two', 'build')]:
++            root, lock = self.fixture(name=name, action=action)
++            result = self.invoke(root, lock)
++            self.assertEqual(result.returncode, 0, result.stderr)
++            report = json.loads(result.stdout)
++            self.assertEqual(report['result'], 'SYNTHETIC_RELEASED')
++            self.assertEqual(report['terminal'], 'GONE')
++            self.assertTrue(report['workerReaped'])
++            self.assertLess(report['exitObservedNs'], report['binding']['deadlineNs'])
++            self.assertEqual(report['receiptSha256'], hashlib.sha256((root / 'receipt.json').read_bytes()).hexdigest())
++            self.assertEqual(report['artifactSha256'], hashlib.sha256((root / 'synthetic.bin').read_bytes()).hexdigest())
++            self.assertTrue(os.stat(root).st_dev == os.stat(root.parent).st_dev)
++            with self.assertRaises(ProcessLookupError):
++                os.kill(report['binding']['worker']['pid'], 0)
++        self.assertEqual([row['event'] for row in self.ledger()],
++                         ['PREPARED', 'ACQUIRED', 'RELEASED'] * 2)
++
++    def test_relative_root(self):
++        _, lock = self.fixture()
++        self.reject('run-one', lock, 'absolute canonical')
++        self.assertFalse(self.ledger())
++
++    def test_wrong_bound_root(self):
++        root, lock = self.fixture(mutate=lambda data: data.update(root=str(self.case / 'run-other')))
++        self.reject(root, lock, 'wrong root')
++        self.assertFalse(root.exists())
++        self.assertFalse(self.ledger())
++
++    def test_symlink_case_root(self):
++        root, lock = self.fixture()
++        alias = self.case.with_name(self.case.name + '-alias')
++        alias.symlink_to(self.case)
++        self.reject(alias / root.name, alias / lock.name, 'symlink ancestor')
++        self.assertFalse(root.exists())
++
++    def test_preexisting_root(self):
++        root, lock = self.fixture()
++        root.mkdir(mode=0o700)
++        (root / 'sentinel').write_text('unchanged')
++        self.reject(root, lock, 'File exists')
++        self.assertEqual((root / 'sentinel').read_text(), 'unchanged')
++        self.assertFalse(self.ledger())
++
++    def test_reject_review_lock_and_marker_even_on_synthetic_kind(self):
++        scratch = ENTRY.parent.parent
++        actual_review = scratch / 'evidence/source-lock-v1.review-candidate.json'
++        root, lock = self.fixture()
++        lock.write_bytes(actual_review.read_bytes())
++        self.reject(root, lock, 'review or non-synthetic lock refused')
++        root, lock = self.fixture(name='marker', mutate=lambda data: data.update(
++            cloudRebuildCandidate={'status': 'REVIEW_ONLY_BLOCKED_NOT_AN_EXECUTION_LOCK'}))
++        self.reject(root, lock, 'review or non-synthetic lock refused')
++        self.assertFalse(self.ledger())
++
++    def test_reject_duplicate_fields_and_bad_build_policy(self):
++        root, lock = self.fixture()
++        lock.write_bytes(lock.read_bytes().replace(b'"kind":', b'"kind":"fake","kind":'))
++        self.reject(root, lock, 'duplicate JSON field')
++        root, lock = self.fixture(name='jobs', mutate=lambda data: data['policy'].update(jobs=4))
++        self.reject(root, lock, 'wrong root, fixture, action or policy')
++        self.assertFalse(self.ledger())
++
++    def test_wrong_ready_pid(self):
++        root, lock = self.fixture('wrong-pid')
++        self.reject(root, lock, 'READY process identity mismatch')
++        self.assertEqual([row['event'] for row in self.ledger()], ['PREPARED', 'BLOCKED'])
++        self.assertNotIn('permit.json', {p.name for p in root.iterdir()})
++
++    def test_pid_reuse_simulation(self):
++        root, lock = self.fixture('reused-pid')
++        self.reject(root, lock, 'READY process identity mismatch')
++        self.assertEqual(self.ledger()[-1]['data']['terminal'], 'GONE')
++
++    def test_timeout_reaps_worker_and_grandchild(self):
++        root, lock = self.fixture('timeout-tree', action='behavior')
++        self.reject(root, lock, 'worker exit deadline expired')
++        descendant = json.loads((root / 'descendant.json').read_text())['pid']
++        rows = self.ledger()
++        self.assertEqual([row['event'] for row in rows], ['PREPARED', 'ACQUIRED', 'BLOCKED'])
++        self.assertEqual(rows[-1]['data']['terminal'], 'GONE')
++        self.assertTrue(rows[-1]['data']['workerReaped'])
++        self.assertIn(descendant, rows[-1]['data']['descendantsReaped'])
++        self.assertFalse((root / 'observer.json').exists())
++        with self.assertRaises(ProcessLookupError):
++            os.kill(descendant, 0)
++
++    def test_forged_receipt(self):
++        root, lock = self.fixture('forged-receipt')
++        self.reject(root, lock, 'receipt or actual artifact mismatch')
++        self.assertEqual(self.ledger()[-1]['event'], 'BLOCKED')
++        self.assertFalse((root / 'observer.json').exists())
++
++    def test_duplicate_receipt(self):
++        root, lock = self.fixture('duplicate-receipt')
++        self.reject(root, lock, 'worker nonzero')
++        self.assertIn('File exists', (root / 'worker.log').read_text())
++        self.assertEqual(self.ledger()[-1]['event'], 'BLOCKED')
++
++    def test_exit_before_ready(self):
++        root, lock = self.fixture('exit-before-ready')
++        self.reject(root, lock, 'worker exited before READY')
++        self.assertEqual([row['event'] for row in self.ledger()], ['PREPARED', 'BLOCKED'])
++        self.assertFalse((root / 'permit.json').exists())
++
++    def test_exit_after_ready_fails_closed_in_both_observation_orders(self):
++        root, lock = self.fixture('exit-after-ready')
++        result = self.invoke(root, lock)
++        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
++        self.assertRegex(result.stderr, 'worker exited before permit|worker nonzero')
++        self.assertFalse((root / 'observer.json').exists())
++        self.assertNotIn('RELEASED', [row['event'] for row in self.ledger()])
++        self.assertEqual(self.ledger()[-1]['data']['terminal'], 'GONE')
++
++    def test_concurrent_writer(self):
++        root, lock = self.fixture('await-interruption')
++        argv, proc = self.spawn(root, lock)
++        try:
++            self.wait_path(root / 'permit.json', proc)
++            second_root, second_lock = self.fixture(name='second')
++            self.reject(second_root, second_lock, 'another writer')
++            self.assertFalse(second_root.exists())
++        finally:
++            self.assertEqual(self.finish(argv, proc), 1)
++        self.assertEqual([row['event'] for row in self.ledger()], ['PREPARED', 'ACQUIRED', 'BLOCKED'])
++
++    def test_interrupted_handoff_locks_next_action(self):
++        root, lock = self.fixture('await-interruption')
++        argv, proc = self.spawn(root, lock)
++        try:
++            self.wait_path(root / 'permit.json', proc)
++            worker = json.loads((root / 'ready.json').read_text())['worker']['pid']
++            proc.kill()
++        finally:
++            self.assertEqual(self.finish(argv, proc), -signal.SIGKILL)
++        _, exit_status = os.waitpid(worker, 0)
++        self.assertEqual(os.waitstatus_to_exitcode(exit_status), -signal.SIGKILL)
++        next_root, next_lock = self.fixture(name='next')
++        self.reject(next_root, next_lock, 'previous handoff is not released')
++        self.assertFalse(next_root.exists())
++        self.assertEqual([row['event'] for row in self.ledger()], ['PREPARED', 'ACQUIRED'])
++
++    def test_predecessor_receipt_tamper(self):
++        root, lock = self.fixture()
++        result = self.invoke(root, lock)
++        self.assertEqual(result.returncode, 0, result.stderr)
++        receipt = root / 'receipt.json'
++        receipt.write_bytes(receipt.read_bytes().replace(b'synthetic.bin', b'fake.bin'))
++        next_root, next_lock = self.fixture(name='next')
++        self.reject(next_root, next_lock, 'previous RELEASED evidence does not match')
++        self.assertEqual([row['event'] for row in self.ledger()], ['PREPARED', 'ACQUIRED', 'RELEASED'])
++
++    def test_truncated_ledger(self):
++        root, lock = self.fixture()
++        (self.case / 'ledger.jsonl').write_text('{"event":"ACQUIRED"')
++        self.reject(root, lock, 'incomplete ledger')
++        self.assertFalse(root.exists())
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)
