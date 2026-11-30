@@ -1,0 +1,17 @@
+startup checkout HEAD / status
+def94cbe363c06415ce07a0daa7307db8ea257d3
+ba797cfb109d8af8ca21e4dcf99cfc0d501d05bf
+## work
+isolated A03 helper candidate HEAD / tree / staged path / patch
+515dc04a7853a4a48cab268049fb7aacf475e965
+867baa2c5226122950e188c8392690231e1e0756
+5b3d3179a56003ca3aa67a72cd37110ab8723440
+M	build_assets/mpv_seek_completion/materialize_and_build.py
+21f2fdecf46e312fbfd87750b922281f93fce0602999f3783d45f4d642659531  -
+515dc04a7853a4a48cab268049fb7aacf475e965	refs/pull/40/head
+isolated SMB patch base / test-only path
+515dc04a7853a4a48cab268049fb7aacf475e965
+867baa2c5226122950e188c8392690231e1e0756
+M	github/mpv-android/app/src/test/java/is/xyz/mpv/smb/SmbNativeSafetyWiringTest.kt
+72385e3da8a5ba824d1fe1edc0c0f77f25fce410
+72385e3da8a5ba824d1fe1edc0c0f77f25fce410

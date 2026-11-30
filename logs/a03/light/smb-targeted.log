@@ -1,0 +1,209 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-java-home -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDefaultQaBuild UP-TO-DATE
+> Task :app:dataBindingMergeDependencyArtifactsDefaultQa
+> Task :app:generateDefaultQaResources
+> Task :app:packageDefaultQaResources
+> Task :app:processDefaultQaNavigationResources
+> Task :app:parseDefaultQaLocalResources
+> Task :app:generateDefaultQaBuildConfig
+> Task :app:mergeDefaultQaResources
+> Task :app:generateDefaultQaRFile
+> Task :app:dataBindingGenBaseClassesDefaultQa
+> Task :app:javaPreCompileDefaultQa
+> Task :app:checkDefaultQaAarMetadata
+> Task :app:mapDefaultQaSourceSetPaths
+> Task :app:compileDefaultQaNavigationResources
+> Task :app:createDefaultQaCompatibleScreenManifests
+> Task :app:extractDeepLinksDefaultQa
+> Task :app:processDefaultQaMainManifest
+> Task :app:processDefaultQaManifest
+> Task :app:processDefaultQaManifestForPackage
+> Task :app:processDefaultQaResources
+> Task :app:preDefaultQaUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDefaultQaUnitTest
+> Task :app:generateDefaultQaAssets UP-TO-DATE
+> Task :app:mergeDefaultQaAssets
+> Task :app:packageDefaultQaUnitTestForUnitTest
+> Task :app:processDefaultQaUnitTestManifest
+> Task :app:generateDefaultQaUnitTestConfig
+> Task :app:compileDefaultQaKotlin
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BackgroundPlaybackService.kt:12:8 'class MediaSessionCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BackgroundPlaybackService.kt:21:8 'class NotificationCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BackgroundPlaybackService.kt:97:21 'constructor(): NotificationCompat.MediaStyle' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BackgroundPlaybackService.kt:197:44 'class Token : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt:5:8 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt:215:30 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt:215:48 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt:234:22 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/BaseMPVView.kt:234:40 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/FilePickerActivity.kt:12:8 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/FilePickerActivity.kt:103:15 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/FilePickerActivity.kt:103:33 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/FilePickerActivity.kt:110:15 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/FilePickerActivity.kt:110:33 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/FilePickerActivity.kt:212:27 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/FilePickerActivity.kt:212:45 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:81:8 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:82:8 'class MediaSessionCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:83:8 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:106:8 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:107:8 'class AudioFocusRequestCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:108:8 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:213:36 'class AudioFocusRequestCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:218:31 'class MediaSessionCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:929:13 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1174:21 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1221:21 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1289:21 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1352:21 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:1445:21 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2381:18 'class AudioFocusRequestCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2381:42 'constructor(p0: Int): AudioFocusRequestCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2381:50 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2382:37 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2382:59 'constructor(): AudioAttributesCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2384:26 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2385:32 'class AudioAttributesCompat : Any, VersionedParcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:2393:19 'class AudioManagerCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:3419:9 'fun enterPictureInPictureMode(): Unit' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:3440:25 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:3510:21 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:3520:21 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:3940:9 'fun startActivityForResult(p0: Intent, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4131:68 'class Callback : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4150:35 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4152:35 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4156:56 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4160:37 'class MediaSessionCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4166:23 'constructor(p0: Context, p1: String): MediaSessionCompat' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4251:22 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4252:22 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4253:25 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4291:17 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVActivity.kt:4293:17 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt:6:8 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt:24:33 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt:24:51 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MPVView.kt:146:38 'static field ACTION_MULTIPLE: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MainScreenFragment.kt:13:8 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MainScreenFragment.kt:163:15 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MainScreenFragment.kt:163:33 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MainScreenFragment.kt:174:15 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/MainScreenFragment.kt:174:33 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/SliderPickerDialog.kt:11:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/SmbConfigActivity.kt:4:8 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/SmbConfigActivity.kt:74:25 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/SmbConfigActivity.kt:74:43 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/SmbConfigActivity.kt:209:25 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/SmbConfigActivity.kt:209:43 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/TouchGestures.kt:76:13 Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/TouchGestures.kt:79:13 Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:15:8 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:16:8 'class MediaSessionCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:17:8 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:166:17 'val externalMediaDirs: Array<(out) File!>!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:393:44 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:393:64 'constructor(): MediaMetadataCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:394:44 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:394:64 'constructor(): PlaybackStateCompat.Builder' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:396:64 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:399:25 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:402:31 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:406:25 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:407:25 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:409:21 'class MediaMetadataCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:416:43 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:418:50 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:419:31 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:420:26 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:421:25 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:423:27 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:424:21 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:425:21 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:426:21 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:428:38 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:431:38 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:432:25 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:433:25 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:443:28 'class MediaSessionCompat : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/Utils.kt:447:40 'class PlaybackStateCompat : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/data/KeystoreCrypto.kt:45:26 The corresponding parameter in the supertype 'Encryptor' is named 'cipherBase64'. This may cause problems when calling this function with named arguments.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/diagnostics/DiagnosticsHudController.kt:6:8 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/diagnostics/DiagnosticsHudController.kt:110:21 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/diagnostics/DiagnosticsHudController.kt:110:39 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/home/DrawerEntry.kt:20:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/player/DecodeModePanel.kt:5:8 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/player/DecodeModePanel.kt:27:21 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/player/DecodeModePanel.kt:27:39 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/player/PlaybackIntentController.kt:7:22 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/settings/DecodeMode.kt:12:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextEditorActivity.kt:69:24 'val lastCustomNonConfigurationInstance: Any?' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/main/java/is/xyz/mpv/text/TextEditorActivity.kt:94:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+
+> Task :app:compileDefaultQaJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:bundleDefaultQaClassesToRuntimeJar
+> Task :app:bundleDefaultQaClassesToCompileJar
+> Task :app:processDefaultQaJavaRes
+
+> Task :app:compileDefaultQaUnitTestKotlin
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/browser/BrowserPlaybackIntentFactoryTest.kt:41:20 'fun <T : Parcelable!> getParcelableArrayListExtra(p0: String!): ArrayList<T!>?' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/browser/BrowserPlaybackIntentFactoryTest.kt:71:35 'fun <T : Parcelable!> getParcelableArrayListExtra(p0: String!): ArrayList<T!>?' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlaybackResumePolicyTest.kt:40:9 Name contains character(s) that can cause problems on Windows: %
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt:592:36 The corresponding parameter in the supertype 'Host' is named 'paused'. This may cause problems when calling this function with named arguments.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt:657:60 'class PreferenceManager : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/player/PlayerControlTouchRoutingTest.kt:657:78 'static fun getDefaultSharedPreferences(p0: Context!): SharedPreferences!' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/text/TextEditorSaveWarningTest.kt:47:28 'fun setLastNonConfigurationInstance(p0: Any!): Unit' is deprecated. Deprecated in Java.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePinchZoomZeroSideEffectTest.kt:316:32 The corresponding parameter in the supertype 'Host' is named 'paused'. This may cause problems when calling this function with named arguments.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelinePinchZoomZeroSideEffectTest.kt:355:32 The corresponding parameter in the supertype 'Host' is named 'paused'. This may cause problems when calling this function with named arguments.
+w: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/app/src/test/java/is/xyz/mpv/timeline/TimelineStripViewZoomHotPathTest.kt:673:32 The corresponding parameter in the supertype 'Host' is named 'paused'. This may cause problems when calling this function with named arguments.
+
+> Task :app:compileDefaultQaUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDefaultQaUnitTestJavaRes
+
+> Task :app:testDefaultQaUnitTest
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-java-home -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts
+
+[Incubating] Problems report is available at: file:///workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/smb-checkout/github/mpv-android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 20s
+32 actionable tasks: 32 executed

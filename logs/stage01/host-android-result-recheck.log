@@ -1,0 +1,4 @@
+stage01/Candidate/gradle-build/app/outputs/apk/default/debug/app-default-universal-debug.apk 44908686 f16ba5da31b134fe64805854ea69fe0f401a914882c3b934900232e7f0fa28c6 bef2900391a2d888fc285dc1bc96aa30f4a585c5d9082048a662feb84fdd575b
+stage01/Candidate/gradle-build/app/outputs/apk/default/debug/app-default-x86_64-debug.apk 44908678 a1f41f89001e03b42cb78d8f959835f2e9044accd88c4771a1928bec5362a56b bef2900391a2d888fc285dc1bc96aa30f4a585c5d9082048a662feb84fdd575b
+{'reports': 185, 'exitCode': 1, 'passed': 1349, 'tests': 1350, 'failures': 1, 'errors': 0, 'skipped': 0}
+Receipt recheck exit codes: [0, 0]

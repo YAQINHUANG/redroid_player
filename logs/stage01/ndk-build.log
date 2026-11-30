@@ -1,0 +1,846 @@
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+Android NDK: WARNING:/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source/Android.mk:player: non-system libraries in linker flags: -latomic    
+Android NDK:     This is likely to result in incorrect builds. Try using LOCAL_STATIC_LIBRARIES    
+Android NDK:     or LOCAL_SHARED_LIBRARIES instead to list the library dependencies of the    
+Android NDK:     current module    
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libswresample.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libavdevice.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libc++_shared.so:
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libavcodec.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libavformat.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libavfilter.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libdrm.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libdrm_intel.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libavutil.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libigdgmm.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libmpv.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ArchiveExports.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= log.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= jni_utils.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= render.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= event.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= property.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= smb_error_mapping.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= thumbnail.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= smb_root_path_guard.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= smb_trash_delete.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= thumbnail_headless.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_smb_io.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= smb_text_codec.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_sha256.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= smb_stream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_transaction.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_volume_transaction.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= smb_text_file.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= smb_directory_handle_guard.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_recovery_marker.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= main.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_7zip_guids.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libswscale.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libva.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Prebuilt       : libva-drm.so <= /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/source/github/mpv-android/buildscripts/prefix/x86_64/lib/
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= CRC.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_extract.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= CrcReg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= DynLimBuf.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzFindPrepare.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= IntToString.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Md5Reg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MyMap.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MyVector.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MyWindows.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MyString.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= NewHandler.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MyXml.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Sha1Prepare.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_7zip_create.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Sha256Prepare.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Sha1Reg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Sha512Prepare.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Sha3Reg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Sha256Reg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Sha512Reg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= StringConvert.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= StringToInt.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= UTFConvert.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Xxh64Reg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= XzCrc64Init.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Wildcard.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= XzCrc64Reg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= FileIO.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= FileDir.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= FileFind.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= PropVariantConv.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= FileName.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= PropVariant.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Synchronization.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= PropVariantUtils.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= System.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= CWrappers.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= TimeUtils.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= FilePathAutoRename.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= CreateCoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= FileStreams.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= InBuffer.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= InOutTempBuffer.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LockedStream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LimitedStreams.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MemBlocks.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= FilterCoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MethodId.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= OffsetStream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MethodProps.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MultiOutStream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= OutBuffer.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ProgressMt.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ProgressUtils.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= PropId.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= OutMemStream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= StreamBinder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= StreamUtils.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= StreamObjects.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= VirtThread.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= UniqBlocks.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BZip2Crc.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BZip2Register.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BZip2Decoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BZip2Encoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Bcj2Register.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BcjCoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Bcj2Coder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : player <= archive_7zip_bridge.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BcjRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BitlDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ByteSwap.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BranchRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= BranchMisc.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= CopyRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Deflate64Register.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= CopyCoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= CodecExports.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= DeflateRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= DeltaFilter.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ImplodeHuffmanDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzOutWindow.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= DeflateDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ImplodeDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Lzma2Decoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzhDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= DeflateEncoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Lzma2Register.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Lzma2Encoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzfseDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzmaEncoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzmaDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzmaRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= PpmdDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= PpmdEncoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= PpmdRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzmsDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= LzxDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= QuantumDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= PpmdZip.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Rar1Decoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Rar3Vm.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= RarCodecsRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Rar2Decoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ShrinkDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= XzDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Rar3Decoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Rar5Decoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= XpressDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= XzEncoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZlibEncoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZlibDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zAesRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= HmacSha1.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZstdDecoder.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MyAesReg.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= HmacSha256.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zAes.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MyAes.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Pbkdf2HmacSha1.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= RandGen.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Rar20Crypto.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= WzAes.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Rar5Aes.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= RarAes.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipCrypto.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= DummyOutStream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= FindSignature.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipStrong.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= InStreamWithCRC.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= HandlerOut.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ItemNameUtils.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= MultiStream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= OutStreamWithCRC.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= OutStreamWithSha1.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zCompressionMode.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ParseProperties.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= CoderMixer2.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zDecode.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zFolderInStream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zExtract.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zHeader.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zEncode.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zProperties.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zHandler.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zSpecStream.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= StdAfx.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= 7zIn.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipHandlerOut.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipAddCommon.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipOut.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipItem.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipHandler.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipRegister.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipIn.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= StdAfx.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= ZipUpdate.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zAlloc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zBuf.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zBuf2.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zCrc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zCrcOpt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= RarHandler.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zFile.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zArcIn.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zStream.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= 7zDec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Alloc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Aes.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Bcj2.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= AesOpt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Bcj2Enc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Bra.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= BraIA64.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Bra86.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= CpuArch.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= BwtSort.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Blake2s.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Delta.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= DllSecur.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_extract <= Rar5Handler.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= HuffEnc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= LzFindOpt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Lzma2Dec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= LzFindMt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Lzma86Dec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Lzma2DecMt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Lzma86Enc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Lzma2Enc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= LzmaLib.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= LzFind.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= MtCoder.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Md5.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= MtDec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Ppmd7Dec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Ppmd7.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Ppmd7Enc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= LzmaDec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Ppmd7aDec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Ppmd8Dec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Ppmd8Enc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= LzmaEnc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Ppmd8.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Sha1.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Sha256.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Sha1Opt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Sha3.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Sha512.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Sort.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Sha256Opt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Threads.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Xz.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= XzCrc64.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= XzCrc64Opt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Xxh64.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= SwapBytes.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= Sha512Opt.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= XzIn.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= XzEnc.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= XzDec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile        : sevenzip_extract <= ZstdDec.c
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libswresample.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libswresample.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_create <= 7zHandlerOut.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libva.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libva.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libva-drm.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libva-drm.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libswscale.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libswscale.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libavdevice.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libavdevice.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libavfilter.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libavfilter.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libavformat.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libavformat.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libavutil.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libavutil.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libdrm.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libdrm.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libavcodec.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libavcodec.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libdrm_intel.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libdrm_intel.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libigdgmm.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libigdgmm.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libmpv.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libmpv.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] StaticLibrary  : libsevenzip_extract.a
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_create <= 7zOut.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Compile++      : sevenzip_create <= 7zUpdate.cpp
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] StaticLibrary  : libsevenzip_create.a
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] SharedLibrary  : libplayer.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+make: Entering directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'
+[x86_64] Install        : libplayer.so => /workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-libs/x86_64/libplayer.so
+make: Leaving directory '/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/stage01/Candidate/jni-source'

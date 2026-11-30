@@ -1,0 +1,46 @@
+test_parent_kill_with_live_worker_and_grandchild (__main__.V2Boundaries.test_parent_kill_with_live_worker_and_grandchild) ... FAIL
+test_resource_observation_scope (__main__.V2Boundaries.test_resource_observation_scope) ... ERROR
+test_slow_acquired_fsync (__main__.V2Boundaries.test_slow_acquired_fsync) ... FAIL
+test_slow_permit_staging_fsync (__main__.V2Boundaries.test_slow_permit_staging_fsync) ... FAIL
+
+======================================================================
+ERROR: test_resource_observation_scope (__main__.V2Boundaries.test_resource_observation_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-v2-LDIlDTrT/evidence/test_v2_regressions.py", line 177, in test_resource_observation_scope
+    observed = resources['memoryObservation']
+               ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'memoryObservation'
+
+======================================================================
+FAIL: test_parent_kill_with_live_worker_and_grandchild (__main__.V2Boundaries.test_parent_kill_with_live_worker_and_grandchild)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-v2-LDIlDTrT/evidence/test_v2_regressions.py", line 135, in test_parent_kill_with_live_worker_and_grandchild
+    self.assertIn('another writer holds this fixture lease', blocked.stderr)
+AssertionError: 'another writer holds this fixture lease' not found in 'REFUSED: previous handoff is not released\n'
+
+======================================================================
+FAIL: test_slow_acquired_fsync (__main__.V2Boundaries.test_slow_acquired_fsync)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-v2-LDIlDTrT/evidence/test_v2_regressions.py", line 105, in test_slow_acquired_fsync
+    self.slow_case('acquired', 'permit deadline expired after ACQUIRED sync')
+  File "/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-v2-LDIlDTrT/evidence/test_v2_regressions.py", line 96, in slow_case
+    self.assertFalse((root / 'permit.json').exists(), 'permit was published after the deadline')
+AssertionError: True is not false : permit was published after the deadline
+
+======================================================================
+FAIL: test_slow_permit_staging_fsync (__main__.V2Boundaries.test_slow_permit_staging_fsync)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-v2-LDIlDTrT/evidence/test_v2_regressions.py", line 108, in test_slow_permit_staging_fsync
+    self.slow_case('publish', 'permit deadline expired before publication')
+  File "/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-v2-LDIlDTrT/evidence/test_v2_regressions.py", line 96, in slow_case
+    self.assertFalse((root / 'permit.json').exists(), 'permit was published after the deadline')
+AssertionError: True is not false : permit was published after the deadline
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.451s
+
+FAILED (failures=3, errors=1)

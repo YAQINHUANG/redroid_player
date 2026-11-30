@@ -1,0 +1,46 @@
+HOST_WORK /workspace/scratch/m01-archive-kqkYtw/tmp/data/v19-archive-host.4j5KHO
+FORMAT_INPUT fixture=M01-ZIP path=fixtures/native.z01 bytes=65536 sha256=3813e83a2b27aee4e365c92a8f3a11ee646d72f0f14788b983e0982a110b2d38
+FORMAT_INPUT fixture=M01-ZIP path=fixtures/native.z02 bytes=65536 sha256=d467f15fe070d8d130fbbe620e88bf07ac0b511717c2a74a7566ed03207b46a9
+FORMAT_INPUT fixture=M01-ZIP path=fixtures/native.zip bytes=16534 sha256=992986c3d4b0eff539bd9567e0f59690cec620394151534323843ad0e6030cfb
+FORMAT_INPUT fixture=M01-ZIP path=fixtures/binary.bin bytes=147456 sha256=07a10d56b4a3107b034a7b86badc9bad4c1242cfa2f985cd947c1519e0f3e0f4
+EXTRACTION_CHECK phase=M01-ZIP expected=0 actual=0
+M01_PREFLIGHT id=M01-ZIP selected=1 code=0
+FORMAT_INPUT fixture=M01-ZIP path=fixtures/native.z01 bytes=65536 sha256=3813e83a2b27aee4e365c92a8f3a11ee646d72f0f14788b983e0982a110b2d38
+FORMAT_INPUT fixture=M01-ZIP path=fixtures/native.z02 bytes=65536 sha256=d467f15fe070d8d130fbbe620e88bf07ac0b511717c2a74a7566ed03207b46a9
+FORMAT_INPUT fixture=M01-ZIP path=fixtures/native.zip bytes=16534 sha256=992986c3d4b0eff539bd9567e0f59690cec620394151534323843ad0e6030cfb
+FORMAT_INPUT fixture=M01-ZIP path=fixtures/binary.bin bytes=147456 sha256=07a10d56b4a3107b034a7b86badc9bad4c1242cfa2f985cd947c1519e0f3e0f4
+FORMAT_INSPECT source=media/native.zip code=0 entries=1 volumes=3
+FORMAT_RESULT fixture=M01-ZIP kind=positive code=0 expected=0 committed_items=1 committed_bytes=147456 residuals=0
+M01_CHECKSUM id=M01-ZIP path=binary.bin bytes=147456 sha256=07a10d56b4a3107b034a7b86badc9bad4c1242cfa2f985cd947c1519e0f3e0f4 crc32=01b98cf9
+M01_CASE id=M01-ZIP status=PASS
+EXTRACTION_CHECK phase=fixture_creator expected=0 actual=0
+M01_7Z_VOLUME path=media/fixture.7z.001 bytes=8192 sha256=cf7b0c5233006001919dba517d65e143b8259033390362788bef64ac544cdd47
+M01_7Z_VOLUME path=media/fixture.7z.002 bytes=8192 sha256=20d710b9443f23801450980438e9177e80d25049899a14aab68ce11d0bd1edc6
+M01_7Z_VOLUME path=media/fixture.7z.003 bytes=8192 sha256=1136c3a1b4d8431608272f65f619837ddf63d09e231d277aaba67de9db89ef4b
+M01_7Z_VOLUME path=media/fixture.7z.004 bytes=8192 sha256=0d8381631fb5a4e9c3050af91855ff5b3f99f9496a9d0c7e83d99bd783d6e7c0
+M01_7Z_VOLUME path=media/fixture.7z.005 bytes=314 sha256=c253524594ebdf2cd96bbb5ca7bd565dc1e22d0f94727e80e262f2cae96587ee
+EXTRACTION_CHECK phase=M01-7Z expected=0 actual=0
+M01_PREFLIGHT id=M01-7Z selected=2 code=0
+EXTRACTION_CHECK phase=M01-7Z expected=0 actual=0
+EXTRACTION_RESULT code=0 committed_items=5 committed_bytes=32773 residuals=0
+EXTRACTION_AFTER_FILE path=media/archive.zip size=109
+EXTRACTION_AFTER_FILE path=media/fixture.7z.001 size=8192
+EXTRACTION_AFTER_FILE path=media/fixture.7z.002 size=8192
+EXTRACTION_AFTER_FILE path=media/fixture.7z.003 size=8192
+EXTRACTION_AFTER_FILE path=media/fixture.7z.004 size=8192
+EXTRACTION_AFTER_FILE path=media/fixture.7z.005 size=314
+EXTRACTION_AFTER_FILE path=output/empty.txt size=0
+EXTRACTION_AFTER_FILE path=output/note.txt size=5
+EXTRACTION_AFTER_FILE path=output/stranger.txt size=3
+EXTRACTION_AFTER_FILE path=output/中文/数据.bin size=32768
+EXTRACTION_AFTER_FILE path=source/input-2 size=0
+EXTRACTION_AFTER_FILE path=source/input-3 size=5
+EXTRACTION_AFTER_FILE path=source/input-4 size=32768
+EXTRACTION_CHECK phase=extract expected=0 actual=0
+M01_CHECKSUM id=M01-7Z path=empty.txt bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 crc32=00000000
+M01_CHECKSUM id=M01-7Z path=note.txt bytes=5 sha256=776f0243a84335f0da246665d29d7249c85fdf416e852d31e4c2ac1726f97465 crc32=d9a19dcb
+M01_CHECKSUM id=M01-7Z path=中文/数据.bin bytes=32768 sha256=37f5a4b99b7f5c29a404900f58c7b6903bb64aada5b9758274ddff1b7461355a crc32=112ff3d2
+M01_CASE id=M01-7Z status=PASS
+M01_MATRIX expected=2 passed=2
+HOST_PASS archive_inspect
+HOST_EVIDENCE work=/workspace/scratch/m01-archive-kqkYtw/tmp/data/v19-archive-host.4j5KHO exit=0

@@ -1,0 +1,32 @@
+test_concurrent_writer (__main__.GateTest.test_concurrent_writer) ... ok
+test_duplicate_receipt (__main__.GateTest.test_duplicate_receipt) ... ok
+test_exit_before_permit (__main__.GateTest.test_exit_before_permit) ... FAIL
+test_forged_receipt (__main__.GateTest.test_forged_receipt) ... ok
+test_interrupted_handoff_locks_next_action (__main__.GateTest.test_interrupted_handoff_locks_next_action) ... ok
+test_pid_reuse_simulation (__main__.GateTest.test_pid_reuse_simulation) ... ok
+test_positive_and_predecessor (__main__.GateTest.test_positive_and_predecessor) ... ok
+test_predecessor_receipt_tamper (__main__.GateTest.test_predecessor_receipt_tamper) ... ok
+test_preexisting_root (__main__.GateTest.test_preexisting_root) ... ok
+test_reject_duplicate_fields_and_bad_build_policy (__main__.GateTest.test_reject_duplicate_fields_and_bad_build_policy) ... ok
+test_reject_review_lock_and_marker_even_on_synthetic_kind (__main__.GateTest.test_reject_review_lock_and_marker_even_on_synthetic_kind) ... ok
+test_relative_root (__main__.GateTest.test_relative_root) ... ok
+test_symlink_case_root (__main__.GateTest.test_symlink_case_root) ... ok
+test_timeout_reaps_worker_and_grandchild (__main__.GateTest.test_timeout_reaps_worker_and_grandchild) ... ok
+test_truncated_ledger (__main__.GateTest.test_truncated_ledger) ... ok
+test_wrong_bound_root (__main__.GateTest.test_wrong_bound_root) ... ok
+test_wrong_ready_pid (__main__.GateTest.test_wrong_ready_pid) ... ok
+
+======================================================================
+FAIL: test_exit_before_permit (__main__.GateTest.test_exit_before_permit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/gate/test_linux_gate.py", line 200, in test_exit_before_permit
+    self.reject(root, lock, 'worker exited before')
+  File "/workspace/scratch/a03-cloud-rebuild-AJ8SfNgr/a03-linux-light-GnjseJdO/gate/test_linux_gate.py", line 91, in reject
+    self.assertIn(message, result.stderr)
+AssertionError: 'worker exited before' not found in 'REFUSED: worker nonzero or changed exit identity\n'
+
+----------------------------------------------------------------------
+Ran 17 tests in 4.412s
+
+FAILED (failures=1)

@@ -1,0 +1,6 @@
+[Candidate] ndk-build
+[Candidate] generate-test-keystore
+[Candidate] test-certificate
+[Candidate] gradle-assemble
+[Candidate] inspect-universal
+[Candidate] inspect-one_of_many

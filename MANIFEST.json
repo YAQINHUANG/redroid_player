@@ -1,0 +1,557 @@
+{
+  "archive": "Player paused artifact archive",
+  "source": "Draft #40 with distinct Stage 1 build snapshot",
+  "buildSource": {
+    "head": "9204d73c522a17247f032b984df09ad7eae96f94",
+    "tree": "5b3d3179a56003ca3aa67a72cd37110ab8723440"
+  },
+  "draft40Source": {
+    "head": "515dc04a7853a4a48cab268049fb7aacf475e965",
+    "tree": "867baa2c5226122950e188c8392690231e1e0756"
+  },
+  "sourceNotes": [
+    "APK receipts bind the Stage 1 build source.",
+    "A03 synthetic logs use Draft #40 as project context, with standalone harness sources.",
+    "The MP4 is byte-identical to the asset in Draft #40."
+  ],
+  "scopeExcluded": [
+    "Signing keystores and signing setup logs",
+    "Authentication or transport setup logs and credentials",
+    "Caches, third-party fixtures, historical repository APKs and evidence bundles",
+    "M01 generated archive fixture files, kept in the task scratch"
+  ],
+  "case": "Administrative one-time private archive",
+  "limits": {
+    "formalA03CoreRun": "unavailable",
+    "liveDeviceOrNasRun": "unavailable",
+    "maxFileBytes": 47185920,
+    "chunkedFiles": 0
+  },
+  "summary": {
+    "counts": {
+      "apk": 2,
+      "media": 1,
+      "log": 43
+    },
+    "bytes": {
+      "apk": 89817364,
+      "media": 269642,
+      "log": 668914
+    },
+    "totalCount": 46,
+    "totalBytes": 90755920
+  },
+  "artifacts": [
+    {
+      "path": "apk/app-default-x86_64-debug.apk",
+      "originalFilename": "app-default-x86_64-debug.apk",
+      "type": "apk",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Private Stage 1 Debug APK, no A03 capability evidence",
+      "originalBytes": 44908678,
+      "originalSha256": "a1f41f89001e03b42cb78d8f959835f2e9044accd88c4771a1928bec5362a56b",
+      "representation": "BYTE_EXACT",
+      "zipMembersChecked": 1192,
+      "nestedGzipMembersChecked": 3
+    },
+    {
+      "path": "apk/app-default-universal-debug.apk",
+      "originalFilename": "app-default-universal-debug.apk",
+      "type": "apk",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Private Stage 1 Debug APK, no A03 capability evidence",
+      "originalBytes": 44908686,
+      "originalSha256": "f16ba5da31b134fe64805854ea69fe0f401a914882c3b934900232e7f0fa28c6",
+      "representation": "BYTE_EXACT",
+      "zipMembersChecked": 1192,
+      "nestedGzipMembersChecked": 3
+    },
+    {
+      "path": "media/sample_720p_h264.mp4",
+      "originalFilename": "sample_720p_h264.mp4",
+      "type": "media",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Original repository test asset, H.264 1280x720, 5 seconds",
+      "originalBytes": 269642,
+      "originalSha256": "b2b60fce71af645c5f2ea70dcedf2d82f73477f0066d5c2b99252599208abf30",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/gradle-assemble.log",
+      "originalFilename": "gradle-assemble.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug production build",
+      "originalBytes": 31824,
+      "originalSha256": "9ed8c83fb67b279932d6a48140c9d4f219d7e31812efd843fad85b486f2d33bd",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/ndk-build.log",
+      "originalFilename": "ndk-build.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug production build",
+      "originalBytes": 76386,
+      "originalSha256": "248f9114d957ceabb6678197b7102e1ca0ffc940108c291c07d2b620b4451de0",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/sources.log",
+      "originalFilename": "sources.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug build and package verification",
+      "originalBytes": 5541,
+      "originalSha256": "4dcbf66292aeb666d2a883d095de14e8a04270b1a7fd7d7090f99dc430affebe",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/vaapi.log",
+      "originalFilename": "vaapi.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug build and package verification",
+      "originalBytes": 30984,
+      "originalSha256": "7ebaa4945cd138343422cd5a7f08b2f676d1ae103cca6864afdaa791b262963e",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/native-mpv.log",
+      "originalFilename": "native-mpv.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug build and package verification",
+      "originalBytes": 357580,
+      "originalSha256": "13631d429efdfa4a1fbfb39d545876bb1031535d54ea400a736cdf356bebab1f",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/package-Candidate.log",
+      "originalFilename": "package-Candidate.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug build and package verification",
+      "originalBytes": 176,
+      "originalSha256": "66d27f20410b387695b4166c0b409045518614b4d5678c8f189636bc72371db0",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/mpv-patch-check.log",
+      "originalFilename": "mpv-patch-check.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug build and package verification",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/mpv-patch.log",
+      "originalFilename": "mpv-patch.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug build and package verification",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/check-Candidate-app-default-x86_64-debug.log",
+      "originalFilename": "check-Candidate-app-default-x86_64-debug.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug build and package verification",
+      "originalBytes": 8348,
+      "originalSha256": "b5228ee542e402fd9631834681bb644a00b9f44bc57d27255dcca1628477ca6b",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/check-Candidate-app-default-universal-debug.log",
+      "originalFilename": "check-Candidate-app-default-universal-debug.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug build and package verification",
+      "originalBytes": 8263,
+      "originalSha256": "1ff4ef90a28ebf83f7492e4144e1221383a1265dbc59c28ec73d17489c40dab4",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/inspect-one_of_many.log",
+      "originalFilename": "inspect-one_of_many.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug APK inspection",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/inspect-universal.log",
+      "originalFilename": "inspect-universal.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Stage 1 Debug APK inspection",
+      "originalBytes": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/host-stage01-candidate.log",
+      "originalFilename": "stage01-candidate.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Cloud build or local verification, initial and follow-up results",
+      "originalBytes": 5862,
+      "originalSha256": "f25633022bfb1dd9ab5cb1cea7173b49ace837633f06becc6fe5dc33b3a3bf64",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/host-stage01-apk-tests.log",
+      "originalFilename": "stage01-apk-tests.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Cloud build or local verification, initial and follow-up results",
+      "originalBytes": 113,
+      "originalSha256": "90bc7491ee87a778cc6da7f6867f5aa4c4aedb111ca546deb4401319d8b96038",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/host-android-result-recheck.log",
+      "originalFilename": "android-result-recheck.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Cloud build or local verification, initial and follow-up results",
+      "originalBytes": 601,
+      "originalSha256": "4695be3f9850397b5daff8f8963cfd66d522bf6cb06ca4251b2bfa5d9c499dd0",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/host-android-unit.log",
+      "originalFilename": "android-unit.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Cloud build or local verification, initial and follow-up results",
+      "originalBytes": 2213,
+      "originalSha256": "41b933f89ca248aaf884834f4559ccae379498fc9845e2d131e421a1aaf0b148",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/host-android-unit-proxy.log",
+      "originalFilename": "android-unit-proxy.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Cloud build or local verification, initial and follow-up results",
+      "originalBytes": 35120,
+      "originalSha256": "87c3747ab8bb479e49104ac9e6b9eba8b36d10cd132915092c484f6a1ba493cc",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/host-installed-sdk-recheck.log",
+      "originalFilename": "installed-sdk-recheck.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Cloud build or local verification, initial and follow-up results",
+      "originalBytes": 80,
+      "originalSha256": "4a5f58701c3a82fc0f20a57e9e7992a7740f8ded4ffe4ae5e313cbd76e902b21",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/stage01/host-sdk-official-comparison.log",
+      "originalFilename": "sdk-official-comparison.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Cloud build or local verification, initial and follow-up results",
+      "originalBytes": 304,
+      "originalSha256": "89436372b8135c16e29e4173491dfba2362de9999932718033587419a7abf4a5",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/preflight/core-inspect.log",
+      "originalFilename": "core-inspect.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Source or readiness check, no formal A03 Core run",
+      "originalBytes": 130,
+      "originalSha256": "387bc7eab0e715b5e9acb906db425132170dbb2ca0420443964ebea4844783e6",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/preflight/core-build-plan.log",
+      "originalFilename": "core-build-plan.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Source or readiness check, no formal A03 Core run",
+      "originalBytes": 130,
+      "originalSha256": "387bc7eab0e715b5e9acb906db425132170dbb2ca0420443964ebea4844783e6",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/preflight/core-input-audit.log",
+      "originalFilename": "core-input-audit.log",
+      "type": "log",
+      "sourceHead": "9204d73c522a17247f032b984df09ad7eae96f94",
+      "sourceTree": "5b3d3179a56003ca3aa67a72cd37110ab8723440",
+      "role": "Source or readiness check, no formal A03 Core run",
+      "originalBytes": 1475,
+      "originalSha256": "26b8dab68c5097f655cee49af88f42f75849ef2e4b24580fe2ecb710e6c57a50",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/light/a03-input-evidence.log",
+      "originalFilename": "a03-input-evidence.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Local candidate evidence, synthetic except the SMB source-wiring JVM check",
+      "originalBytes": 774,
+      "originalSha256": "6f25bff6952a3eb0adf250ecb904d31b22fa5e7f6dcf0ff842a26ef678ede4bd",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/light/final-source-independence.log",
+      "originalFilename": "final-source-independence.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Local candidate evidence, synthetic except the SMB source-wiring JVM check",
+      "originalBytes": 783,
+      "originalSha256": "104fdb66b8ceb51ce5d7f672545c2eaa1aa0e2055787cba31ea5e0ed03277fa5",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/light/linux-gate-fixtures.log",
+      "originalFilename": "linux-gate-fixtures.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Local candidate evidence, synthetic except the SMB source-wiring JVM check",
+      "originalBytes": 1705,
+      "originalSha256": "ac19feeeca6bf431fc4807cc234cfe01c9fdf0cb09fe0a2968d1d592dbf69c1d",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/light/linux-gate-manual.log",
+      "originalFilename": "linux-gate-manual.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Local candidate evidence, synthetic except the SMB source-wiring JVM check",
+      "originalBytes": 785,
+      "originalSha256": "edfe381c216a6d4fd9f2dc3c1dbde82e012c2de9471541b953db3e14bfc0f975",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/light/initial-fixture-run/linux-gate-fixtures.log",
+      "originalFilename": "linux-gate-fixtures.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Local candidate evidence, synthetic except the SMB source-wiring JVM check",
+      "originalBytes": 2292,
+      "originalSha256": "5c391ad63337fbec82e7734034036d693417ee4bd8c3772d2761947de70c892c",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/light/previous-pass-fixture-run/linux-gate-fixtures.log",
+      "originalFilename": "linux-gate-fixtures.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Local candidate evidence, synthetic except the SMB source-wiring JVM check",
+      "originalBytes": 1705,
+      "originalSha256": "b92c3207080701245efa0f369974095a5373c208dca25874de3ce5c1b899e109",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/light/smb-targeted.log",
+      "originalFilename": "smb-targeted.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Local candidate evidence, synthetic except the SMB source-wiring JVM check",
+      "originalBytes": 35897,
+      "originalSha256": "24473366f5afcf93b91a3401acbf50be7bc994500ed0ec6e6578a8f58468913d",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/v1-baseline-fixtures.log",
+      "originalFilename": "v1-baseline-fixtures.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 1705,
+      "originalSha256": "f61893dfa00b6e868d31d2dbe5f8a4d6b5ea11ea015b8747fd019385f7751b5a",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/v1-direct-positive.log",
+      "originalFilename": "v1-direct-positive.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 785,
+      "originalSha256": "12c77e02674f40d5c1bf2179de5e3a2abac765f5612bdeb99493b87b158a72de",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/v1-first-boundaries.log",
+      "originalFilename": "v1-first-boundaries.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 3348,
+      "originalSha256": "bbc1db465b5c7e3d6a33f51ea1911357d9f78b0e8de6945d1e87f3d3365325fc",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/v1-new-boundaries.log",
+      "originalFilename": "v1-new-boundaries.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 3414,
+      "originalSha256": "acdf6c66511f54e6502510a741fe4a277e06865e38f2ad5f7d99bd370c1df576",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/v2-direct-positive.log",
+      "originalFilename": "v2-direct-positive.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 785,
+      "originalSha256": "5744adde9df211fad7768931be32bf7d9e77b586f232ad4fddd890457267747a",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/v2-new-boundaries.log",
+      "originalFilename": "v2-new-boundaries.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 496,
+      "originalSha256": "740049c30c8f6cfc9462fcd8c0d0acf423199e46aa56e34578f511abfc87768e",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/v2-retained-fixtures.log",
+      "originalFilename": "v2-retained-fixtures.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 1705,
+      "originalSha256": "254d20221cd80c439ebf27e08155d78d9f77fbf0578dd0c2b692ce607efd5438",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/previous-synthetic-run/v1-new-boundaries.log",
+      "originalFilename": "v1-new-boundaries.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 3412,
+      "originalSha256": "13bef1949e144f8f33e99213c966bc15f29d5fb55f80af2457d4ce099e1da549",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/previous-synthetic-run/v2-direct-positive.log",
+      "originalFilename": "v2-direct-positive.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 785,
+      "originalSha256": "27688bfc9167ff687a22f893ecf337c706c7baca10b2e8284d160fab1d9e08bf",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/previous-synthetic-run/v2-new-boundaries.log",
+      "originalFilename": "v2-new-boundaries.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 496,
+      "originalSha256": "f227f50ad5871b48d110717794990cc60f2bd0806d69e6c9ed0ca85f67deb124",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/v2/previous-synthetic-run/v2-retained-fixtures.log",
+      "originalFilename": "v2-retained-fixtures.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "Standalone Linux synthetic harness associated with #40, no formal A03 run",
+      "originalBytes": 1705,
+      "originalSha256": "23f7df524a880e6de39740d88805e6a4113feb716c2cd8082c80a2feef8dde69",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/a03/light/smb-baseline-jni-assertion.log",
+      "originalFilename": "baseline-jni-assertion.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "SMB source-wiring JVM comparator",
+      "originalBytes": 33643,
+      "originalSha256": "f213d16898583c3c3f229623986710b152617fd3bf5f66cd4eba3ef9d053b3dc",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/m01/run.log",
+      "originalFilename": "run.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "M01 product native Host decoder with synthetic fixture and memory I/O",
+      "originalBytes": 3884,
+      "originalSha256": "3f9939ee9b1e953fbc116bc2103d26e680b11fa6430a1310ad9e092958194e64",
+      "representation": "BYTE_EXACT"
+    },
+    {
+      "path": "logs/m01/archive_inspect.log",
+      "originalFilename": "archive_inspect.log",
+      "type": "log",
+      "sourceHead": "515dc04a7853a4a48cab268049fb7aacf475e965",
+      "sourceTree": "867baa2c5226122950e188c8392690231e1e0756",
+      "role": "M01 product native Host decoder with synthetic fixture and memory I/O",
+      "originalBytes": 3680,
+      "originalSha256": "863d4bad7d401aa2022c38cabd4d751bce95dac4c0e48c4ac3c849624816ae54",
+      "representation": "BYTE_EXACT"
+    }
+  ],
+  "excluded": []
+}

@@ -1,0 +1,268 @@
+{
+  "artifact": {
+    "abi": "x86_64",
+    "application": {
+      "bytes": 44908686,
+      "dexSeamTokens": [],
+      "filename": "app-default-universal-debug.apk",
+      "filters": [],
+      "gradleMetadataSha256": "36247d9a5fb42c08e7976ba4aa7d46249aba7b8e9a598d69a615862ba73f5e56",
+      "manifest": {
+        "abis": [
+          "x86_64"
+        ],
+        "applicationId": "is.xyz.mpv",
+        "debuggable": true,
+        "instrumentation": [],
+        "versionCode": 8050,
+        "versionName": "2026-11-06"
+      },
+      "nativeLibraries": {
+        "iHD_drv_video.so": {
+          "bytes": 41893520,
+          "needed": [
+            "libc++_shared.so",
+            "libc.so",
+            "libdl.so",
+            "libigdgmm.so",
+            "liblog.so",
+            "libm.so"
+          ],
+          "path": "lib/x86_64/iHD_drv_video.so",
+          "sha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362",
+          "soname": "iHD_drv_video.so"
+        },
+        "libavcodec.so": {
+          "bytes": 16580224,
+          "needed": [
+            "libandroid.so",
+            "libavutil.so",
+            "libc.so",
+            "libdl.so",
+            "libm.so",
+            "libmediandk.so",
+            "libswresample.so",
+            "libva.so",
+            "libz.so"
+          ],
+          "path": "lib/x86_64/libavcodec.so",
+          "sha256": "bade11a73fff773eedd9ea94cff32a454d59bfde294124fc0758e59d23f5fa86",
+          "soname": "libavcodec.so"
+        },
+        "libavdevice.so": {
+          "bytes": 9176,
+          "needed": [
+            "libavformat.so",
+            "libavutil.so",
+            "libc.so"
+          ],
+          "path": "lib/x86_64/libavdevice.so",
+          "sha256": "5a867111aeb86baa265ff05c501c28c3b1dbc108a78d493c1a8d492fbeaeb605",
+          "soname": "libavdevice.so"
+        },
+        "libavfilter.so": {
+          "bytes": 5435008,
+          "needed": [
+            "libavcodec.so",
+            "libavformat.so",
+            "libavutil.so",
+            "libc.so",
+            "libm.so",
+            "libswresample.so",
+            "libswscale.so",
+            "libva.so"
+          ],
+          "path": "lib/x86_64/libavfilter.so",
+          "sha256": "194dc723a3fc4c38ab9ef61ef12586f43bc4533e592792d1d781b0266be3c081",
+          "soname": "libavfilter.so"
+        },
+        "libavformat.so": {
+          "bytes": 3387496,
+          "needed": [
+            "libavcodec.so",
+            "libavutil.so",
+            "libc.so",
+            "libm.so",
+            "libz.so"
+          ],
+          "path": "lib/x86_64/libavformat.so",
+          "sha256": "3663407c4812e3135f89b4e6a6a0a8df510d69a54e7500bbb5fa5958d7f80f3b",
+          "soname": "libavformat.so"
+        },
+        "libavutil.so": {
+          "bytes": 909848,
+          "needed": [
+            "libandroid.so",
+            "libc.so",
+            "libdl.so",
+            "libdrm.so",
+            "libm.so",
+            "libva-drm.so",
+            "libva.so"
+          ],
+          "path": "lib/x86_64/libavutil.so",
+          "sha256": "c6024ee7af3252b583228793e87d7563c1b2aa7f81838dd9e858b0c12a5cc492",
+          "soname": "libavutil.so"
+        },
+        "libc++_shared.so": {
+          "bytes": 9015544,
+          "needed": [
+            "libc.so",
+            "libdl.so",
+            "libm.so"
+          ],
+          "path": "lib/x86_64/libc++_shared.so",
+          "sha256": "e28cb9e0f456caf8498d0e8562b3ac3f73bf78c07555a52b5602396f240abec3",
+          "soname": "libc++_shared.so"
+        },
+        "libdatastore_shared_counter.so": {
+          "bytes": 6224,
+          "needed": [
+            "libc.so",
+            "libdl.so",
+            "libm.so"
+          ],
+          "path": "lib/x86_64/libdatastore_shared_counter.so",
+          "sha256": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+          "soname": "libdatastore_shared_counter.so"
+        },
+        "libdrm.so": {
+          "bytes": 90768,
+          "needed": [
+            "libc.so"
+          ],
+          "path": "lib/x86_64/libdrm.so",
+          "sha256": "d57066cec84a90154ac397937db3c025e405133dc116d067a90a044d7632b1fe",
+          "soname": "libdrm.so"
+        },
+        "libdrm_intel.so": {
+          "bytes": 145880,
+          "needed": [
+            "libc.so",
+            "libdrm.so"
+          ],
+          "path": "lib/x86_64/libdrm_intel.so",
+          "sha256": "3babd63a2aed3e8b09900fdc84f4360f64893e4204cb1b548fc5438e99eb6bc1",
+          "soname": "libdrm_intel.so"
+        },
+        "libigdgmm.so": {
+          "bytes": 683928,
+          "needed": [
+            "libc++_shared.so",
+            "libc.so",
+            "libdl.so",
+            "libm.so"
+          ],
+          "path": "lib/x86_64/libigdgmm.so",
+          "sha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277",
+          "soname": "libigdgmm.so"
+        },
+        "libmpv.so": {
+          "bytes": 6763688,
+          "needed": [
+            "libEGL.so",
+            "libOpenSLES.so",
+            "libandroid.so",
+            "libavcodec.so",
+            "libavdevice.so",
+            "libavfilter.so",
+            "libavformat.so",
+            "libavutil.so",
+            "libc++_shared.so",
+            "libc.so",
+            "libdl.so",
+            "libm.so",
+            "libswresample.so",
+            "libswscale.so",
+            "libva-drm.so",
+            "libva.so",
+            "libz.so"
+          ],
+          "path": "lib/x86_64/libmpv.so",
+          "sha256": "bef2900391a2d888fc285dc1bc96aa30f4a585c5d9082048a662feb84fdd575b",
+          "soname": "libmpv.so"
+        },
+        "libplayer.so": {
+          "bytes": 2338816,
+          "needed": [
+            "libavcodec.so",
+            "libc++_shared.so",
+            "libc.so",
+            "libdl.so",
+            "libdrm.so",
+            "libdrm_intel.so",
+            "libigdgmm.so",
+            "libjnigraphics.so",
+            "liblog.so",
+            "libm.so",
+            "libmpv.so",
+            "libswscale.so",
+            "libva-drm.so",
+            "libva.so"
+          ],
+          "path": "lib/x86_64/libplayer.so",
+          "sha256": "bc08b72cc41c0631ac3ca9361f7aaa925680aa2266f1fc1e6fc62dcee0d77a01",
+          "soname": "libplayer.so"
+        },
+        "libswresample.so": {
+          "bytes": 137920,
+          "needed": [
+            "libavutil.so",
+            "libc.so",
+            "libm.so"
+          ],
+          "path": "lib/x86_64/libswresample.so",
+          "sha256": "c0e48ff304cb8550d7f0b385bc1a04af11429d0ef3aedc7172106ab4dc95285a",
+          "soname": "libswresample.so"
+        },
+        "libswscale.so": {
+          "bytes": 1556608,
+          "needed": [
+            "libavutil.so",
+            "libc.so",
+            "libm.so"
+          ],
+          "path": "lib/x86_64/libswscale.so",
+          "sha256": "6e80ec7f5379ffda68e930adc65ee7dae833b6f1fce3cc6b29de6aed83e87a14",
+          "soname": "libswscale.so"
+        },
+        "libva-drm.so": {
+          "bytes": 7192,
+          "needed": [
+            "libc.so",
+            "libdrm.so",
+            "libva.so"
+          ],
+          "path": "lib/x86_64/libva-drm.so",
+          "sha256": "dc3e2b69f27f1295823a051d101b872d61f4d3f817b706161b86aa2d17e8b354",
+          "soname": "libva-drm.so"
+        },
+        "libva.so": {
+          "bytes": 237128,
+          "needed": [
+            "libc.so",
+            "libdl.so"
+          ],
+          "path": "lib/x86_64/libva.so",
+          "sha256": "8f4db2068c23de861fd62f1526ab291f56e3ac7a8e8f6847cd62a53ca75ad29f",
+          "soname": "libva.so"
+        }
+      },
+      "nativeSeamTokens": [],
+      "outputType": "UNIVERSAL",
+      "sha256": "f16ba5da31b134fe64805854ea69fe0f401a914882c3b934900232e7f0fa28c6",
+      "signature": {
+        "certificateSha256": "6ffbd7261c42d2a38e66d4a45fe531899b02a32e8d7ae546cd44343d06a8765a",
+        "mode": "test"
+      }
+    },
+    "contractSha256": "e6ecb08a79086da1fbbd93b24c168c5e241e0f104e4bedaa33feb49cdba29d62",
+    "role": "Candidate",
+    "schemaVersion": 1
+  },
+  "receiptSha256": "1d781e95dd66543093c15fef762e1e2b59f29a1c5dbf779e80e6abb8666351c4",
+  "source": {
+    "commit": "9204d73c522a17247f032b984df09ad7eae96f94",
+    "tree": "5b3d3179a56003ca3aa67a72cd37110ab8723440"
+  }
+}

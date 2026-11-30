@@ -1,0 +1,8 @@
+mpv {'file': 941, 'directory': 61} eb46ba67076601d3b082110a088178d9ee738b01ee7a6f29048846bb53d2b562
+FFmpeg {'directory': 128, 'file': 10476} 4229f1e75d9aa8a46c8fc2817435d246563abce3a178ae100bffdf56d125832b
+libplacebo {'directory': 34, 'file': 242} 43f672c5dea3b2ca35c6a699ec3bc9f23854933822a4551554a4e493ebc8a808
+libass {'directory': 18, 'file': 136} 3e14814fe4f4f6687dec4fc581fe609cee29d9af64a33e2af47aeac9bc1e409c
+FreeType {'file': 744, 'directory': 73} 26a1b3c8b85643955c3e0e80ca7199d75df023f4ae708d29e8f7609655fe20e8
+Vulkan-Headers {'file': 18, 'directory': 4} ec253cb947af00583cf51048c246d6552b939974b26a2c9a39f1c9dc5249e6e6
+fribidi 187 []
+harfbuzz 3720 [{'release': '0o664', 'locked': '0o644', 'entries': 3660}, {'release': '0o775', 'locked': '0o755', 'entries': 59}]

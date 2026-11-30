@@ -1,0 +1,12 @@
+immutableInputs {'MATCH': 10, 'MISSING': 0, 'MISMATCH': 0}
+authorityRecords {'MATCH': 13, 'MISSING': 0, 'MISMATCH': 0}
+patches {'MATCH': 2, 'MISSING': 0, 'MISMATCH': 0}
+productionInputs {'MATCH': 2, 'MISSING': 0, 'MISMATCH': 1}
+mpv e5486b96d7d06dd148337899bfdc46bf25101663 0fc89b7685fea3e7cf492824c34fa707a045991c eb46ba67076601d3b082110a088178d9ee738b01ee7a6f29048846bb53d2b562
+FFmpeg 90436de5e10ebeac98a3c5e1fb8b2f509e3f96e5 0c3ea6b8ae4d3c9701dc5eac17e813e8f9959d78 4229f1e75d9aa8a46c8fc2817435d246563abce3a178ae100bffdf56d125832b
+libplacebo a7a18af88ff0a17c04840dcb3246047bb6b46df3 7427b15e6affa541d624cab09e368bd05991327a 43f672c5dea3b2ca35c6a699ec3bc9f23854933822a4551554a4e493ebc8a808
+libass f9fd3d20dff1cd84b7c74c8ae7f79711ad7736fa 9dd7e4c242e9c2fc6f03d0c90e82a96c9ba0d52c 3e14814fe4f4f6687dec4fc581fe609cee29d9af64a33e2af47aeac9bc1e409c
+FreeType 0a0221a1347e2f1e07c395263540026e9a0aa7c7 589225074ab1eb876682820c482069693c251e88 26a1b3c8b85643955c3e0e80ca7199d75df023f4ae708d29e8f7609655fe20e8
+Vulkan-Headers 8d6039a455a7ecc7d2a592ff97f62db4e59b70bf 06a6c6403cedb20ad551ad0989affe16ea65d962 ec253cb947af00583cf51048c246d6552b939974b26a2c9a39f1c9dc5249e6e6
+fribidi {'historicalEntryCount': 187, 'releaseEntryCount': 187, 'matching': 187, 'contentTypeOrTargetMismatches': 0, 'exactlyMatchesHistoricalTree': True}
+harfbuzz {'historicalEntryCount': 3720, 'releaseEntryCount': 3720, 'matching': 1, 'contentTypeOrTargetMismatches': 0, 'exactlyMatchesHistoricalTree': False}
