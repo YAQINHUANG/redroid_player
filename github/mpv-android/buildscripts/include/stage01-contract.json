@@ -3,7 +3,7 @@
   "applicationId": "is.xyz.mpv",
   "testApplicationId": "is.xyz.mpv.test",
   "testInstrumentationRunner": "androidx.test.runner.AndroidJUnitRunner",
-  "versionCode": 50,
+  "versionCode": 4051,
   "versionName": "2026-11-06",
   "abi": "x86_64",
   "abiVersionCodeOffset": 4000,

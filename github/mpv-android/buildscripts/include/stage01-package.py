@@ -92,7 +92,7 @@ class RoleBuild:
     def native(self):
         prefix = self.project / 'buildscripts/prefix' / self.abi
         if not (prefix / 'lib/libmpv.so').is_file():
-            raise ValueError(f'Missing freshly built libmpv in {prefix}')
+            raise ValueError(f'Missing libmpv in {prefix}; fetch the native dependencies first')
         source = self.work / 'jni-source'
         shutil.copytree(self.project / 'app/src/main/jni', source)
         seams = self.role['nativeTestSeams']
@@ -114,10 +114,16 @@ class RoleBuild:
         required = self.contract['requiredNativeLibraries']
         if any(not (target / name).is_file() or (target / name).stat().st_size == 0 for name in required):
             raise ValueError(f'Native build did not produce {required} for {self.abi}')
-        driver = prefix / 'lib/iHD_drv_video.so'
-        if driver.is_file():
-            # The VA driver is loaded by name at runtime rather than linked by ndk-build.
-            shutil.copyfile(driver, target / driver.name)
+        if (prefix / 'manifest.json').is_file():
+            # ndk-build copies linked modules. The bundle also includes runtime libraries such as iHD.
+            for item in load_json(prefix / 'manifest.json')['files']:
+                library = Path(item['path'])
+                if library.parent == Path('lib'):
+                    shutil.copyfile(prefix / library, target / library.name)
+        else:
+            driver = prefix / 'lib/iHD_drv_video.so'
+            if driver.is_file():
+                shutil.copyfile(driver, target / driver.name)
         self.results['nativeOutputs'] = [
             {'path': str(path.relative_to(self.work)), 'sha256': sha256(path), 'bytes': path.stat().st_size}
             for path in sorted(target.glob('*.so'))
@@ -142,17 +148,21 @@ class RoleBuild:
         env.setdefault('GRADLE_USER_HOME', str(self.work / 'gradle-home'))
         signing = self.role['signing']
         if signing == 'test':
-            keystore = android_home / 'debug.keystore'
+            keystore = self.args.debug_keystore or android_home / 'debug.keystore'
             keytool = self.args.java_home / 'bin/keytool'
             key_options = ['-keystore', keystore, '-storepass', 'android', '-alias', 'androiddebugkey']
-            self.run('generate-test-keystore', [
-                keytool, '-genkeypair', *key_options, '-keypass', 'android', '-storetype', 'JKS',
-                '-dname', 'CN=Android Debug,O=Android,C=US', '-keyalg', 'RSA', '-keysize', '2048',
-                '-validity', '10000',
-            ], env)
-            keystore.chmod(0o600)
+            if self.args.debug_keystore is None:
+                self.run('generate-test-keystore', [
+                    keytool, '-genkeypair', *key_options, '-keypass', 'android', '-storetype', 'JKS',
+                    '-dname', 'CN=Android Debug,O=Android,C=US', '-keyalg', 'RSA', '-keysize', '2048',
+                    '-validity', '10000',
+                ], env)
+                keystore.chmod(0o600)
             cert = self.run('test-certificate', [keytool, '-exportcert', *key_options], env, output_suffix='.der')
-            self.results['testCertificateSha256'] = sha256(cert)
+            fingerprint = sha256(cert)
+            if self.args.expected_signer_sha256 and fingerprint != self.args.expected_signer_sha256.lower():
+                raise ValueError('Debug keystore certificate does not match the expected 5556 SHA-256')
+            self.results['testCertificateSha256'] = fingerprint
             env['STAGE01_TEST_KEYSTORE'] = str(keystore)
         elif signing != 'unsigned':
             raise ValueError(f'Unsupported signing policy: {signing}')
@@ -254,11 +264,17 @@ def main():
     parser.add_argument('--role', choices=('Candidate', 'QaSeam', 'ReleaseCheck'), required=True)
     parser.add_argument('--jobs', type=int, required=True)
     parser.add_argument('--build-tools-version', default='36.0.0')
+    parser.add_argument('--debug-keystore', type=lambda value: Path(value).resolve(strict=True))
+    parser.add_argument('--expected-signer-sha256')
     parser.add_argument('--offline', action='store_true')
     parser.add_argument('--test-android-unit', action='store_true')
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be at least 1')
+    if args.debug_keystore and args.role == 'ReleaseCheck':
+        parser.error('--debug-keystore requires a signed build role')
+    if args.expected_signer_sha256 and not args.debug_keystore:
+        parser.error('--expected-signer-sha256 requires --debug-keystore')
     build = None
     try:
         build = RoleBuild(args)
