@@ -503,6 +503,7 @@ extern "C" {
     jni_func(void, destroy);
 
     jni_func(void, command, jobjectArray jarray);
+    jni_func(jint, commandAsync, jobjectArray jarray, jlong reply_id);
     jni_func(jlong, loadFileWithEntryId, jobjectArray jargs);
     jni_func(void, smbSetConfig, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare);
     jni_func(jboolean, smbTestConnection, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare);
@@ -761,6 +762,23 @@ jni_func(void, command, jobjectArray jarray) {
     std::vector<std::string> storage(static_cast<size_t>(len));
     if (command_arguments(env, jarray, storage, arguments))
         mpv_command(g_mpv, arguments);
+}
+
+jni_func(jint, commandAsync, jobjectArray jarray, jlong reply_id) {
+    if (!g_mpv)
+        return MPV_ERROR_UNINITIALIZED;
+    if (!jarray || reply_id <= 0)
+        return MPV_ERROR_INVALID_PARAMETER;
+
+    const char *arguments[128] = {0};
+    const auto len = env->GetArrayLength(jarray);
+    if (len <= 0 || len >= ARRAYLEN(arguments))
+        return MPV_ERROR_INVALID_PARAMETER;
+    std::vector<std::string> storage(static_cast<size_t>(len));
+    if (!command_arguments(env, jarray, storage, arguments))
+        return MPV_ERROR_INVALID_PARAMETER;
+
+    return mpv_command_async(g_mpv, static_cast<uint64_t>(reply_id), arguments);
 }
 
 jni_func(jlong, loadFileWithEntryId, jobjectArray jargs) {

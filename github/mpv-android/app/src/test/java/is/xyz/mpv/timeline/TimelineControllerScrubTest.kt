@@ -2,6 +2,7 @@ package `is`.xyz.mpv.timeline
 
 import android.graphics.Bitmap
 import android.os.Looper
+import `is`.xyz.mpv.R
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -70,7 +71,10 @@ class TimelineControllerScrubTest {
         val controller = TimelineController(
             host = AppHost(paused = false),
             enabled = true,
-            commandExecutor = { seekCommands += it }
+            exactSeekExecutor = { command, _ ->
+                seekCommands += command
+                0
+            },
         )
         controller.onDurationOrViewport(120.0, 800f)
         controller.beginScrubForTest()
@@ -238,30 +242,40 @@ class TimelineControllerScrubTest {
     }
 
     @Test
-    fun oldPositionAndUncorrelatedRestart_doNotSettleNewExactSeek() {
+    fun unrelatedRestartDoesNotCompleteSeekAndTimeoutWarns() {
         val host = AppHost(paused = false)
-        val controller = TimelineController(host = host, commandExecutor = {})
+        val controller = TimelineController(host = host, exactSeekExecutor = { _, _ -> 0 })
         controller.beginScrubForTest()
         controller.endScrubForTest(host.timePosSec())
         drainMpvCommandGate()
+        controller.onPlaybackTime(host.timePosSec())
         controller.onMpvPlaybackRestart()
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(host.isPaused())
         assertTrue(controller.isScrubbingForTest)
-        shadowOf(Looper.getMainLooper()).idleFor(
-            Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100)
-        )
+        assertNull(ShadowToast.getLatestToast())
+        val main = shadowOf(Looper.getMainLooper())
+        main.idleFor(Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS - 1))
+        assertTrue(host.isPaused())
+        assertNull(ShadowToast.getLatestToast())
+        main.idleFor(Duration.ofMillis(1))
         drainMpvCommandGate()
-        shadowOf(Looper.getMainLooper()).idle()
+        main.idle()
         assertFalse(host.isPaused())
         assertFalse(controller.isScrubbingForTest)
+        assertTrue(host.committedSeeks.isEmpty())
+        assertEquals(host.context().getString(R.string.timeline_seek_unconfirmed), ShadowToast.getTextOfLatestToast())
+        controller.release()
     }
 
     @Test
     fun newScrubSupersedesPendingExactAndRetainsOriginalPlaybackState() {
         val host = AppHost(paused = false)
-        val targets = mutableListOf<String>()
-        val controller = TimelineController(host = host, commandExecutor = { targets += it[1] })
+        val commands = mutableListOf<Pair<String, Long>>()
+        val controller = TimelineController(host = host, exactSeekExecutor = { command, replyId ->
+            commands += command[1] to replyId
+            0
+        })
 
         controller.beginScrubForTest()
         controller.endScrubForTest(35.0)
@@ -271,7 +285,69 @@ class TimelineControllerScrubTest {
         controller.beginScrubForTest()
         controller.endScrubForTest(70.0)
         drainMpvCommandGate()
-        assertEquals(listOf("35.0", "70.0"), targets)
+        assertEquals(listOf("35.0", "70.0"), commands.map { it.first })
+        val staleId = commands[0].second
+        val currentId = commands[1].second
+        controller.onMpvCommandReply(staleId, 0)
+        controller.onMpvPlaybackRestart()
+        controller.onMpvCommandReply(staleId, -1)
+        assertTrue(host.isPaused())
+        assertTrue(controller.isScrubbingForTest)
+        assertTrue(host.committedSeeks.isEmpty())
+        assertNull(ShadowToast.getLatestToast())
+
+        controller.onMpvCommandReply(currentId, 0)
+        assertTrue(controller.isScrubbingForTest)
+        controller.onMpvPlaybackRestart()
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(host.isPaused())
+        assertEquals(listOf(70.0), host.committedSeeks)
+        assertNull(ShadowToast.getLatestToast())
+        controller.release()
+    }
+
+    @Test
+    fun switchingMediaDiscardsPendingExactSeek() = assertPendingSeekDiscarded {
+        it.setPlaybackUri("file:///another.mkv")
+    }
+
+    @Test
+    fun presentationPauseDiscardsPendingExactSeek() = assertPendingSeekDiscarded {
+        it.onHostPresentationPaused()
+        it.onHostPresentationResumed()
+    }
+
+    @Test
+    fun beginningPinchDiscardsPendingExactSeek() = assertPendingSeekDiscarded {
+        it.beginDensityGestureForTest()
+    }
+
+    private fun assertPendingSeekDiscarded(invalidate: (TimelineController) -> Unit) {
+        val host = AppHost(paused = false)
+        var replyId = 0L
+        val controller = TimelineController(host = host, exactSeekExecutor = { _, id ->
+            replyId = id
+            0
+        })
+        controller.setPlaybackUri("file:///first.mkv")
+        controller.beginScrubForTest()
+        controller.endScrubForTest(50.0)
+        drainMpvCommandGate()
+        controller.onMpvCommandReply(replyId, 0)
+        assertTrue(controller.isScrubbingForTest)
+
+        invalidate(controller)
+        controller.onMpvPlaybackRestart()
+        controller.onMpvCommandReply(replyId, -1)
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 1))
+
+        assertTrue(host.isPaused())
+        assertFalse(controller.isScrubbingForTest)
+        assertTrue(host.committedSeeks.isEmpty())
+        assertNull(ShadowToast.getLatestToast())
+        controller.release()
     }
 
     @Test
@@ -523,13 +599,17 @@ class TimelineControllerScrubTest {
         val bmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
         val source = CountingFrameSource(bmp)
         val host = AppHost(paused = false)
+        var replyId = 0L
         val controller = TimelineController(
             host = host,
             memoryCache = ThumbnailMemoryCache(),
             enabled = true,
             frameSource = source,
             idleGrabDispatcher = IdleGrabDispatcher { it() },
-            commandExecutor = {},
+            exactSeekExecutor = { _, id ->
+                replyId = id
+                0
+            },
         )
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(10.0)
@@ -539,33 +619,44 @@ class TimelineControllerScrubTest {
         assertTrue(host.isPaused())
         controller.endScrubForTest(50.0)
         drainMpvCommandGate()
+        controller.onMpvCommandReply(replyId, 0)
         controller.onMpvPlaybackRestart()
+        assertFalse(controller.isScrubbingForTest)
         drainMpvCommandGate()
         shadowOf(Looper.getMainLooper()).idle()
         assertFalse("跳转确认后应恢复播放，无需等待超时", host.isPaused())
         assertEquals(0, source.grabCount)
         assertFalse(controller.pausedFillActiveForTest)
         assertEquals(TimelineInteractionPhase.IdlePlaying, controller.interactionPhaseForTest())
+        assertEquals(listOf(50.0), host.committedSeeks)
         assertNull(ShadowToast.getLatestToast())
         controller.beginScrubForTest()
         assertTrue(controller.isScrubbingForTest)
+        controller.release()
     }
 
-    /**
-     * Expected RED→GREEN：Exact 失败路径仍须恢复拖动前播放状态（§3.0 ②）。
-     * 基线 failExactSeek 丢弃 snapshot 且不 resume，会红。
-     */
     @Test
-    fun scrubExactFail_restoresWasPlaying() {
+    fun failedCommandSubmissionRestoresPlayingAndWarns() = assertExactFailure(submitError = -1)
+
+    @Test
+    fun failedCommandReplyRestoresPlayingAndWarns() = assertExactFailure(submitError = 0)
+
+    private fun assertExactFailure(submitError: Int) {
         val host = AppHost(paused = false)
+        var replyId = 0L
         val controller = TimelineController(
             host = host,
-            commandExecutor = { error("synthetic exact-command failure") },
+            exactSeekExecutor = { _, id ->
+                replyId = id
+                submitError
+            },
         )
         controller.onDurationOrViewport(120.0, 800f)
         controller.beginScrubForTest()
         assertTrue(host.isPaused())
         controller.endScrubForTest(50.0)
+        drainMpvCommandGate()
+        if (submitError == 0) controller.onMpvCommandReply(replyId, -1)
         repeat(2) {
             drainMpvCommandGate()
             shadowOf(Looper.getMainLooper()).idle()
@@ -576,6 +667,9 @@ class TimelineControllerScrubTest {
             host.isPaused()
         )
         assertFalse(controller.isScrubbingForTest)
+        assertTrue(host.committedSeeks.isEmpty())
+        assertEquals(host.context().getString(R.string.timeline_seek_failed), ShadowToast.getTextOfLatestToast())
+        controller.release()
     }
 
     private fun drainMpvCommandGate() {
@@ -621,6 +715,7 @@ class TimelineControllerScrubTest {
         private var mutedState = false
         private val lock = TimelineGestureLock()
         val detail = TimelineStripView(RuntimeEnvironment.getApplication())
+        val committedSeeks = mutableListOf<Double>()
         override fun context(): android.content.Context = RuntimeEnvironment.getApplication()
         override fun isPaused(): Boolean = pausedState
         override fun setPaused(paused: Boolean) { pausedState = paused }
@@ -634,7 +729,7 @@ class TimelineControllerScrubTest {
         override fun isDetailVisible(): Boolean = true
         override fun miniStrip(): TimelineStripView? = null
         override fun detailStrip(): TimelineStripView = detail
-        override fun onTimelineSeekCommitted(t: Double) {}
+        override fun onTimelineSeekCommitted(t: Double) { committedSeeks += t }
         override fun gestureLock(): TimelineGestureLock = lock
         override fun setUserOperatingTimeline(active: Boolean) {}
         override fun setDetailHud(text: String) {}

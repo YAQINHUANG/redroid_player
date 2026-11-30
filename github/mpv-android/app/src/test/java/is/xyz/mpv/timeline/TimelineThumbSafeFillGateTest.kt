@@ -156,12 +156,17 @@ class TimelineThumbSafeFillGateTest {
         val source = CountingFrameSource(bmp)
         val cache = ThumbnailMemoryCache()
         val host = AppHost(paused = true)
+        var replyId = 0L
         val controller = TimelineController(
             host = host,
             memoryCache = cache,
             enabled = true,
             frameSource = source,
-            idleGrabDispatcher = IdleGrabDispatcher { it() }
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            exactSeekExecutor = { _, id ->
+                replyId = id
+                0
+            },
         )
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(10.0)
@@ -177,9 +182,9 @@ class TimelineThumbSafeFillGateTest {
         MpvCommandGate.submit { null }.get(2, TimeUnit.SECONDS)
         shadowOf(Looper.getMainLooper()).idle()
 
-        shadowOf(Looper.getMainLooper()).idleFor(
-            TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100, TimeUnit.MILLISECONDS
-        )
+        controller.onMpvCommandReply(replyId, 0)
+        controller.onMpvPlaybackRestart()
+        shadowOf(Looper.getMainLooper()).idle()
         assertTrue("原暂停松手后仍应暂停", host.isPaused())
         assertTrue(
             "§3.0：恢复后仍暂停应允许补图",

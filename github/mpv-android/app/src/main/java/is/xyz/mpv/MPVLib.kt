@@ -23,6 +23,9 @@ object MPVLib {
 
     external fun command(cmd: Array<out String>)
 
+    /** Queues a command. A negative return is an immediate error without a reply event. */
+    external fun commandAsync(cmd: Array<out String>, replyId: Long): Int
+
     /** Arguments after loadfile. Returns mpv's playlist entry ID, or 0 when no receipt exists. */
     external fun loadFileWithEntryId(args: Array<out String>): Long
 
@@ -287,6 +290,14 @@ object MPVLib {
     }
 
     @JvmStatic
+    fun eventCommandReply(replyId: Long, error: Int) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventCommandReply(replyId, error)
+        }
+    }
+
+    @JvmStatic
     fun eventShutdown(instanceOwnerId: Long) {
         synchronized(observers) {
             for (o in observers)
@@ -349,6 +360,9 @@ object MPVLib {
         fun eventProperty(property: String, value: String)
         fun eventProperty(property: String, value: Double)
         fun event(eventId: Int)
+        fun eventCommandReply(replyId: Long, error: Int) {
+            event(MpvEvent.MPV_EVENT_COMMAND_REPLY)
+        }
         fun eventShutdown(instanceOwnerId: Long) {
             event(MpvEvent.MPV_EVENT_SHUTDOWN)
         }

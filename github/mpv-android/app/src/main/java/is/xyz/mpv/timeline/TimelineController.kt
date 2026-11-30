@@ -26,6 +26,9 @@ class TimelineController(
     private val commandExecutor: (Array<String>) -> Unit = { command -> MPVLib.command(command) },
     private val metrics: TimelineMetrics? = null,
     private val trace: TimelineTrace? = null,
+    private val exactSeekExecutor: (Array<String>, Long) -> Int = { command, replyId ->
+        MPVLib.commandAsync(command, replyId)
+    },
 ) {
     private val pausedFillSeekDispatcher: PausedFillSeekDispatcher =
         seekDispatcher ?: PausedFillSeekDispatcher { tSec ->
@@ -95,15 +98,25 @@ class TimelineController(
     }
 
     private var snapshot: ScrubSnapshot? = null
-    private var exactInFlight: Boolean = false
+    private class ExactSeekRequest(
+        val replyId: Long,
+        val timeSec: Double,
+        val mediaGeneration: Long,
+        val commandGeneration: Long,
+        val gestureEpoch: Long,
+    ) {
+        var awaitingRestart = false
+    }
+
+    @Volatile
+    private var exactSeek: ExactSeekRequest? = null
+    private val exactInFlight: Boolean get() = exactSeek != null
     private var previewSeekInFlight: Boolean = false
     private var densityWasPlaying: Boolean? = null
     private var presentationActive = true
     @Volatile
     private var lastHostPaused: Boolean? = null
     private var commitTimeout: Runnable? = null
-    @Volatile
-    private var exactRequestId = 0L
     private var previewIntervalWake: Runnable? = null
     private var refreshSlotsRequested: Boolean = false
     @Volatile
@@ -412,10 +425,15 @@ class TimelineController(
 
     private fun beginScrub() {
         if (!enabled || !presentationActive || mediaAccessSuspended || !densityMediaQuiesced || densityGestureActive) return
-        if (!coordinator.canBegin || exactInFlight) return
+        if (!coordinator.canBegin && !exactInFlight) return
         if (!gestureLock.tryAcquire(GestureLockOwner.TIMELINE) &&
             gestureLock.owner != GestureLockOwner.TIMELINE
         ) return
+        val wasPlaying = snapshot?.wasPlaying ?: !host.isPaused()
+        if (exactInFlight) {
+            clearExactSeek()
+            coordinator.onExactSeekConfirmed()
+        }
         metrics?.recordOperation(TimelineOperationOrigin.USER_SCRUB)
         cancelIdleFill()
         // Scrub 接管前放弃填槽（不二次 restore）；锚点供 snapshot，避免 time-pos 停在邻帧。
@@ -423,7 +441,7 @@ class TimelineController(
         host.setUserOperatingTimeline(true)
         setOperatingFlag(true)
         val snap = ScrubSnapshot(
-            wasPlaying = !host.isPaused(),
+            wasPlaying = wasPlaying,
             wasMuted = host.isMuted(),
             speed = host.playbackSpeed(),
             timePosSec = fillAnchor ?: host.timePosSec()
@@ -512,6 +530,7 @@ class TimelineController(
     }
 
     private fun abandonScrub() {
+        snapshot = null
         if (!coordinator.scrubbingActive) return
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
@@ -521,7 +540,6 @@ class TimelineController(
         deferredFastSeek = null
         clearExactSeek()
         coordinator.abortForDensityGesture()
-        snapshot = null
         gestureLock.release(GestureLockOwner.TIMELINE)
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
@@ -628,6 +646,10 @@ class TimelineController(
     }
 
     fun onMpvPlaybackRestart() {
+        exactSeek?.let { request ->
+            if (request.awaitingRestart) finishExactSeek(request)
+            return
+        }
         if (pausedFillSeekInFlight) {
             completePausedFillSeek(ok = true)
             return
@@ -635,6 +657,16 @@ class TimelineController(
         if (previewRestartQuarantine != null) return
         if (previewSeekInFlight && previewSeekCommandGeneration != previewSeekGeneration) return
         completePreviewSeek("restart", previewSeekGeneration)
+    }
+
+    fun onMpvCommandReply(replyId: Long, error: Int) {
+        val request = exactSeek ?: return
+        if (request.replyId != replyId || !isCurrentExactSeek(request)) return
+        if (error < 0) {
+            finishExactSeek(request, R.string.timeline_seek_failed)
+        } else {
+            request.awaitingRestart = true
+        }
     }
 
     fun onHostPlaybackRequested() {
@@ -779,68 +811,75 @@ class TimelineController(
 
     private fun dispatchExactSeek(action: TimelineSeekAction.Exact) {
         if (released || mediaAccessSuspended) return
-        val mediaGeneration = mediaAccessGeneration.get()
-        val commandGeneration = commandMediaGeneration
-        val gestureEpoch = MpvCommandGate.currentGestureEpoch()
         clearPreviewIntervalWake()
-        exactInFlight = true
-        val requestId = ++exactRequestId
+        clearExactSeek()
+        val request = ExactSeekRequest(
+            nextExactReplyId.incrementAndGet(), action.timeSec, mediaAccessGeneration.get(),
+            commandMediaGeneration, MpvCommandGate.currentGestureEpoch(),
+        )
+        exactSeek = request
         model.playheadT = action.timeSec
 
-        fun finishIfCurrent(timedOut: Boolean) {
-            if (requestId == exactRequestId && mediaGeneration == mediaAccessGeneration.get() &&
-                commandGeneration == MpvCommandGate.currentMediaGeneration() &&
-                gestureEpoch == MpvCommandGate.currentGestureEpoch()
-            ) {
-                failExactSeek(timedOut)
-            }
-        }
-
-        // The current Android ABI provides no request-correlated settled event (#28).
-        // Still send the user's seek, but only a failure or the deadline can retire this wait.
-        val timeout = Runnable { finishIfCurrent(timedOut = true) }
+        val timeout = Runnable { finishExactSeek(request, R.string.timeline_seek_unconfirmed) }
         commitTimeout = timeout
         main.postDelayed(timeout, EXACT_CONFIRM_TIMEOUT_MS)
         MpvCommandGate.executeForMediaAndGestureGeneration(
-            commandGeneration,
-            gestureEpoch,
+            request.commandGeneration,
+            request.gestureEpoch,
             block = {
-                if (requestId != exactRequestId || mediaGeneration != mediaAccessGeneration.get()) {
-                    return@executeForMediaAndGestureGeneration
-                }
-                try {
-                    commandExecutor(buildSeekCommand(action))
-                } catch (_: Throwable) {
-                    main.post { finishIfCurrent(timedOut = false) }
+                if (!isCurrentExactSeek(request)) return@executeForMediaAndGestureGeneration
+                val result = runCatching { exactSeekExecutor(buildSeekCommand(action), request.replyId) }
+                if (result.getOrDefault(-1) < 0) {
+                    main.post { finishExactSeek(request, R.string.timeline_seek_failed) }
                 }
             },
-            onRejected = { main.post { finishIfCurrent(timedOut = false) } }
         )
     }
 
+    private fun isCurrentExactSeek(request: ExactSeekRequest): Boolean =
+        exactSeek === request && request.mediaGeneration == mediaAccessGeneration.get() &&
+            request.commandGeneration == MpvCommandGate.currentMediaGeneration() &&
+            request.gestureEpoch == MpvCommandGate.currentGestureEpoch()
+
     private fun clearExactSeek() {
-        exactRequestId++
-        exactInFlight = false
+        exactSeek = null
         commitTimeout?.let(main::removeCallbacks)
         commitTimeout = null
     }
 
-    private fun failExactSeek(timedOut: Boolean) {
-        if (!exactInFlight) return
+    private fun finishExactSeek(request: ExactSeekRequest, errorMessage: Int? = null) {
+        if (exactSeek !== request) return
+        if (!isCurrentExactSeek(request)) {
+            abandonScrub()
+            return
+        }
         clearExactSeek()
         val snap = snapshot
-        snapshot = null
         coordinator.onExactSeekConfirmed()
         gestureLock.release(GestureLockOwner.TIMELINE)
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
         if (snap?.wasPlaying == true && densityWasPlaying == null && presentationActive) {
-            resumeAfterGesture()
+            // Preserve the original playback intent if another scrub starts before resuming.
+            onHostResuming(onQuiesced = {
+                if (snapshot === snap) {
+                    snapshot = null
+                    if (presentationActive) host.setPaused(false)
+                }
+            }, onUnavailable = {
+                if (snapshot === snap) snapshot = null
+            })
+        } else {
+            snapshot = null
         }
-        model.playheadT = host.timePosSec()
-        runCatching {
-            val message = if (timedOut) R.string.timeline_seek_unconfirmed else R.string.timeline_seek_failed
-            Toast.makeText(host.context(), message, Toast.LENGTH_SHORT).show()
+        if (errorMessage == null) {
+            model.playheadT = request.timeSec
+            playheadAnchorT = request.timeSec
+            playheadAnchorElapsedMs = playheadClock()
+            host.onTimelineSeekCommitted(request.timeSec)
+        } else {
+            model.playheadT = host.timePosSec()
+            runCatching { Toast.makeText(host.context(), errorMessage, Toast.LENGTH_SHORT).show() }
         }
         scheduleUiRefresh()
         if (canFillThumbnails()) {
@@ -1552,7 +1591,8 @@ class TimelineController(
     }
 
     companion object {
-        internal const val EXACT_CONFIRM_TIMEOUT_MS = 3_000L
+        internal const val EXACT_CONFIRM_TIMEOUT_MS = 5_000L
+        private val nextExactReplyId = AtomicLong(0L)
         internal const val PREVIEW_INTERVAL_MS = 500L
         /** 预览 seek 等待 PLAYBACK_RESTART 的上限；超时后释放 in-flight 以追逐最新目标。 */
         internal const val PREVIEW_SEEK_TIMEOUT_MS = 1_500L

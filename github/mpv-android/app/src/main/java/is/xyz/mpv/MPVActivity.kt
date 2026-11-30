@@ -4560,6 +4560,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         postActivityUi { eventUi(eventId) }
     }
 
+    override fun eventCommandReply(replyId: Long, error: Int) {
+        // Playback restart uses the same event thread and main handler.
+        postActivityUi { timelineController?.onMpvCommandReply(replyId, error) }
+    }
+
     override fun eventShutdown(instanceOwnerId: Long) {
         if (instanceOwnerId != activePlaybackOwnerId || activityUiGate.isDestroyed() ||
             !playbackRequests.onInstanceShutdown()

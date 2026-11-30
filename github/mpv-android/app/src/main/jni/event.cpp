@@ -101,6 +101,11 @@ void *event_thread(void *arg)
             mp_property = (mpv_event_property*)mp_event->data;
             sendPropertyUpdateToJava(env, mp_property);
             break;
+        case MPV_EVENT_COMMAND_REPLY:
+            env->CallStaticVoidMethod(mpv_MPVLib, mpv_MPVLib_eventCommandReply,
+                                      static_cast<jlong>(mp_event->reply_userdata),
+                                      static_cast<jint>(mp_event->error));
+            break;
         case MPV_EVENT_START_FILE: {
             const auto *start_file = static_cast<const mpv_event_start_file *>(mp_event->data);
             if (start_file) {
