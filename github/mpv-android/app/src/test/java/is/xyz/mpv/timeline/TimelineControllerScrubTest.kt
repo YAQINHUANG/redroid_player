@@ -18,6 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /**
  * TimelineController 命令派发与 Scrub 路径测试：
@@ -254,6 +255,23 @@ class TimelineControllerScrubTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertFalse(host.isPaused())
         assertFalse(controller.isScrubbingForTest)
+    }
+
+    @Test
+    fun newScrubSupersedesPendingExactAndRetainsOriginalPlaybackState() {
+        val host = AppHost(paused = false)
+        val targets = mutableListOf<String>()
+        val controller = TimelineController(host = host, commandExecutor = { targets += it[1] })
+
+        controller.beginScrubForTest()
+        controller.endScrubForTest(35.0)
+        drainMpvCommandGate()
+        assertTrue(host.isPaused())
+
+        controller.beginScrubForTest()
+        controller.endScrubForTest(70.0)
+        drainMpvCommandGate()
+        assertEquals(listOf("35.0", "70.0"), targets)
     }
 
     @Test
@@ -520,20 +538,17 @@ class TimelineControllerScrubTest {
         controller.beginScrubForTest()
         assertTrue(host.isPaused())
         controller.endScrubForTest(50.0)
-        controller.onPlaybackTime(50.0)
-        shadowOf(Looper.getMainLooper()).idle()
+        drainMpvCommandGate()
+        controller.onMpvPlaybackRestart()
         drainMpvCommandGate()
         shadowOf(Looper.getMainLooper()).idle()
-
-        shadowOf(Looper.getMainLooper()).idleFor(
-            Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100)
-        )
-        drainMpvCommandGate()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertFalse("跳转等待结束后应恢复播放", host.isPaused())
+        assertFalse("跳转确认后应恢复播放，无需等待超时", host.isPaused())
         assertEquals(0, source.grabCount)
         assertFalse(controller.pausedFillActiveForTest)
         assertEquals(TimelineInteractionPhase.IdlePlaying, controller.interactionPhaseForTest())
+        assertNull(ShadowToast.getLatestToast())
+        controller.beginScrubForTest()
+        assertTrue(controller.isScrubbingForTest)
     }
 
     /**
