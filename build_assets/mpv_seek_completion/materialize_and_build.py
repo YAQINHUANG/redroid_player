@@ -25,12 +25,18 @@ ASSET_DIR = Path(__file__).resolve().parent
 PROJECT = ASSET_DIR.parents[1]
 LOCK_PATH = ASSET_DIR / "source-lock-v1.json"
 V9_SCOPE = "tmp/data/delivery-20261026/core-no-load-reason-diagnosis-01/wire-execution-04"
+V9_PREPARE_IDS = {
+    "diagnostic": "diagnostic-prepare-20261027-02",
+    "repair": "repair-prepare-20261027-01",
+}
 V9_ACTIONS = {
-    phase + "-" + step + "-20261027-01": (number, action, seconds)
+    action_id: (number, action, seconds)
     for phase, number in (("diagnostic", "09"), ("repair", "10"))
-    for step, action, seconds in (("prepare", "prepare-mpv", 120),
-                                  ("materialize", "materialize-deps", 900),
-                                  ("build", "build", 1800))
+    for action_id, action, seconds in (
+        (V9_PREPARE_IDS[phase], "prepare-mpv", 120),
+        (phase + "-materialize-20261027-01", "materialize-deps", 900),
+        (phase + "-build-20261027-01", "build", 1800),
+    )
 }
 V9_CONTEXT = None
 
@@ -697,7 +703,7 @@ def materialize_dependencies(lock, go_path):
                 "prepareReceipt": "logs/mpv-export-receipt-v1.json",
                 "prepareReceiptSha256": sha256(root / "logs/mpv-export-receipt-v1.json"),
                 "prepareBindingSha256": sha256(V9_CONTEXT["controller"].action_output(
-                    V9_CONTEXT["spec"]["phase"] + "-prepare-20261027-01") / "step-binding-v1.json"),
+                    V9_PREPARE_IDS[V9_CONTEXT["spec"]["phase"]]) / "step-binding-v1.json"),
                 **v9_receipt_fields(root)} if V9_CONTEXT is not None else {})})
     except BaseException as error:
         write_new_json(logs / "first-error.json", {"status": "FAILED_OUTPUT_RETAINED", "error": str(error)})
