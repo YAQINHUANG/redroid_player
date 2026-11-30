@@ -486,6 +486,11 @@ public:
         return move_object(normalize(source), normalize(destination));
     }
 
+    // Mirrors the production SMB backend, which renames and deletes the temporary object
+    // through its open handle; without this the fixture exercises a path-only commit
+    // that the shipped extractor never takes.
+    bool supports_handle_rename() const override { return true; }
+
     archive::ArchiveRemoteStatus rename_handle_no_replace(archive::ArchiveRemoteHandle handle,
             const std::string& destination) override {
         ++rename_calls;
