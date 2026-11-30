@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.FileBrowserFolderCountWiringTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:27:03.644Z" hostname="PC-Qin" time="0.002">
-  <properties/>
-  <testcase name="刷新清理计数缓存且销毁视图关闭计数器" classname="is.xyz.mpv.browser.FileBrowserFolderCountWiringTest" time="0.001"/>
-  <testcase name="浏览器创建目录计数器并传入当前目录数据源" classname="is.xyz.mpv.browser.FileBrowserFolderCountWiringTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

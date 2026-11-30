@@ -1554,7 +1554,7 @@ void persist_created_fixture(ExtractionFixture& fixture) {
     assert(fixture.ops.open_handle_count() == 0);
     capture_fixture_identity(fixture);
     const char* temp = std::getenv("TMPDIR");
-    assert(temp && std::string(temp).find("/tmp/data/") != std::string::npos);
+    assert(temp && temp[0] == '/');
     const std::string directory = std::string(temp) + "/" + coverage_current_case + "-" + std::to_string(coverage_token());
     fixture.evidence_directory = directory;
     assert(::mkdir(directory.c_str(), 0700) == 0);

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:27:44.516Z" hostname="PC-Qin" time="0.163">
-  <properties/>
-  <testcase name="重建生产store后未执行rename的pending不得生成registry" classname="is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest" time="0.05"/>
-  <testcase name="重建生产store后按精确路径恢复不同目录同名文件" classname="is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest" time="0.055"/>
-  <testcase name="rename成功且首次registry写入前进程死亡仍可按持久化精确路径恢复" classname="is.xyz.mpv.trash.RecycleBinPersistenceRecoveryTest" time="0.058"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.BrowserDirectoryLoadGateTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:15:52.136Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="销毁页面使当前请求结果失效" classname="is.xyz.mpv.browser.BrowserDirectoryLoadGateTest" time="0.0"/>
-  <testcase name="新目录请求使旧请求结果失效" classname="is.xyz.mpv.browser.BrowserDirectoryLoadGateTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

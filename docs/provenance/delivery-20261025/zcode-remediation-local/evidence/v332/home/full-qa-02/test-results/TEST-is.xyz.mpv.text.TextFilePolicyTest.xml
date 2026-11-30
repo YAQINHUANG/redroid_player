@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.text.TextFilePolicyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:29:11.775Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="only txt suffix is eligible regardless of case" classname="is.xyz.mpv.text.TextFilePolicyTest" time="0.0"/>
-  <testcase name="mutation depth stops at sixty four path components" classname="is.xyz.mpv.text.TextFilePolicyTest" time="0.001"/>
-  <testcase name="read and edit limits are byte limits" classname="is.xyz.mpv.text.TextFilePolicyTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

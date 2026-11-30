@@ -1,7 +1,0 @@
-{
-  "stage": "认证:中文.txt",
-  "fullError": "认证:中文.txt : 完整密文HMAC错误",
-  "message": "认证:中文.txt : 完整密文HMAC错误",
-  "trace": "at Need, E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\verify_zip_aes_fixture.ps1: line 12\r\nat Verify, E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\verify_zip_aes_fixture.ps1: line 77\r\nat <ScriptBlock>, E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\verify_zip_aes_fixture.ps1: line 87\r\nat <ScriptBlock>, <No file>: line 1",
-  "status": "REJECTED_FIRST_ERROR"
-}

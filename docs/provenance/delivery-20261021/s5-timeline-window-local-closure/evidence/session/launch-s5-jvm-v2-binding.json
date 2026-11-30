@@ -1,8 +1,0 @@
-{
-  "v1Status": "RECONSTRUCTED_GENERIC_WRAPPER_NOT_RUN_NOT_ORIGINAL_EXECUTION_BYTES",
-  "v1Sha256": "977bc5cce2b44b5fc0c73af5a6dd008bc2f29f5df75fd623e9bdb9124dea9e1b",
-  "v2Status": "CANDIDATE_NOT_RUN",
-  "v2Sha256": "bbc4a66134560d94dfaac8864464fbd06f63d644517160971d34428c4b2111dc",
-  "delta": "Only add fresh Windows host D size probe, evidence fields and >=10GiB conjunct. Existing RAM, guest disk and single-heavy gates preserved.",
-  "syntax": "PASS"
-}

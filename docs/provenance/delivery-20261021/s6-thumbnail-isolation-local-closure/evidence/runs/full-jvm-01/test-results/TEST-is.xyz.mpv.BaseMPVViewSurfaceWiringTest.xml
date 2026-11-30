@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.BaseMPVViewSurfaceWiringTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:00.688Z" hostname="PC-Qin" time="0.02">
-  <properties/>
-  <testcase name="启用强制窗口使用选项而销毁Surface使用运行时属性" classname="is.xyz.mpv.BaseMPVViewSurfaceWiringTest" time="0.018"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

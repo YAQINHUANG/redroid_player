@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.security.SecureWindowLeaseTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:28.867Z" hostname="PC-Qin" time="0.246">
-  <properties/>
-  <testcase name="nested leases retain secure flag until the last lease closes" classname="is.xyz.mpv.security.SecureWindowLeaseTest" time="0.244"/>
-  <testcase name="preexisting secure flag survives lease" classname="is.xyz.mpv.security.SecureWindowLeaseTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

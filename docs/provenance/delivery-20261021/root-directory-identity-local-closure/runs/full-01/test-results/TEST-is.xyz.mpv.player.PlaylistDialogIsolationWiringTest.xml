@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.player.PlaylistDialogIsolationWiringTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:28:14.154Z" hostname="PC-Qin" time="0.0">
-  <properties/>
-  <testcase name="播放列表弹窗不读取跨目录最近播放记录" classname="is.xyz.mpv.player.PlaylistDialogIsolationWiringTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

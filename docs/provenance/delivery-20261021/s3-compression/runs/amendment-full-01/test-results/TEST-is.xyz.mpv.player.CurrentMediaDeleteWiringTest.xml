@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.player.CurrentMediaDeleteWiringTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:47:23.395Z" hostname="PC-Qin" time="0.004">
-  <properties/>
-  <testcase name="删除确认冻结当前队列且成功后仅播放后继项" classname="is.xyz.mpv.player.CurrentMediaDeleteWiringTest" time="0.001"/>
-  <testcase name="删除期间拒绝新Intent且不得改写返回目录上下文" classname="is.xyz.mpv.player.CurrentMediaDeleteWiringTest" time="0.001"/>
-  <testcase name="播放器会话删除过媒体后最终返回必须携带刷新标记" classname="is.xyz.mpv.player.CurrentMediaDeleteWiringTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

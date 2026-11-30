@@ -1,9 +1,0 @@
-{
-  "memAvailableKiB": 15431152,
-  "diskFree": 968143618048,
-  "heavy": [],
-  "ownedRoot": "/home/huang/build/redroid_player-delivery-20261018-01/seek-completion-core-s1-20261023-02/host",
-  "rootAbsent": true,
-  "pathContainsLink": false,
-  "systemPython": "/usr/bin/python3.14"
-}

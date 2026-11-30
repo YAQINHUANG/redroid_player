@@ -1,6 +1,0 @@
-{
-  "ProcessId": 1556,
-  "Name": "adb.exe",
-  "CommandLine": "adb -L tcp:5037 fork-server server --reply-fd 748",
-  "CreationDate": "2026-10-23T19:29:22.358533+08:00"
-}

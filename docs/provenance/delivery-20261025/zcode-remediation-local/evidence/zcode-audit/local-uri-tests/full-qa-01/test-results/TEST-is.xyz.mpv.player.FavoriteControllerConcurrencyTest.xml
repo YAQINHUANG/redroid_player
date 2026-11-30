@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.player.FavoriteControllerConcurrencyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:27:08.499Z" hostname="PC-Qin" time="0.005">
-  <properties/>
-  <testcase name="并发收藏同一媒体只保留一条" classname="is.xyz.mpv.player.FavoriteControllerConcurrencyTest" time="0.005"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

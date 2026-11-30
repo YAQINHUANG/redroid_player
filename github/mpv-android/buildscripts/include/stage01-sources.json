@@ -3,7 +3,7 @@
   "notes": {
     "baseline": "Initial stage 1 build inputs for #33. Existing native versions are retained. Previously floating Git dependencies are frozen to specific commits.",
     "sources": "FreeType, Fontconfig and libxml2 use their GitHub project mirrors of the configured upstream releases. FreeType includes the exact upstream dlg gitlink. Debian Lua is the original 5.2.4 source distributed in the Debian source package, with a distinct archive identity from lua.org.",
-    "mpv": "Official upstream commit/tree identified by docs/provenance/timeline-v2-stage0b/README.md. Source export excludes Git metadata and applies no patches. The build may apply the checked-in VA-API patch separately.",
+    "mpv": "The official upstream commit and tree are pinned below. Source export excludes Git metadata and patches. The build may apply mpv-vaapi-android.patch separately.",
     "libplacebo_libass": "Commits corroborated by build_assets/mpv_seek_completion/source-lock-v1.json. Recursive submodules bind the upstream gitlinks, not the replacements in the old Host-only profile.",
     "dav1d": "Previously unpinned; now pinned to the observed upstream revision from the same official origin.",
     "ffmpeg": "Native download-deps CI version n8.1.2, not the older, independent seek-completion Host lock.",

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.BrowserPlaybackWiringTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:15:52.246Z" hostname="PC-Qin" time="0.004">
-  <properties/>
-  <testcase name="浏览器点击视频必须走排序计划和统一意图工厂" classname="is.xyz.mpv.browser.BrowserPlaybackWiringTest" time="0.002"/>
-  <testcase name="播放器必须接收完整播放列表和起播索引" classname="is.xyz.mpv.browser.BrowserPlaybackWiringTest" time="0.002"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

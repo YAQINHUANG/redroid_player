@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.timeline.TimelineDegradeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:16:28.335Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="disabledPreviewSemantics_nullDoesNotClearLastFrame" classname="is.xyz.mpv.timeline.TimelineDegradeTest" time="0.0"/>
-  <testcase name="seekFailed_stateLeavesRestoringReadyForOff" classname="is.xyz.mpv.timeline.TimelineDegradeTest" time="0.0"/>
-  <testcase name="mainGrabCancel_usesEpoch_notPermanentMax" classname="is.xyz.mpv.timeline.TimelineDegradeTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

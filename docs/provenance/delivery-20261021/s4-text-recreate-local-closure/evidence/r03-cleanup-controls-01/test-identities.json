@@ -1,7 +1,0 @@
-[
-  [
-    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
-    "is.xyz.mpv.smb.SmbRepositoryTextRecoveryTest",
-    "cleanupSuccessAndLocalNotFoundAreIdempotent"
-  ]
-]

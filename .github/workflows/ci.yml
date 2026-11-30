@@ -32,9 +32,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: native-host-log
-          path: |
-            native-host.log
-            tmp/data/v19-archive-host.*/*.log
+          path: native-host.log
           if-no-files-found: ignore
 
   jvm-unit:

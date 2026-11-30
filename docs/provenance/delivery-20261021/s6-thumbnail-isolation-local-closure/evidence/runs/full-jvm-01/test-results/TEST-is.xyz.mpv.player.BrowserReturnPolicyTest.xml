@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.player.BrowserReturnPolicyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:25.876Z" hostname="PC-Qin" time="0.114">
-  <properties/>
-  <testcase name="没有返回标记或非法目标不启动浏览器" classname="is.xyz.mpv.player.BrowserReturnPolicyTest" time="0.048"/>
-  <testcase name="有效浏览器来源生成复用目标并规范父路径" classname="is.xyz.mpv.player.BrowserReturnPolicyTest" time="0.033"/>
-  <testcase name="空父路径表示根目录" classname="is.xyz.mpv.player.BrowserReturnPolicyTest" time="0.033"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

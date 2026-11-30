@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.BrowserEntryMetadataTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:27:46.260Z" hostname="PC-Qin" time="0.004">
-  <properties/>
-  <testcase name="文件夹数量显示项数并区分加载和失败" classname="is.xyz.mpv.browser.BrowserEntryMetadataTest" time="0.001"/>
-  <testcase name="无效更新时间为空有效更新时间显示中文日期" classname="is.xyz.mpv.browser.BrowserEntryMetadataTest" time="0.002"/>
-  <testcase name="文件大小使用文件管理器可读格式" classname="is.xyz.mpv.browser.BrowserEntryMetadataTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

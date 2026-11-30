@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.text.TextSaveOutcomeMapperTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-21T07:47:33.815Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="uncommitted remote deletion keeps absent conflict version" classname="is.xyz.mpv.text.TextSaveOutcomeMapperTest" time="0.0"/>
-  <testcase name="committed result without reread fingerprint is warning not failure" classname="is.xyz.mpv.text.TextSaveOutcomeMapperTest" time="0.0"/>
-  <testcase name="committed cleanup failure remains saved warning" classname="is.xyz.mpv.text.TextSaveOutcomeMapperTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

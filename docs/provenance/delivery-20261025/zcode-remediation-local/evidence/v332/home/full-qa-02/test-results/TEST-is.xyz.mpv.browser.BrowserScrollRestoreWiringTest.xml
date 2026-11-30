@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.BrowserScrollRestoreWiringTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:28:27.602Z" hostname="PC-Qin" time="0.015">
-  <properties/>
-  <testcase name="提交列表和应用视图模式后才排队滚动恢复" classname="is.xyz.mpv.browser.BrowserScrollRestoreWiringTest" time="0.005"/>
-  <testcase name="适配器提供只读快照且目录加载后恢复锚点" classname="is.xyz.mpv.browser.BrowserScrollRestoreWiringTest" time="0.009"/>
-  <testcase name="进入目录返回和启动播放器前均保存当前位置" classname="is.xyz.mpv.browser.BrowserScrollRestoreWiringTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

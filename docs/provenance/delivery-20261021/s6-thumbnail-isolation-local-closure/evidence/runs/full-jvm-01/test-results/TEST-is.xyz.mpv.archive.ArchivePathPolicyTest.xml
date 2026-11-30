@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.archive.ArchivePathPolicyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:03.791Z" hostname="PC-Qin" time="0.003">
-  <properties/>
-  <testcase name="条目深度和 UTF8 字节限制严格边界" classname="is.xyz.mpv.archive.ArchivePathPolicyTest" time="0.002"/>
-  <testcase name="安全相对条目只拼接到当前 SMB 文件夹" classname="is.xyz.mpv.archive.ArchivePathPolicyTest" time="0.0"/>
-  <testcase name="危险条目不修正且返回稳定错误" classname="is.xyz.mpv.archive.ArchivePathPolicyTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

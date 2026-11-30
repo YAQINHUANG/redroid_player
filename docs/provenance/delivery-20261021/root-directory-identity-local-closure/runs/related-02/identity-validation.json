@@ -1,9 +1,0 @@
-{
-  "run": "related-02",
-  "tests": 145,
-  "suites": 10,
-  "targetedMethods": 45,
-  "targetedIdentityExact": true,
-  "allCountsClean": true,
-  "originalTwoMethodIdentitiesPresent": true
-}

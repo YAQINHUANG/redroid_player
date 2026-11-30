@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.BrowserEntryIconPolicyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:15:52.137Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="每种文件类型都有稳定占位图标" classname="is.xyz.mpv.browser.BrowserEntryIconPolicyTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

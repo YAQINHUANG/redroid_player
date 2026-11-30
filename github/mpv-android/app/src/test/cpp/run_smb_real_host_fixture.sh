@@ -3,10 +3,8 @@ set -euo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 app_root=$(cd "$script_dir/../../.." && pwd)
-project_tmp=$(cd "$app_root/../../.." && pwd)/tmp/data
-mkdir -p "$project_tmp"
-evidence=$(mktemp -d "$project_tmp/v19-smb-real-evidence.XXXXXX")
-work=$(mktemp -d "$project_tmp/v19-smb-real-host.XXXXXX")
+evidence=$(mktemp -d "${TMPDIR:-/tmp}/redroid-smb-fixture-log.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/redroid-smb-fixture.XXXXXX")
 smb_root="$work/share"
 smb_conf="$work/smb.conf"
 smb_log="$evidence/smbd.log"

@@ -1,6 +1,0 @@
-{
-  "onlyOwnedControlCopy": "tmp\\data\\delivery-20261023\\archive-fault-g1-validation\\provider-path-fix-01\\selftest-provider-v1.ps1",
-  "scopeCorrection": "本轮不改仓内36安装用例；本次短暂buildContracts差分已恢复",
-  "actualSelftestRestored": true,
-  "sha256": "B4A06F4D0606AA766F48A2E3561F0DC4ED65184459CC4CDF645EB4145869C81B"
-}

@@ -1,3 +1,0 @@
-java.nio.file.AccessDeniedException
-iteration=64 completed=63 operation=Files.move(ATOMIC_MOVE,REPLACE_EXISTING)
-getFile=data/.recovery-registry.tmp getOtherFile=data/recovery-registry.bin getReason=null

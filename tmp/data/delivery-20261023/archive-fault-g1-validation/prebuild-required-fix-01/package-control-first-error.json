@@ -1,6 +1,0 @@
-{
-  "firstControlFailed": "调用未加./导致PowerShell将tmp解释为模块；没有触及旧包",
-  "before": "9035CCA833634D63F84184C79B27E95E56E2D0C5EB1C50B71416EEEE8FD9D404",
-  "after": "9035CCA833634D63F84184C79B27E95E56E2D0C5EB1C50B71416EEEE8FD9D404",
-  "message": "The variable cannot be validated because the value source-before.json is not a valid value for the Name variable."
-}

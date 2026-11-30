@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:26:43.397Z" hostname="PC-Qin" time="0.082">
-  <properties/>
-  <testcase name="单个视频使用普通查看意图" classname="is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest" time="0.05"/>
-  <testcase name="播放意图携带完整序列起播索引和浏览器返回上下文" classname="is.xyz.mpv.browser.BrowserPlaybackIntentFactoryTest" time="0.031"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

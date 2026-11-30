@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:27:05.630Z" hostname="PC-Qin" time="0.166">
-  <properties/>
-  <testcase name="layout_hasFiveFieldIds_andNoLegacyBody" classname="is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest" time="0.113"/>
-  <testcase name="diagSpeed_labelIsReadNotVelocity" classname="is.xyz.mpv.diagnostics.DiagnosticsHudFieldBindingTest" time="0.053"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

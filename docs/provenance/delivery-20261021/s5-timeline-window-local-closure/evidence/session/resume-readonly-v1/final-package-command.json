@@ -1,5 +1,0 @@
-{
-  "exitCode": 0,
-  "stdout": "{\n  \"sourceFiles\": 1928,\n  \"sourceBytes\": 166297242,\n  \"manifestSha256\": \"fbc76b2e5e2e9a570a1f9bcc33f1a8dca492bbb9d37f13936e509345de3ee978\",\n  \"packageSha256\": \"889d04e7a8e247c83359c904ea423227af507ee5f5ac255dc719d2c065a3668d\",\n  \"excluded\": [\n    \"github/mpv-android/app/src/main/obj\"\n  ],\n  \"allCurrentSource\": true\n}\n",
-  "stderr": ""
-}

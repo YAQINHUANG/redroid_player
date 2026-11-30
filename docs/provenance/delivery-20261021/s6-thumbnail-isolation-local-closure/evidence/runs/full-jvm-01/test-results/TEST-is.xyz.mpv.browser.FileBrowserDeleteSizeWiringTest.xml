@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:21.755Z" hostname="PC-Qin" time="0.02">
-  <properties/>
-  <testcase name="删除总大小的三种状态文案存在" classname="is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest" time="0.003"/>
-  <testcase name="批量删除确认计算所有选中项目的总大小" classname="is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest" time="0.005"/>
-  <testcase name="单项删除确认计算并显示总大小" classname="is.xyz.mpv.browser.FileBrowserDeleteSizeWiringTest" time="0.012"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

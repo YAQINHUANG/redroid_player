@@ -1,3 +1,0 @@
-{
-  "traceback": "Traceback (most recent call last):\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/sevenzip-split-stream/run_android_build.py\", line 170, in <module>\n    try:raise SystemExit(main())\n                         ~~~~^^\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/sevenzip-split-stream/run_android_build.py\", line 133, in main\n    assert not new_coordinates and not any('/files-2.1/' in x['after']['path'] for x in changed)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
-}

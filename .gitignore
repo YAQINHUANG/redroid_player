@@ -11,7 +11,12 @@ captures/
 .externalNativeBuild/
 gradle-temp/
 
-# 真机测试、构建与恢复产生的非源码证据；正式报告保留在 docs/。
+# 真机测试、构建与恢复产生的非源码文件。
+/.superpowers/
+/.qoder/
+/docs/provenance/
+/docs/redroid-debug/
+/poc-libvlc/
 build_output/
 test_artifacts/
 screenshots/
@@ -19,6 +24,10 @@ downloads/
 recovery/
 tmp_apk_compare/
 *.apk
+*.keystore
+*.jks
+native-deps-x86_64-*.tar.gz
+native-deps-x86_64-*.tar.zst
 
 # 嵌套仓历史元数据与本机 SDK/二进制。
 **/.git.bak.nested/
@@ -35,7 +44,6 @@ tools/
 device_spoof/
 
 # 本地逆向、构建与真机测试产物。
-.superpowers/sdd/apk_extract/
 build_assets/ffmpeg.zip
 build_assets/ffmpeg/
 build_assets/*.so
@@ -85,8 +93,8 @@ dump_loop.sh
 .serena/
 .ai/
 
-# 本地运行数据与工作树副本；已跟踪的冻结输入仍由 Git 保留。
-/tmp/data/
+# 本地运行数据与工作树副本。
+tmp/
 /.worktrees/
 __pycache__/
 *.py[cod]

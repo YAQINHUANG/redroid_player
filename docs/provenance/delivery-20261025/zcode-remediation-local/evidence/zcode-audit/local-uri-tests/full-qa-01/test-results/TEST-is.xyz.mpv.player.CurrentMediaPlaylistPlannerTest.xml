@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:27:08.004Z" hostname="PC-Qin" time="0.002">
-  <properties/>
-  <testcase name="删除中间项后选择原后继项并保留剩余顺序" classname="is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest" time="0.001"/>
-  <testcase name="过渡期索引不匹配时按当前URI定位" classname="is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest" time="0.0"/>
-  <testcase name="删除末项后没有后继项且禁止循环" classname="is.xyz.mpv.player.CurrentMediaPlaylistPlannerTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

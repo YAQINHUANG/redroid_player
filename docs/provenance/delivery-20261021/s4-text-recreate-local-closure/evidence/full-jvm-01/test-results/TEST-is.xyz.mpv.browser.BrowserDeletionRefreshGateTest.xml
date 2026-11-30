@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.BrowserDeletionRefreshGateTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-21T17:38:50.392Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="非删除结果不触发刷新" classname="is.xyz.mpv.browser.BrowserDeletionRefreshGateTest" time="0.001"/>
-  <testcase name="删除结果和onResume最多消费一次刷新" classname="is.xyz.mpv.browser.BrowserDeletionRefreshGateTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

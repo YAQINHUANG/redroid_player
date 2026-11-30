@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.player.PlaylistNavigationControllerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:29:03.607Z" hostname="PC-Qin" time="0.0">
-  <properties/>
-  <testcase name="边界或缺少索引时不发起切换" classname="is.xyz.mpv.player.PlaylistNavigationControllerTest" time="0.0"/>
-  <testcase name="切换使用正在播放项索引而不是过渡期的current位置" classname="is.xyz.mpv.player.PlaylistNavigationControllerTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

@@ -1,3 +1,0 @@
-{
-  "traceback": "Traceback (most recent call last):\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/sevenzip-split-stream/postvalidate_qa_01.py\", line 86, in <module>\n    try:raise SystemExit(main())\n                         ~~~~^^\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/sevenzip-split-stream/postvalidate_qa_01.py\", line 45, in main\n    mainso=[r for r in rows if '/jniLibs/x86_64/' in r['path'] and r['path'].endswith('.so')];assert len(mainso)==17\n                                                                                                     ^^^^^^^^^^^^^^^\nAssertionError\n"
-}

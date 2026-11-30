@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.timeline.TimelineControllerRenderModeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:13:45.727Z" hostname="PC-Qin" time="0.048">
-  <properties/>
-  <testcase name="fixedOff_disablesContinuousPlayheadCallback_butCanvasRemainsDefault" classname="is.xyz.mpv.timeline.TimelineControllerRenderModeTest" time="0.019"/>
-  <testcase name="productOffGone_remainsApplied_whenControllerChangesDetailVisibility" classname="is.xyz.mpv.timeline.TimelineControllerRenderModeTest" time="0.014"/>
-  <testcase name="productOffGone_appliesToBothStrips" classname="is.xyz.mpv.timeline.TimelineControllerRenderModeTest" time="0.014"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.smb.SmbConfigWiringTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:16:20.892Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="播放器配置加载不得在UI线程runBlocking等待Native根" classname="is.xyz.mpv.smb.SmbConfigWiringTest" time="0.0"/>
-  <testcase name="配置界面读写共享内根子路径并在保存前规范化" classname="is.xyz.mpv.smb.SmbConfigWiringTest" time="0.001"/>
-  <testcase name="保存配置通过协调器在IO线程更新Native根并处理失败返回码" classname="is.xyz.mpv.smb.SmbConfigWiringTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

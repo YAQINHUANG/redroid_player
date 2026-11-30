@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-21T08:41:57.839Z" hostname="PC-Qin" time="6.365">
-  <properties/>
-  <testcase name="真实Repository合法根与非根身份均应成功" classname="is.xyz.mpv.browser.FileBrowserCompressionSubmissionTest" time="6.364"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

@@ -1,6 +1,0 @@
-{
-  "firstTrace": "at Invoke-NativeBuild, E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\scripts\\build_archive_variants.ps1: line 562\r\nat Invoke-Mode, E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\scripts\\build_archive_variants.ps1: line 256\r\nat <ScriptBlock>, E:\\Qin\\ai\\redroid_player\\github\\mpv-android\\app\\src\\test\\scripts\\build_archive_variants.ps1: line 602",
-  "status": "FAILED_NOT_PUBLISHED",
-  "guardError": null,
-  "firstError": "WSL NDK 构建失败: QaSeam, exit=1, 日志=\\\\wsl.localhost\\Ubuntu\\home\\huang\\build\\redroid_player-delivery-20261018-01\\tmp\\data\\delivery-20261023\\archive-fault-g1-validation\\build-qa-01\\snapshot\\github\\mpv-android\\app\\build\\archive-variants\\native-QaSeam-920cd069ee414bc9946d92e3736a9f0c\\native-build.log"
-}

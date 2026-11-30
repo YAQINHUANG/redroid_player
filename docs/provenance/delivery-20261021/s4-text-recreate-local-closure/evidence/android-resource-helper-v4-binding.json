@@ -1,6 +1,0 @@
-{
-  "v3Sha256": "e388d3cabd02dbdb4c5efdfc1227e4313a0679b01df57b62730e0ccb3ab31b34",
-  "v4Sha256": "7b73df305eb6c7937e99de9f6bd8e0a0da310ac3dba9053e47bbc7cf0d511d98",
-  "scope": "RESOURCE_GATES_ONLY_NO_BUILD_FLAGS_OR_SOURCE_OR_ARTIFACT_CHECK_CHANGES",
-  "delta": "--- \n+++ \n@@ -20,10 +20,13 @@\n def save(n,v):\n     with (OUT/n).open('x') as f:json.dump(v,f,ensure_ascii=False,indent=2)\n def resource():\n+    windows_command=['/mnt/d/Dev/PowerShell/7.6.4/pwsh.exe','-NoLogo','-NoProfile','-NonInteractive','-Command','(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory']\n+    windows_free_kib=int(subprocess.check_output(windows_command,text=True).strip())\n+    assert windows_free_kib>=4*1024**2, 'WINDOWS_RAM_LT_4GIB'\n     mem=Path('/proc/meminfo').read_text()\n     assert int(next(x.split()[1] for x in mem.splitlines() if x.startswith('MemAvailable:')))>=4*1024**2\n     assert shutil.disk_usage(PROJECT).free>5*1024**3\n-    return {'meminfo':mem,'diskFree':shutil.disk_usage(PROJECT).free,'epoch':time.time()}\n+    return {'windowsFreeKiB':windows_free_kib,'windowsResourceCommand':windows_command,'meminfo':mem,'diskFree':shutil.disk_usage(PROJECT).free,'epoch':time.time()}\n def keymeta():\n     s=KEY.stat();return {'path':str(KEY.resolve()),'bytes':s.st_size,'mtimeNs':s.st_mtime_ns}\n def cachevector():\n"
-}

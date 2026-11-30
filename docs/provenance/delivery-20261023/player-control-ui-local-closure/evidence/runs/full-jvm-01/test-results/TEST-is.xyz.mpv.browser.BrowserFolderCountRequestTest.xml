@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.browser.BrowserFolderCountRequestTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T13:15:52.156Z" hostname="PC-Qin" time="0.0">
-  <properties/>
-  <testcase name="目录项生成当前目录下的直接子目录请求" classname="is.xyz.mpv.browser.BrowserFolderCountRequestTest" time="0.0"/>
-  <testcase name="目录修改时间变化会使计数缓存键失效" classname="is.xyz.mpv.browser.BrowserFolderCountRequestTest" time="0.0"/>
-  <testcase name="文件项和不安全目录不生成计数请求" classname="is.xyz.mpv.browser.BrowserFolderCountRequestTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

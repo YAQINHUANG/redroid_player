@@ -1,7 +1,0 @@
-{
-  "stage": "TestApk",
-  "status": "PASS_STAGE_ONLY",
-  "processExitCode": 0,
-  "device": "NOT_RUN",
-  "r1TypedJniS2": "NOT_PASSED"
-}

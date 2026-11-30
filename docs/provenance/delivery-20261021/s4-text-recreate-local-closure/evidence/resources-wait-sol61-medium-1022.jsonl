@@ -1,5 +1,0 @@
-{"utc":"2026-10-22T08:01:44.2570230Z","windowsFreeKiB":3900068,"thresholdKiB":4194304,"debugStarted":false}
-{"utc":"2026-10-22T08:02:11.6499809Z","windowsFreeKiB":3870264,"thresholdKiB":4194304,"debugStarted":false}
-{"utc":"2026-10-22T08:03:04.9208802Z","windowsFreeKiB":4152548,"thresholdKiB":4194304,"debugStarted":false}
-{"utc":"2026-10-22T08:07:14.8532971Z","windowsFreeKiB":3127504,"thresholdKiB":4194304,"debugStarted":true,"debugRawExit":1,"sambaBusinessStarted":false}
-{"utc":"2026-10-22T08:08:17.3084025Z","windowsFreeKiB":2350072,"thresholdKiB":4194304,"sambaBusinessStarted":false,"gradleResumeStarted":false}

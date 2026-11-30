@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-21T12:28:17.366Z" hostname="PC-Qin" time="0.018">
-  <properties/>
-  <testcase name="回滚快照必须来自闸门内最新DAO" classname="is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest" time="0.01"/>
-  <testcase name="Native 应用失败必须回滚 DAO 到旧配置" classname="is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest" time="0.003"/>
-  <testcase name="取消发生在 DAO 写入后也必须完成 Native 应用而不留下旧快照" classname="is.xyz.mpv.smb.SmbConfigWriteCoordinatorTest" time="0.004"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

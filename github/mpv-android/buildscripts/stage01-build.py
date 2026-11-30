@@ -21,7 +21,7 @@ GRADLE = '9.3.1'
 GRADLE_SHA256 = 'b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06'
 JAVA = '21.0.13'
 MESON = '1.11.2'
-MPV_PATCH = Path('docs/provenance/timeline-v2-stage0b/mpv-vaapi-android.patch')
+MPV_PATCH = APP / 'buildscripts/include/mpv-vaapi-android.patch'
 
 
 def digest(path):

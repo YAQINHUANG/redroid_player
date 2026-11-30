@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.text.TextReadOnlyChunkerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:34.767Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="chunks preserve text and do not split surrogate or crlf" classname="is.xyz.mpv.text.TextReadOnlyChunkerTest" time="0.001"/>
-  <testcase name="long line is split into bounded chunks" classname="is.xyz.mpv.text.TextReadOnlyChunkerTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

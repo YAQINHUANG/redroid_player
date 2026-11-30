@@ -8,9 +8,7 @@ if [[ "${1:-}" == "--filter" ]]; then
     filter="${2:-}"
 fi
 
-project_tmp=$(cd "$app_root/../../.." && pwd)/tmp/data
-mkdir -p "$project_tmp"
-work=$(mktemp -d "$project_tmp/v19-archive-host.XXXXXX")
+work=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/redroid-archive-host.XXXXXX")
 cleanup() {
     local first_status=$?
     trap - EXIT
@@ -47,8 +45,8 @@ cxxflags=(
     -fsanitize=address,undefined -fno-omit-frame-pointer
     -ffunction-sections -fdata-sections
     -DNASPLAYER_HOST_TEST=1
+    -I"$app_root/../buildscripts/prefix/x86_64/include"
     -I"$work/host_include" -I"$work/jni" -I"$work/jni/smb2/include"
-    -I"$app_root/../../libmpv/include"
 )
 
 run_test() {

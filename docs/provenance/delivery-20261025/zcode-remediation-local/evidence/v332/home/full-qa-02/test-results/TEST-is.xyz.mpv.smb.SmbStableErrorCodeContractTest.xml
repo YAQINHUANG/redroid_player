@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.smb.SmbStableErrorCodeContractTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-25T07:29:11.695Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="shared stable error codes keep their wire values" classname="is.xyz.mpv.smb.SmbStableErrorCodeContractTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

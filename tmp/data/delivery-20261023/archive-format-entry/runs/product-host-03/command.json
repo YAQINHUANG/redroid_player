@@ -1,8 +1,0 @@
-{
-  "argv": ["bash", "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-03/snapshot/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh", "--filter", "archive_inspect"],
-  "cwd": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-03/snapshot",
-  "environmentOverrides": {"NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT": "/home/huang/build/redroid_player-delivery-20261018-01/tmp/data/delivery-20261023/archive-format-entry/runs/product-host-03/snapshot"},
-  "timeoutSeconds": 1800,
-  "purpose": "native-zip-multivolume kpidName fix + auth source-open phase correction + multivolume CJK basename regression",
-  "freeze": "C5-ARCHIVE-NATIVE-ZIP-MULTIVOLUME-FIX-20261023-32db9a04-V1"
-}

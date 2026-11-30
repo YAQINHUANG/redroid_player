@@ -1,3 +1,0 @@
-{
-  "traceback": "Traceback (most recent call last):\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/sevenzip-split-stream/postvalidate_qa_02.py\", line 90, in <module>\n    try:raise SystemExit(main())\n                         ~~~~^^\n  File \"/mnt/e/Qin/ai/redroid_player/tmp/data/delivery-20261021/sevenzip-split-stream/postvalidate_qa_02.py\", line 59, in main\n    version=re.search(r\"versionCode='(\\d+)'\",badge.stdout);assert version and int(version[1])==meta['element']['versionCode']\n                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
-}

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-25T06:27:28.729Z" hostname="PC-Qin" time="0.064">
-  <properties/>
-  <testcase name="auto_onX86_64_injectsVaapiFallbackChain" classname="is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest" time="0.026"/>
-  <testcase name="auto_onArm64_keepsOriginalMediacodec" classname="is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest" time="0.019"/>
-  <testcase name="nonAuto_modes_returnOwnHwdec_regardlessOfAbi" classname="is.xyz.mpv.settings.DecodeModeEffectiveHwdecTest" time="0.018"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

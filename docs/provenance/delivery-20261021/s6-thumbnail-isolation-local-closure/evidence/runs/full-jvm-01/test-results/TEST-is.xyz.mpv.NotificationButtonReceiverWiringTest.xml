@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.NotificationButtonReceiverWiringTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:03.442Z" hostname="PC-Qin" time="0.0">
-  <properties/>
-  <testcase name="通知前后切换必须失效旧媒体命令并串行发送新命令" classname="is.xyz.mpv.NotificationButtonReceiverWiringTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

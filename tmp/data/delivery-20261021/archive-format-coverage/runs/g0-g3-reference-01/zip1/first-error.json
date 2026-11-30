@@ -1,4 +1,0 @@
-{
-  "trace": "Traceback (most recent call last):\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\prepare_zip_payload.py\", line 153, in <module>\n    elif STAGE == 'zip1': zip_reference(False)\n                          ~~~~~~~~~~~~~^^^^^^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\prepare_zip_payload.py\", line 125, in zip_reference\n    command('generate', [SEVEN, 'a', '-tzip', '-mx=0', '-mem=AES256', '-p' + PASSWORD, archive, *values], source)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Qin\\ai\\redroid_player\\tmp\\data\\delivery-20261021\\archive-format-coverage\\tools\\prepare_zip_payload.py\", line 64, in command\n    assert process.returncode == 0, name\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: generate\n",
-  "requests": []
-}

@@ -1,6 +1,0 @@
-COMMAND: npx --no-install markdownlint-cli2 --config .markdownlint-cli2.jsonc docs/PROJECT-PROGRESS.md docs/superpowers/plans/2026-10-11-delivery-remediation-plan.md
-SCOPE: exactly the two authorized Markdown files
-NETWORK: npm_config_offline=true; npx --no-install
-RESULT: package markdownlint-cli2@0.24.0 absent; command canceled without installation
-EXIT_CODE: 1
-FOLLOW_UP: executed the cached local markdownlint-cli2 script directly; see markdownlint-final.log (exit 0)

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.timeline.ThumbnailMemoryCacheTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:42:31Z" hostname="PC-Qin" time="0.048">
-  <properties/>
-  <testcase name="lru_evictsOldestByCount" classname="is.xyz.mpv.timeline.ThumbnailMemoryCacheTest" time="0.035"/>
-  <testcase name="lru_evictsByBytes" classname="is.xyz.mpv.timeline.ThumbnailMemoryCacheTest" time="0.004"/>
-  <testcase name="removeNamespace_preservesForeignEntries_andCorrectByteBudget" classname="is.xyz.mpv.timeline.ThumbnailMemoryCacheTest" time="0.005"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

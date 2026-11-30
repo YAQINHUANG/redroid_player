@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="is.xyz.mpv.fileoperation.FileOperationServiceWiringTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-23T11:51:25.270Z" hostname="PC-Qin" time="0.001">
-  <properties/>
-  <testcase name="通知服务必须展示排队中的任务" classname="is.xyz.mpv.fileoperation.FileOperationServiceWiringTest" time="0.0"/>
-  <testcase name="服务创建不得把当前冲突等待任务误判为重启残留" classname="is.xyz.mpv.fileoperation.FileOperationServiceWiringTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
