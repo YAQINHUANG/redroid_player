@@ -862,3 +862,10 @@ Root 已完成 S6/T02 有限本地软件接纳。GATED_CANDIDATE_SHA=NOT_CREATED
 - 恢复在目录锁和配置 Gate 内分开配置准备与同步登记，在交接处观察取消。按原语义保留记录、处理确认清退并支持可重试。合成用例覆盖 DAO 已挂起取消、正常返回交界取消、同步登记及恢复返回后的取消、重试和 UI 密码交接。
 - 离线 `:app:testDefaultQaUnitTest` 定向 22 项全过，退出 0。Git 文件、五个 JAR 及两份初始化脚本在前后指纹一致。旧全量首跑的失败、旧复跑及定向反例保留原件。 [本轮证据和固定摘要](provenance/delivery-20261128/stage-01/recovery-cancellation-20261129.md)
 - 保持 Draft 与 `releaseEligible=false`。旧 APK 产物证据绑定 `39cd0c36e0a804742b695a5e473915d48212c853`。当前源码待独立复核，Linux 路线正式批准、适用 Freeze 与 Web A 仍待核实。
+
+## 47. Claude 全量审核与四阶段交付计划（2026-11-30，V355）
+
+- **基线。** GitHub 最新产品代码为 PR #40 head `515dc04a7853a4a48cab268049fb7aacf475e965`（已含 #39）；`main`/默认分支仍为 `def94cbe363c06415ce07a0daa7307db8ea257d3`；open PR 共 9 个（#32–#40）。11-30 的 `wip-player-*` 与 `artifacts-paused-*` 分支为暂停前检查点，不含新的产品修复。
+- **实测。** 在云端隔离环境对 `515dc04` 运行 Native Host 全套：15 套通过，`archive_inspect` 56 项中 2 项失败；多卷压缩回滚删除外来临时文件的探针复现（`before=1 after=0`）。Android JVM/APK、真机、SMB/NAS 本轮未运行、未操作。
+- **主要新发现。** #40 让时间线精确跳转只能靠 3 秒超时结束并每次提示“无法确认本次定位已完成”（P1 体验倒退）；GitHub 缺底层预编译库，无法独立出包；SMB 播放读失败不重连且缓冲仅 64 MB；删除 SMB 根不注销底层连接且编号可复用；全局根锁与会话锁嵌套等待；浏览器与时间线共用全局抽帧器。完整结论见[审核报告](superpowers/reviews/2026-11-30-full-audit-claude.md)。
+- **计划。** [四阶段交付计划](superpowers/plans/2026-11-30-delivery-plan-claude.md)：主线收敛与自动出包 3–5 日、数据安全与缺陷清零 5–7 日、播放与时间线稳定 6–9 日、发布候选与验收 2–4 日，合计 16–25 个有效工作日；同时提出流程精简（每阶段一个 PR、CI 把关、阶段末独立审核、最终用户验收）。计划待产品负责人批准；批准前不改变现行流程与代码。
