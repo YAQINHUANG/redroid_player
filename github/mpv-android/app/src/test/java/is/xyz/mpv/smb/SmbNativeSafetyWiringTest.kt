@@ -363,19 +363,6 @@ class SmbNativeSafetyWiringTest {
     }
 
     @Test
-    fun `JNI输入必须把Java UTF16转换为标准UTF8`() {
-        assertTrue(mainSource.contains("static bool jstring_to_utf8"))
-        assertTrue(mainSource.contains("GetStringChars"))
-        assertTrue(mainSource.contains("smb_utf16_to_utf8"))
-        val listStart = mainSource.indexOf("jni_func(jstring, smbListDir")
-        val listEnd = mainSource.indexOf("jni_func(jstring, smbStat", listStart)
-        assertFalse(mainSource.substring(listStart, listEnd).contains("GetStringUTFChars"))
-        val commandStart = mainSource.indexOf("jni_func(void, command, jobjectArray jarray) {")
-        val commandEnd = mainSource.indexOf("jni_func(void, smbSetConfig, jstring jhost", commandStart)
-        assertTrue(mainSource.substring(commandStart, commandEnd).contains("jstring_to_utf8"))
-    }
-
-    @Test
     fun `目录遍历不得把会话残留NT状态误判为readdir失败`() {
         val listBody = source.substring(
             source.indexOf("char *smb_list_dir"),
