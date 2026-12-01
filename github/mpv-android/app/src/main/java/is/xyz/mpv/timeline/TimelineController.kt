@@ -549,8 +549,8 @@ class TimelineController(
     }
 
     private fun endDensityGesture(cancelled: Boolean = false) {
-        if (!densityGestureActive) return
         if (cancelled && !densityMediaQuiesced) densityWasPlaying = null
+        if (!densityGestureActive) return
         densityGestureActive = false
         MpvCommandGate.invalidateGestureEpoch()
         if (densityMediaQuiesced) {

@@ -4720,8 +4720,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             val attempt = playbackRequests.playing()?.takeIf { it.entryId == entryId } ?: return
             postHistoryFileLoaded(attempt)
         }
-
-        postActivityUi { eventUi(eventId) }
     }
 
     private fun postHistoryFileLoaded(attempt: PlaybackRequestLifecycle.Attempt) {
