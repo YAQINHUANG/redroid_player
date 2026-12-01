@@ -537,7 +537,11 @@ class PlayerControlTouchRoutingTest {
 }
 
 /** 真实 Activity/Host/Controller 夹具；仅把媒体外部接口换为受控源。 */
-internal class PlayerControlHarness(fontScale: Float = 1f, private val realVideo: Boolean = false) : AutoCloseable {
+internal class PlayerControlHarness(
+    fontScale: Float = 1f,
+    private val realVideo: Boolean = false,
+    useNativePause: Boolean = false,
+) : AutoCloseable {
     val activity = Robolectric.buildActivity(MPVActivity::class.java).get()
     val binding: PlayerBinding
     val gate: ActivityUiGate
@@ -588,8 +592,12 @@ internal class PlayerControlHarness(fontScale: Float = 1f, private val realVideo
             .get(original) as TimelineController.Host
         original.release()
         val host = object : TimelineController.Host by originalHost {
-            override fun isPaused(): Boolean = paused
-            override fun setPaused(value: Boolean) { paused = value; pausedChanges.add(value) }
+            override fun isPaused(): Boolean = if (useNativePause) originalHost.isPaused() else paused
+            override fun setPaused(value: Boolean) {
+                if (useNativePause) originalHost.setPaused(value)
+                paused = value
+                pausedChanges.add(value)
+            }
             override fun isMuted(): Boolean = false
             override fun setMuted(muted: Boolean) {}
             override fun playbackSpeed(): Double = 1.0

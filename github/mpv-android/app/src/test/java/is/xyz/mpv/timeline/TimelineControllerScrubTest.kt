@@ -715,6 +715,56 @@ class TimelineControllerScrubTest {
         }
     }
 
+    @Test fun cancellingDetailDragBeforeRebindCannotRestoreThePreviousFile() =
+        assertCancelBeforeStripRebind(mini = false, boundAtZero = false)
+
+    @Test fun cancellingMiniDragBeforeRebindCannotRestoreThePreviousFile() =
+        assertCancelBeforeStripRebind(mini = true, boundAtZero = false)
+
+    @Test fun cancellingDetailDragBeforeRebindCannotRestoreThePlaceholder() =
+        assertCancelBeforeStripRebind(mini = false, boundAtZero = true)
+
+    @Test fun cancellingMiniDragBeforeRebindCannotRestoreThePlaceholder() =
+        assertCancelBeforeStripRebind(mini = true, boundAtZero = true)
+
+    private fun assertCancelBeforeStripRebind(mini: Boolean, boundAtZero: Boolean) {
+        val host = AppHost().apply {
+            position = 90.0
+            miniView = TimelineStripView(RuntimeEnvironment.getApplication())
+            detailVisible = !mini
+        }
+        val exact = mutableListOf<Double>()
+        val controller = TimelineController(host, commandExecutor = {}, exactSeekExecutor = { command, _ ->
+            exact += command[1].toDouble()
+            0
+        })
+        try {
+            controller.setPlaybackUri("file:///previous.mp4")
+            bindDetailStrip(controller, host)
+            val strip = if (mini) checkNotNull(host.miniView) else host.detail
+            strip.bindModel(controller.model)
+            strip.layout(0, 0, 1200, 100)
+
+            if (!boundAtZero) controller.onDurationOrViewport(120.0, 1200f)
+            controller.setPlaybackUri("file:///current.mp4")
+            if (boundAtZero) controller.onDurationOrViewport(120.0, 1200f)
+            host.seekPosition = 5.0
+            controller.onPlaybackTime(5.0)
+
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(strip, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(strip, downTime, MotionEvent.ACTION_MOVE, 250f)
+            sendStripTouch(strip, downTime, MotionEvent.ACTION_CANCEL, 250f)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+
+            assertEquals(listOf(5.0), exact)
+        } finally {
+            controller.release()
+        }
+    }
+
     @Test
     fun latePinchAcknowledgementCannotEnableDensityWhilePlaying() {
         val host = AppHost(paused = false)

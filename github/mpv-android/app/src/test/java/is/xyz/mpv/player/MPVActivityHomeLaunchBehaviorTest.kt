@@ -1,16 +1,21 @@
 package `is`.xyz.mpv.player
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.support.v4.media.session.MediaSessionCompat
+import android.view.MotionEvent
+import android.view.View
 import android.widget.SeekBar
 import `is`.xyz.mpv.MPVActivity
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.PropertyChange
 import `is`.xyz.mpv.R
+import `is`.xyz.mpv.TouchGestures
 import `is`.xyz.mpv.browser.FileBrowserActivity
 import `is`.xyz.mpv.browser.FileBrowserFragment
 import `is`.xyz.mpv.smb.SmbEntry
@@ -25,6 +30,7 @@ import `is`.xyz.mpv.home.HomeActivity
 import org.robolectric.Robolectric
 import `is`.xyz.mpv.smb.SmbUriBuilder
 import `is`.xyz.mpv.timeline.MpvCommandGate
+import `is`.xyz.mpv.timeline.TimelineController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import org.junit.Assert.*
@@ -57,6 +63,191 @@ class MPVActivityHomeLaunchBehaviorTest {
     @get:Rule val files = TemporaryFolder(File("tmp/data/delivery-20261025/home-launch-tests/fixtures").apply { mkdirs() })
     @Before fun resetBoundary() {
         HomeLaunchMpvShadow.reset()
+    }
+
+    @Test fun seekBarWithUnknownDurationDoesNotJumpToZero() {
+        PlayerFixture().use { player ->
+            player.enableNativeControls()
+            player.startReplacementForControls()
+            HomeLaunchMpvShadow.position = 5.0
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            val bar = player.h.binding.playbackSeekbar
+            bar.max = 240
+            bar.progress = 10
+            player.dragSeekBar(MotionEvent.ACTION_UP)
+            player.drainPlaybackCommands()
+
+            assertEquals(5.0, HomeLaunchMpvShadow.position, 0.0)
+            assertTrue(player.recordedPlaybackCommands().isEmpty())
+        }
+    }
+
+    @Test fun cancelledSeekBarDragDoesNotCommitItsTarget() {
+        PlayerFixture().use { player ->
+            player.enableNativeControls()
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            val bar = player.h.binding.playbackSeekbar
+            bar.max = 240
+            bar.progress = 24
+            player.dragSeekBar(MotionEvent.ACTION_CANCEL)
+            player.drainPlaybackCommands()
+
+            assertEquals(12.0, HomeLaunchMpvShadow.position, 0.0)
+            assertTrue(player.recordedPlaybackCommands().isEmpty())
+        }
+    }
+
+    @Test fun acceptingSelectedPlaylistEntryKeepsItsObservedPositionAndDuration() =
+        assertPendingEntryKeepsState(fallback = false, checkOutcome = false)
+
+    @Test fun acceptingPlaylistFallbackKeepsItsObservedPositionAndDuration() =
+        assertPendingEntryKeepsState(fallback = true, checkOutcome = false)
+
+    @Test fun selectedPlaylistEntryThatPlayedBeforeAdmissionIsReportedAsPlayed() =
+        assertPendingEntryKeepsState(fallback = false, checkOutcome = true)
+
+    @Test fun playlistFallbackThatPlayedBeforeAdmissionIsReportedAsPlayed() =
+        assertPendingEntryKeepsState(fallback = true, checkOutcome = true)
+
+    private fun assertPendingEntryKeepsState(fallback: Boolean, checkOutcome: Boolean) {
+        PlayerFixture().use { player ->
+            val h = player.h
+            h.gate.onResume()
+            h.call("initTrackPreference")
+            HomeLaunchMpvShadow.currentPath = "/synthetic/admitted-playlist-entry.mkv"
+            HomeLaunchMpvShadow.queue.add("/synthetic/leading-0.mkv")
+            val entry = player.startReplacementForControls(playlistIndex = 1)
+            val requests = h.value<PlaybackRequestLifecycle>("playbackRequests")
+            assertFalse(requests.playing()!!.admitted)
+            HomeLaunchMpvShadow.position = 28.0
+            MPVLib.eventProperty("duration/full", 120.0)
+            MPVLib.eventProperty("time-pos/full", 28.0)
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED, id = entry)
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART, id = entry)
+            player.drainPlaybackCommands()
+            assertFalse(requests.result()!!.outcome.played)
+            if (!fallback) {
+                HomeLaunchMpvShadow.queue.add(HomeLaunchMpvShadow.currentPath!!)
+                HomeLaunchMpvShadow.playingIndex = 1
+            }
+            repeat(21) {
+                if (!requests.playing()!!.admitted) {
+                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+                    player.drainPlaybackCommands()
+                }
+            }
+            assertTrue("The pending entry must be admitted by its native retry", requests.playing()!!.admitted)
+            if (checkOutcome) {
+                assertTrue(requests.result()!!.outcome.played)
+            } else {
+                assertEquals(240, h.binding.playbackSeekbar.max)
+                assertEquals(56, h.binding.playbackSeekbar.progress)
+                assertEquals(120000L, h.value<Utils.PlaybackStateCache>("psc").duration)
+                assertEquals(28.0, h.value<Utils.PlaybackStateCache>("psc").positionFullSec)
+            }
+        }
+    }
+
+    @Test fun keyframeSwipeStartsAtTheLivePositionBeforeThePositionNotification() =
+        assertSwipeStartsAtLivePosition(smooth = false)
+
+    @Test fun smoothSwipeStartsAtTheLivePositionBeforeThePositionNotification() =
+        assertSwipeStartsAtLivePosition(smooth = true)
+
+    private fun assertSwipeStartsAtLivePosition(smooth: Boolean) {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            player.mediaControls().onSeekTo(75_000)
+            player.drainPlaybackCommands()
+            assertEquals(75.0, HomeLaunchMpvShadow.position, 0.0)
+            assertEquals(12, player.h.value<Utils.PlaybackStateCache>("psc").positionSec)
+
+            player.beginVideoSwipe(smooth)
+            player.moveVideoSwipe(30f)
+            player.finishVideoSwipe()
+            player.drainPlaybackCommands()
+
+            assertEquals(105.0, HomeLaunchMpvShadow.position, 0.0)
+        }
+    }
+
+    @Test fun pinchRestoresPlayingBeforeThePausePropertyNotification() {
+        PlayerFixture(useNativePause = true).use { player ->
+            val h = player.h
+            h.gate.onResume()
+            HomeLaunchMpvShadow.paused = true
+            MPVLib.eventProperty("pause", true)
+            player.drainPlaybackCommands()
+            player.mediaControls().onPlay()
+            player.drainPlaybackCommands()
+            assertFalse(HomeLaunchMpvShadow.paused)
+            assertTrue(h.value<Utils.PlaybackStateCache>("psc").pause)
+
+            h.controller.beginDensityGestureForTest()
+            player.drainPlaybackCommands()
+            assertTrue(HomeLaunchMpvShadow.paused)
+            h.controller.endDensityGestureForTest()
+            player.drainPlaybackCommands()
+
+            assertFalse(HomeLaunchMpvShadow.paused)
+        }
+    }
+
+    @Test fun firstTapFromPreviousMediaCannotTriggerASeekInTheNewMedia() =
+        assertDoubleTapDoesNotEscapeItsTouch(x = 310f, switchMedia = true)
+
+    @Test fun firstTapFromPreviousMediaCannotTogglePlaybackInTheNewMedia() =
+        assertDoubleTapDoesNotEscapeItsTouch(x = 180f, switchMedia = true)
+
+    @Test fun cancelledSecondTapCannotTriggerASeek() =
+        assertDoubleTapDoesNotEscapeItsTouch(x = 310f, switchMedia = false)
+
+    @Test fun cancelledSecondTapCannotTogglePlayback() =
+        assertDoubleTapDoesNotEscapeItsTouch(x = 180f, switchMedia = false)
+
+    private fun assertDoubleTapDoesNotEscapeItsTouch(x: Float, switchMedia: Boolean) {
+        PlayerFixture().use { player ->
+            player.enableNativeControls()
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+            player.videoTouch(MotionEvent.ACTION_DOWN, x)
+            player.videoTouch(MotionEvent.ACTION_UP, x)
+            if (switchMedia) player.startReplacementForControls()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(60))
+            player.videoTouch(MotionEvent.ACTION_DOWN, x)
+            player.videoTouch(if (switchMedia) MotionEvent.ACTION_UP else MotionEvent.ACTION_CANCEL, x)
+            player.drainPlaybackCommands()
+
+            assertTrue(player.recordedPlaybackCommands().toString(), player.recordedPlaybackCommands().isEmpty())
+        }
+    }
+
+    @Test fun longPressTimerFromPreviousMediaCannotChangeTheNewMediaSpeed() {
+        PlayerFixture().use { player ->
+            player.enableNativeControls()
+            player.videoTouch(MotionEvent.ACTION_DOWN)
+            player.startReplacementForControls()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+            player.videoTouch(MotionEvent.ACTION_UP)
+            player.drainPlaybackCommands()
+
+            assertTrue(HomeLaunchMpvShadow.events.none { it.first() == "speed" })
+        }
+    }
+
+    @Test fun longPressReleaseFromPreviousMediaCannotOverwriteTheNewMediaSpeed() {
+        PlayerFixture().use { player ->
+            player.enableNativeControls()
+            player.videoTouch(MotionEvent.ACTION_DOWN)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+            assertTrue(HomeLaunchMpvShadow.events.any { it.first() == "speed" })
+            player.startReplacementForControls()
+            player.videoTouch(MotionEvent.ACTION_UP)
+            player.drainPlaybackCommands()
+
+            assertTrue(HomeLaunchMpvShadow.events.none { it.first() == "speed" })
+        }
     }
 
     @Test fun seekBarReleaseFromPreviousMediaCannotSeekTheCurrentMedia() {
@@ -1501,8 +1692,12 @@ class MPVActivityHomeLaunchBehaviorTest {
     }
 
     /** 已有后台A、真实历史切换和真实onNewIntent；Native命令仅在边界记录。 */
-    private class PlayerFixture(replace: Boolean = false, realVideo: Boolean = false) : AutoCloseable {
-        val h = PlayerControlHarness(realVideo = realVideo)
+    private class PlayerFixture(
+        replace: Boolean = false,
+        realVideo: Boolean = false,
+        useNativePause: Boolean = false,
+    ) : AutoCloseable {
+        val h = PlayerControlHarness(realVideo = realVideo, useNativePause = useNativePause)
         private val initialEntry = 1L
         val entryId get() = HomeLaunchMpvShadow.loadReceipts.lastOrNull() ?: initialEntry
         val a = Uri.fromFile(File("tmp/data/delivery-20261025/home-launch-tests/fixtures/background-A.mkv").absoluteFile).toString()
@@ -1579,7 +1774,7 @@ class MPVActivityHomeLaunchBehaviorTest {
 
         fun mediaControls() = h.value<MediaSessionCompat.Callback>("mediaSessionCallback")
 
-        fun startReplacementForControls(playlistIndex: Int? = null) {
+        fun startReplacementForControls(playlistIndex: Int? = null): Long {
             val uri = "file:///synthetic/control-replacement.mp4"
             val lifecycle = h.value<PlaybackRequestLifecycle>("playbackRequests")
             val request = PlaybackRequestLifecycle.Request(Intent(Intent.ACTION_VIEW, Uri.parse(uri)), null)
@@ -1593,6 +1788,45 @@ class MPVActivityHomeLaunchBehaviorTest {
                 drainPlaybackCommands()
                 HomeLaunchMpvShadow.events.clear()
             }
+            return entry
+        }
+
+        fun enableNativeControls() {
+            h.gate.onResume()
+            h.set("playerReady", true)
+            h.set("audioManager", h.activity.getSystemService(AudioManager::class.java))
+            h.call("initListeners")
+            h.value<TimelineController>("timelineController").release()
+            h.set("timelineController", h.controller)
+            h.controller.attachStripListeners()
+            h.value<TouchGestures>("gestures").apply {
+                setMetrics(360f, 800f)
+                val prefs = h.activity.getSharedPreferences("review-video-inputs", Context.MODE_PRIVATE)
+                prefs.edit().putString("gesture_tap_right", "seek").putString("gesture_tap_center", "playpause").apply()
+                syncSettings(prefs, h.activity.resources)
+            }
+            h.binding.player.layout(0, 0, 360, 800)
+        }
+
+        private fun sendTouch(view: View, time: Long, action: Int, x: Float, y: Float) {
+            val event = MotionEvent.obtain(time, SystemClock.uptimeMillis(), action, x, y, 0)
+            try { view.dispatchTouchEvent(event) } finally { event.recycle() }
+        }
+
+        fun dragSeekBar(terminal: Int) {
+            val bar = h.binding.playbackSeekbar
+            bar.layout(0, 0, 360, 60)
+            val downTime = SystemClock.uptimeMillis()
+            sendTouch(bar, downTime, MotionEvent.ACTION_DOWN, 40f, 30f)
+            sendTouch(bar, downTime, MotionEvent.ACTION_MOVE, 265f, 30f)
+            sendTouch(bar, downTime, terminal, 265f, 30f)
+        }
+
+        private var videoDownTime = 0L
+
+        fun videoTouch(action: Int, x: Float = 180f) {
+            if (action == MotionEvent.ACTION_DOWN) videoDownTime = SystemClock.uptimeMillis()
+            sendTouch(h.binding.player, videoDownTime, action, x, 400f)
         }
 
         fun beginVideoSwipe(smooth: Boolean) {
@@ -1791,8 +2025,10 @@ class HomeLaunchMpvShadow {
     @Implementation fun smbSetActivePlayPath(ownerId: Long, uri: String?) {}
     @Implementation fun setPropertyString(property: String, value: String) { events.add(listOf("set", property, value)) }
     @Implementation fun getPropertyString(property: String): String? =
-        Regex("playlist/([0-9]+)/filename").matchEntire(property)?.groupValues?.get(1)
-            ?.toInt()?.let(queue::getOrNull)
+        if (property == "path") currentPath else {
+            Regex("playlist/([0-9]+)/filename").matchEntire(property)?.groupValues?.get(1)
+                ?.toInt()?.let(queue::getOrNull)
+        }
     @Implementation fun getPropertyBoolean(property: String): Boolean? = property == "pause" && paused
     @Implementation fun setPropertyBoolean(property: String, value: Boolean) {
         if (property == "pause") {
@@ -1820,6 +2056,7 @@ class HomeLaunchMpvShadow {
         var playingIndex = 0
         var paused = false
         var position = 12.0
+        var currentPath: String? = null
         var trackSeekPosition = false
         var rejectNextLoad = false
         fun reset() {
@@ -1830,6 +2067,7 @@ class HomeLaunchMpvShadow {
             playingIndex = 0
             paused = false
             position = 12.0
+            currentPath = null
             trackSeekPosition = false
             rejectNextLoad = false
         }
