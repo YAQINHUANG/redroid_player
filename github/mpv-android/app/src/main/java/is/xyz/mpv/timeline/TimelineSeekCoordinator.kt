@@ -35,7 +35,8 @@ class TimelineSeekCoordinator(
     fun begin(startTimeSec: Double) {
         if (!canBegin) return
         phase = Phase.SCRUBBING
-        startTarget = startTimeSec
+        // Cancellation restores the last released target even while the player position lags.
+        startTarget = finalTarget ?: startTimeSec
         pendingFastTarget = null
         finalTarget = null
         // A new gesture replaces the pending exact target. Let the outstanding preview
@@ -120,6 +121,7 @@ class TimelineSeekCoordinator(
 
     fun cancel(): TimelineSeekAction? {
         if (phase != Phase.SCRUBBING) return null
+        finalTarget = startTarget
         pendingFastTarget = null
         previewSuspended = false
         return if (fastInFlight) {
@@ -131,14 +133,18 @@ class TimelineSeekCoordinator(
         }
     }
 
-    fun onExactSeekConfirmed() {
+    fun onExactSeekFinished(keepTarget: Boolean) {
         phase = Phase.IDLE
-        finalTarget = null
+        if (!keepTarget) finalTarget = null
         pendingFastTarget = null
         lastFastTarget = null
         fastInFlight = false
         nextFastAllowedAtMs = 0L
         previewSuspended = false
+    }
+
+    fun onPlaybackPositionObserved() {
+        if (phase == Phase.IDLE) finalTarget = null
     }
 
     fun suspendPreview() {
@@ -153,11 +159,11 @@ class TimelineSeekCoordinator(
      * 双指接管时无条件结束 Scrub；不能走 cancel，因为 cancel 会生成恢复 seek。
      */
     fun abortForDensityGesture() {
+        finalTarget = null
         if (phase == Phase.IDLE) return
         phase = Phase.IDLE
         startTarget = 0.0
         pendingFastTarget = null
-        finalTarget = null
         lastFastTarget = null
         fastInFlight = false
         nextFastAllowedAtMs = 0L

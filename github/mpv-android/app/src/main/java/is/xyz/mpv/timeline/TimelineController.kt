@@ -242,6 +242,7 @@ class TimelineController(
             schedulePlayheadPaint()
             return
         }
+        coordinator.onPlaybackPositionObserved()
         playheadAnchorT = timePos
         playheadAnchorElapsedMs = playheadClock()
         model.playheadT = timePos
@@ -432,7 +433,7 @@ class TimelineController(
         val wasPlaying = snapshot?.wasPlaying ?: !host.isPaused()
         if (exactInFlight) {
             clearExactSeek()
-            coordinator.onExactSeekConfirmed()
+            coordinator.onExactSeekFinished(keepTarget = true)
         }
         metrics?.recordOperation(TimelineOperationOrigin.USER_SCRUB)
         cancelIdleFill()
@@ -531,7 +532,9 @@ class TimelineController(
 
     private fun abandonScrub() {
         snapshot = null
-        if (!coordinator.scrubbingActive) return
+        val wasScrubbing = coordinator.scrubbingActive
+        coordinator.abortForDensityGesture()
+        if (!wasScrubbing) return
         clearPreviewIntervalWake()
         clearPreviewSeekTimeout()
         if (previewSeekInFlight) armPreviewRestartQuarantine()
@@ -539,7 +542,6 @@ class TimelineController(
         previewSeekInFlight = false
         deferredFastSeek = null
         clearExactSeek()
-        coordinator.abortForDensityGesture()
         gestureLock.release(GestureLockOwner.TIMELINE)
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
@@ -860,7 +862,7 @@ class TimelineController(
         }
         clearExactSeek()
         val snap = snapshot
-        coordinator.onExactSeekConfirmed()
+        coordinator.onExactSeekFinished(keepTarget = errorMessage == null)
         gestureLock.release(GestureLockOwner.TIMELINE)
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
