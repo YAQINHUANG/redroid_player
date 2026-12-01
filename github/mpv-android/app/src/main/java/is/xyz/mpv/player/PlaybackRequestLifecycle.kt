@@ -13,7 +13,7 @@ internal class PlaybackRequestLifecycle {
         internal val state = PlaybackOpenState().apply { onStartFile() }
         internal var admitted = false
         internal var ended = false
-        internal var loadedBeforeAdmission = false
+        @Volatile internal var fileLoaded = false
         internal var restartedBeforeAdmission = false
     }
 
@@ -76,7 +76,7 @@ internal class PlaybackRequestLifecycle {
     fun admit(expected: Attempt): Boolean {
         if (playing() !== expected || expected.admitted) return false
         expected.admitted = true
-        if (expected.loadedBeforeAdmission) expected.state.onFileLoaded()
+        if (expected.fileLoaded) expected.state.onFileLoaded()
         if (expected.restartedBeforeAdmission) expected.state.onPlaybackRestart()
         expected.request.outcome = expected.state.outcome()
         return true
@@ -85,10 +85,8 @@ internal class PlaybackRequestLifecycle {
     @Synchronized
     fun fileLoaded(entryId: Long): Boolean {
         val now = playing()?.takeIf { it.entryId == entryId } ?: return false
-        if (!now.admitted) {
-            now.loadedBeforeAdmission = true
-            return false
-        }
+        now.fileLoaded = true
+        if (!now.admitted) return false
         now.state.onFileLoaded()
         return true
     }
@@ -97,7 +95,7 @@ internal class PlaybackRequestLifecycle {
     fun playbackRestarted(entryId: Long): Boolean {
         val now = playing()?.takeIf { it.entryId == entryId } ?: return false
         if (!now.admitted) {
-            now.restartedBeforeAdmission = now.loadedBeforeAdmission
+            now.restartedBeforeAdmission = now.fileLoaded
             return false
         }
         now.state.onPlaybackRestart()
@@ -142,8 +140,9 @@ internal class PlaybackRequestLifecycle {
     }
 
     @Synchronized
-    fun claimClose(expected: Request?): Boolean {
+    fun claimClose(expected: Request?, beforeClose: () -> Unit = {}): Boolean {
         if (instanceState == InstanceState.CLOSED || selected !== expected) return false
+        beforeClose()
         close()
         return true
     }

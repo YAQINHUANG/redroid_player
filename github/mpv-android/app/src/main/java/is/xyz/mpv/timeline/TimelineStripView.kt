@@ -51,8 +51,8 @@ class TimelineStripView @JvmOverloads constructor(
 
     var listener: Listener? = null
     var model: TimelineCoordinateModel? = null
-    private var lastPaintedMedia: Long? = null
-    private var paintedPlaybackPosition = false
+    private var lastPaintedMedia = Long.MIN_VALUE
+    private var lastPaintedPosition = Double.NaN
     var allowPinch: Boolean = false
     /** 迷你条：短点击开详视图；横滑进 Scrub */
     var miniMode: Boolean = true
@@ -331,8 +331,13 @@ class TimelineStripView @JvmOverloads constructor(
     internal fun representsPlayhead(current: TimelineCoordinateModel): Boolean {
         val bound = model ?: return false
         return bound.mediaGeneration == current.mediaGeneration && bound.hasPlaybackPosition &&
-            (lastPaintedMedia == null || (lastPaintedMedia == current.mediaGeneration && paintedPlaybackPosition))
+            (lastPaintedMedia == Long.MIN_VALUE ||
+                (lastPaintedMedia == current.mediaGeneration && lastPaintedPosition.isFinite()))
     }
+
+    private fun playheadAtPress(): Double? =
+        if (lastPaintedMedia == Long.MIN_VALUE) model?.playheadT
+        else lastPaintedPosition.takeIf { it.isFinite() }
 
     fun formatHud(): String {
         val m = model ?: return ""
@@ -373,7 +378,7 @@ class TimelineStripView @JvmOverloads constructor(
             drawFilmstrip(canvas, m, filmTop, filmBottom)
             drawPlayhead(canvas, m, rulerH, filmBottom)
             lastPaintedMedia = m.mediaGeneration
-            paintedPlaybackPosition = m.hasPlaybackPosition
+            lastPaintedPosition = if (m.hasPlaybackPosition) m.playheadT else Double.NaN
         } finally {
             trace?.end()
             if (frameStart != TimelineMetrics.NO_FRAME_START) {
@@ -644,7 +649,7 @@ class TimelineStripView @JvmOverloads constructor(
                 parent?.requestDisallowInterceptTouchEvent(true)
                 downX = event.x
                 originDownX = event.x
-                scrubPress = listener?.captureScrubStart(model?.playheadT)
+                scrubPress = listener?.captureScrubStart(playheadAtPress())
                 scrubStartAttempted = false
                 scrubbing = false
                 pinching = false
@@ -690,7 +695,7 @@ class TimelineStripView @JvmOverloads constructor(
                     resetPinchSpanTracker()
                     downX = event.getX(0)
                     originDownX = downX
-                    scrubPress = if (densityGestureActive) null else listener?.captureScrubStart(model?.playheadT)
+                    scrubPress = if (densityGestureActive) null else listener?.captureScrubStart(playheadAtPress())
                     scrubStartAttempted = false
                     scrubbing = false
                 }

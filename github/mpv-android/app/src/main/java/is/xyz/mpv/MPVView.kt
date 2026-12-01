@@ -18,7 +18,7 @@ import kotlin.reflect.KProperty
 
 internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(context, attrs) {
     private var configuredVideoSync = "audio"
-    private var appliedDecoderSkipFrame = "default"
+    private var appliedDecoderSkipFrame: String? = "default"
 
     override fun initOptions() {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
@@ -324,7 +324,12 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         applyPlaybackTimingPolicy(requestedSpeed)
     }
 
-    private fun applyPlaybackTimingPolicy(requestedSpeed: Double) {
+    internal fun setFileLocalPlaybackSpeed(speed: Double) {
+        applyPlaybackTimingPolicy(speed, fileLocal = true)
+        MPVLib.setPropertyDouble("file-local-options/speed", speed)
+    }
+
+    private fun applyPlaybackTimingPolicy(requestedSpeed: Double, fileLocal: Boolean = false) {
             val selectedAudio = MPVLib.getPropertyBoolean("current-tracks/audio/selected")
             val aid = MPVLib.getPropertyInt("aid")
             val hasAudioTrack = hasAudioTrackForTiming()
@@ -332,6 +337,14 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
             val videoSync = PlaybackTimingPolicy.videoSyncFor(requestedSpeed, hasAudio, configuredVideoSync)
             val frameDrop = PlaybackTimingPolicy.frameDropFor(requestedSpeed)
             val decoderSkipFrame = PlaybackTimingPolicy.decoderSkipFrameFor(requestedSpeed, hasAudio)
+            if (fileLocal) {
+                // mpv restores these options together with the speed when the file ends.
+                MPVLib.setPropertyString("file-local-options/vd-lavc-skipframe", decoderSkipFrame)
+                MPVLib.setPropertyString("file-local-options/video-sync", videoSync)
+                MPVLib.setPropertyString("file-local-options/framedrop", frameDrop)
+                appliedDecoderSkipFrame = null
+                return
+            }
             val skipFrameResult = if (decoderSkipFrame != appliedDecoderSkipFrame) {
                 val result = MPVLib.setOptionString("vd-lavc-skipframe", decoderSkipFrame)
                 if (result == 0)

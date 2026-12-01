@@ -288,7 +288,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             player.videoTouch(MotionEvent.ACTION_UP)
             player.drainPlaybackCommands()
 
-            assertTrue(HomeLaunchMpvShadow.events.none { it.first() == "speed" })
+            assertTrue(HomeLaunchMpvShadow.events.none { it.first() in speedProperties })
         }
     }
 
@@ -297,14 +297,16 @@ class MPVActivityHomeLaunchBehaviorTest {
             player.enableNativeControls()
             player.videoTouch(MotionEvent.ACTION_DOWN)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
-            assertTrue(HomeLaunchMpvShadow.events.any { it.first() == "speed" })
+            assertTrue(listOf("file-local-options/speed", "2.0") in HomeLaunchMpvShadow.events)
             player.startReplacementForControls()
             player.videoTouch(MotionEvent.ACTION_UP)
             player.drainPlaybackCommands()
 
-            assertTrue(HomeLaunchMpvShadow.events.none { it.first() == "speed" })
+            assertTrue(HomeLaunchMpvShadow.events.none { it.first() in speedProperties })
         }
     }
+
+    private val speedProperties = setOf("speed", "file-local-options/speed")
 
     @Test fun seekBarReleaseFromPreviousMediaCannotSeekTheCurrentMedia() {
         PlayerFixture().use { player ->
@@ -1769,13 +1771,13 @@ class MPVActivityHomeLaunchBehaviorTest {
             for ((name, value) in mapOf("position" to 12000L, "duration" to 120000L, "pause" to false)) {
                 cache.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(cache, value)
             }
-            h.call("beginHistorySession", a)
             val requests = h.value<PlaybackRequestLifecycle>("playbackRequests")
             val request = PlaybackRequestLifecycle.Request(h.activity.intent, null)
             requests.select(request)
             check(requests.submit(request, replacing = false) { initialEntry } ==
                 PlaybackRequestLifecycle.Submission.ACCEPTED)
             check(requests.admit(checkNotNull(requests.start(initialEntry))))
+            h.call("beginHistorySession", a)
             MPVLib.addObserver(h.activity)
             h.gate.onPause()
             assertTrue("后台条件正控制", h.gate.isBackground())

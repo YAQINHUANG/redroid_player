@@ -549,8 +549,8 @@ class TimelineController(
     }
 
     private fun endDensityGesture(cancelled: Boolean = false) {
-        if (cancelled) densityWasPlaying = null
         if (!densityGestureActive) return
+        if (cancelled && !densityMediaQuiesced) densityWasPlaying = null
         densityGestureActive = false
         MpvCommandGate.invalidateGestureEpoch()
         if (densityMediaQuiesced) {
@@ -566,7 +566,9 @@ class TimelineController(
         coordinator.resumePreview()
         val hostCommandPending = pendingHostCommands.get() != 0
         releaseDeferredHostCommands()
-        if (wasPlaying == true && presentationActive) {
+        if (wasPlaying == true && presentationActive &&
+            commandMediaGeneration == MpvCommandGate.currentMediaGeneration()
+        ) {
             resumeAfterGesture()
         }
         Log.d(PERF_TAG, "pinch_end restorePlaying=$wasPlaying")
