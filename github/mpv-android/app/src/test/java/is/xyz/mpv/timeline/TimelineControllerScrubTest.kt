@@ -311,13 +311,43 @@ class TimelineControllerScrubTest {
 
     @Test
     fun consecutiveTouchDragsCommitTheSecondTargetWhenTheFirstPreviewIsLate() =
-        assertConsecutiveTouchDragsCommitSecondTarget(firstPreviewIsLate = true)
+        assertConsecutiveTouchDrags(firstPreviewIsLate = true)
 
     @Test
     fun consecutiveTouchDragsCommitTheSecondTargetWhenTheFirstPreviewIsEarly() =
-        assertConsecutiveTouchDragsCommitSecondTarget(firstPreviewIsLate = false)
+        assertConsecutiveTouchDrags(firstPreviewIsLate = false)
 
-    private fun assertConsecutiveTouchDragsCommitSecondTarget(firstPreviewIsLate: Boolean) {
+    @Test
+    fun cancellingSecondTouchDragKeepsTheFirstTargetWithPreviewPending() =
+        assertConsecutiveTouchDrags(firstPreviewIsLate = true, cancelSecondDrag = true)
+
+    @Test
+    fun cancellingSecondTouchDragKeepsTheFirstTargetWithExactSeekPending() =
+        assertConsecutiveTouchDrags(firstPreviewIsLate = false, cancelSecondDrag = true)
+
+    @Test
+    fun cancellingSecondTouchDragKeepsTheConfirmedTargetBeforeTheNextPositionUpdate() =
+        assertConsecutiveTouchDrags(
+            firstPreviewIsLate = false,
+            cancelSecondDrag = true,
+            confirmFirstSeek = true,
+        )
+
+    @Test
+    fun cancellingSecondTouchDragUsesTheLatestReportedPositionAfterTheFirstSeek() =
+        assertConsecutiveTouchDrags(
+            firstPreviewIsLate = false,
+            cancelSecondDrag = true,
+            confirmFirstSeek = true,
+            laterPosition = 40.0,
+        )
+
+    private fun assertConsecutiveTouchDrags(
+        firstPreviewIsLate: Boolean,
+        cancelSecondDrag: Boolean = false,
+        confirmFirstSeek: Boolean = false,
+        laterPosition: Double? = null,
+    ) {
         val host = AppHost(paused = false)
         val previews = mutableListOf<Double>()
         val exactCommands = mutableListOf<Pair<Double, Long>>()
@@ -336,7 +366,7 @@ class TimelineControllerScrubTest {
         host.detail.model = controller.model
         host.detail.layout(0, 0, 1200, 100)
 
-        fun dragTo(target: Double) {
+        fun dragTo(target: Double, endAction: Int = MotionEvent.ACTION_UP) {
             val downTime = SystemClock.uptimeMillis()
             val startX = 600f
             val endX = startX - (target - controller.model.playheadT).toFloat() *
@@ -351,7 +381,7 @@ class TimelineControllerScrubTest {
             }
             touch(MotionEvent.ACTION_DOWN, startX)
             touch(MotionEvent.ACTION_MOVE, endX)
-            touch(MotionEvent.ACTION_UP, endX)
+            touch(endAction, endX)
             drainMpvCommandGate()
         }
 
@@ -363,9 +393,20 @@ class TimelineControllerScrubTest {
                 controller.onMpvPlaybackRestart()
                 drainMpvCommandGate()
                 assertEquals(35.0, exactCommands.single().first, 0.001)
+                if (confirmFirstSeek) {
+                    controller.onMpvCommandReply(exactCommands.single().second, 0)
+                    controller.onMpvPlaybackRestart()
+                    drainMpvCommandGate()
+                    shadowOf(Looper.getMainLooper()).idle()
+                    assertEquals(listOf(35.0), host.committedSeeks)
+                    if (laterPosition != null) {
+                        host.position = laterPosition
+                        controller.onPlaybackTime(laterPosition)
+                    }
+                }
             }
 
-            dragTo(70.0)
+            dragTo(70.0, if (cancelSecondDrag) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP)
             controller.onMpvPlaybackRestart()
             drainMpvCommandGate()
             controller.onMpvCommandReply(exactCommands.last().second, 0)
@@ -373,8 +414,10 @@ class TimelineControllerScrubTest {
             drainMpvCommandGate()
             shadowOf(Looper.getMainLooper()).idle()
 
-            assertEquals(70.0, exactCommands.last().first, 0.001)
-            assertEquals(listOf(70.0), host.committedSeeks)
+            val expectedTarget = if (cancelSecondDrag) laterPosition ?: 35.0 else 70.0
+            val committed = if (confirmFirstSeek) listOf(35.0, expectedTarget) else listOf(expectedTarget)
+            assertEquals(expectedTarget, exactCommands.last().first, 0.001)
+            assertEquals(committed, host.committedSeeks)
             assertFalse(host.isPaused())
             assertNull(ShadowToast.getLatestToast())
         } finally {
@@ -839,6 +882,7 @@ class TimelineControllerScrubTest {
         private val lock = TimelineGestureLock()
         val detail = TimelineStripView(RuntimeEnvironment.getApplication())
         val committedSeeks = mutableListOf<Double>()
+        var position = 10.0
         override fun context(): android.content.Context = RuntimeEnvironment.getApplication()
         override fun isPaused(): Boolean = pausedState
         override fun setPaused(paused: Boolean) { pausedState = paused }
@@ -847,7 +891,7 @@ class TimelineControllerScrubTest {
         override fun playbackSpeed(): Double = 1.0
         override fun setPlaybackSpeed(speed: Double) {}
         override fun durationSec(): Double = 120.0
-        override fun timePosSec(): Double = 10.0
+        override fun timePosSec(): Double = position
         override fun showDetail(show: Boolean) {}
         override fun isDetailVisible(): Boolean = true
         override fun miniStrip(): TimelineStripView? = null

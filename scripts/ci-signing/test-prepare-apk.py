@@ -19,6 +19,8 @@ RUN = f"{WORKFLOW}/runs/1234"
 HEAD = "a" * 40
 APK = "redroid-player-x86_64-unsigned.apk"
 ARTIFACT = f"redroid-player-x86_64-unsigned-{HEAD}-1"
+APK_JOB = {"name": "Build unsigned APK (x86_64)", "status": "completed", "conclusion": "success",
+           "run_id": 1234, "head_sha": HEAD, "run_attempt": 1}
 
 
 class PrepareApkTest(unittest.TestCase):
@@ -35,6 +37,7 @@ class PrepareApkTest(unittest.TestCase):
                 "status": "completed", "conclusion": "success", "event": "pull_request",
                 "repository": {"id": REPO_ID}, "head_repository": {"id": REPO_ID},
             },
+            f"{RUN}/attempts/1/jobs": {"jobs": [APK_JOB.copy()]},
             f"{RUN}/artifacts?name={ARTIFACT}": {"artifacts": [{
                 "id": 5678, "name": ARTIFACT, "expired": False,
                 "digest": "sha256:" + hashlib.sha256(self.archive.read_bytes()).hexdigest(),
@@ -78,6 +81,29 @@ else:
         self.assertEqual(receipt["commit"], HEAD)
         self.assertEqual(receipt["buildRunId"], 1234)
         self.assertEqual(receipt["artifactId"], 5678)
+
+    def test_jvm_only_rerun_keeps_the_apk_from_the_original_attempt(self):
+        self.responses[RUN]["run_attempt"] = 2
+        self.responses[f"{RUN}/attempts/2/jobs"] = {"jobs": [{
+            **APK_JOB, "name": "JVM unit tests", "run_attempt": 2,
+        }]}
+        self.responses[f"{RUN}/artifacts?name={ARTIFACT[:-1]}2"] = {"artifacts": []}
+
+        result = self.prepare()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        receipt = json.loads((self.root / "prepared/source.json").read_text())
+        self.assertEqual(receipt["artifactId"], 5678)
+        self.assertEqual(receipt["buildRunAttempt"], 1)
+        self.assertEqual(receipt["verifiedRunAttempt"], 2)
+
+    def test_newer_apk_job_requires_its_own_artifact(self):
+        self.responses[RUN]["run_attempt"] = 2
+        self.responses[f"{RUN}/attempts/2/jobs"] = {"jobs": [{**APK_JOB, "run_attempt": 2}]}
+        self.responses[f"{RUN}/artifacts?name={ARTIFACT[:-1]}2"] = {"artifacts": []}
+
+        result = self.prepare()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.root / "downloaded").exists())
 
     def test_wrong_run_commit_is_rejected_before_artifact_download(self):
         result = self.prepare(head="b" * 40)
