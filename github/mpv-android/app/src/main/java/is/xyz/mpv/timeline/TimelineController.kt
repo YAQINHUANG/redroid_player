@@ -311,14 +311,8 @@ class TimelineController(
 
     fun attachStripListeners() {
         fun listenerFor(strip: TimelineStripView) = object : TimelineStripView.Listener {
-            override fun captureScrubStart(visiblePosition: Double?): TimelineStripView.ScrubPress {
-                val currentPosition = visiblePosition.takeIf {
-                    strip.representsPlayhead(model) &&
-                        (it != model.durationSec || playheadAnchorT <= model.durationSec)
-                }
-                if (strip.model !== model) strip.bindModel(model)
-                return this@TimelineController.captureScrubStart(currentPosition)
-            }
+            override fun captureScrubStart(visiblePosition: Double?) =
+                this@TimelineController.captureScrubStart(strip, visiblePosition)
             override fun onScrubMove(t: Double) = moveScrub(t)
             override fun onScrubEnd(t: Double) = endScrub(t)
             override fun onScrubCancel() = cancelScrub()
@@ -456,11 +450,15 @@ class TimelineController(
         if (text.isNotEmpty()) host.setDetailHud(text)
     }
 
-    private fun captureScrubStart(visiblePosition: Double?): TimelineStripView.ScrubPress {
+    private fun captureScrubStart(strip: TimelineStripView, visiblePosition: Double?): TimelineStripView.ScrubPress {
         val mediaGeneration = mediaAccessGeneration.get()
         val commandGeneration = commandMediaGeneration
         val gestureEpoch = MpvCommandGate.currentGestureEpoch()
-        val target = scrubCancellationAnchor(visiblePosition)
+        val currentPosition = visiblePosition.takeIf {
+            strip.representsPlayhead(model) &&
+                (it != model.durationSec || playheadAnchorT <= model.durationSec)
+        }
+        val target = scrubCancellationAnchor(currentPosition)
         return TimelineStripView.ScrubPress(isCurrent = {
             !released && presentationActive && mediaGeneration == mediaAccessGeneration.get() &&
                 commandGeneration == MpvCommandGate.currentMediaGeneration() &&
@@ -469,7 +467,8 @@ class TimelineController(
             if (target == null || !beginScrub(pressedTarget = target)) {
                 false
             } else {
-                if (visiblePosition == null) model.playheadT = target
+                if (strip.model !== model) strip.bindModel(model)
+                if (currentPosition == null) model.playheadT = target
                 true
             }
         })
