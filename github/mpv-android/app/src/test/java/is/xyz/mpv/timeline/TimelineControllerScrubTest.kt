@@ -589,6 +589,76 @@ class TimelineControllerScrubTest {
     }
 
     @Test
+    fun cancellingDragReturnsToTheReportedPlayheadVisibleAtFingerDown() {
+        val host = AppHost().apply { position = 36.0; seekPosition = 35.0 }
+        assertDragCancelUsesVisiblePlayhead(host, expected = 36.0)
+    }
+
+    @Test
+    fun cancellingDragReturnsToTheExtrapolatedPlayheadBetweenSparseFrames() {
+        val host = AppHost().apply { position = 10.0; seekPosition = 10.0 }
+        assertDragCancelUsesVisiblePlayhead(host, expected = 10.9, elapsedMillis = 900)
+    }
+
+    private fun assertDragCancelUsesVisiblePlayhead(host: AppHost, expected: Double, elapsedMillis: Long = 0) {
+        var clock = 1_000L
+        val exact = mutableListOf<Double>()
+        val controller = TimelineController(
+            host,
+            commandExecutor = {},
+            exactSeekExecutor = { command, _ -> exact += command[1].toDouble(); 0 },
+        )
+        try {
+            controller.installPlayheadClockForTest { clock }
+            bindDetailStrip(controller, host)
+            clock += elapsedMillis
+            controller.tickPlayheadFrameForTest()
+            assertEquals(expected, controller.model.playheadT, 0.0001)
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 300f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_CANCEL, 300f)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+
+            assertEquals(expected, exact.single(), 0.0001)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun confirmedLandingSurvivesAnOldDurationEstimate() {
+        val host = AppHost(paused = true).apply { duration = 17.0 }
+        val exact = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(host, exactSeekExecutor = { command, replyId ->
+            exact += command[1].toDouble() to replyId
+            0
+        })
+        try {
+            bindDetailStrip(controller, host)
+            controller.beginScrubForTest()
+            controller.endScrubForTest(16.5)
+            drainMpvCommandGate()
+            assertEquals(16.5, exact.single().first, 0.0)
+
+            controller.onMpvCommandReply(exact.single().second, 0)
+            controller.onMpvSeekStarted()
+            host.seekPosition = 32.0
+            controller.onMpvPlaybackRestart()
+            assertEquals(listOf(32.0), host.committedSeeks)
+
+            host.duration = 36.0
+            controller.onDurationOrViewport(host.duration, 1200f)
+            assertEquals(32.0, controller.model.playheadT, 0.0)
+            assertEquals(listOf(32.0), host.committedSeeks)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
     fun admittedDragCannotMoveTheNewMediaPlayheadAfterSwitch() {
         val host = AppHost(paused = true)
         val previews = mutableListOf<Double>()

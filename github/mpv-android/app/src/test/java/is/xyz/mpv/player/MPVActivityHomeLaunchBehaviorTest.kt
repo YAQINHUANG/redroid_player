@@ -6,8 +6,10 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.support.v4.media.session.MediaSessionCompat
+import android.widget.SeekBar
 import `is`.xyz.mpv.MPVActivity
 import `is`.xyz.mpv.MPVLib
+import `is`.xyz.mpv.PropertyChange
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.browser.FileBrowserActivity
 import `is`.xyz.mpv.browser.FileBrowserFragment
@@ -55,6 +57,156 @@ class MPVActivityHomeLaunchBehaviorTest {
     @get:Rule val files = TemporaryFolder(File("tmp/data/delivery-20261025/home-launch-tests/fixtures").apply { mkdirs() })
     @Before fun resetBoundary() {
         HomeLaunchMpvShadow.reset()
+    }
+
+    @Test fun queuedPauseThenNotificationSeekKeepsBothCommands() =
+        assertQueuedPauseAndSeek(seekBar = false, pauseFirst = true)
+
+    @Test fun queuedNotificationSeekThenPauseKeepsBothCommands() =
+        assertQueuedPauseAndSeek(seekBar = false, pauseFirst = false)
+
+    @Test fun queuedPauseThenSeekBarKeepsBothCommands() =
+        assertQueuedPauseAndSeek(seekBar = true, pauseFirst = true)
+
+    @Test fun queuedSeekBarThenPauseKeepsBothCommands() =
+        assertQueuedPauseAndSeek(seekBar = true, pauseFirst = false)
+
+    private fun assertQueuedPauseAndSeek(seekBar: Boolean, pauseFirst: Boolean) {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            player.withBusyCommandQueue(assertPaused = false) {
+                if (pauseFirst) player.mediaControls().onPause()
+                player.seekTo90(seekBar)
+                if (!pauseFirst) player.mediaControls().onPause()
+            }
+            player.drainPlaybackCommands()
+
+            val pause = listOf("pause", "true")
+            val seek = if (seekBar) listOf("seek", "90.0", "absolute+exact") else listOf("time-pos", "90.0")
+            val expected = if (pauseFirst) listOf(pause, seek) else listOf(seek, pause)
+            assertEquals(expected, player.recordedPlaybackCommands())
+        }
+    }
+
+    @Test fun twoQueuedTenSecondTapsBothReachMpv() {
+        assertQueuedRelativeSeeks(absoluteSeekBar = null, relativeCount = 2, expectedPosition = 32.0)
+    }
+
+    @Test fun queuedNotificationSeekThenRelativeTapUsesTheAbsoluteTarget() {
+        assertQueuedRelativeSeeks(absoluteSeekBar = false, relativeCount = 1, expectedPosition = 100.0)
+    }
+
+    @Test fun queuedSeekBarThenRelativeTapUsesTheAbsoluteTarget() {
+        assertQueuedRelativeSeeks(absoluteSeekBar = true, relativeCount = 1, expectedPosition = 100.0)
+    }
+
+    private fun assertQueuedRelativeSeeks(absoluteSeekBar: Boolean?, relativeCount: Int, expectedPosition: Double) {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            player.withBusyCommandQueue(assertPaused = false) {
+                if (absoluteSeekBar != null) player.seekTo90(absoluteSeekBar)
+                repeat(relativeCount) { player.h.activity.onPropertyChange(PropertyChange.SeekFixed, 1f) }
+            }
+            player.drainPlaybackCommands()
+
+            assertEquals(expectedPosition, HomeLaunchMpvShadow.position, 0.0)
+            assertEquals(relativeCount, player.recordedPlaybackCommands().count {
+                it == listOf("seek", "10.0", "relative")
+            })
+        }
+    }
+
+    @Test fun queuedPlayStillResumesWhenFollowedByNotificationSeek() {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            HomeLaunchMpvShadow.paused = true
+            player.withBusyCommandQueue {
+                player.mediaControls().onPlay()
+                player.seekTo90(seekBar = false)
+            }
+            player.drainPlaybackCommands()
+
+            assertTrue(listOf("time-pos", "90.0") in player.recordedPlaybackCommands())
+            assertFalse(HomeLaunchMpvShadow.paused)
+        }
+    }
+
+    @Test fun notificationSeekWaitsForPinchToEndWhenTheCommandQueueIsIdle() {
+        assertNotificationSeekSurvivesPinch(queueBusy = false)
+    }
+
+    @Test fun notificationSeekSurvivesPinchEndingBeforeTheCommandQueueDrains() {
+        assertNotificationSeekSurvivesPinch(queueBusy = true)
+    }
+
+    private fun assertNotificationSeekSurvivesPinch(queueBusy: Boolean) {
+        PlayerFixture().use { player ->
+            val h = player.h
+            h.gate.onResume()
+            try {
+                if (queueBusy) {
+                    player.withBusyCommandQueue(assertPaused = false) {
+                        h.controller.beginDensityGestureForTest()
+                        player.seekTo90(seekBar = false)
+                        h.controller.endDensityGestureForTest()
+                    }
+                } else {
+                    h.controller.beginDensityGestureForTest()
+                    player.drainPlaybackCommands()
+                    player.seekTo90(seekBar = false)
+                    player.drainPlaybackCommands()
+                    assertTrue("No notification seek while both fingers are down", player.recordedPlaybackCommands().isEmpty())
+                    h.controller.endDensityGestureForTest()
+                }
+                player.drainPlaybackCommands()
+                assertEquals(listOf(listOf("time-pos", "90.0")), player.recordedPlaybackCommands())
+                assertFalse(h.paused)
+            } finally {
+                h.controller.endDensityGestureForTest()
+            }
+        }
+    }
+
+    @Test fun notificationSeekAlreadyQueuedWhenPinchBeginsRunsAfterPinchEnds() {
+        PlayerFixture().use { player ->
+            val h = player.h
+            h.gate.onResume()
+            try {
+                player.withBusyCommandQueue(assertPaused = false) {
+                    player.seekTo90(seekBar = false)
+                    h.controller.beginDensityGestureForTest()
+                }
+                player.drainPlaybackCommands()
+                assertTrue(player.recordedPlaybackCommands().isEmpty())
+                h.controller.endDensityGestureForTest()
+                player.drainPlaybackCommands()
+                assertEquals(listOf(listOf("time-pos", "90.0")), player.recordedPlaybackCommands())
+            } finally {
+                h.controller.endDensityGestureForTest()
+            }
+        }
+    }
+
+    @Test fun pinchQuiescenceTimeoutDoesNotReleaseSeekWhileFingersStayDown() {
+        PlayerFixture().use { player ->
+            val h = player.h
+            h.gate.onResume()
+            try {
+                player.withBusyCommandQueue(assertPaused = false) {
+                    h.controller.beginDensityGestureForTest()
+                    player.seekTo90(seekBar = false)
+                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+                }
+                player.drainPlaybackCommands()
+                assertTrue(player.recordedPlaybackCommands().isEmpty())
+                h.controller.endDensityGestureForTest()
+                player.drainPlaybackCommands()
+                assertEquals(listOf(listOf("time-pos", "90.0")), player.recordedPlaybackCommands())
+            } finally {
+                h.controller.endDensityGestureForTest()
+            }
+        }
     }
 
     @Test fun mediaSessionSeekSupersedesTimelineDragWaitingForItsPreview() {
@@ -1205,6 +1357,27 @@ class MPVActivityHomeLaunchBehaviorTest {
             assertTrue(MpvCommandGate.awaitIdle(1000))
             shadowOf(Looper.getMainLooper()).idle()
         }
+
+        fun mediaControls() = h.value<MediaSessionCompat.Callback>("mediaSessionCallback")
+
+        fun seekTo90(seekBar: Boolean) {
+            if (seekBar) {
+                val bar = h.binding.playbackSeekbar
+                bar.max = 240
+                bar.progress = 180
+                val listener = h.value<SeekBar.OnSeekBarChangeListener>("seekBarChangeListener")
+                listener.onStartTrackingTouch(bar)
+                listener.onStopTrackingTouch(bar)
+            } else {
+                mediaControls().onSeekTo(90_000)
+            }
+        }
+
+        fun drainPlaybackCommands() = repeat(3) { h.flush() }
+
+        fun recordedPlaybackCommands() = synchronized(HomeLaunchMpvShadow.events) {
+            HomeLaunchMpvShadow.events.filter { it.firstOrNull() in setOf("pause", "time-pos", "seek") }
+        }
         fun openNormalPlaylist() {
             h.gate.onResume()
             h.call("initListeners")
@@ -1349,6 +1522,10 @@ class HomeLaunchMpvShadow {
         events.add(command.toList())
         if (command.firstOrNull() == "loadfile" && command.getOrNull(2) == "append") queue.add(command[1])
         if (command.firstOrNull() == "playlist-play-index") playingIndex = command[1].toInt()
+        if (trackSeekPosition && command.firstOrNull() == "seek") {
+            val target = command[1].toDouble()
+            position = if (command.getOrNull(2) == "relative") position + target else target
+        }
     }
     @Implementation fun commandAsync(command: Array<out String>, replyId: Long): Int {
         exactSeeks.add(command.toList() to replyId)
@@ -1356,6 +1533,7 @@ class HomeLaunchMpvShadow {
     }
     @Implementation fun setPropertyDouble(property: String, value: Double) {
         events.add(listOf(property, value.toString()))
+        if (trackSeekPosition && property == "time-pos") position = value
     }
     @Implementation fun smbSetActivePlayPath(ownerId: Long, uri: String?) {}
     @Implementation fun setPropertyString(property: String, value: String) { events.add(listOf("set", property, value)) }
@@ -1389,6 +1567,7 @@ class HomeLaunchMpvShadow {
         var playingIndex = 0
         var paused = false
         var position = 12.0
+        var trackSeekPosition = false
         var rejectNextLoad = false
         fun reset() {
             events.clear()
@@ -1398,6 +1577,7 @@ class HomeLaunchMpvShadow {
             playingIndex = 0
             paused = false
             position = 12.0
+            trackSeekPosition = false
             rejectNextLoad = false
         }
         @JvmStatic @Implementation fun __staticInitializer__() {
