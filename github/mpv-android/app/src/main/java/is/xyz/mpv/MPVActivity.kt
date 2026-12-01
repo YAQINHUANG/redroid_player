@@ -1788,7 +1788,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 historyWriteJob = write
                 historyWritesByUri[storageUri] = write
                 write.invokeOnCompletion {
-                    synchronized(historyWriteLock) { historyWritesByUri.remove(storageUri, write) }
+                    synchronized(historyWriteLock) {
+                        if (historyWritesByUri[storageUri] === write) historyWritesByUri.remove(storageUri)
+                    }
                 }
             }
         }
