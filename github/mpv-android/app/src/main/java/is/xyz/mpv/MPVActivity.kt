@@ -217,10 +217,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private var didResumeBackgroundPlayback = false
     private var pausedForMultiWindow = false
-    private var seekBarMediaGeneration: Long? = null
+    private class SeekBarDrag(val mediaGeneration: Long, val durationSec: Double)
+    private var seekBarDrag: SeekBarDrag? = null
     private var seekBarCancelled = false
     private val userIsOperatingSeekbar: Boolean
-        get() = seekBarMediaGeneration == playbackCommandGeneration.get()
+        get() = seekBarDrag?.mediaGeneration == playbackCommandGeneration.get()
     private var userIsOperatingTimeline = false
     private val timelineGestureLock = TimelineGestureLock()
     private var timelineController: TimelineController? = null
@@ -405,43 +406,48 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // convenience alias
     private val player get() = binding.player
 
+    private fun currentSeekDurationSec(): Double? {
+        val observed = (psc.duration / 1000.0).takeIf { it > 0.0 }
+        if (observed != null || !playerReady) return observed
+        return MPVLib.getPropertyDouble("duration")?.takeIf { it.isFinite() && it > 0.0 }
+    }
+
     private val seekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
         override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
             if (!fromUser)
                 return
-            if (deleteBusy || psc.duration <= 0L) return
-            if (userIsOperatingTimeline || (seekBarMediaGeneration != null && !userIsOperatingSeekbar)) return
-            val dur = psc.durationSec.toDouble()
+            if (deleteBusy || userIsOperatingTimeline) return
+            val drag = seekBarDrag
+            if (drag != null && !userIsOperatingSeekbar) return
+            val dur = drag?.durationSec ?: currentSeekDurationSec() ?: return
             val ui = seekController.onProgress(progress, dur)
             binding.seekBubble.visibility = View.VISIBLE
             binding.seekBubble.text = ui.bubbleText
         }
 
         override fun onStartTrackingTouch(seekBar: SeekBar) {
-            if (deleteBusy) return
-            val duration = psc.durationSec
-            if (duration <= 0 || userIsOperatingTimeline || !timelineGestureLock.allowsSeekBar()) {
-                return
-            }
+            if (deleteBusy || userIsOperatingTimeline || !timelineGestureLock.allowsSeekBar()) return
+            val generation = playbackCommandGeneration.get()
+            val duration = currentSeekDurationSec() ?: return
             onUserPlaybackAction()
             timelineGestureLock.tryAcquire(GestureLockOwner.SEEKBAR)
-            seekBarMediaGeneration = playbackCommandGeneration.get()
+            seekBarDrag = SeekBarDrag(generation, duration)
             seekBarCancelled = false
-            seekBar.max = duration * SEEK_BAR_PRECISION
+            seekBar.max = (duration * SEEK_BAR_PRECISION).roundToInt().coerceAtLeast(1)
             // C-I3：同步当前 progress，避免松手提交上一次拖动目标
-            val ui = seekController.onStart(seekBar.progress, duration.toDouble())
+            val ui = seekController.onStart(seekBar.progress, duration)
             binding.seekBubble.visibility = View.VISIBLE
             binding.seekBubble.text = ui.bubbleText
             showControls()
         }
 
         override fun onStopTrackingTouch(seekBar: SeekBar) {
-            val generation = seekBarMediaGeneration
+            val generation = seekBarDrag?.mediaGeneration
             val t = seekController.onStop()
-            seekBarMediaGeneration = null
+            seekBarDrag = null
             if (!deleteBusy && !seekBarCancelled && generation != null &&
                 generation == playbackCommandGeneration.get() &&
-                t != null && psc.duration > 0L && !userIsOperatingTimeline
+                t != null && !userIsOperatingTimeline
             ) {
                 // 与时间线 Scrub 共用 Gate，避免松手后与 MainGrab 并发打主实例
                 executeUserSeek(generation) {
@@ -451,7 +457,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     } catch (_: Throwable) { /* SeekBar 降级 */ }
                 }
             } else if (!deleteBusy && !userIsOperatingTimeline) {
-                seekBar.max = psc.durationSec * SEEK_BAR_PRECISION
+                seekBar.max = ((currentSeekDurationSec() ?: 0.0) * SEEK_BAR_PRECISION).roundToInt()
                 seekBar.progress = psc.positionSec * SEEK_BAR_PRECISION
             }
             seekBarCancelled = false
@@ -4697,7 +4703,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private class VideoSeek(
         val mediaGeneration: Long,
-        val startPosition: Double,
+        var startPosition: Double?,
         val smooth: Boolean,
     ) {
         var interruption: PlaybackIntentController.Token? = null
@@ -4709,6 +4715,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var initialBright = 0f
     private var initialVolume = 0
     private var maxVolume = 0
+
+    private fun videoSeekPositionSec(): Double? =
+        player.timePos?.takeIf { it.isFinite() && it >= 0.0 }
+            ?: (psc.position / 1000.0).takeIf { it >= 0.0 }
 
     private fun dispatchVideoTouch(event: MotionEvent): Boolean {
         val action = event.actionMasked
@@ -4785,7 +4795,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 finishVideoSeek()
                 videoSeek = VideoSeek(
                     generation,
-                    player.timePos?.takeIf { it.isFinite() && it >= 0.0 } ?: psc.position / 1000.0,
+                    videoSeekPositionSec(),
                     smoothSeekGesture,
                 )
                 initialBright = Utils.getScreenBrightness(this) ?: 0.5f
@@ -4805,16 +4815,16 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             PropertyChange.Seek -> {
                 val seek = videoSeek ?: return
                 if (seek.mediaGeneration != playbackCommandGeneration.get() || deleteBusy) return
-                // disable seeking when duration is unknown
-                val duration = psc.duration / 1000.0
-                if (duration == 0.0 || seek.startPosition < 0.0) return
+                val startPosition = seek.startPosition ?: videoSeekPositionSec() ?: return
+                seek.startPosition = startPosition
+                val duration = currentSeekDurationSec() ?: return
                 if (seek.smooth && seek.interruption == null) {
                     seek.interruption = beginPlaybackInterruption(PlaybackIntentController.Interruption.VIDEO_SEEK)
                 }
 
-                val newPosExact = (seek.startPosition + diff).coerceIn(0.0, duration)
+                val newPosExact = (startPosition + diff).coerceIn(0.0, duration)
                 val newPos = newPosExact.roundToInt()
-                val newDiff = (newPosExact - seek.startPosition).roundToInt()
+                val newDiff = (newPosExact - startPosition).roundToInt()
                 // 视频区横滑与时间线共用 Gate，避免与 Scrub 并发
                 executeUserSeek(seek.mediaGeneration) {
                     if (deleteBusy) return@executeUserSeek
