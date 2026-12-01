@@ -2,6 +2,8 @@ package `is`.xyz.mpv.timeline
 
 import android.graphics.Bitmap
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
 import `is`.xyz.mpv.R
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
@@ -305,6 +307,127 @@ class TimelineControllerScrubTest {
         assertEquals(listOf(70.0), host.committedSeeks)
         assertNull(ShadowToast.getLatestToast())
         controller.release()
+    }
+
+    @Test
+    fun consecutiveTouchDragsCommitTheSecondTargetWhenTheFirstPreviewIsLate() =
+        assertConsecutiveTouchDragsCommitSecondTarget(firstPreviewIsLate = true)
+
+    @Test
+    fun consecutiveTouchDragsCommitTheSecondTargetWhenTheFirstPreviewIsEarly() =
+        assertConsecutiveTouchDragsCommitSecondTarget(firstPreviewIsLate = false)
+
+    private fun assertConsecutiveTouchDragsCommitSecondTarget(firstPreviewIsLate: Boolean) {
+        val host = AppHost(paused = false)
+        val previews = mutableListOf<Double>()
+        val exactCommands = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(
+            host = host,
+            commandExecutor = { command -> previews += command[1].toDouble() },
+            exactSeekExecutor = { command, replyId ->
+                exactCommands += command[1].toDouble() to replyId
+                0
+            },
+        )
+        controller.attachStripListeners()
+        controller.onDurationOrViewport(120.0, 1200f)
+        controller.onPlaybackTime(host.timePosSec())
+        controller.model.setDensityPxPerSec(10f)
+        host.detail.model = controller.model
+        host.detail.layout(0, 0, 1200, 100)
+
+        fun dragTo(target: Double) {
+            val downTime = SystemClock.uptimeMillis()
+            val startX = 600f
+            val endX = startX - (target - controller.model.playheadT).toFloat() *
+                controller.model.densityPxPerSec
+            fun touch(action: Int, x: Float) {
+                val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, 50f, 0)
+                try {
+                    assertTrue(host.detail.onTouchEvent(event))
+                } finally {
+                    event.recycle()
+                }
+            }
+            touch(MotionEvent.ACTION_DOWN, startX)
+            touch(MotionEvent.ACTION_MOVE, endX)
+            touch(MotionEvent.ACTION_UP, endX)
+            drainMpvCommandGate()
+        }
+
+        try {
+            dragTo(35.0)
+            assertEquals(listOf(35.0), previews)
+            assertTrue(exactCommands.isEmpty())
+            if (!firstPreviewIsLate) {
+                controller.onMpvPlaybackRestart()
+                drainMpvCommandGate()
+                assertEquals(35.0, exactCommands.single().first, 0.001)
+            }
+
+            dragTo(70.0)
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(exactCommands.last().second, 0)
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertEquals(70.0, exactCommands.last().first, 0.001)
+            assertEquals(listOf(70.0), host.committedSeeks)
+            assertFalse(host.isPaused())
+            assertNull(ShadowToast.getLatestToast())
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun confirmedSeekRestoresPlayingEvenWhenTheQueueIsSlowToDrain() =
+        assertDelayedResume(pausesPresentation = false)
+
+    @Test
+    fun presentationPauseDiscardsDelayedResumeAfterAConfirmedSeek() =
+        assertDelayedResume(pausesPresentation = true)
+
+    private fun assertDelayedResume(pausesPresentation: Boolean) {
+        val host = AppHost(paused = false)
+        var replyId = 0L
+        val controller = TimelineController(host = host, exactSeekExecutor = { _, id ->
+            replyId = id
+            0
+        })
+        val entered = CountDownLatch(1)
+        val unblock = CountDownLatch(1)
+        val main = shadowOf(Looper.getMainLooper())
+        try {
+            controller.beginScrubForTest()
+            controller.endScrubForTest(50.0)
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(replyId, 0)
+            MpvCommandGate.execute {
+                entered.countDown()
+                unblock.await(5, TimeUnit.SECONDS)
+            }
+            assertTrue(entered.await(2, TimeUnit.SECONDS))
+            controller.onMpvPlaybackRestart()
+            assertEquals(listOf(50.0), host.committedSeeks)
+            main.idleFor(Duration.ofMillis(3_100))
+            assertTrue(host.isPaused())
+            if (pausesPresentation) {
+                controller.onHostPresentationPaused()
+                controller.onHostPresentationResumed()
+            }
+
+            unblock.countDown()
+            drainMpvCommandGate()
+            main.idle()
+            assertEquals(pausesPresentation, host.isPaused())
+            assertNull(ShadowToast.getLatestToast())
+        } finally {
+            unblock.countDown()
+            controller.release()
+        }
     }
 
     @Test
