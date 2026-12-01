@@ -342,6 +342,65 @@ class TimelineControllerScrubTest {
             laterPosition = 40.0,
         )
 
+    @Test
+    fun cancellingHeldTouchDragRestoresThePositionAtFingerDown() =
+        assertHeldTouchDragCancellation(positionUpdatesAfterDown = true)
+
+    @Test
+    fun cancellingHeldTouchDragIncludesPositionReportedBeforeFingerDown() =
+        assertHeldTouchDragCancellation(positionUpdatesAfterDown = false)
+
+    private fun assertHeldTouchDragCancellation(positionUpdatesAfterDown: Boolean) {
+        val host = AppHost(paused = false).apply { position = 35.0 }
+        val exactCommands = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(
+            host = host,
+            commandExecutor = {},
+            exactSeekExecutor = { command, replyId ->
+                exactCommands += command[1].toDouble() to replyId
+                0
+            },
+        )
+        controller.attachStripListeners()
+        controller.onDurationOrViewport(120.0, 1200f)
+        controller.onPlaybackTime(host.timePosSec())
+        controller.model.setDensityPxPerSec(10f)
+        host.detail.model = controller.model
+        host.detail.layout(0, 0, 1200, 100)
+
+        fun reportPosition() {
+            host.position = 36.0
+            controller.onPlaybackTime(36.0)
+        }
+
+        try {
+            if (!positionUpdatesAfterDown) reportPosition()
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            assertFalse(host.isPaused())
+            if (positionUpdatesAfterDown) reportPosition()
+            val endX = 600f - (70.0 - controller.model.playheadT).toFloat() *
+                controller.model.densityPxPerSec
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, endX)
+            assertEquals(70.0, controller.model.playheadT, 0.001)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_CANCEL, endX)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(exactCommands.single().second, 0)
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            val expected = if (positionUpdatesAfterDown) 35.0 else 36.0
+            assertEquals(expected, exactCommands.single().first, 0.001)
+            assertEquals(listOf(expected), host.committedSeeks)
+            assertFalse(host.isPaused())
+        } finally {
+            controller.release()
+        }
+    }
+
     private fun assertConsecutiveTouchDrags(
         firstPreviewIsLate: Boolean,
         cancelSecondDrag: Boolean = false,
@@ -371,17 +430,9 @@ class TimelineControllerScrubTest {
             val startX = 600f
             val endX = startX - (target - controller.model.playheadT).toFloat() *
                 controller.model.densityPxPerSec
-            fun touch(action: Int, x: Float) {
-                val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, 50f, 0)
-                try {
-                    assertTrue(host.detail.onTouchEvent(event))
-                } finally {
-                    event.recycle()
-                }
-            }
-            touch(MotionEvent.ACTION_DOWN, startX)
-            touch(MotionEvent.ACTION_MOVE, endX)
-            touch(endAction, endX)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, startX)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, endX)
+            sendStripTouch(host.detail, downTime, endAction, endX)
             drainMpvCommandGate()
         }
 
@@ -422,6 +473,15 @@ class TimelineControllerScrubTest {
             assertNull(ShadowToast.getLatestToast())
         } finally {
             controller.release()
+        }
+    }
+
+    private fun sendStripTouch(view: TimelineStripView, downTime: Long, action: Int, x: Float) {
+        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, 50f, 0)
+        try {
+            assertTrue(view.onTouchEvent(event))
+        } finally {
+            event.recycle()
         }
     }
 

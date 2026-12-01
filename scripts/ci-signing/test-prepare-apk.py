@@ -20,7 +20,10 @@ HEAD = "a" * 40
 APK = "redroid-player-x86_64-unsigned.apk"
 ARTIFACT = f"redroid-player-x86_64-unsigned-{HEAD}-1"
 PULL = "repos/YAQINHUANG/redroid_player/pulls/42"
-SUCCESSFUL_RUNS = f"{WORKFLOW}/runs?head_sha={HEAD}&event=pull_request&status=success"
+MAIN = "repos/YAQINHUANG/redroid_player/branches/main"
+PR_RUNS = f"{WORKFLOW}/runs?head_sha={HEAD}&event=pull_request"
+MAIN_RUNS = f"{WORKFLOW}/runs?head_sha={HEAD}&event=push"
+PR_BRANCH = "stage/1-trunk"
 APK_JOB = {"name": "Build unsigned APK (x86_64)", "status": "completed", "conclusion": "success",
            "run_id": 1234, "head_sha": HEAD, "run_attempt": 1}
 
@@ -36,6 +39,7 @@ class PrepareApkTest(unittest.TestCase):
         self.responses = {
             RUN: {
                 "id": 1234, "head_sha": HEAD, "run_attempt": 1, "path": ".github/workflows/ci.yml",
+                "run_number": 17, "head_branch": PR_BRANCH, "pull_requests": [{"number": 42}],
                 "status": "completed", "conclusion": "success", "event": "pull_request",
                 "repository": {"id": REPO_ID}, "head_repository": {"id": REPO_ID},
             },
@@ -77,16 +81,19 @@ else:
     def prepare(self, head=HEAD):
         return self.invoke("--run-id", "1234", "--head-sha", head, "--output", self.root / "prepared")
 
-    def test_automatic_selection_resolves_the_successful_run_for_the_current_pr_head(self):
+    def open_pr(self):
         self.responses[PULL] = {
-            "number": 42, "state": "open", "head": {"sha": HEAD, "repo": {"id": REPO_ID}},
+            "number": 42, "state": "open", "head": {"sha": HEAD, "ref": PR_BRANCH, "repo": {"id": REPO_ID}},
             "base": {"ref": "main", "repo": {"id": REPO_ID}},
         }
-        self.responses[SUCCESSFUL_RUNS] = {"workflow_runs": [
-            {"id": 2345, "path": ".github/workflows/ci.yml", "head_sha": HEAD,
-             "pull_requests": [{"number": 87}]},
-            {"id": 1234, "path": ".github/workflows/ci.yml", "head_sha": HEAD,
-             "pull_requests": [{"number": 42}]},
+        self.responses[f"{PR_RUNS}&status=success"] = {"workflow_runs": [self.responses[RUN].copy()]}
+
+    def test_automatic_selection_resolves_the_successful_run_for_the_current_pr_head(self):
+        self.open_pr()
+        passed = self.responses[RUN]
+        self.responses[PR_RUNS] = {"workflow_runs": [
+            {**passed, "id": 2345, "run_number": 18, "head_branch": "another-pr",
+             "pull_requests": [{"number": 87}]}, passed,
         ]}
         result = self.invoke("--pull-request", "42")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -94,6 +101,30 @@ else:
         self.assertEqual(source["commit"], HEAD)
         self.assertEqual(source["buildRunId"], 1234)
         self.assertEqual(source["artifactId"], 5678)
+        self.assertFalse((self.root / "downloaded").exists())
+
+    def test_newest_pr_ci_must_pass_before_automatic_signing(self):
+        self.open_pr()
+        passed = self.responses[RUN]
+        for status, conclusion in (("completed", "failure"), ("in_progress", None)):
+            with self.subTest(status=status, conclusion=conclusion):
+                self.responses[PR_RUNS] = {"workflow_runs": [passed, {
+                    **passed, "id": 2345, "run_number": 18,
+                    "status": status, "conclusion": conclusion,
+                }]}
+                result = self.invoke("--pull-request", "42")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIsNone(json.loads(result.stdout))
+                self.assertFalse((self.root / "downloaded").exists())
+
+    def test_automatic_selection_can_sign_main_after_the_pr_closes(self):
+        self.responses[PULL] = {"number": 42, "state": "closed"}
+        self.responses[MAIN] = {"name": "main", "commit": {"sha": HEAD}}
+        self.responses[RUN].update(event="push", head_branch="main", pull_requests=[])
+        self.responses[MAIN_RUNS] = {"workflow_runs": [self.responses[RUN].copy()]}
+        result = self.invoke("--main")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["artifactId"], 5678)
         self.assertFalse((self.root / "downloaded").exists())
 
     def test_automatic_selection_skips_a_closed_pull_request(self):
