@@ -59,6 +59,204 @@ class MPVActivityHomeLaunchBehaviorTest {
         HomeLaunchMpvShadow.reset()
     }
 
+    @Test fun seekBarReleaseFromPreviousMediaCannotSeekTheCurrentMedia() {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            player.beginSeekBarTo90()
+
+            player.startReplacementForControls()
+            HomeLaunchMpvShadow.position = 5.0
+            player.releaseSeekBar()
+            player.drainPlaybackCommands()
+
+            assertEquals(5.0, HomeLaunchMpvShadow.position, 0.0)
+            assertTrue(player.recordedPlaybackCommands().isEmpty())
+        }
+    }
+
+    @Test fun videoSwipeFromPreviousMediaCannotSeekAfterTheSwitch() {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            player.beginVideoSwipe(smooth = false)
+            player.moveVideoSwipe(48f)
+            player.drainPlaybackCommands()
+            assertEquals(60.0, HomeLaunchMpvShadow.position, 0.0)
+
+            player.startReplacementForControls()
+            HomeLaunchMpvShadow.position = 5.0
+            player.moveVideoSwipe(68f)
+            player.finishVideoSwipe()
+            player.drainPlaybackCommands()
+
+            assertEquals(5.0, HomeLaunchMpvShadow.position, 0.0)
+            assertTrue(player.recordedPlaybackCommands().isEmpty())
+        }
+    }
+
+    @Test fun busyVideoSwipeThenRelativeSeekStartsFromTheSwipeTarget() =
+        assertQueuedVideoSwipe(followWithPause = false)
+
+    @Test fun busyVideoSwipeThenPauseKeepsTheSelectedPosition() =
+        assertQueuedVideoSwipe(followWithPause = true)
+
+    private fun assertQueuedVideoSwipe(followWithPause: Boolean) {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            player.withBusyCommandQueue(assertPaused = false) {
+                player.beginVideoSwipe(smooth = false)
+                player.moveVideoSwipe(48f)
+                player.finishVideoSwipe()
+                if (followWithPause) player.mediaControls().onPause()
+                else player.h.activity.onPropertyChange(PropertyChange.SeekFixed, 1f)
+            }
+            player.drainPlaybackCommands()
+
+            assertEquals(if (followWithPause) 60.0 else 70.0, HomeLaunchMpvShadow.position, 0.0)
+            assertEquals(followWithPause, HomeLaunchMpvShadow.paused)
+        }
+    }
+
+    @Test fun notificationSeekDoesNotCancelPendingPlaylistStartup() =
+        assertPlaylistStartupSurvivesSeek(seekBar = false)
+
+    @Test fun seekBarDoesNotCancelPendingPlaylistStartup() =
+        assertPlaylistStartupSurvivesSeek(seekBar = true)
+
+    private fun assertPlaylistStartupSurvivesSeek(seekBar: Boolean) {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            HomeLaunchMpvShadow.queue.add("/synthetic/item-1.mp4")
+            player.startReplacementForControls(playlistIndex = 1)
+            assertFalse(player.h.value<PlaybackRequestLifecycle>("playbackRequests").playing()!!.admitted)
+            player.withBusyCommandQueue(assertPaused = false) {
+                HomeLaunchMpvShadow.queue.add("/synthetic/item-2.mp4")
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+                player.seekTo90(seekBar)
+            }
+            player.drainPlaybackCommands()
+
+            assertTrue(listOf("playlist-play-index", "1") in HomeLaunchMpvShadow.events)
+            assertEquals(1, HomeLaunchMpvShadow.playingIndex)
+        }
+    }
+
+    @Test fun releasingSmoothVideoSwipeDoesNotOverrideNotificationPause() {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            player.beginVideoSwipe(smooth = true)
+            player.moveVideoSwipe(48f)
+            player.drainPlaybackCommands()
+            assertTrue(HomeLaunchMpvShadow.paused)
+
+            player.mediaControls().onPause()
+            player.drainPlaybackCommands()
+            player.finishVideoSwipe()
+            player.drainPlaybackCommands()
+
+            assertTrue(HomeLaunchMpvShadow.paused)
+            assertFalse(listOf("pause", "false") in player.recordedPlaybackCommands())
+        }
+    }
+
+    @Test fun delayedPlayRemainsPausedUntilTheTimelineDragCompletes() {
+        PlayerFixture().use { player ->
+            val h = player.h
+            h.gate.onResume()
+            HomeLaunchMpvShadow.paused = true
+            h.paused = true
+            player.withBusyCommandQueue {
+                player.mediaControls().onPlay()
+                assertTrue(h.controller.beginScrubForTest())
+            }
+            player.drainPlaybackCommands()
+            assertTrue("A delayed play must wait while the drag is active", HomeLaunchMpvShadow.paused)
+
+            h.controller.endScrubForTest(60.0)
+            player.drainPlaybackCommands()
+            val (_, replyId) = HomeLaunchMpvShadow.exactSeeks.single()
+            h.controller.onMpvCommandReply(replyId, 0)
+            h.controller.onMpvSeekStarted()
+            h.set("playerReady", true)
+            HomeLaunchMpvShadow.position = 60.0
+            h.controller.onMpvPlaybackRestart()
+            player.drainPlaybackCommands()
+            assertFalse(HomeLaunchMpvShadow.paused)
+        }
+    }
+
+    private enum class PlaybackOperation {
+        PLAY, PAUSE, NOTIFICATION_SEEK, SEEK_BAR, VIDEO_SWIPE, SMOOTH_SWIPE, FORWARD, BACKWARD,
+    }
+
+    @Test fun playbackControlsComposeInPairsAndTriplesWithIdleAndBusyQueues() {
+        val operations = PlaybackOperation.entries
+        val pairs = operations.flatMap { first -> operations.map { second -> listOf(first, second) } }
+        val cases = pairs + pairs.flatMap { prefix -> operations.map { prefix + it } }
+        val sampleFailures = mutableListOf<String>()
+        var mismatches = 0
+        var checked = 0
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            val cache = player.h.value<Utils.PlaybackStateCache>("psc")
+            for (busy in listOf(false, true)) for (initiallyPaused in listOf(false, true)) for (actions in cases) {
+                if (initiallyPaused) player.mediaControls().onPause() else player.mediaControls().onPlay()
+                player.drainPlaybackCommands()
+                assertEquals(initiallyPaused, HomeLaunchMpvShadow.paused)
+                HomeLaunchMpvShadow.events.clear()
+                HomeLaunchMpvShadow.position = 40.0
+                cache.update("time-pos/full", 40.0)
+                cache.update("pause", initiallyPaused)
+                var position = 40.0
+                var paused = initiallyPaused
+
+                fun performAll() {
+                    for (action in actions) {
+                        when (action) {
+                            PlaybackOperation.PLAY -> { player.mediaControls().onPlay(); paused = false }
+                            PlaybackOperation.PAUSE -> { player.mediaControls().onPause(); paused = true }
+                            PlaybackOperation.NOTIFICATION_SEEK, PlaybackOperation.SEEK_BAR -> {
+                                player.seekTo90(seekBar = action == PlaybackOperation.SEEK_BAR)
+                                position = 90.0
+                            }
+                            PlaybackOperation.VIDEO_SWIPE, PlaybackOperation.SMOOTH_SWIPE -> {
+                                player.beginVideoSwipe(smooth = action == PlaybackOperation.SMOOTH_SWIPE)
+                                player.moveVideoSwipe(60f - cache.positionSec)
+                                player.finishVideoSwipe()
+                                position = 60.0
+                            }
+                            PlaybackOperation.FORWARD, PlaybackOperation.BACKWARD -> {
+                                val direction = if (action == PlaybackOperation.FORWARD) 1 else -1
+                                player.h.activity.onPropertyChange(PropertyChange.SeekFixed, direction.toFloat())
+                                position += direction * 10.0
+                            }
+                        }
+                        if (!busy) {
+                            player.drainPlaybackCommands()
+                            cache.update("time-pos/full", HomeLaunchMpvShadow.position)
+                            cache.update("pause", HomeLaunchMpvShadow.paused)
+                        }
+                    }
+                }
+                if (busy) player.withBusyCommandQueue(assertPaused = false, action = ::performAll) else performAll()
+                player.drainPlaybackCommands()
+                checked++
+                if (position != HomeLaunchMpvShadow.position || paused != HomeLaunchMpvShadow.paused) {
+                    mismatches++
+                    if (sampleFailures.size < 18) {
+                        sampleFailures += "busy=$busy pausedAtStart=$initiallyPaused $actions: " +
+                            "expected ($position, $paused), got (${HomeLaunchMpvShadow.position}, ${HomeLaunchMpvShadow.paused})"
+                    }
+                }
+            }
+        }
+        assertEquals(2304, checked)
+        assertEquals(sampleFailures.joinToString("\n"), 0, mismatches)
+    }
+
     @Test fun queuedPauseThenNotificationSeekKeepsBothCommands() =
         assertQueuedPauseAndSeek(seekBar = false, pauseFirst = true)
 
@@ -1360,14 +1558,48 @@ class MPVActivityHomeLaunchBehaviorTest {
 
         fun mediaControls() = h.value<MediaSessionCompat.Callback>("mediaSessionCallback")
 
+        fun startReplacementForControls(playlistIndex: Int? = null) {
+            val uri = "file:///synthetic/control-replacement.mp4"
+            val lifecycle = h.value<PlaybackRequestLifecycle>("playbackRequests")
+            val request = PlaybackRequestLifecycle.Request(Intent(Intent.ACTION_VIEW, Uri.parse(uri)), null)
+            check(lifecycle.select(request))
+            val entry = 2L
+            check(lifecycle.submit(request, replacing = true) { entry } == PlaybackRequestLifecycle.Submission.ACCEPTED)
+            if (playlistIndex != null) h.call("beginPendingPlaylistStart", playlistIndex)
+            startEntry(entry)
+            if (playlistIndex == null) {
+                h.controller.setPlaybackUri(uri)
+                drainPlaybackCommands()
+                HomeLaunchMpvShadow.events.clear()
+            }
+        }
+
+        fun beginVideoSwipe(smooth: Boolean) {
+            h.set("smoothSeekGesture", smooth)
+            h.set("audioManager", h.activity.getSystemService(AudioManager::class.java))
+            h.activity.onPropertyChange(PropertyChange.Init, 0f)
+        }
+
+        fun moveVideoSwipe(delta: Float) = h.activity.onPropertyChange(PropertyChange.Seek, delta)
+
+        fun finishVideoSwipe() = h.activity.onPropertyChange(PropertyChange.Finalize, 0f)
+
+        fun beginSeekBarTo90() {
+            val bar = h.binding.playbackSeekbar
+            bar.max = 240
+            bar.progress = 180
+            h.value<SeekBar.OnSeekBarChangeListener>("seekBarChangeListener").onStartTrackingTouch(bar)
+        }
+
+        fun releaseSeekBar() {
+            h.value<SeekBar.OnSeekBarChangeListener>("seekBarChangeListener")
+                .onStopTrackingTouch(h.binding.playbackSeekbar)
+        }
+
         fun seekTo90(seekBar: Boolean) {
             if (seekBar) {
-                val bar = h.binding.playbackSeekbar
-                bar.max = 240
-                bar.progress = 180
-                val listener = h.value<SeekBar.OnSeekBarChangeListener>("seekBarChangeListener")
-                listener.onStartTrackingTouch(bar)
-                listener.onStopTrackingTouch(bar)
+                beginSeekBarTo90()
+                releaseSeekBar()
             } else {
                 mediaControls().onSeekTo(90_000)
             }

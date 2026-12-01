@@ -687,6 +687,64 @@ class TimelineControllerScrubTest {
     }
 
     @Test
+    fun dragBeginningInNewMediaUsesItsLiveFrameBeforeTheFirstPositionUpdate() {
+        val host = AppHost().apply { position = 90.0 }
+        val exact = mutableListOf<Double>()
+        val controller = TimelineController(host, commandExecutor = {}, exactSeekExecutor = { command, _ ->
+            exact += command[1].toDouble()
+            0
+        })
+        try {
+            controller.setPlaybackUri("file:///previous.mp4")
+            bindDetailStrip(controller, host)
+            assertEquals(90.0, controller.model.playheadT, 0.0)
+
+            host.seekPosition = 5.0
+            controller.setPlaybackUri("file:///current.mp4")
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 300f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_CANCEL, 300f)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+
+            assertEquals(listOf(5.0), exact)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun latePinchAcknowledgementCannotEnableDensityWhilePlaying() {
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host)
+        val entered = CountDownLatch(1)
+        val unblock = CountDownLatch(1)
+        MpvCommandGate.afterQueuedCommands {
+            entered.countDown()
+            unblock.await(3, TimeUnit.SECONDS)
+        }
+        try {
+            assertTrue(entered.await(2, TimeUnit.SECONDS))
+            bindDetailStrip(controller, host)
+            controller.beginDensityGestureForTest()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1100))
+            assertFalse(host.detail.listener!!.canApplyDensityGesture())
+            unblock.countDown()
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertFalse("A timed-out pinch cannot zoom while playback is running",
+                host.detail.listener!!.canApplyDensityGesture() && !host.isPaused())
+            controller.endDensityGestureForTest()
+        } finally {
+            unblock.countDown()
+            controller.release()
+        }
+    }
+
+    @Test
     fun oldMiniStripPressDoesNotOpenDetailAfterMediaSwitchButNewTapDoes() {
         val mini = TimelineStripView(RuntimeEnvironment.getApplication())
         val host = AppHost(paused = true).apply { miniView = mini; detailVisible = false }
