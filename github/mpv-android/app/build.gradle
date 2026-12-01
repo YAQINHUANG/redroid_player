@@ -128,6 +128,9 @@ tasks.register('testDefaultDebugUnitTest') {
 // 注意：configuration cache 不允许在执行期引用 project.buildDir，
 // 因此在配置期用 layout.buildDirectory 解析为绝对路径字符串。
 tasks.withType(Test).configureEach {
+    // Keep repeated Robolectric Activity and gesture tests within the runner's heap budget.
+    maxHeapSize = '2g'
+    forkEvery = 24
     def robolectricHome = layout.buildDirectory.dir("robolectric-home").get().asFile
     systemProperty 'user.home', robolectricHome.absolutePath
     doFirst {
