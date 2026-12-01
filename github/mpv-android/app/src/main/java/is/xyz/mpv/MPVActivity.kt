@@ -186,7 +186,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun executeUserSeek(mediaGeneration: Long = playbackCommandGeneration.get(), action: () -> Unit) {
-        val command = captureMpvCommand(mediaGeneration) { if (!deleteBusy) action() } ?: return
+        if (deleteBusy) return
+        val command = captureMpvCommand(mediaGeneration, action) ?: return
         onUserPlaybackAction()
         timelineController?.onHostSeekRequested(command) ?: MpvCommandGate.execute(command)
     }
@@ -437,6 +438,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             ) {
                 // 与时间线 Scrub 共用 Gate，避免松手后与 MainGrab 并发打主实例
                 executeUserSeek(generation) {
+                    if (deleteBusy) return@executeUserSeek
                     try {
                         MPVLib.command(arrayOf("seek", "$t", "absolute+exact"))
                     } catch (_: Throwable) { /* SeekBar 降级 */ }
@@ -4153,7 +4155,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         override fun onPlay() = requestPlaybackPause(false)
         override fun onSeekTo(pos: Long) {
             if (deleteBusy) return
-            executeUserSeek { player.timePos = pos / 1000.0 }
+            executeUserSeek { if (!deleteBusy) player.timePos = pos / 1000.0 }
         }
         override fun onSkipToNext() {
             if (deleteBusy) return
@@ -4766,6 +4768,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 val newDiff = (newPosExact - seek.startPosition).roundToInt()
                 // 视频区横滑与时间线共用 Gate，避免与 Scrub 并发
                 executeUserSeek(seek.mediaGeneration) {
+                    if (deleteBusy) return@executeUserSeek
                     try {
                         if (seek.smooth) {
                             player.timePos = newPosExact.toDouble()
@@ -4809,7 +4812,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 if (generation != playbackCommandGeneration.get()) return
                 val seekTime = diff * 10f
                 val newPos = psc.positionSec + seekTime.toInt() // only for display
-                executeUserSeek(generation) { MPVLib.command(arrayOf("seek", seekTime.toString(), "relative")) }
+                executeUserSeek(generation) {
+                    if (!deleteBusy) MPVLib.command(arrayOf("seek", seekTime.toString(), "relative"))
+                }
 
                 val diffText = Utils.prettyTime(seekTime.toInt(), true)
                 gestureTextView.text = getString(R.string.ui_seek_distance, Utils.prettyTime(newPos), diffText)

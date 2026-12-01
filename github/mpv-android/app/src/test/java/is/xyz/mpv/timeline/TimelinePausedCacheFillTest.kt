@@ -110,6 +110,8 @@ class TimelinePausedCacheFillTest {
 
             MpvCommandGate.invalidateMediaGeneration()
             controller.setPlaybackUri(uriB)
+            controller.onPlaybackTime(12.0)
+            flushMain()
             // 再次走真实公开刷新入口，捕获清空 View 后旧缓存重新上屏的问题。
             val beforeRefresh = controller.slotRefreshCountForTest
             controller.onDurationOrViewport(120.0, 800f)

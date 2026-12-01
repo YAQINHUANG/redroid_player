@@ -161,6 +161,27 @@ class MPVActivityHomeLaunchBehaviorTest {
         }
     }
 
+    @Test fun pendingUserSeeksCannotReachMpvOnceDeletionIsBusy() {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            try {
+                player.withBusyCommandQueue(assertPaused = false) {
+                    player.beginVideoSwipe(smooth = false)
+                    player.moveVideoSwipe(48f)
+                    player.finishVideoSwipe()
+                    player.seekTo90(seekBar = true)
+                    player.seekTo90(seekBar = false)
+                    player.h.activity.onPropertyChange(PropertyChange.SeekFixed, 1f)
+                    player.h.set("deleteBusy", true)
+                }
+                player.drainPlaybackCommands()
+                assertTrue(player.recordedPlaybackCommands().isEmpty())
+            } finally {
+                player.h.set("deleteBusy", false)
+            }
+        }
+    }
+
     @Test fun delayedPlayRemainsPausedUntilTheTimelineDragCompletes() {
         PlayerFixture().use { player ->
             val h = player.h
