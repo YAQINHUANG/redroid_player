@@ -135,9 +135,9 @@ class TimelineSeekCoordinator(
         }
     }
 
-    fun onExactSeekFinished(keepTarget: Boolean) {
+    fun onExactSeekFinished(keepTarget: Boolean, landedPosition: Double? = null) {
         phase = Phase.IDLE
-        if (!keepTarget) finalTarget = null
+        finalTarget = if (keepTarget) landedPosition ?: finalTarget else null
         pendingFastTarget = null
         lastFastTarget = null
         fastInFlight = false

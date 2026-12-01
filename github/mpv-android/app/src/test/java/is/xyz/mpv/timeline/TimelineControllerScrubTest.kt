@@ -301,6 +301,7 @@ class TimelineControllerScrubTest {
         controller.onMpvCommandReply(currentId, 0)
         assertTrue(controller.isScrubbingForTest)
         host.seekPosition = 70.0
+        controller.onMpvSeekStarted()
         controller.onMpvPlaybackRestart()
         drainMpvCommandGate()
         shadowOf(Looper.getMainLooper()).idle()
@@ -420,6 +421,7 @@ class TimelineControllerScrubTest {
         assertNull(ShadowToast.getLatestToast())
 
         host.seekPosition = 70.0
+        controller.onMpvSeekStarted()
         controller.onMpvPlaybackRestart()
         drainMpvCommandGate()
         main.idle()
@@ -472,7 +474,7 @@ class TimelineControllerScrubTest {
 
     @Test
     fun confirmsRestartWhenPositionArrivesAfterIt() {
-        val host = AppHost()
+        val host = AppHost().apply { seekPositionAvailable = false }
         val main = shadowOf(Looper.getMainLooper())
         var replyId = 0L
         val controller = TimelineController(host, exactSeekExecutor = { _, id -> replyId = id; 0 })
@@ -482,10 +484,10 @@ class TimelineControllerScrubTest {
             controller.endScrubForTest(30.0)
             drainMpvCommandGate()
             controller.onMpvCommandReply(replyId, 0)
+            controller.onMpvSeekStarted()
             controller.onMpvPlaybackRestart()
             assertTrue(controller.isScrubbingForTest)
 
-            host.seekPosition = 30.0
             controller.onPlaybackTime(30.0)
             drainMpvCommandGate()
             main.idleFor(Duration.ofSeconds(5))
@@ -509,6 +511,7 @@ class TimelineControllerScrubTest {
             controller.endScrubForTest(30.0)
             drainMpvCommandGate()
             controller.onMpvCommandReply(replyId, 0)
+            controller.onMpvSeekStarted()
             host.seekPosition = 30.0
             controller.onMpvPlaybackRestart()
             host.duration = 120.0
@@ -517,6 +520,7 @@ class TimelineControllerScrubTest {
             main.idleFor(Duration.ofSeconds(5))
 
             assertEquals(listOf(30.0), host.committedSeeks)
+            assertEquals(30.0, controller.model.playheadT, 0.0)
             assertFalse(host.isPaused())
             assertNull(ShadowToast.getLatestToast())
         } finally {
@@ -545,12 +549,13 @@ class TimelineControllerScrubTest {
             controller.onMpvPlaybackRestart()
             drainMpvCommandGate()
             controller.onMpvCommandReply(exact.single().second, 0)
+            controller.onMpvSeekStarted()
             host.seekPosition = 4.96
             controller.onMpvPlaybackRestart()
 
             assertEquals(listOf(5.0), previews)
             assertEquals(5.0, exact.single().first, 0.0)
-            assertEquals(4.96, host.committedSeeks.single(), 0.04 + 0.0001)
+            assertEquals(4.96, host.committedSeeks.single(), 0.0)
             assertTrue(controller.model.playheadT <= 5.0)
         } finally {
             controller.release()
@@ -681,6 +686,7 @@ class TimelineControllerScrubTest {
             drainMpvCommandGate()
             val expected = if (positionUpdatesAfterDown) 35.0 else 36.0
             controller.onMpvCommandReply(exactCommands.single().second, 0)
+            controller.onMpvSeekStarted()
             host.seekPosition = expected
             controller.onMpvPlaybackRestart()
             drainMpvCommandGate()
@@ -739,6 +745,7 @@ class TimelineControllerScrubTest {
                 assertEquals(35.0, exactCommands.single().first, 0.001)
                 if (confirmFirstSeek) {
                     controller.onMpvCommandReply(exactCommands.single().second, 0)
+                    controller.onMpvSeekStarted()
                     host.seekPosition = 35.0
                     controller.onMpvPlaybackRestart()
                     drainMpvCommandGate()
@@ -746,6 +753,7 @@ class TimelineControllerScrubTest {
                     assertEquals(listOf(35.0), host.committedSeeks)
                     if (laterPosition != null) {
                         host.position = laterPosition
+                        host.seekPosition = laterPosition
                         controller.onPlaybackTime(laterPosition)
                     }
                 }
@@ -756,6 +764,7 @@ class TimelineControllerScrubTest {
             drainMpvCommandGate()
             val expectedTarget = if (cancelSecondDrag) laterPosition ?: 35.0 else 70.0
             controller.onMpvCommandReply(exactCommands.last().second, 0)
+            controller.onMpvSeekStarted()
             host.seekPosition = expectedTarget
             controller.onMpvPlaybackRestart()
             drainMpvCommandGate()
@@ -803,6 +812,7 @@ class TimelineControllerScrubTest {
             controller.endScrubForTest(50.0)
             drainMpvCommandGate()
             controller.onMpvCommandReply(replyId, 0)
+            controller.onMpvSeekStarted()
             MpvCommandGate.execute {
                 entered.countDown()
                 unblock.await(5, TimeUnit.SECONDS)
@@ -1145,6 +1155,7 @@ class TimelineControllerScrubTest {
         drainMpvCommandGate()
         controller.onMpvCommandReply(replyId, 0)
         host.seekPosition = 50.0
+        controller.onMpvSeekStarted()
         controller.onMpvPlaybackRestart()
         assertFalse(controller.isScrubbingForTest)
         drainMpvCommandGate()
@@ -1243,6 +1254,7 @@ class TimelineControllerScrubTest {
         val committedSeeks = mutableListOf<Double>()
         var position = 10.0
         var seekPosition: Double? = null
+        var seekPositionAvailable = true
         var duration = 120.0
         var detailVisible = true
         var miniView: TimelineStripView? = null
@@ -1255,7 +1267,7 @@ class TimelineControllerScrubTest {
         override fun setPlaybackSpeed(speed: Double) {}
         override fun durationSec(): Double = duration
         override fun timePosSec(): Double = position
-        override fun currentSeekPositionSec() = seekPosition ?: position
+        override fun currentSeekPositionSec() = if (seekPositionAvailable) seekPosition ?: position else null
         override fun showDetail(show: Boolean) { detailVisible = show }
         override fun isDetailVisible(): Boolean = detailVisible
         override fun miniStrip() = miniView

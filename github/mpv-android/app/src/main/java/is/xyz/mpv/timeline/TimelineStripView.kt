@@ -33,9 +33,11 @@ class TimelineStripView @JvmOverloads constructor(
 
     data class RulerStyle(val majorDivisor: Int, val minorDivisor: Int)
 
+    class ScrubPress(val isCurrent: () -> Boolean, val start: () -> Boolean)
+
     interface Listener {
         /** Capture the cancellation position on press. Start only after horizontal drag admission. */
-        fun captureScrubStart(): () -> Boolean
+        fun captureScrubStart(): ScrubPress
         fun onScrubMove(t: Double)
         fun onScrubEnd(t: Double)
         fun onScrubCancel()
@@ -165,7 +167,8 @@ class TimelineStripView @JvmOverloads constructor(
 
     private var downX = 0f
     private var originDownX = 0f
-    private var startScrubFromPress: (() -> Boolean)? = null
+    private var scrubPress: ScrubPress? = null
+    private var scrubStartAttempted = false
     private var scrubbing = false
     private var pinching = false
     /** 已通知控制器进入密度手势；用于 POINTER_DOWN/UP 与 ScaleDetector 去重。 */
@@ -556,7 +559,7 @@ class TimelineStripView @JvmOverloads constructor(
     }
 
     private fun abortScrubForPinch() {
-        startScrubFromPress = null
+        scrubPress = null
         scrubbing = false
     }
 
@@ -614,15 +617,25 @@ class TimelineStripView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled) return false
+        val action = event.actionMasked
+        if (action != MotionEvent.ACTION_DOWN && scrubPress?.isCurrent?.invoke() == false) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                parent?.requestDisallowInterceptTouchEvent(false)
+                scrubPress = null
+                scrubbing = false
+            }
+            return true
+        }
         if (allowPinch) {
             scaleDetector.onTouchEvent(event)
         }
-        when (event.actionMasked) {
+        when (action) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
                 downX = event.x
                 originDownX = event.x
-                startScrubFromPress = listener?.captureScrubStart()
+                scrubPress = listener?.captureScrubStart()
+                scrubStartAttempted = false
                 scrubbing = false
                 pinching = false
                 densityGestureActive = false
@@ -648,9 +661,9 @@ class TimelineStripView @JvmOverloads constructor(
                     return true
                 }
                 val dx = event.x - downX
-                if (!scrubbing && abs(dx) >= tapSlop) {
-                    scrubbing = startScrubFromPress?.invoke() ?: (listener == null)
-                    startScrubFromPress = null
+                if (!scrubStartAttempted && abs(dx) >= tapSlop) {
+                    scrubStartAttempted = true
+                    scrubbing = scrubPress?.start?.invoke() ?: (listener == null)
                 }
                 if (scrubbing) {
                     val m = model ?: return true
@@ -667,7 +680,8 @@ class TimelineStripView @JvmOverloads constructor(
                     resetPinchSpanTracker()
                     downX = event.getX(0)
                     originDownX = downX
-                    startScrubFromPress = if (densityGestureActive) null else listener?.captureScrubStart()
+                    scrubPress = if (densityGestureActive) null else listener?.captureScrubStart()
+                    scrubStartAttempted = false
                     scrubbing = false
                 }
                 return true
@@ -681,12 +695,12 @@ class TimelineStripView @JvmOverloads constructor(
                 val totalDx = abs(event.x - originDownX)
                 when {
                     wasDensity -> finishDensityGesture()
-                    miniMode && startScrubFromPress != null && totalDx < tapSlop -> {
+                    miniMode && !scrubStartAttempted && scrubPress != null && totalDx < tapSlop -> {
                         listener?.onOpenDetailRequested()
                     }
                     scrubbing && m != null -> listener?.onScrubEnd(m.playheadT)
                 }
-                startScrubFromPress = null
+                scrubPress = null
                 scrubbing = false
                 return true
             }
@@ -695,7 +709,7 @@ class TimelineStripView @JvmOverloads constructor(
                 resetPinchSpanTracker()
                 finishDensityGesture(cancelled = true)
                 if (scrubbing) listener?.onScrubCancel()
-                startScrubFromPress = null
+                scrubPress = null
                 scrubbing = false
                 return true
             }

@@ -177,6 +177,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         )
     }
 
+    private fun executeUserSeek(action: () -> Unit) {
+        onUserPlaybackAction()
+        val dispatch = { executeMpvCommand(action) }
+        timelineController?.onHostSeekRequested(dispatch) ?: dispatch()
+    }
+
     private fun <T> submitMpvCommand(action: () -> T): Future<T>? {
         val token = activityUiGate.captureCommandToken() ?: return null
         val mediaGeneration = playbackCommandGeneration.get()
@@ -3544,7 +3550,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             override fun durationSec() = psc.duration / 1_000.0
             override fun timePosSec() =
                 psc.positionFullSec ?: player.timePos ?: psc.positionSec.toDouble()
-            override fun currentSeekPositionSec() = player.timePos
+            override fun currentSeekPositionSec() = if (playerReady) player.timePos else null
             override fun setDetailHud(text: String) {
                 binding.timelineDetailHud.text = text
             }
@@ -3586,7 +3592,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         ).also {
             it.setPlaybackUri(currentFilepath)
             it.attachStripListeners()
-            it.onDurationOrViewport(psc.durationSec.toDouble().coerceAtLeast(1.0), resources.displayMetrics.widthPixels.toFloat())
+            it.onDurationOrViewport(psc.duration / 1_000.0, resources.displayMetrics.widthPixels.toFloat())
             // 勿在此处读 video-params：onCreate 时 libmpv 可能尚未 init。
         }
         binding.timelineDetailClose.setOnClickListener {
@@ -4000,9 +4006,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         updateStats()
         if (!updateTimeline) return
         val timelinePos = psc.positionFullSec ?: position.toDouble()
-        if (!userIsOperatingTimeline) {
-            timelineController?.onPlaybackTime(timelinePos)
-        }
+        timelineController?.onPlaybackTime(timelinePos)
     }
 
     private fun updatePlaybackDuration(duration: Int) {
@@ -4010,7 +4014,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (!userIsOperatingSeekbar && !userIsOperatingTimeline)
             binding.playbackSeekbar.max = duration * SEEK_BAR_PRECISION
         timelineController?.onDurationOrViewport(
-            duration.toDouble().coerceAtLeast(0.1),
+            psc.duration / 1_000.0,
             binding.timelineMiniStrip.width.takeIf { it > 0 }?.toFloat()
                 ?: resources.displayMetrics.widthPixels.toFloat()
         )
@@ -4134,8 +4138,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         override fun onPlay() = requestPlaybackPause(false)
         override fun onSeekTo(pos: Long) {
             if (deleteBusy) return
-            onUserPlaybackAction()
-            executeMpvCommand { player.timePos = pos / 1000.0 }
+            executeUserSeek { player.timePos = pos / 1000.0 }
         }
         override fun onSkipToNext() {
             if (deleteBusy) return
@@ -4235,10 +4238,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun eventUi(eventId: Int) {
-        if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
-            timelineController?.onMpvPlaybackRestart()
-            // V1.6 通知偏好 applier（当前空实现，保留以维持状态机完整性）
-            trackPrefApplier.onPlaybackRestart()
+        when (eventId) {
+            MpvEvent.MPV_EVENT_SEEK -> timelineController?.onMpvSeekStarted()
+            MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> {
+                timelineController?.onMpvPlaybackRestart()
+                trackPrefApplier.onPlaybackRestart()
+            }
         }
     }
 
@@ -4557,7 +4562,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     override fun event(eventId: Int) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
-        if (eventId == MpvEvent.MPV_EVENT_SEEK) onUserPlaybackAction()
         postActivityUi { eventUi(eventId) }
     }
 
@@ -4593,7 +4597,15 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun eventPlaybackEntry(entryId: Long, eventId: Int) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
 
-        if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART && !playbackRequests.playbackRestarted(entryId)) return
+        if (eventId == MpvEvent.MPV_EVENT_SEEK || eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
+            val attempt = playbackRequests.playing()?.takeIf { it.admitted && it.entryId == entryId } ?: return
+            if (eventId == MpvEvent.MPV_EVENT_SEEK) onUserPlaybackAction()
+            if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART && !playbackRequests.playbackRestarted(entryId)) return
+            postActivityUi {
+                if (playbackRequests.playing() === attempt) eventUi(eventId)
+            }
+            return
+        }
 
         if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED) {
             if (!playbackRequests.fileLoaded(entryId)) return
@@ -4740,8 +4752,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             PropertyChange.SeekFixed -> {
                 val seekTime = diff * 10f
                 val newPos = psc.positionSec + seekTime.toInt() // only for display
-                onUserPlaybackAction()
-                executeMpvCommand { MPVLib.command(arrayOf("seek", seekTime.toString(), "relative")) }
+                executeUserSeek { MPVLib.command(arrayOf("seek", seekTime.toString(), "relative")) }
 
                 val diffText = Utils.prettyTime(seekTime.toInt(), true)
                 gestureTextView.text = getString(R.string.ui_seek_distance, Utils.prettyTime(newPos), diffText)

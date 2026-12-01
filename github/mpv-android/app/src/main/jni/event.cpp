@@ -132,6 +132,7 @@ void *event_thread(void *arg)
                                       (jlong)context.instance_owner_id);
             break;
         case MPV_EVENT_FILE_LOADED:
+        case MPV_EVENT_SEEK:
         case MPV_EVENT_PLAYBACK_RESTART:
             // These events carry no entry in their payload. The event stream supplies the
             // most recent START_FILE ID, including a START_FILE superseded at the UI layer.

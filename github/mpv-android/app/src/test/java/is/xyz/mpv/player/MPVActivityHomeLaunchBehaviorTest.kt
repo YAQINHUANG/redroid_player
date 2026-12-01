@@ -86,6 +86,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             val h = player.h
             h.gate.onResume()
             h.call("initTrackPreference")
+            h.set("playerReady", true)
             h.controller.beginScrubForTest()
             h.controller.endScrubForTest(2.8)
             h.flush()

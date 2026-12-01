@@ -183,6 +183,7 @@ class TimelineThumbSafeFillGateTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         controller.onMpvCommandReply(replyId, 0)
+        controller.onMpvSeekStarted()
         controller.onMpvPlaybackRestart()
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue("原暂停松手后仍应暂停", host.isPaused())
