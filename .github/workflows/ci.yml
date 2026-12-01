@@ -80,6 +80,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/fetch-native-deps.sh
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          cmdline-tools-version: '11076708'
+          packages: ''
       - name: Install the pinned Android toolchain
         run: |
           source github/mpv-android/buildscripts/include/depinfo.sh
@@ -116,6 +121,9 @@ jobs:
           signer=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs redroid-player-x86_64.apk \
             | awk -F ': ' '/^Signer #1 certificate SHA-256 digest: / { print $2 }')
           test "$signer" = "${REDROID_5556_CERT_SHA256,,}"
+          version_code=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging redroid-player-x86_64.apk \
+            | sed -n "s/^package:.* versionCode='\([0-9][0-9]*\)'.*/\1/p")
+          test "$version_code" -gt 8050
           printf '%s\n' "$signer" > certificate-sha256.txt
           sha256sum redroid-player-x86_64.apk > SHA256SUMS
           {
@@ -123,8 +131,9 @@ jobs:
             echo '```text'
             cat SHA256SUMS
             printf 'Certificate SHA-256 %s\n' "$signer"
+            printf 'versionCode %s\n' "$version_code"
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload the signed APK
         uses: actions/upload-artifact@v4
         with:
