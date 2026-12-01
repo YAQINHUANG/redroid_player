@@ -1,7 +1,7 @@
 # redroid_player 当前状态
 
 - **阶段**　阶段 1「主线收敛与自动出包」在原 PR 内进行审核整改。交付分支为 `stage/1-trunk`，目标为 `main`。[PR #42](https://github.com/YAQINHUANG/redroid_player/pull/42)
-- **本轮复审**　覆盖播放与跳转指令排序、双指期间的跳转、取消拖动的位置和时长晚于落点的情况。回归结果记在 PR 描述。[PR #42](https://github.com/YAQINHUANG/redroid_player/pull/42)
+- **本轮复审**　覆盖换片时手势归属、播放列表延迟启动、连续操作顺序、播放与时间线手势同时发生的情况。回归结果记在 PR 描述。[PR #42](https://github.com/YAQINHUANG/redroid_player/pull/42)
 - **主线 SHA**　`def94cbe363c06415ce07a0daa7307db8ea257d3`。[main](https://github.com/YAQINHUANG/redroid_player/tree/main)
 - **5556 冒烟**　PR 描述记录实际覆盖安装的版本、APK 校验和和冒烟结果。[设备记录](https://github.com/YAQINHUANG/redroid_player/pull/42#5556-冒烟)
 - **当前构建**　CI 运行 Native Host、JVM 和 x86_64 APK 构建。Native Host 从已校验的 Release 组件取头文件。同仓 PR 与 `main` 推送使用仓库 Secret 签名并校验证书。最新签名包及校验和见 PR 描述。[CI 检查](https://github.com/YAQINHUANG/redroid_player/pull/42/checks)

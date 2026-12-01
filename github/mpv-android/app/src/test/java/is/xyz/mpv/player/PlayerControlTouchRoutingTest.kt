@@ -630,7 +630,7 @@ internal class PlayerControlHarness(fontScale: Float = 1f, private val realVideo
         controller.attachStripListeners()
         controller.onDurationOrViewport(120.0, 360f)
         controller.model.setDensityPxPerSec(40f)
-        controller.model.playheadT = 12.0
+        controller.onPlaybackTime(12.0)
         // 未挂载树无 Choreographer 派发；仅建立与真实 Controller 相同的初始模型引用。
         binding.timelineMiniStrip.bindModel(controller.model)
         binding.timelineDetailStrip.bindModel(controller.model)

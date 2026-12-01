@@ -2,7 +2,7 @@ package `is`.xyz.mpv.player
 
 /** Main-thread authority for user playback intent, temporary interruptions, and resume commands. */
 internal class PlaybackIntentController {
-    enum class Interruption { DIALOG, AUDIO_FOCUS }
+    enum class Interruption { DIALOG, AUDIO_FOCUS, VIDEO_SEEK }
 
     data class Token internal constructor(val id: Long, val kind: Interruption)
     data class Command(
@@ -91,7 +91,7 @@ internal class PlaybackIntentController {
         if (this.media != media) return
         mediaEnded = true
         invalidateCommand()
-        interruptions.removeAll { it.kind == Interruption.DIALOG }
+        interruptions.removeAll { it.kind != Interruption.AUDIO_FOCUS }
         pauseBeforeInterruption = null
     }
 
@@ -132,8 +132,8 @@ internal class PlaybackIntentController {
         userPaused = null
         pauseBeforeInterruption = null
         pauseBeforeBackground = null
-        // A dialog belongs to the item it opened for. A focus loss still applies to the player.
-        interruptions.removeAll { it.kind == Interruption.DIALOG }
+        // Dialogs and seek gestures belong to one item. Focus belongs to the player.
+        interruptions.removeAll { it.kind != Interruption.AUDIO_FOCUS }
     }
 
     private fun invalidateCommand() {
