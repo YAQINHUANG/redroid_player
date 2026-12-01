@@ -43,22 +43,42 @@ python3 buildscripts/include/stage01-package.py --role Candidate --jobs 4 \
 
 ## 更新底层组件
 
-在原可出包主机的 WSL 中准备实际使用的 `PREFIX_X64` 和来源 JSON。
-用 `buildscripts/include/depinfo.sh`、`stage01-sources.json` 和 `stage01-vaapi-inputs.json` 核对版本。
-来源 JSON 含 `prefix` 对象，键为 `mpv`、`ffmpeg`、`libass`、`libplacebo`、`libva`、`libdrm`、`redroid-vaapi` 与 `build`，值填实际版本或提交。
-`libsmb2` 对象填 40 位 `commit` 和 `patches` 列表。打包脚本记录已入库 `libsmb2.a` 的校验和。
+在原可出包主机的 WSL 中，根据本机实际构建记录找到 `PREFIX_X64`。在阶段分支的仓库根目录运行以下命令。
+参考 `github/mpv-android/buildscripts/include/` 下的 `depinfo.sh`、`stage01-sources.json` 和 `stage01-vaapi-inputs.json` 核对来源。
+来源 JSON 的 `prefix` 对象使用 `mpv`、`ffmpeg`、`libass`、`libplacebo`、`libva`、`libdrm`、`redroid-vaapi` 与 `build` 作为键，值填实际版本或提交。
+`libsmb2` 对象填生成仓库现有 `libsmb2.a` 的 40 位 `commit` 和 `patches` 列表，使用补丁文件名或提交 ID。打包脚本记录该静态库的校验和。
 
 ```bash
 tag=native-deps-x86_64-20261201
-python3 scripts/native-deps.py pack --prefix "$PREFIX_X64" --sources "$NATIVE_SOURCE_JSON" --output "$tag.tar.gz"
-gh release create "$tag" "$tag.tar.gz" --repo YAQINHUANG/redroid_player \
+release_dir=$(mktemp -d)
+archive="$release_dir/$tag.tar.gz"
+python3 scripts/native-deps.py pack --prefix "$PREFIX_X64" --sources "$NATIVE_SOURCE_JSON" --output "$archive"
+sha256sum "$archive"
+gh release create "$tag" "$archive" --repo YAQINHUANG/redroid_player \
   --target stage/1-trunk --prerelease --title "x86_64 底层组件（仅供构建使用）"
 ```
 
-首次设置签名前，使用 `apksigner verify --print-certs` 从 5556 安装包读取 SHA-256。
-核对原 Debug keystore 也有同一指纹，随后在原主机上设置 Secret 和 CI 检查变量。
+现有标签或附件先核对内容，禁止覆盖。发布后，在空的阶段分支检出中运行 `scripts/fetch-native-deps.sh "$tag"` 验证下载与解包。
+
+### 核对 5556 签名
+
+将 `REDROID_INSTALLED_APK` 指向从 5556 只读拉取的 `is.xyz.mpv` 的 `base.apk`，或有记录确认已安装于 5556 的同一 APK。
+只读获取路径使用 `adb -s "$REDROID_5556_SERIAL" shell pm path is.xyz.mpv`，并用同一序列号 `adb pull`。设备端口为 5556。
+将 `REDROID_DEBUG_KEYSTORE` 指向原构建签名使用的 Debug keystore。校验成功后直接写入 GitHub Secret 和 Actions 指纹变量。
 
 ```bash
+set -euo pipefail
+installed_cert_sha256=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$REDROID_INSTALLED_APK" \
+  | awk -F ': ' '/^Signer #1 certificate SHA-256 digest: / { print $2 }')
+keystore_cert_sha256=$(keytool -exportcert -keystore "$REDROID_DEBUG_KEYSTORE" \
+  -storepass android -alias androiddebugkey | sha256sum | awk '{ print $1 }')
+if [[ ! $installed_cert_sha256 =~ ^[0-9a-fA-F]{64}$ || \
+    ${installed_cert_sha256,,} != "$keystore_cert_sha256" ]]; then
+  echo '原 Debug keystore 与 5556 安装包的签名不匹配' >&2
+  exit 1
+fi
 base64 -w0 "$REDROID_DEBUG_KEYSTORE" | gh secret set REDROID_DEBUG_KEYSTORE_B64 --repo YAQINHUANG/redroid_player
-gh variable set REDROID_5556_CERT_SHA256 --repo YAQINHUANG/redroid_player --body "$installed_cert_sha256"
+gh variable set REDROID_5556_CERT_SHA256 --repo YAQINHUANG/redroid_player --body "$keystore_cert_sha256"
 ```
+
+交接时提供 Release 链接、归档 SHA-256、已核对的证书指纹和 Secret 设置结果。
