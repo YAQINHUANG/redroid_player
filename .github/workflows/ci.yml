@@ -89,6 +89,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Test native bundle pinning
         run: python3 -B scripts/test-native-deps.py
+      - name: Test signing input verification
+        run: python3 -B scripts/ci-signing/test-prepare-apk.py
       - name: Fetch verified native dependencies
         env:
           GH_TOKEN: ${{ github.token }}

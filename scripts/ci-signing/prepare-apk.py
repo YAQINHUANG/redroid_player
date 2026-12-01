@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Stage the immutable APK for an explicitly selected Redroid Player CI run."""
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+
+REPOSITORY = "YAQINHUANG/redroid_player"
+REPOSITORY_ID = 1329596598
+API = f"repos/{REPOSITORY}/actions"
+APK = "redroid-player-x86_64-unsigned.apk"
+MAX_APK_BYTES = 256 * 1024 * 1024
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def query(endpoint):
+    return json.loads(subprocess.check_output(["gh", "api", endpoint]))
+
+
+def sha256(path):
+    with path.open("rb") as data:
+        return hashlib.file_digest(data, "sha256").hexdigest()
+
+
+def select_artifact(run_id, head_sha):
+    run_endpoint = f"{API}/runs/{run_id}"
+    run = query(run_endpoint)
+    require(run["id"] == run_id and run["head_sha"] == head_sha,
+            "Build run does not match the requested commit")
+    require(run["repository"]["id"] == run["head_repository"]["id"] == REPOSITORY_ID and
+            run["path"] == ".github/workflows/ci.yml" and
+            (run["event"] == "pull_request" or
+             (run["event"] in ("push", "workflow_dispatch") and run["head_branch"] == "main")),
+            "Build run is outside the signing source policy")
+    require(run["status"] == "completed" and run["conclusion"] == "success",
+            "Build run must have completed successfully")
+    attempt = run["run_attempt"]
+    require(type(attempt) is int and attempt > 0, "Build run attempt is invalid")
+
+    name = f"redroid-player-x86_64-unsigned-{head_sha}-{attempt}"
+    matches = query(f"{run_endpoint}/artifacts?name={name}")["artifacts"]
+    require(len(matches) == 1 and matches[0]["name"] == name,
+            "Expected one unsigned APK artifact for this build attempt")
+    artifact = matches[0]
+    source = artifact["workflow_run"]
+    require(artifact["expired"] is False and source["id"] == run_id and
+            source["head_sha"] == head_sha and
+            source["repository_id"] == source["head_repository_id"] == REPOSITORY_ID,
+            "Artifact does not belong to the requested build run")
+    artifact_id = artifact["id"]
+    digest = artifact["digest"]
+    require(type(artifact_id) is int and artifact_id > 0 and
+            re.fullmatch(r"sha256:[0-9a-f]{64}", digest),
+            "Artifact ID or GitHub digest is invalid")
+    return {
+        "repository": REPOSITORY, "commit": head_sha, "buildRunId": run_id, "buildRunAttempt": attempt,
+        "artifactId": artifact_id, "artifactSha256": digest.removeprefix("sha256:"),
+    }
+
+
+def prepare(run_id, head_sha, output):
+    require(run_id > 0 and re.fullmatch(r"[0-9a-f]{40}", head_sha),
+            "Provide a positive run ID and a full lowercase Git commit SHA")
+    require(not output.exists() and not output.is_symlink(), "Signing input directory already exists")
+    source = select_artifact(run_id, head_sha)
+
+    with tempfile.TemporaryDirectory(dir=output.parent) as directory:
+        work = Path(directory)
+        archive_path = work / "build.zip"
+        with archive_path.open("xb") as archive_file:
+            subprocess.run(["gh", "api", f"{API}/artifacts/{source['artifactId']}/zip"],
+                           stdout=archive_file, check=True)
+        require(sha256(archive_path) == source["artifactSha256"], "Downloaded artifact SHA-256 mismatch")
+        staged = work / "prepared"
+        staged.mkdir()
+        apk = staged / APK
+        with zipfile.ZipFile(archive_path) as archive:
+            entries = archive.infolist()
+            require(len(entries) == 1 and entries[0].filename == APK and
+                    0 < entries[0].file_size <= MAX_APK_BYTES,
+                    "Expected an artifact containing one x86_64 APK")
+            with archive.open(entries[0]) as content, apk.open("xb") as target:
+                shutil.copyfileobj(content, target)
+        source["unsignedApkSha256"] = sha256(apk)
+        (staged / "source.json").write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
+        staged.rename(output)
+    print(f"Verified build {run_id}, attempt {source['buildRunAttempt']}, commit {head_sha}, "
+          f"artifact {source['artifactId']}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-id", required=True, type=int)
+    parser.add_argument("--head-sha", required=True)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        prepare(args.run_id, args.head_sha, args.output)
+    except (KeyError, OSError, TypeError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
+        print(f"Signing input rejected: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

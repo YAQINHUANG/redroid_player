@@ -39,7 +39,7 @@ python3 buildscripts/include/stage01-package.py --role Candidate --jobs 4 \
 
 打包脚本生成 x86_64 split 和 universal APK。`Candidate` 使用本机临时签名。
 CI 使用 `UnsignedCandidate` 构建 Debug 变体，上传以提交 SHA 命名的未签名 x86_64 split。
-5556 签名只在隔离任务内执行，签名前核对构建运行、提交和工件摘要。
+5556 签名只在隔离任务内执行，签名前核对构建运行、提交和工件摘要。[签名流程](scripts/ci-signing/README.md)
 
 ## 更新底层组件
 
