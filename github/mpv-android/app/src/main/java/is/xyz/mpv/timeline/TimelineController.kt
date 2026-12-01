@@ -66,6 +66,7 @@ class TimelineController(
         fun setPlaybackSpeed(speed: Double)
         fun durationSec(): Double
         fun timePosSec(): Double
+        fun currentSeekPositionSec(): Double? = timePosSec()
         fun showDetail(show: Boolean)
         fun isDetailVisible(): Boolean
         fun miniStrip(): TimelineStripView?
@@ -665,7 +666,11 @@ class TimelineController(
 
     fun onMpvPlaybackRestart() {
         exactSeek?.let { request ->
-            if (request.awaitingRestart) finishExactSeek(request)
+            if (!isCurrentExactSeek(request)) {
+                abandonScrub()
+            } else if (request.awaitingRestart && isAtExactSeekTarget(request)) {
+                finishExactSeek(request)
+            }
             return
         }
         if (pausedFillSeekInFlight) {
@@ -675,6 +680,14 @@ class TimelineController(
         if (previewRestartQuarantine != null) return
         if (previewSeekInFlight && previewSeekCommandGeneration != previewSeekGeneration) return
         completePreviewSeek("restart", previewSeekGeneration)
+    }
+
+    private fun isAtExactSeekTarget(request: ExactSeekRequest): Boolean {
+        val position = host.currentSeekPositionSec() ?: return false
+        val duration = host.durationSec()
+        if (!duration.isFinite() || duration <= 0.0) return false
+        val target = request.timeSec.coerceIn(0.0, duration)
+        return abs(position - target) <= EXACT_SEEK_POSITION_TOLERANCE_SEC
     }
 
     fun onMpvCommandReply(replyId: Long, error: Int) {
@@ -698,8 +711,9 @@ class TimelineController(
         onQuiesced: (() -> Unit)? = null,
         onUnavailable: (() -> Unit)? = null,
         timeoutMs: Long? = RESUME_QUIESCENCE_TIMEOUT_MS,
+        updatePauseState: Boolean = true,
     ) {
-        lastHostPaused = false
+        if (updatePauseState) lastHostPaused = false
         cancelIdleFill()
         if (onQuiesced == null) {
             cancelPausedAdjacentFill(dispatchRestore = false)
@@ -887,11 +901,14 @@ class TimelineController(
             onHostResuming(onQuiesced = {
                 if (snapshot === snap) {
                     snapshot = null
-                    if (presentationActive) host.setPaused(false)
+                    if (presentationActive) {
+                        host.setPaused(false)
+                        lastHostPaused = host.isPaused()
+                    }
                 }
             }, onUnavailable = {
                 if (snapshot === snap) snapshot = null
-            }, timeoutMs = null)
+            }, timeoutMs = null, updatePauseState = false)
         } else {
             snapshot = null
         }
@@ -972,7 +989,7 @@ class TimelineController(
     private fun canFillThumbnails(treatAsPaused: Boolean = false): Boolean {
         if (!isThumbnailIdentityCurrent(captureThumbnailIdentity())) return false
         if (!presentationActive || densityGestureActive || !densityMediaQuiesced || lastHostPaused == false) return false
-        if (coordinator.scrubbingActive) return false
+        if (snapshot != null || coordinator.scrubbingActive) return false
         if (exactInFlight) return false
         if (operatingTimeline) return false
         return treatAsPaused || host.isPaused()
@@ -1615,6 +1632,7 @@ class TimelineController(
 
     companion object {
         internal const val EXACT_CONFIRM_TIMEOUT_MS = 5_000L
+        private const val EXACT_SEEK_POSITION_TOLERANCE_SEC = 0.5
         private val nextExactReplyId = AtomicLong(0L)
         internal const val PREVIEW_INTERVAL_MS = 500L
         /** 预览 seek 等待 PLAYBACK_RESTART 的上限；超时后释放 in-flight 以追逐最新目标。 */

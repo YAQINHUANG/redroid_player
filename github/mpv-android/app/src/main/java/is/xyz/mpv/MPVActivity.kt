@@ -3541,9 +3541,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 return psc.speed.toDouble().coerceAtLeast(0.01)
             }
             override fun setPlaybackSpeed(speed: Double) { player.playbackSpeed = speed }
-            override fun durationSec() = psc.durationSec.toDouble().coerceAtLeast(0.1)
+            override fun durationSec() = psc.duration / 1_000.0
             override fun timePosSec() =
                 psc.positionFullSec ?: player.timePos ?: psc.positionSec.toDouble()
+            override fun currentSeekPositionSec() = player.timePos
             override fun setDetailHud(text: String) {
                 binding.timelineDetailHud.text = text
             }
