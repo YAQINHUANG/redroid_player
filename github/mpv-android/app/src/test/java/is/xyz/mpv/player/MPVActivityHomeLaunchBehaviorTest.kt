@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.support.v4.media.session.MediaSessionCompat
 import `is`.xyz.mpv.MPVActivity
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.R
@@ -43,6 +44,7 @@ import android.media.AudioManager
 import android.os.Bundle
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.time.Duration
 import java.io.File
 import java.util.Collections
 
@@ -53,6 +55,60 @@ class MPVActivityHomeLaunchBehaviorTest {
     @get:Rule val files = TemporaryFolder(File("tmp/data/delivery-20261025/home-launch-tests/fixtures").apply { mkdirs() })
     @Before fun resetBoundary() {
         HomeLaunchMpvShadow.reset()
+    }
+
+    @Test fun mediaSessionSeekSupersedesTimelineDragWaitingForItsPreview() {
+        PlayerFixture().use { player ->
+            val h = player.h
+            h.gate.onResume()
+            h.call("initTrackPreference")
+            h.controller.beginScrubForTest()
+            h.controller.moveScrubForTest(30.0)
+            h.controller.endScrubForTest(30.0)
+            h.flush()
+            assertEquals(listOf(listOf("seek", "30.0", "absolute+exact")), h.commands)
+
+            h.value<MediaSessionCompat.Callback>("mediaSessionCallback").onSeekTo(90_000)
+            h.flush()
+            assertTrue(listOf("time-pos", "90.0") in HomeLaunchMpvShadow.events)
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            h.flush()
+            h.flush()
+
+            assertTrue(HomeLaunchMpvShadow.exactSeeks.isEmpty())
+            assertFalse(h.controller.isScrubbingForTest)
+            assertFalse(h.paused)
+        }
+    }
+
+    @Test fun sparseSeekCompletesAtTheFrameAfterItsOwnSeekEvent() {
+        PlayerFixture().use { player ->
+            val h = player.h
+            h.gate.onResume()
+            h.call("initTrackPreference")
+            h.controller.beginScrubForTest()
+            h.controller.endScrubForTest(2.8)
+            h.flush()
+            val (command, replyId) = HomeLaunchMpvShadow.exactSeeks.single()
+            assertEquals(2.8, command[1].toDouble(), 0.0)
+
+            h.activity.eventCommandReply(replyId, 0)
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            h.flush()
+            assertTrue("An older restart must leave the seek pending", h.controller.isScrubbingForTest)
+
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_SEEK)
+            HomeLaunchMpvShadow.position = 4.0
+            player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            h.flush()
+            h.flush()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+
+            assertEquals(4.0, h.controller.model.playheadT, 0.0)
+            assertFalse(h.controller.isScrubbingForTest)
+            assertFalse(h.paused)
+            assertNull(ShadowToast.getLatestToast())
+        }
     }
 
     @Test fun bothPickerCallbacks_replaceBackgroundAWithSpecialPathBInForeground() {
@@ -1293,6 +1349,13 @@ class HomeLaunchMpvShadow {
         if (command.firstOrNull() == "loadfile" && command.getOrNull(2) == "append") queue.add(command[1])
         if (command.firstOrNull() == "playlist-play-index") playingIndex = command[1].toInt()
     }
+    @Implementation fun commandAsync(command: Array<out String>, replyId: Long): Int {
+        exactSeeks.add(command.toList() to replyId)
+        return 0
+    }
+    @Implementation fun setPropertyDouble(property: String, value: Double) {
+        events.add(listOf(property, value.toString()))
+    }
     @Implementation fun smbSetActivePlayPath(ownerId: Long, uri: String?) {}
     @Implementation fun setPropertyString(property: String, value: String) { events.add(listOf("set", property, value)) }
     @Implementation fun getPropertyString(property: String): String? =
@@ -1311,25 +1374,29 @@ class HomeLaunchMpvShadow {
         else -> 0
     }
     @Implementation fun getPropertyDouble(property: String): Double? = when (property) {
-        "time-pos", "time-pos/full" -> 12.0
+        "time-pos", "time-pos/full" -> position
         "duration" -> 120.0
         "speed" -> 1.0
         else -> 0.0
     }
     companion object {
         val events = Collections.synchronizedList(mutableListOf<List<String>>())
+        val exactSeeks = Collections.synchronizedList(mutableListOf<Pair<List<String>, Long>>())
         val loadReceipts = Collections.synchronizedList(mutableListOf<Long>())
         private val nextEntryId = java.util.concurrent.atomic.AtomicInteger(100)
         val queue = mutableListOf<String>()
         var playingIndex = 0
         var paused = false
+        var position = 12.0
         var rejectNextLoad = false
         fun reset() {
             events.clear()
+            exactSeeks.clear()
             loadReceipts.clear()
             queue.clear()
             playingIndex = 0
             paused = false
+            position = 12.0
             rejectNextLoad = false
         }
         @JvmStatic @Implementation fun __staticInitializer__() {

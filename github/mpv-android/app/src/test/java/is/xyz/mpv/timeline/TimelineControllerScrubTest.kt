@@ -470,6 +470,178 @@ class TimelineControllerScrubTest {
     fun cancellingHeldTouchDragIncludesPositionReportedBeforeFingerDown() =
         assertHeldTouchDragCancellation(positionUpdatesAfterDown = false)
 
+    @Test
+    fun confirmsRestartWhenPositionArrivesAfterIt() {
+        val host = AppHost()
+        val main = shadowOf(Looper.getMainLooper())
+        var replyId = 0L
+        val controller = TimelineController(host, exactSeekExecutor = { _, id -> replyId = id; 0 })
+        try {
+            controller.onDurationOrViewport(host.duration, 800f)
+            controller.beginScrubForTest()
+            controller.endScrubForTest(30.0)
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(replyId, 0)
+            controller.onMpvPlaybackRestart()
+            assertTrue(controller.isScrubbingForTest)
+
+            host.seekPosition = 30.0
+            controller.onPlaybackTime(30.0)
+            drainMpvCommandGate()
+            main.idleFor(Duration.ofSeconds(5))
+
+            assertEquals(listOf(30.0), host.committedSeeks)
+            assertFalse(host.isPaused())
+            assertNull(ShadowToast.getLatestToast())
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun confirmsRestartWhenDurationIsReportedLater() {
+        val host = AppHost().apply { duration = 0.0 }
+        val main = shadowOf(Looper.getMainLooper())
+        var replyId = 0L
+        val controller = TimelineController(host, exactSeekExecutor = { _, id -> replyId = id; 0 })
+        try {
+            controller.beginScrubForTest()
+            controller.endScrubForTest(30.0)
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(replyId, 0)
+            host.seekPosition = 30.0
+            controller.onMpvPlaybackRestart()
+            host.duration = 120.0
+            controller.onDurationOrViewport(host.duration, 800f)
+            drainMpvCommandGate()
+            main.idleFor(Duration.ofSeconds(5))
+
+            assertEquals(listOf(30.0), host.committedSeeks)
+            assertFalse(host.isPaused())
+            assertNull(ShadowToast.getLatestToast())
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun shortClipClampsDragPreviewExactCommandAndCommitToItsDuration() {
+        val host = AppHost().apply { duration = 5.0; position = 4.5 }
+        val previews = mutableListOf<Double>()
+        val exact = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(
+            host,
+            commandExecutor = { previews += it[1].toDouble() },
+            exactSeekExecutor = { command, id -> exact += command[1].toDouble() to id; 0 },
+        )
+        try {
+            bindDetailStrip(controller, host)
+            val downTime = SystemClock.uptimeMillis()
+            val endX = 1140f - 4.5f * controller.model.densityPxPerSec
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 1140f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, endX)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_UP, endX)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(exact.single().second, 0)
+            host.seekPosition = 4.96
+            controller.onMpvPlaybackRestart()
+
+            assertEquals(listOf(5.0), previews)
+            assertEquals(5.0, exact.single().first, 0.0)
+            assertEquals(4.96, host.committedSeeks.single(), 0.04 + 0.0001)
+            assertTrue(controller.model.playheadT <= 5.0)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun cancellingDragUsesLiveFractionalPositionAtFingerDown() {
+        val host = AppHost().apply { seekPosition = 10.9 }
+        val exact = mutableListOf<Double>()
+        val controller = TimelineController(
+            host,
+            commandExecutor = {},
+            exactSeekExecutor = { command, _ -> exact += command[1].toDouble(); 0 },
+        )
+        try {
+            bindDetailStrip(controller, host)
+            controller.model.playheadT = 10.9
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 300f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_CANCEL, 300f)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+
+            assertEquals(listOf(10.9), exact)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun admittedDragCannotMoveTheNewMediaPlayheadAfterSwitch() {
+        val host = AppHost(paused = true)
+        val previews = mutableListOf<Double>()
+        val controller = TimelineController(host, commandExecutor = { previews += it[1].toDouble() })
+        try {
+            controller.setPlaybackUri("file:///old.mp4")
+            bindDetailStrip(controller, host)
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 500f)
+            drainMpvCommandGate()
+            assertEquals(1, previews.size)
+
+            controller.setPlaybackUri("file:///new.mp4")
+            controller.onPlaybackTime(5.0)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 200f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_UP, 200f)
+            drainMpvCommandGate()
+
+            assertEquals(5.0, controller.model.playheadT, 0.0)
+            assertEquals(1, previews.size)
+            assertTrue(host.committedSeeks.isEmpty())
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun oldMiniStripPressDoesNotOpenDetailAfterMediaSwitchButNewTapDoes() {
+        val mini = TimelineStripView(RuntimeEnvironment.getApplication())
+        val host = AppHost(paused = true).apply { miniView = mini; detailVisible = false }
+        val controller = TimelineController(host)
+        try {
+            controller.setPlaybackUri("file:///old.mp4")
+            controller.attachStripListeners()
+            val oldDownTime = SystemClock.uptimeMillis()
+            sendStripTouch(mini, oldDownTime, MotionEvent.ACTION_DOWN, 100f)
+            controller.setPlaybackUri("file:///new.mp4")
+            sendStripTouch(mini, oldDownTime, MotionEvent.ACTION_UP, 100f)
+            assertFalse(host.detailVisible)
+
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(mini, downTime, MotionEvent.ACTION_DOWN, 100f)
+            sendStripTouch(mini, downTime, MotionEvent.ACTION_UP, 100f)
+            assertTrue(host.detailVisible)
+        } finally {
+            controller.release()
+        }
+    }
+
+    private fun bindDetailStrip(controller: TimelineController, host: AppHost) {
+        controller.attachStripListeners()
+        controller.onDurationOrViewport(host.duration, 1200f)
+        controller.onPlaybackTime(host.position)
+        host.detail.model = controller.model
+        host.detail.layout(0, 0, 1200, 100)
+    }
+
     private fun assertHeldTouchDragCancellation(positionUpdatesAfterDown: Boolean) {
         val host = AppHost(paused = false).apply { position = 35.0 }
         val exactCommands = mutableListOf<Pair<Double, Long>>()
@@ -1070,7 +1242,10 @@ class TimelineControllerScrubTest {
         val detail = TimelineStripView(RuntimeEnvironment.getApplication())
         val committedSeeks = mutableListOf<Double>()
         var position = 10.0
-        var seekPosition = position
+        var seekPosition: Double? = null
+        var duration = 120.0
+        var detailVisible = true
+        var miniView: TimelineStripView? = null
         override fun context(): android.content.Context = RuntimeEnvironment.getApplication()
         override fun isPaused(): Boolean = pausedState
         override fun setPaused(paused: Boolean) { pausedState = paused }
@@ -1078,12 +1253,12 @@ class TimelineControllerScrubTest {
         override fun setMuted(muted: Boolean) { mutedState = muted }
         override fun playbackSpeed(): Double = 1.0
         override fun setPlaybackSpeed(speed: Double) {}
-        override fun durationSec(): Double = 120.0
+        override fun durationSec(): Double = duration
         override fun timePosSec(): Double = position
-        override fun currentSeekPositionSec() = seekPosition
-        override fun showDetail(show: Boolean) {}
-        override fun isDetailVisible(): Boolean = true
-        override fun miniStrip(): TimelineStripView? = null
+        override fun currentSeekPositionSec() = seekPosition ?: position
+        override fun showDetail(show: Boolean) { detailVisible = show }
+        override fun isDetailVisible(): Boolean = detailVisible
+        override fun miniStrip() = miniView
         override fun detailStrip(): TimelineStripView = detail
         override fun onTimelineSeekCommitted(t: Double) { committedSeeks += t }
         override fun gestureLock(): TimelineGestureLock = lock
