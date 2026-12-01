@@ -27,7 +27,7 @@ class TimelineSeekCoordinator(
         get() = phase != Phase.IDLE
 
     val canBegin: Boolean
-        get() = phase == Phase.IDLE
+        get() = phase != Phase.SCRUBBING && phase != Phase.AWAITING_EXACT
 
     internal val previewSuspendedForTest: Boolean
         get() = previewSuspended
@@ -38,9 +38,12 @@ class TimelineSeekCoordinator(
         startTarget = startTimeSec
         pendingFastTarget = null
         finalTarget = null
-        lastFastTarget = null
-        fastInFlight = false
-        nextFastAllowedAtMs = 0L
+        // A new gesture replaces the pending exact target. Let the outstanding preview
+        // finish before sending another command so its restart keeps the same meaning.
+        if (!fastInFlight) {
+            lastFastTarget = null
+            nextFastAllowedAtMs = 0L
+        }
         previewSuspended = false
     }
 

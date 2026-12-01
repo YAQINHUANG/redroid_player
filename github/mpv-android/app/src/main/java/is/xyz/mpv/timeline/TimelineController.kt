@@ -676,7 +676,11 @@ class TimelineController(
         if (densityGestureActive) endDensityGesture(cancelled = true)
     }
 
-    fun onHostResuming(onQuiesced: (() -> Unit)? = null, onUnavailable: (() -> Unit)? = null) {
+    fun onHostResuming(
+        onQuiesced: (() -> Unit)? = null,
+        onUnavailable: (() -> Unit)? = null,
+        timeoutMs: Long? = RESUME_QUIESCENCE_TIMEOUT_MS,
+    ) {
         lastHostPaused = false
         cancelIdleFill()
         if (onQuiesced == null) {
@@ -689,17 +693,18 @@ class TimelineController(
         var settled = false
         fun isCurrent() = !released && generation == MpvCommandGate.currentMediaGeneration() &&
             gestureEpoch == MpvCommandGate.currentGestureEpoch()
-        val timeout = Runnable {
-            settled = true
-            if (isCurrent()) onUnavailable?.invoke()
+        val timeout = timeoutMs?.let { delay ->
+            Runnable {
+                settled = true
+                if (isCurrent()) onUnavailable?.invoke()
+            }.also { main.postDelayed(it, delay) }
         }
-        main.postDelayed(timeout, RESUME_QUIESCENCE_TIMEOUT_MS)
         cancelPausedAdjacentFill(dispatchRestore = false) { confirmed ->
             MpvCommandGate.afterQueuedCommands {
                 main.post {
                     if (!settled) {
                         settled = true
-                        main.removeCallbacks(timeout)
+                        timeout?.let(main::removeCallbacks)
                         if (isCurrent()) {
                             if (confirmed) {
                                 if (!densityGestureActive) densityMediaQuiesced = true
@@ -860,7 +865,7 @@ class TimelineController(
         host.setUserOperatingTimeline(false)
         setOperatingFlag(false)
         if (snap?.wasPlaying == true && densityWasPlaying == null && presentationActive) {
-            // Preserve the original playback intent if another scrub starts before resuming.
+            // The scrub owns this pause until the queue drains or another action supersedes it.
             onHostResuming(onQuiesced = {
                 if (snapshot === snap) {
                     snapshot = null
@@ -868,7 +873,7 @@ class TimelineController(
                 }
             }, onUnavailable = {
                 if (snapshot === snap) snapshot = null
-            })
+            }, timeoutMs = null)
         } else {
             snapshot = null
         }
