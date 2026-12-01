@@ -149,7 +149,6 @@ class TimelineController(
     private var deferredFastSeek: TimelineSeekAction.Fast? = null
     private var lastDetailHudSecond: Int = Int.MIN_VALUE
     private var playheadAnchorT: Double = 0.0
-    private var hasCurrentPlaybackPosition = false
     private var playheadAnchorElapsedMs: Long = 0L
     private var playheadClock: () -> Long = { SystemClock.elapsedRealtime() }
     private var playheadFramePosted: Boolean = false
@@ -224,16 +223,18 @@ class TimelineController(
     }
 
     fun onDurationOrViewport(duration: Double, viewportPx: Float) {
-        val t = if (!isSeeking && model.playheadT == model.durationSec && playheadAnchorT > model.durationSec) {
+        val previous = model
+        val t = if (!isSeeking && previous.playheadT == previous.durationSec && playheadAnchorT > previous.durationSec) {
             // A position reported before the duration may have been clipped for display.
             playheadAnchorT
         } else {
-            model.playheadT
+            previous.playheadT
         }
-        val prevD = model.densityPxPerSec
+        val prevD = previous.densityPxPerSec
         val vp = viewportPx.coerceAtLeast(1f)
         val dur = duration.takeIf { it.isFinite() && it > 0.0 } ?: 1.0
-        model = TimelineCoordinateModel(dur, vp, prevD)
+        model = TimelineCoordinateModel(dur, vp, prevD, previous.mediaGeneration)
+        model.hasPlaybackPosition = previous.hasPlaybackPosition
         model.playheadT = t.coerceIn(0.0, dur)
         val (minD, maxD) = model.clampDensityBounds()
         val mid = (vp / 20f).coerceIn(minD, maxD)
@@ -265,7 +266,7 @@ class TimelineController(
             return
         }
         coordinator.onPlaybackPositionObserved()
-        hasCurrentPlaybackPosition = true
+        model.hasPlaybackPosition = true
         playheadAnchorT = timePos
         playheadAnchorElapsedMs = playheadClock()
         model.playheadT = timePos
@@ -309,9 +310,15 @@ class TimelineController(
     }
 
     fun attachStripListeners() {
-        val listener = object : TimelineStripView.Listener {
-            override fun captureScrubStart(visiblePosition: Double?) =
-                this@TimelineController.captureScrubStart(visiblePosition)
+        fun listenerFor(strip: TimelineStripView) = object : TimelineStripView.Listener {
+            override fun captureScrubStart(visiblePosition: Double?): TimelineStripView.ScrubPress {
+                val currentPosition = visiblePosition.takeIf {
+                    strip.representsPlayhead(model) &&
+                        (it != model.durationSec || playheadAnchorT <= model.durationSec)
+                }
+                if (strip.model !== model) strip.bindModel(model)
+                return this@TimelineController.captureScrubStart(currentPosition)
+            }
             override fun onScrubMove(t: Double) = moveScrub(t)
             override fun onScrubEnd(t: Double) = endScrub(t)
             override fun onScrubCancel() = cancelScrub()
@@ -329,12 +336,12 @@ class TimelineController(
             }
         }
         host.miniStrip()?.apply {
-            this.listener = listener
+            this.listener = listenerFor(this)
             miniMode = true
             allowPinch = false
         }
         host.detailStrip()?.apply {
-            this.listener = listener
+            this.listener = listenerFor(this)
             miniMode = false
             allowPinch = true
         }
@@ -458,16 +465,24 @@ class TimelineController(
             !released && presentationActive && mediaGeneration == mediaAccessGeneration.get() &&
                 commandGeneration == MpvCommandGate.currentMediaGeneration() &&
                 gestureEpoch == MpvCommandGate.currentGestureEpoch()
-        }, start = { target != null && beginScrub(pressedTarget = target) })
+        }, start = {
+            if (target == null || !beginScrub(pressedTarget = target)) {
+                false
+            } else {
+                if (visiblePosition == null) model.playheadT = target
+                true
+            }
+        })
     }
 
     private fun livePlaybackPosition() = host.currentSeekPositionSec()?.takeIf { it.isFinite() && it >= 0.0 }
 
     private fun scrubCancellationAnchor(visiblePosition: Double?): Double? {
         val position = pausedFillSession.frozenPlayheadT
-            ?: visiblePosition.takeIf { hasCurrentPlaybackPosition }
+            ?: visiblePosition
             ?: livePlaybackPosition()
-            ?: if (hasCurrentPlaybackPosition || !playbackUriBound) host.timePosSec() else null
+            ?: playheadAnchorT.takeIf { model.hasPlaybackPosition }
+            ?: if (!playbackUriBound) host.timePosSec() else null
         val target = if (isSeeking) coordinator.cancellationAnchor(position ?: playheadAnchorT) else position
         return target?.let(::clampSeekTime)
     }
@@ -1025,7 +1040,7 @@ class TimelineController(
             snapshot = null
         }
         if (landedPosition != null) {
-            hasCurrentPlaybackPosition = true
+            model.hasPlaybackPosition = true
             model.playheadT = landedPosition
             playheadAnchorT = landedPosition
             playheadAnchorElapsedMs = playheadClock()
@@ -1625,11 +1640,10 @@ class TimelineController(
             commandMediaGeneration != currentCommandGeneration
         if (mediaChanged) {
             mediaAccessSuspended = true
-            mediaAccessGeneration.incrementAndGet()
-            hasCurrentPlaybackPosition = false
+            val generation = mediaAccessGeneration.incrementAndGet()
             playheadAnchorT = 0.0
             playheadAnchorElapsedMs = playheadClock()
-            model.playheadT = 0.0
+            model = TimelineCoordinateModel(model.durationSec, model.viewportWidthPx, model.densityPxPerSec, generation)
             invalidateDensityQuiescence()
             retireThumbnailNamespace()
             clearTimelineBitmaps()

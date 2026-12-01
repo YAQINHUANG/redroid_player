@@ -136,7 +136,7 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
             lastTapTime = 0 // finger was held too long, reset
             return false
         }
-        if (now - lastTapTime < TAP_DURATION) {
+        if (lastTapTime != 0L && now - lastTapTime < TAP_DURATION) {
             // V1-UI-2: 等分左/中/右各 1/3
             when (`is`.xyz.mpv.player.GestureZone.resolve(p.x, width)) {
                 `is`.xyz.mpv.player.GestureZone.Zone.LEFT ->
@@ -219,6 +219,12 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
         state = State.Up
     }
 
+    fun reset() {
+        state = State.Up
+        longPressScheduled = false
+        lastTapTime = 0L
+    }
+
     fun syncSettings(prefs: SharedPreferences, resources: Resources) {
         val get: (String, Int) -> String = { key, defaultRes ->
             val v = prefs.getString(key, "")
@@ -244,6 +250,17 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
     }
 
     fun onTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_CANCEL) {
+            val cancelled = state
+            reset()
+            when (cancelled) {
+                State.LongPressSpeed -> sendPropertyChange(PropertyChange.LongPressSpeed, 0f)
+                State.ControlSeek, State.ControlVolume, State.ControlBright ->
+                    sendPropertyChange(PropertyChange.Finalize, 0f)
+                State.Up, State.Down -> Unit
+            }
+            return cancelled != State.Up
+        }
         if (width < 1 || height < 1) {
             Log.w(TAG, "TouchGestures: width or height not set!")
             return false
@@ -255,7 +272,8 @@ internal class TouchGestures(private val observer: TouchGesturesObserver) {
         var gestureHandled = false
         val point = PointF(e.x, e.y)
         when (e.actionMasked) {
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_UP -> {
+                if (state == State.Up) return false
                 longPressScheduled = false
                 if (state == State.LongPressSpeed) {
                     // 倍速模式抬指：发 exit，跳过 Finalize（H2 修复）

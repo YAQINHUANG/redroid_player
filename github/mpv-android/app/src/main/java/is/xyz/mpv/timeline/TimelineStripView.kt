@@ -51,6 +51,8 @@ class TimelineStripView @JvmOverloads constructor(
 
     var listener: Listener? = null
     var model: TimelineCoordinateModel? = null
+    private var lastPaintedMedia: Long? = null
+    private var paintedPlaybackPosition = false
     var allowPinch: Boolean = false
     /** 迷你条：短点击开详视图；横滑进 Scrub */
     var miniMode: Boolean = true
@@ -326,6 +328,12 @@ class TimelineStripView @JvmOverloads constructor(
         invalidate()
     }
 
+    internal fun representsPlayhead(current: TimelineCoordinateModel): Boolean {
+        val bound = model ?: return false
+        return bound.mediaGeneration == current.mediaGeneration && bound.hasPlaybackPosition &&
+            (lastPaintedMedia == null || (lastPaintedMedia == current.mediaGeneration && paintedPlaybackPosition))
+    }
+
     fun formatHud(): String {
         val m = model ?: return ""
         val (v0, v1) = m.visibleRange()
@@ -364,6 +372,8 @@ class TimelineStripView @JvmOverloads constructor(
             drawRuler(canvas, m, rulerH, compact = miniMode)
             drawFilmstrip(canvas, m, filmTop, filmBottom)
             drawPlayhead(canvas, m, rulerH, filmBottom)
+            lastPaintedMedia = m.mediaGeneration
+            paintedPlaybackPosition = m.hasPlaybackPosition
         } finally {
             trace?.end()
             if (frameStart != TimelineMetrics.NO_FRAME_START) {

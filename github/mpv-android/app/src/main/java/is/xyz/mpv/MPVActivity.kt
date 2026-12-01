@@ -218,6 +218,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var didResumeBackgroundPlayback = false
     private var pausedForMultiWindow = false
     private var seekBarMediaGeneration: Long? = null
+    private var seekBarCancelled = false
     private val userIsOperatingSeekbar: Boolean
         get() = seekBarMediaGeneration == playbackCommandGeneration.get()
     private var userIsOperatingTimeline = false
@@ -381,11 +382,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // 长按进入倍速前的原速，松手恢复
     private var savedPlaybackSpeed: Double = 1.0
     private var longPressSpeedActive = false
+    private var longPressSpeedMediaGeneration: Long? = null
     // 长按倍速目标速度（从 prefs 读取，默认 2.0）
     private var longPressSpeedTarget: Double = 2.0
     // 长按检查调度器：500ms 后回调 gestures.checkLongPress()
     private val longPressHandler = Handler(Looper.getMainLooper())
     private val longPressRunnable = Runnable {
+        if (videoPressMediaGeneration != playbackCommandGeneration.get()) return@Runnable
         if (activityUiGate.allowsGestures()) gestures.checkLongPress()
     }
 
@@ -406,7 +409,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
             if (!fromUser)
                 return
-            if (deleteBusy) return
+            if (deleteBusy || psc.duration <= 0L) return
             if (userIsOperatingTimeline || (seekBarMediaGeneration != null && !userIsOperatingSeekbar)) return
             val dur = psc.durationSec.toDouble()
             val ui = seekController.onProgress(progress, dur)
@@ -416,14 +419,17 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
         override fun onStartTrackingTouch(seekBar: SeekBar) {
             if (deleteBusy) return
-            if (userIsOperatingTimeline || !timelineGestureLock.allowsSeekBar()) {
+            val duration = psc.durationSec
+            if (duration <= 0 || userIsOperatingTimeline || !timelineGestureLock.allowsSeekBar()) {
                 return
             }
             onUserPlaybackAction()
             timelineGestureLock.tryAcquire(GestureLockOwner.SEEKBAR)
             seekBarMediaGeneration = playbackCommandGeneration.get()
+            seekBarCancelled = false
+            seekBar.max = duration * SEEK_BAR_PRECISION
             // C-I3：同步当前 progress，避免松手提交上一次拖动目标
-            val ui = seekController.onStart(seekBar.progress, psc.durationSec.toDouble())
+            val ui = seekController.onStart(seekBar.progress, duration.toDouble())
             binding.seekBubble.visibility = View.VISIBLE
             binding.seekBubble.text = ui.bubbleText
             showControls()
@@ -431,10 +437,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
         override fun onStopTrackingTouch(seekBar: SeekBar) {
             val generation = seekBarMediaGeneration
-            val t = if (generation != null) seekController.onStop() else null
+            val t = seekController.onStop()
             seekBarMediaGeneration = null
-            if (!deleteBusy && generation != null && generation == playbackCommandGeneration.get() &&
-                t != null && !userIsOperatingTimeline
+            if (!deleteBusy && !seekBarCancelled && generation != null &&
+                generation == playbackCommandGeneration.get() &&
+                t != null && psc.duration > 0L && !userIsOperatingTimeline
             ) {
                 // 与时间线 Scrub 共用 Gate，避免松手后与 MainGrab 并发打主实例
                 executeUserSeek(generation) {
@@ -443,7 +450,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                         MPVLib.command(arrayOf("seek", "$t", "absolute+exact"))
                     } catch (_: Throwable) { /* SeekBar 降级 */ }
                 }
+            } else if (!deleteBusy && !userIsOperatingTimeline) {
+                seekBar.max = psc.durationSec * SEEK_BAR_PRECISION
+                seekBar.progress = psc.positionSec * SEEK_BAR_PRECISION
             }
+            seekBarCancelled = false
             binding.seekBubble.visibility = View.GONE
             timelineGestureLock.release(GestureLockOwner.SEEKBAR)
             if (!deleteBusy) showControls()
@@ -584,24 +595,22 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             nextBtn.setOnLongClickListener { openPlaylistMenu(pauseForDialog()); true }
 
             playbackSeekbar.setOnSeekBarChangeListener(seekBarChangeListener)
+            playbackSeekbar.setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_CANCEL) seekBarCancelled = true
+                false
+            }
         }
 
         player.setOnTouchListener { _, e ->
             if (e.actionMasked == MotionEvent.ACTION_CANCEL &&
                 timelineGestureLock.owner == GestureLockOwner.VIDEO
             ) {
-                timelineGestureLock.release(GestureLockOwner.VIDEO)
                 return@setOnTouchListener dispatchVideoTouch(e)
             }
             if (deleteBusy) return@setOnTouchListener true
             if (lockedUI) return@setOnTouchListener false
             if (userIsOperatingTimeline || !timelineGestureLock.allowsVideoGestures()) {
                 return@setOnTouchListener false
-            }
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> timelineGestureLock.tryAcquire(GestureLockOwner.VIDEO)
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                    timelineGestureLock.release(GestureLockOwner.VIDEO)
             }
             dispatchVideoTouch(e)
         }
@@ -1113,8 +1122,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         timelineController?.onHostPresentationPaused()
         activityUiGate.onPause()
         applyPlaybackIntent(command)
-        finishVideoSeek()
-        videoPressMediaGeneration = null
+        resetVideoGesture()
     }
 
     override fun onPause() {
@@ -3547,7 +3555,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             override fun context() = this@MPVActivity
             // live 读空时回退 psc.pause（属性回调缓存），避免 4× 暂停补图被误判为 playing。
             override fun isPaused() = player.paused ?: psc.pause
-            override fun isPausedForGesture() = psc.pause
             override fun onDensityGestureRequested() = onUserPlaybackAction()
             override fun setPaused(paused: Boolean) {
                 if (paused || playbackIntent.allowsGestureResume(currentPlaybackMedia())) {
@@ -4511,10 +4518,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun startCurrentFileSession(attempt: PlaybackRequestLifecycle.Attempt) {
         if (!playbackRequests.admit(attempt)) return
-        // 先在回调线程使旧会话立即失效，主线程排队任务只能处理本代。
-        invalidateMpvMediaGeneration()
         val generation = trackPrefSession.startNewSession()
-        psc.eof()
         trackPrefScanJob?.cancel()
         pendingSubtitleAdd.clear()
         pendingAudioAdd.clear()
@@ -4557,6 +4561,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         postActivityUi {
             if (trackPrefSession.isCurrent(generation) && playbackRequests.playing() === attempt && !deleteBusy) {
                 timelineController?.setPlaybackUri(uri)
+                updatePlaybackDuration(psc.durationSec)
+                if (psc.position >= 0L) updatePlaybackPos(psc.positionSec, updateTimeline = true)
+            }
+        }
+    }
+
+    private fun beginNativePlaybackEntry() {
+        // Property notifications can arrive while the playlist confirms the selected entry.
+        invalidateMpvMediaGeneration()
+        psc.eof()
+        val generation = playbackCommandGeneration.get()
+        postActivityUi {
+            if (generation == playbackCommandGeneration.get() && videoGestureMediaGeneration != generation) {
+                resetVideoGesture()
             }
         }
     }
@@ -4564,6 +4582,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun eventStartFile(entryId: Long) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
         val attempt = playbackRequests.start(entryId) ?: return
+        if (playbackRequests.playing() !== attempt) return
+        beginNativePlaybackEntry()
         eventUiHandler.post {
             if (!activityUiGate.isDestroyed() && playbackRequests.selected() === attempt.request) {
                 publishPlaybackRequest(attempt.request)
@@ -4631,9 +4651,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
 
         if (eventId == MpvEvent.MPV_EVENT_SEEK || eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
-            val attempt = playbackRequests.playing()?.takeIf { it.admitted && it.entryId == entryId } ?: return
-            if (eventId == MpvEvent.MPV_EVENT_SEEK) onUserPlaybackAction()
-            if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART && !playbackRequests.playbackRestarted(entryId)) return
+            val attempt = playbackRequests.playing()?.takeIf { it.entryId == entryId } ?: return
+            if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
+                if (!playbackRequests.playbackRestarted(entryId)) return
+            } else {
+                if (!attempt.admitted) return
+                onUserPlaybackAction()
+            }
             postActivityUi {
                 if (playbackRequests.playing() === attempt) eventUi(eventId)
             }
@@ -4673,12 +4697,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private class VideoSeek(
         val mediaGeneration: Long,
-        val startPosition: Float,
+        val startPosition: Double,
         val smooth: Boolean,
     ) {
         var interruption: PlaybackIntentController.Token? = null
     }
 
+    private var videoGestureMediaGeneration: Long? = null
     private var videoPressMediaGeneration: Long? = null
     private var videoSeek: VideoSeek? = null
     private var initialBright = 0f
@@ -4686,19 +4711,40 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var maxVolume = 0
 
     private fun dispatchVideoTouch(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            videoPressMediaGeneration = playbackCommandGeneration.get()
+        val action = event.actionMasked
+        val generation = playbackCommandGeneration.get()
+        if (videoGestureMediaGeneration != generation) {
+            resetVideoGesture()
+            videoGestureMediaGeneration = generation
+        }
+        if (action == MotionEvent.ACTION_DOWN) {
+            videoPressMediaGeneration = generation
+            timelineGestureLock.tryAcquire(GestureLockOwner.VIDEO)
+        } else if (videoPressMediaGeneration != generation) {
+            return true
         }
         val handled = gestures.onTouchEvent(event)
-        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL ||
+            (action == MotionEvent.ACTION_DOWN && !handled)
+        ) {
+            longPressHandler.removeCallbacks(longPressRunnable)
             videoPressMediaGeneration = null
             finishVideoSeek()
+            timelineGestureLock.release(GestureLockOwner.VIDEO)
         }
         return handled
     }
 
+    private fun resetVideoGesture() {
+        longPressHandler.removeCallbacks(longPressRunnable)
+        if (::gestures.isInitialized) gestures.reset()
+        videoPressMediaGeneration = null
+        finishVideoSeek()
+        finishLongPressSpeed()
+    }
+
     private fun finishVideoSeek() {
-        val interruption = videoSeek?.interruption
+        val interruption = videoSeek?.takeIf { it.mediaGeneration == playbackCommandGeneration.get() }?.interruption
         videoSeek = null
         if (interruption != null) endPlaybackInterruption(interruption)
     }
@@ -4711,11 +4757,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun finishLongPressSpeed() {
-        if (longPressSpeedActive) {
+        if (longPressSpeedActive && longPressSpeedMediaGeneration == playbackCommandGeneration.get()) {
             player.playbackSpeed = savedPlaybackSpeed
         }
         timelineGestureLock.release(GestureLockOwner.VIDEO)
         longPressSpeedActive = false
+        longPressSpeedMediaGeneration = null
         if (activityUiGate.allowsUi() && ::binding.isInitialized) {
             binding.gestureTextView.visibility = View.GONE
         }
@@ -4724,6 +4771,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun onPropertyChange(p: PropertyChange, diff: Float) {
         // Activity 退后台/销毁后，手势回调不得再触碰 player 或 binding。
         if (!activityUiGate.allowsGestures()) return
+        val generation = videoPressMediaGeneration ?: playbackCommandGeneration.get()
+        if (generation != playbackCommandGeneration.get()) return
         if (userIsOperatingTimeline || !timelineGestureLock.allowsVideoGestures()) {
             if (p == PropertyChange.Seek || p == PropertyChange.Finalize) return
         }
@@ -4735,8 +4784,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
                 finishVideoSeek()
                 videoSeek = VideoSeek(
-                    videoPressMediaGeneration ?: playbackCommandGeneration.get(),
-                    psc.position / 1000f,
+                    generation,
+                    player.timePos?.takeIf { it.isFinite() && it >= 0.0 } ?: psc.position / 1000.0,
                     smoothSeekGesture,
                 )
                 initialBright = Utils.getScreenBrightness(this) ?: 0.5f
@@ -4757,13 +4806,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 val seek = videoSeek ?: return
                 if (seek.mediaGeneration != playbackCommandGeneration.get() || deleteBusy) return
                 // disable seeking when duration is unknown
-                val duration = (psc.duration / 1000f)
-                if (duration == 0f || seek.startPosition < 0f) return
+                val duration = psc.duration / 1000.0
+                if (duration == 0.0 || seek.startPosition < 0.0) return
                 if (seek.smooth && seek.interruption == null) {
                     seek.interruption = beginPlaybackInterruption(PlaybackIntentController.Interruption.VIDEO_SEEK)
                 }
 
-                val newPosExact = (seek.startPosition + diff).coerceIn(0f, duration)
+                val newPosExact = (seek.startPosition + diff).coerceIn(0.0, duration)
                 val newPos = newPosExact.roundToInt()
                 val newDiff = (newPosExact - seek.startPosition).roundToInt()
                 // 视频区横滑与时间线共用 Gate，避免与 Scrub 并发
@@ -4771,7 +4820,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     if (deleteBusy) return@executeUserSeek
                     try {
                         if (seek.smooth) {
-                            player.timePos = newPosExact.toDouble()
+                            player.timePos = newPosExact
                         } else {
                             MPVLib.command(arrayOf("seek", "$newPosExact", "absolute+keyframes"))
                         }
@@ -4808,8 +4857,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
             /* Tap gestures */
             PropertyChange.SeekFixed -> {
-                val generation = videoPressMediaGeneration ?: playbackCommandGeneration.get()
-                if (generation != playbackCommandGeneration.get()) return
                 val seekTime = diff * 10f
                 val newPos = psc.positionSec + seekTime.toInt() // only for display
                 executeUserSeek(generation) {
@@ -4832,9 +4879,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
              * 倍速期间不调度 seek/截图/解码/SMB（与时间线手势锁配合，避免热路径干扰） */
             PropertyChange.LongPressSpeed -> {
                 if (diff > 0.5f) {
-                    if (!longPressSpeedActive) {
+                    if (!longPressSpeedActive || longPressSpeedMediaGeneration != generation) {
                         savedPlaybackSpeed = player.playbackSpeed ?: 1.0
                         longPressSpeedActive = true
+                        longPressSpeedMediaGeneration = generation
                     }
                     player.playbackSpeed = longPressSpeedTarget
                     gestureTextView.text = getString(R.string.long_press_speed_label) + " " +

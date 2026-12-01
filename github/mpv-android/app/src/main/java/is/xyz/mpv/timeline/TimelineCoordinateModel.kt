@@ -8,8 +8,11 @@ import kotlin.math.exp
 class TimelineCoordinateModel(
     var durationSec: Double,
     var viewportWidthPx: Float,
-    densityPxPerSec: Float
+    densityPxPerSec: Float,
+    internal val mediaGeneration: Long = 0L,
 ) {
+    internal var hasPlaybackPosition = false
+
     var densityPxPerSec: Float = densityPxPerSec
         private set
 

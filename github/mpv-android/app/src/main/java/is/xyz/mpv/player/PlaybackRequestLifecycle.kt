@@ -13,6 +13,8 @@ internal class PlaybackRequestLifecycle {
         internal val state = PlaybackOpenState().apply { onStartFile() }
         internal var admitted = false
         internal var ended = false
+        internal var loadedBeforeAdmission = false
+        internal var restartedBeforeAdmission = false
     }
 
     data class Deletion(val operationId: Long, val attempt: Attempt)
@@ -74,19 +76,30 @@ internal class PlaybackRequestLifecycle {
     fun admit(expected: Attempt): Boolean {
         if (playing() !== expected || expected.admitted) return false
         expected.admitted = true
+        if (expected.loadedBeforeAdmission) expected.state.onFileLoaded()
+        if (expected.restartedBeforeAdmission) expected.state.onPlaybackRestart()
+        expected.request.outcome = expected.state.outcome()
         return true
     }
 
     @Synchronized
     fun fileLoaded(entryId: Long): Boolean {
-        val now = playing()?.takeIf { it.entryId == entryId && it.admitted } ?: return false
+        val now = playing()?.takeIf { it.entryId == entryId } ?: return false
+        if (!now.admitted) {
+            now.loadedBeforeAdmission = true
+            return false
+        }
         now.state.onFileLoaded()
         return true
     }
 
     @Synchronized
     fun playbackRestarted(entryId: Long): Boolean {
-        val now = playing()?.takeIf { it.entryId == entryId && it.admitted } ?: return false
+        val now = playing()?.takeIf { it.entryId == entryId } ?: return false
+        if (!now.admitted) {
+            now.restartedBeforeAdmission = now.loadedBeforeAdmission
+            return false
+        }
         now.state.onPlaybackRestart()
         now.request.outcome = now.state.outcome()
         return true
