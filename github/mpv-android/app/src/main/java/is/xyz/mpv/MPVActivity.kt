@@ -53,6 +53,7 @@ import `is`.xyz.mpv.player.PlaylistStartAction
 import `is`.xyz.mpv.player.BrowserReturnPolicy
 import `is`.xyz.mpv.player.BrowserReturnTarget
 import `is`.xyz.mpv.timeline.GestureLockOwner
+import `is`.xyz.mpv.timeline.MpvCommandGate
 import `is`.xyz.mpv.timeline.TimelineController
 import `is`.xyz.mpv.timeline.TimelineGestureLock
 import `is`.xyz.mpv.timeline.TimelinePlaybackSync
@@ -160,27 +161,31 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun executeMpvCommand(action: () -> Unit) {
-        val token = activityUiGate.captureCommandToken() ?: return
+        val gestureEpoch = MpvCommandGate.currentGestureEpoch()
+        val command = captureMpvCommand(action) ?: return
+        MpvCommandGate.execute {
+            if (gestureEpoch == MpvCommandGate.currentGestureEpoch()) command()
+        }
+    }
+
+    private fun captureMpvCommand(action: () -> Unit): (() -> Unit)? {
+        val token = activityUiGate.captureCommandToken() ?: return null
         val mediaGeneration = playbackCommandGeneration.get()
-        val gateMediaGeneration = `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
-        val gestureEpoch = `is`.xyz.mpv.timeline.MpvCommandGate.currentGestureEpoch()
-        `is`.xyz.mpv.timeline.MpvCommandGate.executeForMediaAndGestureGeneration(
-            expectedMediaGeneration = gateMediaGeneration,
-            expectedGestureEpoch = gestureEpoch,
-            block = {
-                if (activityUiGate.isCommandCurrent(token) &&
-                    mediaGeneration == playbackCommandGeneration.get()
-                ) {
-                    action()
-                }
+        val gateMediaGeneration = MpvCommandGate.currentMediaGeneration()
+        return {
+            if (activityUiGate.isCommandCurrent(token) &&
+                mediaGeneration == playbackCommandGeneration.get() &&
+                gateMediaGeneration == MpvCommandGate.currentMediaGeneration()
+            ) {
+                action()
             }
-        )
+        }
     }
 
     private fun executeUserSeek(action: () -> Unit) {
+        val command = captureMpvCommand { if (!deleteBusy) action() } ?: return
         onUserPlaybackAction()
-        val dispatch = { executeMpvCommand(action) }
-        timelineController?.onHostSeekRequested(dispatch) ?: dispatch()
+        timelineController?.onHostSeekRequested(command) ?: MpvCommandGate.execute(command)
     }
 
     private fun <T> submitMpvCommand(action: () -> T): Future<T>? {
@@ -289,15 +294,16 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             command.revision == playbackIntent.revision &&
             command.media == currentPlaybackMedia() &&
             commandGeneration == playbackCommandGeneration.get()
-        val queueCommand = {
-            executeMpvCommand {
-                if (isCurrent()) {
-                    player.paused = command.paused
-                    if (afterApplied != null) postActivityUi { if (isCurrent()) afterApplied() }
-                }
-            }
-        }
         val timeline = timelineController
+        val queuedPlayback = captureMpvCommand {
+            if (isCurrent()) {
+                player.paused = command.paused
+                if (afterApplied != null) postActivityUi { if (isCurrent()) afterApplied() }
+            }
+        } ?: return
+        val queueCommand = {
+            timeline?.enqueueHostCommand(queuedPlayback) ?: MpvCommandGate.execute(queuedPlayback)
+        }
         timeline?.onHostPlaybackRequested()
         if (!command.paused && timeline != null) {
             timeline.onHostResuming(queueCommand, onUnavailable = {
@@ -305,7 +311,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     playbackIntent.commandUnavailable(command)
                     showToast(getString(R.string.playback_resume_unavailable))
                 }
-            })
+            }, cancelOnGestureChange = false)
         } else {
             queueCommand()
         }
@@ -421,8 +427,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             val t = if (userIsOperatingSeekbar) seekController.onStop() else null
             if (t != null && !userIsOperatingTimeline) {
                 // 与时间线 Scrub 共用 Gate，避免松手后与 MainGrab 并发打主实例
-                executeMpvCommand {
-                    if (deleteBusy) return@executeMpvCommand
+                executeUserSeek {
                     try {
                         MPVLib.command(arrayOf("seek", "$t", "absolute+exact"))
                     } catch (_: Throwable) { /* SeekBar 降级 */ }

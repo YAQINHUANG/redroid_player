@@ -11,6 +11,7 @@ import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.player.SeekController
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
 class TimelineController(
@@ -113,6 +114,11 @@ class TimelineController(
     private var exactSeek: ExactSeekRequest? = null
     private val exactInFlight: Boolean get() = exactSeek != null
     private var previewSeekInFlight: Boolean = false
+    // The command gate owns this FIFO. Pinch can defer execution of admitted host commands.
+    private val deferredHostCommands = ArrayDeque<() -> Unit>()
+    private val pendingHostCommands = AtomicInteger()
+    @Volatile
+    private var densityDefersHostCommands = false
     private var densityWasPlaying: Boolean? = null
     private var presentationActive = true
     @Volatile
@@ -298,7 +304,8 @@ class TimelineController(
 
     fun attachStripListeners() {
         val listener = object : TimelineStripView.Listener {
-            override fun captureScrubStart() = this@TimelineController.captureScrubStart()
+            override fun captureScrubStart(visiblePosition: Double?) =
+                this@TimelineController.captureScrubStart(visiblePosition)
             override fun onScrubMove(t: Double) = moveScrub(t)
             override fun onScrubEnd(t: Double) = endScrub(t)
             override fun onScrubCancel() = cancelScrub()
@@ -435,11 +442,11 @@ class TimelineController(
         if (text.isNotEmpty()) host.setDetailHud(text)
     }
 
-    private fun captureScrubStart(): TimelineStripView.ScrubPress {
+    private fun captureScrubStart(visiblePosition: Double?): TimelineStripView.ScrubPress {
         val mediaGeneration = mediaAccessGeneration.get()
         val commandGeneration = commandMediaGeneration
         val gestureEpoch = MpvCommandGate.currentGestureEpoch()
-        val target = scrubCancellationAnchor()
+        val target = scrubCancellationAnchor(visiblePosition)
         return TimelineStripView.ScrubPress(isCurrent = {
             !released && presentationActive && mediaGeneration == mediaAccessGeneration.get() &&
                 commandGeneration == MpvCommandGate.currentMediaGeneration() &&
@@ -449,8 +456,8 @@ class TimelineController(
 
     private fun livePlaybackPosition() = host.currentSeekPositionSec()?.takeIf { it.isFinite() && it >= 0.0 }
 
-    private fun scrubCancellationAnchor(): Double {
-        val position = pausedFillSession.frozenPlayheadT ?: livePlaybackPosition()
+    private fun scrubCancellationAnchor(visiblePosition: Double?): Double {
+        val position = pausedFillSession.frozenPlayheadT ?: visiblePosition ?: livePlaybackPosition()
         val target = if (!isSeeking && position != null) {
             position
         } else {
@@ -499,6 +506,7 @@ class TimelineController(
 
     private fun beginDensityGesture() {
         if (!enabled || !presentationActive || mediaAccessSuspended || densityGestureActive) return
+        densityDefersHostCommands = true
         densityGestureActive = true
         host.onDensityGestureRequested()
         MpvCommandGate.invalidateGestureEpoch()
@@ -524,19 +532,25 @@ class TimelineController(
         if (!densityGestureActive) return
         densityGestureActive = false
         MpvCommandGate.invalidateGestureEpoch()
-        if (densityMediaQuiesced) finishDensityGesture()
+        if (densityMediaQuiesced) {
+            finishDensityGesture()
+        } else if (!densityQuiescencePending) {
+            releaseDeferredHostCommands()
+        }
     }
 
     private fun finishDensityGesture() {
         val wasPlaying = densityWasPlaying
         densityWasPlaying = null
         coordinator.resumePreview()
+        val hostCommandPending = pendingHostCommands.get() != 0
+        releaseDeferredHostCommands()
         if (wasPlaying == true && presentationActive) {
             resumeAfterGesture()
         }
         Log.d(PERF_TAG, "pinch_end restorePlaying=$wasPlaying")
         scheduleUiRefresh()
-        if (canFillThumbnails()) {
+        if (!hostCommandPending && canFillThumbnails()) {
             maybeScheduleIdleFill()
             maybeSchedulePausedAdjacentFill()
         }
@@ -548,8 +562,8 @@ class TimelineController(
         densityQuiescencePending = true
         densityQuiescenceTimeout?.let(main::removeCallbacks)
         val timeout = Runnable {
-            if (requestId != densityQuiescenceRequestId || densityMediaQuiesced) return@Runnable
-            abandonDensityRestoration()
+            if (requestId != densityQuiescenceRequestId || !densityQuiescencePending) return@Runnable
+            failDensityQuiescence()
             Log.w(PERF_TAG, "pinch quiescence acknowledgement timeout")
         }
         densityQuiescenceTimeout = timeout
@@ -563,12 +577,13 @@ class TimelineController(
         densityQuiescenceTimeout?.let(main::removeCallbacks)
         densityQuiescenceTimeout = null
         if (!confirmed) {
-            abandonDensityRestoration()
+            failDensityQuiescence()
             Log.w(PERF_TAG, "pinch quiescence failed")
             return
         }
+        val shouldPause = densityQuiescencePending && densityGestureActive && presentationActive
         densityQuiescencePending = false
-        if (densityGestureActive && presentationActive) host.setPaused(true)
+        if (shouldPause) host.setPaused(true)
         densityMediaQuiesced = true
         if (!densityGestureActive) finishDensityGesture()
     }
@@ -590,11 +605,11 @@ class TimelineController(
         setOperatingFlag(false)
     }
 
-    private fun abandonDensityRestoration() {
+    private fun failDensityQuiescence() {
         densityWasPlaying = null
-        densityGestureActive = false
         densityQuiescencePending = false
         coordinator.resumePreview()
+        if (!densityGestureActive) releaseDeferredHostCommands()
     }
 
     private fun resumeAfterGesture() {
@@ -604,7 +619,8 @@ class TimelineController(
     fun onHostPresentationPaused() {
         presentationActive = false
         MpvCommandGate.invalidateGestureEpoch()
-        abandonDensityRestoration()
+        densityGestureActive = false
+        failDensityQuiescence()
         abandonScrub()
         cancelIdleFill()
         cancelPausedAdjacentFill(dispatchRestore = false)
@@ -620,6 +636,7 @@ class TimelineController(
         densityQuiescenceTimeout = null
         densityQuiescencePending = false
         densityMediaQuiesced = true
+        releaseDeferredHostCommands()
     }
 
     private fun moveScrub(t: Double) {
@@ -724,7 +741,8 @@ class TimelineController(
         val request = exactSeek ?: return
         if (request.phase != ExactSeekPhase.RESTARTED || !isCurrentExactSeek(request)) return
         val position = livePlaybackPosition() ?: observedPosition?.takeIf { it.isFinite() && it >= 0.0 }
-        if (position != null) finishExactSeek(request, landedPosition = clampSeekTime(position))
+        // Duration can still be an estimate at restart. Keep mpv's actual frame as the anchor.
+        if (position != null) finishExactSeek(request, landedPosition = position)
     }
 
     fun onMpvCommandReply(replyId: Long, error: Int) {
@@ -750,11 +768,45 @@ class TimelineController(
         abandonScrub()
         cancelIdleFill()
         cancelPausedAdjacentFill(dispatchRestore = false)
-        dispatchSeek()
+        enqueueHostCommand(dispatchSeek)
         if (scrub?.wasPlaying == true && presentationActive) {
             snapshot = scrub
             restorePlaybackAfterScrub(scrub)
         }
+    }
+
+    internal fun enqueueHostCommand(command: () -> Unit) {
+        if (released) return
+        val timelineGeneration = mediaAccessGeneration.get()
+        val mediaGeneration = MpvCommandGate.currentMediaGeneration()
+        pendingHostCommands.incrementAndGet()
+        MpvCommandGate.afterQueuedCommands {
+            deferredHostCommands.addLast {
+                if (timelineGeneration == mediaAccessGeneration.get() &&
+                    mediaGeneration == MpvCommandGate.currentMediaGeneration()
+                ) command()
+            }
+            drainHostCommands()
+        }
+    }
+
+    private fun drainHostCommands() {
+        while (!densityDefersHostCommands) {
+            val command = deferredHostCommands.removeFirstOrNull() ?: return
+            try {
+                command()
+            } catch (error: Exception) {
+                Log.w(PERF_TAG, "Host playback command failed", error)
+            } finally {
+                pendingHostCommands.decrementAndGet()
+            }
+        }
+    }
+
+    private fun releaseDeferredHostCommands() {
+        if (!densityDefersHostCommands) return
+        densityDefersHostCommands = false
+        MpvCommandGate.afterQueuedCommands(::drainHostCommands)
     }
 
     fun onHostResuming(
@@ -762,6 +814,7 @@ class TimelineController(
         onUnavailable: (() -> Unit)? = null,
         timeoutMs: Long? = RESUME_QUIESCENCE_TIMEOUT_MS,
         updatePauseState: Boolean = true,
+        cancelOnGestureChange: Boolean = true,
     ) {
         if (updatePauseState) lastHostPaused = false
         cancelIdleFill()
@@ -771,10 +824,12 @@ class TimelineController(
         }
 
         val generation = MpvCommandGate.currentMediaGeneration()
+        val timelineGeneration = mediaAccessGeneration.get()
         val gestureEpoch = MpvCommandGate.currentGestureEpoch()
         var settled = false
         fun isCurrent() = !released && generation == MpvCommandGate.currentMediaGeneration() &&
-            gestureEpoch == MpvCommandGate.currentGestureEpoch()
+            timelineGeneration == mediaAccessGeneration.get() &&
+            (!cancelOnGestureChange || gestureEpoch == MpvCommandGate.currentGestureEpoch())
         val timeout = timeoutMs?.let { delay ->
             Runnable {
                 settled = true
@@ -789,7 +844,7 @@ class TimelineController(
                         timeout?.let(main::removeCallbacks)
                         if (isCurrent()) {
                             if (confirmed) {
-                                if (!densityGestureActive) densityMediaQuiesced = true
+                                if (!densityGestureActive && !densityQuiescencePending) densityMediaQuiesced = true
                                 onQuiesced()
                             } else {
                                 onUnavailable?.invoke()
@@ -1048,6 +1103,7 @@ class TimelineController(
     private fun canFillThumbnails(treatAsPaused: Boolean = false): Boolean {
         if (!isThumbnailIdentityCurrent(captureThumbnailIdentity())) return false
         if (!presentationActive || densityGestureActive || !densityMediaQuiesced || lastHostPaused == false) return false
+        if (pendingHostCommands.get() != 0) return false
         if (snapshot != null || coordinator.scrubbingActive) return false
         if (exactInFlight) return false
         if (operatingTimeline) return false
@@ -1555,8 +1611,8 @@ class TimelineController(
             commandMediaGeneration != currentCommandGeneration
         if (mediaChanged) {
             mediaAccessSuspended = true
-            invalidateDensityQuiescence()
             mediaAccessGeneration.incrementAndGet()
+            invalidateDensityQuiescence()
             retireThumbnailNamespace()
             clearTimelineBitmaps()
             clearPreviewIntervalWake()

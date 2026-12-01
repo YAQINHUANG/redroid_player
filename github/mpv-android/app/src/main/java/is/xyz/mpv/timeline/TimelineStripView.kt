@@ -37,7 +37,7 @@ class TimelineStripView @JvmOverloads constructor(
 
     interface Listener {
         /** Capture the cancellation position on press. Start only after horizontal drag admission. */
-        fun captureScrubStart(): ScrubPress
+        fun captureScrubStart(visiblePosition: Double?): ScrubPress
         fun onScrubMove(t: Double)
         fun onScrubEnd(t: Double)
         fun onScrubCancel()
@@ -634,7 +634,7 @@ class TimelineStripView @JvmOverloads constructor(
                 parent?.requestDisallowInterceptTouchEvent(true)
                 downX = event.x
                 originDownX = event.x
-                scrubPress = listener?.captureScrubStart()
+                scrubPress = listener?.captureScrubStart(model?.playheadT)
                 scrubStartAttempted = false
                 scrubbing = false
                 pinching = false
@@ -680,7 +680,7 @@ class TimelineStripView @JvmOverloads constructor(
                     resetPinchSpanTracker()
                     downX = event.getX(0)
                     originDownX = downX
-                    scrubPress = if (densityGestureActive) null else listener?.captureScrubStart()
+                    scrubPress = if (densityGestureActive) null else listener?.captureScrubStart(model?.playheadT)
                     scrubStartAttempted = false
                     scrubbing = false
                 }
