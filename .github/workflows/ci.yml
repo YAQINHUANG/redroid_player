@@ -28,8 +28,14 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Fetch verified native dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fetch-native-deps.sh
       - name: Run host suites
-        run: bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh 2>&1 | tee native-host.log
+        run: |
+          sha256sum github/mpv-android/buildscripts/prefix/x86_64/include/mpv/{client,stream_cb}.h
+          bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh 2>&1 | tee native-host.log
       - name: Upload log
         if: always()
         uses: actions/upload-artifact@v4

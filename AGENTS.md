@@ -39,6 +39,7 @@ python3 buildscripts/include/stage01-package.py --role Candidate --jobs 4 \
 
 打包脚本生成 x86_64 split 和 universal APK。`Candidate` 使用本机临时签名。
 CI 构建 Debug 变体并签名 x86_64 split，上传以提交 SHA 命名的签名 APK 工件。
+额外的本机 Samba 夹具在下载组件后运行 `bash github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh`。需要 Git、CMake、`smbd`、`smbclient` 和 `testparm`。
 
 ## 更新底层组件
 

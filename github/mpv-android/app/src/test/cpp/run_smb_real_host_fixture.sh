@@ -3,6 +3,23 @@ set -euo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 app_root=$(cd "$script_dir/../../.." && pwd)
+native_prefix="$app_root/../buildscripts/prefix/x86_64"
+if [[ ! -f "$native_prefix/manifest.json" ]]; then
+    echo 'Run scripts/fetch-native-deps.sh before running the Samba fixture.' >&2
+    exit 2
+fi
+libsmb2_commit=$(python3 - "$native_prefix/manifest.json" <<'PY'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    commit = json.load(file)["sources"]["libsmb2"]["commit"]
+if not re.fullmatch(r"[a-fA-F0-9]{40}", commit):
+    sys.exit("The native dependency manifest must pin the libsmb2 commit.")
+print(commit.lower())
+PY
+)
 evidence=$(mktemp -d "${TMPDIR:-/tmp}/redroid-smb-fixture-log.XXXXXX")
 work=$(mktemp -d "${TMPDIR:-/tmp}/redroid-smb-fixture.XXXXXX")
 smb_root="$work/share"
@@ -60,6 +77,16 @@ trap cleanup EXIT
 exec > >(tee "$evidence/runner.log") 2>&1
 logger_pid=$!
 printf 'SMB_FIXTURE_EVIDENCE=%s\n' "$evidence"
+
+# The Android archive uses bionic's addrinfo ABI. Build the pinned source in the
+# fixture directory for glibc without relying on a sibling checkout.
+libsmb2_source="$work/libsmb2-source"
+git init --quiet "$libsmb2_source"
+git -C "$libsmb2_source" fetch --quiet --depth=1 https://github.com/sahlberg/libsmb2.git "$libsmb2_commit"
+test "$(git -C "$libsmb2_source" rev-parse FETCH_HEAD)" = "$libsmb2_commit"
+git -C "$libsmb2_source" checkout --quiet --detach FETCH_HEAD
+printf 'SMB_FIXTURE_LIBSMB2_COMMIT=%s\n' "$libsmb2_commit"
+
 mkdir -p "$work/temp"
 export TMPDIR="$work/temp"
 export TMP="$TMPDIR"
@@ -131,9 +158,6 @@ mkdir -p "$work/jni" "$work/host_include" "$work/bin"
 cp -a "$app_root/src/main/jni/." "$work/jni/"
 cp -a "$script_dir/host_include/." "$work/host_include/"
 
-# Android 版 libsmb2 使用 bionic 的 addrinfo ABI，不能直接链接到 glibc Host
-# 测试进程；使用仓库源码在临时目录构建 Host 版，保持被测 Native 代码不变。
-libsmb2_source="$app_root/../../libsmb2"
 libsmb2_build="$work/libsmb2-build"
 cmake -S "$libsmb2_source" -B "$libsmb2_build" \
     -DBUILD_SHARED_LIBS=OFF \
@@ -150,8 +174,7 @@ cxxflags=(
     -fsanitize=address,undefined -fno-omit-frame-pointer
     -ffunction-sections -fdata-sections
     -DNASPLAYER_HOST_TEST=1
-    -I"$work/host_include" -I"$work/jni" -I"$work/jni/smb2/include"
-    -I"$app_root/../../libmpv/include"
+    -I"$native_prefix/include" -I"$work/host_include" -I"$work/jni" -I"$work/jni/smb2/include"
 )
 
 g++ "${cxxflags[@]}" \
