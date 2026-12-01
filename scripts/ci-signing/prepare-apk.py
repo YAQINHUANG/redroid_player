@@ -92,6 +92,28 @@ def select_artifact(run_id, head_sha):
     }
 
 
+def newest_passed_artifact(head, event, branch, pr_number=None):
+    require(re.fullmatch(r"[0-9a-f]{40}", head), "Build source has an invalid Git commit SHA")
+    builds = query(f"{API}/runs?head_sha={head}&event={event}")["workflow_runs"]
+    candidates = []
+    for run in builds:
+        if (run["path"] != CI_WORKFLOW or run["head_sha"] != head or run["event"] != event or
+                run["head_branch"] != branch or
+                (run["head_repository"] or {}).get("id") != REPOSITORY_ID):
+            continue
+        pull_numbers = {pull["number"] for pull in run["pull_requests"]}
+        if pr_number is not None and pull_numbers and pr_number not in pull_numbers:
+            continue
+        candidates.append(run)
+
+    latest = max(candidates, key=lambda run: run["run_number"], default=None)
+    if latest is None or latest["status"] != "completed" or latest["conclusion"] != "success":
+        return None
+    if pr_number is not None and not any(pull["number"] == pr_number for pull in latest["pull_requests"]):
+        return None
+    return select_artifact(latest["id"], head)
+
+
 def discover_artifact(pr_number):
     require(pr_number > 0, "Provide a positive pull request number")
     pull = query(f"repos/{REPOSITORY}/pulls/{pr_number}")
@@ -101,14 +123,13 @@ def discover_artifact(pr_number):
     require(pull["base"]["ref"] == "main" and
             pull["base"]["repo"]["id"] == pull["head"]["repo"]["id"] == REPOSITORY_ID,
             "Automatic signing requires a same-repository pull request targeting main")
-    head = pull["head"]["sha"]
-    require(re.fullmatch(r"[0-9a-f]{40}", head), "Pull request has an invalid Git commit SHA")
-    builds = query(f"{API}/runs?head_sha={head}&event=pull_request&status=success")["workflow_runs"]
-    for run in builds:
-        if (run["path"] == CI_WORKFLOW and run["head_sha"] == head and
-                any(pr["number"] == pr_number for pr in run["pull_requests"])):
-            return select_artifact(run["id"], head)
-    return None
+    return newest_passed_artifact(pull["head"]["sha"], "pull_request", pull["head"]["ref"], pr_number)
+
+
+def discover_main_artifact():
+    branch = query(f"repos/{REPOSITORY}/branches/main")
+    require(branch["name"] == "main", "Branch metadata does not match main")
+    return newest_passed_artifact(branch["commit"]["sha"], "push", "main")
 
 
 def prepare(source, output):
@@ -141,17 +162,20 @@ def prepare(source, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-id", type=int)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--run-id", type=int)
+    selection.add_argument("--pull-request", type=int)
+    selection.add_argument("--main", action="store_true")
     parser.add_argument("--head-sha")
-    parser.add_argument("--pull-request", type=int)
     parser.add_argument("--artifact-id", type=int, help="Require the previously resolved artifact ID")
     parser.add_argument("--output", type=Path, help="Stage the APK. Omit to print its metadata.")
     args = parser.parse_args()
     try:
+        require(args.head_sha is None or args.run_id is not None, "Specify a commit only with a run ID")
         if args.pull_request is not None:
-            require(args.run_id is None and args.head_sha is None,
-                    "Choose a pull request or an explicit run and commit")
             source = discover_artifact(args.pull_request)
+        elif args.main:
+            source = discover_main_artifact()
         else:
             source = select_artifact(args.run_id, args.head_sha)
         if args.artifact_id is not None:
@@ -160,7 +184,7 @@ def main():
         if args.output is None:
             print(json.dumps(source))
         else:
-            require(source is not None, "No successful build for the pull request head")
+            require(source is not None, "The newest CI run has not passed for the current source")
             prepare(source, args.output)
     except (KeyError, OSError, TypeError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
         print(f"Signing input rejected: {error}", file=sys.stderr)
