@@ -50,6 +50,9 @@ android {
     buildTypes {
         debug {
             debuggable buildContract.roles.Candidate.debuggable
+            if (providers.gradleProperty('stage01UnsignedDebug').orNull == 'true') {
+                signingConfig = null
+            }
         }
         qa {
             initWith debug

@@ -18,7 +18,7 @@
 - `192.168.192.159:5555` 只读。设备验证只在 5556 进行。得到用户同意后，安装只用 `adb install -r`，禁止卸载、清数据或改既有 SMB 配置。
 - 禁止删除或改写用户媒体。需要写入的测试使用专用隔离目录。手势体验由用户实际操作确认。
 - 禁止修改 libmpv、libsmb2 和 mpvKt 的第三方源码仓。日常出包以预编译组件构建应用和 `libplayer.so`。
-- keystore 通过 GitHub Secret 提供。凭证、keystore、用户媒体和 SMB 配置禁止进入 Git 或组件归档。
+- 5556 keystore 由隔离的签名任务持有。凭证、keystore、用户媒体和 SMB 配置禁止进入 Git 或组件归档。
 
 ## 测试和出包
 
@@ -37,9 +37,9 @@ python3 buildscripts/include/stage01-package.py --role Candidate --jobs 4 \
   --java-home "$JAVA_HOME" --gradle "$PWD/gradlew" --work "$(mktemp -d)/candidate"
 ```
 
-打包脚本生成 x86_64 split 和 universal APK。CI 上传 x86_64 split。
-要复现 5556 签名，给打包命令添加 `--debug-keystore` 和 `--expected-signer-sha256`。
-省略这两个参数会生成仅供本机验证的临时签名。
+打包脚本生成 x86_64 split 和 universal APK。`Candidate` 使用本机临时签名。
+CI 使用 `UnsignedCandidate` 构建 Debug 变体，上传以提交 SHA 命名的未签名 x86_64 split。
+5556 签名只在隔离任务内执行，签名前核对构建运行、提交和工件摘要。
 
 ## 更新底层组件
 
@@ -58,13 +58,14 @@ gh release create "$tag" "$archive" --repo YAQINHUANG/redroid_player \
   --target stage/1-trunk --prerelease --title "x86_64 底层组件（仅供构建使用）"
 ```
 
-现有标签或附件先核对内容，禁止覆盖。发布后，在空的阶段分支检出中运行 `scripts/fetch-native-deps.sh "$tag"` 验证下载与解包。
+现有标签或附件先核对内容，禁止覆盖。发布后，将标签和整个附件的 SHA-256 登记到 `scripts/native-deps.lock`。
+在空的阶段分支检出中运行 `scripts/fetch-native-deps.sh "$tag"`，验证归档摘要和包内清单后解包。
 
 ### 核对 5556 签名
 
 将 `REDROID_INSTALLED_APK` 指向从 5556 只读拉取的 `is.xyz.mpv` 的 `base.apk`，或有记录确认已安装于 5556 的同一 APK。
 只读获取路径使用 `adb -s "$REDROID_5556_SERIAL" shell pm path is.xyz.mpv`，并用同一序列号 `adb pull`。设备端口为 5556。
-将 `REDROID_DEBUG_KEYSTORE` 指向原构建签名使用的 Debug keystore。校验成功后直接写入 GitHub Secret 和 Actions 指纹变量。
+将 `REDROID_DEBUG_KEYSTORE` 指向本机原构建签名使用的 Debug keystore。
 
 ```bash
 set -euo pipefail
@@ -77,8 +78,7 @@ if [[ ! $installed_cert_sha256 =~ ^[0-9a-fA-F]{64}$ || \
   echo '原 Debug keystore 与 5556 安装包的签名不匹配' >&2
   exit 1
 fi
-base64 -w0 "$REDROID_DEBUG_KEYSTORE" | gh secret set REDROID_DEBUG_KEYSTORE_B64 --repo YAQINHUANG/redroid_player
-gh variable set REDROID_5556_CERT_SHA256 --repo YAQINHUANG/redroid_player --body "$keystore_cert_sha256"
+printf '%s\n' "$keystore_cert_sha256"
 ```
 
-交接时提供 Release 链接、归档 SHA-256、已核对的证书指纹和 Secret 设置结果。
+在隔离的签名环境中配置已核对的 keystore 和证书指纹。产品仓库的仓库级 Secret 不得保存 5556 私钥。

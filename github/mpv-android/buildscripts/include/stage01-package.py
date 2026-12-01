@@ -175,6 +175,8 @@ class RoleBuild:
             '-Pandroid.builder.sdkDownload=false', '-Pkotlin.compiler.execution.strategy=in-process',
             '-Porg.gradle.java.installations.auto-download=false', f'-Pstage01JniLibs={self.native_output}',
         ]
+        if self.args.role == 'UnsignedCandidate':
+            gradle.append('-Pstage01UnsignedDebug=true')
         if self.args.offline:
             gradle.append('--offline')
         self.run('gradle-assemble', gradle + self.role['tasks'], env)
@@ -261,7 +263,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('ndk', 'sdk', 'gradle', 'java-home', 'work'):
         parser.add_argument('--' + arg, type=lambda value: Path(value).resolve(), required=True)
-    parser.add_argument('--role', choices=('Candidate', 'QaSeam', 'ReleaseCheck'), required=True)
+    parser.add_argument('--role', choices=('Candidate', 'UnsignedCandidate', 'QaSeam', 'ReleaseCheck'), required=True)
     parser.add_argument('--jobs', type=int, required=True)
     parser.add_argument('--build-tools-version', default='36.0.0')
     parser.add_argument('--debug-keystore', type=lambda value: Path(value).resolve(strict=True))
@@ -271,7 +273,7 @@ def main():
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be at least 1')
-    if args.debug_keystore and args.role == 'ReleaseCheck':
+    if args.debug_keystore and args.role in ('UnsignedCandidate', 'ReleaseCheck'):
         parser.error('--debug-keystore requires a signed build role')
     if args.expected_signer_sha256 and not args.debug_keystore:
         parser.error('--expected-signer-sha256 requires --debug-keystore')

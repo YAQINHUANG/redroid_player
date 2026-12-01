@@ -13,7 +13,7 @@ import tempfile
 import zipfile
 
 
-ROLES = ("Candidate", "QaSeam", "ReleaseCheck")
+ROLES = ("Candidate", "UnsignedCandidate", "QaSeam", "ReleaseCheck")
 APK_SIGNING_MAGIC = b"APK Sig Block 42"
 # Public Android libraries available to the current API 23 NDK target.
 ANDROID_SYSTEM_LIBRARIES = frozenset(
@@ -153,10 +153,10 @@ def signer_identity(apksigner, apk, names, signing, expected_signer):
         return {"mode": "test", "certificateSha256": cert}
     require(signing == "unsigned", "Unknown APK signing contract")
     require(not any(re.fullmatch(r"META-INF/[^/]+\.(RSA|DSA|EC|SF)", name, re.I) for name in names),
-            f"ReleaseCheck contains a JAR signature: {apk.name}")
-    require(not has_signing_block(apk), f"ReleaseCheck contains an APK signing block: {apk.name}")
+            f"Unsigned APK contains a JAR signature: {apk.name}")
+    require(not has_signing_block(apk), f"Unsigned APK contains an APK signing block: {apk.name}")
     require(result.returncode == 1 and not certs and "DOES NOT VERIFY" in output,
-            f"apksigner did not confirm the unsigned ReleaseCheck: {apk.name}")
+            f"apksigner did not confirm the APK is unsigned: {apk.name}")
     return {"mode": "unsigned", "certificateSha256": None}
 
 

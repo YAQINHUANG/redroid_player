@@ -25,6 +25,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - name: Run host suites
         run: bash github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh 2>&1 | tee native-host.log
       - name: Upload log
@@ -45,6 +48,9 @@ jobs:
         working-directory: github/mpv-android
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -63,19 +69,26 @@ jobs:
           if-no-files-found: ignore
 
   apk:
-    name: APK (x86_64)
+    name: Build unsigned APK (x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BUILD_SHA }}
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Test native bundle pinning
+        run: python3 -B scripts/test-native-deps.py
       - name: Fetch verified native dependencies
         env:
           GH_TOKEN: ${{ github.token }}
@@ -89,56 +102,35 @@ jobs:
         run: |
           source github/mpv-android/buildscripts/include/depinfo.sh
           sdkmanager --install "ndk;$v_ndk_n" "platforms;android-$v_sdk_platform" "build-tools;36.0.0"
-      - name: Build libplayer and assemble the 5556-signed APK
+      - name: Build libplayer and assemble the unsigned debug APK
         working-directory: github/mpv-android
-        env:
-          REDROID_DEBUG_KEYSTORE_B64: ${{ secrets.REDROID_DEBUG_KEYSTORE_B64 }}
-          REDROID_5556_CERT_SHA256: ${{ vars.REDROID_5556_CERT_SHA256 }}
         run: |
-          if [[ -z "$REDROID_DEBUG_KEYSTORE_B64" || ! $REDROID_5556_CERT_SHA256 =~ ^[[:xdigit:]]{64}$ ]]; then
-            echo 'Set REDROID_DEBUG_KEYSTORE_B64 and the verified REDROID_5556_CERT_SHA256 before packaging.' >&2
-            exit 1
-          fi
+          test "$(git rev-parse HEAD)" = "$BUILD_SHA"
           source buildscripts/include/depinfo.sh
-          umask 077
-          keystore=$(mktemp "$RUNNER_TEMP/redroid-debug.XXXXXX")
-          trap 'rm -f -- "$keystore"' EXIT
-          printf '%s' "$REDROID_DEBUG_KEYSTORE_B64" | base64 --decode > "$keystore"
-          unset REDROID_DEBUG_KEYSTORE_B64
-          python3 buildscripts/include/stage01-package.py --role Candidate --jobs 4 \
+          python3 buildscripts/include/stage01-package.py --role UnsignedCandidate --jobs 4 \
             --ndk "$ANDROID_HOME/ndk/$v_ndk_n" --sdk "$ANDROID_HOME" \
-            --java-home "$JAVA_HOME" --gradle "$PWD/gradlew" --work "$RUNNER_TEMP/redroid-package" \
-            --debug-keystore "$keystore" --expected-signer-sha256 "$REDROID_5556_CERT_SHA256"
-      - name: Record APK checksum and certificate fingerprint
-        env:
-          REDROID_5556_CERT_SHA256: ${{ vars.REDROID_5556_CERT_SHA256 }}
+            --java-home "$JAVA_HOME" --gradle "$PWD/gradlew" --work "$RUNNER_TEMP/redroid-package"
+      - name: Align and checksum the unsigned APK
         run: |
           artifact="$RUNNER_TEMP/redroid-apk"
           mkdir "$artifact"
-          cp "$RUNNER_TEMP/redroid-package/gradle-build/app/outputs/apk/default/debug/"*-x86_64-debug.apk \
-            "$artifact/redroid-player-x86_64.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 -f 4 \
+            "$RUNNER_TEMP/redroid-package/gradle-build/app/outputs/apk/default/debug/"*-x86_64-*.apk \
+            "$artifact/redroid-player-x86_64-unsigned.apk"
           cd "$artifact"
-          signer=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs redroid-player-x86_64.apk \
-            | awk -F ': ' '/^Signer #1 certificate SHA-256 digest: / { print $2 }')
-          test "$signer" = "${REDROID_5556_CERT_SHA256,,}"
-          version_code=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging redroid-player-x86_64.apk \
-            | sed -n "s/^package:.* versionCode='\([0-9][0-9]*\)'.*/\1/p")
-          test "$version_code" -gt 8050
-          printf '%s\n' "$signer" > certificate-sha256.txt
-          sha256sum redroid-player-x86_64.apk > SHA256SUMS
           {
-            echo '### Redroid Player x86_64'
+            echo '### Redroid Player x86_64 (unsigned)'
             echo '```text'
-            cat SHA256SUMS
-            printf 'Certificate SHA-256 %s\n' "$signer"
-            printf 'versionCode %s\n' "$version_code"
+            printf 'Source commit %s\n' "$BUILD_SHA"
+            sha256sum redroid-player-x86_64-unsigned.apk
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Upload the signed APK
+      - name: Upload the unsigned APK for the protected signer
         uses: actions/upload-artifact@v4
         with:
-          name: redroid-player-x86_64
-          path: ${{ runner.temp }}/redroid-apk/
+          name: redroid-player-x86_64-unsigned-${{ env.BUILD_SHA }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/redroid-apk/redroid-player-x86_64-unsigned.apk
+          compression-level: 0
           if-no-files-found: error
       - name: Upload packaging logs on failure
         if: failure()

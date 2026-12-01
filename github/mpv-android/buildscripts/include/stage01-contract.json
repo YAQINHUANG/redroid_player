@@ -17,6 +17,13 @@
       "signing": "test",
       "nativeTestSeams": false
     },
+    "UnsignedCandidate": {
+      "variant": "defaultDebug",
+      "tasks": [":app:assembleDefaultDebug"],
+      "debuggable": true,
+      "signing": "unsigned",
+      "nativeTestSeams": false
+    },
     "QaSeam": {
       "variant": "defaultQa",
       "androidTestVariant": "defaultQaAndroidTest",
