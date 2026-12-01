@@ -86,6 +86,49 @@ S1-7 流程文件精简
 
 ---
 
+## 阶段 1 整改提示词（2026-12-01 审核后）
+
+```text
+你是 redroid_player 的交付执行者。阶段 1（PR #42）经 Claude 审核为“需整改”。只做下面的整改，不扩大范围。
+
+【必读】
+- 审核报告：docs/superpowers/reviews/2026-12-01-stage1-review-claude.md（在分支 claude/audit-plan-20261130 上）。
+- 先把该分支合并进 stage/1-trunk（git fetch 后普通 merge，只涉及 docs/superpowers 下的计划、提示词、审核文件），让主线带上最新计划。
+
+【流程与红线】同 AGENTS.md；不合并到 main；不 force push；5556 只用 install -r；5555 只读。
+
+【B1 签名改回简单做法（阻断）】
+- 删除 scripts/ci-signing/ 全部文件，以及 AGENTS.md、STATUS.md、PR 描述中关于“隔离签名仓库/细粒度令牌/每小时轮询”的规则与说明。不要创建任何新仓库或令牌。
+- 在 .github/workflows/ci.yml 的 apk 任务中，构建后直接用仓库 Secret REDROID_DEBUG_KEYSTORE_B64（若已删除，由本地持有原 keystore 的环境用 gh secret set 重新写入；密码为 Android Debug 默认值）对 x86_64 APK 签名。该签名步骤只在 push 到 main，或 PR 的 head 仓库等于本仓库时运行。
+- 签名后用 apksigner 打印证书 SHA-256，断言等于 09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347，不等即失败。上传已签名 APK、SHA-256、证书指纹（工件名带提交 SHA）。未签名构建保留为同一任务的中间产物即可。
+- AGENTS.md 中签名一节改为：CI 用仓库 Secret 签名并校验指纹；keystore 不得入库。
+
+【B2 精确跳转完成判定补强（阻断）】
+- TimelineController：收到本请求 reply 后的 PLAYBACK_RESTART，还要核对当前 time-pos 与目标（夹在 0 与时长之间）相差不超过 0.5 秒才算完成；不满足则继续等待，5 秒兜底不变。也可改用“被放弃/超时的 seek 设隔离窗口、窗口内 restart 不结束新请求”，二选一，选更简单可靠的。
+- 新增 3 条行为测试，每条都要在当前代码上失败：
+  1) 预览 seek 超时后进入精确跳转：新 reply → 旧预览的 restart（位置仍为旧值）→ 不结束 → 新 restart（位置=目标）→ 结束并恢复播放；
+  2) 暂停填充 seek 被拖动放弃后同样顺序；
+  3) 新拖动取代上一个精确跳转后同样顺序。
+- 现有 TimelineControllerScrubTest 全部保持通过。
+
+【建议一并处理】
+- versionName 改为 0.9.1-stage1（versionCode 继续大于 8051）。
+- finishExactSeek 借 onHostResuming 恢复播放时，若最终未恢复，还原 lastHostPaused。
+- 删除 docs/timeline-realtime-rendering-docs-v2.zip。
+- PR 描述压缩为：任务对照表、CI 链接、签名 APK 链接与 SHA-256/指纹、5556 冒烟记录、未完成项。历史叙述删掉。
+
+【设备冒烟（需要用户同意，5556 在线时）】
+- 用本轮 CI 的签名包 install -r，回读安装包 SHA-256 与 CI 一致；5 分钟：冷启动、打开 SMB 视频播放、连续两次拖动松手（第二次落点正确、无 3 秒等待）、第二次拖动中取消（回到第一次落点）、退出重开。结果写入 PR。
+
+【不做】
+- 不修复审核报告第 6 节 N1–N4（已排入阶段 2/3），但在 PR 的“已知未完成”里列出。
+
+【交付】
+- CI 三项全绿（apk 任务包含签名与指纹断言），PR 改为 Ready for review，然后停止并告诉用户“阶段 1 整改完成，PR #42”。
+```
+
+---
+
 ## 阶段 2 提示词
 
 ```text
@@ -101,6 +144,12 @@ S1-7 流程文件精简
 【起点】从最新 main 开分支 stage/2-data-safety，Draft PR 指向 main，标题“[阶段 2] 数据安全与功能缺陷清零”。
 
 【任务】
+S2-0 TXT 保存在真实 NAS 上失败（阶段 1 审核 N1，P1，最先做）：
+  - SmbTextFile::save 写完后通过 transaction.temporary_handle() 回读算摘要，而该句柄生产环境无 FILE_READ_DATA；改为单独以 READ|DELETE 打开临时文件回读（与压缩 capture_recovery_file 一致），或为 TXT 临时文件申请读权限。
+  - Kotlin SmbRepository 与 Native SmbTextFile::save 对同一 token 各写一次 phase 1 标记，第二次 rename_no_replace 必然冲突；只保留一层写入（建议 Native 写，Kotlin 只登记 registry）。
+  - 新增按访问权限拒绝读取的假后端 Host 测试，在旧代码上失败；5556 隔离目录真机保存（新建、修改、含中文）成功后写入 PR。
+S2-14 NAS 修改时间换算（审核 N3，须在 S2-3 前完成）：smb_stream.cpp 四处把 libsmb2 的 Unix 秒当成 1601 起的秒；改为 >0 即可用，ticks = (秒 + 11644473600) * 10^7 + 纳秒/100；Host 测试覆盖 2026 年时间戳。
+S2-13 完成的结果不得被恢复流程撤销（审核 N2）：压缩（kind 1）和 TXT（kind 2）在改名成功后若 COMMITTED 标记写入失败，下次启动 recover_prepared 会删除新结果。改为：新对象已在最终位置即向前恢复（保留新结果、清理备份与临时文件），只回滚尚未就位的部分；COMMITTED 写入失败有限重试。Host 测试“改名成功 + COMMITTED 失败 → 恢复后新结果仍在”。
 S2-1 多卷压缩回滚（审核 D1）：archive_volume_transaction 的 cleanup_temporary 只删除本次确实创建成功（持有句柄/已确认身份）的临时卷；未创建或无法确认的报告为残留，不按路径删除。把审核报告附录 A 的探针改为回归测试。
 S2-2 SMB 根（D2）：编号只增不减（持久化计数器，不复用）；SmbRootManageActivity 删除根时调用 smbRemoveRoot 注销底层连接；依赖该根的收藏、历史、回收站记录显示“根已删除”，不得指向新根，不静默删除这些记录或任何文件。
 S2-3 跨根移动（D3）：复制前记录源大小与修改时间，删源前复核，不一致则保留源并给出明确提示；取消清理同样复核已建目标。
@@ -117,6 +166,7 @@ S2-12 多卷中文密码解压（必做，Issue #26）：
   - ZIP 传统加密：Windows 中文系统生成的样例密码按 GBK 编码，而当前 7-Zip 引擎在 Android 上按 UTF-8 转换；实现“UTF-8 校验失败后按 GBK 再试一次”，AES、7z、RAR 不受影响。
   - RAR4/RAR5 多卷（.part1.rar、.rar/.r00）中文密码：使用用户提供的样例（向用户索取文件位置与密码）。样例与密码只放在仓库外的本地私有目录，通过环境变量传给 Host 测试；CI 中缺样例时跳过并标明，PR 中附本地运行结果（不写密码）。
   - 密码错误、缺卷、卷损坏、取消：提示清楚，不留下残缺文件。
+  - 用脚本生成 KB 级、可公开的格式样例（ZIP 原生分卷、7z 多卷、中文文件名与中文密码、取消场景）并入库，使 CI 中的格式用例不再是 NOT_RUN；RAR 只能用用户样例的部分在本地运行并在 PR 记录。
 
 【不做】不新增文件管理功能，不改变已确认的回收站与冲突处理交互；完整真机回归放在阶段 3。
 
@@ -150,6 +200,7 @@ S3-3 锁顺序（P4，并处理 Issue #5）：get_or_create_browse_session 取�
 S3-4 抽帧器单一所有者（D7，处理 Issue #12、#21）：进程内唯一抽帧服务，浏览器缩略图与时间线胶片通过它排队；创建/销毁加锁；浏览器↔播放器反复切换两边缩略图正常。
 S3-5 双指（D9，复核 Issue #6、#7）：静默确认超时后复位，保证随后可拖动；确认缩放期间无时间线派生的 seek/截图/解码/SMB 读。
 S3-6 #40 生命周期：快速退出重开、换片、删除后续播、通知栏控制；旧实例释放超过 3 秒时显示“正在关闭上一个视频”并允许返回。
+S3-6b 恢复重试（阶段 1 审核 N4-1）：恢复流程除冷启动外，在 SMB 根重新可达或进入相关目录时重试；测试“启动时 NAS 不可达、随后恢复连接，残留标记被处理”。
 S3-7 Issue #25 播放器控制区真机视觉确认与修正（截图对照规格）。
 S3-8 性能：用现有时间线指标在 5556 测拖动与双指帧耗时，超阈值才优化（#16）；#9 #10 #13 #14 #15 #20 默认延期并在 PR 中说明。
 S3-9 5556 集中真机会话（约半天，一次完成）：安装 CI 包；4K SMB 连续播放 30 分钟；播放中断开 NAS 10–20 秒验证自动恢复；拖动/双指/换片/退出重开；阶段 2 文件操作在隔离目录回归；用用户的多卷中文密码压缩包在 NAS 上解压到隔离目录。记录设备、APK SHA-256、步骤、结果、关键日志。
