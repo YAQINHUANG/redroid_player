@@ -19,6 +19,8 @@ RUN = f"{WORKFLOW}/runs/1234"
 HEAD = "a" * 40
 APK = "redroid-player-x86_64-unsigned.apk"
 ARTIFACT = f"redroid-player-x86_64-unsigned-{HEAD}-1"
+PULL = "repos/YAQINHUANG/redroid_player/pulls/42"
+SUCCESSFUL_RUNS = f"{WORKFLOW}/runs?head_sha={HEAD}&event=pull_request&status=success"
 APK_JOB = {"name": "Build unsigned APK (x86_64)", "status": "completed", "conclusion": "success",
            "run_id": 1234, "head_sha": HEAD, "run_attempt": 1}
 
@@ -63,15 +65,43 @@ else:
 """)
         stub.chmod(0o700)
 
-    def prepare(self, head=HEAD):
+    def invoke(self, *args):
         (self.root / "responses.json").write_text(json.dumps(self.responses))
         env = dict(os.environ, PATH=f"{self.root}{os.pathsep}{os.environ['PATH']}",
                    CI_SIGNING_FIXTURE=str(self.root))
         return subprocess.run(
-            [sys.executable, SIGNER, "--run-id", "1234", "--head-sha", head,
-             "--output", self.root / "prepared"],
+            [sys.executable, SIGNER, *args],
             capture_output=True, text=True, env=env,
         )
+
+    def prepare(self, head=HEAD):
+        return self.invoke("--run-id", "1234", "--head-sha", head, "--output", self.root / "prepared")
+
+    def test_automatic_selection_resolves_the_successful_run_for_the_current_pr_head(self):
+        self.responses[PULL] = {
+            "number": 42, "state": "open", "head": {"sha": HEAD, "repo": {"id": REPO_ID}},
+            "base": {"ref": "main", "repo": {"id": REPO_ID}},
+        }
+        self.responses[SUCCESSFUL_RUNS] = {"workflow_runs": [
+            {"id": 2345, "path": ".github/workflows/ci.yml", "head_sha": HEAD,
+             "pull_requests": [{"number": 87}]},
+            {"id": 1234, "path": ".github/workflows/ci.yml", "head_sha": HEAD,
+             "pull_requests": [{"number": 42}]},
+        ]}
+        result = self.invoke("--pull-request", "42")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        source = json.loads(result.stdout)
+        self.assertEqual(source["commit"], HEAD)
+        self.assertEqual(source["buildRunId"], 1234)
+        self.assertEqual(source["artifactId"], 5678)
+        self.assertFalse((self.root / "downloaded").exists())
+
+    def test_automatic_selection_skips_a_closed_pull_request(self):
+        self.responses[PULL] = {"number": 42, "state": "closed"}
+        result = self.invoke("--pull-request", "42")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(json.loads(result.stdout))
+        self.assertFalse((self.root / "downloaded").exists())
 
     def test_matching_build_artifact_is_staged(self):
         result = self.prepare()

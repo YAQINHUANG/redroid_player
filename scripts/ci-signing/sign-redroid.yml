@@ -2,6 +2,8 @@ name: Sign Redroid Player APK
 
 # Install this workflow in the isolated signing repository.
 on:
+  schedule:
+    - cron: '19 * * * *'
   workflow_dispatch:
     inputs:
       build_run_id:
@@ -15,10 +17,18 @@ on:
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: redroid-apk-signing
+  cancel-in-progress: false
 
 jobs:
   sign:
-    if: ${{ github.repository_id != '1329596598' && github.ref_name == github.event.repository.default_branch }}
+    if: >-
+      ${{ github.repository_id != '1329596598' &&
+          github.ref_name == github.event.repository.default_branch &&
+          (github.event_name == 'workflow_dispatch' || vars.REDROID_SIGNING_PR_NUMBER != '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -28,19 +38,64 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Verify the build run and download its APK
+      - name: Resolve the verified build artifact
+        id: source
         env:
           GH_TOKEN: ${{ secrets.REDROID_BUILD_ACTIONS_READ_TOKEN }}
           BUILD_RUN_ID: ${{ inputs.build_run_id }}
           HEAD_SHA: ${{ inputs.head_sha }}
+          PULL_REQUEST: ${{ vars.REDROID_SIGNING_PR_NUMBER }}
         run: |
-          python3 -B scripts/ci-signing/prepare-apk.py --run-id "$BUILD_RUN_ID" \
-            --head-sha "$HEAD_SHA" --output "$RUNNER_TEMP/verified-redroid-build"
+          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+            selection=$(python3 -B scripts/ci-signing/prepare-apk.py --pull-request "$PULL_REQUEST")
+          else
+            selection=$(python3 -B scripts/ci-signing/prepare-apk.py --run-id "$BUILD_RUN_ID" --head-sha "$HEAD_SHA")
+          fi
+          if [[ $selection == null ]]; then
+            echo 'No successful build for the current pull request head.'
+            exit 0
+          fi
+          head=$(jq -er '.commit' <<< "$selection")
+          run=$(jq -er '.buildRunId' <<< "$selection")
+          artifact=$(jq -er '.artifactId' <<< "$selection")
+          {
+            printf 'head=%s\nrun=%s\nartifact=%s\n' "$head" "$run" "$artifact"
+            printf 'name=redroid-player-x86_64-%s-%s\n' "$head" "$artifact"
+          } >> "$GITHUB_OUTPUT"
+      - name: Check whether the artifact has already been signed
+        if: ${{ steps.source.outputs.artifact != '' }}
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED_ARTIFACT: ${{ steps.source.outputs.name }}
+        run: |
+          signed=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$SIGNED_ARTIFACT" \
+            --jq 'any(.artifacts[]; .expired == false)')
+          if [[ $signed == false ]]; then
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download and verify the selected APK
+        if: ${{ steps.publish.outputs.needed == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.REDROID_BUILD_ACTIONS_READ_TOKEN }}
+          BUILD_RUN_ID: ${{ steps.source.outputs.run }}
+          HEAD_SHA: ${{ steps.source.outputs.head }}
+          ARTIFACT_ID: ${{ steps.source.outputs.artifact }}
+          PULL_REQUEST: ${{ vars.REDROID_SIGNING_PR_NUMBER }}
+        run: |
+          args=(--run-id "$BUILD_RUN_ID" --head-sha "$HEAD_SHA")
+          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+            args=(--pull-request "$PULL_REQUEST")
+          fi
+          python3 -B scripts/ci-signing/prepare-apk.py "${args[@]}" --artifact-id "$ARTIFACT_ID" \
+            --output "$RUNNER_TEMP/verified-redroid-build"
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        if: ${{ steps.publish.outputs.needed == 'true' }}
         with:
           cmdline-tools-version: '11076708'
           packages: 'build-tools;36.0.0'
       - name: Sign the verified APK with the 5556 key
+        if: ${{ steps.publish.outputs.needed == 'true' }}
         env:
           REDROID_DEBUG_KEYSTORE_B64: ${{ secrets.REDROID_DEBUG_KEYSTORE_B64 }}
           REDROID_5556_CERT_SHA256: ${{ vars.REDROID_5556_CERT_SHA256 }}
@@ -48,9 +103,10 @@ jobs:
           bash scripts/ci-signing/sign-apk.sh "$RUNNER_TEMP/verified-redroid-build" \
             "$RUNNER_TEMP/signed-redroid-apk" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload signed APK, checksums and source
+        if: ${{ steps.publish.outputs.needed == 'true' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: redroid-player-x86_64-${{ inputs.head_sha }}-${{ inputs.build_run_id }}
+          name: ${{ steps.source.outputs.name }}
           path: ${{ runner.temp }}/signed-redroid-apk/
           if-no-files-found: error
           compression-level: 0

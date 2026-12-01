@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage the immutable APK for an explicitly selected Redroid Player CI run."""
+"""Resolve and stage the immutable APK for a Redroid Player CI run."""
 
 import argparse
 import hashlib
@@ -16,7 +16,9 @@ from pathlib import Path
 REPOSITORY = "YAQINHUANG/redroid_player"
 REPOSITORY_ID = 1329596598
 API = f"repos/{REPOSITORY}/actions"
+CI_WORKFLOW = ".github/workflows/ci.yml"
 APK = "redroid-player-x86_64-unsigned.apk"
+APK_JOB = "Build unsigned APK (x86_64)"
 MAX_APK_BYTES = 256 * 1024 * 1024
 
 
@@ -34,20 +36,39 @@ def sha256(path):
         return hashlib.file_digest(data, "sha256").hexdigest()
 
 
+def apk_job_attempt(run_endpoint, run):
+    latest_attempt = run["run_attempt"]
+    require(type(latest_attempt) is int and latest_attempt > 0, "Build run attempt is invalid")
+    for attempt in range(latest_attempt, 0, -1):
+        jobs = query(f"{run_endpoint}/attempts/{attempt}/jobs")["jobs"]
+        matching = [job for job in jobs if job["name"] == APK_JOB and job["run_attempt"] == attempt]
+        if not matching:
+            continue
+        require(len(matching) == 1, "Expected one APK job in its producing attempt")
+        job = matching[0]
+        require(job["run_id"] == run["id"] and job["head_sha"] == run["head_sha"] and
+                job["status"] == "completed" and job["conclusion"] == "success",
+                "The latest APK job must have succeeded for the requested commit")
+        return attempt
+    raise ValueError("No successful APK job was found for this build run")
+
+
 def select_artifact(run_id, head_sha):
+    require(run_id is not None and run_id > 0 and head_sha is not None and
+            re.fullmatch(r"[0-9a-f]{40}", head_sha),
+            "Provide a positive run ID and a full lowercase Git commit SHA")
     run_endpoint = f"{API}/runs/{run_id}"
     run = query(run_endpoint)
     require(run["id"] == run_id and run["head_sha"] == head_sha,
             "Build run does not match the requested commit")
     require(run["repository"]["id"] == run["head_repository"]["id"] == REPOSITORY_ID and
-            run["path"] == ".github/workflows/ci.yml" and
+            run["path"] == CI_WORKFLOW and
             (run["event"] == "pull_request" or
              (run["event"] in ("push", "workflow_dispatch") and run["head_branch"] == "main")),
             "Build run is outside the signing source policy")
     require(run["status"] == "completed" and run["conclusion"] == "success",
             "Build run must have completed successfully")
-    attempt = run["run_attempt"]
-    require(type(attempt) is int and attempt > 0, "Build run attempt is invalid")
+    attempt = apk_job_attempt(run_endpoint, run)
 
     name = f"redroid-player-x86_64-unsigned-{head_sha}-{attempt}"
     matches = query(f"{run_endpoint}/artifacts?name={name}")["artifacts"]
@@ -66,15 +87,32 @@ def select_artifact(run_id, head_sha):
             "Artifact ID or GitHub digest is invalid")
     return {
         "repository": REPOSITORY, "commit": head_sha, "buildRunId": run_id, "buildRunAttempt": attempt,
+        "verifiedRunAttempt": run["run_attempt"],
         "artifactId": artifact_id, "artifactSha256": digest.removeprefix("sha256:"),
     }
 
 
-def prepare(run_id, head_sha, output):
-    require(run_id > 0 and re.fullmatch(r"[0-9a-f]{40}", head_sha),
-            "Provide a positive run ID and a full lowercase Git commit SHA")
+def discover_artifact(pr_number):
+    require(pr_number > 0, "Provide a positive pull request number")
+    pull = query(f"repos/{REPOSITORY}/pulls/{pr_number}")
+    require(pull["number"] == pr_number, "Pull request does not match the configured number")
+    if pull["state"] != "open":
+        return None
+    require(pull["base"]["ref"] == "main" and
+            pull["base"]["repo"]["id"] == pull["head"]["repo"]["id"] == REPOSITORY_ID,
+            "Automatic signing requires a same-repository pull request targeting main")
+    head = pull["head"]["sha"]
+    require(re.fullmatch(r"[0-9a-f]{40}", head), "Pull request has an invalid Git commit SHA")
+    builds = query(f"{API}/runs?head_sha={head}&event=pull_request&status=success")["workflow_runs"]
+    for run in builds:
+        if (run["path"] == CI_WORKFLOW and run["head_sha"] == head and
+                any(pr["number"] == pr_number for pr in run["pull_requests"])):
+            return select_artifact(run["id"], head)
+    return None
+
+
+def prepare(source, output):
     require(not output.exists() and not output.is_symlink(), "Signing input directory already exists")
-    source = select_artifact(run_id, head_sha)
 
     with tempfile.TemporaryDirectory(dir=output.parent) as directory:
         work = Path(directory)
@@ -96,18 +134,34 @@ def prepare(run_id, head_sha, output):
         source["unsignedApkSha256"] = sha256(apk)
         (staged / "source.json").write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
         staged.rename(output)
-    print(f"Verified build {run_id}, attempt {source['buildRunAttempt']}, commit {head_sha}, "
-          f"artifact {source['artifactId']}")
+    print(f"Verified build {source['buildRunId']}, run attempt {source['verifiedRunAttempt']}, "
+          f"commit {source['commit']}, "
+          f"APK attempt {source['buildRunAttempt']}, artifact {source['artifactId']}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-id", required=True, type=int)
-    parser.add_argument("--head-sha", required=True)
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--run-id", type=int)
+    parser.add_argument("--head-sha")
+    parser.add_argument("--pull-request", type=int)
+    parser.add_argument("--artifact-id", type=int, help="Require the previously resolved artifact ID")
+    parser.add_argument("--output", type=Path, help="Stage the APK. Omit to print its metadata.")
     args = parser.parse_args()
     try:
-        prepare(args.run_id, args.head_sha, args.output)
+        if args.pull_request is not None:
+            require(args.run_id is None and args.head_sha is None,
+                    "Choose a pull request or an explicit run and commit")
+            source = discover_artifact(args.pull_request)
+        else:
+            source = select_artifact(args.run_id, args.head_sha)
+        if args.artifact_id is not None:
+            require(source is not None and source["artifactId"] == args.artifact_id,
+                    "The resolved signing artifact has changed")
+        if args.output is None:
+            print(json.dumps(source))
+        else:
+            require(source is not None, "No successful build for the pull request head")
+            prepare(source, args.output)
     except (KeyError, OSError, TypeError, ValueError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
         print(f"Signing input rejected: {error}", file=sys.stderr)
         return 1
