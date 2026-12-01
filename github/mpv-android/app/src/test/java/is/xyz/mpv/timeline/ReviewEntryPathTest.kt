@@ -47,6 +47,7 @@ class ReviewEntryPathTest {
             assertEquals(PlaybackRequestLifecycle.Submission.ACCEPTED, files.submit(owner, false) { id })
         }
         HomeLaunchMpvShadow.queue.addAll(listOf(first, second))
+        HomeLaunchMpvShadow.playlistEntryIds.putAll(mapOf(0 to 2L, 1 to 3L))
         return records
     }
     private fun ReviewInputTransitionTest.Screen.waitForHistory() {

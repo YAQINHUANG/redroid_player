@@ -74,7 +74,7 @@ class ReviewFingerDownAnchorTest {
                 shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
                 nextPosition()
             }
-            val endX = 700f - ((70.0 - controller.model.playheadT) * 10.0).toFloat()
+            val endX = 700f - ((70.0 - displayedAtDown) * 10.0).toFloat()
             send(secondDown, MotionEvent.ACTION_MOVE, endX)
             assertEquals(70.0, controller.model.playheadT, 0.01)
             send(secondDown, MotionEvent.ACTION_CANCEL, endX)

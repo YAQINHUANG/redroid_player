@@ -280,31 +280,6 @@ class PlayerDeleteWiringTest {
     }
 
     @Test
-    fun `删除静默期必须拦截时间线遥控和媒体会话命令`() {
-        val activity = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val timeline = source("src/main/java/is/xyz/mpv/timeline/TimelineController.kt")
-        val strip = source("src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt")
-        val keyBlock = activity.substringAfter("override fun dispatchKeyEvent")
-            .substringBefore("override fun dispatchGenericMotionEvent")
-        val mediaBlock = activity.substringAfter("private val mediaSessionCallback")
-            .substringBefore("private fun initMediaSession")
-        val seekBarBlock = activity.substringAfter("override fun onStopTrackingTouch")
-            .substringBefore("private val seekRunnable")
-        val videoSeekBlock = activity.substringAfter("视频区横滑与时间线共用 Gate")
-            .substringBefore("TouchGesturesObserver.Gesture.SeekEnd")
-
-        assertTrue(keyBlock.contains("if (deleteBusy) return true"))
-        assertTrue(mediaBlock.contains("if (deleteBusy) return"))
-        assertTrue(seekBarBlock.contains("if (deleteBusy) return@execute"))
-        assertTrue(videoSeekBlock.contains("if (deleteBusy) return@execute"))
-        assertTrue(strip.substringAfter("override fun onTouchEvent")
-            .substringBefore("override fun onDraw")
-            .contains("if (!isEnabled) return false"))
-        assertTrue(timeline.contains("mediaAccessSuspended || generation != previewSeekGeneration"))
-        assertTrue(timeline.contains("released || mediaAccessSuspended"))
-    }
-
-    @Test
     fun `删除成功后的媒体与历史提交必须不可被Activity销毁打断`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
         val deleteBlock = source.substringAfter("is CurrentMediaDeleteCoordinator.Effect.Delete ->")

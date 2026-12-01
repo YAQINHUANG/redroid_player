@@ -126,9 +126,11 @@ class ReviewDeferredHistoryEffectsTest {
         h.activity.eventEndFile(1,MpvEvent.MPV_END_FILE_REASON_STOP,0,0)
         HomeLaunchMpvShadow.queue.add("first.mkv")
         HomeLaunchMpvShadow.currentPath = path
+        HomeLaunchMpvShadow.currentEntryId = receipt
         h.activity.eventStartFile(receipt)
         if (redirectBeforeProperties) {
             h.activity.eventEndFile(receipt,MpvEvent.MPV_END_FILE_REASON_REDIRECT,900L,2)
+            HomeLaunchMpvShadow.currentEntryId = 900L
             h.activity.eventStartFile(900L)
         }
         assertFalse(files.playing()!!.admitted)

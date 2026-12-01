@@ -23,6 +23,9 @@ object MPVLib {
 
     external fun command(cmd: Array<out String>)
 
+    /** Executes a command synchronously and returns mpv's result code. */
+    external fun commandWithStatus(cmd: Array<out String>): Int
+
     /** Queues a command. A negative return is an immediate error without a reply event. */
     external fun commandAsync(cmd: Array<out String>, replyId: Long): Int
 

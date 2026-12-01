@@ -78,22 +78,4 @@ class BrowserPlaybackIntentWiringTest {
             .contains("schedulePendingPlaylistStartRetry(attempt)"))
     }
 
-    @Test
-    fun `播放器上一项下一项继续使用mpv播放列表和历史栅栏`() {
-        val source = source("java/is/xyz/mpv/MPVActivity.kt")
-        val prev = source.substringAfter("private fun playlistPrev")
-            .substringBefore("private fun playlistNext")
-        val next = source.substringAfter("private fun playlistNext")
-            .substringBefore("private fun showToast")
-        assertTrue(prev.contains("flushHistoryForSwitch"))
-        assertTrue(prev.contains("playlist-prev"))
-        assertTrue(prev.contains("playlistNavigationTarget"))
-        assertTrue(prev.contains("playlist-play-index"))
-        assertTrue(next.contains("flushHistoryForSwitch"))
-        assertTrue(next.contains("playlist-next"))
-        assertTrue(next.contains("playlistNavigationTarget"))
-        assertTrue(next.contains("playlist-play-index"))
-        assertTrue(source.contains("KEYCODE_MEDIA_NEXT -> playlistNext()"))
-        assertTrue(source.contains("KEYCODE_MEDIA_PREVIOUS -> playlistPrev()"))
-    }
 }

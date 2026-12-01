@@ -1777,6 +1777,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             check(requests.submit(request, replacing = false) { initialEntry } ==
                 PlaybackRequestLifecycle.Submission.ACCEPTED)
             check(requests.admit(checkNotNull(requests.start(initialEntry))))
+            HomeLaunchMpvShadow.currentEntryId = initialEntry
             h.call("beginHistorySession", a)
             MPVLib.addObserver(h.activity)
             h.gate.onPause()
@@ -1785,7 +1786,10 @@ class MPVActivityHomeLaunchBehaviorTest {
             HomeLaunchMpvShadow.loadReceipts.clear()
         }
 
-        fun startEntry(id: Long = entryId) = MPVLib.eventStartFile(id)
+        fun startEntry(id: Long = entryId) {
+            HomeLaunchMpvShadow.currentEntryId = id
+            MPVLib.eventStartFile(id)
+        }
 
         fun endEntry(reason: Int, id: Long = entryId, insertedId: Long = 0L, insertedCount: Int = 0) =
             MPVLib.eventEndFile(id, reason, insertedId, insertedCount)
@@ -2072,6 +2076,18 @@ class HomeLaunchMpvShadow {
             position = if (command.getOrNull(2) == "relative") position + target else target
         }
     }
+    @Implementation fun commandWithStatus(command: Array<out String>): Int {
+        command(command)
+        val delta = when (command.firstOrNull()) {
+            "playlist-prev" -> -1
+            "playlist-next" -> 1
+            else -> return 0
+        }
+        val target = playingIndex + delta
+        if (target !in queue.indices) return -12
+        playingIndex = target
+        return 0
+    }
     @Implementation fun commandAsync(command: Array<out String>, replyId: Long): Int {
         exactSeeks.add(command.toList() to replyId)
         return 0
@@ -2082,11 +2098,15 @@ class HomeLaunchMpvShadow {
     }
     @Implementation fun smbSetActivePlayPath(ownerId: Long, uri: String?) {}
     @Implementation fun setPropertyString(property: String, value: String) { events.add(listOf("set", property, value)) }
-    @Implementation fun getPropertyString(property: String): String? =
-        if (property == "path") currentPath else {
-            Regex("playlist/([0-9]+)/filename").matchEntire(property)?.groupValues?.get(1)
-                ?.toInt()?.let(queue::getOrNull)
+    @Implementation fun getPropertyString(property: String): String? {
+        if (property == "path") return currentPath
+        val index = property.removePrefix("playlist/").substringBefore('/').toIntOrNull() ?: return null
+        return when (property.substringAfterLast('/')) {
+            "filename" -> queue.getOrNull(index)
+            "id" -> (playlistEntryIds[index] ?: currentEntryId.takeIf { index == playingIndex })?.toString()
+            else -> null
         }
+    }
     @Implementation fun getPropertyBoolean(property: String): Boolean? = property == "pause" && paused
     @Implementation fun setPropertyBoolean(property: String, value: Boolean) {
         if (property == "pause") {
@@ -2112,6 +2132,8 @@ class HomeLaunchMpvShadow {
         private val nextEntryId = java.util.concurrent.atomic.AtomicInteger(100)
         val queue = mutableListOf<String>()
         var playingIndex = 0
+        var currentEntryId = 1L
+        val playlistEntryIds = mutableMapOf<Int, Long>()
         var paused = false
         var position = 12.0
         var duration: Double? = 120.0
@@ -2124,6 +2146,8 @@ class HomeLaunchMpvShadow {
             loadReceipts.clear()
             queue.clear()
             playingIndex = 0
+            currentEntryId = 1L
+            playlistEntryIds.clear()
             paused = false
             position = 12.0
             duration = 120.0

@@ -850,11 +850,12 @@ class TimelineControllerScrubTest {
 
         try {
             if (!positionUpdatesAfterDown) reportPosition()
+            val displayedAtDown = controller.model.playheadT
             val downTime = SystemClock.uptimeMillis()
             sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
             assertFalse(host.isPaused())
             if (positionUpdatesAfterDown) reportPosition()
-            val endX = 600f - (70.0 - controller.model.playheadT).toFloat() *
+            val endX = 600f - (70.0 - displayedAtDown).toFloat() *
                 controller.model.densityPxPerSec
             sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, endX)
             assertEquals(70.0, controller.model.playheadT, 0.001)

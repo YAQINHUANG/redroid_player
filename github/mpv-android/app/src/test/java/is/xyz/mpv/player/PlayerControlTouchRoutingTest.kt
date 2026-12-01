@@ -592,6 +592,7 @@ internal class PlayerControlHarness(
             .get(original) as TimelineController.Host
         original.release()
         val host = object : TimelineController.Host by originalHost {
+            override fun ownsCurrentMedia(): Boolean = !useNativePause || originalHost.ownsCurrentMedia()
             override fun isPaused(): Boolean = if (useNativePause) originalHost.isPaused() else paused
             override fun isPausedForGesture(): Boolean =
                 if (useNativePause) originalHost.isPausedForGesture() else paused

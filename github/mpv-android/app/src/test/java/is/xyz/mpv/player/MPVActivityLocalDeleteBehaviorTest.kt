@@ -352,6 +352,7 @@ class MPVActivityLocalDeleteBehaviorTest {
             f.dao.insertEntered = CountDownLatch(1)
             f.dao.insertRelease = CountDownLatch(1)
             try {
+                f.awaitHistoryLookup()
                 f.h.call("flushHistoryCheckpoint")
                 f.await { f.dao.insertEntered!!.count == 0L }
                 f.confirm(file.absolutePath)
@@ -410,10 +411,12 @@ class MPVActivityLocalDeleteBehaviorTest {
             f.dao.insertEntered = CountDownLatch(1)
             f.dao.insertRelease = CountDownLatch(1)
             try {
+                f.awaitHistoryLookup()
                 f.h.call("flushHistoryCheckpoint")
                 f.await { f.dao.insertEntered!!.count == 0L }
                 f.current(b.absolutePath)
                 f.position(34000L)
+                f.awaitHistoryLookup()
                 f.h.call("flushHistoryCheckpoint")
             } finally { f.dao.insertRelease!!.countDown() }
             f.joinHistory()
@@ -467,13 +470,16 @@ class MPVActivityLocalDeleteBehaviorTest {
             check(requests.submit(request, replacing = false) { entryId } ==
                 PlaybackRequestLifecycle.Submission.ACCEPTED)
             check(requests.admit(checkNotNull(requests.start(entryId))))
+            h.set("playerReady", true)
             h.set("currentFilepath", uri)
             LocalDeleteMpvShadow.playlist = listOf(uri)
+            LocalDeleteMpvShadow.currentEntryId = entryId
             LocalDeleteMpvShadow.activePath = uri
             h.call("beginHistorySession", uri)
         }
 
         fun position(value: Long) {
+            LocalDeleteMpvShadow.position = value / 1_000.0
             val cache = h.value<Utils.PlaybackStateCache>("psc")
             cache.javaClass.getDeclaredField("position").apply { isAccessible = true }.set(cache, value)
         }
@@ -513,7 +519,11 @@ class MPVActivityLocalDeleteBehaviorTest {
             dialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick()
         }
 
-        fun writeCheckpoint() { h.call("flushHistoryCheckpoint"); joinHistory() }
+        fun awaitHistoryLookup() {
+            runBlocking { h.value<Job?>("historyQueryJob")?.join() }
+            pump()
+        }
+        fun writeCheckpoint() { awaitHistoryLookup(); h.call("flushHistoryCheckpoint"); joinHistory() }
         fun joinHistory() { runBlocking { h.value<Job?>("historyWriteJob")?.join() }; pump() }
         fun pump() {
             h.executor.runAll()
@@ -590,14 +600,16 @@ class LocalDeleteMpvShadow {
         else -> 0
     }
     @Implementation fun getPropertyDouble(property: String): Double? = when (property) {
-        "time-pos" -> 12.0
+        "time-pos", "time-pos/full" -> position
         "duration" -> 120.0
         "speed" -> 1.0
         else -> 0.0
     }
-    @Implementation fun getPropertyString(property: String): String? =
-        Regex("playlist/(\\d+)/filename").matchEntire(property)?.groupValues?.get(1)
+    @Implementation fun getPropertyString(property: String): String? {
+        if (property == "playlist/$playlistPosition/id") return currentEntryId.toString()
+        return Regex("playlist/(\\d+)/filename").matchEntire(property)?.groupValues?.get(1)
             ?.toInt()?.let { playlist.getOrNull(it) }
+    }
     @Implementation fun setPropertyString(property: String, value: String) {
         if (property == "playlist-start") playlistPosition = value.toInt()
         if (property == "idle" && value == "yes") {
@@ -626,6 +638,8 @@ class LocalDeleteMpvShadow {
         private val entryIds = AtomicInteger(1000)
         var playlist = emptyList<String>()
         var playlistPosition = 0
+        var currentEntryId = 0L
+        var position = 12.0
         var prepareEntered: CountDownLatch? = null
         var prepareRelease: CountDownLatch? = null
         var paused = false
@@ -636,6 +650,7 @@ class LocalDeleteMpvShadow {
         val commands = Collections.synchronizedList(mutableListOf<List<String>>())
         fun reset() {
             playlist = emptyList(); playlistPosition = 0; paused = false; failPrepare = false
+            currentEntryId = 0L; position = 12.0
             prepareFailureCount.set(0); prepareFailureThread = null
             activePath = null; prepareEntered = null; prepareRelease = null; commands.clear()
         }

@@ -7,6 +7,8 @@ import `is`.xyz.mpv.MPVActivity
 import `is`.xyz.mpv.MPVView
 import `is`.xyz.mpv.R
 import `is`.xyz.mpv.databinding.PlayerBinding
+import `is`.xyz.mpv.player.HomeLaunchMpvShadow
+import `is`.xyz.mpv.player.PlaybackRequestLifecycle
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,9 +16,10 @@ import org.mockito.Mockito
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], shadows = [HomeLaunchMpvShadow::class])
 class ReviewMediaSessionSeekTest {
     private inline fun withMediaSession(body: (ReviewStageAcceptanceTest.Harness, MediaSessionCompat.Callback, MPVView) -> Unit) {
         val h=ReviewStageAcceptanceTest.Harness(ReviewStageAcceptanceTest.Host(false,120.0))
@@ -27,6 +30,12 @@ class ReviewMediaSessionSeekTest {
         PlayerBinding::class.java.getDeclaredField("player").apply{isAccessible=true}.set(binding,player)
         MPVActivity::class.java.getDeclaredField("binding").apply{isAccessible=true}.set(activity,binding)
         MPVActivity::class.java.getDeclaredField("timelineController").apply{isAccessible=true}.set(activity,h.c)
+        HomeLaunchMpvShadow.reset()
+        val playback = ReflectionHelpers.getField<PlaybackRequestLifecycle>(activity, "playbackRequests")
+        val request = PlaybackRequestLifecycle.Request(null, null)
+        assertTrue(playback.select(request))
+        assertEquals(PlaybackRequestLifecycle.Submission.ACCEPTED, playback.submit(request, false) { 1L })
+        assertTrue(playback.admit(checkNotNull(playback.start(1L))))
         val media=MPVActivity::class.java.getDeclaredField("mediaSessionCallback").apply{isAccessible=true}.get(activity) as MediaSessionCompat.Callback
         try{body(h,media,player)}finally{h.c.release();h.settle()}
     }

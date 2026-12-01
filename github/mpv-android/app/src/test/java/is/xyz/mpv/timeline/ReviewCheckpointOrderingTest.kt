@@ -2,6 +2,7 @@ package `is`.xyz.mpv.timeline
 
 import android.content.Intent
 import android.net.Uri
+import android.view.KeyEvent
 import `is`.xyz.mpv.MPVLib.MpvEvent
 import `is`.xyz.mpv.data.RecentPlaybackRecorder
 import `is`.xyz.mpv.data.dao.RecentDao
@@ -137,6 +138,10 @@ class ReviewCheckpointOrderingTest {
         try {
             useRecords(records)
             h.call("beginHistorySession",path);joinJob("historyQueryJob")
+            h.activity.eventPlaybackEntry(1, MpvEvent.MPV_EVENT_FILE_LOADED)
+            drain()
+            media.onSeekTo(12_000)
+            drain()
             HomeLaunchMpvShadow.queue.addAll(listOf("left","center","right"))
             HomeLaunchMpvShadow.playingIndex=1
             if(firstNext) media.onSkipToNext() else media.onSkipToPrevious()
@@ -154,4 +159,32 @@ class ReviewCheckpointOrderingTest {
     @Test fun olderPreviousCannotUndoLaterNextWhileAckIsPending()=oppositeSkips(false,false)
     @Test fun acknowledgedPreviousCancelsDelayedNext()=oppositeSkips(true,true)
     @Test fun acknowledgedNextCancelsDelayedPrevious()=oppositeSkips(false,true)
+
+    @Test fun hardwareNavigationWaitsForCheckpointInBothDirections() {
+        for ((key, index) in listOf(KeyEvent.KEYCODE_MEDIA_PREVIOUS to 0, KeyEvent.KEYCODE_MEDIA_NEXT to 2)) {
+            fixture.screen(paused = true, synchronousThumbnails = true) {
+                val records = Records(blockWrite = true)
+                try {
+                    useRecords(records)
+                    startEntry()
+                    joinJob("historyQueryJob")
+                    h.activity.eventPlaybackEntry(2L, MpvEvent.MPV_EVENT_FILE_LOADED)
+                    drain()
+                    media.onSeekTo(12_000)
+                    drain()
+                    HomeLaunchMpvShadow.queue.addAll(listOf("left", "center", "right"))
+                    HomeLaunchMpvShadow.playingIndex = 1
+                    assertTrue(h.activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key)))
+                    assertTrue(records.writeStarted.await(3, TimeUnit.SECONDS))
+                    assertEquals(1, HomeLaunchMpvShadow.playingIndex)
+                    records.releaseWrite.complete(Unit)
+                    joinJob("historyWriteJob")
+                    assertEquals(index, HomeLaunchMpvShadow.playingIndex)
+                    assertTrue(listOf("playlist-play-index", index.toString()) in events())
+                } finally {
+                    records.releaseWrite.complete(Unit)
+                }
+            }
+        }
+    }
 }

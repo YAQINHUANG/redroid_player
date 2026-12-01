@@ -5,7 +5,11 @@ import kotlin.math.abs
 sealed interface TimelineSeekAction {
     data class Fast(val timeSec: Double) : TimelineSeekAction
 
-    data class Exact(val timeSec: Double, val restorePlayback: Boolean) : TimelineSeekAction
+    data class Exact(
+        val timeSec: Double,
+        val restorePlayback: Boolean,
+        val cancelled: Boolean = false,
+    ) : TimelineSeekAction
 }
 
 class TimelineSeekCoordinator(
@@ -89,7 +93,7 @@ class TimelineSeekCoordinator(
             }
             Phase.CANCELLING -> {
                 phase = Phase.AWAITING_EXACT
-                TimelineSeekAction.Exact(startTarget, restorePlayback = true)
+                TimelineSeekAction.Exact(startTarget, restorePlayback = true, cancelled = true)
             }
             Phase.AWAITING_EXACT, Phase.IDLE -> null
         }
@@ -131,7 +135,7 @@ class TimelineSeekCoordinator(
             null
         } else {
             phase = Phase.AWAITING_EXACT
-            TimelineSeekAction.Exact(startTarget, restorePlayback = true)
+            TimelineSeekAction.Exact(startTarget, restorePlayback = true, cancelled = true)
         }
     }
 

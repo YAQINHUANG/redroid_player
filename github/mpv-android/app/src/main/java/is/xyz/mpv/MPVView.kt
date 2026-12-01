@@ -329,6 +329,11 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         MPVLib.setPropertyDouble("file-local-options/speed", speed)
     }
 
+    internal fun restorePlaybackSpeedForNewFile(speed: Double) {
+        appliedDecoderSkipFrame = null
+        playbackSpeed = speed
+    }
+
     private fun applyPlaybackTimingPolicy(requestedSpeed: Double, fileLocal: Boolean = false) {
             val selectedAudio = MPVLib.getPropertyBoolean("current-tracks/audio/selected")
             val aid = MPVLib.getPropertyInt("aid")

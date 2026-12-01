@@ -56,6 +56,7 @@ class TimelineController(
     private var cacheFillActive: Boolean = false
     interface Host {
         fun context(): android.content.Context
+        fun ownsCurrentMedia(): Boolean = true
         fun isPaused(): Boolean
         fun isPausedForGesture(): Boolean = isPaused()
         fun onDensityGestureRequested() {}
@@ -72,6 +73,7 @@ class TimelineController(
         fun miniStrip(): TimelineStripView?
         fun detailStrip(): TimelineStripView?
         fun onTimelineSeekCommitted(t: Double)
+        fun onUserTimelineSeekApplied() {}
         fun gestureLock(): TimelineGestureLock
         fun setUserOperatingTimeline(active: Boolean)
         fun setDetailHud(text: String)
@@ -106,6 +108,7 @@ class TimelineController(
         val mediaGeneration: Long,
         val commandGeneration: Long,
         val gestureEpoch: Long,
+        val cancelled: Boolean,
     ) {
         var phase = ExactSeekPhase.AWAITING_REPLY
     }
@@ -468,7 +471,7 @@ class TimelineController(
                 false
             } else {
                 if (strip.model !== model) strip.bindModel(model)
-                if (currentPosition == null) model.playheadT = target
+                model.playheadT = target
                 true
             }
         })
@@ -493,7 +496,7 @@ class TimelineController(
 
     private fun beginScrub(pressedTarget: Double? = null): Boolean {
         if (!enabled || !presentationActive || mediaAccessSuspended ||
-            !densityMediaQuiesced || densityGestureActive
+            !densityMediaQuiesced || densityGestureActive || !host.ownsCurrentMedia()
         ) return false
         if (!coordinator.canBegin && !exactInFlight) return false
         if (!gestureLock.tryAcquire(GestureLockOwner.TIMELINE) &&
@@ -712,7 +715,7 @@ class TimelineController(
             block = {
                 if (mediaAccessSuspended || generation != previewSeekGeneration ||
                     mediaGeneration != mediaAccessGeneration.get() ||
-                    densityGestureActive
+                    densityGestureActive || !host.ownsCurrentMedia()
                 ) {
                     main.post { completePreviewSeek("stale", generation) }
                     return@executeForMediaAndGestureGeneration
@@ -989,7 +992,7 @@ class TimelineController(
         val seek = action.copy(timeSec = clampSeekTime(action.timeSec))
         val request = ExactSeekRequest(
             nextExactReplyId.incrementAndGet(), mediaAccessGeneration.get(),
-            commandMediaGeneration, MpvCommandGate.currentGestureEpoch(),
+            commandMediaGeneration, MpvCommandGate.currentGestureEpoch(), seek.cancelled,
         )
         exactSeek = request
         model.playheadT = seek.timeSec
@@ -1002,6 +1005,10 @@ class TimelineController(
             request.gestureEpoch,
             block = {
                 if (!isCurrentExactSeek(request)) return@executeForMediaAndGestureGeneration
+                if (!host.ownsCurrentMedia()) {
+                    main.post { if (exactSeek === request) abandonScrub() }
+                    return@executeForMediaAndGestureGeneration
+                }
                 val result = runCatching { exactSeekExecutor(buildSeekCommand(seek), request.replyId) }
                 if (result.getOrDefault(-1) < 0) {
                     main.post { finishExactSeek(request, R.string.timeline_seek_failed) }
@@ -1046,6 +1053,7 @@ class TimelineController(
             playheadAnchorT = landedPosition
             playheadAnchorElapsedMs = playheadClock()
             host.onTimelineSeekCommitted(landedPosition)
+            if (!request.cancelled) host.onUserTimelineSeekApplied()
         } else if (errorMessage != null) {
             model.playheadT = host.timePosSec()
             runCatching { Toast.makeText(host.context(), errorMessage, Toast.LENGTH_SHORT).show() }
@@ -1492,7 +1500,7 @@ class TimelineController(
                 if (released || mediaAccessSuspended ||
                     !isThumbnailIdentityCurrent(identity) || gen != pausedFillSession.generation ||
                     mediaGeneration != mediaAccessGeneration.get() ||
-                    densityGestureActive
+                    densityGestureActive || !host.ownsCurrentMedia()
                 ) return@executeForMediaAndGestureGeneration
                 try {
                     commandExecutor(arrayOf("seek", "$tSec", "absolute+exact"))

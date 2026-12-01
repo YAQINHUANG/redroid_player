@@ -25,6 +25,8 @@ class ReviewNativeCommandWindowTest {
             val oldIndex=if (previous && accepted) 1 else 0
             HomeLaunchMpvShadow.playingIndex=oldIndex
             val newIndex=if(!accepted) oldIndex else 1-oldIndex
+            HomeLaunchMpvShadow.playlistEntryIds[oldIndex] = 1L
+            if (accepted) HomeLaunchMpvShadow.playlistEntryIds[newIndex] = 2L
             val request=files.selected()!!
             assertEquals(PlaybackRequestLifecycle.Submission.ACCEPTED,files.submit(request,false){2L})
             val down=SystemClock.uptimeMillis()

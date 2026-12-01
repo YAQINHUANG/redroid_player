@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.preference.PreferenceManager
 import android.support.v4.media.session.MediaSessionCompat
@@ -31,6 +32,34 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], instrumentedPackages = ["is.xyz.mpv.home"],
     shadows = [HomeLaunchMpvShadow::class, HomeLaunchActivityShadow::class])
 class ReviewInputTransitionTest {
+    @Test fun deletingMediaBlocksRemoteAndTimelineInput() = screen(paused = true, realVideo = true) {
+        busy {
+            swipeStart(false)
+            swipeMove(48f)
+            swipeEnd()
+            beginBar(75)
+            endBar()
+            h.set("deleteBusy", true)
+            h.call("setDeleteBusy", true)
+            c.quiesceMediaAccess()
+            media.onSeekTo(90_000)
+            media.onPlay()
+            media.onSkipToNext()
+            assertTrue(h.activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PREVIOUS)))
+            val down = SystemClock.uptimeMillis()
+            val press = MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 100f, 30f, 0)
+            try {
+                assertFalse(h.binding.timelineDetailStrip.onTouchEvent(press))
+            } finally {
+                press.recycle()
+            }
+        }
+        positionIs(12.0)
+        pausedIs(true)
+        assertTrue(events().none { it.first().startsWith("playlist-") })
+        assertTrue(HomeLaunchMpvShadow.exactSeeks.isEmpty())
+    }
+
     internal class Screen(val h: PlayerControlHarness, val c: TimelineController) {
         val media = h.value<MediaSessionCompat.Callback>("mediaSessionCallback")
         val cache = h.value<Utils.PlaybackStateCache>("psc")
@@ -108,6 +137,7 @@ class ReviewInputTransitionTest {
             val req = PlaybackRequestLifecycle.Request(Intent(Intent.ACTION_VIEW), null)
             assertTrue(files.select(req))
             assertEquals(PlaybackRequestLifecycle.Submission.ACCEPTED, files.submit(req, replacing) { entry })
+            HomeLaunchMpvShadow.currentEntryId = entry
         }
         fun switchFile(entry: Long = 2L, pos: Double = 5.0) {
             request(entry, true)

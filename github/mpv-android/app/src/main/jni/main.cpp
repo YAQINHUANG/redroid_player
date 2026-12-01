@@ -752,16 +752,28 @@ static bool command_arguments(JNIEnv *env, jobjectArray jarray,
     return true;
 }
 
-jni_func(void, command, jobjectArray jarray) {
-    CHECK_MPV_INIT();
-
+static int run_mpv_command(JNIEnv *env, jobjectArray jarray) {
+    if (!g_mpv)
+        return MPV_ERROR_UNINITIALIZED;
+    if (!jarray)
+        return MPV_ERROR_INVALID_PARAMETER;
     const char *arguments[128] = {0};
     int len = env->GetArrayLength(jarray);
-    if (len >= ARRAYLEN(arguments))
-        die("too many command arguments");
+    if (len <= 0 || len >= ARRAYLEN(arguments))
+        return MPV_ERROR_INVALID_PARAMETER;
     std::vector<std::string> storage(static_cast<size_t>(len));
-    if (command_arguments(env, jarray, storage, arguments))
-        mpv_command(g_mpv, arguments);
+    if (!command_arguments(env, jarray, storage, arguments))
+        return MPV_ERROR_INVALID_PARAMETER;
+    return mpv_command(g_mpv, arguments);
+}
+
+jni_func(void, command, jobjectArray jarray) {
+    CHECK_MPV_INIT();
+    run_mpv_command(env, jarray);
+}
+
+jni_func(jint, commandWithStatus, jobjectArray jarray) {
+    return run_mpv_command(env, jarray);
 }
 
 jni_func(jint, commandAsync, jobjectArray jarray, jlong reply_id) {

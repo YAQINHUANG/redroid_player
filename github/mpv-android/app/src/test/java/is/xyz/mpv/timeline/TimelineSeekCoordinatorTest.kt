@@ -52,7 +52,7 @@ class TimelineSeekCoordinatorTest {
         assertNull(coordinator.cancel())
         // fast seek 完成：输出唯一的 Exact(起点, 恢复播放)
         assertEquals(
-            TimelineSeekAction.Exact(10.0, restorePlayback = true),
+            TimelineSeekAction.Exact(10.0, restorePlayback = true, cancelled = true),
             coordinator.onFastSeekFinished()
         )
     }
