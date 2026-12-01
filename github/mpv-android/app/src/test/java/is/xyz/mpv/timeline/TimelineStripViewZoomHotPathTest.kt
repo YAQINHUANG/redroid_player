@@ -267,7 +267,7 @@ class TimelineStripViewZoomHotPathTest {
             allowPinch = true
             miniMode = false
             listener = object : TimelineStripView.Listener {
-                override fun onScrubStart() {}
+                override fun captureScrubStart(): () -> Boolean = { true }
                 override fun onScrubMove(t: Double) {}
                 override fun onScrubEnd(t: Double) {}
                 override fun onScrubCancel() {}
@@ -476,8 +476,9 @@ class TimelineStripViewZoomHotPathTest {
             allowPinch = true
             miniMode = false
             listener = object : TimelineStripView.Listener {
-                override fun onScrubStart() {
+                override fun captureScrubStart(): () -> Boolean = {
                     scrubStarts++
+                    true
                 }
 
                 override fun onScrubMove(t: Double) {}

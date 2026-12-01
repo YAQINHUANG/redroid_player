@@ -287,7 +287,7 @@ class TimelineController(
 
     fun attachStripListeners() {
         val listener = object : TimelineStripView.Listener {
-            override fun onScrubStart() = beginScrub()
+            override fun captureScrubStart() = this@TimelineController.captureScrubStart()
             override fun onScrubMove(t: Double) = moveScrub(t)
             override fun onScrubEnd(t: Double) = endScrub(t)
             override fun onScrubCancel() = cancelScrub()
@@ -424,12 +424,27 @@ class TimelineController(
         if (text.isNotEmpty()) host.setDetailHud(text)
     }
 
-    private fun beginScrub() {
-        if (!enabled || !presentationActive || mediaAccessSuspended || !densityMediaQuiesced || densityGestureActive) return
-        if (!coordinator.canBegin && !exactInFlight) return
+    private fun captureScrubStart(): () -> Boolean {
+        val mediaGeneration = mediaAccessGeneration.get()
+        val commandGeneration = commandMediaGeneration
+        val gestureEpoch = MpvCommandGate.currentGestureEpoch()
+        val target = coordinator.cancellationAnchor(pausedFillSession.frozenPlayheadT ?: host.timePosSec())
+        return {
+            mediaGeneration == mediaAccessGeneration.get() &&
+                commandGeneration == MpvCommandGate.currentMediaGeneration() &&
+                gestureEpoch == MpvCommandGate.currentGestureEpoch() &&
+                beginScrub(pressedTarget = target)
+        }
+    }
+
+    private fun beginScrub(pressedTarget: Double? = null): Boolean {
+        if (!enabled || !presentationActive || mediaAccessSuspended ||
+            !densityMediaQuiesced || densityGestureActive
+        ) return false
+        if (!coordinator.canBegin && !exactInFlight) return false
         if (!gestureLock.tryAcquire(GestureLockOwner.TIMELINE) &&
             gestureLock.owner != GestureLockOwner.TIMELINE
-        ) return
+        ) return false
         val wasPlaying = snapshot?.wasPlaying ?: !host.isPaused()
         if (exactInFlight) {
             clearExactSeek()
@@ -445,13 +460,14 @@ class TimelineController(
             wasPlaying = wasPlaying,
             wasMuted = host.isMuted(),
             speed = host.playbackSpeed(),
-            timePosSec = fillAnchor ?: host.timePosSec()
+            timePosSec = pressedTarget ?: fillAnchor ?: host.timePosSec()
         )
         snapshot = snap
         if (snap.wasPlaying) {
             host.setPaused(true)
         }
-        coordinator.begin(snap.timePosSec)
+        coordinator.begin(snap.timePosSec, pressedTarget)
+        return true
     }
 
     private fun beginDensityGesture() {

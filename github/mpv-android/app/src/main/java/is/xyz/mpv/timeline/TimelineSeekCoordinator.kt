@@ -32,11 +32,13 @@ class TimelineSeekCoordinator(
     internal val previewSuspendedForTest: Boolean
         get() = previewSuspended
 
-    fun begin(startTimeSec: Double) {
+    fun cancellationAnchor(position: Double): Double = finalTarget ?: position
+
+    fun begin(startTimeSec: Double, pressedTarget: Double? = null) {
         if (!canBegin) return
         phase = Phase.SCRUBBING
         // Cancellation restores the last released target even while the player position lags.
-        startTarget = finalTarget ?: startTimeSec
+        startTarget = pressedTarget ?: cancellationAnchor(startTimeSec)
         pendingFastTarget = null
         finalTarget = null
         // A new gesture replaces the pending exact target. Let the outstanding preview
