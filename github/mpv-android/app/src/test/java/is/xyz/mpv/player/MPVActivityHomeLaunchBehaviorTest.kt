@@ -70,6 +70,7 @@ class MPVActivityHomeLaunchBehaviorTest {
             player.enableNativeControls()
             player.startReplacementForControls()
             HomeLaunchMpvShadow.position = 5.0
+            HomeLaunchMpvShadow.duration = null
             HomeLaunchMpvShadow.trackSeekPosition = true
             val bar = player.h.binding.playbackSeekbar
             bar.max = 240
@@ -94,6 +95,21 @@ class MPVActivityHomeLaunchBehaviorTest {
 
             assertEquals(12.0, HomeLaunchMpvShadow.position, 0.0)
             assertTrue(player.recordedPlaybackCommands().isEmpty())
+        }
+    }
+
+    @Test fun seekBarOnReplacementUsesNativeDurationBeforeTheNotification() {
+        PlayerFixture().use { player ->
+            player.enableNativeControls()
+            player.startReplacementForControls()
+            HomeLaunchMpvShadow.position = 5.0
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            assertEquals(0L, player.h.value<Utils.PlaybackStateCache>("psc").duration)
+
+            player.dragSeekBar(MotionEvent.ACTION_UP)
+            player.drainPlaybackCommands()
+
+            assertTrue(HomeLaunchMpvShadow.position in 80.0..120.0)
         }
     }
 
@@ -153,6 +169,46 @@ class MPVActivityHomeLaunchBehaviorTest {
 
     @Test fun smoothSwipeStartsAtTheLivePositionBeforeThePositionNotification() =
         assertSwipeStartsAtLivePosition(smooth = true)
+
+    @Test fun swipeOnReplacementUsesNativeDurationBeforeTheNotification() {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            player.h.set("playerReady", true)
+            player.startReplacementForControls()
+            HomeLaunchMpvShadow.position = 5.0
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            assertEquals(0L, player.h.value<Utils.PlaybackStateCache>("psc").duration)
+
+            player.beginVideoSwipe(smooth = false)
+            player.moveVideoSwipe(10f)
+            player.finishVideoSwipe()
+            player.drainPlaybackCommands()
+
+            assertEquals(15.0, HomeLaunchMpvShadow.position, 0.0)
+        }
+    }
+
+    @Test fun heldSwipeCanRecoverWhenTheFirstNativePositionBecomesAvailable() {
+        PlayerFixture().use { player ->
+            player.h.gate.onResume()
+            player.startReplacementForControls()
+            HomeLaunchMpvShadow.position = Double.NaN
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            MPVLib.eventProperty("duration/full", 120.0)
+            player.drainPlaybackCommands()
+            player.beginVideoSwipe(smooth = false)
+            player.moveVideoSwipe(15f)
+            player.drainPlaybackCommands()
+            assertTrue(player.recordedPlaybackCommands().isEmpty())
+
+            HomeLaunchMpvShadow.position = 5.0
+            player.moveVideoSwipe(30f)
+            player.finishVideoSwipe()
+            player.drainPlaybackCommands()
+
+            assertEquals(35.0, HomeLaunchMpvShadow.position, 0.0)
+        }
+    }
 
     private fun assertSwipeStartsAtLivePosition(smooth: Boolean) {
         PlayerFixture().use { player ->
@@ -2043,7 +2099,7 @@ class HomeLaunchMpvShadow {
     }
     @Implementation fun getPropertyDouble(property: String): Double? = when (property) {
         "time-pos", "time-pos/full" -> position
-        "duration" -> 120.0
+        "duration" -> duration
         "speed" -> 1.0
         else -> 0.0
     }
@@ -2056,6 +2112,7 @@ class HomeLaunchMpvShadow {
         var playingIndex = 0
         var paused = false
         var position = 12.0
+        var duration: Double? = 120.0
         var currentPath: String? = null
         var trackSeekPosition = false
         var rejectNextLoad = false
@@ -2067,6 +2124,7 @@ class HomeLaunchMpvShadow {
             playingIndex = 0
             paused = false
             position = 12.0
+            duration = 120.0
             currentPath = null
             trackSeekPosition = false
             rejectNextLoad = false
