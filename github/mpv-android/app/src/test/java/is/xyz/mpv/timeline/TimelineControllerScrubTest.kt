@@ -310,6 +310,119 @@ class TimelineControllerScrubTest {
     }
 
     @Test
+    fun latePreviewRestartAfterExactReplyDoesNotCommitAtThePreviewPosition() {
+        val host = AppHost(paused = false)
+        val previews = mutableListOf<Double>()
+        val exact = mutableListOf<Long>()
+        val controller = TimelineController(
+            host = host,
+            commandExecutor = { command -> previews += command[1].toDouble() },
+            exactSeekExecutor = { _, replyId -> exact += replyId; 0 },
+        )
+        try {
+            controller.beginScrubForTest()
+            controller.moveScrubForTest(35.0)
+            controller.endScrubForTest(70.0)
+            drainMpvCommandGate()
+            assertEquals(listOf(35.0), previews)
+            assertTrue(exact.isEmpty())
+
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(TimelineController.PREVIEW_SEEK_TIMEOUT_MS))
+            drainMpvCommandGate()
+            assertExactSeekWaitsForTarget(controller, host, exact.single(), oldPosition = 35.0)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun latePausedFillRestartAfterExactReplyDoesNotCommitAtTheFillPosition() {
+        val host = AppHost(paused = true)
+        val fillSeeks = mutableListOf<Double>()
+        val exact = mutableListOf<Long>()
+        val controller = TimelineController(
+            host = host,
+            frameSource = CountingFrameSource(),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { fillSeeks += it },
+            exactSeekExecutor = { _, replyId -> exact += replyId; 0 },
+        )
+        val useMainSeekFill = TimelineController.useMainSeekFill
+        TimelineController.useMainSeekFill = true
+        try {
+            controller.onDurationOrViewport(120.0, 800f)
+            controller.onPlaybackTime(host.position)
+            shadowOf(Looper.getMainLooper()).idle()
+            controller.maybeSchedulePausedAdjacentFillForTest()
+            assertTrue(controller.pausedFillActiveForTest)
+            val fillPosition = fillSeeks.single()
+
+            controller.beginScrubForTest()
+            assertFalse(controller.pausedFillActiveForTest)
+            controller.endScrubForTest(70.0)
+            drainMpvCommandGate()
+            assertExactSeekWaitsForTarget(
+                controller, host, exact.single(), oldPosition = fillPosition, remainsPaused = true,
+            )
+        } finally {
+            controller.release()
+            TimelineController.useMainSeekFill = useMainSeekFill
+        }
+    }
+
+    @Test
+    fun supersededExactRestartAfterNewReplyDoesNotCommitAtTheOldTarget() {
+        val host = AppHost(paused = false)
+        val exact = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(host = host, exactSeekExecutor = { command, replyId ->
+            exact += command[1].toDouble() to replyId
+            0
+        })
+        try {
+            controller.beginScrubForTest()
+            controller.endScrubForTest(35.0)
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(exact.single().second, 0)
+
+            controller.beginScrubForTest()
+            controller.endScrubForTest(70.0)
+            drainMpvCommandGate()
+            assertEquals(listOf(35.0, 70.0), exact.map { it.first })
+            assertExactSeekWaitsForTarget(controller, host, exact.last().second, oldPosition = 35.0)
+        } finally {
+            controller.release()
+        }
+    }
+
+    private fun assertExactSeekWaitsForTarget(
+        controller: TimelineController,
+        host: AppHost,
+        replyId: Long,
+        oldPosition: Double,
+        remainsPaused: Boolean = false,
+    ) {
+        host.position = oldPosition
+        controller.onMpvCommandReply(replyId, 0)
+        controller.onMpvPlaybackRestart()
+        drainMpvCommandGate()
+        val main = shadowOf(Looper.getMainLooper())
+        main.idle()
+        assertTrue("An earlier seek restart must leave the exact seek pending", controller.isScrubbingForTest)
+        assertTrue(host.isPaused())
+        assertTrue(host.committedSeeks.isEmpty())
+        assertNull(ShadowToast.getLatestToast())
+
+        host.position = 70.0
+        controller.onMpvPlaybackRestart()
+        drainMpvCommandGate()
+        main.idle()
+        assertFalse(controller.isScrubbingForTest)
+        assertEquals(listOf(70.0), host.committedSeeks)
+        assertEquals(remainsPaused, host.isPaused())
+        assertNull(ShadowToast.getLatestToast())
+    }
+
+    @Test
     fun consecutiveTouchDragsCommitTheSecondTargetWhenTheFirstPreviewIsLate() =
         assertConsecutiveTouchDrags(firstPreviewIsLate = true)
 
@@ -526,6 +639,7 @@ class TimelineControllerScrubTest {
             drainMpvCommandGate()
             main.idle()
             assertEquals(pausesPresentation, host.isPaused())
+            if (pausesPresentation) assertTrue(controller.canFillThumbnailsForTest())
             assertNull(ShadowToast.getLatestToast())
         } finally {
             unblock.countDown()
