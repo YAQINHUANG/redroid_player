@@ -18,7 +18,7 @@
 - `192.168.192.159:5555` 只读。设备验证只在 5556 进行。得到用户同意后，安装只用 `adb install -r`，禁止卸载、清数据或改既有 SMB 配置。
 - 禁止删除或改写用户媒体。需要写入的测试使用专用隔离目录。手势体验由用户实际操作确认。
 - 禁止修改 libmpv、libsmb2 和 mpvKt 的第三方源码仓。日常出包以预编译组件构建应用和 `libplayer.so`。
-- 5556 keystore 由隔离的签名任务持有。凭证、keystore、用户媒体和 SMB 配置禁止进入 Git 或组件归档。
+- 凭证、keystore、用户媒体和 SMB 配置禁止进入 Git 或组件归档。
 
 ## 测试和出包
 
@@ -38,8 +38,7 @@ python3 buildscripts/include/stage01-package.py --role Candidate --jobs 4 \
 ```
 
 打包脚本生成 x86_64 split 和 universal APK。`Candidate` 使用本机临时签名。
-CI 使用 `UnsignedCandidate` 构建 Debug 变体，上传以提交 SHA 命名的未签名 x86_64 split。
-5556 签名只在隔离任务内执行，签名前核对构建运行、提交和工件摘要。[签名流程](scripts/ci-signing/README.md)
+CI 构建 Debug 变体并签名 x86_64 split，上传以提交 SHA 命名的签名 APK 工件。
 
 ## 更新底层组件
 
@@ -61,7 +60,10 @@ gh release create "$tag" "$archive" --repo YAQINHUANG/redroid_player \
 现有标签或附件先核对内容，禁止覆盖。发布后，将标签和整个附件的 SHA-256 登记到 `scripts/native-deps.lock`。
 在空的阶段分支检出中运行 `scripts/fetch-native-deps.sh "$tag"`，验证归档摘要和包内清单后解包。
 
-### 核对 5556 签名
+### 5556 签名
+
+同仓 PR 及推送到 `main` 的 CI 用仓库 Secret `REDROID_DEBUG_KEYSTORE_B64` 签名并校验证书指纹。
+keystore 不得入库。Secret 缺失时，由持有原 keystore 的本机核验后重新写入。
 
 将 `REDROID_INSTALLED_APK` 指向从 5556 只读拉取的 `is.xyz.mpv` 的 `base.apk`，或有记录确认已安装于 5556 的同一 APK。
 只读获取路径使用 `adb -s "$REDROID_5556_SERIAL" shell pm path is.xyz.mpv`，并用同一序列号 `adb pull`。设备端口为 5556。
@@ -78,7 +80,6 @@ if [[ ! $installed_cert_sha256 =~ ^[0-9a-fA-F]{64}$ || \
   echo '原 Debug keystore 与 5556 安装包的签名不匹配' >&2
   exit 1
 fi
-printf '%s\n' "$keystore_cert_sha256"
+test "$keystore_cert_sha256" = 09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347
+base64 -w0 "$REDROID_DEBUG_KEYSTORE" | gh secret set REDROID_DEBUG_KEYSTORE_B64 --repo YAQINHUANG/redroid_player
 ```
-
-在隔离的签名环境中配置已核对的 keystore 和证书指纹。产品仓库的仓库级 Secret 不得保存 5556 私钥。
