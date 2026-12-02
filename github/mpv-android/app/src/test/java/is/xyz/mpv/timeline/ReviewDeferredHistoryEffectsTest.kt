@@ -2,6 +2,8 @@ package `is`.xyz.mpv.timeline
 
 import android.content.Intent
 import android.net.Uri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleRegistry
 import `is`.xyz.mpv.MPVActivity
 import `is`.xyz.mpv.MPVLib.MpvEvent
 import `is`.xyz.mpv.data.RecentPlaybackRecorder
@@ -51,6 +53,9 @@ class ReviewDeferredHistoryEffectsTest {
             ).performRestore(null)
             ReflectionHelpers.getField<androidx.fragment.app.FragmentController>(h.activity, "mFragments")
                 .attachHost(null)
+            (h.activity.lifecycle as LifecycleRegistry).handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+            ReflectionHelpers.getField<LifecycleRegistry>(h.activity, "mFragmentLifecycleRegistry")
+                .handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
             h.call("onDestroy")
         } finally {
             release.complete(Unit)
