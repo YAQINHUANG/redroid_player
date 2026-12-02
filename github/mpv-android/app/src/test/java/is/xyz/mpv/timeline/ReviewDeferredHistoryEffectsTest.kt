@@ -46,6 +46,11 @@ class ReviewDeferredHistoryEffectsTest {
         val write = h.value<Job>("historyWriteJob")
         try {
             assertTrue(entered.await(3, TimeUnit.SECONDS))
+            ReflectionHelpers.getField<androidx.savedstate.SavedStateRegistryController>(
+                h.activity, "mSavedStateRegistryController",
+            ).performRestore(null)
+            ReflectionHelpers.getField<androidx.fragment.app.FragmentController>(h.activity, "mFragments")
+                .attachHost(null)
             h.call("onDestroy")
         } finally {
             release.complete(Unit)
