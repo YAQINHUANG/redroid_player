@@ -4,6 +4,7 @@ name: ci
 # and write to the runner; nothing touches devices, NAS shares or user media.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main]
   workflow_dispatch:
@@ -42,6 +43,7 @@ jobs:
         with:
           name: native-host-log
           path: native-host.log
+          retention-days: 3
           if-no-files-found: ignore
 
   jvm-unit:
@@ -72,10 +74,15 @@ jobs:
           path: |
             github/mpv-android/app/build/reports/tests/
             github/mpv-android/app/build/test-results/
+          retention-days: 3
           if-no-files-found: ignore
 
   apk:
     name: APK (x86_64)
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'pull_request' && github.event.pull_request.draft == false) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -172,42 +179,7 @@ jobs:
           name: redroid-player-x86_64-signed-${{ env.BUILD_SHA }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/redroid-apk/
           compression-level: 0
-          if-no-files-found: error
-      - name: Prepare APK parts for the device test workspace
-        id: apk_parts
-        if: ${{ steps.sign.outcome == 'success' && github.event_name == 'pull_request' }}
-        run: |
-          apk_dir="$RUNNER_TEMP/redroid-apk"
-          apk="$apk_dir/redroid-player-x86_64.apk"
-          size=$(stat -c %s "$apk")
-          # Leave room for the ZIP wrapper within the workspace's 32 MiB transfer limit.
-          part_limit=$((31 * 1024 * 1024))
-          if (( size > part_limit && size <= 2 * part_limit )); then
-            parts="$RUNNER_TEMP/redroid-apk-parts"
-            mkdir -p "$parts"
-            split -n 2 -d -a 2 "$apk" "$parts/redroid-player-x86_64.apk.part-"
-            expected=$(cut -d ' ' -f 1 "$apk_dir/SHA256SUMS")
-            combined=$(cat "$parts"/*.part-0[01] | sha256sum | cut -d ' ' -f 1)
-            test "$combined" = "$expected"
-            echo 'enabled=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Upload APK transfer part 00
-        if: ${{ steps.apk_parts.outputs.enabled == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: redroid-apk-transfer-${{ env.BUILD_SHA }}-${{ github.run_attempt }}-00
-          path: ${{ runner.temp }}/redroid-apk-parts/redroid-player-x86_64.apk.part-00
-          compression-level: 0
-          retention-days: 7
-          if-no-files-found: error
-      - name: Upload APK transfer part 01
-        if: ${{ steps.apk_parts.outputs.enabled == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: redroid-apk-transfer-${{ env.BUILD_SHA }}-${{ github.run_attempt }}-01
-          path: ${{ runner.temp }}/redroid-apk-parts/redroid-player-x86_64.apk.part-01
-          compression-level: 0
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: error
       - name: Upload packaging logs on failure
         if: failure()
@@ -215,4 +187,5 @@ jobs:
         with:
           name: apk-build-logs
           path: ${{ runner.temp }}/redroid-package/*.log
+          retention-days: 3
           if-no-files-found: ignore
