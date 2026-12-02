@@ -12,6 +12,23 @@
 - 三个 CI 任务通过后更新 [STATUS.md](docs/STATUS.md)，将阶段 PR 标为 Ready for review。
 - Claude 审核通过后，只有用户明确说“阶段 N 通过”才允许合并。禁止自动合并、force push、改写历史或绕过保护。
 - 历史流程文档在 [docs/archive](docs/archive)。过程证据使用 CI，不向 `docs/provenance`、`tmp/data` 或旧进度文档追加。
+- 节省 CI：Draft 期间攒批推送；APK 打包只在 Ready for review、推送 `main` 或手动触发时运行；产物保留 3 天，不上传拆分传输件。
+
+## 风险分级与修复尺度
+
+每个问题先回答两问：用户日常使用会不会遇到？遇到后会不会丢数据、崩溃、播放卡死或丢配置？
+
+| 等级 | 判定 | 做法 |
+| --- | --- | --- |
+| 高 | 丢数据、误删或误覆盖；凭证或配置丢失；崩溃；播放停止或卡死；升级后不可用 | 必须修。先写失败测试，覆盖失败、取消、中断路径，需要时真机验证 |
+| 中 | 常用操作结果明显不对但不丢数据，如续播位置、删除后续播、跳转落点、错误提示 | 修主路径，1–2 条行为测试，不扩展到罕见变体 |
+| 低 | 需要多个罕见条件同时出现，如手指按住时恰好换片、列表重复项、迟到事件的排列组合；只在测试构造中出现；只是瞬间显示异常且自行恢复 | 不修，不加防御代码，不补审核用例。在 STATUS.md「低风险观察」记一行，用户实际遇到再升级 |
+
+- 禁止为低风险情况新增状态机、所有权令牌、代次或影子状态、重试或兜底分支。
+- 禁止穷举事件顺序或输入组合的测试。一个场景一条测试。
+- 每阶段新增审核用例最多两批，每批不超过 20 条并按风险排序。第二批之后只收高风险问题。
+- 一次修复在 `MPVActivity.kt`、`TimelineController.kt`、`smb_stream.cpp`、`main.cpp` 中改动超过约 100 行，须在 PR 写明理由。CI 停摆或 5556 离线时不大改这些文件。
+- 修复若让代码明显变复杂、风险只降一点，就不修，记为低风险观察。优先用标准机制、少改代码、删除复杂度。
 
 ## 设备、数据和第三方仓
 
@@ -40,47 +57,4 @@ python3 buildscripts/include/stage01-package.py --role Candidate --jobs 4 \
 打包脚本生成 x86_64 split 和 universal APK。`Candidate` 使用本机临时签名。
 CI 构建 Debug 变体并签名 x86_64 split，上传以提交 SHA 命名的签名 APK 工件。
 额外的本机 Samba 夹具在下载组件后运行 `bash github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh`。需要 Git、CMake、`smbd`、`smbclient` 和 `testparm`。
-
-## 更新底层组件
-
-在原可出包主机的 WSL 中，根据本机实际构建记录找到 `PREFIX_X64`。在阶段分支的仓库根目录运行以下命令。
-参考 `github/mpv-android/buildscripts/include/` 下的 `depinfo.sh`、`stage01-sources.json` 和 `stage01-vaapi-inputs.json` 核对来源。
-来源 JSON 的 `prefix` 对象使用 `mpv`、`ffmpeg`、`libass`、`libplacebo`、`libva`、`libdrm`、`redroid-vaapi` 与 `build` 作为键，值填实际版本或提交。
-`libsmb2` 对象填生成仓库现有 `libsmb2.a` 的 40 位 `commit` 和 `patches` 列表，使用补丁文件名或提交 ID。打包脚本记录该静态库的校验和。
-
-```bash
-tag=native-deps-x86_64-20261201
-release_dir=$(mktemp -d)
-archive="$release_dir/$tag.tar.gz"
-python3 scripts/native-deps.py pack --prefix "$PREFIX_X64" --sources "$NATIVE_SOURCE_JSON" --output "$archive"
-sha256sum "$archive"
-gh release create "$tag" "$archive" --repo YAQINHUANG/redroid_player \
-  --target stage/1-trunk --prerelease --title "x86_64 底层组件（仅供构建使用）"
-```
-
-现有标签或附件先核对内容，禁止覆盖。发布后，将标签和整个附件的 SHA-256 登记到 `scripts/native-deps.lock`。
-在空的阶段分支检出中运行 `scripts/fetch-native-deps.sh "$tag"`，验证归档摘要和包内清单后解包。
-
-### 5556 签名
-
-同仓 PR 及推送到 `main` 的 CI 用仓库 Secret `REDROID_DEBUG_KEYSTORE_B64` 签名并校验证书指纹。
-keystore 不得入库。Secret 缺失时，由持有原 keystore 的本机核验后重新写入。
-
-将 `REDROID_INSTALLED_APK` 指向从 5556 只读拉取的 `is.xyz.mpv` 的 `base.apk`，或有记录确认已安装于 5556 的同一 APK。
-只读获取路径使用 `adb -s "$REDROID_5556_SERIAL" shell pm path is.xyz.mpv`，并用同一序列号 `adb pull`。设备端口为 5556。
-将 `REDROID_DEBUG_KEYSTORE` 指向本机原构建签名使用的 Debug keystore。
-
-```bash
-set -euo pipefail
-installed_cert_sha256=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$REDROID_INSTALLED_APK" \
-  | awk -F ': ' '/^Signer #1 certificate SHA-256 digest: / { print $2 }')
-keystore_cert_sha256=$(keytool -exportcert -keystore "$REDROID_DEBUG_KEYSTORE" \
-  -storepass android -alias androiddebugkey | sha256sum | awk '{ print $1 }')
-if [[ ! $installed_cert_sha256 =~ ^[0-9a-fA-F]{64}$ || \
-    ${installed_cert_sha256,,} != "$keystore_cert_sha256" ]]; then
-  echo '原 Debug keystore 与 5556 安装包的签名不匹配' >&2
-  exit 1
-fi
-test "$keystore_cert_sha256" = 09105c54ed0bb5ed979c5ac18bd3be5cf5506c7c18fe2813527fdc87cfe41347
-base64 -w0 "$REDROID_DEBUG_KEYSTORE" | gh secret set REDROID_DEBUG_KEYSTORE_B64 --repo YAQINHUANG/redroid_player
-```
+更新底层组件包和重新写入 5556 签名 Secret 的步骤见 [docs/BUILD-RELEASE.md](docs/BUILD-RELEASE.md)。

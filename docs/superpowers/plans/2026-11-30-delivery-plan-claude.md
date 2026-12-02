@@ -44,6 +44,7 @@
 | `PROJECT-PROGRESS.md` 不断追加版本（已到 V354、248 KB） | 新建一页 `docs/STATUS.md`，每阶段末更新一次 |
 | 多条叠放、长期不合并的 PR | 任意时刻只有一个阶段 PR，阶段通过即合并 |
 | 测试读取源码文本找字符串 | 新增测试只验证行为；改到的旧测试顺手替换 |
+| 为罕见边角情况做防御性编程、穷举事件顺序、一轮轮追加审核用例 | 按 `AGENTS.md`「风险分级与修复尺度」：高风险必修，中风险修主路径，低风险只记录；每阶段审核用例最多两批 |
 
 ### 1.3 每个阶段 PR 必须包含
 
@@ -67,7 +68,7 @@
 | S1-4 | **底层组件包（审核 R1）。** 由本地 Codex 在你的电脑上一次性导出 x86_64 的 libmpv/FFmpeg 等 `.so`、`mpv` 头文件、libsmb2 源码版本与补丁清单，打包并附 SHA-256 清单，上传为 GitHub 预发布 `native-deps-x86_64-<日期>` 的附件。仓库增加 `scripts/fetch-native-deps.sh`：下载、校验、解压到构建需要的位置；Host 测试也从这里取头文件 | 干净克隆 + 该脚本即可组装 APK、跑全部 Host 测试；不再依赖仓库外目录 |
 | S1-5 | **CI（审核 R3）。** 新增 `.github/workflows/ci.yml`：PR 与 `main` 推送时运行 ① Native Host 测试（ASan/UBSan）② `:app:testDefaultQaUnitTest` ③ `:app:assembleDefaultDebug`（x86_64），上传 APK 与测试报告。签名使用 5556 当前安装包的同一证书（以仓库密钥提供），保证 `install -r` 可覆盖升级、保留配置。只用 GitHub 免费额度 | 阶段 PR 上 3 个任务全部绿色；APK 可下载，证书指纹与现有安装一致 |
 | S1-6 | **仓库瘦身（审核 M4）。** 先打标签 `archive/pre-stage1-20261130` 保留全部历史，然后从主线移除：`docs/provenance/`、`tmp/`、根目录一次性脚本、`poc-libvlc/`、`docs/redroid-debug/`、`build_output/`、`recovery/`、`test_artifacts/`、`.superpowers/`、`.qoder/`。不改写历史 | 主线只剩产品源码、构建脚本、设计与计划文档；被跟踪文件从约 314 MB 降到约 25 MB |
-| S1-7 | **流程文件精简。** `AGENTS.md` 改为不超过 100 行：红线（1.1）、阶段 PR 规则（1.3）、测试与构建命令、合并授权方式；`AI-ENGINEERING-WORKFLOW.md`、`AI-BROWSER-RELAY.md`、`PROJECT-PROGRESS.md`、`docs/agent-workflow/` 移入 `docs/archive/`；新建一页 `docs/STATUS.md` | 新 Agent 读完 `AGENTS.md` + `STATUS.md` + 本计划即可开工 |
+| S1-7 | **流程文件精简。** `AGENTS.md` 改为不超过 100 行（构建发布操作说明可放 `docs/BUILD-RELEASE.md`）：红线（1.1）、阶段 PR 规则（1.3）、测试与构建命令、合并授权方式；`AI-ENGINEERING-WORKFLOW.md`、`AI-BROWSER-RELAY.md`、`PROJECT-PROGRESS.md`、`docs/agent-workflow/` 移入 `docs/archive/`；新建一页 `docs/STATUS.md` | 新 Agent 读完 `AGENTS.md` + `STATUS.md` + 本计划即可开工 |
 
 ### 2.2 不做
 
