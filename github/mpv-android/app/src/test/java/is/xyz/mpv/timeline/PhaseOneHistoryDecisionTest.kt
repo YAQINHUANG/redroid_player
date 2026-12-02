@@ -237,6 +237,7 @@ class PhaseOneHistoryDecisionTest {
                 endBar()
             } else media.onSeekTo(75000)
             drain()
+            sendUserReply()
             if (landed) {
                 HomeLaunchMpvShadow.position = 75.0
                 h.activity.eventProperty("time-pos/full", 75.0)
