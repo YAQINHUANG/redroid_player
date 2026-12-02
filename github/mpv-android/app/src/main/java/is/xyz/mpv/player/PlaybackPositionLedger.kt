@@ -7,25 +7,29 @@ internal class PlaybackPositionLedger {
     data class Sample(val positionMs: Long, val durationMs: Long)
     data class Snapshot(val sample: Sample, val userConfirmed: Boolean)
 
-    private enum class SeekPhase { AWAITING_REPLY, AWAITING_SEEK, SEEKING }
+    private enum class SeekPhase { AWAITING_REPLY, AWAITING_SEEK, SEEKING, RESTARTED }
+    private enum class TransientSeek { ACTIVE, ABANDONED }
+
     private data class PendingSeek(
-        val targetMs: Long,
+        val targetMs: Long?,
         val priorMs: Long?,
         val replyId: Long?,
-        val hadTransientPosition: Boolean,
+        val previousTransientSeek: TransientSeek?,
         var phase: SeekPhase,
+        val keyboardDeadlineMs: Long? = null,
     )
 
     private var settled: Sample? = null
     private var userConfirmed = false
     private var pending: PendingSeek? = null
-    private var transient = false
+    private var transient: TransientSeek? = null
+    private var firstPlayingPositionMs: Long? = null
 
     @Synchronized
-    fun mayResume() = !transient && pending == null && !userConfirmed
+    fun mayResume() = transient == null && pending == null && !userConfirmed
 
     @Synchronized
-    fun mayComplete() = !transient && pending == null
+    fun mayComplete() = transient == null && pending == null
 
     @Synchronized
     fun isAwaitingSeek() = pending != null
@@ -33,7 +37,35 @@ internal class PlaybackPositionLedger {
     @Synchronized
     fun beforeTransientSeek(live: Sample?, seeking: Boolean) {
         snapshot(live, seeking)
-        transient = true
+        transient = TransientSeek.ACTIVE
+        firstPlayingPositionMs = null
+    }
+
+    @Synchronized
+    fun abandonTransientSeek() {
+        if (transient == TransientSeek.ACTIVE) transient = TransientSeek.ABANDONED
+    }
+
+    @Synchronized
+    fun awaitsPlaybackProgress() = transient == TransientSeek.ABANDONED
+
+    @Synchronized
+    fun observePlaybackProgress(live: Sample?, seeking: Boolean, playing: Boolean) {
+        if (!awaitsPlaybackProgress()) return
+        if (!playing || seeking) {
+            firstPlayingPositionMs = null
+            return
+        }
+        if (live == null) return
+        val previous = firstPlayingPositionMs
+        // A single update can still be the frame produced by the abandoned seek.
+        if (previous != null && live.positionMs > previous) {
+            transient = null
+            firstPlayingPositionMs = null
+            settled = live
+        } else {
+            firstPlayingPositionMs = live.positionMs
+        }
     }
 
     @Synchronized
@@ -42,7 +74,21 @@ internal class PlaybackPositionLedger {
             targetMs, priorMs, replyId, transient,
             if (replyId == null) SeekPhase.SEEKING else SeekPhase.AWAITING_REPLY,
         )
-        transient = false
+        transient = null
+    }
+
+    @Synchronized
+    fun expectKeyboardSeek(live: Sample?, seeking: Boolean, deadlineMs: Long) {
+        snapshot(live, seeking)
+        pending = PendingSeek(null, live?.positionMs, null, transient, SeekPhase.AWAITING_SEEK, deadlineMs)
+    }
+
+    @Synchronized
+    fun expireKeyboardSeek(nowMs: Long): Boolean {
+        val deadline = pending?.keyboardDeadlineMs ?: return false
+        if (nowMs < deadline) return false
+        pending = null
+        return true
     }
 
     @Synchronized
@@ -50,7 +96,7 @@ internal class PlaybackPositionLedger {
         val seek = pending?.takeIf { it.replyId == replyId && it.phase == SeekPhase.AWAITING_REPLY }
             ?: return false
         if (error < 0) {
-            transient = seek.hadTransientPosition
+            transient = seek.previousTransientSeek
             pending = null
             return true
         }
@@ -60,12 +106,17 @@ internal class PlaybackPositionLedger {
 
     @Synchronized
     fun seekStarted() {
-        pending?.takeIf { it.phase == SeekPhase.AWAITING_SEEK }?.phase = SeekPhase.SEEKING
+        firstPlayingPositionMs = null
+        pending?.takeIf { it.phase == SeekPhase.AWAITING_SEEK }?.let {
+            it.phase = SeekPhase.SEEKING
+            if (it.keyboardDeadlineMs != null) transient = null
+        }
     }
 
     @Synchronized
     fun transientSeekSettled(sample: Sample, committed: Boolean) {
-        transient = false
+        transient = null
+        firstPlayingPositionMs = null
         pending = null
         settled = sample
         userConfirmed = userConfirmed || committed
@@ -73,9 +124,10 @@ internal class PlaybackPositionLedger {
 
     @Synchronized
     fun snapshot(live: Sample?, seeking: Boolean, restarted: Boolean = false): Snapshot? {
-        if (live != null && !seeking && !transient) {
-            val seek = pending
-            if (seek == null || hasLanded(seek, live.positionMs, restarted)) {
+        val seek = pending
+        if (restarted && seek?.phase == SeekPhase.SEEKING) seek.phase = SeekPhase.RESTARTED
+        if (live != null && !seeking && transient == null) {
+            if (seek == null || hasLanded(seek, live.positionMs)) {
                 if (seek != null) userConfirmed = true
                 pending = null
                 settled = live
@@ -84,11 +136,14 @@ internal class PlaybackPositionLedger {
         return settled?.let { Snapshot(it, userConfirmed) }
     }
 
-    private fun hasLanded(seek: PendingSeek, positionMs: Long, restarted: Boolean): Boolean {
-        val nearTarget = abs(positionMs - seek.targetMs) <= LANDING_TOLERANCE_MS
+    private fun hasLanded(seek: PendingSeek, positionMs: Long): Boolean {
+        if (seek.phase == SeekPhase.AWAITING_REPLY) return false
+        val target = seek.targetMs
         val moved = positionMs != seek.priorMs
-        if (restarted && seek.phase == SeekPhase.SEEKING) return moved || nearTarget
-        return nearTarget && (moved || seek.targetMs == seek.priorMs)
+        // An acknowledged seek may restart on the same keyframe it started from.
+        if (seek.phase == SeekPhase.RESTARTED) return target != null || moved
+        return target != null && abs(positionMs - target) <= LANDING_TOLERANCE_MS &&
+            (moved || target == seek.priorMs)
     }
 
     companion object {

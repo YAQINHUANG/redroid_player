@@ -193,6 +193,7 @@ class ReviewInputTransitionTest {
             c.setPlaybackUri("file:///review-movie-1.mkv")
             c.attachStripListeners()
             val s = Screen(h, c)
+            MPVLib.addObserver(h.activity)
             try {
                 s.request(1, false)
                 assertTrue(s.files.admit(checkNotNull(s.files.start(1))))
@@ -210,6 +211,7 @@ class ReviewInputTransitionTest {
                 HomeLaunchMpvShadow.events.clear()
                 s.body()
             } finally {
+                MPVLib.removeObserver(h.activity)
                 c.release()
                 s.drain()
             }

@@ -60,6 +60,7 @@ class TimelineController(
             if (replyId == 0L) MPVLib.commandWithStatus(command) else MPVLib.commandAsync(command, replyId)
         fun clampTimelineSubmission(timeSec: Double): Double = timeSec
         fun onTransientSeekSettled(timeSec: Double, committed: Boolean) {}
+        fun onTransientSeekAbandoned() {}
         fun isPaused(): Boolean
         fun isPausedForGesture(): Boolean = isPaused()
         fun onDensityGestureRequested() {}
@@ -628,6 +629,7 @@ class TimelineController(
         previewSeekInFlight = false
         deferredFastSeek = null
         clearExactSeek()
+        host.onTransientSeekAbandoned()
         releaseScrubControls()
     }
 
@@ -1059,7 +1061,11 @@ class TimelineController(
         }
         clearExactSeek()
         val snap = snapshot
-        if (landedPosition != null) host.onTransientSeekSettled(landedPosition, committed = !request.cancelled)
+        if (landedPosition != null) {
+            host.onTransientSeekSettled(landedPosition, committed = !request.cancelled)
+        } else {
+            host.onTransientSeekAbandoned()
+        }
         coordinator.onExactSeekFinished(keepTarget = landedPosition != null, landedPosition = landedPosition)
         releaseScrubControls()
         if (snap?.wasPlaying == true && densityWasPlaying == null && presentationActive) {
@@ -1314,6 +1320,7 @@ class TimelineController(
         pausedFillCurrentSlot = null
         if (!dispatchRestore) {
             val anchor = pausedFillSession.abandon()
+            if (anchor != null) host.onTransientSeekAbandoned()
             pausedFillIdentity = null
             if (!cacheFillActive) setPausedAdjacentFillActive(false)
             host.hidePlayerFillFreeze()
@@ -1573,10 +1580,13 @@ class TimelineController(
         clearPausedFillSeekTimeout()
         if (pausedFillSession.phase == PausedFillPhase.Restoring) {
             val restoreT = pausedFillSession.frozenPlayheadT
-            if (ok && restoreT != null) {
-                livePlaybackPosition()?.takeIf { kotlin.math.abs(it - restoreT) <= 0.5 }?.let {
-                    host.onTransientSeekSettled(it, committed = false)
-                }
+            val landed = if (ok && restoreT != null) {
+                livePlaybackPosition()?.takeIf { kotlin.math.abs(it - restoreT) <= 0.5 }
+            } else null
+            if (landed != null) {
+                host.onTransientSeekSettled(landed, committed = false)
+            } else {
+                host.onTransientSeekAbandoned()
             }
             pausedFillSession.onRestoreFinished()
             if (restoreT != null) {
@@ -1594,6 +1604,7 @@ class TimelineController(
         }
         if (densityGestureActive || coordinator.scrubbingActive || !host.isPaused()) {
             pausedFillSession.abandon()
+            host.onTransientSeekAbandoned()
             setPausedAdjacentFillActive(false)
             host.hidePlayerFillFreeze()
             return

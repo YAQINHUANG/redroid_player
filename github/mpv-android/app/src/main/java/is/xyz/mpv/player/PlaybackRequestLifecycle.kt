@@ -8,14 +8,21 @@ internal class PlaybackRequestLifecycle {
         internal var outcome = PlaybackOpenState.Outcome(played = false, endReason = null)
         internal var deleted = false
         internal var explicitStart: ExplicitStart? = null
+        internal val redirectedStartEntries = mutableSetOf<Long>()
     }
 
-    data class ExplicitStart(val entryId: Long, val positionMs: Long)
+    data class ExplicitStart(val entryId: Long, val positionMs: Long, val requiresSeek: Boolean = false)
 
     class Attempt internal constructor(val entryId: Long, val entryEpoch: Long, val request: Request) {
         internal val state = PlaybackOpenState().apply { onStartFile() }
         internal val position = PlaybackPositionLedger()
-        internal val explicitStart = request.explicitStart?.takeIf { it.entryId == entryId }
+        internal val explicitStart = request.explicitStart?.let {
+            when {
+                it.entryId == entryId -> it
+                entryId in request.redirectedStartEntries -> ExplicitStart(entryId, it.positionMs, requiresSeek = true)
+                else -> null
+            }
+        }
         internal var admitted = false
         internal var ended = false
         @Volatile internal var fileLoaded = false
@@ -114,11 +121,26 @@ internal class PlaybackRequestLifecycle {
         now.ended = true
         if (insertedId > 0 && insertedCount > 0) {
             entries.remove(entryId)
-            repeat(insertedCount) { entries[insertedId + it] = now.request }
+            val eligibleForStart = now.explicitStart?.requiresSeek == false ||
+                now.request.redirectedStartEntries.remove(entryId)
+            repeat(insertedCount) {
+                val childId = insertedId + it
+                entries[childId] = now.request
+                if (eligibleForStart) now.request.redirectedStartEntries.add(childId)
+            }
         }
         val failure = now.state.onEndFile(reason)
         now.request.outcome = now.state.outcome()
         return Terminal(now, failure)
+    }
+
+    @Synchronized
+    fun consumeRedirectedStart(expected: Attempt): ExplicitStart? {
+        if (playing() !== expected || !expected.admitted || !expected.fileLoaded) return null
+        val start = expected.explicitStart?.takeIf { it.requiresSeek } ?: return null
+        if (expected.entryId !in expected.request.redirectedStartEntries) return null
+        expected.request.redirectedStartEntries.clear()
+        return start
     }
 
     @Synchronized

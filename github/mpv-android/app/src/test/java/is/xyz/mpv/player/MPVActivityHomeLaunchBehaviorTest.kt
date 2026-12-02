@@ -2098,11 +2098,17 @@ class HomeLaunchMpvShadow {
     @Implementation fun seekForEntry(entryId: Long, entryEpoch: Long, command: Array<out String>, replyId: Long): Int {
         if (playingIndex < 0 || entryId != (playlistEntryIds[playingIndex] ?: currentEntryId)) return -10
         if (replyId in 1L..PlaybackPositionLedger.USER_SEEK_REPLY_BASE) return commandAsync(command, replyId)
-        if (command.take(2) == listOf("set", "time-pos")) {
+        val status = if (command.take(2) == listOf("set", "time-pos")) {
             setPropertyDouble("time-pos", command[2].toDouble())
-            return 0
+            0
+        } else {
+            commandWithStatus(command)
         }
-        return commandWithStatus(command)
+        if (status >= 0 && trackSeekPosition && replyId > PlaybackPositionLedger.USER_SEEK_REPLY_BASE) {
+            // Tests that control native delivery disable position tracking and supply their own reply.
+            Handler(Looper.getMainLooper()).post { MPVLib.eventCommandReply(replyId, 0) }
+        }
+        return status
     }
     @Implementation fun playbackEntryEpoch(): Long = 0L
     @Implementation fun setPropertyDouble(property: String, value: Double) {
