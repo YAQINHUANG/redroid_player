@@ -14,6 +14,7 @@ import `is`.xyz.mpv.data.RecentPlaybackRecorder
 import `is`.xyz.mpv.data.dao.RecentDao
 import `is`.xyz.mpv.data.entity.RecentEntity
 import `is`.xyz.mpv.timeline.MpvCommandGate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -187,6 +188,65 @@ class MPVActivityLocalDeleteBehaviorTest {
             f.joinHistory()
             assertNull("删除后迟到检查点不得复活历史", runBlocking {
                 f.recorder.getByUri(Uri.fromFile(file).toString()) })
+        }
+    }
+
+    @Test
+    fun deletingTheFileStillRemovesHistoryWhenTheActivityScopeIsCancelled() {
+        val file = media("delete-with-scope-cancellation.mkv")
+        val uri = Uri.fromFile(file).toString()
+        Fixture().use { f ->
+            f.current(uri)
+            f.writeCheckpoint()
+            val entered = CountDownLatch(1)
+            val completed = CountDownLatch(1)
+            val release = CompletableDeferred<Unit>()
+            val dao = object : RecentDao by f.dao {
+                override suspend fun deleteByUri(uri: String): Int {
+                    entered.countDown()
+                    release.await()
+                    return f.dao.deleteByUri(uri).also { completed.countDown() }
+                }
+            }
+            f.h.set("recentPlaybackRecorder\$delegate", lazyOf(RecentPlaybackRecorder(dao)))
+            try {
+                f.confirm(uri)
+                f.await { f.coordinator.state == CurrentMediaDeleteCoordinator.State.STOPPING }
+                LocalDeleteMpvShadow.activePath = null
+                f.h.call("onDeleteEndFile")
+                f.await { entered.count == 0L }
+                assertFalse(file.exists())
+                f.h.activity.lifecycleScope.cancel()
+            } finally {
+                release.complete(Unit)
+            }
+            f.await { completed.count == 0L }
+            assertNull(runBlocking { f.dao.getByUri(uri) })
+        }
+    }
+
+    @Test
+    fun aLateCloseCannotRequeueHistoryAfterAnotherActivityDeletesTheFile() {
+        val file = media("delete-before-old-close.mkv")
+        val uri = Uri.fromFile(file).toString()
+        Fixture().use { old ->
+            old.current(uri)
+            old.writeCheckpoint()
+            Fixture().use { deleting ->
+                deleting.h.set("recentPlaybackRecorder\$delegate", lazyOf(old.recorder))
+                deleting.current(uri)
+                deleting.confirm(uri)
+                deleting.await { deleting.coordinator.state == CurrentMediaDeleteCoordinator.State.STOPPING }
+                LocalDeleteMpvShadow.activePath = null
+                deleting.h.call("onDeleteEndFile")
+                deleting.await { !file.exists() && deleting.h.activity.isFinishing }
+                assertNull(runBlocking { old.dao.getByUri(uri) })
+
+                old.position(75_000L)
+                old.h.call("onBackPressedImpl")
+                old.joinHistory()
+                assertNull(runBlocking { old.dao.getByUri(uri) })
+            }
         }
     }
 

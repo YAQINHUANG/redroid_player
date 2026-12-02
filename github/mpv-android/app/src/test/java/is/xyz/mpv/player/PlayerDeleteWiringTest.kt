@@ -278,28 +278,4 @@ class PlayerDeleteWiringTest {
         assertTrue(prepareBlock.contains("withContext(Dispatchers.IO)"))
         assertTrue(prepareBlock.contains("awaitMediaAccessQuiesced"))
     }
-
-    @Test
-    fun `删除成功后的媒体与历史提交必须不可被Activity销毁打断`() {
-        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val deleteBlock = source.substringAfter("is CurrentMediaDeleteCoordinator.Effect.Delete ->")
-            .substringBefore("is CurrentMediaDeleteCoordinator.Effect.Recover ->")
-
-        assertTrue(deleteBlock.contains("NonCancellable"))
-        assertTrue(deleteBlock.contains("recentPlaybackRecorder.deleteByUri"))
-    }
-
-    @Test
-    fun `删除历史前必须等待已有历史写入完成`() {
-        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val deleteBlock = source.substringAfter("is CurrentMediaDeleteCoordinator.Effect.Delete ->")
-            .substringBefore("is CurrentMediaDeleteCoordinator.Effect.Recover ->")
-
-        val waitForHistoryWrite = deleteBlock.indexOf("historyWriteJob?.join()")
-        val deleteHistory = deleteBlock.indexOf("recentPlaybackRecorder.deleteByUri")
-
-        assertTrue(waitForHistoryWrite >= 0)
-        assertTrue(deleteHistory > waitForHistoryWrite)
-        assertTrue(source.contains("private var historyWriteJob"))
-    }
 }
