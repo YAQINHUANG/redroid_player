@@ -2098,7 +2098,10 @@ class HomeLaunchMpvShadow {
     @Implementation fun seekForEntry(entryId: Long, entryEpoch: Long, command: Array<out String>, replyId: Long): Int {
         if (playingIndex < 0 || entryId != (playlistEntryIds[playingIndex] ?: currentEntryId)) return -10
         if (replyId in 1L..PlaybackPositionLedger.USER_SEEK_REPLY_BASE) return commandAsync(command, replyId)
-        val status = if (command.take(2) == listOf("set", "time-pos")) {
+        val status = if (command.take(2) == listOf("set", "pause")) {
+            setPropertyBoolean("pause", command[2] == "yes")
+            0
+        } else if (command.take(2) == listOf("set", "time-pos")) {
             setPropertyDouble("time-pos", command[2].toDouble())
             0
         } else {

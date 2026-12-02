@@ -16,20 +16,32 @@ internal class PlaybackPositionLedger {
         val replyId: Long?,
         val previousTransientSeek: TransientSeek?,
         var phase: SeekPhase,
-        val keyboardDeadlineMs: Long? = null,
+        var seekDeadlineMs: Long? = null,
     )
+
+    private data class NavigationKey(val priorMs: Long?, val deadlineMs: Long)
 
     private var settled: Sample? = null
     private var userConfirmed = false
     private var pending: PendingSeek? = null
+    private var navigationKey: NavigationKey? = null
     private var transient: TransientSeek? = null
     private var firstPlayingPositionMs: Long? = null
+    private var resumedAfterPreview = false
+    private var nativeDurationMs: Long? = null
 
     @Synchronized
-    fun mayResume() = transient == null && pending == null && !userConfirmed
+    fun mayResume() = transient == null && pending == null && navigationKey == null && !userConfirmed
 
     @Synchronized
-    fun mayComplete() = transient == null && pending == null
+    fun mayComplete(): Boolean {
+        val previewFinished = transient == null || (transient == TransientSeek.ABANDONED && resumedAfterPreview)
+        val phase = pending?.phase
+        return previewFinished && phase != SeekPhase.AWAITING_REPLY && phase != SeekPhase.SEEKING
+    }
+
+    @Synchronized
+    fun hasUserPosition() = userConfirmed
 
     @Synchronized
     fun isAwaitingSeek() = pending != null
@@ -38,6 +50,7 @@ internal class PlaybackPositionLedger {
     fun beforeTransientSeek(live: Sample?, seeking: Boolean) {
         snapshot(live, seeking)
         transient = TransientSeek.ACTIVE
+        resumedAfterPreview = false
         firstPlayingPositionMs = null
     }
 
@@ -45,6 +58,19 @@ internal class PlaybackPositionLedger {
     fun abandonTransientSeek() {
         if (transient == TransientSeek.ACTIVE) transient = TransientSeek.ABANDONED
     }
+
+    @Synchronized
+    fun playbackResumed() {
+        if (transient == TransientSeek.ABANDONED) resumedAfterPreview = true
+    }
+
+    @Synchronized
+    fun rememberNativeDuration(durationMs: Long) {
+        nativeDurationMs = durationMs
+    }
+
+    @Synchronized
+    fun knownDurationMs(): Long? = nativeDurationMs
 
     @Synchronized
     fun awaitsPlaybackProgress() = transient == TransientSeek.ABANDONED
@@ -69,47 +95,64 @@ internal class PlaybackPositionLedger {
     }
 
     @Synchronized
-    fun seekAccepted(targetMs: Long, priorMs: Long?, replyId: Long? = null) {
+    fun seekAccepted(targetMs: Long, priorMs: Long?, replyId: Long? = null, seekDeadlineMs: Long? = null) {
         pending = PendingSeek(
             targetMs, priorMs, replyId, transient,
-            if (replyId == null) SeekPhase.SEEKING else SeekPhase.AWAITING_REPLY,
+            when {
+                replyId != null -> SeekPhase.AWAITING_REPLY
+                seekDeadlineMs != null -> SeekPhase.AWAITING_SEEK
+                else -> SeekPhase.SEEKING
+            },
+            seekDeadlineMs,
         )
+        navigationKey = null
         transient = null
     }
 
     @Synchronized
     fun expectKeyboardSeek(live: Sample?, seeking: Boolean, deadlineMs: Long) {
         snapshot(live, seeking)
-        pending = PendingSeek(null, live?.positionMs, null, transient, SeekPhase.AWAITING_SEEK, deadlineMs)
+        navigationKey = NavigationKey(live?.positionMs ?: settled?.positionMs, deadlineMs)
     }
 
     @Synchronized
-    fun expireKeyboardSeek(nowMs: Long): Boolean {
-        val deadline = pending?.keyboardDeadlineMs ?: return false
-        if (nowMs < deadline) return false
-        pending = null
-        return true
+    fun expireUnstartedInput(nowMs: Long): Boolean {
+        val key = navigationKey?.takeIf { nowMs >= it.deadlineMs }
+        if (key != null) navigationKey = null
+        val seek = pending?.takeIf { it.phase == SeekPhase.AWAITING_SEEK && nowMs >= (it.seekDeadlineMs ?: Long.MAX_VALUE) }
+        if (seek != null) {
+            transient = seek.previousTransientSeek
+            pending = null
+        }
+        return key != null || seek != null
     }
 
     @Synchronized
-    fun commandReplied(replyId: Long, error: Int): Boolean {
+    fun commandReplied(replyId: Long, error: Int, seekDeadlineMs: Long): Boolean {
         val seek = pending?.takeIf { it.replyId == replyId && it.phase == SeekPhase.AWAITING_REPLY }
             ?: return false
         if (error < 0) {
             transient = seek.previousTransientSeek
             pending = null
-            return true
+        } else {
+            seek.phase = SeekPhase.AWAITING_SEEK
+            seek.seekDeadlineMs = seekDeadlineMs
         }
-        seek.phase = SeekPhase.AWAITING_SEEK
-        return false
+        return true
     }
 
     @Synchronized
     fun seekStarted() {
         firstPlayingPositionMs = null
-        pending?.takeIf { it.phase == SeekPhase.AWAITING_SEEK }?.let {
-            it.phase = SeekPhase.SEEKING
-            if (it.keyboardDeadlineMs != null) transient = null
+        val seek = pending
+        if (seek?.phase == SeekPhase.AWAITING_SEEK) {
+            seek.phase = SeekPhase.SEEKING
+            return
+        }
+        navigationKey?.let { key ->
+            navigationKey = null
+            pending = PendingSeek(null, key.priorMs, null, transient, SeekPhase.SEEKING)
+            transient = null
         }
     }
 
@@ -118,6 +161,7 @@ internal class PlaybackPositionLedger {
         transient = null
         firstPlayingPositionMs = null
         pending = null
+        navigationKey = null
         settled = sample
         userConfirmed = userConfirmed || committed
     }

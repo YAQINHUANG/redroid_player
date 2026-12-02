@@ -647,6 +647,7 @@ class MPVActivityLocalDeleteBehaviorTest {
 class LocalDeleteMpvShadow {
     @Implementation fun seekForEntry(entryId: Long, entryEpoch: Long, args: Array<out String>, replyId: Long): Int {
         if (entryId != currentEntryId) return -10
+        if (args.take(2) == listOf("set", "pause")) setPropertyBoolean("pause", args[2] == "yes")
         command(args)
         return 0
     }

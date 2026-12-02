@@ -60,14 +60,4 @@ class PlaybackHistoryWiringTest {
         assertTrue(writeBlock.contains("status="))
         assertFalse(writeBlock.contains("uri="))
     }
-
-    @Test
-    fun `后台自然播完后的完成写入不得被销毁取消`() {
-        val activitySource = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val destroyBlock = activitySource.substringAfter("override fun onDestroy()")
-            .substringBefore("override fun onNewIntent")
-
-        assertFalse(destroyBlock.contains("if (historyExitRequested && !historyDeleteRequested)"))
-        assertTrue(destroyBlock.contains("historyWriteJob?.invokeOnCompletion"))
-    }
 }

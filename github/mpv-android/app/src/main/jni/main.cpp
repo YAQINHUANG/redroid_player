@@ -830,14 +830,22 @@ static bool is_playing_entry(int64_t expected_id) {
 jni_func(jint, seekForEntry, jlong entry_id, jlong entry_epoch, jobjectArray command, jlong reply_id) {
     if (!g_mpv)
         return MPV_ERROR_UNINITIALIZED;
-    if (!command || entry_id <= 0 || entry_epoch <= 0 || reply_id < 0 || env->GetArrayLength(command) != 3)
+    if (!command || entry_id <= 0 || entry_epoch <= 0 || reply_id < 0)
         return MPV_ERROR_INVALID_PARAMETER;
 
+    const auto length = env->GetArrayLength(command);
+    if (length != 1 && length != 3)
+        return MPV_ERROR_INVALID_PARAMETER;
     const char *args[4] = {};
-    std::vector<std::string> storage(3);
+    std::vector<std::string> storage(static_cast<size_t>(length));
     if (!command_arguments(env, command, storage, args))
         return MPV_ERROR_INVALID_PARAMETER;
-    if (storage[0] != "seek" && !(storage[0] == "set" && storage[1] == "time-pos"))
+    const bool seek = length == 3 &&
+        (storage[0] == "seek" || (storage[0] == "set" && storage[1] == "time-pos"));
+    const bool delete_control = reply_id == 0 && ((length == 1 && storage[0] == "stop") ||
+        (length == 3 && storage[0] == "set" && storage[1] == "pause" &&
+         (storage[2] == "yes" || storage[2] == "no")));
+    if (!seek && !delete_control)
         return MPV_ERROR_INVALID_PARAMETER;
 
     std::lock_guard<std::mutex> guard(g_seek_entry_mutex);

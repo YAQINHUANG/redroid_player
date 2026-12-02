@@ -135,12 +135,16 @@ internal class PlaybackRequestLifecycle {
     }
 
     @Synchronized
-    fun consumeRedirectedStart(expected: Attempt): ExplicitStart? {
+    fun redirectedStartFor(expected: Attempt): ExplicitStart? {
         if (playing() !== expected || !expected.admitted || !expected.fileLoaded) return null
-        val start = expected.explicitStart?.takeIf { it.requiresSeek } ?: return null
-        if (expected.entryId !in expected.request.redirectedStartEntries) return null
-        expected.request.redirectedStartEntries.clear()
-        return start
+        return expected.explicitStart?.takeIf {
+            it.requiresSeek && expected.entryId in expected.request.redirectedStartEntries
+        }
+    }
+
+    @Synchronized
+    fun consumeRedirectedStart(expected: Attempt) {
+        if (redirectedStartFor(expected) != null) expected.request.redirectedStartEntries.clear()
     }
 
     @Synchronized

@@ -11,6 +11,9 @@ import `is`.xyz.mpv.player.HomeLaunchActivityShadow
 import `is`.xyz.mpv.player.HomeLaunchMpvShadow
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -24,6 +27,33 @@ import org.robolectric.util.ReflectionHelpers
 @Config(sdk = [34], instrumentedPackages = ["is.xyz.mpv.home"],
     shadows = [HomeLaunchMpvShadow::class, HomeLaunchActivityShadow::class])
 class ReviewDeferredHistoryEffectsTest {
+    @Test fun completionWritingInTheBackgroundSurvivesPlayerDestruction() = auditScreen {
+        seed(45_000)
+        val real = dao()
+        val entered = CountDownLatch(1)
+        val release = CompletableDeferred<Unit>()
+        useDao(object : RecentDao by real {
+            override suspend fun insert(item: RecentEntity): Long {
+                entered.countDown()
+                release.await()
+                return real.insert(item)
+            }
+        })
+        begin()
+        join("historyQueryJob")
+        progress(119.75)
+        h.activity.eventEndFile(2, MpvEvent.MPV_END_FILE_REASON_EOF, 0, 0)
+        val write = h.value<Job>("historyWriteJob")
+        try {
+            assertTrue(entered.await(3, TimeUnit.SECONDS))
+            h.call("onDestroy")
+        } finally {
+            release.complete(Unit)
+        }
+        runBlocking { write.join() }
+        assertEquals(120_000L to 120_000L, saved())
+    }
+
     private val fixture = ReviewInputTransitionTest()
     private val path = "/storage/emulated/0/Movies/review-B.mkv"
     private val uri = "file://" + path

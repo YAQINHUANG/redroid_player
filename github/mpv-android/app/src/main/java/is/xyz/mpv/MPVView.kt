@@ -265,15 +265,18 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         }
     }
 
-    data class PlaylistItem(val index: Int, val filename: String, val title: String?)
+    data class PlaylistItem(val index: Int, val filename: String, val title: String?, val entryId: Long?)
 
     fun loadPlaylist(): MutableList<PlaylistItem> {
         val playlist = mutableListOf<PlaylistItem>()
         val count = MPVLib.getPropertyInt("playlist-count")!!
         for (i in 0 until count) {
+            val id = MPVLib.getPropertyString("playlist/$i/id")?.toLongOrNull()
             val filename = MPVLib.getPropertyString("playlist/$i/filename")!!
             val title = MPVLib.getPropertyString("playlist/$i/title")
-            playlist.add(PlaylistItem(index=i, filename=filename, title=title))
+            // A row whose ID changed while it was read must never become a selectable index.
+            val entryId = id?.takeIf { MPVLib.getPropertyString("playlist/$i/id")?.toLongOrNull() == id }
+            playlist.add(PlaylistItem(i, filename, title, entryId))
         }
         return playlist
     }

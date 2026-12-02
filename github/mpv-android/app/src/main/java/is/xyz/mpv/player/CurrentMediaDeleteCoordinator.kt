@@ -104,6 +104,15 @@ class CurrentMediaDeleteCoordinator {
     }
 
     @Synchronized
+    fun onStopRejected(sessionId: Long): Snapshot? {
+        if (!isActiveSession(sessionId) || (state != State.STOPPING && state != State.WAITING_FOR_RELEASE)) return null
+        val snapshot = activeSnapshot
+        activeSnapshot = null
+        state = State.IDLE
+        return snapshot
+    }
+
+    @Synchronized
     fun onDeleteFinished(sessionId: Long, success: Boolean): Effect? {
         if (!isActiveSession(sessionId) || state != State.DELETING) return null
         val snapshot = activeSnapshot ?: return null

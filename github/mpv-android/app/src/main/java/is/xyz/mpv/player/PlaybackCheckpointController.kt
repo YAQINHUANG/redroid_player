@@ -141,6 +141,11 @@ class PlaybackCheckpointController(
     }
 
     @Synchronized
+    fun onDeleteAborted(forGeneration: Long) {
+        if (forGeneration == generation && state == State.DELETING) state = State.ACTIVE
+    }
+
+    @Synchronized
     fun destroy() {
         state = State.DESTROYED
     }
