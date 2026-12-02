@@ -268,6 +268,23 @@ class PhaseOneHistoryDecisionTest {
 
     @Test fun replacingAfterBarLandingUpdatesHistory() = acceptedSeek("replace", true, "bar")
 
+    @Test fun restartWithoutTheNewSeekReplyCannotCommitAnOlderLanding() =
+        ReviewInputTransitionTest().screen(paused = true, synchronousThumbnails = true) {
+            store(45000)
+            start()
+            join("historyQueryJob")
+            positionIs(45.0)
+            HomeLaunchMpvShadow.trackSeekPosition = false
+            media.onSeekTo(75000)
+            drain()
+            HomeLaunchMpvShadow.position = 12.0
+            h.activity.eventPlaybackEntry(2L, MpvEvent.MPV_EVENT_SEEK)
+            h.activity.eventPlaybackEntry(2L, MpvEvent.MPV_EVENT_PLAYBACK_RESTART)
+            leave("close")
+            join("historyWriteJob")
+            assertEquals(45000L, persisted())
+        }
+
     private fun failedRead(fail: Boolean) =
         ReviewInputTransitionTest().screen(paused = true, synchronousThumbnails = true) {
             store(45000, fail = fail)

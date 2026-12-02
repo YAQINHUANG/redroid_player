@@ -585,6 +585,13 @@ class MPVActivityLocalDeleteBehaviorTest {
 /** 只替换 JNI 边界；不替换 Activity、真实文件删除、历史写入或协调器。 */
 @Implements(MPVLib::class)
 class LocalDeleteMpvShadow {
+    @Implementation fun seekForEntry(entryId: Long, entryEpoch: Long, args: Array<out String>, replyId: Long): Int {
+        if (entryId != currentEntryId) return -10
+        command(args)
+        return 0
+    }
+    @Implementation fun playbackEntryEpoch(): Long = 0L
+
     @Implementation fun loadFileWithEntryId(args: Array<out String>): Long {
         command(arrayOf("loadfile", *args))
         return entryIds.incrementAndGet().toLong()

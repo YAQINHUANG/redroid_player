@@ -834,7 +834,7 @@ class MPVActivityHomeLaunchBehaviorTest {
         }
     }
 
-    @Test fun delayedHistoryCannotSeekAfterTheUserTakesPlaybackControl() {
+    @Test fun delayedHistoryCannotSeekAfterTheUserChoosesAPosition() {
         PlayerFixture().use { player ->
             val activity = player.h.activity
             val history = RecentEntity(
@@ -846,9 +846,12 @@ class MPVActivityHomeLaunchBehaviorTest {
             )
             player.h.set("historyQueryFinished", true)
             player.h.set("pendingHistory", history)
-            player.h.call("requestPlaybackPause", true)
+            HomeLaunchMpvShadow.trackSeekPosition = true
+            player.mediaControls().onSeekTo(15_000L)
+            player.drainPlaybackCommands()
             player.entryEvent(MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED)
             player.pump()
+            assertEquals(15.0, HomeLaunchMpvShadow.position, .001)
             assertTrue(HomeLaunchMpvShadow.events.none { it.firstOrNull() == "seek" })
         }
     }
@@ -2092,6 +2095,16 @@ class HomeLaunchMpvShadow {
         exactSeeks.add(command.toList() to replyId)
         return 0
     }
+    @Implementation fun seekForEntry(entryId: Long, entryEpoch: Long, command: Array<out String>, replyId: Long): Int {
+        if (playingIndex < 0 || entryId != (playlistEntryIds[playingIndex] ?: currentEntryId)) return -10
+        if (replyId in 1L..PlaybackPositionLedger.USER_SEEK_REPLY_BASE) return commandAsync(command, replyId)
+        if (command.take(2) == listOf("set", "time-pos")) {
+            setPropertyDouble("time-pos", command[2].toDouble())
+            return 0
+        }
+        return commandWithStatus(command)
+    }
+    @Implementation fun playbackEntryEpoch(): Long = 0L
     @Implementation fun setPropertyDouble(property: String, value: Double) {
         events.add(listOf(property, value.toString()))
         if (trackSeekPosition && property == "time-pos") position = value

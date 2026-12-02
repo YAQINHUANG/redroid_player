@@ -713,6 +713,9 @@ jni_func(void, init, jlong instance_owner_id) {
     if (mpv_initialize(g_mpv) < 0)
         die("mpv init failed");
 
+    if (mpv_hook_add(g_mpv, 0, "on_before_start_file", 0) < 0)
+        die("failed to register the playback entry hook");
+
     smb_stream_register(g_mpv);
 
     g_event_thread_request_exit = false;
@@ -791,6 +794,63 @@ jni_func(jint, commandAsync, jobjectArray jarray, jlong reply_id) {
         return MPV_ERROR_INVALID_PARAMETER;
 
     return mpv_command_async(g_mpv, static_cast<uint64_t>(reply_id), arguments);
+}
+
+std::mutex g_seek_entry_mutex;
+std::atomic<uint64_t> g_seek_entry_epoch{0};
+
+jni_func(jlong, playbackEntryEpoch) {
+    return static_cast<jlong>(g_seek_entry_epoch.load());
+}
+
+static bool is_playing_entry(int64_t expected_id) {
+    int64_t index = -1;
+    if (mpv_get_property(g_mpv, "playlist-playing-pos", MPV_FORMAT_INT64, &index) < 0 || index < 0)
+        return false;
+    const auto property = "playlist/" + std::to_string(index);
+    mpv_node entry{};
+    if (mpv_get_property(g_mpv, property.c_str(), MPV_FORMAT_NODE, &entry) < 0)
+        return false;
+    bool playing = false;
+    int64_t id = 0;
+    if (entry.format == MPV_FORMAT_NODE_MAP) {
+        const auto *fields = entry.u.list;
+        for (int i = 0; i < fields->num; ++i) {
+            const auto &value = fields->values[i];
+            if (strcmp(fields->keys[i], "id") == 0 && value.format == MPV_FORMAT_INT64)
+                id = value.u.int64;
+            if (strcmp(fields->keys[i], "playing") == 0 && value.format == MPV_FORMAT_FLAG)
+                playing = value.u.flag != 0;
+        }
+    }
+    mpv_free_node_contents(&entry);
+    return playing && id == expected_id;
+}
+
+jni_func(jint, seekForEntry, jlong entry_id, jlong entry_epoch, jobjectArray command, jlong reply_id) {
+    if (!g_mpv)
+        return MPV_ERROR_UNINITIALIZED;
+    if (!command || entry_id <= 0 || entry_epoch <= 0 || reply_id < 0 || env->GetArrayLength(command) != 3)
+        return MPV_ERROR_INVALID_PARAMETER;
+
+    const char *args[4] = {};
+    std::vector<std::string> storage(3);
+    if (!command_arguments(env, command, storage, args))
+        return MPV_ERROR_INVALID_PARAMETER;
+    if (storage[0] != "seek" && !(storage[0] == "set" && storage[1] == "time-pos"))
+        return MPV_ERROR_INVALID_PARAMETER;
+
+    std::lock_guard<std::mutex> guard(g_seek_entry_mutex);
+    if (static_cast<uint64_t>(entry_epoch) != g_seek_entry_epoch.load() || !is_playing_entry(entry_id))
+        return MPV_ERROR_PROPERTY_UNAVAILABLE;
+    if (reply_id == 0)
+        return mpv_command(g_mpv, args);
+
+    const int status = mpv_command_async(g_mpv, static_cast<uint64_t>(reply_id), args);
+    // Do not release the next-file hook until mpv has executed this command and queued its reply.
+    if (status >= 0)
+        mpv_wait_async_requests(g_mpv);
+    return status;
 }
 
 jni_func(jlong, loadFileWithEntryId, jobjectArray jargs) {

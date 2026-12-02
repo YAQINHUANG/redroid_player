@@ -23,12 +23,10 @@ class TimelineController(
     seekDispatcher: PausedFillSeekDispatcher? = null,
     private val filmstripFrameSource: FilmstripFrameSource? = null,
     private val filmstripWorkerExecutor: java.util.concurrent.Executor? = null,
-    private val commandExecutor: (Array<String>) -> Unit = { command -> MPVLib.command(command) },
+    private val commandExecutor: ((Array<String>) -> Unit)? = null,
     private val metrics: TimelineMetrics? = null,
     private val trace: TimelineTrace? = null,
-    private val exactSeekExecutor: (Array<String>, Long) -> Int = { command, replyId ->
-        MPVLib.commandAsync(command, replyId)
-    },
+    private val exactSeekExecutor: ((Array<String>, Long) -> Int)? = null,
 ) {
     private val pausedFillSeekDispatcher: PausedFillSeekDispatcher =
         seekDispatcher ?: PausedFillSeekDispatcher { tSec ->
@@ -57,6 +55,11 @@ class TimelineController(
     interface Host {
         fun context(): android.content.Context
         fun ownsCurrentMedia(): Boolean = true
+        fun <T> withCurrentMedia(submit: () -> T): T? = if (ownsCurrentMedia()) submit() else null
+        fun submitTimelineSeek(command: Array<String>, replyId: Long): Int =
+            if (replyId == 0L) MPVLib.commandWithStatus(command) else MPVLib.commandAsync(command, replyId)
+        fun clampTimelineSubmission(timeSec: Double): Double = timeSec
+        fun onTransientSeekSettled(timeSec: Double, committed: Boolean) {}
         fun isPaused(): Boolean
         fun isPausedForGesture(): Boolean = isPaused()
         fun onDensityGestureRequested() {}
@@ -73,7 +76,6 @@ class TimelineController(
         fun miniStrip(): TimelineStripView?
         fun detailStrip(): TimelineStripView?
         fun onTimelineSeekCommitted(t: Double)
-        fun onUserTimelineSeekApplied() {}
         fun gestureLock(): TimelineGestureLock
         fun setUserOperatingTimeline(active: Boolean)
         fun setDetailHud(text: String)
@@ -713,18 +715,19 @@ class TimelineController(
             commandGeneration,
             gestureEpoch,
             block = {
-                if (mediaAccessSuspended || generation != previewSeekGeneration ||
-                    mediaGeneration != mediaAccessGeneration.get() ||
-                    densityGestureActive || !host.ownsCurrentMedia()
-                ) {
-                    main.post { completePreviewSeek("stale", generation) }
-                    return@executeForMediaAndGestureGeneration
-                }
-                previewSeekCommandGeneration = generation
-                try {
-                    commandExecutor(cmd)
-                } catch (_: Throwable) {
-                    main.post { completePreviewSeek("error", generation) }
+                val result = runCatching {
+                    host.withCurrentMedia {
+                        if (mediaAccessSuspended || generation != previewSeekGeneration ||
+                            mediaGeneration != mediaAccessGeneration.get() ||
+                            !isCommandContextCurrent(commandGeneration, gestureEpoch) || densityGestureActive
+                        ) return@withCurrentMedia null
+                        previewSeekCommandGeneration = generation
+                        cmd[1] = host.clampTimelineSubmission(action.timeSec).toString()
+                        submitTimelineSeek(cmd)
+                    }
+                }.getOrDefault(-1)
+                if (result == null || result < 0) {
+                    main.post { completePreviewSeek(if (result == null) "stale" else "error", generation) }
                 }
             },
             onRejected = { main.post { completePreviewSeek("stale", generation) } }
@@ -1004,13 +1007,16 @@ class TimelineController(
             request.commandGeneration,
             request.gestureEpoch,
             block = {
-                if (!isCurrentExactSeek(request)) return@executeForMediaAndGestureGeneration
-                if (!host.ownsCurrentMedia()) {
+                val status = runCatching {
+                    host.withCurrentMedia {
+                        if (!isCurrentExactSeek(request)) return@withCurrentMedia null
+                        val bounded = seek.copy(timeSec = host.clampTimelineSubmission(seek.timeSec))
+                        submitTimelineSeek(buildSeekCommand(bounded), request.replyId)
+                    }
+                }.getOrDefault(-1)
+                if (status == null) {
                     main.post { if (exactSeek === request) abandonScrub() }
-                    return@executeForMediaAndGestureGeneration
-                }
-                val result = runCatching { exactSeekExecutor(buildSeekCommand(seek), request.replyId) }
-                if (result.getOrDefault(-1) < 0) {
+                } else if (status < 0) {
                     main.post { finishExactSeek(request, R.string.timeline_seek_failed) }
                 }
             },
@@ -1019,8 +1025,18 @@ class TimelineController(
 
     private fun isCurrentExactSeek(request: ExactSeekRequest): Boolean =
         exactSeek === request && request.mediaGeneration == mediaAccessGeneration.get() &&
-            request.commandGeneration == MpvCommandGate.currentMediaGeneration() &&
-            request.gestureEpoch == MpvCommandGate.currentGestureEpoch()
+            isCommandContextCurrent(request.commandGeneration, request.gestureEpoch)
+
+    private fun isCommandContextCurrent(generation: Long, gestureEpoch: Long): Boolean =
+        generation == MpvCommandGate.currentMediaGeneration() &&
+            gestureEpoch == MpvCommandGate.currentGestureEpoch()
+
+    private fun submitTimelineSeek(command: Array<String>, replyId: Long = 0L): Int =
+        if (replyId == 0L) {
+            commandExecutor?.let { it(command); 0 } ?: host.submitTimelineSeek(command, replyId)
+        } else {
+            exactSeekExecutor?.invoke(command, replyId) ?: host.submitTimelineSeek(command, replyId)
+        }
 
     private fun clearExactSeek() {
         exactSeek = null
@@ -1040,6 +1056,7 @@ class TimelineController(
         }
         clearExactSeek()
         val snap = snapshot
+        if (landedPosition != null) host.onTransientSeekSettled(landedPosition, committed = !request.cancelled)
         coordinator.onExactSeekFinished(keepTarget = landedPosition != null, landedPosition = landedPosition)
         releaseScrubControls()
         if (snap?.wasPlaying == true && densityWasPlaying == null && presentationActive) {
@@ -1053,7 +1070,6 @@ class TimelineController(
             playheadAnchorT = landedPosition
             playheadAnchorElapsedMs = playheadClock()
             host.onTimelineSeekCommitted(landedPosition)
-            if (!request.cancelled) host.onUserTimelineSeekApplied()
         } else if (errorMessage != null) {
             model.playheadT = host.timePosSec()
             runCatching { Toast.makeText(host.context(), errorMessage, Toast.LENGTH_SHORT).show() }
@@ -1497,14 +1513,18 @@ class TimelineController(
             commandGeneration,
             gestureEpoch,
             block = {
-                if (released || mediaAccessSuspended ||
-                    !isThumbnailIdentityCurrent(identity) || gen != pausedFillSession.generation ||
-                    mediaGeneration != mediaAccessGeneration.get() ||
-                    densityGestureActive || !host.ownsCurrentMedia()
-                ) return@executeForMediaAndGestureGeneration
-                try {
-                    commandExecutor(arrayOf("seek", "$tSec", "absolute+exact"))
-                } catch (_: Throwable) {
+                val status = runCatching {
+                    host.withCurrentMedia {
+                        if (released || mediaAccessSuspended ||
+                            !isThumbnailIdentityCurrent(identity) || gen != pausedFillSession.generation ||
+                            mediaGeneration != mediaAccessGeneration.get() ||
+                            !isCommandContextCurrent(commandGeneration, gestureEpoch) || densityGestureActive
+                        ) return@withCurrentMedia null
+                        val target = host.clampTimelineSubmission(tSec)
+                        submitTimelineSeek(arrayOf("seek", target.toString(), "absolute+exact"))
+                    }
+                }.getOrDefault(-1)
+                if (status == null || status < 0) {
                     main.post {
                         if (isThumbnailIdentityCurrent(identity) && gen == pausedFillSession.generation) {
                             completePausedFillSeek(ok = false)
@@ -1550,6 +1570,11 @@ class TimelineController(
         clearPausedFillSeekTimeout()
         if (pausedFillSession.phase == PausedFillPhase.Restoring) {
             val restoreT = pausedFillSession.frozenPlayheadT
+            if (ok && restoreT != null) {
+                livePlaybackPosition()?.takeIf { kotlin.math.abs(it - restoreT) <= 0.5 }?.let {
+                    host.onTransientSeekSettled(it, committed = false)
+                }
+            }
             pausedFillSession.onRestoreFinished()
             if (restoreT != null) {
                 model.playheadT = restoreT

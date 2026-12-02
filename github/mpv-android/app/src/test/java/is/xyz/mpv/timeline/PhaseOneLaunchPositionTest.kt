@@ -80,6 +80,8 @@ class PhaseOneLaunchPositionTest {
             val startAndSeek =
                 events().mapNotNull {
                     when {
+                        it.first() == "loadfile" && it.last().startsWith("start=") ->
+                            "start" to it.last().substringAfter('=').toDouble()
                         it.take(2) == listOf("set", "file-local-options/start") ->
                             "start" to it.last().toDouble()
                         it.first() == "seek" && it.getOrNull(2)?.startsWith("absolute") == true ->

@@ -49,7 +49,7 @@ void init_methods_cache(JNIEnv *env)
     mpv_MPVLib_eventCommandReply = env->GetStaticMethodID(mpv_MPVLib, "eventCommandReply", "(JI)V");
     mpv_MPVLib_eventShutdown = env->GetStaticMethodID(mpv_MPVLib, "eventShutdown", "(J)V");
     mpv_MPVLib_eventPlaybackEntry = env->GetStaticMethodID(mpv_MPVLib, "eventPlaybackEntry", "(JI)V");
-    mpv_MPVLib_eventStartFile = env->GetStaticMethodID(mpv_MPVLib, "eventStartFile", "(J)V");
+    mpv_MPVLib_eventStartFile = env->GetStaticMethodID(mpv_MPVLib, "eventStartFile", "(JJ)V");
     mpv_MPVLib_eventEndFile = env->GetStaticMethodID(mpv_MPVLib, "eventEndFile", "(JIJI)V");
     mpv_MPVLib_logMessage_SiS = env->GetStaticMethodID(mpv_MPVLib, "logMessage", "(Ljava/lang/String;ILjava/lang/String;)V"); // logMessage(String, int, String)
     #undef FIND_CLASS

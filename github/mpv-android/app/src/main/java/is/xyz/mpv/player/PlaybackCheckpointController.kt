@@ -29,8 +29,10 @@ class PlaybackCheckpointController(
     private var generation = 0L
     private var currentUri: String? = null
     private var state: State = State.ENDED
-    private var lastCheckpointAtMs = 0L
-    private var lastCheckpointPositionMs: Long? = null
+    private data class ScheduledWrite(val action: Action.Write, val atMs: Long)
+    private var startedAtMs = 0L
+    private var lastSaved: ScheduledWrite? = null
+    private val pendingWrites = mutableListOf<ScheduledWrite>()
     private var resumeEmitted = false
 
     init {
@@ -42,8 +44,9 @@ class PlaybackCheckpointController(
         generation += 1L
         currentUri = uri
         state = State.ACTIVE
-        lastCheckpointAtMs = startedAtMs
-        lastCheckpointPositionMs = null
+        this.startedAtMs = startedAtMs
+        lastSaved = null
+        pendingWrites.clear()
         resumeEmitted = false
         return generation
     }
@@ -63,12 +66,24 @@ class PlaybackCheckpointController(
         durationMs: Long,
     ): Action? {
         if (!isActive(forGeneration) || resumeEmitted) return null
-        resumeEmitted = true
         return when (val decision = PlaybackResumePolicy.decide(savedPositionMs, durationMs)) {
             PlaybackResumePolicy.Decision.StartFromBeginning -> null
-            is PlaybackResumePolicy.Decision.ResumeAt ->
+            is PlaybackResumePolicy.Decision.ResumeAt -> {
+                resumeEmitted = true
                 Action.ResumeAt(forGeneration, decision.positionMs)
+            }
         }
+    }
+
+    @Synchronized
+    fun onResumeRejected(forGeneration: Long) {
+        if (isActive(forGeneration)) resumeEmitted = false
+    }
+
+    @Synchronized
+    fun isPeriodicWriteDue(forGeneration: Long, nowMs: Long): Boolean {
+        val last = pendingWrites.lastOrNull() ?: lastSaved
+        return isActive(forGeneration) && nowMs - (last?.atMs ?: startedAtMs) >= checkpointIntervalMs
     }
 
     @Synchronized
@@ -78,11 +93,8 @@ class PlaybackCheckpointController(
         positionMs: Long,
         durationMs: Long,
     ): Action? {
-        if (!isActive(forGeneration)) return null
-        val position = positionMs.coerceAtLeast(0L)
-        if (lastCheckpointPositionMs == position) return null
-        if (nowMs - lastCheckpointAtMs < checkpointIntervalMs) return null
-        return write(forGeneration, nowMs, position, durationMs)
+        if (!isPeriodicWriteDue(forGeneration, nowMs)) return null
+        return write(forGeneration, nowMs, positionMs, durationMs)
     }
 
     @Synchronized
@@ -93,9 +105,7 @@ class PlaybackCheckpointController(
         durationMs: Long,
     ): Action? {
         if (!isActive(forGeneration)) return null
-        val position = positionMs.coerceAtLeast(0L)
-        if (lastCheckpointPositionMs == position) return null
-        return write(forGeneration, nowMs, position, durationMs)
+        return write(forGeneration, nowMs, positionMs, durationMs)
     }
 
     @Synchronized
@@ -119,8 +129,6 @@ class PlaybackCheckpointController(
         if (!isActive(forGeneration)) return null
         state = State.ENDED
         return if (reason == EndReason.EOF && durationMs > 0L) {
-            lastCheckpointAtMs = nowMs
-            lastCheckpointPositionMs = positionMs.coerceAtLeast(0L)
             Action.Completed(forGeneration, durationMs)
         } else {
             null
@@ -137,19 +145,29 @@ class PlaybackCheckpointController(
         state = State.DESTROYED
     }
 
+    @Synchronized
+    fun onWriteFinished(action: Action.Write, saved: Boolean) {
+        if (action.generation != generation) return
+        val pending = pendingWrites.firstOrNull { it.action === action } ?: return
+        pendingWrites.remove(pending)
+        if (saved) lastSaved = pending
+    }
+
     private fun write(
         forGeneration: Long,
         nowMs: Long,
         positionMs: Long,
         durationMs: Long,
-    ): Action.Write {
-        lastCheckpointAtMs = nowMs
-        lastCheckpointPositionMs = positionMs
-        return Action.Write(
+    ): Action.Write? {
+        if (positionMs < 0L || (positionMs == 0L && durationMs <= 0L)) return null
+        val action = Action.Write(
             generation = forGeneration,
             positionMs = positionMs,
             durationMs = durationMs.coerceAtLeast(0L),
         )
+        if ((pendingWrites.lastOrNull() ?: lastSaved)?.action == action) return null
+        pendingWrites.add(ScheduledWrite(action, nowMs))
+        return action
     }
 
     private fun isActive(forGeneration: Long): Boolean {

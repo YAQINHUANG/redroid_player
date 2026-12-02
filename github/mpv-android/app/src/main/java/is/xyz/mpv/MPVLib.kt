@@ -26,6 +26,10 @@ object MPVLib {
     /** Executes a command synchronously and returns mpv's result code. */
     external fun commandWithStatus(cmd: Array<out String>): Int
 
+    /** Submits a seek only while this native playlist entry owns playback. */
+    external fun seekForEntry(entryId: Long, entryEpoch: Long, command: Array<out String>, replyId: Long): Int
+    external fun playbackEntryEpoch(): Long
+
     /** Queues a command. A negative return is an immediate error without a reply event. */
     external fun commandAsync(cmd: Array<out String>, replyId: Long): Int
 
@@ -309,10 +313,11 @@ object MPVLib {
     }
 
     @JvmStatic
-    fun eventStartFile(entryId: Long) {
+    @JvmOverloads
+    fun eventStartFile(entryId: Long, entryEpoch: Long = 0L) {
         synchronized(observers) {
             for (o in observers)
-                o.eventStartFile(entryId)
+                o.eventStartFile(entryId, entryEpoch)
         }
     }
 
@@ -372,6 +377,7 @@ object MPVLib {
         fun eventStartFile(entryId: Long) {
             event(MpvEvent.MPV_EVENT_START_FILE)
         }
+        fun eventStartFile(entryId: Long, entryEpoch: Long) = eventStartFile(entryId)
         fun eventPlaybackEntry(entryId: Long, eventId: Int) {
             event(eventId)
         }

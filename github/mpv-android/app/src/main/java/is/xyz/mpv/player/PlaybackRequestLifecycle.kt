@@ -7,10 +7,15 @@ internal class PlaybackRequestLifecycle {
     class Request(val source: Intent?, val notice: PlaybackFailureNotice.Session?) {
         internal var outcome = PlaybackOpenState.Outcome(played = false, endReason = null)
         internal var deleted = false
+        internal var explicitStart: ExplicitStart? = null
     }
 
-    class Attempt internal constructor(val entryId: Long, val request: Request) {
+    data class ExplicitStart(val entryId: Long, val positionMs: Long)
+
+    class Attempt internal constructor(val entryId: Long, val entryEpoch: Long, val request: Request) {
         internal val state = PlaybackOpenState().apply { onStartFile() }
+        internal val position = PlaybackPositionLedger()
+        internal val explicitStart = request.explicitStart?.takeIf { it.entryId == entryId }
         internal var admitted = false
         internal var ended = false
         @Volatile internal var fileLoaded = false
@@ -57,10 +62,10 @@ internal class PlaybackRequestLifecycle {
     }
 
     @Synchronized
-    fun start(entryId: Long): Attempt? {
+    fun start(entryId: Long, entryEpoch: Long = 0L): Attempt? {
         val request = entries[entryId] ?: return null
         selected = request
-        return Attempt(entryId, request).also {
+        return Attempt(entryId, entryEpoch, request).also {
             attempt = it
             request.outcome = it.state.outcome()
         }
