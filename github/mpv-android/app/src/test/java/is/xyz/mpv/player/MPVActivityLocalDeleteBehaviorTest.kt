@@ -716,6 +716,8 @@ class LocalDeleteMpvShadow {
         var activePath: String? = null
         val commands = Collections.synchronizedList(mutableListOf<List<String>>())
         fun reset() {
+            // A reused Robolectric sandbox may retain the singleton from another JNI shadow.
+            __staticInitializer__()
             playlist = emptyList(); playlistPosition = 0; paused = false; failPrepare = false
             currentEntryId = 0L; position = 12.0
             prepareFailureCount.set(0); prepareFailureThread = null

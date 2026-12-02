@@ -188,6 +188,7 @@ class ReviewInputTransitionTest {
         synchronousThumbnails: Boolean = false,
         body: Screen.() -> Unit,
     ) {
+        val previousReplySink = HomeLaunchMpvShadow.onUserSeekSucceeded
         HomeLaunchMpvShadow.reset()
         PlayerControlHarness(realVideo = realVideo).use { h ->
             h.gate.onResume()
@@ -222,7 +223,7 @@ class ReviewInputTransitionTest {
             c.setPlaybackUri("file:///review-movie-1.mkv")
             c.attachStripListeners()
             val s = Screen(h, c)
-            MPVLib.addObserver(h.activity)
+            HomeLaunchMpvShadow.onUserSeekSucceeded = { h.activity.eventCommandReply(it, 0) }
             try {
                 s.request(1, false)
                 assertTrue(s.files.admit(checkNotNull(s.files.start(1))))
@@ -240,7 +241,7 @@ class ReviewInputTransitionTest {
                 HomeLaunchMpvShadow.events.clear()
                 s.body()
             } finally {
-                MPVLib.removeObserver(h.activity)
+                HomeLaunchMpvShadow.onUserSeekSucceeded = previousReplySink
                 c.release()
                 s.drain()
             }

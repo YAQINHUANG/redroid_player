@@ -2106,7 +2106,7 @@ class HomeLaunchMpvShadow {
         }
         if (status >= 0 && trackSeekPosition && replyId > PlaybackPositionLedger.USER_SEEK_REPLY_BASE) {
             // Tests that control native delivery disable position tracking and supply their own reply.
-            Handler(Looper.getMainLooper()).post { MPVLib.eventCommandReply(replyId, 0) }
+            onUserSeekSucceeded?.let { deliver -> Handler(Looper.getMainLooper()).post { deliver(replyId) } }
         }
         return status
     }
@@ -2158,6 +2158,7 @@ class HomeLaunchMpvShadow {
         var duration: Double? = 120.0
         var currentPath: String? = null
         var trackSeekPosition = false
+        var onUserSeekSucceeded: ((Long) -> Unit)? = null
         var rejectNextLoad = false
         fun reset() {
             events.clear()
@@ -2172,6 +2173,7 @@ class HomeLaunchMpvShadow {
             duration = 120.0
             currentPath = null
             trackSeekPosition = false
+            onUserSeekSucceeded = null
             rejectNextLoad = false
         }
         @JvmStatic @Implementation fun __staticInitializer__() {
