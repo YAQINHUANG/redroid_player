@@ -1007,6 +1007,9 @@ class TimelineController(
             request.commandGeneration,
             request.gestureEpoch,
             block = {
+                if (released || mediaAccessSuspended || !isCurrentExactSeek(request)) {
+                    return@executeForMediaAndGestureGeneration
+                }
                 val status = runCatching {
                     host.withCurrentMedia {
                         if (!isCurrentExactSeek(request)) return@withCurrentMedia null
