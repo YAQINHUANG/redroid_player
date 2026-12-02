@@ -7,11 +7,14 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.View
 import android.preference.PreferenceManager
 import android.support.v4.media.session.MediaSessionCompat
 import android.widget.SeekBar
+import androidx.recyclerview.widget.RecyclerView
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.PropertyChange
+import `is`.xyz.mpv.R
 import `is`.xyz.mpv.Utils
 import `is`.xyz.mpv.TouchGestures
 import `is`.xyz.mpv.player.HomeLaunchActivityShadow
@@ -27,11 +30,37 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], instrumentedPackages = ["is.xyz.mpv.home"],
     shadows = [HomeLaunchMpvShadow::class, HomeLaunchActivityShadow::class])
 class ReviewInputTransitionTest {
+    @Test fun pickingAPlaylistRowKeepsTheOldQueuedSeekOffTheNewMovie() = screen(paused = true) {
+        HomeLaunchMpvShadow.queue.addAll(listOf("first.mkv", "second.mkv"))
+        HomeLaunchMpvShadow.playlistEntryIds.putAll(mapOf(0 to 1L, 1 to 2L))
+        val onClose: () -> Unit = {}
+        h.call("openPlaylistMenu", onClose)
+        val dialog = checkNotNull(ShadowDialog.getLatestDialog())
+        val list = checkNotNull(dialog.findViewById<RecyclerView>(R.id.list))
+        list.measure(
+            View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(700, View.MeasureSpec.EXACTLY),
+        )
+        list.layout(0, 0, 800, 700)
+        val second = checkNotNull(list.findViewHolderForAdapterPosition(1))
+
+        busy {
+            media.onSeekTo(90_000)
+            assertTrue(second.itemView.performClick())
+            assertEquals(1, HomeLaunchMpvShadow.playingIndex)
+            HomeLaunchMpvShadow.position = 5.0
+        }
+
+        assertFalse(dialog.isShowing)
+        positionIs(5.0)
+    }
+
     @Test fun deletingMediaBlocksRemoteAndTimelineInput() = screen(paused = true, realVideo = true) {
         busy {
             swipeStart(false)

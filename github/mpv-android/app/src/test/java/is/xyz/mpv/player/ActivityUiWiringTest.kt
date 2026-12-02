@@ -265,16 +265,4 @@ class ActivityUiWiringTest {
         assertTrue(favoriteBody.contains("val favoritePath = path"))
         assertTrue(favoriteBody.contains("currentFilepath == favoritePath"))
     }
-
-    @Test
-    fun `播放列表选择必须先失效旧媒体命令代次`() {
-        val pickedStart = source.indexOf("override fun onItemPicked(item: MPVView.PlaylistItem)")
-        val pickedEnd = source.indexOf("override fun onResumePicked", pickedStart)
-        val pickedBody = source.substring(pickedStart, pickedEnd)
-
-        val invalidateIndex = pickedBody.indexOf("invalidateMpvMediaGeneration()")
-        val playlistIndex = pickedBody.indexOf("MPVLib.setPropertyInt(\"playlist-pos\", item.index)")
-        assertTrue(invalidateIndex >= 0)
-        assertTrue(playlistIndex > invalidateIndex)
-    }
 }
