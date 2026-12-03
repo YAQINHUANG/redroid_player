@@ -1,20 +1,35 @@
+import com.android.build.api.variant.FilterConfiguration
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
 
-ext.abiCodes = ["armeabi-v7a": 1, "arm64-v8a": 2, "x86":3, "x86_64":4]
-ext.universalBase = 8000
+def contractFile = rootProject.layout.projectDirectory.file('buildscripts/include/stage01-contract.json')
+def buildContract = new JsonSlurper().parseText(providers.fileContents(contractFile).asText.get())
+if (buildContract.schemaVersion != 1) {
+    throw new GradleException('Unsupported Android build contract schema')
+}
+def stagedNativePath = providers.gradleProperty('stage01JniLibs').orNull
+def stagedNativeDir = stagedNativePath == null ? null : file(stagedNativePath)
+if (stagedNativeDir != null && !new File(stagedNativeDir, buildContract.abi).isDirectory()) {
+    throw new GradleException("Missing staged native directory for ${buildContract.abi}")
+}
 
 android {
-    namespace 'is.xyz.mpv'
+    namespace buildContract.applicationId
     compileSdk = 35
 
     defaultConfig {
+        applicationId buildContract.applicationId
         minSdkVersion 23
         targetSdk 35
-        testApplicationId "is.xyz.mpv.test"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testApplicationId buildContract.testApplicationId
+        testInstrumentationRunner buildContract.testInstrumentationRunner
 
-        versionCode 46
-        versionName "2026-04-25-release"
+        versionCode buildContract.versionCode
+        versionName buildContract.versionName
+        ndk {
+            abiFilters buildContract.abi
+        }
 
         vectorDrawables.useSupportLibrary = true
         // V2：第二 mpv 预览实例默认关闭（MainGrab 路径）
@@ -33,17 +48,32 @@ android {
     }
 
     buildTypes {
+        debug {
+            debuggable buildContract.roles.Candidate.debuggable
+            if (providers.gradleProperty('stage01UnsignedDebug').orNull == 'true') {
+                signingConfig = null
+            }
+        }
         qa {
             initWith debug
-            debuggable true
+            debuggable buildContract.roles.QaSeam.debuggable
             signingConfig signingConfigs.debug
             matchingFallbacks = ['debug']
+        }
+        release {
+            debuggable buildContract.roles.ReleaseCheck.debuggable
         }
     }
 
     testBuildType = "qa"
     sourceSets {
-        qa.jniLibs.srcDir(layout.buildDirectory.dir("generated/archiveQaJniLibs/qa").get().asFile)
+        if (stagedNativeDir != null) {
+            // Each stage invocation builds one role from its own native outputs.
+            main.jniLibs.setSrcDirs([stagedNativeDir])
+            qa.jniLibs.setSrcDirs([])
+        } else {
+            qa.jniLibs.srcDir(layout.buildDirectory.dir("generated/archiveQaJniLibs/qa").get().asFile)
+        }
     }
 
     buildFeatures {
@@ -55,10 +85,9 @@ android {
         abi {
             enable true
             reset()
-            // include only the ABIs that were actually built
-            project.ext.abiCodes.each { abi, _ ->
-                if (new File(project.projectDir, "src/main/jniLibs/${abi}").exists())
-                    include(abi)
+            // The current Gradle configuration supports one target ABI.
+            if (stagedNativeDir != null || file("src/main/jniLibs/${buildContract.abi}").isDirectory()) {
+                include(buildContract.abi)
             }
             universalApk true // build an APK with all ABIs too
         }
@@ -69,6 +98,10 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging true
+            if (stagedNativeDir != null) {
+                // Preserve the verified native inputs byte-for-byte in test artifacts.
+                keepDebugSymbols.addAll(buildContract.requiredNativeLibraries.collect { "**/${it}".toString() })
+            }
         }
     }
 
@@ -95,6 +128,9 @@ tasks.register('testDefaultDebugUnitTest') {
 // 注意：configuration cache 不允许在执行期引用 project.buildDir，
 // 因此在配置期用 layout.buildDirectory 解析为绝对路径字符串。
 tasks.withType(Test).configureEach {
+    // Keep repeated Robolectric Activity and gesture tests within the runner's heap budget.
+    maxHeapSize = '2g'
+    forkEvery = 24
     def robolectricHome = layout.buildDirectory.dir("robolectric-home").get().asFile
     systemProperty 'user.home', robolectricHome.absolutePath
     doFirst {
@@ -102,19 +138,15 @@ tasks.withType(Test).configureEach {
     }
 }
 
-// Map versionCode so each ABI gets a different one
-// e.g. x86 with version 21 gets a versionCode of 3021
-import com.android.build.api.variant.FilterConfiguration
 androidComponents {
     onVariants(selector().all()) { variant ->
         variant.outputs.forEach { output ->
             def abiName = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
-            def base = project.ext.abiCodes[abiName]
-            // universal APK just gets a constant added to it
-            if (base != null)
-                output.versionCode.set(output.versionCode.get() + base * 1000)
-            else
-                output.versionCode.set(output.versionCode.get() + project.ext.universalBase)
+            if (abiName != null && abiName != buildContract.abi) {
+                throw new GradleException("Unexpected APK split ABI: ${abiName}")
+            }
+            def offset = abiName == null ? buildContract.universalVersionCodeOffset : buildContract.abiVersionCodeOffset
+            output.versionCode.set(output.versionCode.get() + offset)
         }
     }
 }
@@ -132,8 +164,13 @@ dependencies {
     // room-compiler 暂时注释：AGP 9.1.1 内置 Kotlin 与 kapt/KSP 均不兼容
     // 后续解决工具链兼容性后恢复：ksp "androidx.room:room-compiler:2.6.1"
     implementation "androidx.datastore:datastore-preferences:1.1.1"
-    // R0-THUMB-RULER-CACHE：nassmb 胶片抽帧（本地 jar，避免 Maven TLS 抖动）
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    // R0-THUMB-RULER-CACHE：nassmb 胶片抽帧所用 SMBJ。版本与此前本地 app/libs 中固定的
+    // 五个 jar 完全一致；改为仓库可解析的坐标，使任何干净克隆都能编译。
+    implementation('com.hierynomus:smbj:0.13.0') { transitive = false }
+    implementation('com.hierynomus:asn-one:0.6.0') { transitive = false }
+    implementation('net.engio:mbassador:1.3.2') { transitive = false }
+    implementation('org.bouncycastle:bcprov-jdk18on:1.78.1') { transitive = false }
+    implementation('org.slf4j:slf4j-api:1.7.36') { transitive = false }
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.11.1'

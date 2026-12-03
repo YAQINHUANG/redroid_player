@@ -23,6 +23,7 @@ class TextSaveOutcomeMapperTest {
         assertTrue(outcome is TextSaveOutcome.Saved)
         outcome as TextSaveOutcome.Saved
         assertTrue(outcome.committedWithResidual)
+        assertEquals(SmbErrorCode.NETWORK, outcome.warningCode)
         assertEquals(listOf("/docs/.note.bak"), outcome.residualPaths)
     }
 
@@ -39,6 +40,20 @@ class TextSaveOutcomeMapperTest {
 
         assertTrue(outcome is TextSaveOutcome.CommittedWarning)
         assertEquals(SmbErrorCode.TIMEOUT, (outcome as TextSaveOutcome.CommittedWarning).code)
+        assertEquals(listOf("/docs/.note.bak"), outcome.residualPaths)
+    }
+
+    @Test
+    fun uncommittedPresentConflictKeepsActualVersionAndResiduals() {
+        val version = TextVersion(TextPresence.PRESENT, fingerprint())
+        val result = TextNativeSaveResult(SmbErrorCode.REMOTE_CHANGED, false, null,
+            listOf("/docs/retained.tmp"), version)
+        val outcome = TextSaveOutcomeMapper.fromNative(result, TextEncoding.UTF8, false)
+        assertTrue(outcome is TextSaveOutcome.Failed)
+        outcome as TextSaveOutcome.Failed
+        assertEquals(SmbErrorCode.REMOTE_CHANGED, outcome.code)
+        assertEquals(version, outcome.actualVersion)
+        assertEquals(listOf("/docs/retained.tmp"), outcome.residualPaths)
     }
 
     @Test

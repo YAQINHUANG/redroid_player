@@ -1,0 +1,142 @@
+diff --git a/meson.build b/meson.build
+index 80bd39d7ec3bf6bde8de59e508bf31802dbd05c1..17fdf020b27cfd957cad4deba606f4403768b332 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1468,7 +1468,7 @@ endif
+ libva = dependency('libva', version: '>= 1.1.0', required: get_option('vaapi'))
+ 
+ vaapi_drm = dependency('libva-drm', version: '>= 1.1.0', required:
+-    get_option('vaapi-drm').require(libva.found() and features['drm']))
++    get_option('vaapi-drm').require(libva.found()))
+ features += {'vaapi-drm': vaapi_drm.found()}
+ if features['vaapi-drm']
+     dependencies += vaapi_drm
+@@ -1509,7 +1509,7 @@ if features['vaapi']
+                      'video/out/hwdec/dmabuf_interop_pl.c')
+ endif
+ 
+-features += {'dmabuf-interop-gl': features['egl'] and drm.found()}
++features += {'dmabuf-interop-gl': (features['egl'] or features['egl-android']) and drm.found()}
+ if features['dmabuf-interop-gl']
+     dependencies += drm.partial_dependency(includes: true, compile_args: true)
+     sources += files('video/out/hwdec/dmabuf_interop_gl.c')
+diff --git a/video/out/hwdec/dmabuf_interop_gl.c b/video/out/hwdec/dmabuf_interop_gl.c
+index 6adddb75ce012bffe85406d3e609908998596094..1778b414d4d1ec44024971dd525a61af49c70ccf 100644
+--- a/video/out/hwdec/dmabuf_interop_gl.c
++++ b/video/out/hwdec/dmabuf_interop_gl.c
+@@ -338,24 +338,46 @@ static void vaapi_gl_unmap(struct ra_hwdec_mapper *mapper)
+ bool dmabuf_interop_gl_init(const struct ra_hwdec *hw,
+                             struct dmabuf_interop *dmabuf_interop)
+ {
++    MP_VERBOSE(hw, "dmabuf_interop_gl_init called\n");
++
+     if (!ra_is_gl(hw->ra_ctx->ra)) {
+-        // This is not an OpenGL RA.
++        MP_VERBOSE(hw, "dmabuf_interop_gl: ra_is_gl FAILED\n");
+         return false;
+     }
+-
+-    if (!eglGetCurrentContext())
++    MP_VERBOSE(hw, "dmabuf_interop_gl: ra_is_gl OK\n");
++
++    // On Android the hwdec init runs on a decoder thread where EGL context is
++    // not current. Always use the native resource to get the EGLDisplay.
++    EGLDisplay _egl_display = (EGLDisplay)ra_get_native_resource(
++        hw->ra_ctx->ra, "EGLDisplay");
++    if (_egl_display == EGL_NO_DISPLAY) {
++        MP_VERBOSE(hw, "dmabuf_interop_gl: ra_get_native_resource EGLDisplay FAILED\n");
+         return false;
++    }
++    MP_VERBOSE(hw, "dmabuf_interop_gl: got EGLDisplay via native resource\n");
+ 
+-    const char *exts = eglQueryString(eglGetCurrentDisplay(), EGL_EXTENSIONS);
+-    if (!exts)
++    const char *exts = eglQueryString(_egl_display, EGL_EXTENSIONS);
++    if (!exts) {
++        MP_VERBOSE(hw, "dmabuf_interop_gl: eglQueryString returned NULL\n");
+         return false;
++    }
++    MP_VERBOSE(hw, "dmabuf_interop_gl: EGL extensions query OK\n");
+ 
+     GL *gl = ra_gl_get(hw->ra_ctx->ra);
+     const char *imageext = gl->es ? "GL_OES_EGL_image" : "GL_EXT_EGL_image_storage";
++    MP_VERBOSE(hw, "dmabuf_interop_gl: gl=%p imageext=%s "
++        "exts_dma_buf=%d exts_khr_base=%d gl_ext=%d tex_rg=%d\n",
++        (void*)gl, imageext,
++        gl_check_extension(exts, "EGL_EXT_image_dma_buf_import"),
++        gl_check_extension(exts, "EGL_KHR_image_base"),
++        gl_check_extension(gl->extensions, imageext),
++        (gl->mpgl_caps & MPGL_CAP_TEX_RG));
++
+     if (!gl_check_extension(exts, "EGL_EXT_image_dma_buf_import") ||
+         !gl_check_extension(exts, "EGL_KHR_image_base") ||
+         !gl_check_extension(gl->extensions, imageext) ||
+         !(gl->mpgl_caps & MPGL_CAP_TEX_RG)) {
++        MP_VERBOSE(hw, "dmabuf_interop_gl: extension check FAILED\n");
+         return false;
+     }
+ 
+@@ -369,5 +391,6 @@ bool dmabuf_interop_gl_init(const struct ra_hwdec *hw,
+     dmabuf_interop->interop_map = vaapi_gl_map;
+     dmabuf_interop->interop_unmap = vaapi_gl_unmap;
+ 
++    MP_VERBOSE(hw, "dmabuf_interop_gl_init: SUCCESS\n");
+     return true;
+ }
+diff --git a/video/out/hwdec/hwdec_vaapi.c b/video/out/hwdec/hwdec_vaapi.c
+index 45ecd53883ee2d7599f2132ec2b7a44bf9d2d48e..40f33ceb9c1949e189ca11df726c36ccd21d6a16 100644
+--- a/video/out/hwdec/hwdec_vaapi.c
++++ b/video/out/hwdec/hwdec_vaapi.c
+@@ -59,14 +59,38 @@ static VADisplay *create_wayland_va_display(struct ra *ra)
+ 
+ #if HAVE_VAAPI_DRM
+ #include <va/va_drm.h>
++#include <fcntl.h>
++#include <stdio.h>
++
++
++static int mpv_android_open_render_node(void)
++{
++    // On Android the gpu (EGL) VO does not provide drm_params_v2, so open the
++    // standard Intel render node ourselves. /dev/dri/renderD128 is world-readable
++    // (0666) inside the Redroid container.
++    for (int i = 128; i < 144; i++) {
++        char dev[32];
++        snprintf(dev, sizeof(dev), "/dev/dri/renderD%d", i);
++        int fd = open(dev, O_RDWR);
++        if (fd >= 0)
++            return fd;
++    }
++    return -1;
++}
+ 
+ static VADisplay *create_drm_va_display(struct ra *ra)
+ {
++    int render_fd = -1;
+     mpv_opengl_drm_params_v2 *params = ra_get_native_resource(ra, "drm_params_v2");
+-    if (!params || params->render_fd == -1)
++    if (params && params->render_fd >= 0)
++        render_fd = params->render_fd;
++    else
++        render_fd = mpv_android_open_render_node();
++
++    if (render_fd < 0)
+         return NULL;
+ 
+-    return vaGetDisplayDRM(params->render_fd);
++    return vaGetDisplayDRM(render_fd);
+ }
+ #endif
+ 
+diff --git a/video/out/opengl/context_android.c b/video/out/opengl/context_android.c
+index 0a12cf8add4b98f475dc109dff46cf34f09f457a..d862eaa044a9264f746846d90e801af4841e1389 100644
+--- a/video/out/opengl/context_android.c
++++ b/video/out/opengl/context_android.c
+@@ -97,6 +97,7 @@ static bool android_init(struct ra_ctx *ctx)
+     if (!ra_gl_ctx_init(ctx, &p->gl, params))
+         goto fail;
+ 
++    ra_add_native_resource(ctx->ra, "EGLDisplay", p->egl_display);
+     return true;
+ fail:
+     android_uninit(ctx);

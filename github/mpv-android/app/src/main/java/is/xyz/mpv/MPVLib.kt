@@ -16,12 +16,25 @@ object MPVLib {
     }
 
     external fun create(appctx: Context)
-    external fun init()
+    external fun init(instanceOwnerId: Long = 0L)
     external fun destroy()
     external fun attachSurface(surface: Surface)
     external fun detachSurface()
 
     external fun command(cmd: Array<out String>)
+
+    /** Executes a command synchronously and returns mpv's result code. */
+    external fun commandWithStatus(cmd: Array<out String>): Int
+
+    /** Submits a seek only while this native playlist entry owns playback. */
+    external fun seekForEntry(entryId: Long, entryEpoch: Long, command: Array<out String>, replyId: Long): Int
+    external fun playbackEntryEpoch(): Long
+
+    /** Queues a command. A negative return is an immediate error without a reply event. */
+    external fun commandAsync(cmd: Array<out String>, replyId: Long): Int
+
+    /** Arguments after loadfile. Returns mpv's playlist entry ID, or 0 when no receipt exists. */
+    external fun loadFileWithEntryId(args: Array<out String>): Long
 
     external fun setOptionString(name: String, value: String): Int
 
@@ -79,14 +92,49 @@ object MPVLib {
     external fun smbGetCopyTotal(): Long
 
     // V1.8 SMB 归档：密码仅以临时 CharArray 传入，不写入任务或配置。
-    external fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String?
+    external fun smbInspectArchive(rootId: Long, archivePath: String, volumePaths: Array<String>, password: CharArray?, token: Long): String?
+    external fun smbVerifyArchivePassword(
+        rootId: Long, archivePath: String, volumePaths: Array<String>, indices: IntArray,
+        password: CharArray, token: Long
+    ): String?
+    external fun smbClearArchivePasswordCancellation(token: Long)
     external fun smbExtractArchive(
         rootId: Long,
         archivePath: String,
         dstDirectory: String,
-        entryIndices: IntArray,
-        outputPaths: Array<String>,
-        conflictModes: IntArray,
+        sourceIndices: IntArray,
+        sourceRawPaths: Array<String>,
+        sourceRelativePaths: Array<String>,
+        sourceTypes: IntArray,
+        sourceEncryptedFlags: IntArray,
+        sourceUnpackedSizes: LongArray,
+        sourcePackedSizes: LongArray,
+        volumePaths: Array<String>,
+        volumeTypes: IntArray,
+        volumeSizes: LongArray,
+        volumeFileIdentities: Array<String>,
+        volumeStorageIdentities: Array<String>,
+        volumeMtimeFlags: IntArray,
+        volumeMtimeTicks: LongArray,
+        volumeChangeTimeFlags: IntArray,
+        volumeChangeTimeTicks: LongArray,
+        directoryPaths: Array<String>,
+        directoryPresences: IntArray,
+        directoryTypes: IntArray,
+        directoryFileIdentities: Array<String>,
+        directoryStorageIdentities: Array<String>,
+        targetIndices: IntArray,
+        targetPaths: Array<String>,
+        targetModes: IntArray,
+        targetPresences: IntArray,
+        targetTypes: IntArray,
+        targetSizes: LongArray,
+        targetFileIdentities: Array<String>,
+        targetStorageIdentities: Array<String>,
+        targetMtimeFlags: IntArray,
+        targetMtimeTicks: LongArray,
+        targetChangeTimeFlags: IntArray,
+        targetChangeTimeTicks: LongArray,
         password: CharArray?,
         token: Long
     ): String?
@@ -249,10 +297,43 @@ object MPVLib {
     }
 
     @JvmStatic
-    fun eventEndFile(reason: Int) {
+    fun eventCommandReply(replyId: Long, error: Int) {
         synchronized(observers) {
             for (o in observers)
-                o.eventEndFile(reason)
+                o.eventCommandReply(replyId, error)
+        }
+    }
+
+    @JvmStatic
+    fun eventShutdown(instanceOwnerId: Long) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventShutdown(instanceOwnerId)
+        }
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun eventStartFile(entryId: Long, entryEpoch: Long = 0L) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventStartFile(entryId, entryEpoch)
+        }
+    }
+
+    @JvmStatic
+    fun eventPlaybackEntry(entryId: Long, eventId: Int) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventPlaybackEntry(entryId, eventId)
+        }
+    }
+
+    @JvmStatic
+    fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int) {
+        synchronized(observers) {
+            for (o in observers)
+                o.eventEndFile(entryId, reason, insertedId, insertedCount)
         }
     }
 
@@ -287,7 +368,20 @@ object MPVLib {
         fun eventProperty(property: String, value: String)
         fun eventProperty(property: String, value: Double)
         fun event(eventId: Int)
-        fun eventEndFile(reason: Int) {
+        fun eventCommandReply(replyId: Long, error: Int) {
+            event(MpvEvent.MPV_EVENT_COMMAND_REPLY)
+        }
+        fun eventShutdown(instanceOwnerId: Long) {
+            event(MpvEvent.MPV_EVENT_SHUTDOWN)
+        }
+        fun eventStartFile(entryId: Long) {
+            event(MpvEvent.MPV_EVENT_START_FILE)
+        }
+        fun eventStartFile(entryId: Long, entryEpoch: Long) = eventStartFile(entryId)
+        fun eventPlaybackEntry(entryId: Long, eventId: Int) {
+            event(eventId)
+        }
+        fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int) {
             event(MpvEvent.MPV_EVENT_END_FILE)
         }
     }
@@ -319,6 +413,9 @@ object MPVLib {
         const val MPV_EVENT_START_FILE: Int = 6
         const val MPV_EVENT_END_FILE: Int = 7
         const val MPV_END_FILE_REASON_EOF: Int = 0
+        const val MPV_END_FILE_REASON_STOP: Int = 2
+        const val MPV_END_FILE_REASON_ERROR: Int = 4
+        const val MPV_END_FILE_REASON_REDIRECT: Int = 5
         const val MPV_EVENT_FILE_LOADED: Int = 8
         @Deprecated("")
         const val MPV_EVENT_IDLE: Int = 11

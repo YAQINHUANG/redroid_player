@@ -18,7 +18,7 @@ import kotlin.reflect.KProperty
 
 internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(context, attrs) {
     private var configuredVideoSync = "audio"
-    private var appliedDecoderSkipFrame = "default"
+    private var appliedDecoderSkipFrame: String? = "default"
 
     override fun initOptions() {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
@@ -265,15 +265,18 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         }
     }
 
-    data class PlaylistItem(val index: Int, val filename: String, val title: String?)
+    data class PlaylistItem(val index: Int, val filename: String, val title: String?, val entryId: Long?)
 
     fun loadPlaylist(): MutableList<PlaylistItem> {
         val playlist = mutableListOf<PlaylistItem>()
         val count = MPVLib.getPropertyInt("playlist-count")!!
         for (i in 0 until count) {
+            val id = MPVLib.getPropertyString("playlist/$i/id")?.toLongOrNull()
             val filename = MPVLib.getPropertyString("playlist/$i/filename")!!
             val title = MPVLib.getPropertyString("playlist/$i/title")
-            playlist.add(PlaylistItem(index=i, filename=filename, title=title))
+            // A row whose ID changed while it was read must never become a selectable index.
+            val entryId = id?.takeIf { MPVLib.getPropertyString("playlist/$i/id")?.toLongOrNull() == id }
+            playlist.add(PlaylistItem(i, filename, title, entryId))
         }
         return playlist
     }
@@ -324,7 +327,17 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
         applyPlaybackTimingPolicy(requestedSpeed)
     }
 
-    private fun applyPlaybackTimingPolicy(requestedSpeed: Double) {
+    internal fun setFileLocalPlaybackSpeed(speed: Double) {
+        applyPlaybackTimingPolicy(speed, fileLocal = true)
+        MPVLib.setPropertyDouble("file-local-options/speed", speed)
+    }
+
+    internal fun restorePlaybackSpeedForNewFile(speed: Double) {
+        appliedDecoderSkipFrame = null
+        playbackSpeed = speed
+    }
+
+    private fun applyPlaybackTimingPolicy(requestedSpeed: Double, fileLocal: Boolean = false) {
             val selectedAudio = MPVLib.getPropertyBoolean("current-tracks/audio/selected")
             val aid = MPVLib.getPropertyInt("aid")
             val hasAudioTrack = hasAudioTrackForTiming()
@@ -332,6 +345,14 @@ internal class MPVView(context: Context, attrs: AttributeSet) : BaseMPVView(cont
             val videoSync = PlaybackTimingPolicy.videoSyncFor(requestedSpeed, hasAudio, configuredVideoSync)
             val frameDrop = PlaybackTimingPolicy.frameDropFor(requestedSpeed)
             val decoderSkipFrame = PlaybackTimingPolicy.decoderSkipFrameFor(requestedSpeed, hasAudio)
+            if (fileLocal) {
+                // mpv restores these options together with the speed when the file ends.
+                MPVLib.setPropertyString("file-local-options/vd-lavc-skipframe", decoderSkipFrame)
+                MPVLib.setPropertyString("file-local-options/video-sync", videoSync)
+                MPVLib.setPropertyString("file-local-options/framedrop", frameDrop)
+                appliedDecoderSkipFrame = null
+                return
+            }
             val skipFrameResult = if (decoderSkipFrame != appliedDecoderSkipFrame) {
                 val result = MPVLib.setOptionString("vd-lavc-skipframe", decoderSkipFrame)
                 if (result == 0)

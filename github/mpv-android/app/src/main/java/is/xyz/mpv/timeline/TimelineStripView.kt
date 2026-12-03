@@ -33,22 +33,81 @@ class TimelineStripView @JvmOverloads constructor(
 
     data class RulerStyle(val majorDivisor: Int, val minorDivisor: Int)
 
+    class ScrubPress(val isCurrent: () -> Boolean, val start: () -> Boolean)
+
     interface Listener {
-        fun onScrubStart()
+        /** Capture the cancellation position on press. Start only after horizontal drag admission. */
+        fun captureScrubStart(visiblePosition: Double?): ScrubPress
         fun onScrubMove(t: Double)
         fun onScrubEnd(t: Double)
         fun onScrubCancel()
         fun onOpenDetailRequested()
         fun onDensityGestureStart()
+        fun canApplyDensityGesture(): Boolean = true
         fun onDensityGestureEnd()
+        fun onDensityGestureCancel() = onDensityGestureEnd()
         fun onDensityChanged()
     }
 
     var listener: Listener? = null
     var model: TimelineCoordinateModel? = null
+    private var lastPaintedMedia = Long.MIN_VALUE
+    private var lastPaintedPosition = Double.NaN
     var allowPinch: Boolean = false
     /** 迷你条：短点击开详视图；横滑进 Scrub */
     var miniMode: Boolean = true
+
+    var renderMode: TimelineRenderMode = TimelineRenderMode.CANVAS_A
+        private set
+
+    private var measurementMetrics: TimelineMetrics? = null
+    private var measurementTrace: TimelineTrace? = null
+    private var visibilityBeforeModeGone: Int? = null
+    private var contentDrawCount = 0
+    private var lastActualRenderer = TimelineActualRenderer.CANVAS_A
+
+    internal val layoutFingerprintForTest: TimelineLayoutFingerprint
+        get() = TimelineLayoutFingerprint(
+            left = left,
+            top = top,
+            right = right,
+            bottom = bottom,
+            measuredWidth = measuredWidth,
+            measuredHeight = measuredHeight,
+            visibility = visibility,
+            translationX = translationX,
+            translationY = translationY,
+            z = z,
+        )
+
+    internal val contentDrawCountForTest: Int
+        get() = contentDrawCount
+
+    internal val lastActualRendererForTest: TimelineActualRenderer
+        get() = lastActualRenderer
+
+    internal fun attachMeasurement(metrics: TimelineMetrics?, trace: TimelineTrace?) {
+        measurementMetrics = metrics
+        measurementTrace = trace
+    }
+
+    fun setRenderMode(mode: TimelineRenderMode) {
+        val previousMode = renderMode
+        renderMode = mode
+        if (mode == TimelineRenderMode.PRODUCT_OFF_GONE && previousMode != mode) {
+            visibilityBeforeModeGone = visibility.takeIf { it != View.GONE }
+            visibility = View.GONE
+        } else if (mode == TimelineRenderMode.PRODUCT_OFF_GONE) {
+            visibility = View.GONE
+        } else if (previousMode == TimelineRenderMode.PRODUCT_OFF_GONE) {
+            val previousVisibility = visibilityBeforeModeGone
+            visibilityBeforeModeGone = null
+            if (previousVisibility != null && visibility == View.GONE) {
+                visibility = previousVisibility
+            }
+        }
+        invalidate()
+    }
 
     private val bitmaps = HashMap<Long, Bitmap>()
     private val provisionalFrames = TimelineProvisionalFrameIndex<Bitmap>()
@@ -64,19 +123,18 @@ class TimelineStripView @JvmOverloads constructor(
 
     private val bmpDstRect = RectF()
 
-    // 深色玻璃胶片色板（原型 --glass / --bad）；视频 Surface 仍为黑底。
-    private val rulerBgPaint = Paint().apply { color = Color.parseColor("#C81C1C1A") }
+    // 背景只覆盖已有信息，不遮挡空槽与条带间隙。
     private val rulerBaselinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#66FFFFFF")
         strokeWidth = dp(1f)
         style = Paint.Style.STROKE
     }
-    private val trackBgPaint = Paint().apply { color = Color.parseColor("#4D000000") }
     private val slotEmptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#662C2C2A")
         style = Paint.Style.FILL
     }
-    private val slotGapPaint = Paint().apply { color = Color.parseColor("#99000000") }
+    private val labelBgPaint = Paint().apply { color = Color.parseColor("#CC2C2C2A") }
+    private val labelBgRect = RectF()
     private val majorTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#E6FFFFFF")
         strokeWidth = dp(1f)
@@ -111,10 +169,13 @@ class TimelineStripView @JvmOverloads constructor(
 
     private var downX = 0f
     private var originDownX = 0f
+    private var scrubPress: ScrubPress? = null
+    private var scrubStartAttempted = false
     private var scrubbing = false
     private var pinching = false
     /** 已通知控制器进入密度手势；用于 POINTER_DOWN/UP 与 ScaleDetector 去重。 */
     private var densityGestureActive = false
+    private var densityFramesCaptured = false
     private val zoomFrames = TimelineZoomFrameCoordinator()
     private var zoomFramePosted = false
     /** 自管双指间距，绕过 ScaleGestureDetector spanSlop（中线小间距死区）。 */
@@ -180,17 +241,21 @@ class TimelineStripView @JvmOverloads constructor(
     private fun startDensityGesture() {
         if (densityGestureActive) return
         densityGestureActive = true
+        densityFramesCaptured = false
         listener?.onDensityGestureStart()
-        captureProvisionalFrames()
+        if (listener?.canApplyDensityGesture() != false) {
+            densityFramesCaptured = true
+            captureProvisionalFrames()
+        }
     }
 
-    private fun finishDensityGesture() {
+    private fun finishDensityGesture(cancelled: Boolean = false) {
         if (!densityGestureActive) return
-        applyPendingZoomFrame()
+        if (!cancelled) applyPendingZoomFrame()
         zoomFrames.reset()
         densityGestureActive = false
         pinching = false
-        listener?.onDensityGestureEnd()
+        if (cancelled) listener?.onDensityGestureCancel() else listener?.onDensityGestureEnd()
     }
 
     private fun scheduleZoomFrame() {
@@ -203,6 +268,10 @@ class TimelineStripView @JvmOverloads constructor(
 
     private fun applyPendingZoomFrame() {
         zoomFramePosted = false
+        if (listener?.canApplyDensityGesture() == false) {
+            zoomFrames.reset()
+            return
+        }
         val sample = zoomFrames.consumeFrame(SystemClock.uptimeMillis()) ?: return
         model?.zoomBySpanVelocity(sample.velocityPxPerSec, sample.elapsedMs)
         // 密度已就地更新；本 View 自行重绘即可，禁止经 Controller 重绑普通条带/HUD。
@@ -259,6 +328,17 @@ class TimelineStripView @JvmOverloads constructor(
         invalidate()
     }
 
+    internal fun representsPlayhead(current: TimelineCoordinateModel): Boolean {
+        val bound = model ?: return false
+        return bound.mediaGeneration == current.mediaGeneration && bound.hasPlaybackPosition &&
+            (lastPaintedMedia == Long.MIN_VALUE ||
+                (lastPaintedMedia == current.mediaGeneration && lastPaintedPosition.isFinite()))
+    }
+
+    private fun playheadAtPress(): Double? =
+        if (lastPaintedMedia == Long.MIN_VALUE) model?.playheadT
+        else lastPaintedPosition.takeIf { it.isFinite() }
+
     fun formatHud(): String {
         val m = model ?: return ""
         val (v0, v1) = m.visibleRange()
@@ -267,24 +347,44 @@ class TimelineStripView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        val m = model ?: return
-        if (width <= 0 || height <= 0) return
-        m.viewportWidthPx = width.toFloat()
+        val resolution = renderMode.resolve()
+        val metrics = measurementMetrics
+        val trace = measurementTrace
+        lastActualRenderer = resolution.actualRenderer
+        val frameStart = if (metrics != null) metrics.beginFrame() else TimelineMetrics.NO_FRAME_START
+        trace?.begin(TimelineTraceSection.FRAME)
+        try {
+            if (frameStart != TimelineMetrics.NO_FRAME_START &&
+                resolution.actualRenderer == TimelineActualRenderer.RENDERNODE_B_UNAVAILABLE
+            ) {
+                metrics?.recordModeDrift()
+            }
+            super.onDraw(canvas)
+            if (!resolution.drawContent) return
+            val m = model ?: return
+            if (width <= 0 || height <= 0) return
+            m.viewportWidthPx = width.toFloat()
+            contentDrawCount++
 
-        val rulerH = if (miniMode) {
-            dp(FilmstripSlotGeometry.MINI_RULER_HEIGHT_DP)
-        } else {
-            dp(FilmstripSlotGeometry.DETAIL_RULER_HEIGHT_DP)
+            val rulerH = if (miniMode) {
+                dp(FilmstripSlotGeometry.MINI_RULER_HEIGHT_DP)
+            } else {
+                dp(FilmstripSlotGeometry.DETAIL_RULER_HEIGHT_DP)
+            }
+            val filmTop = rulerH
+            val filmBottom = height.toFloat()
+
+            drawRuler(canvas, m, rulerH, compact = miniMode)
+            drawFilmstrip(canvas, m, filmTop, filmBottom)
+            drawPlayhead(canvas, m, rulerH, filmBottom)
+            lastPaintedMedia = m.mediaGeneration
+            lastPaintedPosition = if (m.hasPlaybackPosition) m.playheadT else Double.NaN
+        } finally {
+            trace?.end()
+            if (frameStart != TimelineMetrics.NO_FRAME_START) {
+                metrics?.endFrame(resolution.actualRenderer, frameStart)
+            }
         }
-        val filmTop = rulerH
-        val filmBottom = height.toFloat()
-
-        canvas.drawRect(0f, 0f, width.toFloat(), rulerH, rulerBgPaint)
-        drawRuler(canvas, m, rulerH, compact = miniMode)
-        canvas.drawRect(0f, filmTop, width.toFloat(), filmBottom, trackBgPaint)
-        drawFilmstrip(canvas, m, filmTop, filmBottom)
-        drawPlayhead(canvas, m, rulerH, filmBottom)
     }
 
     private fun drawRuler(canvas: Canvas, m: TimelineCoordinateModel, rulerH: Float, compact: Boolean) {
@@ -312,6 +412,11 @@ class TimelineStripView @JvmOverloads constructor(
                         if (label != lastLabelText) {
                             val tw = textPaint.measureText(label)
                             val lx = (x - tw / 2f).coerceIn(dp(2f), width - tw - dp(2f))
+                            labelBgRect.set(
+                                lx - dp(2f), labelBaselineY + textPaint.ascent() - dp(1f),
+                                lx + tw + dp(2f), labelBaselineY + textPaint.descent() + dp(1f)
+                            )
+                            canvas.drawRoundRect(labelBgRect, dp(2f), dp(2f), labelBgPaint)
                             canvas.drawText(label, lx, labelBaselineY, textPaint)
                             lastLabelX = x
                             lastLabelText = label
@@ -374,10 +479,7 @@ class TimelineStripView @JvmOverloads constructor(
                 )
                 bmpDstRect.set(fit.left, fit.top, fit.right, fit.bottom)
                 canvas.drawBitmap(bmp, null, bmpDstRect, null)
-            } else {
-                canvas.drawRect(slotRect, slotEmptyPaint)
             }
-            canvas.drawRect(content.right, content.top, right, content.bottom, slotGapPaint)
         }
     }
 
@@ -472,7 +574,7 @@ class TimelineStripView @JvmOverloads constructor(
     }
 
     private fun abortScrubForPinch() {
-        if (!scrubbing) return
+        scrubPress = null
         scrubbing = false
     }
 
@@ -498,6 +600,14 @@ class TimelineStripView @JvmOverloads constructor(
      */
     private fun recordPinchSpanVelocity(event: MotionEvent) {
         if (!allowPinch || event.pointerCount < 2) return
+        if (listener?.canApplyDensityGesture() == false) {
+            resetPinchSpanTracker()
+            return
+        }
+        if (!densityFramesCaptured) {
+            densityFramesCaptured = true
+            captureProvisionalFrames()
+        }
         val span = TimelinePinchSpanMath.fingerSpanPx(
             event.getX(0),
             event.getY(0),
@@ -522,14 +632,25 @@ class TimelineStripView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled) return false
+        val action = event.actionMasked
+        if (action != MotionEvent.ACTION_DOWN && scrubPress?.isCurrent?.invoke() == false) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                parent?.requestDisallowInterceptTouchEvent(false)
+                scrubPress = null
+                scrubbing = false
+            }
+            return true
+        }
         if (allowPinch) {
             scaleDetector.onTouchEvent(event)
         }
-        when (event.actionMasked) {
+        when (action) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
                 downX = event.x
                 originDownX = event.x
+                scrubPress = listener?.captureScrubStart(playheadAtPress())
+                scrubStartAttempted = false
                 scrubbing = false
                 pinching = false
                 densityGestureActive = false
@@ -555,9 +676,9 @@ class TimelineStripView @JvmOverloads constructor(
                     return true
                 }
                 val dx = event.x - downX
-                if (!scrubbing && abs(dx) >= tapSlop) {
-                    scrubbing = true
-                    listener?.onScrubStart()
+                if (!scrubStartAttempted && abs(dx) >= tapSlop) {
+                    scrubStartAttempted = true
+                    scrubbing = scrubPress?.start?.invoke() ?: (listener == null)
                 }
                 if (scrubbing) {
                     val m = model ?: return true
@@ -574,6 +695,8 @@ class TimelineStripView @JvmOverloads constructor(
                     resetPinchSpanTracker()
                     downX = event.getX(0)
                     originDownX = downX
+                    scrubPress = if (densityGestureActive) null else listener?.captureScrubStart(playheadAtPress())
+                    scrubStartAttempted = false
                     scrubbing = false
                 }
                 return true
@@ -587,19 +710,21 @@ class TimelineStripView @JvmOverloads constructor(
                 val totalDx = abs(event.x - originDownX)
                 when {
                     wasDensity -> finishDensityGesture()
-                    miniMode && !scrubbing && totalDx < tapSlop -> {
+                    miniMode && !scrubStartAttempted && scrubPress != null && totalDx < tapSlop -> {
                         listener?.onOpenDetailRequested()
                     }
                     scrubbing && m != null -> listener?.onScrubEnd(m.playheadT)
                 }
+                scrubPress = null
                 scrubbing = false
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
                 parent?.requestDisallowInterceptTouchEvent(false)
                 resetPinchSpanTracker()
-                finishDensityGesture()
+                finishDensityGesture(cancelled = true)
                 if (scrubbing) listener?.onScrubCancel()
+                scrubPress = null
                 scrubbing = false
                 return true
             }

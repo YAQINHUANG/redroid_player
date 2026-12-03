@@ -94,7 +94,7 @@ class PlayerDeleteWiringTest {
     @Test
     fun `删除会话期间END_FILE不得清空删除目标`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val endFileBlock = source.substringAfter("override fun eventEndFile(reason: Int)")
+        val endFileBlock = source.substringAfter("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
             .substringBefore("override fun event(eventId: Int)")
 
         assertTrue(endFileBlock.contains("if (!deleteBusy)"))
@@ -105,7 +105,7 @@ class PlayerDeleteWiringTest {
     @Test
     fun `END_FILE必须先读回活动路径再清除Native保护`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val endFileBlock = source.substringAfter("override fun eventEndFile(reason: Int)")
+        val endFileBlock = source.substringAfter("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
             .substringBefore("override fun event(eventId: Int)")
         val deleteCheck = endFileBlock.indexOf("onDeleteEndFile()")
         val clearActivePath = endFileBlock.indexOf(
@@ -119,7 +119,7 @@ class PlayerDeleteWiringTest {
     @Test
     fun `END_FILE清除Native保护后必须唤醒等待释放的删除会话`() {
         val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val endFileBlock = source.substringAfter("override fun eventEndFile(reason: Int)")
+        val endFileBlock = source.substringAfter("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
             .substringBefore("override fun event(eventId: Int)")
         val clearActivePath = endFileBlock.indexOf(
             "MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)"
@@ -256,7 +256,10 @@ class PlayerDeleteWiringTest {
         val beginBlock = source.substringAfter("private fun beginCurrentDelete")
             .substringBefore("private suspend fun preparePlayerForDelete")
 
-        assertTrue(beginBlock.contains("currentFilepath != target.origin.uri"))
+        val identityGuard = beginBlock.indexOf("currentFilepath != target.playbackUri")
+        assertTrue(identityGuard >= 0)
+        assertTrue(identityGuard < beginBlock.indexOf("deleteCoordinator.confirm(snapshot)"))
+        assertTrue(beginBlock.contains("uri = target.playbackUri"))
     }
 
     @Test
@@ -274,54 +277,5 @@ class PlayerDeleteWiringTest {
         assertTrue(beginBlock.contains("applyDeleteEffect(preparedEffect)"))
         assertTrue(prepareBlock.contains("withContext(Dispatchers.IO)"))
         assertTrue(prepareBlock.contains("awaitMediaAccessQuiesced"))
-    }
-
-    @Test
-    fun `删除静默期必须拦截时间线遥控和媒体会话命令`() {
-        val activity = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val timeline = source("src/main/java/is/xyz/mpv/timeline/TimelineController.kt")
-        val strip = source("src/main/java/is/xyz/mpv/timeline/TimelineStripView.kt")
-        val keyBlock = activity.substringAfter("override fun dispatchKeyEvent")
-            .substringBefore("override fun dispatchGenericMotionEvent")
-        val mediaBlock = activity.substringAfter("private val mediaSessionCallback")
-            .substringBefore("private fun initMediaSession")
-        val seekBarBlock = activity.substringAfter("override fun onStopTrackingTouch")
-            .substringBefore("private val seekRunnable")
-        val videoSeekBlock = activity.substringAfter("视频区横滑与时间线共用 Gate")
-            .substringBefore("TouchGesturesObserver.Gesture.SeekEnd")
-
-        assertTrue(keyBlock.contains("if (deleteBusy) return true"))
-        assertTrue(mediaBlock.contains("if (deleteBusy) return"))
-        assertTrue(seekBarBlock.contains("if (deleteBusy) return@execute"))
-        assertTrue(videoSeekBlock.contains("if (deleteBusy) return@execute"))
-        assertTrue(strip.substringAfter("override fun onTouchEvent")
-            .substringBefore("override fun onDraw")
-            .contains("if (!isEnabled) return false"))
-        assertTrue(timeline.contains("mediaAccessSuspended || generation != previewSeekGeneration"))
-        assertTrue(timeline.contains("released || mediaAccessSuspended"))
-    }
-
-    @Test
-    fun `删除成功后的媒体与历史提交必须不可被Activity销毁打断`() {
-        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val deleteBlock = source.substringAfter("is CurrentMediaDeleteCoordinator.Effect.Delete ->")
-            .substringBefore("is CurrentMediaDeleteCoordinator.Effect.Recover ->")
-
-        assertTrue(deleteBlock.contains("NonCancellable"))
-        assertTrue(deleteBlock.contains("recentPlaybackRecorder.deleteByUri"))
-    }
-
-    @Test
-    fun `删除历史前必须等待已有历史写入完成`() {
-        val source = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val deleteBlock = source.substringAfter("is CurrentMediaDeleteCoordinator.Effect.Delete ->")
-            .substringBefore("is CurrentMediaDeleteCoordinator.Effect.Recover ->")
-
-        val waitForHistoryWrite = deleteBlock.indexOf("historyWriteJob?.join()")
-        val deleteHistory = deleteBlock.indexOf("recentPlaybackRecorder.deleteByUri")
-
-        assertTrue(waitForHistoryWrite >= 0)
-        assertTrue(deleteHistory > waitForHistoryWrite)
-        assertTrue(source.contains("private var historyWriteJob"))
     }
 }

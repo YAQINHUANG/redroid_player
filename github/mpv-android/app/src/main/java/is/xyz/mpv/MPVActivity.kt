@@ -1,5 +1,6 @@
 package `is`.xyz.mpv
 
+import `is`.xyz.mpv.player.AppendFailureInbox
 import `is`.xyz.mpv.player.DecodeModePanel
 import `is`.xyz.mpv.diagnostics.DiagnosticsHudController
 import `is`.xyz.mpv.diagnostics.MediaInfoPanel
@@ -15,6 +16,11 @@ import `is`.xyz.mpv.player.CurrentMediaPlaylistPlan
 import `is`.xyz.mpv.player.CurrentMediaPlaylistPlanner
 import `is`.xyz.mpv.player.ActivityUiGate
 import `is`.xyz.mpv.player.PlaybackOrigin
+import `is`.xyz.mpv.player.PlaybackRequestLifecycle
+import `is`.xyz.mpv.player.PlaybackResumePolicy
+import `is`.xyz.mpv.player.PlaybackIntentController
+import `is`.xyz.mpv.player.PlaybackFailureNotice
+import `is`.xyz.mpv.player.PlayerActivityOwner
 import `is`.xyz.mpv.player.SeekController
 import `is`.xyz.mpv.player.SpeedPanelController
 import `is`.xyz.mpv.player.SpeedPresets
@@ -42,12 +48,14 @@ import `is`.xyz.mpv.smb.toSmbRoot
 import `is`.xyz.mpv.trash.RecycleBinManager
 import `is`.xyz.mpv.trash.DeletePlan
 import `is`.xyz.mpv.player.PlaybackCheckpointController
+import `is`.xyz.mpv.player.PlaybackPositionLedger
 import `is`.xyz.mpv.player.PendingPlaylistStartController
 import `is`.xyz.mpv.player.PlaylistNavigationController
 import `is`.xyz.mpv.player.PlaylistStartAction
 import `is`.xyz.mpv.player.BrowserReturnPolicy
 import `is`.xyz.mpv.player.BrowserReturnTarget
 import `is`.xyz.mpv.timeline.GestureLockOwner
+import `is`.xyz.mpv.timeline.MpvCommandGate
 import `is`.xyz.mpv.timeline.TimelineController
 import `is`.xyz.mpv.timeline.TimelineGestureLock
 import `is`.xyz.mpv.timeline.TimelinePlaybackSync
@@ -104,15 +112,18 @@ import androidx.media.AudioManagerCompat
 import androidx.lifecycle.lifecycleScope
 import java.io.File
 import java.lang.IllegalArgumentException
+import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -125,6 +136,7 @@ typealias StateRestoreCallback = () -> Unit
 private data class ParsedPlaybackRequest(
     val filepath: String,
     val playlistStartIndex: Int?,
+    val startPositionMs: Long? = null,
 )
 
 class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObserver {
@@ -139,11 +151,26 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private val activityUiGate = ActivityUiGate()
     // 媒体切换后，旧媒体排队的 seek 不得作用到新媒体。
     private val playbackCommandGeneration = AtomicLong(0L)
+    private val nativePlaybackCommandLock = Any()
+    @Volatile
+    private var navigatingAwayFrom: PlaybackRequestLifecycle.Attempt? = null
 
     private fun invalidateMpvMediaGeneration() {
         playbackCommandGeneration.incrementAndGet()
         `is`.xyz.mpv.timeline.MpvCommandGate.invalidateMediaGeneration()
     }
+
+    private fun nativePlayingEntryId(): Long? {
+        if (activityUiGate.isDestroyed()) return null
+        // START_FILE can lag behind the item libmpv is already playing.
+        val index = MPVLib.getPropertyInt("playlist-playing-pos")?.takeIf { it >= 0 } ?: return null
+        val entryId = MPVLib.getPropertyString("playlist/$index/id")?.toLongOrNull()
+        return entryId?.takeIf { it > 0L && index == MPVLib.getPropertyInt("playlist-playing-pos") }
+    }
+
+    private fun ownsNativePlayback(attempt: PlaybackRequestLifecycle.Attempt?): Boolean =
+        attempt != null && navigatingAwayFrom !== attempt && playbackRequests.playing() === attempt &&
+            nativePlayingEntryId() == attempt.entryId && MPVLib.playbackEntryEpoch() == attempt.entryEpoch
 
     private fun postActivityUi(action: () -> Unit) {
         val token = activityUiGate.captureUiToken() ?: return
@@ -153,21 +180,65 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun executeMpvCommand(action: () -> Unit) {
-        val token = activityUiGate.captureCommandToken() ?: return
-        val mediaGeneration = playbackCommandGeneration.get()
-        val gateMediaGeneration = `is`.xyz.mpv.timeline.MpvCommandGate.currentMediaGeneration()
-        val gestureEpoch = `is`.xyz.mpv.timeline.MpvCommandGate.currentGestureEpoch()
-        `is`.xyz.mpv.timeline.MpvCommandGate.executeForMediaAndGestureGeneration(
-            expectedMediaGeneration = gateMediaGeneration,
-            expectedGestureEpoch = gestureEpoch,
-            block = {
-                if (activityUiGate.isCommandCurrent(token) &&
-                    mediaGeneration == playbackCommandGeneration.get()
-                ) {
-                    action()
+        val gestureEpoch = MpvCommandGate.currentGestureEpoch()
+        val command = captureMpvCommand(action = action) ?: return
+        MpvCommandGate.execute {
+            if (gestureEpoch == MpvCommandGate.currentGestureEpoch()) command()
+        }
+    }
+
+    private fun captureMpvCommand(
+        mediaGeneration: Long = playbackCommandGeneration.get(),
+        action: () -> Unit,
+    ): (() -> Unit)? {
+        val token = activityUiGate.captureCommandToken() ?: return null
+        if (mediaGeneration != playbackCommandGeneration.get()) return null
+        val gateMediaGeneration = MpvCommandGate.currentMediaGeneration()
+        return {
+            if (activityUiGate.isCommandCurrent(token) &&
+                mediaGeneration == playbackCommandGeneration.get() &&
+                gateMediaGeneration == MpvCommandGate.currentMediaGeneration()
+            ) {
+                action()
+            }
+        }
+    }
+
+    private enum class SeekInput { POSITION, PROGRESS_BAR, KEYFRAME, RELATIVE }
+
+    private fun executeUserSeek(
+        value: Double,
+        input: SeekInput,
+        mediaGeneration: Long = playbackCommandGeneration.get(),
+    ) {
+        if (deleteBusy || !value.isFinite()) return
+        val attempt = playbackRequests.playing() ?: return
+        val command = captureMpvCommand(mediaGeneration) {
+            synchronized(nativePlaybackCommandLock) {
+                if (!ownsNativePlayback(attempt) || deleteBusy ||
+                    mediaGeneration != playbackCommandGeneration.get()
+                ) return@synchronized
+                val live = readNativePosition(attempt)
+                val duration = currentSeekDurationSec()
+                if (input == SeekInput.PROGRESS_BAR && duration == null) return@synchronized
+                val prior = live?.sample?.positionMs
+                val relative = input == SeekInput.RELATIVE
+                val requested = if (relative) (prior ?: psc.position).coerceAtLeast(0L) / 1000.0 + value else value
+                val target = requested.coerceIn(0.0, duration ?: Double.POSITIVE_INFINITY)
+                val args = when (input) {
+                    SeekInput.POSITION -> arrayOf("set", "time-pos", target.toString())
+                    SeekInput.PROGRESS_BAR -> arrayOf("seek", target.toString(), "absolute+exact")
+                    SeekInput.KEYFRAME -> arrayOf("seek", target.toString(), "absolute+keyframes")
+                    SeekInput.RELATIVE -> arrayOf("seek", value.toString(), "relative")
+                }
+                attempt.position.snapshot(live?.sample, live?.seeking == true)
+                val replyId = nextUserSeekReplyId.incrementAndGet()
+                if (MPVLib.seekForEntry(attempt.entryId, attempt.entryEpoch, args, replyId) >= 0) {
+                    attempt.position.seekAccepted((target * 1_000.0).roundToLong(), prior, replyId)
                 }
             }
-        )
+        } ?: return
+        timelineController?.onHostSeekRequested(command) ?: MpvCommandGate.execute(command)
     }
 
     private fun <T> submitMpvCommand(action: () -> T): Future<T>? {
@@ -195,7 +266,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private var didResumeBackgroundPlayback = false
     private var pausedForMultiWindow = false
-    private var userIsOperatingSeekbar = false
+    private class SeekBarDrag(val mediaGeneration: Long, val durationSec: Double)
+    private var seekBarDrag: SeekBarDrag? = null
+    private var seekBarTracking = false
+    private var seekBarCancelled = false
+    private val userIsOperatingSeekbar: Boolean
+        get() = seekBarDrag?.mediaGeneration == playbackCommandGeneration.get()
     private var userIsOperatingTimeline = false
     private val timelineGestureLock = TimelineGestureLock()
     private var timelineController: TimelineController? = null
@@ -204,7 +280,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private var audioManager: AudioManager? = null
     private var audioFocusRequest: AudioFocusRequestCompat? = null
-    private var audioFocusRestore: () -> Unit = {}
+    private var audioFocusInterruption: PlaybackIntentController.Token? = null
+    private var audioFocusDucked = false
 
     private val psc = Utils.PlaybackStateCache()
     private var mediaSession: MediaSessionCompat? = null
@@ -221,13 +298,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         RecentPlaybackRecorder(ManualRecentDao(applicationContext))
     }
     private val checkpointController = PlaybackCheckpointController()
-    private val historyScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val historyWork = SupervisorJob()
+    private val historyScope = CoroutineScope(historyWork + Dispatchers.IO)
     @Volatile
     private var historyGeneration = 0L
+    @Volatile
+    private var historyAttempt: PlaybackRequestLifecycle.Attempt? = null
     @Volatile
     private var pendingHistory: RecentEntity? = null
     @Volatile
     private var historyQueryFinished = false
+    @Volatile
+    private var historyQueryRetryAfterMs = Long.MAX_VALUE
+    @Volatile
+    private var historyResumeNeedsPosition = false
     @Volatile
     private var historyFileLoaded = false
     @Volatile
@@ -235,11 +319,87 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     @Volatile
     private var historyDeleteRequested = false
     private var historyQueryJob: Job? = null
+    private data class WaitingCheckpoint(val previousWrite: Job?, val write: Job)
+    private class HistoryRead {
+        val result = CompletableDeferred<Result<RecentEntity?>>()
+        var waitingWrite: WaitingCheckpoint? = null
+    }
+    @Volatile
+    private var historyRead: HistoryRead? = null
     @Volatile
     private var historyWriteJob: Job? = null
-    private var resumeNoticeGeneration = 0L
+
+    private val playbackIntent = PlaybackIntentController()
+
+    // This identity changes at an accepted START_FILE. Command fences can also change while the
+    // same item is still selected, so they must not discard the user's saved pause intent.
+    private fun currentPlaybackMedia() = trackPrefSession.currentGeneration()
+
+    private fun requestPlaybackPause(paused: Boolean? = null) {
+        submitUserPlaybackIntent(paused)
+    }
+
+    private fun submitUserPlaybackIntent(paused: Boolean?, afterApplied: (() -> Unit)? = null) {
+        if (activityUiGate.isDestroyed() || deleteBusy || (pendingPlayback != null && !playerReady)) return
+        val command = playbackIntent.request(
+            currentPlaybackMedia(), player.paused ?: psc.pause, paused,
+        )
+        applyPlaybackIntent(command, afterApplied)
+    }
+
+    private fun applyPlaybackIntent(
+        command: PlaybackIntentController.Command?,
+        afterApplied: (() -> Unit)? = null,
+    ) {
+        if (command == null || activityUiGate.isDestroyed() || deleteBusy) return
+        val attempt = playbackRequests.playing() ?: return
+        val commandGeneration = playbackCommandGeneration.get()
+        fun isCurrent() = playbackRequests.playing() === attempt &&
+            command.revision == playbackIntent.revision &&
+            command.media == currentPlaybackMedia() &&
+            commandGeneration == playbackCommandGeneration.get()
+        val timeline = timelineController
+        val queuedPlayback = captureMpvCommand {
+            synchronized(nativePlaybackCommandLock) {
+                if (isCurrent() && ownsNativePlayback(attempt)) {
+                    player.paused = command.paused
+                    if (!command.paused) attempt.position.playbackResumed()
+                    if (afterApplied != null) postActivityUi { if (isCurrent()) afterApplied() }
+                }
+            }
+        } ?: return
+        val queueCommand = {
+            timeline?.enqueueHostCommand(resumesPlayback = !command.paused, command = queuedPlayback)
+                ?: MpvCommandGate.execute(queuedPlayback)
+        }
+        timeline?.onHostPlaybackRequested()
+        if (!command.paused && timeline != null) {
+            timeline.onHostResuming(queueCommand, onUnavailable = {
+                if (isCurrent()) {
+                    playbackIntent.commandUnavailable(command)
+                    showToast(getString(R.string.playback_resume_unavailable))
+                }
+            }, cancelOnGestureChange = false)
+        } else {
+            queueCommand()
+        }
+    }
+
+    private fun beginPlaybackInterruption(kind: PlaybackIntentController.Interruption): PlaybackIntentController.Token {
+        val interrupted = playbackIntent.interrupt(
+            currentPlaybackMedia(), player.paused ?: psc.pause, kind,
+        )
+        applyPlaybackIntent(interrupted.command)
+        return interrupted.token
+    }
+
+    private fun endPlaybackInterruption(token: PlaybackIntentController.Token) {
+        applyPlaybackIntent(playbackIntent.release(currentPlaybackMedia(), token))
+    }
+
+    @Volatile
     private var historyResumeSuppressed = false
-    private var historySwitchToken = 0L
+    private val historySwitchToken = AtomicLong(0L)
     private var recoveryWriteFenceGeneration = 0L
     private var recoveryWriteFencePositionMs = 0L
 
@@ -257,10 +417,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var pendingDeleteSuccess: CurrentMediaDeleteCoordinator.Effect.Success? = null
     private var deleteHistoryRemoved = true
     private var deletePlaylistPlan: CurrentMediaPlaylistPlan? = null
-    private var mediaDeletedDuringSession = false
+    @Volatile
+    private var deletingPlayback: PlaybackRequestLifecycle.Deletion? = null
 
     private data class CurrentDeleteTarget(
         val origin: PlaybackOrigin,
+        val playbackUri: String,
         val smbRoot: SmbRoot? = null,
         val smbDeletePlan: DeletePlan? = null,
     )
@@ -281,11 +443,16 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // 长按进入倍速前的原速，松手恢复
     private var savedPlaybackSpeed: Double = 1.0
     private var longPressSpeedActive = false
+    private var longPressSpeedMediaGeneration: Long? = null
+    private var speedOverrideEntry: PlaybackRequestLifecycle.Attempt? = null
+    private data class CarriedPlaybackSpeed(val entry: PlaybackRequestLifecycle.Attempt, val speed: Double)
+    private var carriedPlaybackSpeed: CarriedPlaybackSpeed? = null
     // 长按倍速目标速度（从 prefs 读取，默认 2.0）
     private var longPressSpeedTarget: Double = 2.0
     // 长按检查调度器：500ms 后回调 gestures.checkLongPress()
     private val longPressHandler = Handler(Looper.getMainLooper())
     private val longPressRunnable = Runnable {
+        if (videoPressMediaGeneration != playbackCommandGeneration.get()) return@Runnable
         if (activityUiGate.allowsGestures()) gestures.checkLongPress()
     }
 
@@ -302,49 +469,76 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // convenience alias
     private val player get() = binding.player
 
+    private fun currentSeekDurationSec(): Double? {
+        val observed = (psc.duration / 1000.0).takeIf { it > 0.0 }
+        if (!playerReady) return observed
+        val attempt = playbackRequests.playing()
+        if (!ownsNativePlayback(attempt)) return null
+        val live = MPVLib.getPropertyDouble("duration")?.takeIf { it.isFinite() && it > 0.0 }
+        return if (ownsNativePlayback(attempt)) live ?: observed else null
+    }
+
     private val seekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
         override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-            if (!fromUser)
+            if (!fromUser || deleteBusy || userIsOperatingTimeline) return
+            val generation = playbackCommandGeneration.get()
+            if (!seekBarTracking) {
+                val duration = currentSeekDurationSec() ?: return
+                if (timelineGestureLock.allowsSeekBar()) {
+                    // Android reports keyboard and accessibility changes without a touch lifecycle.
+                    submitSeekBarTarget(generation, (progress.toDouble() / SEEK_BAR_PRECISION).coerceIn(0.0, duration))
+                }
                 return
-            if (deleteBusy) return
-            if (userIsOperatingTimeline) return
-            val dur = psc.durationSec.toDouble()
-            val ui = seekController.onProgress(progress, dur)
+            }
+            val drag = seekBarDrag?.takeIf { it.mediaGeneration == generation } ?: return
+            val ui = seekController.onProgress(progress, drag.durationSec)
             binding.seekBubble.visibility = View.VISIBLE
             binding.seekBubble.text = ui.bubbleText
         }
 
         override fun onStartTrackingTouch(seekBar: SeekBar) {
-            if (deleteBusy) return
-            if (userIsOperatingTimeline || !timelineGestureLock.allowsSeekBar()) {
-                return
-            }
+            seekBarTracking = true
+            if (deleteBusy || userIsOperatingTimeline || !timelineGestureLock.allowsSeekBar()) return
+            val generation = playbackCommandGeneration.get()
+            val duration = currentSeekDurationSec() ?: return
             timelineGestureLock.tryAcquire(GestureLockOwner.SEEKBAR)
-            userIsOperatingSeekbar = true
+            seekBarDrag = SeekBarDrag(generation, duration)
+            seekBarCancelled = false
+            seekBar.max = (duration * SEEK_BAR_PRECISION).roundToInt().coerceAtLeast(1)
             // C-I3：同步当前 progress，避免松手提交上一次拖动目标
-            val ui = seekController.onStart(seekBar.progress, psc.durationSec.toDouble())
+            val ui = seekController.onStart(seekBar.progress, duration)
             binding.seekBubble.visibility = View.VISIBLE
             binding.seekBubble.text = ui.bubbleText
             showControls()
         }
 
         override fun onStopTrackingTouch(seekBar: SeekBar) {
-            if (deleteBusy) return
-            val t = if (userIsOperatingSeekbar) seekController.onStop() else null
-            if (t != null && !userIsOperatingTimeline) {
-                // 与时间线 Scrub 共用 Gate，避免松手后与 MainGrab 并发打主实例
-                executeMpvCommand {
-                    if (deleteBusy) return@executeMpvCommand
-                    try {
-                        MPVLib.command(arrayOf("seek", "$t", "absolute+exact"))
-                    } catch (_: Throwable) { /* SeekBar 降级 */ }
+            val generation = seekBarDrag?.mediaGeneration
+            val t = seekController.onStop()
+            seekBarDrag = null
+            seekBarTracking = false
+            if (!deleteBusy && !userIsOperatingTimeline) {
+                val duration = currentSeekDurationSec()
+                seekBar.max = ((duration ?: 0.0) * SEEK_BAR_PRECISION).roundToInt()
+                if (!seekBarCancelled && generation != null && generation == playbackCommandGeneration.get() &&
+                    t != null && duration != null
+                ) {
+                    val target = t.coerceIn(0.0, duration)
+                    seekBar.progress = (target * SEEK_BAR_PRECISION).roundToInt()
+                    submitSeekBarTarget(generation, target)
+                } else {
+                    seekBar.progress = ((readSeekPositionSec() ?: 0.0) * SEEK_BAR_PRECISION).roundToInt()
                 }
             }
+            seekBarCancelled = false
             binding.seekBubble.visibility = View.GONE
-            userIsOperatingSeekbar = false
             timelineGestureLock.release(GestureLockOwner.SEEKBAR)
-            showControls()
+            if (!deleteBusy) showControls()
         }
+    }
+
+    private fun submitSeekBarTarget(generation: Long, target: Double) {
+        executeUserSeek(target, SeekInput.PROGRESS_BAR, generation)
     }
 
     private var becomingNoisyReceiverRegistered = false
@@ -359,22 +553,59 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // Fade out controls
     private val fadeRunnable = object : Runnable {
         var hasStarted = false
+        var currentListener: AnimatorListenerAdapter? = null
+
+        fun cancelCurrent() {
+            currentListener = null
+            hasStarted = false
+            if (!this@MPVActivity::binding.isInitialized) return
+            binding.topBar.animate().setListener(null).cancel()
+            binding.bottomControls.animate().setListener(null).cancel()
+            binding.timelineDetailRoot.animate().setListener(null).cancel()
+        }
 
         override fun run() {
             val animationToken = activityUiGate.captureUiToken() ?: return
+            if (!controlPresentationAllowed()) {
+                suspendControlPresentation()
+                return
+            }
+            if (!controlsDisplayRequested || !controlPanelVisible() || controlsShouldBeVisible()) return
+            cancelCurrent()
+            val fadingDetail = detailPanelSelected
             val listener = object : AnimatorListenerAdapter() {
-                override fun onAnimationStart(animation: Animator) { hasStarted = true }
+                override fun onAnimationStart(animation: Animator) {
+                    if (currentListener === this) hasStarted = true
+                }
 
-                override fun onAnimationCancel(animation: Animator) { hasStarted = false }
-
-                override fun onAnimationEnd(animation: Animator) {
-                    if (activityUiGate.isCurrent(animationToken) && hasStarted)
-                        hideControls()
+                override fun onAnimationCancel(animation: Animator) {
+                    if (currentListener !== this) return
+                    currentListener = null
                     hasStarted = false
                 }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    if (currentListener !== this) return
+                    currentListener = null
+                    hasStarted = false
+                    if (!activityUiGate.isCurrent(animationToken)) return
+                    if (!controlPresentationAllowed()) {
+                        suspendControlPresentation()
+                    } else if (controlsDisplayRequested && detailPanelSelected == fadingDetail) {
+                        if (controlsShouldBeVisible()) showControls() else hideControls()
+                    }
+                }
             }
-            binding.topBar.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION)
-            binding.bottomControls.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION).setListener(listener)
+            currentListener = listener
+            hasStarted = true
+            if (fadingDetail) {
+                binding.timelineDetailRoot.animate().alpha(0f)
+                    .setDuration(CONTROLS_FADE_DURATION).setListener(listener).start()
+            } else {
+                binding.topBar.animate().alpha(0f).setDuration(CONTROLS_FADE_DURATION).start()
+                binding.bottomControls.animate().alpha(0f)
+                    .setDuration(CONTROLS_FADE_DURATION).setListener(listener).start()
+            }
         }
     }
 
@@ -432,7 +663,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         with (binding) {
             prevBtn.setOnClickListener { playlistPrev() }
             nextBtn.setOnClickListener { playlistNext() }
-            playBtn.setOnClickListener { player.cyclePause() }
+            playBtn.setOnClickListener { requestPlaybackPause() }
             backBtn.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
             speedChip.setOnClickListener { openSpeedPanel() }
             playlistBtn.setOnClickListener { openPlaylistMenu(pauseForDialog()) }
@@ -444,20 +675,24 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             nextBtn.setOnLongClickListener { openPlaylistMenu(pauseForDialog()); true }
 
             playbackSeekbar.setOnSeekBarChangeListener(seekBarChangeListener)
+            playbackSeekbar.setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_CANCEL) seekBarCancelled = true
+                false
+            }
         }
 
         player.setOnTouchListener { _, e ->
+            if (e.actionMasked == MotionEvent.ACTION_CANCEL &&
+                timelineGestureLock.owner == GestureLockOwner.VIDEO
+            ) {
+                return@setOnTouchListener dispatchVideoTouch(e)
+            }
             if (deleteBusy) return@setOnTouchListener true
             if (lockedUI) return@setOnTouchListener false
             if (userIsOperatingTimeline || !timelineGestureLock.allowsVideoGestures()) {
                 return@setOnTouchListener false
             }
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> timelineGestureLock.tryAcquire(GestureLockOwner.VIDEO)
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                    timelineGestureLock.release(GestureLockOwner.VIDEO)
-            }
-            gestures.onTouchEvent(e)
+            dispatchVideoTouch(e)
         }
 
         setupTimeline()
@@ -486,7 +721,36 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
     }
 
-    private var playbackHasStarted = false
+    private var didApplyStartupStats = false
+    private val playbackRequests = PlaybackRequestLifecycle()
+    private var appendFailureInbox: AppendFailureInbox? = null
+
+    private data class PendingPlayback(
+        val request: ParsedPlaybackRequest,
+        val initial: Boolean,
+        val intent: Intent?,
+        val owner: PlaybackRequestLifecycle.Request,
+        val append: Boolean = false,
+        val restoredQueue: SavedPlaybackQueue? = null,
+    )
+
+    private data class SavedPlaybackQueue(
+        val files: ArrayList<String>,
+        val index: Int,
+        val paused: Boolean,
+        val positionMs: Long?,
+    ) {
+        val currentPath get() = files[index]
+    }
+
+    private val restoredQueueStart = AtomicReference<SavedPlaybackQueue?>()
+
+    @Volatile
+    private var pendingPlayback: PendingPlayback? = null
+    private var ownsPlayer = false
+    private var playerReady = false
+    private var hasSubmittedPlayback = false
+    private var playerInitialization: Job? = null
     private var onloadCommands = mutableListOf<Array<String>>()
 
     // Activity lifetime
@@ -522,96 +786,209 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // PiP/Lock 不挤占 V3.5 顶栏；能力仍可从旧 Advanced 路径访问（非本切片验收）
         updateOrientation(true)
 
-        // Parse the intent
-        val playbackRequest = parsePlaybackRequest(intent)
-        val filepath = playbackRequest?.filepath
-        if (intent.action == Intent.ACTION_VIEW) {
-            parseIntentExtras(intent.extras)
-        }
-
-        if (filepath == null) {
+        val restored = readSavedPlayback(icicle)
+        val playbackRequest = restored?.request ?: parsePlaybackRequest(intent)
+        if (playbackRequest == null) {
             Log.e(TAG, "No file given, exiting")
             showToast(getString(R.string.error_no_file))
             finishWithResult(RESULT_CANCELED)
             return
         }
 
-        // 偏好状态机必须先于 playFile 初始化，避免 START_FILE 抢先到达。
+        val pending = restored ?: PendingPlayback(playbackRequest, initial = true, intent,
+            owner = newPlaybackRequest(intent, icicle))
+        selectPlaybackRequest(pending.owner, icicle.takeIf { restored != null })
+        pendingPlayback = pending
         initTrackPreference()
-        player.addObserver(this)
-        lifecycleScope.launch {
-            player.initialize(
-                filesDir.path,
-                cacheDir.path,
-                playlistStartIndex = playbackRequest?.playlistStartIndex,
-            )
-            currentFilepath = filepath
-            MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, filepath)
-            timelineController?.setPlaybackUri(filepath)
-            beginPendingPlaylistStart(playbackRequest?.playlistStartIndex)
-            player.playFile(filepath)
-
-            mediaSession = initMediaSession()
-            updateMediaSession()
-            with (BackgroundPlaybackService) {
-                mediaToken = mediaSession?.sessionToken
-                thumbnailChanged = {
-                    updateMediaSession()
+        playerActivityOwner.acquire(activePlaybackOwnerId) {
+            ownsPlayer = true
+            player.addObserver(this)
+            playerInitialization = lifecycleScope.launch {
+                player.initialize(
+                    filesDir.path,
+                    cacheDir.path,
+                    playlistStartIndex = pendingPlayback?.request?.playlistStartIndex,
+                    instanceOwnerId = activePlaybackOwnerId,
+                )
+                mediaSession = initMediaSession()
+                updateMediaSession()
+                with (BackgroundPlaybackService) {
+                    mediaToken = mediaSession?.sessionToken
+                    thumbnailChanged = { updateMediaSession() }
                 }
+
+                audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val audioSessionId = audioManager!!.generateAudioSessionId()
+                if (audioSessionId != AudioManager.ERROR)
+                    player.setAudioSessionId(audioSessionId)
+                else
+                    Log.w(TAG, "AudioManager.generateAudioSessionId() returned error")
+
+                volumeControlStream = STREAM_TYPE
+                playerReady = true
+                activeNotificationPlayer = this@MPVActivity
+                consumePendingPlayback()
             }
+        }
+    }
 
-            audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            val audioSessionId = audioManager!!.generateAudioSessionId()
-            if (audioSessionId != AudioManager.ERROR)
-                player.setAudioSessionId(audioSessionId)
-            else
-                Log.w(TAG, "AudioManager.generateAudioSessionId() returned error")
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        savePlaybackState(outState)
+        if (outState.getString(STATE_PLAYBACK_ITEM) != null) {
+            appendFailureInbox?.save()?.let { outState.putString(STATE_APPEND_FAILURE_TICKET, it) }
+        }
+        playbackRequests.result()?.let { result ->
+            PlaybackFailureNotice.save(result.request.notice, outState)
+            outState.putBoolean(STATE_PLAYBACK_DELETED, result.deleted)
+        }
+    }
 
-            volumeControlStream = STREAM_TYPE
+    private fun readSavedPlayback(state: Bundle?): PendingPlayback? {
+        val item = state?.getString(STATE_PLAYBACK_ITEM) ?: return null
+        val index = state.getInt(STATE_PLAYBACK_INDEX, -1)
+        val files = state.getStringArrayList(STATE_PLAYBACK_QUEUE)
+        val position = state.getLong(STATE_PLAYBACK_POSITION_MS, -1L).takeIf { it >= 0L }
+        val queue = if (files != null && files.getOrNull(index) == item) {
+            SavedPlaybackQueue(files, index, state.getBoolean(STATE_PLAYBACK_PAUSED), position)
+        } else {
+            null
+        }
+        val startingIndex = index.takeIf { it >= 0 && queue == null }
+        return PendingPlayback(ParsedPlaybackRequest(item, startingIndex, position.takeIf { queue == null }), initial = true,
+            intent = null, owner = newPlaybackRequest(intent, state), restoredQueue = queue)
+    }
+
+    private fun savePlaybackState(outState: Bundle) {
+        val pending = pendingPlayback
+        val queue = pending?.restoredQueue ?: if (pending == null && playerReady) {
+            restoredQueueStart.get() ?: capturePlaybackQueue()
+        } else {
+            null
+        }
+        if (queue != null) {
+            outState.putString(STATE_PLAYBACK_ITEM, queue.currentPath)
+            outState.putInt(STATE_PLAYBACK_INDEX, queue.index)
+            outState.putStringArrayList(STATE_PLAYBACK_QUEUE, queue.files)
+            outState.putBoolean(STATE_PLAYBACK_PAUSED, queue.paused)
+            queue.positionMs?.let { outState.putLong(STATE_PLAYBACK_POSITION_MS, it) }
+        } else {
+            outState.putString(STATE_PLAYBACK_ITEM, pending?.request?.filepath ?: currentFilepath)
+            pending?.request?.playlistStartIndex?.let { outState.putInt(STATE_PLAYBACK_INDEX, it) }
+            pending?.request?.startPositionMs?.let { outState.putLong(STATE_PLAYBACK_POSITION_MS, it) }
+        }
+    }
+
+    private fun capturePlaybackQueue(): SavedPlaybackQueue? = synchronized(nativePlaybackCommandLock) {
+        val generation = playbackCommandGeneration.get()
+        val media = currentPlaybackMedia()
+        val attempt = playbackRequests.playing()
+        val index = MPVLib.getPropertyInt("playlist-playing-pos") ?: return null
+        val entryId = nativePlayingEntryId()
+        val epoch = MPVLib.playbackEntryEpoch()
+        val playlist = runCatching { player.loadPlaylist() }.getOrNull() ?: return null
+        val item = playlist.getOrNull(index) ?: return null
+        if (entryId != null && item.entryId != entryId) return null
+        val livePaused = player.paused ?: psc.pause
+        val owned = ownsNativePlayback(attempt)
+        val paused = if (owned || attempt == null) playbackIntent.pausedForSave(media, livePaused) else livePaused
+        val snapshot = if (owned) capturePosition(attempt) else null
+        val position = snapshot?.takeIf { it.sample.positionMs > 0L || it.userConfirmed }?.sample?.positionMs
+        if (generation != playbackCommandGeneration.get() || media != currentPlaybackMedia() ||
+            index != MPVLib.getPropertyInt("playlist-playing-pos") ||
+            entryId != nativePlayingEntryId() || epoch != MPVLib.playbackEntryEpoch()
+        ) return null
+        SavedPlaybackQueue(playlist.mapTo(ArrayList()) { it.filename }, index, paused, position)
+    }
+
+    private fun newPlaybackRequest(source: Intent, state: Bundle? = null): PlaybackRequestLifecycle.Request =
+        PlaybackRequestLifecycle.Request(source, PlaybackFailureNotice.fromLaunch(source, state)).apply {
+            if (state?.getBoolean(STATE_PLAYBACK_DELETED) == true) playbackRequests.recordDeletion(this)
+        }
+
+    private fun selectPlaybackRequest(
+        request: PlaybackRequestLifecycle.Request,
+        savedPlayback: Bundle? = null,
+    ): Boolean {
+        if (!playbackRequests.select(request)) return false
+        appendFailureInbox = AppendFailureInbox.open(
+            taskId, activePlaybackOwnerId, savedPlayback?.getString(STATE_APPEND_FAILURE_TICKET),
+        )
+        publishPlaybackRequest(request)
+        return true
+    }
+
+    private fun publishPlaybackRequest(request: PlaybackRequestLifecycle.Request) {
+        request.source?.let(::setIntent)
+        if (request.notice != null) PlaybackFailureNotice.activate(request.notice)
+    }
+
+    private fun finishPlayback(
+        includeTimePos: Boolean = false,
+        requestResult: PlaybackRequestLifecycle.Result? = playbackRequests.result(),
+    ) {
+        val outcome = requestResult?.outcome
+        finishWithResult(if (outcome?.played == true) RESULT_OK else RESULT_CANCELED,
+            includeTimePos, requestResult) { result ->
+            outcome?.endReason?.let { result.putExtra(EXTRA_END_FILE_REASON, it) }
         }
     }
 
     private fun finishWithResult(
         code: Int,
         includeTimePos: Boolean = false,
+        requestResult: PlaybackRequestLifecycle.Result? = playbackRequests.result(),
         extras: (Intent) -> Unit = {},
     ) {
         // Refer to http://mpv-android.github.io/mpv-android/intent.html
-        // FIXME: should track end-file events to accurately report OK vs CANCELED
-        if (isFinishing) // only count first call
-            return
+        if (isFinishing) return
+        var finalPosition: PlaybackPositionLedger.Sample? = null
+        val closed = synchronized(nativePlaybackCommandLock) {
+            playbackRequests.claimClose(requestResult?.request) {
+                if (playerReady) {
+                    val attempt = playbackRequests.playing()
+                    val snapshot = capturePosition(attempt)
+                    finalPosition = snapshot?.sample
+                    saveHistoryCheckpoint(attempt, snapshot, periodic = false)
+                }
+            }
+        }
+        if (!closed) return
+        appendFailureInbox?.detach(finishing = true)
+        val source = requestResult?.request?.source ?: intent
         val result = Intent(RESULT_INTENT)
-        result.data = if (intent.data?.scheme == "file") null else intent.data
-        if (mediaDeletedDuringSession) result.putExtra(EXTRA_MEDIA_DELETED, true)
+        result.data = if (source.data?.scheme == "file") null else source.data
+        if (requestResult?.deleted == true) result.putExtra(EXTRA_MEDIA_DELETED, true)
         if (includeTimePos) {
-            result.putExtra("position", psc.position.toInt())
-            result.putExtra("duration", psc.duration.toInt())
+            result.putExtra("position", (finalPosition?.positionMs ?: psc.position).toInt())
+            result.putExtra("duration", (finalPosition?.durationMs ?: psc.duration).toInt())
         }
         extras(result)
         setResult(code, result)
-        BrowserReturnPolicy.from(intent)?.let { target ->
-            startActivity(BrowserReturnPolicy.intent(this, target))
+        BrowserReturnPolicy.from(source)?.let { target ->
+            startActivity(PlaybackFailureNotice.tagBrowserReturn(
+                requestResult?.request?.notice, BrowserReturnPolicy.intent(this, target),
+            ))
         }
         finish()
     }
 
-    /** 销毁屏障超时时，等串行命令真正退出后再释放 native player，避免并发 UAF。 */
-    private fun destroyPlayerAfterMpvCommandsDrain(timelineToRelease: TimelineController? = null) {
-        val playerToDestroy = player
-        val mainHandler = Handler(Looper.getMainLooper())
-        Thread({
-            timelineToRelease?.releaseAndWait()
-            if (!`is`.xyz.mpv.timeline.MpvCommandGate.awaitIdle(Long.MAX_VALUE)) {
-                Log.e(TAG, "mpv command queue failed to drain; player remains alive")
-                return@Thread
+    private fun destroyPlayerAfterMpvCommandsDrain(timelineToRelease: TimelineController?) {
+        val initialization = playerInitialization
+        initialization?.cancel()
+        player.removeObserver(this)
+        CoroutineScope(Dispatchers.Main.immediate).launch {
+            initialization?.join()
+            val drained = withContext(Dispatchers.IO) {
+                timelineToRelease?.releaseAndWait()
+                `is`.xyz.mpv.timeline.MpvCommandGate.awaitIdle(Long.MAX_VALUE)
             }
-            mainHandler.post {
-                playerToDestroy.removeObserver(this@MPVActivity)
-                playerToDestroy.destroy()
+            if (!drained) {
+                Log.e(TAG, "mpv command queue failed to drain; player remains owned")
+                return@launch
             }
-        }, "mpv-destroy-after-drain").apply {
-            isDaemon = true
-            start()
+            player.destroy()
+            playerActivityOwner.release(activePlaybackOwnerId)
         }
     }
 
@@ -621,21 +998,27 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // Suppress any further callbacks
         finishLongPressSpeed()
         activityUiGate.onDestroy()
-        historySwitchToken++
+        playbackIntent.destroy()
+        playbackRequests.close()
+        appendFailureInbox?.detach(isFinishing)
+        playerActivityOwner.cancelWaiting(activePlaybackOwnerId)
+        pendingPlayback = null
+        if (ownsPlayer) {
+            activeNotificationPlayer = null
+            invalidateMpvMediaGeneration()
+            player.clearPendingPlayback()
+        }
+        suspendControlPresentation()
+        historySwitchToken.incrementAndGet()
         deleteTimeoutRunnable?.let(deleteHandler::removeCallbacks)
         deleteTimeoutRunnable = null
         pendingPlaylistStartRetry?.let(eventUiHandler::removeCallbacks)
         pendingPlaylistStartRetry = null
         deleteCoordinator.destroy()
         checkpointController.destroy()
-        historyQueryJob?.cancel()
-        if (!historyDeleteRequested && historyWriteJob != null) {
-            // 后台 EOF 后 SHUTDOWN 不一定再次触发 onPause；保留已排队的完成写入。
-            historyWriteJob?.invokeOnCompletion { historyScope.cancel() }
-        } else {
-            historyWriteJob?.cancel()
-            historyScope.cancel()
-        }
+        cancelUnusedHistoryQuery()
+        // Finish already queued writes, including checkpoints that still need their bookmark read.
+        if (historyDeleteRequested) historyWork.cancel() else historyWork.complete()
         trackPrefSession.destroy()
         eventUiHandler.removeCallbacksAndMessages(null)
         fadeHandler.removeCallbacksAndMessages(null)
@@ -647,16 +1030,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // V1.6 取消未完成的外挂字幕扫描
         trackPrefScanJob?.cancel()
         trackPrefScanJob = null
-        MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
+        if (ownsPlayer) MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
 
         if (becomingNoisyReceiverRegistered) {
             unregisterReceiver(becomingNoisyReceiver)
             becomingNoisyReceiverRegistered = false
         }
 
-        with (BackgroundPlaybackService) {
-            mediaToken = null
-            thumbnailChanged = null
+        if (ownsPlayer) {
+            with (BackgroundPlaybackService) {
+                mediaToken = null
+                thumbnailChanged = null
+            }
         }
         mediaSession?.let {
             it.isActive = false
@@ -669,24 +1054,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
         audioFocusRequest = null
 
-        // take the background service with us
-        stopServiceRunnable.run()
-
-        if (timelineToRelease != null) {
-            player.removeObserver(this)
+        if (ownsPlayer) {
+            stopServiceRunnable.run()
             destroyPlayerAfterMpvCommandsDrain(timelineToRelease)
-            super.onDestroy()
-            return
         }
-        if (!`is`.xyz.mpv.timeline.MpvCommandGate.awaitIdle(DELETE_STOP_TIMEOUT_MS)) {
-            Log.e(TAG, "mpv command queue did not drain; deferring player destroy")
-            player.removeObserver(this)
-            destroyPlayerAfterMpvCommandsDrain()
-            super.onDestroy()
-            return
-        }
-        player.removeObserver(this)
-        player.destroy()
         super.onDestroy()
     }
 
@@ -694,41 +1065,127 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         Log.v(TAG, "onNewIntent($intent)")
         super.onNewIntent(intent)
 
-        if (deleteBusy) return
-        intent?.let(::setIntent)
-
-        // Happens when mpv is still running (not necessarily playing) and the user selects a new
-        // file to be played from another app
-        val playbackRequest = intent?.let { parsePlaybackRequest(it) }
-        val filepath = playbackRequest?.filepath
-        if (filepath == null) {
-            return
+        if (deleteBusy || intent == null || isFinishing || !playbackRequests.acceptsPlayback()) return
+        val playbackRequest = parsePlaybackRequest(intent) ?: return
+        val initial = !hasSubmittedPlayback
+        val append = !intent.getBooleanExtra(EXTRA_FOREGROUND_PLAYBACK_REQUEST, false) &&
+            !initial && activityUiGate.isBackground() && didResumeBackgroundPlayback && !newIntentReplace
+        val request = newPlaybackRequest(intent)
+        val selectionChanges = !append || playbackRequests.selected() == null
+        if (selectionChanges) {
+            if (playerReady) flushHistoryCheckpoint()
+            if (!selectPlaybackRequest(request)) return
+            beginPendingPlaylistStart(null)
+            restoredQueueStart.set(null)
         }
-        invalidateMpvMediaGeneration()
-        beginPendingPlaylistStart(playbackRequest.playlistStartIndex)
-        flushHistoryForSwitch {
-            val foregroundRequest = intent?.getBooleanExtra(EXTRA_FOREGROUND_PLAYBACK_REQUEST, false) == true
-            if (foregroundRequest) {
-                MPVLib.command(arrayOf("playlist-clear"))
-                MPVLib.setPropertyString(
-                    "playlist-start",
-                    playbackRequest.playlistStartIndex?.toString() ?: "auto",
-                )
-                MPVLib.command(arrayOf("loadfile", filepath, "replace"))
-                showToast(getString(R.string.notice_file_play))
-            } else if (activityUiGate.isBackground() && didResumeBackgroundPlayback) {
-                if (this.newIntentReplace) {
-                    MPVLib.command(arrayOf("loadfile", filepath, "replace"))
-                    showToast(getString(R.string.notice_file_play))
-                } else {
-                    MPVLib.command(arrayOf("loadfile", filepath, "append"))
-                    showToast(getString(R.string.notice_file_appended))
-                }
-                moveTaskToBack(true)
-            } else {
-                MPVLib.command(arrayOf("loadfile", filepath))
+        pendingPlayback = PendingPlayback(playbackRequest, initial, intent, request, append)
+        if (!playerReady) return
+        player.clearPendingPlayback()
+        if (selectionChanges) {
+            invalidateMpvMediaGeneration()
+        }
+        consumePendingPlayback()
+    }
+
+    private fun consumePendingPlayback() {
+        val pending = pendingPlayback ?: return
+        val play = {
+            if (pendingPlayback === pending && !activityUiGate.isDestroyed() && !deleteBusy &&
+                playbackRequests.acceptsPlayback()
+            ) {
+                pendingPlayback = null
+                submitPlayback(pending)
             }
         }
+        // An already running background session can accept its next file without a Surface.
+        if (!pending.initial && activityUiGate.isBackground() && didResumeBackgroundPlayback) {
+            play()
+        } else {
+            player.whenSurfaceAttached(play)
+        }
+    }
+
+    private fun submitPlayback(pending: PendingPlayback) {
+        val playbackRequest = pending.request
+        val restoredQueue = pending.restoredQueue
+        if (restoredQueue != null) {
+            hasSubmittedPlayback = true
+            beginPendingPlaylistStart(null)
+            restoredQueueStart.set(restoredQueue)
+            currentFilepath = restoredQueue.currentPath
+            player.paused = restoredQueue.paused
+            restoredQueue.files.forEachIndexed { index, path ->
+                val start = restoredQueue.positionMs.takeIf { index == restoredQueue.index }
+                if (!loadRequestEntry(pending.owner, path, "append", startPositionMs = start)) return
+            }
+            MPVLib.command(arrayOf("playlist-play-index", restoredQueue.index.toString()))
+            return
+        }
+        val filepath = playbackRequest.filepath
+        val startPosition = playbackRequest.startPositionMs
+        hasSubmittedPlayback = true
+        if (pending.initial) {
+            if (pending.intent?.action == Intent.ACTION_VIEW) parseIntentExtras(pending.intent.extras)
+            currentFilepath = filepath
+            MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, filepath)
+            timelineController?.setPlaybackUri(filepath)
+        }
+        val foregroundRequest = pending.intent?.getBooleanExtra(EXTRA_FOREGROUND_PLAYBACK_REQUEST, false) == true
+        if (!pending.append) beginPendingPlaylistStart(playbackRequest.playlistStartIndex)
+        if (pending.append) {
+            val appended = loadRequestEntry(
+                pending.owner, filepath, "append", failure = PlaybackFailureNotice.Phase.APPEND,
+                startPositionMs = startPosition,
+            )
+            if (!appended) return
+            showToast(getString(R.string.notice_file_appended))
+            if (activityUiGate.isBackground() && didResumeBackgroundPlayback) moveTaskToBack(true)
+        } else if (foregroundRequest && !pending.initial) {
+            MPVLib.command(arrayOf("playlist-clear"))
+            MPVLib.setPropertyString("playlist-start", playbackRequest.playlistStartIndex?.toString() ?: "auto")
+            if (!loadRequestEntry(pending.owner, filepath, "replace", startPositionMs = startPosition)) return
+            showToast(getString(R.string.notice_file_play))
+        } else if (activityUiGate.isBackground() && didResumeBackgroundPlayback && !pending.initial) {
+            if (!loadRequestEntry(pending.owner, filepath, "replace", startPositionMs = startPosition)) return
+            showToast(getString(R.string.notice_file_play))
+            moveTaskToBack(true)
+        } else {
+            MPVLib.setPropertyString("playlist-start", playbackRequest.playlistStartIndex?.toString() ?: "auto")
+            loadRequestEntry(pending.owner, filepath, startPositionMs = startPosition)
+        }
+    }
+
+    private fun loadRequestEntry(
+        owner: PlaybackRequestLifecycle.Request,
+        vararg args: String,
+        failure: PlaybackFailureNotice.Phase? = PlaybackFailureNotice.Phase.OPENING,
+        startPositionMs: Long? = null,
+    ): Boolean {
+        val submission = synchronized(nativePlaybackCommandLock) {
+            playbackRequests.submit(owner, replacing = args.getOrNull(1) != "append") {
+                val command = if (startPositionMs == null) args else arrayOf(
+                    args[0], args.getOrNull(1) ?: "replace", "-1", "start=${startPositionMs / 1000.0}",
+                )
+                val entryId = MPVLib.loadFileWithEntryId(command)
+                if (entryId > 0 && startPositionMs != null) {
+                    owner.redirectedStartEntries.clear()
+                    owner.explicitStart = PlaybackRequestLifecycle.ExplicitStart(entryId, startPositionMs)
+                }
+                entryId
+            }
+        }
+        if (submission == PlaybackRequestLifecycle.Submission.REJECTED) {
+            when {
+                failure == PlaybackFailureNotice.Phase.APPEND -> {
+                    appendFailureInbox?.recordRejection()
+                    showPendingPlaybackFailure()
+                }
+                failure != null && playbackRequests.selected() === owner -> owner.notice?.let {
+                    PlaybackFailureNotice.post(it, failure, ::showPendingPlaybackFailure)
+                }
+            }
+        }
+        return submission == PlaybackRequestLifecycle.Submission.ACCEPTED
     }
 
     private fun updateAudioPresence() {
@@ -758,21 +1215,38 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
     }
 
+    private fun leavePlaybackPresentation(mayPlayInBackground: Boolean) {
+        val observedPaused = if (playerReady) player.paused ?: psc.pause else psc.pause
+        val command = playbackIntent.enterBackground(
+            currentPlaybackMedia(), observedPaused, mayPlayInBackground,
+        )
+        timelineController?.onHostPresentationPaused()
+        activityUiGate.onPause()
+        applyPlaybackIntent(command)
+        resetVideoGesture()
+    }
+
     override fun onPause() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            if (isInMultiWindowMode || isInPictureInPictureMode) {
-                Log.v(TAG, "Going into multi-window mode")
-                finishLongPressSpeed()
-                pausedForMultiWindow = true
-                activityUiGate.onPause()
-                fadeHandler.removeCallbacksAndMessages(null)
-                longPressHandler.removeCallbacks(longPressRunnable)
-                super.onPause()
-                return
-            }
+        val inMultiWindow = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+            (isInMultiWindowMode || isInPictureInPictureMode)
+        val shouldBackground = playerReady && (inMultiWindow || shouldBackground())
+        if (playerReady) finishLongPressSpeed()
+        leavePlaybackPresentation(shouldBackground)
+        if (!playerReady) {
+            super.onPause()
+            return
+        }
+        if (inMultiWindow) {
+            Log.v(TAG, "Going into multi-window mode")
+            pausedForMultiWindow = true
+            suspendControlPresentation()
+            fadeHandler.removeCallbacksAndMessages(null)
+            longPressHandler.removeCallbacks(longPressRunnable)
+            super.onPause()
+            return
         }
 
-        onPauseImpl()
+        onPauseImpl(shouldBackground)
     }
 
     private fun tryStartForegroundService(intent: Intent): Boolean {
@@ -789,9 +1263,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         return true
     }
 
-    private fun onPauseImpl() {
-        val shouldBackground = shouldBackground()
-        finishLongPressSpeed()
+    private fun onPauseImpl(shouldBackground: Boolean) {
         if (shouldBackground)
             BackgroundPlaybackService.grabThumbnail()
         else
@@ -799,7 +1271,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // media session uses the same thumbnail
         updateMediaSession()
 
-        activityUiGate.onPause()
+        suspendControlPresentation()
         fadeHandler.removeCallbacksAndMessages(null)
         // H2-1 修复：清理长按倍速调度，避免退后台后 500ms 内仍触发 onPropertyChange(LongPressSpeed)
         longPressHandler.removeCallbacks(longPressRunnable)
@@ -823,6 +1295,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             val serviceIntent = Intent(this, BackgroundPlaybackService::class.java)
             if (!tryStartForegroundService(serviceIntent)) {
                 didResumeBackgroundPlayback = false
+                leavePlaybackPresentation(mayPlayInBackground = false)
                 player.paused = true
             }
         }
@@ -1120,10 +1593,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun onResume() {
+        timelineController?.onHostPresentationResumed()
+        val observedPaused = if (playerReady) player.paused ?: psc.pause else psc.pause
+        applyPlaybackIntent(playbackIntent.enterForeground(currentPlaybackMedia(), observedPaused))
+        if (!playerReady) {
+            activityUiGate.onResume()
+            showPendingPlaybackFailure()
+            super.onResume()
+            return
+        }
         if (pausedForMultiWindow) {
             pausedForMultiWindow = false
             activityUiGate.onResume()
-            if (lockedUI) unlockUI()
+            showPendingPlaybackFailure()
+            if (lockedUI && !isInPictureInPictureMode && !activityIsStopped) unlockUI()
             pendingDeleteSuccess?.let { effect ->
                 pendingDeleteSuccess = null
                 completeDeleteSuccess(effect)
@@ -1140,23 +1623,28 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 timelineController?.setPlaybackUri(currentFilepath)
                 currentFilepath?.let(::refreshDeleteCapability)
             }
+            restoreControlPresentation()
             super.onResume()
             return
         }
         // If we weren't actually in the background (e.g. multi window mode), don't reinitialize stuff
         if (!activityUiGate.isBackground()) {
+            showPendingPlaybackFailure()
             super.onResume()
             return
         }
 
         activityUiGate.onResume()
+        showPendingPlaybackFailure()
 
-        if (lockedUI) { // precaution
+        if (lockedUI && !isInPictureInPictureMode) { // precaution
             Log.w(TAG, "resumed with locked UI, unlocking")
             unlockUI()
         }
 
         // Init controls to be hidden and view fullscreen
+        controlsDisplayRequested = false
+        suspendControlPresentation()
         hideControls()
         readSettings()
 
@@ -1198,31 +1686,71 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     // V1.7-A：开始一个新的媒体历史代次；查询结果回调必须经过代次校验。
     private fun beginHistorySession(uri: String) {
+        val attempt = playbackRequests.playing()?.takeIf { it.admitted }
+        historyAttempt = null
         val restoringDelete = deleteRecoverySnapshot != null
-        historyQueryJob?.cancel()
+        cancelUnusedHistoryQuery()
         historyExitRequested = false
         historyDeleteRequested = restoringDelete
-        historyResumeSuppressed = restoringDelete
+        val restored = restoredQueueStart.getAndSet(null)
+        historyResumeSuppressed = restoringDelete || (restored?.currentPath == uri && restored.positionMs != null) ||
+            attempt?.explicitStart != null
         recoveryWriteFenceGeneration = 0L
         recoveryWriteFencePositionMs = 0L
         pendingHistory = null
         historyQueryFinished = false
+        historyQueryRetryAfterMs = Long.MAX_VALUE
+        historyResumeNeedsPosition = false
         historyFileLoaded = false
         val generation = checkpointController.startMedia(uri, SystemClock.elapsedRealtime())
         historyGeneration = generation
+        if (attempt != null) synchronized(historyWriteLock) {
+            historyWritePermits[attempt] = uriForStorageAndOrigin(uri)
+        }
+        historyAttempt = attempt
+        queryHistory(generation, uri)
+    }
+
+    private fun queryHistory(generation: Long, uri: String) {
+        val storageUri = uriForStorageAndOrigin(uri)
+        val previousWrite = synchronized(historyWriteLock) { historyWritesByUri[storageUri] }
+        val read = HistoryRead().also { historyRead = it }
         historyQueryJob = historyScope.launch {
-            val item = try {
-                recentPlaybackRecorder.getByUri(uri)
+            val result = try {
+                previousWrite?.join()
+                Result.success(try {
+                    recentPlaybackRecorder.getByUri(storageUri)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    Log.w(TAG, "retrying recent history lookup")
+                    recentPlaybackRecorder.getByUri(storageUri)
+                })
+            } catch (e: CancellationException) {
+                read.result.cancel(e)
+                throw e
             } catch (e: Exception) {
                 Log.w(TAG, "recent history query failed: ${e.message}")
-                null
+                Result.failure(e)
+            }
+            synchronized(historyWriteLock) {
+                read.waitingWrite?.takeIf { it.previousWrite === historyWriteJob }?.let { historyWriteJob = it.write }
+                read.result.complete(result)
+            }
+            if (result.isFailure) {
+                eventUiHandler.post {
+                    if (isHistoryCurrent(generation, uri)) {
+                        historyQueryRetryAfterMs = SystemClock.elapsedRealtime() + HISTORY_READ_RETRY_DELAY_MS
+                    }
+                }
+                return@launch
             }
             eventUiHandler.post {
                 if (historyGeneration != generation ||
                     !checkpointController.isCurrent(generation) ||
                     checkpointController.currentUri(generation) != uri
                 ) return@post
-                pendingHistory = item
+                pendingHistory = result.getOrNull()
                 historyQueryFinished = true
                 // 删除恢复中保留当前媒体查询结果，但不能在封锁期间发起 seek。
                 if (isHistoryCurrent(generation, uri)) applyHistoryResumeIfReady()
@@ -1230,57 +1758,88 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
     }
 
+    private fun cancelUnusedHistoryQuery() = synchronized(historyWriteLock) {
+        if (historyRead?.waitingWrite == null) historyQueryJob?.cancel()
+    }
+
+    private fun retryHistoryQuery(generation: Long) = synchronized(playbackRequests) {
+        if (SystemClock.elapsedRealtime() < historyQueryRetryAfterMs || !isHistoryCurrent(generation)) return
+        val uri = checkpointController.currentUri(generation) ?: return
+        historyQueryRetryAfterMs = Long.MAX_VALUE
+        queryHistory(generation, uri)
+    }
+
+    private fun historyGenerationFor(attempt: PlaybackRequestLifecycle.Attempt?): Long? {
+        val generation = historyGeneration
+        return generation.takeIf { attempt != null && historyAttempt === attempt }
+    }
+
     private fun isHistoryCurrent(generation: Long, uri: String? = null): Boolean {
         if (activityUiGate.isDestroyed()) return false
-        if (historyGeneration != generation || historyDeleteRequested) return false
+        if (historyGenerationFor(playbackRequests.playing()) != generation || historyDeleteRequested) return false
         if (!checkpointController.isCurrent(generation)) return false
         return uri == null || checkpointController.currentUri(generation) == uri
     }
 
     private fun applyHistoryResumeIfReady() {
-        if (historyResumeSuppressed || !historyFileLoaded || !historyQueryFinished) return
+        if (pendingPlayback != null || historyResumeSuppressed || !historyFileLoaded || !historyQueryFinished) return
         val generation = historyGeneration
         val uri = checkpointController.currentUri(generation) ?: return
-        if (!isHistoryCurrent(generation, uri)) return
-        val saved = pendingHistory
-        val duration = psc.duration.takeIf { it > 0L } ?: saved?.duration ?: 0L
-        val position = saved?.position ?: 0L
-        when (val action = checkpointController.onLoaded(generation, position, duration)) {
-            is PlaybackCheckpointController.Action.ResumeAt -> {
-                executeMpvCommand {
-                    if (isHistoryCurrent(generation, uri)) {
-                        MPVLib.command(
-                            arrayOf(
-                                "seek",
-                                (action.positionMs / 1000.0).toString(),
-                                "absolute+exact",
-                            ),
-                        )
-                    }
+        val attempt = historyAttempt ?: return
+        val saved = pendingHistory ?: return
+        val command = captureMpvCommand {
+            synchronized(nativePlaybackCommandLock) {
+                if (pendingPlayback != null || historyResumeSuppressed || !isHistoryCurrent(generation, uri) ||
+                    !ownsNativePlayback(attempt) || !attempt.position.mayResume()
+                ) return@synchronized
+                val live = readNativePosition(attempt)
+                val position = attempt.position.snapshot(live?.sample, live?.seeking == true)?.sample?.positionMs
+                if (position != null && position >= saved.position) {
+                    historyResumeSuppressed = true
+                    return@synchronized
                 }
-                if (resumeNoticeGeneration != generation) {
-                    resumeNoticeGeneration = generation
-                    showToast(getString(R.string.playback_resume_notice))
+                if (live == null || live.seeking) {
+                    historyResumeNeedsPosition = true
+                    return@synchronized
+                }
+                historyResumeNeedsPosition = false
+                val observedDuration = psc.duration.takeIf { it > 0L }
+                val nativeDuration = liveDurationMs()
+                val duration = if (observedDuration != null && nativeDuration != null) {
+                    minOf(observedDuration, nativeDuration)
+                } else {
+                    observedDuration ?: nativeDuration ?: saved.duration
+                }
+                val action = checkpointController.onLoaded(generation, saved.position, duration)
+                    as? PlaybackCheckpointController.Action.ResumeAt ?: return@synchronized
+                val seek = arrayOf("seek", (action.positionMs / 1000.0).toString(), "absolute+exact")
+                if (MPVLib.seekForEntry(attempt.entryId, attempt.entryEpoch, seek, 0L) < 0) {
+                    checkpointController.onResumeRejected(generation)
                 }
             }
-            null -> Unit
-            is PlaybackCheckpointController.Action.Write,
-            is PlaybackCheckpointController.Action.Completed -> Unit
-        }
+        } ?: return
+        MpvCommandGate.execute(command)
     }
 
-    private suspend fun writeHistoryAction(uri: String, action: PlaybackCheckpointController.Action) {
+    private suspend fun writeHistoryAction(uri: String, action: PlaybackCheckpointController.Action): Boolean = try {
         when (action) {
             is PlaybackCheckpointController.Action.Write -> {
-                val success = recentPlaybackRecorder.checkpoint(uri, action.positionMs, action.durationMs)
+                val success = recentPlaybackRecorder.checkpoint(uriForStorageAndOrigin(uri), action.positionMs, action.durationMs)
                 logHistoryWrite("checkpoint", action.generation, action.positionMs, action.durationMs, success)
+                success
             }
             is PlaybackCheckpointController.Action.Completed -> {
-                val success = recentPlaybackRecorder.markCompleted(uri, action.durationMs)
+                val success = recentPlaybackRecorder.markCompleted(uriForStorageAndOrigin(uri), action.durationMs)
                 logHistoryWrite("completed", action.generation, action.durationMs, action.durationMs, success)
+                success
             }
-            is PlaybackCheckpointController.Action.ResumeAt -> Unit
+            is PlaybackCheckpointController.Action.ResumeAt -> false
         }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        Log.w(TAG, "recent history write failed")
+        false
     }
 
     private fun logHistoryWrite(
@@ -1296,70 +1855,184 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (success) Log.d(TAG, message) else Log.w(TAG, message)
     }
 
-    private fun enqueueHistoryAction(action: PlaybackCheckpointController.Action?) {
-        if (action == null) return
+    private fun enqueueHistoryAction(
+        action: PlaybackCheckpointController.Action?,
+        waitingFor: HistoryRead? = null,
+        fileLoaded: Boolean = historyFileLoaded,
+    ): Job? {
+        if (action == null) return null
         val generation = when (action) {
             is PlaybackCheckpointController.Action.Write -> action.generation
             is PlaybackCheckpointController.Action.ResumeAt -> action.generation
             is PlaybackCheckpointController.Action.Completed -> action.generation
         }
-        val uri = checkpointController.currentUri(generation) ?: return
-        val previous = historyWriteJob
-        historyWriteJob = historyScope.launch {
-            previous?.join()
-            // 自然连播的 START_FILE 可能早于上一条完成写入；只拦截当前代删除，不能丢弃旧媒体终态。
-            if (historyDeleteRequested && generation == historyGeneration) return@launch
-            try {
-                writeHistoryAction(uri, action)
-            } catch (e: Exception) {
-                Log.w(TAG, "recent history write failed: ${e.message}")
+        val uri = checkpointController.currentUri(generation) ?: return null
+        val attempt = historyAttempt ?: return null
+        if (historyGenerationFor(attempt) != generation) return null
+        val storageUri = uriForStorageAndOrigin(uri)
+        return synchronized(historyWriteLock) {
+            if (historyWritePermits[attempt] != storageUri) return null
+            val previous = historyWriteJob
+            val previousForUri = historyWritesByUri[storageUri]
+            historyScope.launch {
+                var saved = false
+                try {
+                    previous?.join()
+                    if (previousForUri !== previous) previousForUri?.join()
+                    if (waitingFor != null && action is PlaybackCheckpointController.Action.Write) {
+                        val result = waitingFor.result.await()
+                        if (result.isFailure || !bookmarkAllowsCheckpoint(
+                                action.positionMs, action.durationMs, result.getOrNull(), fileLoaded,
+                            )
+                        ) return@launch
+                    }
+                    // A new entry can start before this write completes. Keep the captured URI.
+                    if (historyDeleteRequested && generation == historyGeneration) return@launch
+                    saved = writeHistoryAction(uri, action)
+                    if (!saved && !(historyDeleteRequested && generation == historyGeneration)) {
+                        saved = writeHistoryAction(uri, action)
+                    }
+                } finally {
+                    if (action is PlaybackCheckpointController.Action.Write) {
+                        checkpointController.onWriteFinished(action, saved)
+                    }
+                }
+            }.also { write ->
+                if (waitingFor == null || waitingFor.result.isCompleted) {
+                    historyWriteJob = write
+                } else {
+                    waitingFor.waitingWrite = WaitingCheckpoint(previous, write)
+                }
+                trackHistoryMutation(storageUri, write)
             }
         }
     }
 
-    private fun flushHistoryCheckpoint() {
-        val generation = historyGeneration
-        enqueueHistoryAction(
-            checkpointController.onExit(
-                generation,
-                SystemClock.elapsedRealtime(),
-                psc.position,
-                psc.duration,
-            ),
-        )
+    // Called with historyWriteLock held so writers, lookups and deletes see the same URI order.
+    private fun trackHistoryMutation(storageUri: String, mutation: Job) {
+        historyWritesByUri[storageUri] = mutation
+        mutation.invokeOnCompletion {
+            synchronized(historyWriteLock) {
+                if (historyWritesByUri[storageUri] === mutation) historyWritesByUri.remove(storageUri)
+            }
+        }
+    }
+
+    private suspend fun deleteHistoryForUri(uri: String): Boolean {
+        val storageUri = uriForStorageAndOrigin(uri)
+        val mutation = CompletableDeferred<Unit>()
+        val previous = synchronized(historyWriteLock) {
+            // The file is gone. Older attempts may finish queued writes, but cannot queue new ones.
+            historyWritePermits.values.removeAll { it == storageUri }
+            historyWritesByUri[storageUri].also { trackHistoryMutation(storageUri, mutation) }
+        }
+        try {
+            previous?.join()
+            return recentPlaybackRecorder.deleteByUri(storageUri)
+        } finally {
+            mutation.complete(Unit)
+        }
+    }
+
+    private fun canWriteHistory(snapshot: PlaybackPositionLedger.Snapshot): Boolean {
+        if (historyDeleteRequested) return false
+        if (snapshot.userConfirmed) return true
+        if (!historyQueryFinished) return false
+        if (historyResumeSuppressed) return true
+        val sample = snapshot.sample
+        return bookmarkAllowsCheckpoint(sample.positionMs, sample.durationMs, pendingHistory, historyFileLoaded)
+    }
+
+    private fun bookmarkAllowsCheckpoint(positionMs: Long, durationMs: Long, saved: RecentEntity?, fileLoaded: Boolean): Boolean {
+        if (saved == null) return true
+        if (!fileLoaded || (positionMs == 0L && saved.position > 0L)) return false
+        val duration = durationMs.takeIf { it > 0L } ?: saved.duration
+        val resume = PlaybackResumePolicy.decide(saved.position, duration) as? PlaybackResumePolicy.Decision.ResumeAt
+            ?: return true
+        return positionMs >= resume.positionMs - 1_000L
+    }
+
+    private data class NativePosition(val sample: PlaybackPositionLedger.Sample, val seeking: Boolean)
+
+    private fun liveDurationMs(): Long? = MPVLib.getPropertyDouble("duration")
+        ?.takeIf { it.isFinite() && it > 0.0 }?.let { (it * 1_000.0).roundToLong() }
+
+    private fun readNativePosition(attempt: PlaybackRequestLifecycle.Attempt): NativePosition? {
+        if (!ownsNativePlayback(attempt)) return null
+        val seeking = MPVLib.getPropertyBoolean("seeking") == true
+        val position = player.timePos?.takeIf { it.isFinite() && it >= 0.0 }
+            ?.let { (it * 1_000.0).roundToLong() }
+        val duration = liveDurationMs()
+        val stillSeeking = MPVLib.getPropertyBoolean("seeking") == true
+        if (!ownsNativePlayback(attempt)) return null
+        duration?.let(attempt.position::rememberNativeDuration)
+        return position?.let {
+            NativePosition(PlaybackPositionLedger.Sample(it, duration ?: psc.duration), seeking || stillSeeking)
+        }
+    }
+
+    private fun capturePosition(
+        attempt: PlaybackRequestLifecycle.Attempt?,
+        restarted: Boolean = false,
+        progressNotification: Boolean = false,
+    ): PlaybackPositionLedger.Snapshot? {
+        if (attempt == null || !ownsNativePlayback(attempt)) return null
+        val live = readNativePosition(attempt)
+        if (progressNotification && attempt.position.awaitsPlaybackProgress()) {
+            attempt.position.observePlaybackProgress(live?.sample, live?.seeking == true, !(player.paused ?: psc.pause))
+        }
+        return attempt.position.snapshot(live?.sample, live?.seeking == true, restarted)
+    }
+
+    private fun saveHistoryCheckpoint(
+        attempt: PlaybackRequestLifecycle.Attempt?,
+        snapshot: PlaybackPositionLedger.Snapshot?,
+        periodic: Boolean,
+    ): Job? {
+        val generation = historyGenerationFor(attempt) ?: return null
+        retryHistoryQuery(generation)
+        if (snapshot == null || !isHistoryCurrent(generation) || !ownsNativePlayback(attempt) ||
+            (attempt?.explicitStart?.requiresSeek == true && !historyFileLoaded) ||
+            !releaseRecoveryWriteFenceIfReady(generation, snapshot)
+        ) return null
+        val sample = snapshot.sample
+        val waitingFor = historyRead?.takeIf {
+            !historyDeleteRequested && !historyQueryFinished && !snapshot.userConfirmed && sample.positionMs > 0L
+        }
+        if (waitingFor == null && !canWriteHistory(snapshot)) return null
+        val now = SystemClock.elapsedRealtime()
+        val action = if (periodic) {
+            checkpointController.onPosition(generation, now, sample.positionMs, sample.durationMs)
+        } else {
+            checkpointController.onExit(generation, now, sample.positionMs, sample.durationMs)
+        }
+        val write = enqueueHistoryAction(action, waitingFor)
+        // A delayed bookmark lookup must not keep the outgoing item on screen.
+        return write.takeIf { waitingFor == null }
+    }
+
+    private fun flushHistoryCheckpoint(): Job? = synchronized(nativePlaybackCommandLock) {
+        val attempt = playbackRequests.playing()
+        saveHistoryCheckpoint(attempt, capturePosition(attempt), periodic = false)
     }
 
     private fun flushHistoryForSwitch(afterFlush: () -> Unit) {
-        val generation = historyGeneration
-        val uri = checkpointController.currentUri(generation)
-        val action = checkpointController.onExit(
-            generation,
-            SystemClock.elapsedRealtime(),
-            psc.position,
-            psc.duration,
-        )
-        if (action == null || uri == null) {
+        val token = historySwitchToken.incrementAndGet()
+        val attempt = playbackRequests.playing()
+        val generation = historyGenerationFor(attempt)
+        val uri = generation?.let(checkpointController::currentUri)
+        val write = flushHistoryCheckpoint()
+        if (write == null || generation == null || uri == null) {
             afterFlush()
             return
         }
-        val token = ++historySwitchToken
-        val previous = historyWriteJob
-        previous?.cancel()
-        historyWriteJob = historyScope.launch {
-            previous?.join()
-            if (token != historySwitchToken || historyGeneration != generation || historyDeleteRequested) {
-                return@launch
-            }
-            try {
-                writeHistoryAction(uri, action)
-            } catch (e: Exception) {
-                Log.w(TAG, "switch history write failed: ${e.message}")
-            }
+        write.invokeOnCompletion {
             eventUiHandler.post {
                 if (!activityUiGate.isDestroyed() &&
-                    token == historySwitchToken &&
+                    token == historySwitchToken.get() &&
                     historyGeneration == generation &&
                     checkpointController.currentUri(generation) == uri &&
+                    ownsNativePlayback(attempt) &&
                     !deleteBusy
                 ) {
                     afterFlush()
@@ -1388,8 +2061,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
     }
 
+    private fun uriForStorageAndOrigin(uri: String): String =
+        if (uri.startsWith("/") && !uri.contains('\u0000')) Uri.fromFile(File(uri)).toString() else uri
+
     private suspend fun resolveDeleteTarget(uri: String): CurrentDeleteTarget? = withContext(Dispatchers.IO) {
-        val parsed = when (val result = PlaybackOrigin.parse(uri)) {
+        // 本地路径只在来源和历史存储入口转为 file URI；播放会话仍使用原始路径。
+        val normalized = uriForStorageAndOrigin(uri)
+        val parsed = when (val result = PlaybackOrigin.parse(normalized)) {
             is PlaybackOrigin.ParseResult.Valid -> result.origin
             is PlaybackOrigin.ParseResult.Invalid -> return@withContext null
         }
@@ -1405,6 +2083,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 if (stat.isDirectory) return@withContext null
                 CurrentDeleteTarget(
                     origin = parsed,
+                    playbackUri = uri,
                     smbRoot = root,
                     smbDeletePlan = RecycleBinManager(repo).planDelete(root, path, stat.isDirectory),
                 )
@@ -1413,14 +2092,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 val path = parsed.mediaPath ?: return@withContext null
                 val file = File(path)
                 when (val checked = PlaybackOrigin.parse(
-                    uri,
+                    normalized,
                     PlaybackOrigin.DeleteAccess(
                         fileExists = file.exists(),
                         fileWritable = file.canWrite(),
                         fileIsDirectory = file.isDirectory,
                     ),
                 )) {
-                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin)
+                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin, uri)
                     is PlaybackOrigin.ParseResult.Invalid -> null
                 }
             }
@@ -1443,14 +2122,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     false
                 }
                 when (val checked = PlaybackOrigin.parse(
-                    uri,
+                    normalized,
                     PlaybackOrigin.DeleteAccess(
                         contentCanDelete = hasWritePermission && knownFile,
                         contentParentUri = parent,
                         contentIsDirectory = contentType == "vnd.android.document/directory",
                     ),
                 )) {
-                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin)
+                    is PlaybackOrigin.ParseResult.Valid -> CurrentDeleteTarget(checked.origin, uri)
                     is PlaybackOrigin.ParseResult.Invalid -> null
                 }
             }
@@ -1460,8 +2139,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun showDeleteConfirmDialog() {
         if (!activityUiGate.allowsUi() || deleteBusy) return
         val uri = currentFilepath ?: return
+        val attempt = playbackRequests.playing() ?: return
         val cachedTarget = deleteTarget?.takeIf {
-            it.origin.uri == uri && it.origin.canDelete
+            it.playbackUri == uri && it.origin.canDelete
         }
         if (cachedTarget != null) {
             presentDeleteConfirmDialog(cachedTarget)
@@ -1470,7 +2150,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         lifecycleScope.launch {
             val target = resolveDeleteTarget(uri)
             postActivityUi {
-                if (currentFilepath != uri || deleteBusy) return@postActivityUi
+                if (currentFilepath != uri || deleteBusy || playbackRequests.playing() !== attempt) return@postActivityUi
                 if (target == null || !target.origin.canDelete) {
                     showToast(getString(R.string.player_delete_permission))
                     return@postActivityUi
@@ -1483,6 +2163,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun presentDeleteConfirmDialog(target: CurrentDeleteTarget) {
         if (!activityUiGate.allowsUi()) return
+        val attempt = playbackRequests.playing() ?: return
         val modeText = if (target.smbDeletePlan?.mode == `is`.xyz.mpv.trash.DeleteMode.RECYCLABLE) {
             getString(R.string.player_delete_recyclable)
         } else {
@@ -1496,44 +2177,54 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         AlertDialog.Builder(this@MPVActivity)
             .setTitle(R.string.player_delete_confirm_title)
             .setMessage(getString(R.string.player_delete_confirm, target.origin.displayName, pathText, modeText))
-            .setPositiveButton(R.string.player_delete) { _, _ -> beginCurrentDelete(target) }
+            .setPositiveButton(R.string.player_delete) { _, _ -> beginCurrentDelete(target, attempt) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun beginCurrentDelete(target: CurrentDeleteTarget) {
-        if (deleteBusy) return
-        if (currentFilepath != target.origin.uri) {
-            showToast(getString(R.string.player_delete_media_changed))
-            return
-        }
-        val playlistPlan = captureCurrentDeletePlaylistPlan(target.origin.uri)
-        val snapshot = CurrentMediaDeleteCoordinator.Snapshot(
-            uri = target.origin.uri,
-            positionMs = psc.position.coerceAtLeast(0L),
-            durationMs = psc.duration.coerceAtLeast(0L),
-            wasPlaying = !(player.paused ?: psc.pause),
-        )
-        val effect = deleteCoordinator.confirm(snapshot)
-        if (effect !is CurrentMediaDeleteCoordinator.Effect.Prepare) return
-        deleteTarget = target
-        deletePlaylistPlan = playlistPlan
-        deleteSessionId = effect.sessionId
-        deleteBusy = true
-        historyDeleteRequested = true
-        deleteHistoryRemoved = true
-        setDeleteBusy(true)
-        player.paused = true
-        lifecycleScope.launch {
-            if (!preparePlayerForDelete() || currentFilepath != snapshot.uri) {
-                abortDeletePreparation(effect.sessionId, snapshot)
-                return@launch
+    private fun beginCurrentDelete(target: CurrentDeleteTarget, attempt: PlaybackRequestLifecycle.Attempt) {
+        synchronized(nativePlaybackCommandLock) {
+            if (deleteBusy) return
+            if (currentFilepath != target.playbackUri || !ownsNativePlayback(attempt)) {
+                showToast(getString(R.string.player_delete_media_changed))
+                return
             }
-            val preparedEffect = deleteCoordinator.onPreparationCompleted(effect.sessionId)
-                ?: return@launch
-            checkpointController.onDeleteStarted(historyGeneration)
-            if (preparedEffect is CurrentMediaDeleteCoordinator.Effect.Stop) scheduleDeleteTimeout()
-            applyDeleteEffect(preparedEffect)
+            val playlistPlan = captureCurrentDeletePlaylistPlan(target.playbackUri)
+            val playbackPosition = capturePosition(attempt)?.sample
+            val snapshot = CurrentMediaDeleteCoordinator.Snapshot(
+                uri = target.playbackUri,
+                positionMs = (playbackPosition?.positionMs ?: psc.position).coerceAtLeast(0L),
+                durationMs = (playbackPosition?.durationMs ?: psc.duration).coerceAtLeast(0L),
+                wasPlaying = !(player.paused ?: psc.pause),
+            )
+            val effect = deleteCoordinator.confirm(snapshot)
+            if (effect !is CurrentMediaDeleteCoordinator.Effect.Prepare) return
+            if (!setDeletePlaybackPaused(attempt, true)) {
+                deleteCoordinator.onPreparationFailed(effect.sessionId)
+                showToast(getString(R.string.player_delete_media_changed))
+                return
+            }
+            deleteTarget = target
+            deletingPlayback = PlaybackRequestLifecycle.Deletion(effect.sessionId, attempt)
+            deletePlaylistPlan = playlistPlan
+            deleteSessionId = effect.sessionId
+            deleteBusy = true
+            historyDeleteRequested = true
+            deleteHistoryRemoved = true
+            setDeleteBusy(true)
+            lifecycleScope.launch {
+                if (!preparePlayerForDelete() || currentFilepath != snapshot.uri ||
+                    !ownsNativePlayback(attempt)
+                ) {
+                    abortDeletePreparation(effect.sessionId, snapshot)
+                    return@launch
+                }
+                val preparedEffect = deleteCoordinator.onPreparationCompleted(effect.sessionId)
+                    ?: return@launch
+                checkpointController.onDeleteStarted(historyGeneration)
+                if (preparedEffect is CurrentMediaDeleteCoordinator.Effect.Stop) scheduleDeleteTimeout()
+                applyDeleteEffect(preparedEffect)
+            }
         }
     }
 
@@ -1550,7 +2241,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         } catch (_: Exception) {
             null
         }
-        return CurrentMediaPlaylistPlanner.plan(playlistUris, currentIndex, currentUri)
+        return CurrentMediaPlaylistPlanner.plan(playlistUris, currentIndex, currentUri, ::uriForStorageAndOrigin)
     }
 
     private suspend fun preparePlayerForDelete(): Boolean {
@@ -1586,18 +2277,38 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     ) {
         if (activityUiGate.isDestroyed()) return
         if (!deleteCoordinator.onPreparationFailed(sessionId)) return
+        clearAbortedDelete(snapshot)
+    }
+
+    private fun abortRejectedDeleteStop(sessionId: Long) {
+        if (activityUiGate.isDestroyed()) return
+        val snapshot = deleteCoordinator.onStopRejected(sessionId) ?: return
+        clearAbortedDelete(snapshot)
+    }
+
+    private fun setDeletePlaybackPaused(attempt: PlaybackRequestLifecycle.Attempt, paused: Boolean): Boolean =
+        MPVLib.seekForEntry(attempt.entryId, attempt.entryEpoch,
+            arrayOf("set", "pause", if (paused) "yes" else "no"), 0L) >= 0
+
+    private fun clearAbortedDelete(snapshot: CurrentMediaDeleteCoordinator.Snapshot) {
+        cancelDeleteTimeout()
+        val attempt = deletingPlayback?.attempt
+        deletingPlayback = null
         deleteSessionId = 0L
         deletePlaylistPlan = null
         historyDeleteRequested = false
         deleteBusy = false
+        historyGenerationFor(attempt)?.let(checkpointController::onDeleteAborted)
         restorePlayerAfterDelete()
-        if (currentFilepath == snapshot.uri) player.paused = !snapshot.wasPlaying
+        val sameMedia = attempt != null && ownsNativePlayback(attempt)
+        if (sameMedia && attempt != null) setDeletePlaybackPaused(attempt, !snapshot.wasPlaying)
+        finishAfterInstanceShutdown()
         postActivityUi {
             timelineController?.setPlaybackUri(currentFilepath)
             setDeleteBusy(false)
             showToast(
                 getString(
-                    if (currentFilepath == snapshot.uri) R.string.player_delete_failed
+                    if (sameMedia) R.string.player_delete_failed
                     else R.string.player_delete_media_changed,
                 ),
             )
@@ -1633,6 +2344,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         deleteTimeoutRunnable?.let(deleteHandler::removeCallbacks)
         val sessionId = deleteSessionId
         val runnable = Runnable {
+            val attempt = deletingPlayback?.takeIf { it.operationId == sessionId }?.attempt
+            val currentId = nativePlayingEntryId()
+            if (attempt != null && currentId != null &&
+                (currentId != attempt.entryId || MPVLib.playbackEntryEpoch() != attempt.entryEpoch)
+            ) {
+                abortRejectedDeleteStop(sessionId)
+                return@Runnable
+            }
             deleteRecoveryMessageRes = R.string.player_delete_stop_timeout
             applyDeleteEffect(deleteCoordinator.onStopTimeout(sessionId))
         }
@@ -1659,17 +2378,19 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             is CurrentMediaDeleteCoordinator.Effect.Prepare -> Unit
             is CurrentMediaDeleteCoordinator.Effect.Stop -> {
                 executeMpvCommand {
-                    try {
-                        MPVLib.command(arrayOf("stop"))
+                    val stopped = try {
+                        synchronized(nativePlaybackCommandLock) {
+                            val attempt = deletingPlayback?.takeIf { it.operationId == effect.sessionId }?.attempt
+                                ?: return@synchronized false
+                            ownsNativePlayback(attempt) && MPVLib.seekForEntry(
+                                attempt.entryId, attempt.entryEpoch, arrayOf("stop"), 0L,
+                            ) >= 0
+                        }
                     } catch (e: Exception) {
                         Log.w(TAG, "delete stop command failed: ${e.message}")
-                        if (activityUiGate.isDestroyed()) return@executeMpvCommand
-                        eventUiHandler.post {
-                            if (activityUiGate.isDestroyed()) return@post
-                            deleteRecoveryMessageRes = R.string.player_delete_stop_timeout
-                            applyDeleteEffect(deleteCoordinator.onStopTimeout(effect.sessionId))
-                        }
+                        false
                     }
+                    if (!stopped) eventUiHandler.post { abortRejectedDeleteStop(effect.sessionId) }
                 }
             }
             is CurrentMediaDeleteCoordinator.Effect.Delete -> {
@@ -1684,9 +2405,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                         }
                         val historyRemoved = if (mediaDeleted) {
                             try {
-                                // 删除记录前串行等待已开始的写入，避免旧检查点在删除后回写。
-                                historyWriteJob?.join()
-                                recentPlaybackRecorder.deleteByUri(effect.snapshot.uri)
+                                deleteHistoryForUri(effect.snapshot.uri)
                             } catch (e: Exception) {
                                 Log.w(TAG, "delete recent history failed: ${e.message}")
                                 false
@@ -1710,6 +2429,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private suspend fun performCurrentDelete(snapshot: CurrentMediaDeleteCoordinator.Snapshot): Boolean =
         withContext(Dispatchers.IO) {
             val target = deleteTarget ?: return@withContext false
+            if (target.playbackUri != snapshot.uri) return@withContext false
             when (target.origin.kind) {
                 PlaybackOrigin.Kind.SMB -> {
                     val plan = target.smbDeletePlan ?: return@withContext false
@@ -1752,7 +2472,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         scheduleDeleteRecoveryTimeout(effect.sessionId)
         executeMpvCommand {
             try {
-                MPVLib.command(arrayOf("loadfile", effect.snapshot.uri, "replace"))
+                val request = deletingPlayback?.takeIf { it.operationId == effect.sessionId }?.attempt?.request
+                if (request == null || !loadRequestEntry(request, effect.snapshot.uri, "replace", failure = null)) {
+                    eventUiHandler.post { failDeleteRecovery(effect.sessionId) }
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "delete recovery load failed: ${e.message}")
                 eventUiHandler.post {
@@ -1822,6 +2545,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     showToast(getString(deleteRecoveryMessageRes))
                 }
                 deleteRecoveryMessageRes = R.string.player_delete_failed
+                finishAfterInstanceShutdown()
             }
         }
     }
@@ -1847,36 +2571,41 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         }
         if (isHistoryCurrent(historyGeneration)) applyHistoryResumeIfReady()
         showToast(getString(R.string.player_delete_recovery_failed))
+        finishAfterInstanceShutdown()
     }
 
     private fun completeDeleteSuccess(effect: CurrentMediaDeleteCoordinator.Effect.Success) {
         if (activityUiGate.isDestroyed()) return
-        if (!activityUiGate.allowsUi()) {
+        val deletion = deletingPlayback?.takeIf { it.operationId == effect.sessionId } ?: return
+        if (!activityUiGate.allowsUi() && !playbackRequests.isInstanceShutDown()) {
             pendingDeleteSuccess = effect
             return
         }
+        val request = deletion.attempt.request
+        playbackRequests.recordDeletion(request)
+        if (playbackRequests.selected() !== request) return
         cancelDeleteTimeout()
         historyDeleteRequested = true
         val target = deleteTarget
         val plan = deletePlaylistPlan
-        mediaDeletedDuringSession = true
         if (!deleteHistoryRemoved) {
             Log.e(TAG, "media deleted but recent history commit failed")
             showToast(getString(R.string.player_delete_history_failed))
         }
-        if (plan != null && plan.nextUri != null && plan.nextIndex != null) {
-            continueAfterDeleteSuccess(effect, plan)
+        if (!playbackRequests.isInstanceShutDown() && plan != null && plan.nextUri != null && plan.nextIndex != null) {
+            continueAfterDeleteSuccess(effect, plan, request)
             return
         }
         deletePlaylistPlan = null
         deleteCoordinator.onSuccessHandled(effect.sessionId)
-        if (intent.getBooleanExtra(EXTRA_RETURN_TO_BROWSER, false)) {
+        if (request.source?.getBooleanExtra(EXTRA_RETURN_TO_BROWSER, false) == true) {
             finishWithResult(RESULT_OK) { result ->
-                result.putExtra(EXTRA_MEDIA_DELETED, true)
                 target?.origin?.rootId?.let { result.putExtra(EXTRA_RETURN_ROOT_ID, it) }
                 target?.origin?.parentPath?.let { result.putExtra(EXTRA_RETURN_PARENT_PATH, it) }
             }
         } else if (target?.origin?.kind == PlaybackOrigin.Kind.SMB && target.origin.rootId != null) {
+            if (!playbackRequests.claimClose(request)) return
+            appendFailureInbox?.detach(finishing = true)
             startActivity(
                 BrowserReturnPolicy.intent(
                     this@MPVActivity,
@@ -1885,13 +2614,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             )
             finish()
         } else {
-            finishWithResult(RESULT_OK) { result -> result.putExtra(EXTRA_MEDIA_DELETED, true) }
+            finishWithResult(RESULT_OK)
         }
     }
 
     private fun continueAfterDeleteSuccess(
         effect: CurrentMediaDeleteCoordinator.Effect.Success,
         plan: CurrentMediaPlaylistPlan,
+        request: PlaybackRequestLifecycle.Request,
     ) {
         val nextIndex = plan.nextIndex ?: return
         val playlistUri = memoryPlaylistUri(plan.remainingUris)
@@ -1907,17 +2637,20 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 MPVLib.command(arrayOf("playlist-clear"))
                 MPVLib.setPropertyString("playlist-start", nextIndex.toString())
                 deleteBusy = false
-                MPVLib.command(arrayOf("loadfile", playlistUri, "replace"))
+                val loaded = loadRequestEntry(request, playlistUri, "replace", failure = null)
                 deleteCoordinator.onSuccessHandled(effect.sessionId)
                 eventUiHandler.post {
-                    if (!activityUiGate.isDestroyed()) setDeleteBusy(false)
+                    if (!activityUiGate.isDestroyed() && playbackRequests.selected() === request) {
+                        setDeleteBusy(false)
+                        if (loaded) finishAfterInstanceShutdown() else finishWithResult(RESULT_OK)
+                    }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "failed to continue playlist after delete: ${e.message}")
                 deleteBusy = false
                 deleteCoordinator.onSuccessHandled(effect.sessionId)
                 eventUiHandler.post {
-                    if (!activityUiGate.isDestroyed()) {
+                    if (!activityUiGate.isDestroyed() && playbackRequests.selected() === request) {
                         setDeleteBusy(false)
                         finishWithResult(RESULT_OK)
                     }
@@ -1927,38 +2660,32 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun recordHistoryPosition() {
-        val generation = historyGeneration
-        if (psc.position < 0L) return
-        if (!releaseRecoveryWriteFenceIfReady(generation)) return
-        enqueueHistoryAction(
-            checkpointController.onPosition(
-                generation,
-                SystemClock.elapsedRealtime(),
-                psc.position,
-                psc.duration,
-            ),
-        )
+        val attempt = playbackRequests.playing() ?: return
+        val generation = historyGenerationFor(attempt) ?: return
+        val due = checkpointController.isPeriodicWriteDue(generation, SystemClock.elapsedRealtime())
+        if (!due && historyQueryFinished && !historyResumeNeedsPosition &&
+            !attempt.position.awaitsPlaybackProgress()
+        ) return
+        synchronized(nativePlaybackCommandLock) {
+            val snapshot = capturePosition(attempt, progressNotification = true)
+            if (due) saveHistoryCheckpoint(attempt, snapshot, periodic = true)
+            if (historyResumeNeedsPosition && snapshot != null) {
+                historyResumeNeedsPosition = false
+                eventUiHandler.post {
+                    if (isHistoryCurrent(generation)) applyHistoryResumeIfReady()
+                }
+            }
+        }
     }
 
     private fun recordHistoryPause() {
-        val generation = historyGeneration
-        if (psc.position < 0L) return
-        if (!releaseRecoveryWriteFenceIfReady(generation)) return
-        enqueueHistoryAction(
-            checkpointController.onPaused(
-                generation,
-                SystemClock.elapsedRealtime(),
-                psc.position,
-                psc.duration,
-            ),
-        )
+        flushHistoryCheckpoint()
     }
 
-    private fun releaseRecoveryWriteFenceIfReady(generation: Long): Boolean {
+    private fun releaseRecoveryWriteFenceIfReady(generation: Long, snapshot: PlaybackPositionLedger.Snapshot): Boolean {
         if (recoveryWriteFenceGeneration != generation) return true
         val expected = recoveryWriteFencePositionMs
-        val current = psc.position
-        if (expected > 0L && current < expected - 1_000L) return false
+        if (!snapshot.userConfirmed && snapshot.sample.positionMs < expected - 1_000L) return false
         historyDeleteRequested = false
         recoveryWriteFenceGeneration = 0L
         recoveryWriteFencePositionMs = 0L
@@ -2020,30 +2747,36 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // as well as actions equivalent to a focus change that we make up ourselves.
     private fun onAudioFocusChange(type: Int, source: String) {
         Log.v(TAG, "Audio focus changed: $type ($source)")
-        if (ignoreAudioFocus || isFinishing)
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            val generation = playbackCommandGeneration.get()
+            eventUiHandler.post {
+                if (generation == playbackCommandGeneration.get()) onAudioFocusChange(type, source)
+            }
             return
+        }
+        if (ignoreAudioFocus || isFinishing || activityUiGate.isDestroyed()) return
         when (type) {
             AudioManager.AUDIOFOCUS_LOSS,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                // loss can occur in addition to ducking, so remember the old callback
-                val oldRestore = audioFocusRestore
-                val wasPlayerPaused = player.paused ?: false
-                player.paused = true
-                audioFocusRestore = {
-                    oldRestore()
-                    if (!wasPlayerPaused) player.paused = false
+                if (audioFocusInterruption == null) {
+                    audioFocusInterruption = beginPlaybackInterruption(PlaybackIntentController.Interruption.AUDIO_FOCUS)
                 }
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                MPVLib.command(arrayOf("multiply", "volume", AUDIO_FOCUS_DUCKING.toString()))
-                audioFocusRestore = {
-                    val inv = 1f / AUDIO_FOCUS_DUCKING
-                    MPVLib.command(arrayOf("multiply", "volume", inv.toString()))
+                if (!audioFocusDucked) {
+                    MPVLib.command(arrayOf("multiply", "volume", AUDIO_FOCUS_DUCKING.toString()))
+                    audioFocusDucked = true
                 }
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
-                audioFocusRestore()
-                audioFocusRestore = {}
+                if (audioFocusDucked) {
+                    val inv = 1f / AUDIO_FOCUS_DUCKING
+                    MPVLib.command(arrayOf("multiply", "volume", inv.toString()))
+                    audioFocusDucked = false
+                }
+                val token = audioFocusInterruption
+                audioFocusInterruption = null
+                token?.let(::endPlaybackInterruption)
             }
         }
     }
@@ -2061,6 +2794,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private var useAudioUI = false
 
     private var lockedUI = false
+    private var detailPanelSelected = false
+    private var controlsDisplayRequested = false
+    private var controlTouchActive = false
+    private var controlTouchDownTime = 0L
+    private var controlTouchX = 0f
+    private var controlTouchY = 0f
+    private var selectedDpadId = View.NO_ID
+    private var pressedDpadView: View? = null
 
     private fun pauseForDialog(): StateRestoreCallback {
         val useKeepOpen = when (noUIPauseMode) {
@@ -2077,13 +2818,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
         }
 
-        // Pause playback during UI dialogs
-        val wasPlayerPaused = player.paused ?: true
-        player.paused = true
-        return {
-            if (!wasPlayerPaused)
-                player.paused = false
-        }
+        val token = beginPlaybackInterruption(PlaybackIntentController.Interruption.DIALOG)
+        return { endPlaybackInterruption(token) }
     }
 
     private fun updateStats() {
@@ -2095,52 +2831,151 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun controlsShouldBeVisible(): Boolean {
         if (lockedUI)
             return false
-        return useAudioUI || btnSelected != -1 || userIsOperatingSeekbar
+        return useAudioUI || btnSelected != -1 || userIsOperatingSeekbar ||
+            userIsOperatingTimeline || controlTouchActive
+    }
+
+    private fun controlPresentationAllowed(): Boolean =
+        !lockedUI && !isInPictureInPictureMode && !activityIsStopped && activityUiGate.allowsUi()
+
+    private fun controlPanelVisible(): Boolean =
+        if (detailPanelSelected) binding.timelineDetailRoot.visibility == View.VISIBLE
+        else binding.bottomControls.visibility == View.VISIBLE
+
+    private fun cancelControlFade() {
+        fadeHandler.removeCallbacks(fadeRunnable)
+        fadeRunnable.cancelCurrent()
+    }
+
+    private fun scheduleControlFade() {
+        fadeHandler.removeCallbacks(fadeRunnable)
+        if (controlPresentationAllowed() && controlsDisplayRequested &&
+            controlPanelVisible() && !controlsShouldBeVisible()
+        ) fadeHandler.postDelayed(fadeRunnable, CONTROLS_DISPLAY_TIMEOUT)
+    }
+
+    private fun applyControlPresentation(forceHidden: Boolean = false) {
+        val filmstripWasVisible = binding.timelineMiniStrip.visibility == View.VISIBLE ||
+            binding.timelineDetailRoot.visibility == View.VISIBLE
+        val visible = !forceHidden && controlsDisplayRequested && controlPresentationAllowed()
+        val normal = visible && !detailPanelSelected
+        binding.topBar.visibility = if (normal) View.VISIBLE else View.GONE
+        binding.bottomControls.visibility = if (normal) View.VISIBLE else View.GONE
+        binding.timelineDetailRoot.visibility =
+            if (visible && detailPanelSelected) View.VISIBLE else View.GONE
+        binding.timelineMiniStrip.visibility =
+            if (normal && binding.timelineMiniStrip.renderMode !=
+                `is`.xyz.mpv.timeline.TimelineRenderMode.PRODUCT_OFF_GONE
+            ) View.VISIBLE else View.GONE
+        binding.topBar.alpha = 1f
+        binding.bottomControls.alpha = 1f
+        binding.timelineDetailRoot.alpha = 1f
+        binding.statsTextView.visibility = if (normal && statsFPS) View.VISIBLE else View.GONE
+        if (visible && detailPanelSelected) binding.timelineDetailRoot.bringToFront()
+        val filmstripVisible = binding.timelineMiniStrip.visibility == View.VISIBLE ||
+            binding.timelineDetailRoot.visibility == View.VISIBLE
+        if (!filmstripWasVisible && filmstripVisible) timelineController?.onFilmstripShown()
+    }
+
+    private fun clearControlInput() {
+        if (btnSelected >= 0) {
+            dpadButtons().elementAtOrNull(btnSelected)?.let { selectedDpadId = it.id }
+        }
+        pressedDpadView = null
+        val groups = arrayOf(binding.botRow5, binding.topBar)
+        for (group in groups) {
+            for (i in 0 until group.childCount) {
+                group.getChildAt(i).apply {
+                    isPressed = false
+                    isSelected = false
+                    clearFocus()
+                }
+            }
+        }
+        binding.timelineDetailClose.apply {
+            isPressed = false
+            isSelected = false
+            clearFocus()
+        }
+    }
+
+    private fun cancelActiveControlTouch() {
+        if (!controlTouchActive) return
+        controlTouchActive = false
+        val cancel = MotionEvent.obtain(
+            controlTouchDownTime, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL,
+            controlTouchX, controlTouchY, 0
+        )
+        try {
+            binding.root.dispatchTouchEvent(cancel)
+        } finally {
+            cancel.recycle()
+        }
+    }
+
+    /** 后台、锁定或销毁只收起界面；在途触摸仍沿原 View/Controller 取消协议收束。 */
+    internal fun suspendControlPresentation() {
+        if (!this::binding.isInitialized) return
+        cancelControlFade()
+        fadeHandler.removeCallbacks(fadeRunnable2)
+        binding.unlockBtn.animate().setListener(null).cancel()
+        cancelActiveControlTouch()
+        clearControlInput()
+        mightWantToToggleControls = false
+        applyControlPresentation(forceHidden = true)
+        binding.unlockBtn.visibility = View.GONE
+    }
+
+    internal fun restoreControlPresentation() {
+        if (controlsDisplayRequested && controlPresentationAllowed()) showControls()
+        else suspendControlPresentation()
+    }
+
+    /** Host 与 Activity 共享实际详情呈现，不从显隐反向打开或关闭媒体会话。 */
+    internal fun presentTimelineDetail(show: Boolean) {
+        cancelControlFade()
+        clearControlInput()
+        detailPanelSelected = show
+        mightWantToToggleControls = false
+        if (show && controlPresentationAllowed()) controlsDisplayRequested = true
+        applyControlPresentation()
+        updateSelectedDpadButton()
+        scheduleControlFade()
+    }
+
+    internal fun closeTimelineDetail() {
+        timelineController?.closeDetail()
+        // Controller 保留原迷你条承接动作；界面隐藏意图仍由 Activity 最终约束。
+        applyControlPresentation()
     }
 
     /** Make controls visible, also controls the timeout until they fade. */
     private fun showControls() {
-        if (lockedUI) {
-            Log.w(TAG, "cannot show UI in locked mode")
+        if (!controlPresentationAllowed()) {
+            suspendControlPresentation()
             return
         }
-
-        // remove all callbacks that were to be run for fading
-        fadeHandler.removeCallbacks(fadeRunnable)
-        binding.bottomControls.animate().cancel()
-        binding.topBar.animate().cancel()
-
-        // reset controls alpha to be visible
-        binding.bottomControls.alpha = 1f
-        binding.topBar.alpha = 1f
-
-        if (binding.bottomControls.visibility != View.VISIBLE) {
-            binding.bottomControls.visibility = View.VISIBLE
-            binding.topBar.visibility = View.VISIBLE
-
-            if (this.statsFPS) {
-                updateStats()
-                binding.statsTextView.visibility = View.VISIBLE
-            }
-
-            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-            insetsController.show(WindowInsetsCompat.Type.navigationBars())
-        }
-
-        // add a new callback to hide the controls once again
-        if (!controlsShouldBeVisible())
-            fadeHandler.postDelayed(fadeRunnable, CONTROLS_DISPLAY_TIMEOUT)
+        cancelControlFade()
+        controlsDisplayRequested = true
+        applyControlPresentation()
+        updateSelectedDpadButton()
+        if (!detailPanelSelected && statsFPS) updateStats()
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        insetsController.show(WindowInsetsCompat.Type.navigationBars())
+        scheduleControlFade()
     }
 
     /** Hide controls instantly */
     fun hideControls() {
-        if (controlsShouldBeVisible())
+        if (!controlPresentationAllowed()) {
+            suspendControlPresentation()
             return
-        // use GONE here instead of INVISIBLE (which makes more sense) because of Android bug with surface views
-        // see http://stackoverflow.com/a/12655713/2606891
-        binding.bottomControls.visibility = View.GONE
-        binding.topBar.visibility = View.GONE
-        binding.statsTextView.visibility = View.GONE
+        }
+        if (controlsShouldBeVisible()) return
+        cancelControlFade()
+        clearControlInput()
+        controlsDisplayRequested = false
+        applyControlPresentation()
 
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
         insetsController.hide(WindowInsetsCompat.Type.systemBars())
@@ -2148,6 +2983,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     /** Start fading out the controls */
     private fun hideControlsFade() {
+        if (!controlPresentationAllowed()) {
+            suspendControlPresentation()
+            return
+        }
+        if (!controlsDisplayRequested || !controlPanelVisible() || controlsShouldBeVisible()) return
         fadeHandler.removeCallbacks(fadeRunnable)
         fadeHandler.post(fadeRunnable)
     }
@@ -2157,11 +2997,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
      * @return future visibility state
      */
     private fun toggleControls(): Boolean {
-        if (lockedUI)
+        if (!controlPresentationAllowed())
             return false
         if (controlsShouldBeVisible())
             return true
-        return if (binding.bottomControls.visibility == View.VISIBLE && !fadeRunnable.hasStarted) {
+        return if (controlPanelVisible() && !fadeRunnable.hasStarted) {
             hideControlsFade()
             false
         } else {
@@ -2171,6 +3011,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun showUnlockControls() {
+        if (!lockedUI || isInPictureInPictureMode || !activityUiGate.allowsUi()) {
+            binding.unlockBtn.visibility = View.GONE
+            return
+        }
         fadeHandler.removeCallbacks(fadeRunnable2)
         binding.unlockBtn.animate().setListener(null).cancel()
 
@@ -2182,24 +3026,65 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     override fun dispatchKeyEvent(ev: KeyEvent): Boolean {
         if (deleteBusy) return true
+        if (!activityUiGate.allowsGestures() || isInPictureInPictureMode) {
+            return super.dispatchKeyEvent(ev)
+        }
         if (lockedUI) {
             showUnlockControls()
             return super.dispatchKeyEvent(ev)
         }
+        if (::binding.isInitialized && binding.playbackSeekbar.hasFocus() &&
+            (ev.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || ev.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
+        ) return super.dispatchKeyEvent(ev)
 
         // try built-in event handler first, forward all other events to libmpv
         val handled = interceptDpad(ev) ||
                 (ev.action == KeyEvent.ACTION_DOWN && interceptKeyDown(ev)) ||
-                player.onKey(ev)
+                forwardPlayerKey(ev)
         if (handled) {
             return true
         }
         return super.dispatchKeyEvent(ev)
     }
 
+    private fun forwardPlayerKey(event: KeyEvent): Boolean {
+        if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0) return player.onKey(event)
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_PAGE_DOWN,
+            KeyEvent.KEYCODE_MOVE_HOME, KeyEvent.KEYCODE_MOVE_END,
+            KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> Unit
+            else -> return player.onKey(event)
+        }
+
+        return synchronized(nativePlaybackCommandLock) {
+            val attempt = playbackRequests.playing()
+            val live = attempt?.let(::readNativePosition)
+            val handled = player.onKey(event)
+            if (handled && attempt != null && ownsNativePlayback(attempt)) {
+                // mpv owns the binding and its repeat behavior. Only a native seek can confirm it.
+                val deadline = SystemClock.elapsedRealtime() + INPUT_SEEK_START_TIMEOUT_MS
+                attempt.position.expectKeyboardSeek(live?.sample, live?.seeking == true, deadline)
+                scheduleInputSeekExpiry(attempt)
+            }
+            handled
+        }
+    }
+
+    private fun scheduleInputSeekExpiry(attempt: PlaybackRequestLifecycle.Attempt) {
+        eventUiHandler.postDelayed({
+            val expired = synchronized(nativePlaybackCommandLock) {
+                if (!ownsNativePlayback(attempt)) return@postDelayed
+                capturePosition(attempt)
+                attempt.position.expireUnstartedInput(SystemClock.elapsedRealtime())
+            }
+            if (expired) applyInitialPositionIfReady(attempt)
+        }, INPUT_SEEK_START_TIMEOUT_MS)
+    }
+
     override fun dispatchGenericMotionEvent(ev: MotionEvent?): Boolean {
         if (deleteBusy) return true
-        if (lockedUI)
+        if (!controlPresentationAllowed())
             return super.dispatchGenericMotionEvent(ev)
 
         if (ev != null && ev.isFromSource(InputDevice.SOURCE_CLASS_POINTER)) {
@@ -2213,23 +3098,42 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        return dispatchControlTouchEvent(ev) { super.dispatchTouchEvent(it) }
+    }
+
+    /** 分发到同一实际 View 树，并记录该树是否确实接收了触摸序列。 */
+    internal fun dispatchControlTouchEvent(ev: MotionEvent, dispatch: (MotionEvent) -> Boolean): Boolean {
         if (deleteBusy) return true
-        if (lockedUI) {
+        if (!controlPresentationAllowed()) {
             if (ev.action == MotionEvent.ACTION_UP || ev.action == MotionEvent.ACTION_DOWN)
                 showUnlockControls()
-            return super.dispatchTouchEvent(ev)
+            return dispatch(ev)
         }
 
-        if (super.dispatchTouchEvent(ev)) {
-            // reset delay if the event has been handled
-            // ideally we'd want to know if the event was delivered to controls, but we can't
-            if (binding.bottomControls.visibility == View.VISIBLE && !fadeRunnable.hasStarted)
+        val touchX = ev.x
+        val touchY = ev.y
+        val handled = dispatch(ev)
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                controlTouchActive = handled
+                controlTouchDownTime = ev.downTime
+                if (handled) fadeHandler.removeCallbacks(fadeRunnable)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> controlTouchActive = false
+        }
+        if (controlTouchActive) {
+            controlTouchX = touchX
+            controlTouchY = touchY
+        }
+        if (handled) {
+            if (controlPanelVisible())
                 showControls()
             if (ev.action == MotionEvent.ACTION_UP)
                 return true
         }
         if (ev.action == MotionEvent.ACTION_DOWN)
             mightWantToToggleControls = true
+        if (ev.action == MotionEvent.ACTION_CANCEL) mightWantToToggleControls = false
         if (ev.action == MotionEvent.ACTION_UP && mightWantToToggleControls) {
             toggleControls()
         }
@@ -2240,15 +3144,32 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
      * Returns views eligible for dpad button navigation
      */
     private fun dpadButtons(): Sequence<View> {
-        val groups = arrayOf(binding.botRow5, binding.topBar)
+        if (!controlPresentationAllowed() || !controlsDisplayRequested) return emptySequence()
+        val groups: Array<ViewGroup> = if (detailPanelSelected) emptyArray()
+        else arrayOf(binding.botRow5, binding.topBar)
         return sequence {
+            if (detailPanelSelected && isControlViewInteractive(binding.timelineDetailClose)) {
+                yield(binding.timelineDetailClose)
+            }
             for (g in groups) {
                 for (i in 0 until g.childCount) {
                     val view = g.getChildAt(i)
-                    if (view.isEnabled && view.isVisible && view.isFocusable)
+                    if (isControlViewInteractive(view))
                         yield(view)
                 }
             }
+        }
+    }
+
+    private fun isControlViewInteractive(view: View): Boolean {
+        if (!controlPresentationAllowed() || !controlsDisplayRequested ||
+            !view.isEnabled || !view.isFocusable
+        ) return false
+        var current = view
+        while (true) {
+            if (current.visibility != View.VISIBLE || current.alpha <= 0f) return false
+            if (current === binding.root) return true
+            current = current.parent as? View ?: return false
         }
     }
 
@@ -2257,9 +3178,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             when (ev.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                     if (ev.action == KeyEvent.ACTION_DOWN) { // activate dpad navigation
-                        btnSelected = 0
-                        updateSelectedDpadButton()
                         showControls()
+                        val first = dpadButtons().firstOrNull() ?: return true
+                        btnSelected = 0
+                        selectedDpadId = first.id
+                        updateSelectedDpadButton()
                     }
                     return true
                 }
@@ -2272,6 +3195,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (ev.action == KeyEvent.ACTION_DOWN) { // deactivate dpad navigation
                     btnSelected = -1
+                    selectedDpadId = View.NO_ID
+                    pressedDpadView?.isPressed = false
+                    pressedDpadView = null
                     updateSelectedDpadButton()
                     hideControlsFade()
                 }
@@ -2279,27 +3205,46 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 if (ev.action == KeyEvent.ACTION_DOWN) {
-                    btnSelected = (btnSelected + 1) % dpadButtons().count()
+                    val buttons = dpadButtons().toList()
+                    if (buttons.isEmpty()) return true
+                    pressedDpadView?.isPressed = false
+                    pressedDpadView = null
+                    btnSelected = (btnSelected + 1) % buttons.size
+                    selectedDpadId = buttons[btnSelected].id
                     updateSelectedDpadButton()
                 }
                 return true
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 if (ev.action == KeyEvent.ACTION_DOWN) {
-                    val count = dpadButtons().count()
+                    val buttons = dpadButtons().toList()
+                    val count = buttons.size
+                    if (count == 0) return true
+                    pressedDpadView?.isPressed = false
+                    pressedDpadView = null
                     btnSelected = (count + btnSelected - 1) % count
+                    selectedDpadId = buttons[btnSelected].id
                     updateSelectedDpadButton()
                 }
                 return true
             }
             KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> {
-                if (ev.action == KeyEvent.ACTION_UP) {
-                    val view = dpadButtons().elementAtOrNull(btnSelected)
+                if (ev.action == KeyEvent.ACTION_DOWN && ev.repeatCount == 0) {
+                    pressedDpadView?.isPressed = false
+                    pressedDpadView = dpadButtons().elementAtOrNull(btnSelected)
+                    pressedDpadView?.isPressed = true
+                } else if (ev.action == KeyEvent.ACTION_UP) {
+                    val view = pressedDpadView
+                    pressedDpadView = null
+                    view?.isPressed = false
+                    if (ev.isCanceled || view == null ||
+                        view !== dpadButtons().elementAtOrNull(btnSelected)
+                    ) return true
                     // 500ms appears to be the standard
                     if (ev.eventTime - ev.downTime > 500L)
-                        view?.performLongClick()
+                        view.performLongClick()
                     else
-                        view?.performClick()
+                        view.performClick()
                 }
                 return true
             }
@@ -2308,14 +3253,14 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun updateSelectedDpadButton() {
-        val colorFocused = ContextCompat.getColor(this, R.color.tint_btn_bg_focused)
-        val colorNoFocus = ContextCompat.getColor(this, R.color.tint_btn_bg_nofocus)
-
-        dpadButtons().forEachIndexed { i, child ->
-            if (i == btnSelected)
-                child.setBackgroundColor(colorFocused)
-            else
-                child.setBackgroundColor(colorNoFocus)
+        val buttons = dpadButtons().toList()
+        if (btnSelected >= 0 && buttons.isNotEmpty()) {
+            btnSelected = buttons.indexOfFirst { it.id == selectedDpadId }.coerceAtLeast(0)
+            selectedDpadId = buttons[btnSelected].id
+        }
+        buttons.forEachIndexed { i, child ->
+            child.isSelected = i == btnSelected
+            if (child.isSelected) child.requestFocus() else child.clearFocus()
         }
     }
 
@@ -2344,10 +3289,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             KeyEvent.KEYCODE_INFO -> toggleControls()
                 KeyEvent.KEYCODE_MENU -> openPlayerOverflowMenu()
                 KeyEvent.KEYCODE_GUIDE -> openPlayerOverflowMenu()
-            KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> player.cyclePause()
+            KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> requestPlaybackPause()
 
             // (overrides a default binding)
-            KeyEvent.KEYCODE_ENTER -> player.cyclePause()
+            KeyEvent.KEYCODE_ENTER -> requestPlaybackPause()
 
             else -> unhandled++
         }
@@ -2356,11 +3301,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun onBackPressedImpl() {
-        when (resolvePlayerBackAction(deleteBusy, lockedUI, binding.timelineDetailRoot.isVisible)) {
+        if (!activityUiGate.allowsUi() || isInPictureInPictureMode) return
+        when (resolvePlayerBackAction(deleteBusy, lockedUI, detailPanelSelected)) {
             PlayerBackAction.BLOCK -> Unit
             PlayerBackAction.SHOW_UNLOCK -> showUnlockControls()
-            PlayerBackAction.CLOSE_TIMELINE -> timelineController?.closeDetail()
-            PlayerBackAction.EXIT -> finishWithResult(RESULT_OK, true)
+            PlayerBackAction.CLOSE_TIMELINE -> closeTimelineDetail()
+            PlayerBackAction.EXIT -> finishPlayback(includeTimePos = true)
         }
     }
 
@@ -2395,46 +3341,49 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
 
     private fun onPiPModeChangedImpl(state: Boolean) {
         Log.v(TAG, "onPiPModeChanged($state)")
+        presentPictureInPictureControls(state)
+        if (state) return
+        // 保留原系统退出规则；停止中的 Activity 不先恢复控件。
+        if (activityIsStopped) {
+            finishPlayback(includeTimePos = true)
+        }
+    }
+
+    internal fun presentPictureInPictureControls(state: Boolean) {
         if (state) {
             lockedUI = true
-            hideControls()
+            suspendControlPresentation()
             return
         }
-
-        unlockUI()
-        // For whatever stupid reason Android provides no good detection for when PiP is exited
-        // so we have to do this shit <https://stackoverflow.com/questions/43174507/#answer-56127742>
-        // If we don't exit the activity here it will stick around and not be retrievable from the
-        // recents screen, or react to onNewIntent().
         if (activityIsStopped) {
-            // Note: On Android 12 or older there's another bug with this: the result will not
-            // be delivered to the calling activity and is instead instantly returned the next
-            // time, which makes it looks like the file picker is broken.
-            finishWithResult(RESULT_OK, true)
-        }
+            suspendControlPresentation()
+        } else if (lockedUI) unlockUI() else restoreControlPresentation()
     }
 
-    private fun playlistPrev() {
-        if (deleteBusy) return
-        val target = playlistNavigationTarget(-1)
-        invalidateMpvMediaGeneration()
-        flushHistoryForSwitch {
-            if (target == null)
-                MPVLib.command(arrayOf("playlist-prev"))
-            else
-                MPVLib.command(arrayOf("playlist-play-index", target.toString()))
-        }
+    private fun playlistPrev() = navigatePlaylist(-1)
+
+    private fun playlistNext() = navigatePlaylist(1)
+
+    private fun navigatePlaylist(delta: Int) = switchPlaylistItem {
+        val target = playlistNavigationTarget(delta)
+        if (target == null) arrayOf(if (delta < 0) "playlist-prev" else "playlist-next")
+        else arrayOf("playlist-play-index", target.toString())
     }
 
-    private fun playlistNext() {
+    private fun switchPlaylistItem(command: () -> Array<String>?) {
         if (deleteBusy) return
-        val target = playlistNavigationTarget(1)
-        invalidateMpvMediaGeneration()
+        val generation = playbackCommandGeneration.get()
+        val attempt = playbackRequests.playing()
         flushHistoryForSwitch {
-            if (target == null)
-                MPVLib.command(arrayOf("playlist-next"))
-            else
-                MPVLib.command(arrayOf("playlist-play-index", target.toString()))
+            synchronized(nativePlaybackCommandLock) {
+                if (deleteBusy || generation != playbackCommandGeneration.get()) return@flushHistoryForSwitch
+                val args = command() ?: return@flushHistoryForSwitch
+                // A rejected boundary navigation leaves the outgoing file and its input intact.
+                if (MPVLib.commandWithStatus(args) >= 0 && playbackRequests.playing() === attempt) {
+                    navigatingAwayFrom = attempt
+                    invalidateMpvMediaGeneration()
+                }
+            }
         }
     }
 
@@ -2462,6 +3411,15 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         )
     }
 
+    private fun showPendingPlaybackFailure() {
+        if (!activityUiGate.allowsUi() || isFinishing) return
+        val appendFailures = appendFailureInbox?.consume() ?: 0
+        repeat(appendFailures) { showToast(getString(PlaybackFailureNotice.Phase.APPEND.messageRes)) }
+        playbackRequests.selected()?.notice?.let { session ->
+            PlaybackFailureNotice.consume(session) { showToast(getString(it.messageRes)) }
+        }
+    }
+
     private fun showToast(msg: String, cancel: Boolean = false) {
         if (!activityUiGate.allowsUi()) return
         if (cancel)
@@ -2475,6 +3433,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // Intent/Uri parsing
 
     private fun parsePlaybackRequest(intent: Intent): ParsedPlaybackRequest? {
+        val startPosition = intent.takeIf { it.action == Intent.ACTION_VIEW }
+            ?.getIntExtra("position", -1)?.takeIf { it >= 0 }?.toLong()
         val streamUris = IntentCompat.getParcelableArrayListExtra(
             intent,
             Intent.EXTRA_STREAM,
@@ -2485,7 +3445,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 if (uri.isHierarchical && !uri.isRelative) resolveUri(uri) else null
             }
             if (paths.isEmpty()) return null
-            if (paths.size == 1) return ParsedPlaybackRequest(paths.single(), null)
+            if (paths.size == 1) return ParsedPlaybackRequest(paths.single(), null, startPosition)
 
             val startUri = intent.getStringExtra(EXTRA_PLAYLIST_START_URI)
                 ?.let(Uri::parse)
@@ -2497,10 +3457,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     .coerceIn(0, paths.lastIndex)
             val memoryUri = memoryPlaylistUri(paths)
             Log.v(TAG, "Created browser memory playlist URI (${paths.size}), start=$startIndex")
-            return ParsedPlaybackRequest(memoryUri, startIndex)
+            return ParsedPlaybackRequest(memoryUri, startIndex, startPosition)
         }
 
-        return parsePathFromIntent(intent)?.let { ParsedPlaybackRequest(it, null) }
+        return parsePathFromIntent(intent)?.let { ParsedPlaybackRequest(it, null, startPosition) }
     }
 
     private fun memoryPlaylistUri(paths: List<String>): String =
@@ -2655,10 +3615,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 onloadCommands.add(arrayOf("sub-add", subfile, flag))
             }
         }
-        extras.getInt("position", 0).let {
-            if (it > 0)
-                pushOption("start", "${it / 1000f}")
-        }
         extras.getString("title", "").let {
             if (!it.isNullOrEmpty())
                 pushOption("force-media-title", it)
@@ -2752,7 +3708,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     if (result == RESULT_OK) {
                         val path = data!!.getStringExtra("path")!!
                         invalidateMpvMediaGeneration()
-                        MPVLib.command(arrayOf("loadfile", path, "append"))
+                        playbackRequests.selected()?.let { loadRequestEntry(it, path, "append") }
                         impl.refresh()
                     }
                 }
@@ -2764,7 +3720,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 with (helper) {
                     builder.setPositiveButton(R.string.dialog_ok) { _, _ ->
                         invalidateMpvMediaGeneration()
-                        MPVLib.command(arrayOf("loadfile", helper.text, "append"))
+                        playbackRequests.selected()?.let { loadRequestEntry(it, helper.text, "append") }
                         impl.refresh()
                     }
                     builder.setNegativeButton(R.string.dialog_cancel) { dialog, _ -> dialog.cancel() }
@@ -2773,8 +3729,15 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             }
 
             override fun onItemPicked(item: MPVView.PlaylistItem) {
-                invalidateMpvMediaGeneration()
-                MPVLib.setPropertyInt("playlist-pos", item.index)
+                item.entryId?.let { selected ->
+                    switchPlaylistItem {
+                        val count = MPVLib.getPropertyInt("playlist-count") ?: return@switchPlaylistItem null
+                        val index = (0 until count).firstOrNull {
+                            MPVLib.getPropertyString("playlist/$it/id")?.toLongOrNull() == selected
+                        } ?: return@switchPlaylistItem null
+                        arrayOf("playlist-play-index", index.toString())
+                    }
+                }
                 dialog.dismiss()
             }
 
@@ -2788,7 +3751,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     return
                 }
                 invalidateMpvMediaGeneration()
-                MPVLib.command(arrayOf("loadfile", uri, "replace"))
+                playbackRequests.selected()?.let { loadRequestEntry(it, uri, "replace") }
                 dialog.dismiss()
             }
         }
@@ -2845,11 +3808,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun lockUI() {
+        if (lockedUI) {
+            suspendControlPresentation()
+            return
+        }
         lockedUI = true
-        hideControlsFade()
+        suspendControlPresentation()
     }
 
     private fun unlockUI() {
+        if (!lockedUI) return
+        fadeHandler.removeCallbacks(fadeRunnable2)
+        binding.unlockBtn.animate().setListener(null).cancel()
         binding.unlockBtn.visibility = View.GONE
         lockedUI = false
         showControls()
@@ -2897,7 +3867,17 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     private fun openSpeedPanel() {
         if (speedPanel == null) {
             speedPanel = SpeedPanelController(this) { speed ->
-                player.playbackSpeed = speed
+                synchronized(nativePlaybackCommandLock) {
+                    val attempt = playbackRequests.playing()
+                    if (attempt != null && ownsNativePlayback(attempt)) {
+                        carriedPlaybackSpeed = if (speedOverrideEntry === attempt) {
+                            CarriedPlaybackSpeed(attempt, speed)
+                        } else {
+                            null
+                        }
+                        player.playbackSpeed = speed
+                    }
+                }
                 updateSpeedButton()
                 showControls()
             }
@@ -2940,9 +3920,43 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // 拖动预览改走主 Surface seek，不再用 MainGrab 截图遮罩
         val host = object : TimelineController.Host {
             override fun context() = this@MPVActivity
+            override fun ownsCurrentMedia() = ownsNativePlayback(playbackRequests.playing())
+            override fun <T> withCurrentMedia(submit: () -> T): T? =
+                synchronized(nativePlaybackCommandLock) {
+                    if (!deleteBusy && ownsCurrentMedia()) submit() else null
+                }
+            override fun clampTimelineSubmission(timeSec: Double): Double =
+                timeSec.coerceIn(0.0, currentSeekDurationSec() ?: Double.POSITIVE_INFINITY)
+            override fun submitTimelineSeek(command: Array<String>, replyId: Long): Int {
+                val attempt = playbackRequests.playing() ?: return -1
+                val live = readNativePosition(attempt)
+                attempt.position.beforeTransientSeek(live?.sample, live?.seeking == true)
+                return MPVLib.seekForEntry(attempt.entryId, attempt.entryEpoch, command, replyId)
+            }
+            override fun onTransientSeekAbandoned() {
+                synchronized(nativePlaybackCommandLock) {
+                    playbackRequests.playing()?.position?.abandonTransientSeek()
+                }
+            }
+            override fun onTransientSeekSettled(timeSec: Double, committed: Boolean) {
+                synchronized(nativePlaybackCommandLock) {
+                    val attempt = playbackRequests.playing() ?: return@synchronized
+                    if (!ownsNativePlayback(attempt)) return@synchronized
+                    val sample = PlaybackPositionLedger.Sample(
+                        (timeSec * 1_000.0).roundToLong(), liveDurationMs() ?: psc.duration,
+                    )
+                    attempt.position.transientSeekSettled(sample, committed)
+                    if (!committed) applyHistoryResumeIfReady()
+                }
+            }
             // live 读空时回退 psc.pause（属性回调缓存），避免 4× 暂停补图被误判为 playing。
             override fun isPaused() = player.paused ?: psc.pause
-            override fun setPaused(paused: Boolean) { player.paused = paused }
+            override fun setPaused(paused: Boolean) {
+                if (ownsCurrentMedia() && (paused || playbackIntent.allowsGestureResume(currentPlaybackMedia()))) {
+                    player.paused = paused
+                    if (!paused) playbackRequests.playing()?.position?.playbackResumed()
+                }
+            }
             override fun isMuted() = MPVLib.getPropertyBoolean("mute") == true
             override fun setMuted(muted: Boolean) {
                 MPVLib.setPropertyBoolean("mute", muted)
@@ -2953,37 +3967,18 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 return psc.speed.toDouble().coerceAtLeast(0.01)
             }
             override fun setPlaybackSpeed(speed: Double) { player.playbackSpeed = speed }
-            override fun durationSec() = psc.durationSec.toDouble().coerceAtLeast(0.1)
+            override fun durationSec() = psc.duration / 1_000.0
             override fun timePosSec() =
                 psc.positionFullSec ?: player.timePos ?: psc.positionSec.toDouble()
+            override fun currentSeekPositionSec() = if (playerReady) player.timePos else null
             override fun setDetailHud(text: String) {
                 binding.timelineDetailHud.text = text
             }
             override fun showDetail(show: Boolean) {
-                binding.timelineDetailRoot.visibility = if (show) View.VISIBLE else View.GONE
-                if (show) {
-                    // 详视底部面板打开时隐藏顶栏，避免关闭键与 backBtn 命中重叠
-                    binding.topBar.visibility = View.GONE
-                    binding.timelineMiniStrip.visibility = View.GONE
-                    binding.timelineDetailRoot.bringToFront()
-                } else {
-                    mightWantToToggleControls = false
-                    fadeHandler.removeCallbacks(fadeRunnable)
-                    binding.bottomControls.animate().cancel()
-                    binding.topBar.animate().cancel()
-                    binding.bottomControls.alpha = 1f
-                    binding.topBar.alpha = 1f
-                    binding.bottomControls.visibility = View.VISIBLE
-                    binding.topBar.visibility = View.VISIBLE
-                    binding.timelineMiniStrip.visibility = View.VISIBLE
-                    binding.timelineMiniStrip.bringToFront()
-                    if (!controlsShouldBeVisible()) {
-                        fadeHandler.postDelayed(fadeRunnable, CONTROLS_DISPLAY_TIMEOUT)
-                    }
-                }
+                presentTimelineDetail(show)
             }
             override fun isDetailVisible() =
-                binding.timelineDetailRoot.visibility == View.VISIBLE
+                controlPresentationAllowed() && binding.timelineDetailRoot.visibility == View.VISIBLE
             override fun miniStrip(): TimelineStripView = binding.timelineMiniStrip
             override fun detailStrip(): TimelineStripView = binding.timelineDetailStrip
             override fun onTimelineSeekCommitted(t: Double) {
@@ -3016,12 +4011,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         ).also {
             it.setPlaybackUri(currentFilepath)
             it.attachStripListeners()
-            it.onDurationOrViewport(psc.durationSec.toDouble().coerceAtLeast(1.0), resources.displayMetrics.widthPixels.toFloat())
+            it.onDurationOrViewport(psc.duration / 1_000.0, resources.displayMetrics.widthPixels.toFloat())
             // 勿在此处读 video-params：onCreate 时 libmpv 可能尚未 init。
         }
         binding.timelineDetailClose.setOnClickListener {
+            if (!controlPresentationAllowed() || !binding.timelineDetailRoot.isVisible) return@setOnClickListener
             mightWantToToggleControls = false
-            timelineController?.closeDetail()
+            closeTimelineDetail()
         }
     }
 
@@ -3171,11 +4167,9 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                     openPlaylistMenu(restoreState); false
                 },
                 MenuItem(R.id.backgroundBtn) {
-                    // restoring state may (un)pause so do that first
-                    restoreState()
                     backgroundPlayMode = "always"
-                    player.paused = false
-                    moveTaskToBack(true)
+                    restoreState()
+                    submitUserPlaybackIntent(false) { moveTaskToBack(true) }
                     false
                 },
                 MenuItem(R.id.chapterBtn) {
@@ -3431,11 +4425,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         updateStats()
         if (!updateTimeline) return
         val timelinePos = psc.positionFullSec ?: position.toDouble()
-        if (!userIsOperatingTimeline) {
-            timelineController?.onPlaybackTime(timelinePos)
-        } else {
-            timelineController?.onMpvTimePos(timelinePos)
-        }
+        timelineController?.onPlaybackTime(timelinePos)
     }
 
     private fun updatePlaybackDuration(duration: Int) {
@@ -3443,7 +4433,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         if (!userIsOperatingSeekbar && !userIsOperatingTimeline)
             binding.playbackSeekbar.max = duration * SEEK_BAR_PRECISION
         timelineController?.onDurationOrViewport(
-            duration.toDouble().coerceAtLeast(0.1),
+            psc.duration / 1_000.0,
             binding.timelineMiniStrip.width.takeIf { it > 0 }?.toFloat()
                 ?: resources.displayMetrics.widthPixels.toFloat()
         )
@@ -3467,7 +4457,6 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         } else {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        timelineController?.onHostPauseChanged(paused)
     }
 
     private fun updateDecoderButton() {
@@ -3564,17 +4553,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     // Media Session handling
 
     private val mediaSessionCallback = object : MediaSessionCompat.Callback() {
-        override fun onPause() {
-            if (deleteBusy) return
-            player.paused = true
-        }
-        override fun onPlay() {
-            if (deleteBusy) return
-            player.paused = false
-        }
+        override fun onPause() = requestPlaybackPause(true)
+        override fun onPlay() = requestPlaybackPause(false)
         override fun onSeekTo(pos: Long) {
-            if (deleteBusy) return
-            player.timePos = (pos / 1000.0)
+            executeUserSeek(pos / 1000.0, SeekInput.POSITION)
         }
         override fun onSkipToNext() {
             if (deleteBusy) return
@@ -3674,10 +4656,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun eventUi(eventId: Int) {
-        if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
-            timelineController?.onMpvPlaybackRestart()
-            // V1.6 通知偏好 applier（当前空实现，保留以维持状态机完整性）
-            trackPrefApplier.onPlaybackRestart()
+        when (eventId) {
+            MpvEvent.MPV_EVENT_SEEK -> timelineController?.onMpvSeekStarted()
+            MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> {
+                timelineController?.onMpvPlaybackRestart()
+                trackPrefApplier.onPlaybackRestart()
+            }
         }
     }
 
@@ -3742,11 +4726,27 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             recordHistoryPause()
         }
 
-        postActivityUi { eventPropertyUi(property, value) }
+        if (property != "pause") {
+            postActivityUi { eventPropertyUi(property, value) }
+            return
+        }
+        val pauseRevision = playbackIntent.revision
+        val mediaGeneration = playbackCommandGeneration.get()
+        val media = currentPlaybackMedia()
+        val uiToken = activityUiGate.captureUiToken()
+        eventUiHandler.post {
+            if (activityUiGate.isDestroyed() || mediaGeneration != playbackCommandGeneration.get() ||
+                media != currentPlaybackMedia() || psc.pause != value ||
+                !playbackIntent.observePause(media, pauseRevision, value)
+            ) return@post
+            timelineController?.onHostPauseChanged(value)
+            if (activityUiGate.isCurrent(uiToken)) eventPropertyUi(property, value)
+        }
     }
 
     override fun eventProperty(property: String, value: Long) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
+        val mediaGeneration = playbackCommandGeneration.get()
         if (psc.update(property, value))
             updateMediaSession()
 
@@ -3754,19 +4754,35 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             recordHistoryPosition()
         }
 
-        postActivityUi { eventPropertyUi(property, value) }
+        postActivityUi {
+            if (property != "time-pos" || mediaGeneration == playbackCommandGeneration.get()) {
+                eventPropertyUi(property, value)
+            }
+        }
     }
 
     override fun eventProperty(property: String, value: Double) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
+        val mediaGeneration = playbackCommandGeneration.get()
         if (psc.update(property, value))
             updateMediaSession()
 
         if (property == "time-pos/full") {
             recordHistoryPosition()
+        } else if (property == "duration/full") {
+            synchronized(nativePlaybackCommandLock) { capturePosition(playbackRequests.playing()) }
+            eventUiHandler.post {
+                if (mediaGeneration == playbackCommandGeneration.get()) applyHistoryResumeIfReady()
+            }
         }
 
-        postActivityUi { eventPropertyUi(property, value) }
+        postActivityUi {
+            if ((property != "time-pos/full" && property != "duration/full") ||
+                mediaGeneration == playbackCommandGeneration.get()
+            ) {
+                eventPropertyUi(property, value)
+            }
+        }
     }
 
     override fun eventProperty(property: String, value: String) {
@@ -3778,29 +4794,49 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         postActivityUi { eventPropertyUi(property, value, metaUpdated) }
     }
 
-    override fun eventEndFile(reason: Int) {
+    override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
+        val terminal = playbackRequests.end(entryId, reason, insertedId, insertedCount) ?: return
+        val owner = terminal.attempt.request
+        if (playbackRequests.selected() !== owner) return
+        val deletingThisEntry = deleteBusy && deletingPlayback?.attempt === terminal.attempt
+        val failure = terminal.failure.takeUnless { deletingThisEntry }
+        val failureSession = owner.notice
+        val endedMedia = currentPlaybackMedia()
         invalidateMpvMediaGeneration()
-        val endedUri = currentFilepath
-        val generation = historyGeneration
-        val endReason = when {
-            historyDeleteRequested -> PlaybackCheckpointController.EndReason.DELETE
-            historyExitRequested -> PlaybackCheckpointController.EndReason.STOP
-            reason == MpvEvent.MPV_END_FILE_REASON_EOF -> PlaybackCheckpointController.EndReason.EOF
-            else -> PlaybackCheckpointController.EndReason.SWITCH
+        val endedGeneration = playbackCommandGeneration.get()
+        eventUiHandler.post {
+            if (activityUiGate.isDestroyed() || playbackRequests.selected() !== owner) return@post
+            if (endedMedia == currentPlaybackMedia()) playbackIntent.endMedia(endedMedia)
+            if (endedGeneration == playbackCommandGeneration.get()) timelineController?.setPlaybackUri(null)
         }
-        enqueueHistoryAction(
-            checkpointController.onEnded(
-                generation,
-                endReason,
-                psc.position,
-                psc.duration,
-                SystemClock.elapsedRealtime(),
-            ),
-        )
-        onDeleteEndFile()
+        if (failure != null && failureSession != null) {
+            PlaybackFailureNotice.post(failureSession, failure, ::showPendingPlaybackFailure) {
+                playbackRequests.selected() === owner
+            }
+        }
+        val endedUri = currentFilepath
+        historyGenerationFor(terminal.attempt)?.let { generation ->
+            val endReason = when {
+                historyDeleteRequested -> PlaybackCheckpointController.EndReason.DELETE
+                historyExitRequested -> PlaybackCheckpointController.EndReason.STOP
+                reason == MpvEvent.MPV_END_FILE_REASON_EOF && terminal.attempt.position.mayComplete() ->
+                    PlaybackCheckpointController.EndReason.EOF
+                else -> PlaybackCheckpointController.EndReason.SWITCH
+            }
+            enqueueHistoryAction(
+                checkpointController.onEnded(
+                    generation,
+                    endReason,
+                    psc.position,
+                    terminal.attempt.position.knownDurationMs() ?: psc.duration,
+                    SystemClock.elapsedRealtime(),
+                ),
+            )
+        }
+        if (deletingThisEntry) onDeleteEndFile()
         MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, null)
-        if (deleteBusy) {
+        if (deletingThisEntry) {
             applyDeleteEffect(deleteCoordinator.onActivePathReleased(deleteSessionId))
         }
         if (currentFilepath == endedUri) {
@@ -3828,30 +4864,30 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         pendingPlaylistStartRetry = null
     }
 
-    private fun schedulePendingPlaylistStartRetry() {
+    private fun schedulePendingPlaylistStartRetry(attempt: PlaybackRequestLifecycle.Attempt) {
         cancelPendingPlaylistStartRetry()
         val retry = Runnable {
             pendingPlaylistStartRetry = null
-            executeMpvCommand { retryPendingPlaylistStart() }
+            captureMpvCommand { retryPendingPlaylistStart(attempt) }?.let(MpvCommandGate::execute)
         }
         pendingPlaylistStartRetry = retry
         eventUiHandler.postDelayed(retry, PLAYLIST_START_RETRY_DELAY_MS)
     }
 
-    private fun retryPendingPlaylistStart() {
-        if (activityUiGate.isDestroyed()) return
+    private fun retryPendingPlaylistStart(attempt: PlaybackRequestLifecycle.Attempt) {
+        if (activityUiGate.isDestroyed() || !ownsNativePlayback(attempt)) return
         when (val action = pendingPlaylistStartAction()) {
-            PlaylistStartAction.Wait -> schedulePendingPlaylistStartRetry()
+            PlaylistStartAction.Wait -> schedulePendingPlaylistStartRetry(attempt)
             is PlaylistStartAction.Switch -> {
                 cancelPendingPlaylistStartRetry()
                 MPVLib.command(arrayOf("playlist-play-index", action.index.toString()))
-                schedulePendingPlaylistStartRetry()
+                schedulePendingPlaylistStartRetry(attempt)
             }
             PlaylistStartAction.Accept,
             PlaylistStartAction.FallbackZero -> {
                 cancelPendingPlaylistStartRetry()
                 MPVLib.setPropertyString("playlist-start", "auto")
-                startCurrentFileSession()
+                startCurrentFileSession(attempt)
                 postActivityUi { eventUi(MpvEvent.MPV_EVENT_START_FILE) }
             }
             PlaylistStartAction.None -> cancelPendingPlaylistStartRetry()
@@ -3881,9 +4917,11 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         )
     }
 
-    private fun startCurrentFileSession() {
-        // 先在回调线程使旧会话立即失效，主线程排队任务只能处理本代。
-        invalidateMpvMediaGeneration()
+    private fun startCurrentFileSession(attempt: PlaybackRequestLifecycle.Attempt) {
+        if (!ownsNativePlayback(attempt) || !playbackRequests.admit(attempt)) return
+        attempt.explicitStart?.takeUnless { it.requiresSeek }?.let {
+            attempt.position.seekAccepted(it.positionMs, priorMs = null)
+        }
         val generation = trackPrefSession.startNewSession()
         trackPrefScanJob?.cancel()
         pendingSubtitleAdd.clear()
@@ -3893,98 +4931,320 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         val cmds = onloadCommands.toTypedArray()
         onloadCommands.clear()
         for (command in cmds) MPVLib.command(command)
-        if (this.statsLuaMode > 0 && !playbackHasStarted) {
+        synchronized(nativePlaybackCommandLock) {
+            if (ownsNativePlayback(attempt)) {
+                // mpv restores the value saved by the first file-local write at unload.
+                carriedPlaybackSpeed?.takeIf { it.entry !== attempt }?.let {
+                    player.restorePlaybackSpeedForNewFile(it.speed)
+                    carriedPlaybackSpeed = null
+                }
+                if (speedOverrideEntry !== attempt) speedOverrideEntry = null
+            }
+        }
+        if (this.statsLuaMode > 0 && !didApplyStartupStats) {
             MPVLib.command(arrayOf("script-binding", "stats/display-page-${this.statsLuaMode}-toggle"))
         }
 
-        playbackHasStarted = true
+        didApplyStartupStats = true
+        eventUiHandler.post {
+            if (trackPrefSession.isCurrent(generation) && playbackRequests.playing() === attempt) {
+                playbackIntent.startMedia(generation)
+            }
+        }
 
-        // path 是 mpv 当前实际播放项，覆盖 Intent append 和播放列表切换场景。
+        bindCurrentFilePath(attempt, generation)
+        if (attempt.fileLoaded) postHistoryFileLoaded(attempt)
+    }
+
+    private fun bindCurrentFilePath(attempt: PlaybackRequestLifecycle.Attempt, generation: Long) {
+        if (historyGenerationFor(attempt) != null || !ownsNativePlayback(attempt)) return
+        // The property is live and may already describe the next file if START_FILE was queued.
         val uri = try {
             MPVLib.getPropertyString("path")
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to read mpv path at START_FILE: ${e.message}")
+            Log.w(TAG, "Failed to read current mpv path: ${e.message}")
             null
+        }?.takeIf { it.isNotBlank() } ?: return
+        synchronized(playbackRequests) {
+            if (!trackPrefSession.isCurrent(generation) || historyGenerationFor(attempt) != null ||
+                !ownsNativePlayback(attempt)
+            ) return
+            beginHistorySession(uri)
         }
-        if (uri == null) {
-            Log.w(TAG, "mpv path is unavailable at START_FILE; skip track preference")
-            return
-        }
-        beginHistorySession(uri)
         MPVLib.smbSetActivePlayPath(activePlaybackOwnerId, uri)
         eventUiHandler.post {
-            if (!trackPrefSession.isCurrent(generation)) return@post
+            if (!trackPrefSession.isCurrent(generation) || playbackRequests.playing() !== attempt) return@post
             currentFilepath = uri
-            if (!deleteBusy) {
-                refreshDeleteCapability(uri)
-                postActivityUi { timelineController?.setPlaybackUri(uri) }
-            }
+            if (!deleteBusy) refreshDeleteCapability(uri)
             startTrackPreferenceSession(uri, generation)
         }
+        // Queue the new timeline session before position notifications from this entry.
+        postActivityUi {
+            if (trackPrefSession.isCurrent(generation) && playbackRequests.playing() === attempt && !deleteBusy) {
+                timelineController?.setPlaybackUri(uri)
+                updatePlaybackDuration(psc.durationSec)
+                if (psc.position >= 0L) updatePlaybackPos(psc.positionSec, updateTimeline = true)
+            }
+        }
+    }
+
+    private fun beginNativePlaybackEntry() {
+        // Property notifications can arrive while the playlist confirms the selected entry.
+        navigatingAwayFrom = null
+        invalidateMpvMediaGeneration()
+        psc.eof()
+        val generation = playbackCommandGeneration.get()
+        postActivityUi {
+            if (generation == playbackCommandGeneration.get() && videoGestureMediaGeneration != generation) {
+                resetVideoGesture()
+            }
+        }
+    }
+
+    override fun eventStartFile(entryId: Long) {
+        eventStartFile(entryId, 0L)
+    }
+
+    override fun eventStartFile(entryId: Long, entryEpoch: Long) {
+        if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
+        val attempt = synchronized(nativePlaybackCommandLock) {
+            val started = playbackRequests.start(entryId, entryEpoch) ?: return
+            beginNativePlaybackEntry()
+            started
+        }
+        eventUiHandler.post {
+            if (!activityUiGate.isDestroyed() && playbackRequests.selected() === attempt.request) {
+                publishPlaybackRequest(attempt.request)
+            }
+        }
+        acceptNativePlaybackEntry(attempt)
+    }
+
+    private fun acceptNativePlaybackEntry(attempt: PlaybackRequestLifecycle.Attempt) {
+        if (!ownsNativePlayback(attempt)) return
+        when (val startAction = pendingPlaylistStartAction()) {
+            PlaylistStartAction.Wait -> {
+                schedulePendingPlaylistStartRetry(attempt)
+                return
+            }
+            is PlaylistStartAction.Switch -> {
+                cancelPendingPlaylistStartRetry()
+                MPVLib.command(arrayOf("playlist-play-index", startAction.index.toString()))
+                schedulePendingPlaylistStartRetry(attempt)
+                return
+            }
+            PlaylistStartAction.Accept,
+            PlaylistStartAction.FallbackZero -> {
+                cancelPendingPlaylistStartRetry()
+                MPVLib.setPropertyString("playlist-start", "auto")
+            }
+            PlaylistStartAction.None -> cancelPendingPlaylistStartRetry()
+        }
+
+        startCurrentFileSession(attempt)
+        postActivityUi { eventUi(MpvEvent.MPV_EVENT_START_FILE) }
     }
 
     override fun event(eventId: Int) {
         if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
+        postActivityUi { eventUi(eventId) }
+    }
 
-        if (eventId == MpvEvent.MPV_EVENT_SHUTDOWN && !deleteCoordinator.shouldHoldShutdown)
-            finishWithResult(if (playbackHasStarted) RESULT_OK else RESULT_CANCELED)
-
-        if (eventId == MpvEvent.MPV_EVENT_START_FILE) {
-            when (val startAction = pendingPlaylistStartAction()) {
-                PlaylistStartAction.Wait -> {
-                    schedulePendingPlaylistStartRetry()
-                    return
-                }
-                is PlaylistStartAction.Switch -> {
-                    cancelPendingPlaylistStartRetry()
-                    MPVLib.command(arrayOf("playlist-play-index", startAction.index.toString()))
-                    schedulePendingPlaylistStartRetry()
-                    return
-                }
-                PlaylistStartAction.Accept,
-                PlaylistStartAction.FallbackZero -> {
-                    cancelPendingPlaylistStartRetry()
-                    MPVLib.setPropertyString("playlist-start", "auto")
-                }
-                PlaylistStartAction.None -> cancelPendingPlaylistStartRetry()
+    override fun eventCommandReply(replyId: Long, error: Int) {
+        if (replyId > PlaybackPositionLedger.USER_SEEK_REPLY_BASE) {
+            val attempt = synchronized(nativePlaybackCommandLock) {
+                val owner = playbackRequests.playing() ?: return
+                if (!ownsNativePlayback(owner) || !owner.position.commandReplied(
+                        replyId, error, SystemClock.elapsedRealtime() + INPUT_SEEK_START_TIMEOUT_MS,
+                    )
+                ) return
+                owner
             }
+            if (error < 0) eventUiHandler.post { applyInitialPositionIfReady(attempt) }
+            else scheduleInputSeekExpiry(attempt)
+            return
+        }
+        // Playback restart uses the same event thread and main handler.
+        postActivityUi { timelineController?.onMpvCommandReply(replyId, error) }
+    }
 
-            startCurrentFileSession()
+    override fun eventShutdown(instanceOwnerId: Long) {
+        if (instanceOwnerId != activePlaybackOwnerId || activityUiGate.isDestroyed() ||
+            !playbackRequests.onInstanceShutdown()
+        ) return
+
+        eventUiHandler.post {
+            if (activityUiGate.isDestroyed()) return@post
+            pendingPlayback = null
+            player.clearPendingPlayback()
+            finishAfterInstanceShutdown()
+        }
+    }
+
+    private fun finishAfterInstanceShutdown() {
+        if (activityUiGate.isDestroyed() || !playbackRequests.isInstanceShutDown()) return
+        // An in-flight delete must settle before the single shutdown can close this Activity.
+        pendingDeleteSuccess?.let { effect ->
+            pendingDeleteSuccess = null
+            completeDeleteSuccess(effect)
+            return
+        }
+        if (!deleteCoordinator.shouldHoldShutdown) finishPlayback()
+    }
+
+    override fun eventPlaybackEntry(entryId: Long, eventId: Int) {
+        if (activityUiGate.isDestroyed() || trackPrefSession.isDestroyed()) return
+
+        if (eventId == MpvEvent.MPV_EVENT_SEEK || eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
+            val attempt = playbackRequests.playing()?.takeIf { it.entryId == entryId } ?: return
+            if (!ownsNativePlayback(attempt)) return
+            if (eventId == MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
+                if (!attempt.admitted && pendingPlaylistStartRetry == null) acceptNativePlaybackEntry(attempt)
+                if (!playbackRequests.playbackRestarted(entryId)) return
+                bindCurrentFilePath(attempt, currentPlaybackMedia())
+                if (attempt.fileLoaded) postHistoryFileLoaded(attempt)
+                synchronized(nativePlaybackCommandLock) {
+                    if (attempt.position.isAwaitingSeek()) capturePosition(attempt, restarted = true)
+                }
+                eventUiHandler.post {
+                    applyInitialPositionIfReady(attempt)
+                }
+            } else {
+                if (!attempt.admitted) return
+                synchronized(nativePlaybackCommandLock) {
+                    if (ownsNativePlayback(attempt)) attempt.position.seekStarted()
+                }
+            }
+            postActivityUi {
+                if (playbackRequests.playing() === attempt) eventUi(eventId)
+            }
+            return
         }
 
         if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED) {
-            val generation = historyGeneration
-            eventUiHandler.post {
-                if (historyGeneration != generation || !checkpointController.isCurrent(generation)) return@post
-                historyFileLoaded = true
-                val recoverySnapshot = deleteRecoverySnapshot
-                if (recoverySnapshot != null) {
-                    // 迟到的恢复回调不能把 A 的位置恢复到随后加载的 B。
-                    if (checkpointController.currentUri(generation) != recoverySnapshot.uri) {
-                        failDeleteRecovery(deleteRecoverySessionId)
-                        return@post
-                    }
-                    val effect = deleteCoordinator.onRecoveryLoaded(deleteRecoverySessionId)
-                    if (effect is CurrentMediaDeleteCoordinator.Effect.Restore) {
-                        restoreDeleteSnapshot(effect)
-                    }
-                } else if (isHistoryCurrent(generation)) {
-                    applyHistoryResumeIfReady()
+            val deliverLoaded = playbackRequests.fileLoaded(entryId)
+            val attempt = playbackRequests.playing()?.takeIf { it.entryId == entryId } ?: return
+            if (!ownsNativePlayback(attempt)) return
+            if (!deliverLoaded) {
+                if (pendingPlaylistStartRetry == null) acceptNativePlaybackEntry(attempt)
+                return
+            }
+            bindCurrentFilePath(attempt, currentPlaybackMedia())
+            postHistoryFileLoaded(attempt)
+        }
+    }
+
+    private fun postHistoryFileLoaded(attempt: PlaybackRequestLifecycle.Attempt) {
+        eventUiHandler.post {
+            val generation = historyGenerationFor(attempt) ?: return@post
+            if (activityUiGate.isDestroyed() || playbackRequests.playing() !== attempt ||
+                !checkpointController.isCurrent(generation) || historyFileLoaded
+            ) return@post
+            historyFileLoaded = true
+            val recoverySnapshot = deleteRecoverySnapshot
+            if (recoverySnapshot != null) {
+                // 迟到的恢复回调不能把 A 的位置恢复到随后加载的 B。
+                if (checkpointController.currentUri(generation) != recoverySnapshot.uri) {
+                    failDeleteRecovery(deleteRecoverySessionId)
+                    return@post
                 }
+                val effect = deleteCoordinator.onRecoveryLoaded(deleteRecoverySessionId)
+                if (effect is CurrentMediaDeleteCoordinator.Effect.Restore) restoreDeleteSnapshot(effect)
+            } else if (isHistoryCurrent(generation)) {
+                applyInitialPositionIfReady(attempt)
             }
         }
+    }
 
-        postActivityUi { eventUi(eventId) }
+    private fun applyInitialPositionIfReady(attempt: PlaybackRequestLifecycle.Attempt) {
+        if (playbackRequests.playing() !== attempt || !historyFileLoaded || deleteBusy) return
+        applyRedirectedStart(attempt)
+        applyHistoryResumeIfReady()
+    }
+
+    private fun applyRedirectedStart(attempt: PlaybackRequestLifecycle.Attempt) {
+        if (attempt.explicitStart?.requiresSeek != true) return
+        synchronized(nativePlaybackCommandLock) {
+            if (!ownsNativePlayback(attempt)) return
+            val start = playbackRequests.redirectedStartFor(attempt) ?: return
+            // A caller's position belongs to the admitted child. A later user seek takes precedence.
+            if (attempt.position.hasUserPosition()) {
+                playbackRequests.consumeRedirectedStart(attempt)
+                return
+            }
+            if (!attempt.position.mayResume()) return
+            val targetMs = start.positionMs.coerceAtMost(liveDurationMs() ?: Long.MAX_VALUE)
+            val live = readNativePosition(attempt)
+            attempt.position.snapshot(live?.sample, live?.seeking == true)
+            val seek = arrayOf("seek", (targetMs / 1_000.0).toString(), "absolute+exact")
+            if (MPVLib.seekForEntry(attempt.entryId, attempt.entryEpoch, seek, 0L) >= 0) {
+                playbackRequests.consumeRedirectedStart(attempt)
+                val deadline = SystemClock.elapsedRealtime() + INPUT_SEEK_START_TIMEOUT_MS
+                attempt.position.seekAccepted(targetMs, live?.sample?.positionMs, seekDeadlineMs = deadline)
+                scheduleInputSeekExpiry(attempt)
+            }
+        }
     }
 
     // Gesture handler
 
-    private var initialSeek = 0f
+    private class VideoSeek(
+        val mediaGeneration: Long,
+        var startPosition: Double?,
+        val smooth: Boolean,
+    ) {
+        var interruption: PlaybackIntentController.Token? = null
+    }
+
+    private var videoGestureMediaGeneration: Long? = null
+    private var videoPressMediaGeneration: Long? = null
+    private var videoSeek: VideoSeek? = null
     private var initialBright = 0f
     private var initialVolume = 0
     private var maxVolume = 0
-    /** 0 = initial, 1 = paused, 2 = was already paused */
-    private var pausedForSeek = 0
+
+    private fun readSeekPositionSec(): Double? =
+        player.timePos?.takeIf { it.isFinite() && it >= 0.0 }
+            ?: (psc.position / 1000.0).takeIf { it >= 0.0 }
+
+    private fun dispatchVideoTouch(event: MotionEvent): Boolean {
+        val action = event.actionMasked
+        val generation = playbackCommandGeneration.get()
+        if (videoGestureMediaGeneration != generation) {
+            resetVideoGesture()
+            videoGestureMediaGeneration = generation
+        }
+        if (action == MotionEvent.ACTION_DOWN) {
+            videoPressMediaGeneration = generation
+            timelineGestureLock.tryAcquire(GestureLockOwner.VIDEO)
+        } else if (videoPressMediaGeneration != generation) {
+            return true
+        }
+        val handled = gestures.onTouchEvent(event)
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL ||
+            (action == MotionEvent.ACTION_DOWN && !handled)
+        ) {
+            longPressHandler.removeCallbacks(longPressRunnable)
+            videoPressMediaGeneration = null
+            finishVideoSeek()
+            timelineGestureLock.release(GestureLockOwner.VIDEO)
+        }
+        return handled
+    }
+
+    private fun resetVideoGesture() {
+        longPressHandler.removeCallbacks(longPressRunnable)
+        if (::gestures.isInitialized) gestures.reset()
+        videoPressMediaGeneration = null
+        finishVideoSeek()
+        finishLongPressSpeed()
+    }
+
+    private fun finishVideoSeek() {
+        val interruption = videoSeek?.takeIf { it.mediaGeneration == playbackCommandGeneration.get() }?.interruption
+        videoSeek = null
+        if (interruption != null) endPlaybackInterruption(interruption)
+    }
 
     private fun fadeGestureText() {
         fadeHandler.removeCallbacks(fadeRunnable3)
@@ -3994,11 +5254,16 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     private fun finishLongPressSpeed() {
-        if (longPressSpeedActive) {
-            player.playbackSpeed = savedPlaybackSpeed
+        synchronized(nativePlaybackCommandLock) {
+            if (longPressSpeedActive && longPressSpeedMediaGeneration == playbackCommandGeneration.get() &&
+                ownsNativePlayback(speedOverrideEntry)
+            ) {
+                player.playbackSpeed = savedPlaybackSpeed
+            }
         }
         timelineGestureLock.release(GestureLockOwner.VIDEO)
         longPressSpeedActive = false
+        longPressSpeedMediaGeneration = null
         if (activityUiGate.allowsUi() && ::binding.isInitialized) {
             binding.gestureTextView.visibility = View.GONE
         }
@@ -4007,6 +5272,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     override fun onPropertyChange(p: PropertyChange, diff: Float) {
         // Activity 退后台/销毁后，手势回调不得再触碰 player 或 binding。
         if (!activityUiGate.allowsGestures()) return
+        val generation = videoPressMediaGeneration ?: playbackCommandGeneration.get()
+        if (generation != playbackCommandGeneration.get()) return
         if (userIsOperatingTimeline || !timelineGestureLock.allowsVideoGestures()) {
             if (p == PropertyChange.Seek || p == PropertyChange.Finalize) return
         }
@@ -4016,7 +5283,12 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             PropertyChange.Init -> {
                 mightWantToToggleControls = false
 
-                initialSeek = (psc.position / 1000f)
+                finishVideoSeek()
+                videoSeek = VideoSeek(
+                    generation,
+                    readSeekPositionSec(),
+                    smoothSeekGesture,
+                )
                 initialBright = Utils.getScreenBrightness(this) ?: 0.5f
                 with (audioManager!!) {
                     initialVolume = getStreamVolume(STREAM_TYPE)
@@ -4027,37 +5299,25 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 }
                 if (!isPlayingAudio)
                     maxVolume = 0 // disallow volume gesture if no audio
-                pausedForSeek = 0
-
                 fadeHandler.removeCallbacks(fadeRunnable3)
                 gestureTextView.visibility = View.VISIBLE
                 gestureTextView.text = ""
             }
             PropertyChange.Seek -> {
-                // disable seeking when duration is unknown
-                val duration = (psc.duration / 1000f)
-                if (duration == 0f || initialSeek < 0)
-                    return
-                if (smoothSeekGesture && pausedForSeek == 0) {
-                    pausedForSeek = if (psc.pause) 2 else 1
-                    if (pausedForSeek == 1)
-                        player.paused = true
+                val seek = videoSeek ?: return
+                if (seek.mediaGeneration != playbackCommandGeneration.get() || deleteBusy) return
+                val startPosition = seek.startPosition ?: readSeekPositionSec() ?: return
+                seek.startPosition = startPosition
+                val duration = currentSeekDurationSec() ?: return
+                if (seek.smooth && seek.interruption == null) {
+                    seek.interruption = beginPlaybackInterruption(PlaybackIntentController.Interruption.VIDEO_SEEK)
                 }
 
-                val newPosExact = (initialSeek + diff).coerceIn(0f, duration)
+                val newPosExact = (startPosition + diff).coerceIn(0.0, duration)
                 val newPos = newPosExact.roundToInt()
-                val newDiff = (newPosExact - initialSeek).roundToInt()
+                val newDiff = (newPosExact - startPosition).roundToInt()
                 // 视频区横滑与时间线共用 Gate，避免与 Scrub 并发
-                executeMpvCommand {
-                    if (deleteBusy) return@executeMpvCommand
-                    try {
-                        if (smoothSeekGesture) {
-                            player.timePos = newPosExact.toDouble()
-                        } else {
-                            MPVLib.command(arrayOf("seek", "$newPosExact", "absolute+keyframes"))
-                        }
-                    } catch (_: Throwable) { /* 手势 seek 降级 */ }
-                }
+                executeUserSeek(newPosExact, if (seek.smooth) SeekInput.POSITION else SeekInput.KEYFRAME, seek.mediaGeneration)
                 // Note: don't call updatePlaybackPos() here because mpv will seek a timestamp
                 // actually present in the file, and not the exact one we specified.
 
@@ -4083,8 +5343,7 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
                 gestureTextView.text = getString(R.string.ui_brightness, (newBright * 100).roundToInt())
             }
             PropertyChange.Finalize -> {
-                if (pausedForSeek == 1)
-                    player.paused = false
+                finishVideoSeek()
                 gestureTextView.visibility = View.GONE
             }
 
@@ -4092,13 +5351,13 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
             PropertyChange.SeekFixed -> {
                 val seekTime = diff * 10f
                 val newPos = psc.positionSec + seekTime.toInt() // only for display
-                MPVLib.command(arrayOf("seek", seekTime.toString(), "relative"))
+                executeUserSeek(seekTime.toDouble(), SeekInput.RELATIVE, generation)
 
                 val diffText = Utils.prettyTime(seekTime.toInt(), true)
                 gestureTextView.text = getString(R.string.ui_seek_distance, Utils.prettyTime(newPos), diffText)
                 fadeGestureText()
             }
-            PropertyChange.PlayPause -> player.cyclePause()
+            PropertyChange.PlayPause -> requestPlaybackPause()
             PropertyChange.Custom -> {
                 val keycode = 0x10002 + diff.toInt()
                 MPVLib.command(arrayOf("keypress", "0x%x".format(keycode)))
@@ -4110,11 +5369,17 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
              * 倍速期间不调度 seek/截图/解码/SMB（与时间线手势锁配合，避免热路径干扰） */
             PropertyChange.LongPressSpeed -> {
                 if (diff > 0.5f) {
-                    if (!longPressSpeedActive) {
-                        savedPlaybackSpeed = player.playbackSpeed ?: 1.0
-                        longPressSpeedActive = true
+                    synchronized(nativePlaybackCommandLock) {
+                        val attempt = playbackRequests.playing()
+                        if (!ownsNativePlayback(attempt)) return
+                        if (!longPressSpeedActive || longPressSpeedMediaGeneration != generation) {
+                            savedPlaybackSpeed = player.playbackSpeed ?: 1.0
+                            longPressSpeedActive = true
+                            longPressSpeedMediaGeneration = generation
+                        }
+                        speedOverrideEntry = attempt
+                        player.setFileLocalPlaybackSpeed(longPressSpeedTarget)
                     }
-                    player.playbackSpeed = longPressSpeedTarget
                     gestureTextView.text = getString(R.string.long_press_speed_label) + " " +
                         String.format("%.1f×", longPressSpeedTarget)
                     gestureTextView.visibility = View.VISIBLE
@@ -4167,6 +5432,10 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
     }
 
     companion object {
+        private val nextUserSeekReplyId = AtomicLong(PlaybackPositionLedger.USER_SEEK_REPLY_BASE)
+        private val historyWriteLock = Any()
+        private val historyWritesByUri = mutableMapOf<String, Job>()
+        private val historyWritePermits = WeakHashMap<PlaybackRequestLifecycle.Attempt, String>()
         private val nextActivePlaybackOwnerId = AtomicLong(0)
         private const val TAG = "mpv"
         // how long should controls be displayed on screen (ms)
@@ -4174,6 +5443,8 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         private const val EXTERNAL_TRACK_SETTLE_MS = 1000L
         private const val PENDING_TRACK_ADD_TIMEOUT_MS = 5000L
         private const val PLAYLIST_START_RETRY_DELAY_MS = 50L
+        private const val HISTORY_READ_RETRY_DELAY_MS = 1_000L
+        private const val INPUT_SEEK_START_TIMEOUT_MS = 5_000L
         // how long controls fade to disappear (ms)
         private const val CONTROLS_FADE_DURATION = 500L
         // smallest aspect ratio that is considered non-square
@@ -4200,6 +5471,26 @@ class MPVActivity : AppCompatActivity(), MPVLib.EventObserver, TouchGesturesObse
         // stream type used with AudioManager
         private const val STREAM_TYPE = AudioManager.STREAM_MUSIC
         // precision used by seekbar (1/s)
+        private val playerActivityOwner = PlayerActivityOwner()
+        private var activeNotificationPlayer: MPVActivity? = null
+
+        internal fun dispatchPlaybackNotification(action: String) {
+            val owner = activeNotificationPlayer ?: return
+            when (action) {
+                "PLAY_PAUSE" -> owner.requestPlaybackPause()
+                "ACTION_PREV" -> owner.playlistPrev()
+                "ACTION_NEXT" -> owner.playlistNext()
+            }
+        }
+
+        private const val STATE_APPEND_FAILURE_TICKET = "append_failure_ticket"
+        private const val STATE_PLAYBACK_DELETED = "playback_request_deleted"
+        private const val STATE_PLAYBACK_ITEM = "playback_item"
+        private const val STATE_PLAYBACK_INDEX = "playback_index"
+        private const val STATE_PLAYBACK_QUEUE = "playback_queue"
+        private const val STATE_PLAYBACK_PAUSED = "playback_paused"
+        private const val STATE_PLAYBACK_POSITION_MS = "playback_position_ms"
+        private const val EXTRA_END_FILE_REASON = "mpv_end_file_reason"
         private const val SEEK_BAR_PRECISION = 2
     }
 }

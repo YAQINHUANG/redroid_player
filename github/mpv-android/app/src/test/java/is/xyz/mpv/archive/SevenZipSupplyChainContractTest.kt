@@ -15,8 +15,7 @@ class SevenZipSupplyChainContractTest {
     private val projectRoot: File = generateSequence(File(".").canonicalFile) { current ->
         current.parentFile
     }.first { candidate ->
-        File(candidate, "github/mpv-android").isDirectory &&
-            File(candidate, "docs/PROJECT-PROGRESS.md").isFile
+        File(candidate, "github/mpv-android/settings.gradle").isFile
     }
 
     private val sevenZipRoot = File(

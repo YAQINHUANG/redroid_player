@@ -11,20 +11,23 @@ object CurrentMediaPlaylistPlanner {
         playlistUris: List<String>,
         currentIndex: Int?,
         currentUri: String,
+        normalizeUri: (String) -> String = { it },
     ): CurrentMediaPlaylistPlan {
+        val deletedUri = normalizeUri(currentUri)
+        fun isDeleted(uri: String) = normalizeUri(uri) == deletedUri
         val resolvedIndex = currentIndex
-            ?.takeIf { it in playlistUris.indices && playlistUris[it] == currentUri }
-            ?: playlistUris.indexOf(currentUri)
+            ?.takeIf { it in playlistUris.indices && isDeleted(playlistUris[it]) }
+            ?: playlistUris.indexOfFirst(::isDeleted)
         if (resolvedIndex < 0) {
             return CurrentMediaPlaylistPlan(playlistUris, nextUri = null, nextIndex = null)
         }
 
-        val nextUri = playlistUris.getOrNull(resolvedIndex + 1)
-        val remaining = playlistUris.toMutableList().apply { removeAt(resolvedIndex) }
+        val nextUri = playlistUris.subList(resolvedIndex + 1, playlistUris.size).firstOrNull { !isDeleted(it) }
+        val remaining = playlistUris.filterNot(::isDeleted)
         return CurrentMediaPlaylistPlan(
             remainingUris = remaining,
             nextUri = nextUri,
-            nextIndex = if (nextUri == null) null else resolvedIndex,
+            nextIndex = nextUri?.let { playlistUris.subList(0, resolvedIndex).count { !isDeleted(it) } },
         )
     }
 }

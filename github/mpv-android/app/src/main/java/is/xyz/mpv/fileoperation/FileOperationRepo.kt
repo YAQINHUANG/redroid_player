@@ -6,6 +6,9 @@ import `is`.xyz.mpv.smb.SmbRepository
 import `is`.xyz.mpv.archive.ArchiveOperationResult
 import `is`.xyz.mpv.archive.ArchiveContractResult
 import `is`.xyz.mpv.archive.ArchiveInspection
+import `is`.xyz.mpv.archive.ArchiveEntryPlan
+import `is`.xyz.mpv.archive.ArchiveTargetSnapshot
+import `is`.xyz.mpv.archive.ArchiveTargetScope
 import `is`.xyz.mpv.archive.ArchiveCompressionPayload
 import `is`.xyz.mpv.archive.ArchiveCompressionResult
 
@@ -159,17 +162,23 @@ interface FileOperationRepo {
     suspend fun inspectArchive(
         rootId: Long,
         archivePath: String,
+        volumePaths: List<String>,
         password: CharArray?,
         token: Long
     ): ArchiveContractResult<ArchiveInspection>? = null
 
-    suspend fun extractArchive(
+    /** 捕获解压根和父目录身份，保留调用方固定的目标授权。 */
+    suspend fun captureArchiveTargetScope(
         rootId: Long,
-        archivePath: String,
-        dstDirectory: String,
-        entryIndices: IntArray,
-        outputPaths: Array<String>,
-        conflictModes: IntArray,
+        destinationDirectory: String,
+        plans: List<ArchiveEntryPlan>,
+        targets: List<ArchiveTargetSnapshot>
+    ): ArchiveContractResult<ArchiveTargetScope>
+
+    suspend fun extractArchive(
+        inspection: ArchiveInspection,
+        plans: List<ArchiveEntryPlan>,
+        scope: ArchiveTargetScope,
         password: CharArray?,
         token: Long
     ): ArchiveOperationResult = ArchiveOperationResult(SmbErrorCode.NATIVE_UNAVAILABLE)

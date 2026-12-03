@@ -8,6 +8,10 @@ import `is`.xyz.mpv.archive.ArchiveInspection
 import `is`.xyz.mpv.archive.ArchiveOperationResult
 import `is`.xyz.mpv.archive.ArchiveCompressionPayload
 import `is`.xyz.mpv.archive.ArchiveCompressionResult
+import `is`.xyz.mpv.archive.ArchiveEntryPlan
+import `is`.xyz.mpv.archive.ArchiveErrorCode
+import `is`.xyz.mpv.archive.ArchiveTargetScope
+import `is`.xyz.mpv.archive.ArchiveTargetSnapshot
 
 /**
  * 测试用 FileOperationRepo 假实现，可配置各操作返回值并记录调用。
@@ -42,7 +46,23 @@ class FakeFileOperationRepo : FileOperationRepo {
     val cancelCopyTokens = mutableListOf<Long>()
     var archiveResult: ArchiveOperationResult = ArchiveOperationResult(SmbErrorCode.OK)
     var archiveInspectResult: ArchiveContractResult<ArchiveInspection>? = null
+    var archiveTargetScopeResult: ArchiveContractResult<ArchiveTargetScope> =
+        ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
+    data class CaptureArchiveTargetScopeCall(
+        val rootId: Long,
+        val destinationDirectory: String,
+        val plans: List<ArchiveEntryPlan>,
+        val targets: List<ArchiveTargetSnapshot>
+    )
+    val captureArchiveTargetScopeCalls = mutableListOf<CaptureArchiveTargetScopeCall>()
     var archiveExtractCalls = mutableListOf<Long>()
+    data class ArchiveExtractInput(
+        val inspection: ArchiveInspection,
+        val plans: List<ArchiveEntryPlan>,
+        val scope: ArchiveTargetScope,
+        val token: Long
+    )
+    val archiveExtractInputs = mutableListOf<ArchiveExtractInput>()
     var cancelArchiveCalls = mutableListOf<Long>()
     var compressionResult: ArchiveCompressionResult = ArchiveCompressionResult(SmbErrorCode.OK, true)
     var compressionCalls = mutableListOf<Long>()
@@ -137,21 +157,32 @@ class FakeFileOperationRepo : FileOperationRepo {
     override suspend fun inspectArchive(
         rootId: Long,
         archivePath: String,
+        volumePaths: List<String>,
         password: CharArray?,
         token: Long
     ): ArchiveContractResult<ArchiveInspection>? = archiveInspectResult
 
-    override suspend fun extractArchive(
+    override suspend fun captureArchiveTargetScope(
         rootId: Long,
-        archivePath: String,
-        dstDirectory: String,
-        entryIndices: IntArray,
-        outputPaths: Array<String>,
-        conflictModes: IntArray,
+        destinationDirectory: String,
+        plans: List<ArchiveEntryPlan>,
+        targets: List<ArchiveTargetSnapshot>
+    ): ArchiveContractResult<ArchiveTargetScope> {
+        captureArchiveTargetScopeCalls.add(CaptureArchiveTargetScopeCall(
+            rootId, destinationDirectory, plans.toList(), targets.toList()
+        ))
+        return archiveTargetScopeResult
+    }
+
+    override suspend fun extractArchive(
+        inspection: ArchiveInspection,
+        plans: List<ArchiveEntryPlan>,
+        scope: ArchiveTargetScope,
         password: CharArray?,
         token: Long
     ): ArchiveOperationResult {
         archiveExtractCalls.add(token)
+        archiveExtractInputs.add(ArchiveExtractInput(inspection, plans.toList(), scope, token))
         return archiveResult
     }
 

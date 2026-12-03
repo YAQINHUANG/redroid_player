@@ -2,18 +2,26 @@ package `is`.xyz.mpv.timeline
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Canvas
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
 import kotlin.math.ln
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.doAnswer
+import org.mockito.Mockito.spy
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -23,6 +31,222 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class TimelineStripViewZoomHotPathTest {
+
+    @Test
+    fun modeDriftAndDraw_followSameAdmittedWindow_acrossStopResetStart() {
+        val metrics = spy(TimelineMetrics(nowNanos = { 1L }))
+        val view = TimelineStripView(RuntimeEnvironment.getApplication()).apply {
+            bindModel(TimelineCoordinateModel(120.0, 800f, 40f))
+            layout(0, 0, 800, 120)
+            attachMeasurement(metrics, null)
+        }
+        val canvas = Canvas(Bitmap.createBitmap(800, 120, Bitmap.Config.ARGB_8888))
+        val firstContext = TimelineRunContext.from("t01-first")
+        val secondContext = TimelineRunContext.from("t01-second")
+        val admissionReached = CountDownLatch(1)
+        val allowAdmission = CountDownLatch(1)
+        val armed = AtomicBoolean(false)
+        doAnswer { invocation ->
+            if (armed.compareAndSet(true, false)) {
+                admissionReached.countDown()
+                assertTrue("准入等待必须有界", allowAdmission.await(10, TimeUnit.SECONDS))
+            }
+            invocation.callRealMethod()
+        }.`when`(metrics).beginFrame()
+
+        assertTrue(metrics.start(firstContext))
+        view.setRenderMode(TimelineRenderMode.CANVAS_A)
+        view.draw(canvas)
+        val executor = Executors.newSingleThreadExecutor()
+        val transition = executor.submit<TimelineMetricSnapshot> {
+            try {
+                assertTrue("异常绘制必须到达真实准入入口", admissionReached.await(10, TimeUnit.SECONDS))
+                assertTrue(metrics.stop())
+                val snapshot = measuredSnapshot(metrics, firstContext)
+                metrics.reset()
+                assertTrue(metrics.start(secondContext))
+                snapshot
+            } finally {
+                allowAdmission.countDown()
+            }
+        }
+        val first: TimelineMetricSnapshot
+        try {
+            view.setRenderMode(TimelineRenderMode.RENDERNODE_B)
+            armed.set(true)
+            view.draw(canvas)
+            first = transition.get(10, TimeUnit.SECONDS)
+        } finally {
+            // 先解除自有锁存，再等待后台任务；失败路径也不得留下 writer。
+            admissionReached.countDown()
+            allowAdmission.countDown()
+            executor.shutdown()
+            try {
+                transition.get(10, TimeUnit.SECONDS)
+            } finally {
+                if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
+                    executor.shutdownNow()
+                    assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS))
+                }
+            }
+        }
+        assertTrue(metrics.stop())
+        val second = measuredSnapshot(metrics, secondContext)
+        assertWindowCounts(first, TimelineActualRenderer.CANVAS_A)
+        assertWindowCounts(second, TimelineActualRenderer.RENDERNODE_B_UNAVAILABLE)
+        assertEquals("W1 健康帧不得被下一次异常绘制污染", 0L, first.modeDriftCount)
+        assertTrue("W1 健康窗口应满足局部合同", first.localContractComplete)
+        assertEquals("W2 异常必须与其真实帧同窗", 1L, second.modeDriftCount)
+        assertFalse("W2 异常窗口不得满足局部合同", second.localContractComplete)
+        assertFalse(first.formalEvidenceComplete)
+        assertFalse(second.formalEvidenceComplete)
+    }
+
+    private fun assertWindowCounts(snapshot: TimelineMetricSnapshot, renderer: TimelineActualRenderer) {
+        assertTrue(snapshot.started)
+        assertTrue(snapshot.stopped)
+        assertFalse(snapshot.running)
+        assertEquals(1L, snapshot.frameCount)
+        assertEquals(1L, snapshot.frameDurationHistogram.sum())
+        assertEquals(1L, snapshot.actualRendererCounts.values.sum())
+        TimelineActualRenderer.values().forEach {
+            assertEquals(if (it == renderer) 1L else 0L, snapshot.actualRendererCounts[it])
+        }
+        assertEquals(0L, snapshot.unknownOriginCount)
+        assertTrue(snapshot.identity?.bindingComplete == true)
+        assertTrue(snapshot.requiredCasesStructurallyComplete)
+    }
+
+    @Test
+    fun rejectedAdmission_doesNotRecordDrift_andStillDrawsFallback() {
+        val metrics = spy(TimelineMetrics(nowNanos = { 1L }))
+        val view = measuredView(metrics)
+        val canvas = Canvas(Bitmap.createBitmap(800, 120, Bitmap.Config.ARGB_8888))
+        val context = TimelineRunContext.from("t01-rejected")
+        val reached = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val armed = AtomicBoolean(false)
+        doAnswer { invocation ->
+            if (armed.compareAndSet(true, false)) {
+                reached.countDown()
+                assertTrue(release.await(10, TimeUnit.SECONDS))
+            }
+            invocation.callRealMethod()
+        }.`when`(metrics).beginFrame()
+        assertTrue(metrics.start(context))
+        view.draw(canvas)
+        val drawnBefore = view.contentDrawCountForTest
+        val executor = Executors.newSingleThreadExecutor()
+        val closed = executor.submit<TimelineMetricSnapshot> {
+            try {
+                assertTrue(reached.await(10, TimeUnit.SECONDS))
+                assertTrue(metrics.stop())
+                measuredSnapshot(metrics, context)
+            } finally {
+                release.countDown()
+            }
+        }
+        val before: TimelineMetricSnapshot
+        try {
+            view.setRenderMode(TimelineRenderMode.RENDERNODE_B)
+            armed.set(true)
+            view.draw(canvas)
+            before = closed.get(10, TimeUnit.SECONDS)
+        } finally {
+            reached.countDown()
+            release.countDown()
+            executor.shutdown()
+            try {
+                closed.get(10, TimeUnit.SECONDS)
+            } finally {
+                if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
+                    executor.shutdownNow()
+                    assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS))
+                }
+            }
+        }
+        val after = measuredSnapshot(metrics, context)
+        assertWindowCounts(before, TimelineActualRenderer.CANVAS_A)
+        assertWindowCounts(after, TimelineActualRenderer.CANVAS_A)
+        assertEquals(0L, before.modeDriftCount)
+        assertEquals(0L, after.modeDriftCount)
+        assertTrue(before.localContractComplete)
+        assertTrue(after.localContractComplete)
+        assertEquals(drawnBefore + 1, view.contentDrawCountForTest)
+        assertEquals(TimelineActualRenderer.RENDERNODE_B_UNAVAILABLE, view.lastActualRendererForTest)
+    }
+
+    @Test
+    fun nestedRejectedDraw_doesNotPolluteOrReleaseOuterFrame() {
+        val metrics = TimelineMetrics(nowNanos = { 1L })
+        val context = TimelineRunContext.from("t01-nested")
+        val view = measuredView(metrics)
+        val canvas = Canvas(Bitmap.createBitmap(800, 120, Bitmap.Config.ARGB_8888))
+        assertTrue(metrics.start(context))
+        val outer = metrics.beginFrame()
+        assertNotEquals(TimelineMetrics.NO_FRAME_START, outer)
+        try {
+            view.setRenderMode(TimelineRenderMode.RENDERNODE_B)
+            view.draw(canvas)
+            // 内层拒测后仍保有外层绑定，重复 beginFrame 必须继续拒绝。
+            assertEquals(TimelineMetrics.NO_FRAME_START, metrics.beginFrame())
+        } finally {
+            metrics.endFrame(TimelineActualRenderer.CANVAS_A, outer)
+        }
+        assertTrue(metrics.stop())
+        val snapshot = measuredSnapshot(metrics, context)
+        assertWindowCounts(snapshot, TimelineActualRenderer.CANVAS_A)
+        assertEquals(0L, snapshot.modeDriftCount)
+        assertTrue(snapshot.localContractComplete)
+        assertTrue(view.contentDrawCountForTest > 0)
+    }
+
+    @Test
+    fun healthyAndFallbackWindows_haveOppositeLocalCompleteness() {
+        for (mode in listOf(TimelineRenderMode.CANVAS_A, TimelineRenderMode.RENDERNODE_B)) {
+            val metrics = TimelineMetrics(nowNanos = { 1L })
+            val context = TimelineRunContext.from("t01-control-$mode")
+            val view = measuredView(metrics)
+            assertTrue(metrics.start(context))
+            view.setRenderMode(mode)
+            view.draw(Canvas(Bitmap.createBitmap(800, 120, Bitmap.Config.ARGB_8888)))
+            assertTrue(metrics.stop())
+            val snapshot = measuredSnapshot(metrics, context)
+            val healthy = mode == TimelineRenderMode.CANVAS_A
+            assertWindowCounts(snapshot, if (healthy) TimelineActualRenderer.CANVAS_A else TimelineActualRenderer.RENDERNODE_B_UNAVAILABLE)
+            assertEquals(if (healthy) 0L else 1L, snapshot.modeDriftCount)
+            assertEquals(healthy, snapshot.localContractComplete)
+            assertFalse(snapshot.formalEvidenceComplete)
+        }
+    }
+
+    private fun measuredView(metrics: TimelineMetrics) =
+        TimelineStripView(RuntimeEnvironment.getApplication()).apply {
+            bindModel(TimelineCoordinateModel(120.0, 800f, 40f))
+            layout(0, 0, 800, 120)
+            attachMeasurement(metrics, null)
+        }
+
+    private fun measuredSnapshot(metrics: TimelineMetrics, context: TimelineRunContext): TimelineMetricSnapshot {
+        val identity = TimelineRunIdentity(
+            runContextIdentity = context,
+            expectedRepository = "YAQINHUANG/redroid_player", observedRepository = "YAQINHUANG/redroid_player",
+            expectedBranch = "codex/tl-perf-01-stage1-20260903", observedBranch = "codex/tl-perf-01-stage1-20260903",
+            expectedCompareBaseGitHead = "base", observedCompareBaseGitHead = "base",
+            expectedScopeX = "scope-x", observedScopeX = "scope-x",
+            expectedFreezeReference = "freeze", observedFreezeReference = "freeze",
+            expectedReviewGitHead = "git-a", evidenceAuditGitHead = "git-a", apkBuildGitHead = "git-a",
+            expectedSourceTreeIdentity = "tree-a", apkSourceTreeIdentity = "tree-a",
+            apkRole = TimelineApkRole.TIMELINE_QA_SEAM, deviceIdHash = "device-a", sampleIdHash = "sample-a",
+        )
+        val reconciliation = TimelineMetricRegistry.reconcile(
+            TimelineMetricRegistry.expectedRequiredTestIds().map {
+                TimelineRegistryResult(it, context, TimelineCaseVerdict.PASS)
+            },
+            context,
+        )
+        return metrics.snapshot(identity, reconciliation)
+    }
 
     @Test
     fun setSlotBitmaps_copiesCallerMapOwnership() {
@@ -43,7 +267,7 @@ class TimelineStripViewZoomHotPathTest {
             allowPinch = true
             miniMode = false
             listener = object : TimelineStripView.Listener {
-                override fun onScrubStart() {}
+                override fun captureScrubStart(visiblePosition: Double?) = TimelineStripView.ScrubPress({ true }) { true }
                 override fun onScrubMove(t: Double) {}
                 override fun onScrubEnd(t: Double) {}
                 override fun onScrubCancel() {}
@@ -226,6 +450,11 @@ class TimelineStripViewZoomHotPathTest {
                 60f,
             )
         )
+        assertTrue(MpvCommandGate.awaitIdle(3_000L))
+        shadowOf(Looper.getMainLooper()).idle()
+        host.detail.onTouchEvent(twoFingerEvent(
+            downTime, downTime + 15L, MotionEvent.ACTION_MOVE, 360f, 60f, 440f, 60f,
+        ))
         host.detail.simulatePinchVelocityForTest(4000f, downTime + 20L)
         val newBucket = planner.bucketFor(model, sourceCenterSec)
         val newCenterSec = (newBucket + 0.5) * planner.slotDurationSec(model)
@@ -247,8 +476,9 @@ class TimelineStripViewZoomHotPathTest {
             allowPinch = true
             miniMode = false
             listener = object : TimelineStripView.Listener {
-                override fun onScrubStart() {
+                override fun captureScrubStart(visiblePosition: Double?) = TimelineStripView.ScrubPress({ true }) {
                     scrubStarts++
+                    true
                 }
 
                 override fun onScrubMove(t: Double) {}

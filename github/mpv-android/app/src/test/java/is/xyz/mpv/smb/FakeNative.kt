@@ -1,5 +1,9 @@
 package `is`.xyz.mpv.smb
 
+import `is`.xyz.mpv.archive.ArchiveTargetScope
+import `is`.xyz.mpv.archive.ArchiveEntryPlan
+import `is`.xyz.mpv.archive.ArchiveInspection
+
 // 测试用 SmbNative 假实现，可配置各操作返回值
 class FakeNative(
     var addRootResult: Int = SmbErrorCode.OK,
@@ -36,11 +40,17 @@ class FakeNative(
     var archiveInspectResult: String? = null,
     var archiveExtractResult: String? = null,
     var archiveInspectCalls: MutableList<Pair<Long, String>> = mutableListOf(),
+    var archiveInspectVolumePaths: MutableList<List<String>> = mutableListOf(),
     var archiveExtractCalls: MutableList<ArchiveExtractCall> = mutableListOf(),
     var archiveProgress: Long = 0L,
     var archiveTotal: Long = 0L
 ) : SmbNative {
-    data class ArchiveExtractCall(val token: Long)
+    data class ArchiveExtractCall(
+        val inspection: ArchiveInspection,
+        val plans: List<ArchiveEntryPlan>,
+        val scope: ArchiveTargetScope,
+        val token: Long
+    )
     override fun smbAddRoot(rootId: Long, host: String, port: Int, user: String, pass: String, share: String, subpath: String): Int {
         addRootCalls.add(subpath)
         addRootHosts.add(host)
@@ -91,21 +101,19 @@ class FakeNative(
     override fun smbCancelCopy(copyToken: Long) { cancelCopyTokens.add(copyToken) }
     override fun smbGetCopyProgress(): Long = copyProgress
     override fun smbGetCopyTotal(): Long = copyTotal
-    override fun smbInspectArchive(rootId: Long, archivePath: String, password: CharArray?, token: Long): String? {
+    override fun smbInspectArchive(rootId: Long, archivePath: String, volumePaths: Array<String>, password: CharArray?, token: Long): String? {
         archiveInspectCalls.add(rootId to archivePath)
+        archiveInspectVolumePaths.add(volumePaths.toList())
         return archiveInspectResult
     }
     override fun smbExtractArchive(
-        rootId: Long,
-        archivePath: String,
-        dstDirectory: String,
-        entryIndices: IntArray,
-        outputPaths: Array<String>,
-        conflictModes: IntArray,
+        inspection: ArchiveInspection,
+        plans: List<ArchiveEntryPlan>,
+        scope: ArchiveTargetScope,
         password: CharArray?,
         token: Long
     ): String? {
-        archiveExtractCalls.add(ArchiveExtractCall(token))
+        archiveExtractCalls.add(ArchiveExtractCall(inspection, plans.toList(), scope, token))
         return archiveExtractResult
     }
     override fun smbCancelArchive(token: Long) {}

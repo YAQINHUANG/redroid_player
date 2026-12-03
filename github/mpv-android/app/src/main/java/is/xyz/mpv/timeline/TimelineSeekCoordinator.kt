@@ -5,7 +5,11 @@ import kotlin.math.abs
 sealed interface TimelineSeekAction {
     data class Fast(val timeSec: Double) : TimelineSeekAction
 
-    data class Exact(val timeSec: Double, val restorePlayback: Boolean) : TimelineSeekAction
+    data class Exact(
+        val timeSec: Double,
+        val restorePlayback: Boolean,
+        val cancelled: Boolean = false,
+    ) : TimelineSeekAction
 }
 
 class TimelineSeekCoordinator(
@@ -27,20 +31,26 @@ class TimelineSeekCoordinator(
         get() = phase != Phase.IDLE
 
     val canBegin: Boolean
-        get() = phase == Phase.IDLE
+        get() = phase != Phase.SCRUBBING && phase != Phase.AWAITING_EXACT
 
     internal val previewSuspendedForTest: Boolean
         get() = previewSuspended
 
-    fun begin(startTimeSec: Double) {
+    fun cancellationAnchor(position: Double): Double = finalTarget ?: position
+
+    fun begin(startTimeSec: Double, pressedTarget: Double? = null) {
         if (!canBegin) return
         phase = Phase.SCRUBBING
-        startTarget = startTimeSec
+        // Cancellation restores the last released target even while the player position lags.
+        startTarget = pressedTarget ?: cancellationAnchor(startTimeSec)
         pendingFastTarget = null
         finalTarget = null
-        lastFastTarget = null
-        fastInFlight = false
-        nextFastAllowedAtMs = 0L
+        // A new gesture replaces the pending exact target. Let the outstanding preview
+        // finish before sending another command so its restart keeps the same meaning.
+        if (!fastInFlight) {
+            lastFastTarget = null
+            nextFastAllowedAtMs = 0L
+        }
         previewSuspended = false
     }
 
@@ -83,7 +93,7 @@ class TimelineSeekCoordinator(
             }
             Phase.CANCELLING -> {
                 phase = Phase.AWAITING_EXACT
-                TimelineSeekAction.Exact(startTarget, restorePlayback = true)
+                TimelineSeekAction.Exact(startTarget, restorePlayback = true, cancelled = true)
             }
             Phase.AWAITING_EXACT, Phase.IDLE -> null
         }
@@ -117,6 +127,7 @@ class TimelineSeekCoordinator(
 
     fun cancel(): TimelineSeekAction? {
         if (phase != Phase.SCRUBBING) return null
+        finalTarget = startTarget
         pendingFastTarget = null
         previewSuspended = false
         return if (fastInFlight) {
@@ -124,18 +135,22 @@ class TimelineSeekCoordinator(
             null
         } else {
             phase = Phase.AWAITING_EXACT
-            TimelineSeekAction.Exact(startTarget, restorePlayback = true)
+            TimelineSeekAction.Exact(startTarget, restorePlayback = true, cancelled = true)
         }
     }
 
-    fun onExactSeekConfirmed() {
+    fun onExactSeekFinished(keepTarget: Boolean, landedPosition: Double? = null) {
         phase = Phase.IDLE
-        finalTarget = null
+        finalTarget = if (keepTarget) landedPosition ?: finalTarget else null
         pendingFastTarget = null
         lastFastTarget = null
         fastInFlight = false
         nextFastAllowedAtMs = 0L
         previewSuspended = false
+    }
+
+    fun onPlaybackPositionObserved() {
+        if (phase == Phase.IDLE) finalTarget = null
     }
 
     fun suspendPreview() {
@@ -150,11 +165,11 @@ class TimelineSeekCoordinator(
      * 双指接管时无条件结束 Scrub；不能走 cancel，因为 cancel 会生成恢复 seek。
      */
     fun abortForDensityGesture() {
+        finalTarget = null
         if (phase == Phase.IDLE) return
         phase = Phase.IDLE
         startTarget = 0.0
         pendingFastTarget = null
-        finalTarget = null
         lastFastTarget = null
         fastInFlight = false
         nextFastAllowedAtMs = 0L

@@ -1,5 +1,8 @@
 package `is`.xyz.mpv.archive
 
+import `is`.xyz.mpv.smb.SmbFileIdentity
+import `is`.xyz.mpv.smb.SmbTimestamp
+import `is`.xyz.mpv.smb.SmbWireFileType
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -11,10 +14,15 @@ class ArchivePreflightControllerTest {
         canonicalArchivePath = "/Movies/movie.zip",
         volumePaths = listOf("/Movies/movie.zip"),
         entries = listOf(
-            ArchiveEntryInfo(0, "/Movies/movie.mkv", false, 2L, 2L, encrypted = false)
+            ArchiveEntryInfo(0, "/Movies/movie.mkv", false, 2L, 2L, encrypted = false, rawPath = "movie.mkv")
         ),
         packedBytes = 2L,
-        totalUnpackedBytes = 2L
+        totalUnpackedBytes = 2L,
+        volumeSnapshots = listOf(ArchiveVolumeSnapshot(
+            "/Movies/movie.zip", SmbWireFileType.REGULAR_FILE, 2L,
+            SmbFileIdentity(true, "0000000000000001"), "b".repeat(64),
+            SmbTimestamp(false, 0L), SmbTimestamp(false, 0L)
+        ))
     )
 
     @Test
@@ -39,6 +47,19 @@ class ArchivePreflightControllerTest {
         assertEquals(2, calls)
         assertEquals(null, controller.failureCode)
         secret.close()
+    }
+
+    @Test
+    fun `successful password probe must match the inspected snapshot`() = runBlocking {
+        val controller = ArchivePreflightController { ArchiveContractResult.Success(inspection) }
+        assertEquals(ArchivePreflightState.CONFIRMABLE, controller.begin())
+        ArchivePasswordSecret(charArrayOf('x')).use { secret ->
+            assertEquals(ArchivePreflightState.FAILED, controller.verifyContentPassword(secret) { expected, _ ->
+                ArchiveContractResult.Success(expected.copy(packedBytes = expected.packedBytes + 1))
+            })
+        }
+        assertEquals(ArchiveErrorCode.INVALID_REQUEST, controller.failureCode)
+        assertTrue(!controller.submit())
     }
 
     @Test

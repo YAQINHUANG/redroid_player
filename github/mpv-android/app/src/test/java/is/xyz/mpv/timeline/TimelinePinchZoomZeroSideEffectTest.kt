@@ -30,6 +30,11 @@ class TimelinePinchZoomZeroSideEffectTest {
         TimelineController.useMainSeekFill = true
     }
 
+    private fun awaitDensityAcknowledgement() {
+        assertTrue(MpvCommandGate.awaitIdle(3_000L))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
     @Test
     fun pinchBegin_abandonsPausedFillWithoutRestoreSeek() {
         val seeks = mutableListOf<Double>()
@@ -93,6 +98,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         val hudBaseline = host.hudCount
 
         controller.beginDensityGestureForTest()
+        awaitDensityAcknowledgement()
         assertTrue(host.isPaused())
         assertEquals(TimelineInteractionPhase.PinchZooming, controller.interactionPhaseForTest())
         // 手势中禁止补图/seek；禁止 HUD / 条带重绑
@@ -105,7 +111,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertEquals(hudBaseline, host.hudCount)
 
         controller.endDensityGestureForTest()
-        shadowOf(Looper.getMainLooper()).idle()
+        repeat(2) { awaitDensityAcknowledgement() }
 
         assertFalse("松手应恢复原播放", host.isPaused())
         // §3.0 ④：恢复播放后禁止 fill seek/grab（canFillThumbnails 统一门禁归 Task D）
@@ -123,6 +129,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         controller.beginDensityGestureForTest()
         controller.beginDensityGestureForTest()
         controller.endDensityGestureForTest()
+        awaitDensityAcknowledgement()
 
         val markers = ShadowLog.getLogsForTag("TimelinePerf")
             .map { it.msg }
@@ -160,13 +167,14 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertTrue(host.isPaused())
 
         controller.beginDensityGestureForTest()
+        awaitDensityAcknowledgement()
         assertTrue(host.isPaused())
         assertFalse("双指起手后不得残留 Scrub 状态", controller.isScrubbingForTest)
         assertEquals(TimelineInteractionPhase.PinchZooming, controller.interactionPhaseForTest())
         assertEquals("从 Scrub 切换到双指不得补发 seek", 0, seeks.size)
 
         controller.endDensityGestureForTest()
-        shadowOf(Looper.getMainLooper()).idle()
+        repeat(2) { awaitDensityAcknowledgement() }
 
         assertFalse("结束双指后应恢复进入组合手势前的播放态", host.isPaused())
         assertFalse(controller.isScrubbingForTest)
@@ -221,7 +229,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertEquals(0, source.grabCount)
 
         controller.endDensityGestureForTest()
-        shadowOf(Looper.getMainLooper()).idle()
+        repeat(2) { awaitDensityAcknowledgement() }
         assertTrue(host.isPaused())
         // §3.0：仍暂停可补图；手势期计数已钉死为 0
         TimelineController.setOperatingFlag(false)
@@ -265,6 +273,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         val miniModelBefore = host.mini.model
 
         host.detail.listener?.onDensityGestureStart()
+        awaitDensityAcknowledgement()
         assertTrue(host.isPaused())
         assertEquals(TimelineInteractionPhase.PinchZooming, controller.interactionPhaseForTest())
         host.detail.simulatePinchVelocityForTest(600f, 0L)
@@ -280,7 +289,7 @@ class TimelinePinchZoomZeroSideEffectTest {
         assertEquals("手势期不得 cache refresh", slotBaseline, controller.slotRefreshCountForTest)
 
         host.detail.listener?.onDensityGestureEnd()
-        shadowOf(Looper.getMainLooper()).idle()
+        awaitDensityAcknowledgement()
 
         assertFalse("§3.0 ② 松手恢复原播放", host.isPaused())
         assertEquals("§3.0 ④ 恢复播放后禁止 fill seek", 0, seeks.size)

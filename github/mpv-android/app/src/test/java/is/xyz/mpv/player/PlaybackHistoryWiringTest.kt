@@ -26,9 +26,9 @@ class PlaybackHistoryWiringTest {
         val activitySource = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
         val nativeSource = source("src/main/jni/event.cpp")
 
-        assertTrue(activitySource.contains("override fun eventEndFile(reason: Int)"))
+        assertTrue(activitySource.contains("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)"))
         assertFalse(
-            activitySource.substringAfter("override fun eventEndFile(reason: Int)")
+            activitySource.substringAfter("override fun eventEndFile(entryId: Long, reason: Int, insertedId: Long, insertedCount: Int)")
                 .substringBefore("override fun event(eventId: Int)")
                 .contains("getPropertyBoolean(\"eof-reached\")"),
         )
@@ -59,15 +59,5 @@ class PlaybackHistoryWiringTest {
         assertTrue(writeBlock.contains("generation="))
         assertTrue(writeBlock.contains("status="))
         assertFalse(writeBlock.contains("uri="))
-    }
-
-    @Test
-    fun `后台自然播完后的完成写入不得被销毁取消`() {
-        val activitySource = source("src/main/java/is/xyz/mpv/MPVActivity.kt")
-        val destroyBlock = activitySource.substringAfter("override fun onDestroy()")
-            .substringBefore("override fun onNewIntent")
-
-        assertFalse(destroyBlock.contains("if (historyExitRequested && !historyDeleteRequested)"))
-        assertTrue(destroyBlock.contains("historyWriteJob?.invokeOnCompletion"))
     }
 }

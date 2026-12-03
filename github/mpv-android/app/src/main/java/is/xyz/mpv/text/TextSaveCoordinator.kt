@@ -74,7 +74,8 @@ class TextSaveCoordinator(private val gateway: TextSaveGateway) {
         if (session.saving) return TextSaveOutcome.Busy
         if (!session.dirty || session.decoded?.editable != true) return TextSaveOutcome.NotEditable
         val decoded = session.decoded ?: return TextSaveOutcome.Failed(SmbErrorCode.PROTOCOL)
-        val expected = session.baselineVersion ?: return TextSaveOutcome.Failed(SmbErrorCode.REMOTE_CHANGED)
+        val expected = forceVersion ?: session.baselineVersion
+            ?: return TextSaveOutcome.Failed(SmbErrorCode.REMOTE_CHANGED)
         val bytes = TextCodec.encode(decoded, session.text)
             ?: return TextSaveOutcome.Failed(SmbErrorCode.UNSUPPORTED_ENCODING)
         if (!session.beginSave()) return TextSaveOutcome.Busy
@@ -84,7 +85,7 @@ class TextSaveCoordinator(private val gateway: TextSaveGateway) {
                     session.path,
                     bytes,
                     expected,
-                    forceVersion,
+                    null,
                     session.parentDirectoryIndex,
                     session.parentStorageIdentity
                 )

@@ -5,6 +5,7 @@
 #include <climits>
 #include <fcntl.h>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <map>
 #include <string>
@@ -20,9 +21,17 @@ class RealTempVolumeOps : public archive::ArchiveRemoteFileOps {
 public:
     RealTempVolumeOps() : root_(), race_destination(), inject_race(false), next_handle_(1),
             handles_(), unlink_handle_count(0) {
-        char pattern[] = "/tmp/v19-volume-XXXXXX";
-        char* directory = mkdtemp(pattern);
-        assert(directory != nullptr);
+        const char* temp_root = std::getenv("TMPDIR");
+        struct stat temp_stat;
+        if (!temp_root || temp_root[0] != '/' || ::stat(temp_root, &temp_stat) != 0 || !S_ISDIR(temp_stat.st_mode)) {
+            std::fprintf(stderr, "Invalid or missing TMPDIR\n");
+            std::exit(EXIT_FAILURE);
+        }
+        const std::string pattern = std::string(temp_root) + "/v19-volume-XXXXXX";
+        std::vector<char> storage(pattern.begin(), pattern.end());
+        storage.push_back('\0');
+        char* directory = mkdtemp(storage.data());
+        if (!directory) { std::perror("mkdtemp"); std::exit(EXIT_FAILURE); }
         root_ = directory;
         make_directory("out");
     }

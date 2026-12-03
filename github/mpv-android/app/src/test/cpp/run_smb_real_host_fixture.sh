@@ -3,24 +3,94 @@ set -euo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 app_root=$(cd "$script_dir/../../.." && pwd)
-work=$(mktemp -d /tmp/v19-smb-real-host.XXXXXX)
+native_prefix="$app_root/../buildscripts/prefix/x86_64"
+if [[ ! -f "$native_prefix/manifest.json" ]]; then
+    echo 'Run scripts/fetch-native-deps.sh before running the Samba fixture.' >&2
+    exit 2
+fi
+libsmb2_commit=$(python3 - "$native_prefix/manifest.json" <<'PY'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    commit = json.load(file)["sources"]["libsmb2"]["commit"]
+if not re.fullmatch(r"[a-fA-F0-9]{40}", commit):
+    sys.exit("The native dependency manifest must pin the libsmb2 commit.")
+print(commit.lower())
+PY
+)
+evidence=$(mktemp -d "${TMPDIR:-/tmp}/redroid-smb-fixture-log.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/redroid-smb-fixture.XXXXXX")
 smb_root="$work/share"
 smb_conf="$work/smb.conf"
-smb_log="$work/smbd.log"
+smb_log="$evidence/smbd.log"
 smb_pid=""
+smb_start=""
+logger_pid=""
+exec {runner_stdout}>&1 {runner_stderr}>&2
+
+owned_smbd_alive() {
+    [[ -n "$smb_pid" && -n "$smb_start" && -r "/proc/$smb_pid/stat" ]] || return 1
+    [[ $(awk '{print $22}' "/proc/$smb_pid/stat") == "$smb_start" ]] || return 1
+    [[ $(awk '{print $3}' "/proc/$smb_pid/stat") != "Z" ]]
+}
 
 cleanup() {
-    if [[ -n "$smb_pid" ]] && kill -0 "$smb_pid" 2>/dev/null; then
+    local first_status=$?
+    trap - EXIT
+    set +e
+    if owned_smbd_alive; then
         kill "$smb_pid" 2>/dev/null || true
-        for _ in $(seq 1 20); do
-            kill -0 "$smb_pid" 2>/dev/null || break
+        for _ in {1..20}; do
+            owned_smbd_alive || break
             sleep 0.05
         done
     fi
-    rm -rf -- "$work"
+    if owned_smbd_alive; then
+        printf 'SMB_FIXTURE_OWNED_PROCESS_RESIDUAL=%s\n' "$smb_pid" >&2
+        if [[ "$first_status" -eq 0 ]]; then first_status=1; fi
+    else
+        if [[ -n "$smb_pid" ]]; then wait "$smb_pid" 2>/dev/null || true; fi
+    fi
+    # 先关闭日志管道的全部写端，再等待本次日志进程，避免等待自身持有的管道。
+    exec 1>&"$runner_stdout" 2>&"$runner_stderr"
+    exec {runner_stdout}>&- {runner_stderr}>&-
+    local logger_status=0
+    if [[ -n "$logger_pid" ]]; then
+        wait "$logger_pid"
+        logger_status=$?
+    fi
+    if [[ "$logger_status" -ne 0 ]]; then
+        printf 'SMB_FIXTURE_LOGGER_FAILED=%s\n' "$logger_status" >&2
+        if [[ "$first_status" -eq 0 ]]; then first_status=$logger_status; fi
+    fi
+    if [[ "$first_status" -eq 0 ]] && ! rm -rf -- "$work"; then first_status=1; fi
+    if [[ -e "$work" ]]; then printf 'SMB_FIXTURE_RESIDUAL=%s\n' "$work" >&2; fi
+    if ! printf 'status=%s\nlogger_status=%s\nwork=%s\nevidence=%s\n' "$first_status" "$logger_status" "$work" "$evidence" > "$evidence/result.txt"; then
+        if [[ "$first_status" -eq 0 ]]; then first_status=1; fi
+    fi
+    exit "$first_status"
 }
 trap cleanup EXIT
 
+exec > >(tee "$evidence/runner.log") 2>&1
+logger_pid=$!
+printf 'SMB_FIXTURE_EVIDENCE=%s\n' "$evidence"
+
+# The Android archive uses bionic's addrinfo ABI. Build the pinned source in the
+# fixture directory for glibc without relying on a sibling checkout.
+libsmb2_source="$work/libsmb2-source"
+git init --quiet "$libsmb2_source"
+git -C "$libsmb2_source" fetch --quiet --depth=1 https://github.com/sahlberg/libsmb2.git "$libsmb2_commit"
+test "$(git -C "$libsmb2_source" rev-parse FETCH_HEAD)" = "$libsmb2_commit"
+git -C "$libsmb2_source" checkout --quiet --detach FETCH_HEAD
+printf 'SMB_FIXTURE_LIBSMB2_COMMIT=%s\n' "$libsmb2_commit"
+
+mkdir -p "$work/temp"
+export TMPDIR="$work/temp"
+export TMP="$TMPDIR"
+export TEMP="$TMPDIR"
 mkdir -p "$smb_root/media/empty-dir" "$smb_root/media/nonempty-dir"
 printf 'fixture-content\n' > "$smb_root/media/file.txt"
 printf 'child-content\n' > "$smb_root/media/nonempty-dir/child.txt"
@@ -33,6 +103,8 @@ cat > "$smb_conf" <<EOF
     map to guest = Bad User
     guest account = $(id -un)
     smb ports = 1445
+    interfaces = 127.0.0.1
+    bind interfaces only = yes
     disable netbios = yes
     server min protocol = SMB2
     log level = 0
@@ -58,11 +130,18 @@ EOF
 
 mkdir -p "$work/pid" "$work/private" "$work/state" "$work/cache" "$work/lock" "$work/ncalrpc"
 testparm -s "$smb_conf" >/dev/null
+command -v ss >/dev/null
+if ss -H -ltn 'sport = :1445' | grep -q .; then
+    echo 'SMB_FIXTURE_FAIL port 1445 already has a listener' >&2
+    exit 1
+fi
 setsid --wait smbd -F --no-process-group --debug-stdout -s "$smb_conf" >"$smb_log" 2>&1 &
 smb_pid=$!
+smb_start=$(awk '{print $22}' "/proc/$smb_pid/stat")
 
 ready=0
 for _ in $(seq 1 50); do
+    if ! owned_smbd_alive; then break; fi
     if smbclient "//127.0.0.1/fixture" -p 1445 -N -c 'ls' >/dev/null 2>&1; then
         ready=1
         break
@@ -79,9 +158,6 @@ mkdir -p "$work/jni" "$work/host_include" "$work/bin"
 cp -a "$app_root/src/main/jni/." "$work/jni/"
 cp -a "$script_dir/host_include/." "$work/host_include/"
 
-# Android 版 libsmb2 使用 bionic 的 addrinfo ABI，不能直接链接到 glibc Host
-# 测试进程；使用仓库源码在临时目录构建 Host 版，保持被测 Native 代码不变。
-libsmb2_source="$app_root/../../libsmb2"
 libsmb2_build="$work/libsmb2-build"
 cmake -S "$libsmb2_source" -B "$libsmb2_build" \
     -DBUILD_SHARED_LIBS=OFF \
@@ -98,8 +174,7 @@ cxxflags=(
     -fsanitize=address,undefined -fno-omit-frame-pointer
     -ffunction-sections -fdata-sections
     -DNASPLAYER_HOST_TEST=1
-    -I"$work/host_include" -I"$work/jni" -I"$work/jni/smb2/include"
-    -I"$app_root/../../libmpv/include"
+    -I"$native_prefix/include" -I"$work/host_include" -I"$work/jni" -I"$work/jni/smb2/include"
 )
 
 g++ "${cxxflags[@]}" \

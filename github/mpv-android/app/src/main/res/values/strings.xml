@@ -38,6 +38,10 @@
 
     <!-- Less simple strings -->
     <string name="title_speed_dialog">播放速度</string>
+    <string name="playback_open_failed">无法打开媒体文件</string>
+    <string name="playback_append_failed">无法将媒体文件添加到播放列表</string>
+    <string name="playback_interrupted_error">播放因媒体错误而停止</string>
+    <string name="playback_resume_unavailable">暂时无法恢复播放，请重试</string>
     <string name="error_no_file">没有指定文件，正在退出</string>
     <string name="notice_file_appended">文件已附加到播放列表</string>
     <string name="notice_file_play">正在开始播放文件</string>
@@ -125,6 +129,7 @@
     <string name="timeline_close">关闭</string>
     <string name="timeline_hud_placeholder">0:00 / 0:00</string>
     <string name="timeline_unavailable">时间线已关闭</string>
+    <string name="timeline_seek_unconfirmed">无法确认本次定位已完成</string>
     <string name="timeline_seek_failed">定位失败，可重试或使用进度条</string>
     <string name="audio_decoded_pcm">解码 (PCM)</string>
     <string name="audio_bitstream_v2">比特流 (SPDIF/HDMI) — V2 后续</string>
@@ -212,6 +217,8 @@
     <string name="text_editor_mixed_line_endings">混合换行，仅允许只读查看</string>
     <string name="text_editor_saved">已保存</string>
     <string name="text_editor_save_failed">保存失败：%1$s</string>
+    <string name="text_editor_save_needs_verification_title">保存状态需核实</string>
+    <string name="text_editor_save_needs_verification">无法确认保存成功（%1$s）。重试前请核实这些位置的状态：\n%2$s</string>
     <string name="text_editor_load_failed">打开失败：%1$s</string>
     <string name="text_editor_unsaved">存在未保存修改。</string>
     <string name="text_editor_discard">放弃修改</string>

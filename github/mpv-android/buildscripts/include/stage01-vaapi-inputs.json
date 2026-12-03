@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "libpciaccess": {
+    "version": "0.19",
+    "url": "https://deb.debian.org/debian/pool/main/libp/libpciaccess/libpciaccess_0.19.orig.tar.xz",
+    "sha256": "3c55aa86c82e54a4e3109786f0463530d53b36b6d1cfd14616454f985dd2aa43"
+  },
+  "libdrm": {
+    "version": "2.4.130",
+    "tag": "libdrm-2.4.130",
+    "tagObject": "6377e19908e700b85b6be73b86ef6709e1935245",
+    "commit": "523534ee018b01fb93a62d88afca1a41a732c929",
+    "url": "https://codeload.github.com/chromium-full-mirror/chromiumos_third_party_libdrm/tar.gz/523534ee018b01fb93a62d88afca1a41a732c929",
+    "sha256": "1238dee15c658625affd265d909316b66856c16cc23aae58035fa35a43ad64ff"
+  },
+  "libva": {
+    "version": "2.22.0",
+    "tag": "2.22.0",
+    "tagObject": "ba96b8234825dbf6c193a721749d5c060e1d54a0",
+    "commit": "217da1c28336d6a7e9c0c4cb8f1c303968a675f1",
+    "url": "https://codeload.github.com/intel/libva/tar.gz/217da1c28336d6a7e9c0c4cb8f1c303968a675f1",
+    "sha256": "38dae0c896b3c8561962a13e54fcc04f828efa08ee356cc0c1239122cd3005fb"
+  },
+  "libigdgmm.so": {
+    "commit": "6248d6a71db7222d1b1c4545b90e3850dffca55f",
+    "url": "https://raw.githubusercontent.com/remote-android/device_redroid-prebuilts/6248d6a71db7222d1b1c4545b90e3850dffca55f/prebuilts/x86_64/lib/libigdgmm.so",
+    "sha256": "1930848496a15a792342de879c60858009e8565714f0b5eabbe47734ff4ee277"
+  },
+  "iHD_drv_video.so": {
+    "commit": "6248d6a71db7222d1b1c4545b90e3850dffca55f",
+    "url": "https://raw.githubusercontent.com/remote-android/device_redroid-prebuilts/6248d6a71db7222d1b1c4545b90e3850dffca55f/prebuilts/x86_64/lib/dri/iHD_drv_video.so",
+    "sha256": "0ee89449958aed2a679857eb575bf867560afb0b5343e22369c6ba4d819bf362"
+  }
+}

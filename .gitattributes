@@ -1,0 +1,51 @@
+/github/mpv-android/app/src/test/cpp/run_archive_host_tests.sh text eol=lf
+/github/mpv-android/app/src/test/cpp/run_smb_real_host_fixture.sh text eol=lf
+
+# 历史证据和冻结输入保留原始字节，避免换行转换破坏已记录的摘要。
+/docs/provenance/delivery-*/** -text -whitespace
+/tmp/data/** -text -whitespace
+/build_assets/mpv_seek_completion/** -text
+# 补丁上下文行的空格属于格式语法；本次新增说明仍使用正常空白检查。
+/build_assets/mpv_seek_completion/seek-completion-v1.patch -whitespace
+/docs/provenance/delivery-20261024/workspace-checkpoint/*.md text eol=lf !whitespace
+/docs/provenance/delivery-20261025/zcode-remediation-local/*.md text eol=lf !whitespace
+# 本次构建入口保留已审字节，同时执行正常源码空白检查。
+/tmp/data/delivery-20261025/android-native-rebind/package_android_source_v1.ps1 -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind/prepare_android_native_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind/launch_android_native_v1.py -text !whitespace
+# 新执行范围的构建与验证源码同样保留字节并执行空白检查。
+/tmp/data/delivery-20261025/android-native-rebind-02/package_android_source_v1.ps1 -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-02/prepare_android_native_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-02/launch_android_native_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-02/cache-preparation-01/prepare_owned_cache_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-02/cache-preparation-01/resolve_runtime_artifacts_v1.gradle -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-02/tests/*.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-02/tests/*.ps1 -text !whitespace
+# 后续活动源码恢复空白检查，历史原件仍按上方规则保留字节。
+/tmp/data/delivery-20261025/android-native-rebind-02/cache-preparation-02/prepare_owned_cache_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-02/cache-preparation-02/resolve_runtime_artifacts_v1.gradle -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-02/dependency-supplement-diagnosis-01/supplement_controls_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/package_android_source_v1.ps1 -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/prepare_android_native_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/launch_android_native_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/cache-preparation-01/prepare_owned_cache_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/cache-preparation-01/resolve_build_dependencies_v1.gradle -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/tests/*.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/tests/*.ps1 -text !whitespace
+/tmp/data/delivery-20261025/core-s1-resume/*.c -text !whitespace
+/tmp/data/delivery-20261025/core-s1-resume/*.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/cache-acquire-01/prepare_owned_cache_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/cache-acquire-01/resolve_build_dependencies_v1.gradle -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/network-acquisition-design-01/tests/*.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/cache-acquire-02/prepare_owned_cache_v1.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/cache-acquire-02/resolve_build_dependencies_v1.gradle -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/network-acquisition-design-01/resolution-policy-diagnosis-01/*.py -text !whitespace
+/tmp/data/delivery-20261025/android-native-rebind-03/network-acquisition-design-01/resolution-policy-diagnosis-01/*.gradle -text !whitespace
+
+# 历史来源证据及正式 Core 测试源保留原字节，不改变已记录的输入身份。
+/docs/provenance/timeline-v2-stage0c/runs/** -text -whitespace
+/docs/provenance/timeline-v2-stage0c/stage0c_*.py -text !whitespace
+/github/mpv-android/app/src/test/cpp/mpv_seek_completion_core_test.c -text !whitespace
+
+# 此冻结输入使用 CRLF；保留原字节并继续检查真实尾随空格和文件末尾空行。
+/tmp/data/delivery-20261025/android-native-rebind-03/cache-preparation-01/resolve_build_dependencies_v1.gradle -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

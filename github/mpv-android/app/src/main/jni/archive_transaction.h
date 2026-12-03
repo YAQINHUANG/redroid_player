@@ -2,7 +2,11 @@
 #define ARCHIVE_TRANSACTION_H
 
 #include "archive_smb_io.h"
+#include "archive_extract.h"
+#include "smb_directory_handle_guard.h"
 
+#include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -59,8 +63,9 @@ private:
         STATE_ABORTED,
     };
 
-    ArchiveTransactionResult cleanup_temp(int result_code, bool close_destination_handle = true);
-    ArchiveTransactionResult fail_after_backup(int result_code, bool backup_created);
+    ArchiveTransactionResult cleanup_temp(
+        int result_code, bool close_destination_handle = true, bool temp_may_be_published = false);
+    ArchiveTransactionResult fail_after_backup(ArchiveRemoteStatus publication, bool backup_created);
     static bool is_safe_token(const std::string& token);
     static std::string hidden_sibling_path(
             const std::string& destination_path,
@@ -89,14 +94,24 @@ private:
 /* 只跟踪本任务成功 mkdir 的目录；清理只调用 rmdir，绝不递归删除。 */
 class ArchiveTaskDirectoryTracker {
 public:
-    explicit ArchiveTaskDirectoryTracker(ArchiveRemoteFileOps& ops);
+    ArchiveTaskDirectoryTracker(ArchiveRemoteFileOps& ops,
+            const ArchivePathSnapshot& root, const std::vector<ArchivePathSnapshot>& parents);
 
+    ArchiveRemoteStatus validate_before_write();
     ArchiveRemoteStatus ensure_directory(const std::string& path);
     ArchiveTransactionResult cleanup_empty_created_directories();
 
 private:
+    struct DirectoryBinding {
+        std::shared_ptr<SmbDirectoryHandleGuard> guard;
+        ArchiveRemoteHandle handle;
+    };
     ArchiveRemoteFileOps& ops_;
+    std::map<std::string, ArchivePathSnapshot> expectations_;
+    std::map<std::string, DirectoryBinding> guards_;
+    std::map<std::string, ArchiveRemoteStat> created_identities_;
     std::vector<std::string> created_directories_;
+    ArchiveRemoteStatus hold_directory(const std::string& path, const ArchiveRemoteStat& expected);
 };
 
 }  // namespace archive

@@ -8,13 +8,34 @@ if [[ "${1:-}" == "--filter" ]]; then
     filter="${2:-}"
 fi
 
-work=$(mktemp -d /tmp/v19-archive-host.XXXXXX)
+work=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/redroid-archive-host.XXXXXX")
 cleanup() {
-    rm -rf -- "$work"
+    local first_status=$?
+    trap - EXIT
+    if [[ "$first_status" -ne 0 || "$filter" == "archive_inspect" || "$filter" == "archive_qa_seam" ]]; then
+        printf 'HOST_EVIDENCE work=%s exit=%s\n' "$work" "$first_status"
+        exit "$first_status"
+    fi
+    if ! rm -rf -- "$work"; then
+        if [[ "$first_status" -eq 0 ]]; then first_status=1; fi
+    fi
+    exit "$first_status"
 }
 trap cleanup EXIT
+printf 'HOST_WORK %s\n' "$work"
 
-mkdir -p "$work/jni" "$work/tests" "$work/bin"
+if [[ -n "${NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT+x}" ]]; then
+    if [[ "$NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT" != /* || ! -d "$NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT" ]]; then
+        printf 'FORMAT_MATRIX status=FAIL reason=INVALID_INPUT_ROOT\n' >&2
+        exit 2
+    fi
+    export NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT
+fi
+
+mkdir -p "$work/jni" "$work/tests" "$work/bin" "$work/temp"
+export TMPDIR="$work/temp"
+export TMP="$TMPDIR"
+export TEMP="$TMPDIR"
 cp -a "$app_root/src/main/jni/." "$work/jni/"
 cp -a "$script_dir/." "$work/tests/"
 cp -a "$script_dir/host_include" "$work/host_include"
@@ -24,8 +45,8 @@ cxxflags=(
     -fsanitize=address,undefined -fno-omit-frame-pointer
     -ffunction-sections -fdata-sections
     -DNASPLAYER_HOST_TEST=1
+    -I"$app_root/../buildscripts/prefix/x86_64/include"
     -I"$work/host_include" -I"$work/jni" -I"$work/jni/smb2/include"
-    -I"$app_root/../../libmpv/include"
 )
 
 run_test() {
@@ -35,7 +56,43 @@ run_test() {
         return
     fi
     g++ "${cxxflags[@]}" "$@" -o "$work/bin/$name"
-    ASAN_OPTIONS=detect_leaks=1 "$work/bin/$name"
+    set +e
+    ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 "$work/bin/$name" 2>&1 | tee "$work/$name.log"
+    local statuses=("${PIPESTATUS[@]}")
+    set -e
+    if [[ "${statuses[0]}" -ne 0 || "${statuses[1]}" -ne 0 ]]; then
+        if [[ "$name" == "archive_inspect" ]]; then
+            for id in A-H01 A-C01 A-C02 A-C04 A-C05 A-V01 A-V02 A-C03 A-C06 A-S01 A-S02; do
+                if ! grep -Eq "EXTRACTION_CASE id=$id status=(PASS|FAIL|NOT_RUN)$" "$work/$name.log"; then
+                    if grep -Fq "EXTRACTION_CASE id=$id status=START" "$work/$name.log"; then
+                        printf 'EXTRACTION_SUPPLEMENT id=%s status=FAIL_UNTERMINATED\n' "$id"
+                    else
+                        printf 'EXTRACTION_SUPPLEMENT id=%s status=NOT_RUN\n' "$id"
+                    fi
+                fi
+            done
+            if [[ -n "${NASPLAYER_ARCHIVE_FORMAT_PROJECT_ROOT+x}" ]]; then
+                for fixture in F-Z01 F-Z02 F-R01 F-R02 rar5-stored-control; do
+                    kinds=(positive)
+                    if [[ "$fixture" == F-Z0* ]]; then kinds+=(missing-password wrong-password); fi
+                    if [[ "$fixture" != F-Z01 ]]; then kinds+=(missing-volume damaged-volume); fi
+                    kinds+=(cancel conflict foreign)
+                    for kind in "${kinds[@]}"; do
+                        id="$fixture/$kind"
+                        if ! grep -Eq "FORMAT_CASE id=$id status=(PASS|FAIL|NOT_RUN)$" "$work/$name.log"; then
+                            if grep -Fq "FORMAT_CASE id=$id status=START" "$work/$name.log"; then
+                                printf 'FORMAT_SUPPLEMENT id=%s status=FAIL_UNTERMINATED\n' "$id"
+                            else
+                                printf 'FORMAT_SUPPLEMENT id=%s status=NOT_RUN\n' "$id"
+                            fi
+                        fi
+                    done
+                done
+            fi
+        fi
+        if [[ "${statuses[0]}" -ne 0 ]]; then return "${statuses[0]}"; fi
+        return "${statuses[1]}"
+    fi
     printf 'HOST_PASS %s\n' "$name"
 }
 
@@ -44,6 +101,7 @@ run_test archive_smb_io \
 run_test archive_transaction \
     "$work/tests/archive_transaction_test.cpp" \
     "$work/jni/archive_transaction.cpp" "$work/jni/archive_sha256.cpp" \
+    "$work/jni/smb_directory_handle_guard.cpp" \
     "$work/jni/archive_smb_io.cpp"
 run_test archive_volume_transaction \
     "$work/tests/archive_volume_transaction_test.cpp" \
@@ -82,6 +140,14 @@ run_test thumbnail_headless_native_cancel \
 run_test archive_recovery_marker \
     "$work/tests/archive_recovery_marker_test.cpp" \
     "$work/jni/archive_recovery_marker.cpp" "$work/jni/archive_sha256.cpp"
+if [[ -z "$filter" || "$filter" == "archive_qa_seam" ]]; then
+    mkdir -p "$work/qa"
+    cp -a "$app_root/src/qa/jni/." "$work/qa/"
+    run_test archive_qa_seam -DNASPLAYER_TEST_SEAMS=1 -I"$work/qa" \
+        "$work/tests/archive_qa_seam_host_test.cpp" "$work/qa/qa_seam.cpp" \
+        "$work/jni/archive_recovery_marker.cpp" "$work/jni/archive_sha256.cpp" \
+        "$work/jni/smb_directory_handle_guard.cpp"
+fi
 run_test smb_error_mapping \
     "$work/tests/smb_error_mapping_test.cpp" "$work/jni/smb_error_mapping.cpp"
 run_test smb_text_codec \
@@ -89,6 +155,7 @@ run_test smb_text_codec \
 run_test smb_text_file \
     "$work/tests/smb_text_file_test.cpp" "$work/jni/smb_text_file.cpp" \
     "$work/jni/archive_transaction.cpp" "$work/jni/archive_sha256.cpp" \
+    "$work/jni/smb_directory_handle_guard.cpp" \
     "$work/jni/archive_smb_io.cpp"
 
 if [[ -z "$filter" || "archive_compress" == *"$filter"* || "archive_inspect" == *"$filter"* ]]; then
@@ -104,7 +171,7 @@ if [[ -z "$filter" || "archive_compress" == *"$filter"* || "archive_inspect" == 
     )
     windows_sources=(
         FileDir.cpp FileFind.cpp FileIO.cpp FileName.cpp PropVariant.cpp
-        PropVariantConv.cpp PropVariantUtils.cpp System.cpp TimeUtils.cpp
+        PropVariantConv.cpp PropVariantUtils.cpp Synchronization.cpp System.cpp TimeUtils.cpp
     )
     for source_name in "${common_sources[@]}"; do
         source="$sevenzip_root/CPP/Common/$source_name"
@@ -132,6 +199,7 @@ if [[ -z "$filter" || "archive_compress" == *"$filter"* || "archive_inspect" == 
         find "$sevenzip_root/CPP/7zip/Common" "$sevenzip_root/CPP/7zip/Compress" \
             "$sevenzip_root/CPP/7zip/Crypto" "$sevenzip_root/CPP/7zip/Archive/Common" \
             "$sevenzip_root/CPP/7zip/Archive/7z" "$sevenzip_root/CPP/7zip/Archive/Zip" \
+            "$sevenzip_root/CPP/7zip/Archive/Rar" \
             -maxdepth 1 -type f -name '*.cpp' \
             ! -name 'DllExports.cpp' ! -name 'DllExportsCompress.cpp' \
             ! -name 'DllExports2Compress.cpp' ! -name 'Out.cpp' ! -name 'Update.cpp' \
@@ -142,33 +210,23 @@ if [[ -z "$filter" || "archive_compress" == *"$filter"* || "archive_inspect" == 
         relative="${source#$sevenzip_root/}"
         object="$sevenzip_objects/${relative%.*}.o"
         mkdir -p "$(dirname "$object")"
-        gcc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200112L -D_FILE_OFFSET_BITS=64 \
+        gcc -std=c99 -Wall -Wextra -Werror -DZ7_ST -D_POSIX_C_SOURCE=200112L -D_FILE_OFFSET_BITS=64 \
             -D_LARGEFILE_SOURCE -I"$sevenzip_root" -pthread -c "$source" -o "$object"
     done < <(find "$sevenzip_root/C" -maxdepth 1 -type f -name '*.c' -print0)
     mapfile -d '' sevenzip_object_files < <(find "$sevenzip_objects" -type f -name '*.o' -print0)
     ar rcs "$work/libsevenzip-host.a" "${sevenzip_object_files[@]}"
-    archive_exports_object="$sevenzip_objects/CPP/7zip/Archive/ArchiveExports.o"
-    sevenzip_register_object="$sevenzip_objects/CPP/7zip/Archive/7z/7zRegister.o"
-    zip_register_object="$sevenzip_objects/CPP/7zip/Archive/Zip/ZipRegister.o"
-    copy_register_object="$sevenzip_objects/CPP/7zip/Compress/CopyRegister.o"
-    lzma_register_object="$sevenzip_objects/CPP/7zip/Compress/LzmaRegister.o"
-    lzma2_register_object="$sevenzip_objects/CPP/7zip/Compress/Lzma2Register.o"
     run_test archive_compress \
         "$work/tests/archive_compress_test.cpp" \
         "$work/jni/archive_7zip_create.cpp" "$work/jni/archive_extract.cpp" \
-        "$work/jni/archive_7zip_guids.cpp" "$archive_exports_object" \
-        "$sevenzip_register_object" "$copy_register_object" "$lzma_register_object" \
-        "$lzma2_register_object" \
-        "$work/libsevenzip-host.a" -ldl
+        "$work/jni/archive_7zip_guids.cpp" \
+        -Wl,--whole-archive "$work/libsevenzip-host.a" -Wl,--no-whole-archive -ldl
     run_test archive_inspect \
         "$work/tests/archive_inspect_test.cpp" \
-        "$work/jni/archive_7zip_bridge.cpp" "$work/jni/archive_extract.cpp" \
+        "$work/jni/archive_7zip_bridge.cpp" "$work/jni/archive_7zip_create.cpp" "$work/jni/archive_extract.cpp" \
         "$work/jni/archive_transaction.cpp" "$work/jni/archive_sha256.cpp" \
-        "$work/jni/archive_smb_io.cpp" "$work/jni/archive_7zip_guids.cpp" \
-        "$archive_exports_object" "$sevenzip_register_object" \
-        "$zip_register_object" \
-        "$copy_register_object" "$lzma_register_object" "$lzma2_register_object" \
-        "$work/libsevenzip-host.a" -ldl
+        "$work/jni/archive_smb_io.cpp" "$work/jni/smb_directory_handle_guard.cpp" \
+        "$work/jni/archive_7zip_guids.cpp" \
+        -Wl,--whole-archive "$work/libsevenzip-host.a" -Wl,--no-whole-archive -ldl
 fi
 
 run_test archive_password_security \

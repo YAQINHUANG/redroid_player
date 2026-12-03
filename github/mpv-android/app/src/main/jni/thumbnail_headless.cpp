@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <atomic>
+#include <chrono>
 #include <string>
 #include <unistd.h>
 
@@ -75,6 +76,34 @@ static int wait_request_and_event(
             return -1;
     }
     return -1;
+}
+
+// "idle-active" alone can turn true as soon as stop is requested. The pinned
+// core retains "path" through file teardown, including demuxer release.
+static int stop_and_wait_until_unloaded(mpv_handle *handle, int timeout_ms) {
+    const char *stop_cmd[] = {"stop", NULL};
+    const int result = mpv_command(handle, stop_cmd);
+    if (result < 0)
+        return result;
+
+    const auto deadline = std::chrono::steady_clock::now() +
+        std::chrono::milliseconds(timeout_ms);
+    while (std::chrono::steady_clock::now() < deadline) {
+        int idle = 0;
+        const int idle_result = mpv_get_property(handle, "idle-active", MPV_FORMAT_FLAG, &idle);
+        if (idle_result < 0)
+            return idle_result;
+        char *path = NULL;
+        const int path_result = mpv_get_property(handle, "path", MPV_FORMAT_STRING, &path);
+        if (path_result == MPV_ERROR_PROPERTY_UNAVAILABLE && idle)
+            return 0;
+        if (path_result < 0 && path_result != MPV_ERROR_PROPERTY_UNAVAILABLE)
+            return path_result;
+        mpv_free(path);
+        if (mpv_wait_event(handle, 0.02)->event_id == MPV_EVENT_SHUTDOWN)
+            return MPV_ERROR_UNINITIALIZED;
+    }
+    return MPV_ERROR_GENERIC;
 }
 
 static inline mpv_node make_node_str(const char *s) {
@@ -226,10 +255,7 @@ jni_func(jint, thumbLoadFile, jstring juri) {
     const char *uri = env->GetStringUTFChars(juri, NULL);
     if (!uri || uri[0] == '\0') {
         if (uri) env->ReleaseStringUTFChars(juri, uri);
-        /* 空 URI = 卸载当前文件 */
-        const char *stop_cmd[] = {"stop", NULL};
-        mpv_command(g_thumb, stop_cmd);
-        return 0;
+        return stop_and_wait_until_unloaded(g_thumb, 2000);
     }
     g_thumb_cancel_state.reset();
     if (drain_events(g_thumb) < 0)
@@ -415,6 +441,10 @@ extern "C" int thumbnail_host_test_run_screenshot_raw(mpv_handle *h) {
     const int ret = run_screenshot_raw(h, &result);
     if (ret == 0) mpv_free_node_contents(&result);
     return ret;
+}
+
+extern "C" int thumbnail_host_test_stop_and_wait(mpv_handle *handle, int timeout_ms) {
+    return stop_and_wait_until_unloaded(handle, timeout_ms);
 }
 
 extern "C" int thumbnail_host_test_is_canceled(void) {

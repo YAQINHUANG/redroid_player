@@ -4,7 +4,10 @@
 #include <time.h>
 #include <locale.h>
 #include <atomic>
+#include <cstring>
 #include <memory>
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -31,6 +34,9 @@ extern "C" {
 #include "archive_utf8.h"
 #include "smb_text_file.h"
 #include "smb_directory_handle_guard.h"
+#ifdef NASPLAYER_TEST_SEAMS
+#include "qa_seam.h"
+#endif
 
 #define ARRAYLEN(a) (sizeof(a)/sizeof(a[0]))
 
@@ -100,6 +106,14 @@ static void archive_append_json_string(std::string &json, const std::string &val
     json += "\"";
 }
 
+static std::string archive_index_hex(uint64_t value) {
+    const char digits[] = "0123456789abcdef";
+    std::string result(16, '0');
+    for (size_t index = 0; index < result.size(); ++index)
+        result[index] = digits[(value >> (60 - index * 4)) & 0xf];
+    return result;
+}
+
 static jstring archive_inspect_result(JNIEnv *env, const archive::ArchiveInspectResult &result) {
     if (result.code != archive::ARCHIVE_EXTRACT_OK) {
         const std::string json = "{\"errorCode\":" + std::to_string(result.code) +
@@ -115,6 +129,27 @@ static jstring archive_inspect_result(JNIEnv *env, const archive::ArchiveInspect
     for (size_t index = 0; index < result.volume_paths.size(); ++index) {
         if (index > 0) json += ",";
         archive_append_json_string(json, result.volume_paths[index]);
+    }
+    json += "],\"volumeSnapshots\":[";
+    for (size_t index = 0; index < result.volume_snapshots.size(); ++index) {
+        const archive::ArchiveVolumeSnapshot &snapshot = result.volume_snapshots[index];
+        const archive::ArchiveRemoteStat &stat = snapshot.stat;
+        if (index > 0) json += ",";
+        json += "{\"path\":";
+        archive_append_json_string(json, snapshot.path);
+        json += ",\"type\":" + std::to_string(stat.type);
+        json += ",\"size\":" + std::to_string(stat.size);
+        json += ",\"fileIdentity\":";
+        archive_append_json_string(json, archive_index_hex(stat.index_number));
+        json += ",\"storageIdentity\":";
+        archive_append_json_string(json, stat.storage_identity);
+        json += ",\"mtimeTicksAvailable\":";
+        json += stat.mtime_available ? "true" : "false";
+        json += ",\"mtimeTicks\":" + std::to_string(stat.mtime_ticks_since_1601);
+        json += ",\"changeTimeTicksAvailable\":";
+        json += stat.change_time_available ? "true" : "false";
+        json += ",\"changeTimeTicks\":" + std::to_string(stat.change_time_ticks_since_1601);
+        json += "}";
     }
     json += "],\"packedBytes\":" + std::to_string(result.packed_bytes);
     json += ",\"totalUnpackedBytes\":" + std::to_string(result.total_unpacked_bytes);
@@ -464,10 +499,12 @@ static archive::ArchiveRecoveryMarkerResult write_and_authorize_recovery_marker(
 
 extern "C" {
     jni_func(void, create, jobject appctx);
-    jni_func(void, init);
+    jni_func(void, init, jlong instance_owner_id);
     jni_func(void, destroy);
 
     jni_func(void, command, jobjectArray jarray);
+    jni_func(jint, commandAsync, jobjectArray jarray, jlong reply_id);
+    jni_func(jlong, loadFileWithEntryId, jobjectArray jargs);
     jni_func(void, smbSetConfig, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare);
     jni_func(jboolean, smbTestConnection, jstring jhost, jint jport, jstring juser, jstring jpass, jstring jshare);
     jni_func(jstring, smbGetLastError);
@@ -495,10 +532,50 @@ extern "C" {
     jni_func(jlong, smbGetCopyProgress);
     jni_func(jlong, smbGetCopyTotal);
     /* V1.8 SMB 归档契约；完整 7-Zip factory/codec 闭包接入前返回稳定阻断码。 */
-    jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jcharArray jpassword, jlong jtoken);
-    jni_func(jstring, smbExtractArchive, jlong jrootId, jstring jarchivePath, jstring jdstDirectory,
-             jintArray jentryIndices, jobjectArray joutputPaths, jintArray jconflictModes,
+    jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jobjectArray jvolumePaths,
              jcharArray jpassword, jlong jtoken);
+    jni_func(jstring, smbVerifyArchivePassword, jlong jrootId, jstring jarchivePath,
+             jobjectArray jvolumePaths, jintArray jindices, jcharArray jpassword, jlong jtoken);
+    jni_func(void, smbClearArchivePasswordCancellation, jlong jtoken);
+    jni_func(jstring, smbExtractArchive,
+         jlong jrootId,
+         jstring jarchivePath,
+         jstring jdstDirectory,
+         jintArray jsourceIndices,
+         jobjectArray jsourceRawPaths,
+         jobjectArray jsourceRelativePaths,
+         jintArray jsourceTypes,
+         jintArray jsourceEncryptedFlags,
+         jlongArray jsourceUnpackedSizes,
+         jlongArray jsourcePackedSizes,
+         jobjectArray jvolumePaths,
+         jintArray jvolumeTypes,
+         jlongArray jvolumeSizes,
+         jobjectArray jvolumeFileIdentities,
+         jobjectArray jvolumeStorageIdentities,
+         jintArray jvolumeMtimeFlags,
+         jlongArray jvolumeMtimeTicks,
+         jintArray jvolumeChangeTimeFlags,
+         jlongArray jvolumeChangeTimeTicks,
+         jobjectArray jdirectoryPaths,
+         jintArray jdirectoryPresences,
+         jintArray jdirectoryTypes,
+         jobjectArray jdirectoryFileIdentities,
+         jobjectArray jdirectoryStorageIdentities,
+         jintArray jtargetIndices,
+         jobjectArray jtargetPaths,
+         jintArray jtargetModes,
+         jintArray jtargetPresences,
+         jintArray jtargetTypes,
+         jlongArray jtargetSizes,
+         jobjectArray jtargetFileIdentities,
+         jobjectArray jtargetStorageIdentities,
+         jintArray jtargetMtimeFlags,
+         jlongArray jtargetMtimeTicks,
+         jintArray jtargetChangeTimeFlags,
+         jlongArray jtargetChangeTimeTicks,
+         jcharArray jpassword,
+         jlong jtoken);
     jni_func(void, smbCancelArchive, jlong jtoken);
     jni_func(jlong, smbGetArchiveProgress);
     jni_func(jlong, smbGetArchiveTotal);
@@ -546,6 +623,8 @@ std::atomic<bool> g_event_thread_request_exit(false);
 std::string g_recovery_directory;
 
 static pthread_t event_thread_id;
+// Replaced only after the previous event thread has been joined in destroy().
+static MpvEventContext event_thread_context{};
 
 static bool set_recovery_directory(JNIEnv *env, jobject appctx) {
     if (!env || !appctx) return false;
@@ -627,17 +706,21 @@ jni_func(void, create, jobject appctx) {
     mpv_set_option_string(g_mpv, "msg-level", "all=v");
 }
 
-jni_func(void, init) {
+jni_func(void, init, jlong instance_owner_id) {
     if (!g_mpv)
         die("mpv is not created");
 
     if (mpv_initialize(g_mpv) < 0)
         die("mpv init failed");
 
+    if (mpv_hook_add(g_mpv, 0, "on_before_start_file", 0) < 0)
+        die("failed to register the playback entry hook");
+
     smb_stream_register(g_mpv);
 
     g_event_thread_request_exit = false;
-    if (pthread_create(&event_thread_id, NULL, event_thread, NULL) != 0)
+    event_thread_context = {g_mpv, instance_owner_id};
+    if (pthread_create(&event_thread_id, NULL, event_thread, &event_thread_context) != 0)
         die("thread create failed");
     pthread_setname_np(event_thread_id, "event_thread");
 }
@@ -657,27 +740,155 @@ jni_func(void, destroy) {
     g_mpv = NULL;
 }
 
-jni_func(void, command, jobjectArray jarray) {
-    CHECK_MPV_INIT();
-
-    const char *arguments[128] = {0};
-    int len = env->GetArrayLength(jarray);
-    if (len >= ARRAYLEN(arguments))
-        die("too many command arguments");
-
-    std::vector<std::string> argument_storage(static_cast<size_t>(len));
-
-    for (int i = 0; i < len; ++i) {
+static bool command_arguments(JNIEnv *env, jobjectArray jarray,
+                              std::vector<std::string> &storage, const char **arguments)
+{
+    for (size_t i = 0; i < storage.size(); ++i) {
         jstring value = (jstring)env->GetObjectArrayElement(jarray, i);
-        if (!value || !jstring_to_utf8(env, value, argument_storage[i])) {
+        if (!value || !jstring_to_utf8(env, value, storage[i])) {
             if (value) env->DeleteLocalRef(value);
-            return;
+            return false;
         }
-        arguments[i] = argument_storage[i].c_str();
+        arguments[i] = storage[i].c_str();
         env->DeleteLocalRef(value);
     }
+    return true;
+}
 
-    mpv_command(g_mpv, arguments);
+static int run_mpv_command(JNIEnv *env, jobjectArray jarray) {
+    if (!g_mpv)
+        return MPV_ERROR_UNINITIALIZED;
+    if (!jarray)
+        return MPV_ERROR_INVALID_PARAMETER;
+    const char *arguments[128] = {0};
+    int len = env->GetArrayLength(jarray);
+    if (len <= 0 || len >= ARRAYLEN(arguments))
+        return MPV_ERROR_INVALID_PARAMETER;
+    std::vector<std::string> storage(static_cast<size_t>(len));
+    if (!command_arguments(env, jarray, storage, arguments))
+        return MPV_ERROR_INVALID_PARAMETER;
+    return mpv_command(g_mpv, arguments);
+}
+
+jni_func(void, command, jobjectArray jarray) {
+    CHECK_MPV_INIT();
+    run_mpv_command(env, jarray);
+}
+
+jni_func(jint, commandWithStatus, jobjectArray jarray) {
+    return run_mpv_command(env, jarray);
+}
+
+jni_func(jint, commandAsync, jobjectArray jarray, jlong reply_id) {
+    if (!g_mpv)
+        return MPV_ERROR_UNINITIALIZED;
+    if (!jarray || reply_id <= 0)
+        return MPV_ERROR_INVALID_PARAMETER;
+
+    const char *arguments[128] = {0};
+    const auto len = env->GetArrayLength(jarray);
+    if (len <= 0 || len >= ARRAYLEN(arguments))
+        return MPV_ERROR_INVALID_PARAMETER;
+    std::vector<std::string> storage(static_cast<size_t>(len));
+    if (!command_arguments(env, jarray, storage, arguments))
+        return MPV_ERROR_INVALID_PARAMETER;
+
+    return mpv_command_async(g_mpv, static_cast<uint64_t>(reply_id), arguments);
+}
+
+std::mutex g_seek_entry_mutex;
+std::atomic<uint64_t> g_seek_entry_epoch{0};
+
+jni_func(jlong, playbackEntryEpoch) {
+    return static_cast<jlong>(g_seek_entry_epoch.load());
+}
+
+static bool is_playing_entry(int64_t expected_id) {
+    int64_t index = -1;
+    if (mpv_get_property(g_mpv, "playlist-playing-pos", MPV_FORMAT_INT64, &index) < 0 || index < 0)
+        return false;
+    const auto property = "playlist/" + std::to_string(index);
+    mpv_node entry{};
+    if (mpv_get_property(g_mpv, property.c_str(), MPV_FORMAT_NODE, &entry) < 0)
+        return false;
+    bool playing = false;
+    int64_t id = 0;
+    if (entry.format == MPV_FORMAT_NODE_MAP) {
+        const auto *fields = entry.u.list;
+        for (int i = 0; i < fields->num; ++i) {
+            const auto &value = fields->values[i];
+            if (strcmp(fields->keys[i], "id") == 0 && value.format == MPV_FORMAT_INT64)
+                id = value.u.int64;
+            if (strcmp(fields->keys[i], "playing") == 0 && value.format == MPV_FORMAT_FLAG)
+                playing = value.u.flag != 0;
+        }
+    }
+    mpv_free_node_contents(&entry);
+    return playing && id == expected_id;
+}
+
+jni_func(jint, seekForEntry, jlong entry_id, jlong entry_epoch, jobjectArray command, jlong reply_id) {
+    if (!g_mpv)
+        return MPV_ERROR_UNINITIALIZED;
+    if (!command || entry_id <= 0 || entry_epoch <= 0 || reply_id < 0)
+        return MPV_ERROR_INVALID_PARAMETER;
+
+    const auto length = env->GetArrayLength(command);
+    if (length != 1 && length != 3)
+        return MPV_ERROR_INVALID_PARAMETER;
+    const char *args[4] = {};
+    std::vector<std::string> storage(static_cast<size_t>(length));
+    if (!command_arguments(env, command, storage, args))
+        return MPV_ERROR_INVALID_PARAMETER;
+    const bool seek = length == 3 &&
+        (storage[0] == "seek" || (storage[0] == "set" && storage[1] == "time-pos"));
+    const bool delete_control = reply_id == 0 && ((length == 1 && storage[0] == "stop") ||
+        (length == 3 && storage[0] == "set" && storage[1] == "pause" &&
+         (storage[2] == "yes" || storage[2] == "no")));
+    if (!seek && !delete_control)
+        return MPV_ERROR_INVALID_PARAMETER;
+
+    std::lock_guard<std::mutex> guard(g_seek_entry_mutex);
+    if (static_cast<uint64_t>(entry_epoch) != g_seek_entry_epoch.load() || !is_playing_entry(entry_id))
+        return MPV_ERROR_PROPERTY_UNAVAILABLE;
+    if (reply_id == 0)
+        return mpv_command(g_mpv, args);
+
+    const int status = mpv_command_async(g_mpv, static_cast<uint64_t>(reply_id), args);
+    // Do not release the next-file hook until mpv has executed this command and queued its reply.
+    if (status >= 0)
+        mpv_wait_async_requests(g_mpv);
+    return status;
+}
+
+jni_func(jlong, loadFileWithEntryId, jobjectArray jargs) {
+    const char *arguments[6] = {"loadfile"};
+    if (!g_mpv || !jargs)
+        return 0;
+    const auto len = env->GetArrayLength(jargs);
+    if (len < 1 || len > 4)
+        return 0;
+
+    std::vector<std::string> storage(static_cast<size_t>(len));
+    if (!command_arguments(env, jargs, storage, arguments + 1))
+        return 0;
+
+    mpv_node result{};
+    if (mpv_command_ret(g_mpv, arguments, &result) < 0)
+        return 0;
+    int64_t entry_id = 0;
+    if (result.format == MPV_FORMAT_NODE_MAP) {
+        const mpv_node_list *map = result.u.list;
+        for (int i = 0; i < map->num; ++i) {
+            if (strcmp(map->keys[i], "playlist_entry_id") == 0 &&
+                map->values[i].format == MPV_FORMAT_INT64) {
+                entry_id = map->values[i].u.int64;
+                break;
+            }
+        }
+    }
+    mpv_free_node_contents(&result);
+    return (jlong) entry_id;
 }
 
 static std::string recovery_key_path() {
@@ -964,14 +1175,20 @@ jni_func(jlong, smbGetCopyTotal) {
     return (jlong)smb_get_copy_total();
 }
 
-jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jcharArray jpassword, jlong jtoken) {
+static jstring inspect_smb_archive(
+        JNIEnv *env, jlong jrootId, jstring jarchivePath, jobjectArray jvolumePaths,
+        jintArray jindices, jcharArray jpassword, jlong jtoken) {
+    const auto invalid = [&]() {
+        archive::ArchiveInspectResult result;
+        result.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+        result.upstream_revision = archive::kArchive7zipUpstreamRevision;
+        return archive_inspect_result(env, result);
+    };
     std::string archive_path_utf8;
     if (!jstring_to_utf8(env, jarchivePath, archive_path_utf8) ||
-        !archive_path_is_safe(archive_path_utf8)) {
-        archive::ArchiveInspectResult invalid;
-        invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
-        invalid.upstream_revision = archive::kArchive7zipUpstreamRevision;
-        return archive_inspect_result(env, invalid);
+        !archive_path_is_safe(archive_path_utf8) || !jvolumePaths ||
+        env->GetArrayLength(jvolumePaths) == 0) {
+        return invalid();
     }
     std::unique_ptr<archive::ArchiveRemoteFileOps> ops(smb_create_archive_file_ops((long)jrootId));
     if (!ops) {
@@ -982,6 +1199,27 @@ jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jcharA
     }
     archive::ArchiveInspectRequest request;
     request.source_path = archive_path_utf8;
+    const jsize volume_count = env->GetArrayLength(jvolumePaths);
+    request.volume_paths.reserve(static_cast<size_t>(volume_count));
+    for (jsize index = 0; index < volume_count; ++index) {
+        jstring volume = static_cast<jstring>(env->GetObjectArrayElement(jvolumePaths, index));
+        std::string path;
+        const bool valid = volume && jstring_to_utf8(env, volume, path) && archive_path_is_safe(path);
+        if (volume) env->DeleteLocalRef(volume);
+        if (!valid) return invalid();
+        request.volume_paths.push_back(path);
+    }
+    if (jindices) {
+        const jsize count = env->GetArrayLength(jindices);
+        if (count <= 0 || count > 20000) return invalid();
+        std::vector<jint> indices(static_cast<size_t>(count));
+        env->GetIntArrayRegion(jindices, 0, count, indices.data());
+        if (env->ExceptionCheck()) return nullptr;
+        for (jint index : indices) {
+            if (index < 0) return invalid();
+            request.encrypted_indices.push_back(static_cast<uint32_t>(index));
+        }
+    }
     request.operation_token = static_cast<uint64_t>(jtoken);
     const std::unique_ptr<archive::ArchivePassword> password =
         archive_password_from_java(env, jpassword);
@@ -990,68 +1228,316 @@ jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jcharA
     return archive_inspect_result(env, result);
 }
 
-jni_func(jstring, smbExtractArchive, jlong jrootId, jstring jarchivePath, jstring jdstDirectory,
-         jintArray jentryIndices, jobjectArray joutputPaths, jintArray jconflictModes,
+jni_func(jstring, smbInspectArchive, jlong jrootId, jstring jarchivePath, jobjectArray jvolumePaths,
          jcharArray jpassword, jlong jtoken) {
-    std::string archive_path_utf8;
-    std::string dst_directory_utf8;
-    if (!jstring_to_utf8(env, jarchivePath, archive_path_utf8) ||
-        !jstring_to_utf8(env, jdstDirectory, dst_directory_utf8) ||
-        !archive_path_is_safe(archive_path_utf8) ||
-        (!dst_directory_utf8.empty() && !archive_path_is_safe(dst_directory_utf8)) ||
-        !jentryIndices || !joutputPaths || !jconflictModes) {
-        archive::ArchiveExtractResult invalid;
+    return inspect_smb_archive(env, jrootId, jarchivePath, jvolumePaths, nullptr, jpassword, jtoken);
+}
+
+jni_func(jstring, smbVerifyArchivePassword, jlong jrootId, jstring jarchivePath,
+         jobjectArray jvolumePaths, jintArray jindices, jcharArray jpassword, jlong jtoken) {
+    if (!jindices) {
+        archive::ArchiveInspectResult invalid;
         invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
-        return archive_extract_result(env, invalid);
+        return archive_inspect_result(env, invalid);
     }
-    const jsize entry_count = env->GetArrayLength(jentryIndices);
-    if (entry_count != env->GetArrayLength(joutputPaths) ||
-        entry_count != env->GetArrayLength(jconflictModes)) {
-        archive::ArchiveExtractResult invalid;
-        invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
-        return archive_extract_result(env, invalid);
-    }
+    return inspect_smb_archive(env, jrootId, jarchivePath, jvolumePaths, jindices, jpassword, jtoken);
+}
+
+jni_func(void, smbClearArchivePasswordCancellation, jlong jtoken) {
+    archive::Archive7zipBridge::clear_pending_cancellation(static_cast<uint64_t>(jtoken));
+}
+
+jni_func(jstring, smbExtractArchive,
+         jlong jrootId,
+         jstring jarchivePath,
+         jstring jdstDirectory,
+         jintArray jsourceIndices,
+         jobjectArray jsourceRawPaths,
+         jobjectArray jsourceRelativePaths,
+         jintArray jsourceTypes,
+         jintArray jsourceEncryptedFlags,
+         jlongArray jsourceUnpackedSizes,
+         jlongArray jsourcePackedSizes,
+         jobjectArray jvolumePaths,
+         jintArray jvolumeTypes,
+         jlongArray jvolumeSizes,
+         jobjectArray jvolumeFileIdentities,
+         jobjectArray jvolumeStorageIdentities,
+         jintArray jvolumeMtimeFlags,
+         jlongArray jvolumeMtimeTicks,
+         jintArray jvolumeChangeTimeFlags,
+         jlongArray jvolumeChangeTimeTicks,
+         jobjectArray jdirectoryPaths,
+         jintArray jdirectoryPresences,
+         jintArray jdirectoryTypes,
+         jobjectArray jdirectoryFileIdentities,
+         jobjectArray jdirectoryStorageIdentities,
+         jintArray jtargetIndices,
+         jobjectArray jtargetPaths,
+         jintArray jtargetModes,
+         jintArray jtargetPresences,
+         jintArray jtargetTypes,
+         jlongArray jtargetSizes,
+         jobjectArray jtargetFileIdentities,
+         jobjectArray jtargetStorageIdentities,
+         jintArray jtargetMtimeFlags,
+         jlongArray jtargetMtimeTicks,
+         jintArray jtargetChangeTimeFlags,
+         jlongArray jtargetChangeTimeTicks,
+         jcharArray jpassword,
+         jlong jtoken) {
+    const auto invalid = [env]() {
+        archive::ArchiveExtractResult result;
+        result.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
+        return archive_extract_result(env, result);
+    };
+    if (jrootId < 0 || jtoken <= 0 || !jarchivePath || !jdstDirectory ||
+            !jsourceIndices || !jvolumePaths || !jdirectoryPaths || !jtargetIndices ||
+            (jpassword && env->GetArrayLength(jpassword) > 1024)) return invalid();
     archive::ArchiveExtractRequest request;
-    request.source_path = archive_path_utf8;
-    request.destination_directory = dst_directory_utf8;
+    if (!jstring_to_utf8(env, jarchivePath, request.source_path) ||
+            !jstring_to_utf8(env, jdstDirectory, request.destination_directory) ||
+            !archive_path_is_safe(request.source_path) ||
+            (!request.destination_directory.empty() && request.destination_directory != "/" &&
+             !archive_path_is_safe(request.destination_directory))) return invalid();
     request.operation_token = static_cast<uint64_t>(jtoken);
-    request.entry_indexes.resize(static_cast<size_t>(entry_count));
-    request.destination_paths.resize(static_cast<size_t>(entry_count));
-    request.conflict_modes.resize(static_cast<size_t>(entry_count));
-    env->GetIntArrayRegion(jentryIndices, 0, entry_count,
-                           reinterpret_cast<jint *>(request.entry_indexes.data()));
-    env->GetIntArrayRegion(jconflictModes, 0, entry_count, request.conflict_modes.data());
-    for (jsize index = 0; index < entry_count; ++index) {
-        if (request.entry_indexes[static_cast<size_t>(index)] < 0 ||
-                request.conflict_modes[static_cast<size_t>(index)] < 0 ||
-                request.conflict_modes[static_cast<size_t>(index)] > 2) {
-            archive::ArchiveExtractResult invalid;
-            invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
-            return archive_extract_result(env, invalid);
+    const auto read_ints = [env](jintArray value, jsize count, std::vector<jint>* output) {
+        if (!value || env->GetArrayLength(value) != count) return false;
+        output->resize(static_cast<size_t>(count));
+        if (count > 0) env->GetIntArrayRegion(value, 0, count, output->data());
+        return !env->ExceptionCheck();
+    };
+    const auto read_longs = [env](jlongArray value, jsize count, std::vector<jlong>* output) {
+        if (!value || env->GetArrayLength(value) != count) return false;
+        output->resize(static_cast<size_t>(count));
+        if (count > 0) env->GetLongArrayRegion(value, 0, count, output->data());
+        return !env->ExceptionCheck();
+    };
+    const auto read_strings = [env](jobjectArray value, jsize count, std::vector<std::string>* output) {
+        if (!value || env->GetArrayLength(value) != count) return false;
+        output->reserve(static_cast<size_t>(count));
+        for (jsize index = 0; index < count; ++index) {
+            jstring item = static_cast<jstring>(env->GetObjectArrayElement(value, index));
+            std::string text;
+            const bool valid = item && jstring_to_utf8(env, item, text);
+            if (item) env->DeleteLocalRef(item);
+            if (!valid || env->ExceptionCheck()) return false;
+            output->push_back(text);
         }
-        jstring output = static_cast<jstring>(env->GetObjectArrayElement(joutputPaths, index));
-        if (!output || !jstring_to_utf8(env, output,
-                request.destination_paths[static_cast<size_t>(index)]) ||
-                !archive_path_is_safe(request.destination_paths[static_cast<size_t>(index)]) ||
-                !archive_path_is_within(dst_directory_utf8,
-                    request.destination_paths[static_cast<size_t>(index)])) {
-            if (output) env->DeleteLocalRef(output);
-            archive::ArchiveExtractResult invalid;
-            invalid.code = archive::ARCHIVE_EXTRACT_INVALID_REQUEST;
-            return archive_extract_result(env, invalid);
+        return true;
+    };
+    const auto relative_path = [](const std::string& path) {
+        const size_t first = path.find_first_not_of('/');
+        return first == std::string::npos ? std::string() : path.substr(first);
+    };
+    // presence 是显式授权；只有已证明 ABSENT 的记录可使用空身份与零版本字段。
+    const auto decode_snapshot = [](const std::string& path, jint presence, jint type,
+            const std::string& identity, const std::string& storage, jlong size,
+            jint mtime_flag, jlong mtime_ticks, jint change_flag, jlong change_ticks,
+            archive::ArchivePathSnapshot* output) {
+        if ((presence != 0 && presence != 1) || (mtime_flag != 0 && mtime_flag != 1) ||
+                (change_flag != 0 && change_flag != 1) || size < 0 || mtime_ticks < 0 ||
+                change_ticks < 0 || (mtime_flag == 0 && mtime_ticks != 0) ||
+                (change_flag == 0 && change_ticks != 0)) return false;
+        output->path = path;
+        output->presence = static_cast<archive::ArchivePathPresence>(presence);
+        if (presence == 0) {
+            return type == archive::ARCHIVE_REMOTE_OTHER && identity.empty() && storage.empty() &&
+                size == 0 && mtime_flag == 0 && change_flag == 0;
         }
-        env->DeleteLocalRef(output);
+        if ((type != archive::ARCHIVE_REMOTE_REGULAR_FILE && type != archive::ARCHIVE_REMOTE_DIRECTORY) ||
+                identity.size() != 16 || identity == "0000000000000000" ||
+                identity.find_first_not_of("0123456789abcdef") != std::string::npos ||
+                storage.size() != 64 || storage.find_first_not_of("0123456789abcdef") != std::string::npos)
+            return false;
+        archive::ArchiveRemoteStat& stat = output->stat;
+        stat.exists = true;
+        stat.type = type;
+        stat.is_directory = type == archive::ARCHIVE_REMOTE_DIRECTORY;
+        stat.identity_available = true;
+        for (char digit : identity) stat.index_number = (stat.index_number << 4) |
+            static_cast<uint64_t>(digit <= '9' ? digit - '0' : digit - 'a' + 10);
+        stat.storage_identity = storage;
+        stat.size = static_cast<uint64_t>(size);
+        stat.mtime_available = mtime_flag == 1;
+        stat.mtime_ticks_since_1601 = static_cast<uint64_t>(mtime_ticks);
+        stat.change_time_available = change_flag == 1;
+        stat.change_time_ticks_since_1601 = static_cast<uint64_t>(change_ticks);
+        return true;
+    };
+    const jsize source_count = env->GetArrayLength(jsourceIndices);
+    if (source_count < 0 || source_count > 20000) return invalid();
+    std::vector<jint> sourceIndices;
+    std::vector<std::string> sourceRawPaths;
+    std::vector<std::string> sourceRelativePaths;
+    std::vector<jint> sourceTypes;
+    std::vector<jint> sourceEncryptedFlags;
+    std::vector<jlong> sourceUnpackedSizes;
+    std::vector<jlong> sourcePackedSizes;
+    if (!read_ints(jsourceIndices, source_count, &sourceIndices) ||
+            !read_strings(jsourceRawPaths, source_count, &sourceRawPaths) ||
+            !read_strings(jsourceRelativePaths, source_count, &sourceRelativePaths) ||
+            !read_ints(jsourceTypes, source_count, &sourceTypes) ||
+            !read_ints(jsourceEncryptedFlags, source_count, &sourceEncryptedFlags) ||
+            !read_longs(jsourceUnpackedSizes, source_count, &sourceUnpackedSizes) ||
+            !read_longs(jsourcePackedSizes, source_count, &sourcePackedSizes)) return invalid();
+    const jsize volume_count = env->GetArrayLength(jvolumePaths);
+    if (volume_count <= 0) return invalid();
+    std::vector<std::string> volumePaths;
+    std::vector<jint> volumeTypes;
+    std::vector<jlong> volumeSizes;
+    std::vector<std::string> volumeFileIdentities;
+    std::vector<std::string> volumeStorageIdentities;
+    std::vector<jint> volumeMtimeFlags;
+    std::vector<jlong> volumeMtimeTicks;
+    std::vector<jint> volumeChangeTimeFlags;
+    std::vector<jlong> volumeChangeTimeTicks;
+    if (!read_strings(jvolumePaths, volume_count, &volumePaths) ||
+            !read_ints(jvolumeTypes, volume_count, &volumeTypes) ||
+            !read_longs(jvolumeSizes, volume_count, &volumeSizes) ||
+            !read_strings(jvolumeFileIdentities, volume_count, &volumeFileIdentities) ||
+            !read_strings(jvolumeStorageIdentities, volume_count, &volumeStorageIdentities) ||
+            !read_ints(jvolumeMtimeFlags, volume_count, &volumeMtimeFlags) ||
+            !read_longs(jvolumeMtimeTicks, volume_count, &volumeMtimeTicks) ||
+            !read_ints(jvolumeChangeTimeFlags, volume_count, &volumeChangeTimeFlags) ||
+            !read_longs(jvolumeChangeTimeTicks, volume_count, &volumeChangeTimeTicks)) return invalid();
+    const jsize directory_count = env->GetArrayLength(jdirectoryPaths);
+    if (directory_count <= 0 || directory_count > 1280001) return invalid();
+    std::vector<std::string> directoryPaths;
+    std::vector<jint> directoryPresences;
+    std::vector<jint> directoryTypes;
+    std::vector<std::string> directoryFileIdentities;
+    std::vector<std::string> directoryStorageIdentities;
+    if (!read_strings(jdirectoryPaths, directory_count, &directoryPaths) ||
+            !read_ints(jdirectoryPresences, directory_count, &directoryPresences) ||
+            !read_ints(jdirectoryTypes, directory_count, &directoryTypes) ||
+            !read_strings(jdirectoryFileIdentities, directory_count, &directoryFileIdentities) ||
+            !read_strings(jdirectoryStorageIdentities, directory_count, &directoryStorageIdentities)) return invalid();
+    const jsize target_count = env->GetArrayLength(jtargetIndices);
+    if (target_count < 0 || target_count > 20000) return invalid();
+    std::vector<jint> targetIndices;
+    std::vector<std::string> targetPaths;
+    std::vector<jint> targetModes;
+    std::vector<jint> targetPresences;
+    std::vector<jint> targetTypes;
+    std::vector<jlong> targetSizes;
+    std::vector<std::string> targetFileIdentities;
+    std::vector<std::string> targetStorageIdentities;
+    std::vector<jint> targetMtimeFlags;
+    std::vector<jlong> targetMtimeTicks;
+    std::vector<jint> targetChangeTimeFlags;
+    std::vector<jlong> targetChangeTimeTicks;
+    if (!read_ints(jtargetIndices, target_count, &targetIndices) ||
+            !read_strings(jtargetPaths, target_count, &targetPaths) ||
+            !read_ints(jtargetModes, target_count, &targetModes) ||
+            !read_ints(jtargetPresences, target_count, &targetPresences) ||
+            !read_ints(jtargetTypes, target_count, &targetTypes) ||
+            !read_longs(jtargetSizes, target_count, &targetSizes) ||
+            !read_strings(jtargetFileIdentities, target_count, &targetFileIdentities) ||
+            !read_strings(jtargetStorageIdentities, target_count, &targetStorageIdentities) ||
+            !read_ints(jtargetMtimeFlags, target_count, &targetMtimeFlags) ||
+            !read_longs(jtargetMtimeTicks, target_count, &targetMtimeTicks) ||
+            !read_ints(jtargetChangeTimeFlags, target_count, &targetChangeTimeFlags) ||
+            !read_longs(jtargetChangeTimeTicks, target_count, &targetChangeTimeTicks)) return invalid();
+    std::map<uint32_t, size_t> source_positions;
+    const std::string destination = relative_path(request.destination_directory);
+    request.source_entries.reserve(static_cast<size_t>(source_count));
+    for (jsize index = 0; index < source_count; ++index) {
+        if (sourceIndices[index] < 0 || (sourceTypes[index] != 1 && sourceTypes[index] != 2) ||
+                (sourceEncryptedFlags[index] != 0 && sourceEncryptedFlags[index] != 1) ||
+                sourceUnpackedSizes[index] < 0 || sourcePackedSizes[index] < 0 ||
+                sourceRawPaths[index].empty() || sourceRawPaths[index].front() == '/' ||
+                !archive_path_is_safe(sourceRawPaths[index]) || !archive_path_is_safe(sourceRelativePaths[index]))
+            return invalid();
+        const std::string derived = destination.empty() ? sourceRawPaths[index] : destination + "/" + sourceRawPaths[index];
+        if (sourceRelativePaths[index] != derived ||
+                !source_positions.emplace(static_cast<uint32_t>(sourceIndices[index]), static_cast<size_t>(index)).second)
+            return invalid();
+        archive::ArchiveSourceEntrySnapshot source;
+        source.metadata.index = static_cast<uint32_t>(sourceIndices[index]);
+        source.metadata.path = sourceRawPaths[index];
+        source.metadata.is_directory = sourceTypes[index] == 2;
+        source.metadata.is_encrypted = sourceEncryptedFlags[index] == 1;
+        source.metadata.unpacked_size = static_cast<uint64_t>(sourceUnpackedSizes[index]);
+        source.metadata.packed_size = static_cast<uint64_t>(sourcePackedSizes[index]);
+        source.relative_path = sourceRelativePaths[index];
+        request.source_entries.push_back(source);
     }
-    std::unique_ptr<archive::ArchiveRemoteFileOps> ops(smb_create_archive_file_ops((long)jrootId));
+    std::set<std::string> volume_paths;
+    for (jsize index = 0; index < volume_count; ++index) {
+        archive::ArchivePathSnapshot snapshot;
+        if (!archive_path_is_safe(volumePaths[index]) || volumeTypes[index] != 1 ||
+                !volume_paths.insert(volumePaths[index]).second ||
+                !decode_snapshot(volumePaths[index], 1, volumeTypes[index], volumeFileIdentities[index],
+                    volumeStorageIdentities[index], volumeSizes[index], volumeMtimeFlags[index],
+                    volumeMtimeTicks[index], volumeChangeTimeFlags[index], volumeChangeTimeTicks[index], &snapshot))
+            return invalid();
+        archive::ArchiveVolumeSnapshot volume;
+        volume.path = snapshot.path;
+        volume.stat = snapshot.stat;
+        request.volume_paths.push_back(volume.path);
+        request.volume_snapshots.push_back(volume);
+    }
+    if (volume_paths.count(request.source_path) != 1) return invalid();
+    std::set<std::string> directory_paths;
+    for (jsize index = 0; index < directory_count; ++index) {
+        archive::ArchivePathSnapshot snapshot;
+        const bool root = directoryPaths[index] == "/";
+        if ((!root && !archive_path_is_safe(directoryPaths[index])) ||
+                !directory_paths.insert(root ? "/" : relative_path(directoryPaths[index])).second ||
+                !decode_snapshot(directoryPaths[index], directoryPresences[index], directoryTypes[index],
+                    directoryFileIdentities[index], directoryStorageIdentities[index], 0, 0, 0, 0, 0, &snapshot) ||
+                (snapshot.presence == archive::ARCHIVE_PATH_PRESENT && snapshot.stat.type != archive::ARCHIVE_REMOTE_DIRECTORY))
+            return invalid();
+        if (root) request.root = snapshot;
+        else request.parents.push_back(snapshot);
+    }
+    if (request.root.presence != archive::ARCHIVE_PATH_PRESENT) return invalid();
+    for (const archive::ArchivePathSnapshot& parent : request.parents) {
+        if (parent.presence == archive::ARCHIVE_PATH_PRESENT &&
+                parent.stat.storage_identity != request.root.stat.storage_identity) return invalid();
+    }
+    std::set<uint32_t> target_indexes;
+    std::set<std::string> target_paths;
+    for (jsize index = 0; index < target_count; ++index) {
+        if (targetIndices[index] < 0 || !archive_path_is_safe(targetPaths[index]) ||
+                !archive_path_is_within(request.destination_directory, targetPaths[index]) ||
+                !target_paths.insert(relative_path(targetPaths[index])).second) return invalid();
+        const uint32_t native_index = static_cast<uint32_t>(targetIndices[index]);
+        const auto source = source_positions.find(native_index);
+        if (source == source_positions.end() || !target_indexes.insert(native_index).second) return invalid();
+        archive::ArchiveTargetSnapshot target;
+        target.native_index = native_index;
+        target.output_path = targetPaths[index];
+        target.conflict_mode = targetModes[index];
+        if (!decode_snapshot(target.output_path, targetPresences[index], targetTypes[index],
+                targetFileIdentities[index], targetStorageIdentities[index], targetSizes[index], targetMtimeFlags[index],
+                targetMtimeTicks[index], targetChangeTimeFlags[index], targetChangeTimeTicks[index], &target.expected))
+            return invalid();
+        const archive::ArchiveSourceEntrySnapshot& entry = request.source_entries[source->second];
+        if (target.conflict_mode == 0) {
+            if (target.expected.presence == archive::ARCHIVE_PATH_PRESENT &&
+                    (!entry.metadata.is_directory || target.expected.stat.type != archive::ARCHIVE_REMOTE_DIRECTORY))
+                return invalid();
+        } else if (target.conflict_mode == 1) {
+            if (entry.metadata.is_directory || target.output_path != entry.relative_path ||
+                    target.expected.presence != archive::ARCHIVE_PATH_PRESENT ||
+                    target.expected.stat.type != archive::ARCHIVE_REMOTE_REGULAR_FILE) return invalid();
+        } else return invalid();
+        if (target.expected.presence == archive::ARCHIVE_PATH_PRESENT &&
+                target.expected.stat.storage_identity != request.root.stat.storage_identity) return invalid();
+        request.targets.push_back(target);
+    }
+    // 完整 typed 请求已独立解码；Bridge 继续校验全部前缀和源版本后才允许首写。
+    std::unique_ptr<archive::ArchiveRemoteFileOps> ops(smb_create_archive_file_ops(static_cast<long>(jrootId)));
     if (!ops) {
         archive::ArchiveExtractResult unavailable;
         unavailable.code = archive::ARCHIVE_EXTRACT_BACKEND_UNAVAILABLE;
         return archive_extract_result(env, unavailable);
     }
-    const std::unique_ptr<archive::ArchivePassword> password =
-        archive_password_from_java(env, jpassword);
-    const archive::ArchiveExtractResult result = archive::Archive7zipBridge(*ops).extract(
-        request, password.get(), nullptr);
+    const std::unique_ptr<archive::ArchivePassword> password = archive_password_from_java(env, jpassword);
+    if (jpassword && (!password || env->ExceptionCheck())) return invalid();
+    const archive::ArchiveExtractResult result = archive::Archive7zipBridge(*ops).extract(request, password.get(), nullptr);
     return archive_extract_result(env, result);
 }
 
@@ -1328,6 +1814,11 @@ jni_func(jstring, smbRecoverRecovery, jlong jrootId, jstring jdirectory,
     expected.kind = jkind;
     expected.phase = jphase;
     expected.storage_identity = storage_identity;
+#ifdef NASPLAYER_TEST_SEAMS
+    const int qa_code = archive::qa::before_recover(
+        *ops, directory_guard, expected, expected_directory, marker_sha256);
+    if (qa_code != archive::ARCHIVE_REMOTE_OK) return invalid(qa_code);
+#endif
     const archive::ArchiveRecoveryOutcome result = archive::ArchiveRecoveryMarker::recover(
         *ops, g_recovery_directory + "/recovery-registry.key", expected, marker_sha256);
     return recovery_outcome_result(env, result);
@@ -1771,6 +2262,7 @@ jni_func(jstring, smbCreateArchive, jlong jrootId, jobjectArray jsourcePaths,
     }
     archive::ArchiveInspectRequest inspect_request;
     inspect_request.source_path = created.output_paths.front();
+    inspect_request.volume_paths = created.output_paths;
     inspect_request.operation_token = static_cast<uint64_t>(jtoken);
     const archive::ArchiveInspectResult inspected = archive::Archive7zipBridge(*ops).inspect(
         inspect_request, password.get());
@@ -1963,6 +2455,7 @@ jni_func(jbyteArray, smbSaveText, jlong jrootId, jstring jpath, jbyteArray jbyte
             guard_result.code, false, archive::SmbTextFingerprint(), nullptr);
         return text_new_byte_array(env, bytes);
     }
+    request.parent_storage_identity = expected_directory.storage_identity;
     if (recovery_enabled) {
         std::string recovery_directory = parent;
         while (recovery_directory.size() > 1 && recovery_directory.front() == '/')

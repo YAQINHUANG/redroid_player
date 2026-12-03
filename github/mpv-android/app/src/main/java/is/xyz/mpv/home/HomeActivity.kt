@@ -3,6 +3,7 @@ package `is`.xyz.mpv.home
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.GravityCompat
@@ -15,6 +16,7 @@ import `is`.xyz.mpv.R
 import `is`.xyz.mpv.browser.FileBrowserActivity
 import `is`.xyz.mpv.data.dao.ManualRecycleBinDao
 import `is`.xyz.mpv.data.dao.ManualSmbRootDao
+import `is`.xyz.mpv.player.PlaybackFailureNotice
 import `is`.xyz.mpv.preferences.PreferenceActivity
 import `is`.xyz.mpv.trash.RecycleBinActivity
 import `is`.xyz.mpv.FilePickerActivity
@@ -27,13 +29,31 @@ import kotlinx.coroutines.withContext
 // 侧栏条目：主页/NAS管理/回收站(角标)/NAS多根/快速访问/设置
 class HomeActivity : AppCompatActivity() {
 
+    private lateinit var playbackFailures: PlaybackFailureNotice.Inbox
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var drawerList: RecyclerView
     private lateinit var drawerAdapter: DrawerAdapter
     private lateinit var drawerToggle: ActionBarDrawerToggle
 
+    // DEF-01：与 HomeFragment 相同的本地 picked 接回播放。
+    private val localPickLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val path = result.data?.getStringExtra("path")
+            if (!path.isNullOrBlank() && !path.contains('\u0000')) {
+                val intent = android.content.Intent(
+                    android.content.Intent.ACTION_VIEW, android.net.Uri.fromFile(java.io.File(path))).apply {
+                    setClass(this@HomeActivity, `is`.xyz.mpv.MPVActivity::class.java)
+                    putExtra(`is`.xyz.mpv.MPVActivity.EXTRA_FOREGROUND_PLAYBACK_REQUEST, true)
+                }
+                launchPlayback(intent)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        playbackFailures = PlaybackFailureNotice.Inbox(savedInstanceState)
         setContentView(R.layout.activity_home)
 
         drawerLayout = findViewById(R.id.drawer_layout)
@@ -79,9 +99,26 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
+    internal fun launchPlayback(intent: Intent) {
+        startActivity(playbackFailures.tag(intent))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        playbackFailures.save(outState)
+    }
+
     override fun onResume() {
         super.onResume()
+        playbackFailures.resume {
+            Toast.makeText(this, it.messageRes, Toast.LENGTH_SHORT).show()
+        }
         loadDrawerEntries()
+    }
+
+    override fun onPause() {
+        playbackFailures.pause()
+        super.onPause()
     }
 
     private fun loadDrawerEntries() {
@@ -116,7 +153,9 @@ class HomeActivity : AppCompatActivity() {
                 // 已在首页
             }
             DrawerItemType.LOCAL -> {
-                startActivity(Intent(this, FilePickerActivity::class.java))
+                localPickLauncher.launch(Intent(this, FilePickerActivity::class.java).apply {
+                    putExtra("skip", FilePickerActivity.FILE_PICKER)
+                })
             }
             DrawerItemType.RECYCLE_BIN -> {
                 startActivity(Intent(this, RecycleBinActivity::class.java))

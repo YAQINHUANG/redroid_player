@@ -36,22 +36,65 @@ struct ArchiveEntryMetadata {
 };
 
 struct ArchiveInspectRequest {
-    ArchiveInspectRequest() : source_path(), operation_token(0) {}
+    ArchiveInspectRequest() : source_path(), volume_paths(), operation_token(0), encrypted_indices() {}
 
     std::string source_path;
+    std::vector<std::string> volume_paths;
     uint64_t operation_token;
+    // Empty for metadata-only inspection. Otherwise decode the selected encrypted files in test mode.
+    std::vector<uint32_t> encrypted_indices;
+};
+
+struct ArchiveVolumeSnapshot {
+    std::string path;
+    ArchiveRemoteStat stat;
+};
+
+/* 缺少状态不能推导成不存在；ABSENT 必须来自明确的 NOT_FOUND。 */
+enum ArchivePathPresence {
+    ARCHIVE_PATH_UNSET = -1,
+    ARCHIVE_PATH_ABSENT = 0,
+    ARCHIVE_PATH_PRESENT = 1,
+};
+
+struct ArchivePathSnapshot {
+    ArchivePathSnapshot() : path(), presence(ARCHIVE_PATH_UNSET), stat() {}
+
+    std::string path;
+    ArchivePathPresence presence;
+    ArchiveRemoteStat stat;
+};
+
+/* 原始元数据完整保留，relative_path 是预检时的原目标路径。 */
+struct ArchiveSourceEntrySnapshot {
+    ArchiveSourceEntrySnapshot() : metadata(), relative_path() {}
+
+    ArchiveEntryMetadata metadata;
+    std::string relative_path;
+};
+
+/* 仅有效计划具有目标授权；改名后的目标只能使用 CREATE。 */
+struct ArchiveTargetSnapshot {
+    ArchiveTargetSnapshot()
+        : native_index(0), output_path(), conflict_mode(-1), expected() {}
+
+    uint32_t native_index;
+    std::string output_path;
+    int conflict_mode;
+    ArchivePathSnapshot expected;
 };
 
 struct ArchiveInspectResult {
     ArchiveInspectResult()
         : code(ARCHIVE_EXTRACT_OK), upstream_revision(), format(), canonical_archive_path(),
-          volume_paths(), packed_bytes(0), total_unpacked_bytes(0), entries() {}
+          volume_paths(), volume_snapshots(), packed_bytes(0), total_unpacked_bytes(0), entries() {}
 
     int code;
     std::string upstream_revision;
     std::string format;
     std::string canonical_archive_path;
     std::vector<std::string> volume_paths;
+    std::vector<ArchiveVolumeSnapshot> volume_snapshots;
     uint64_t packed_bytes;
     uint64_t total_unpacked_bytes;
     std::vector<ArchiveEntryMetadata> entries;
@@ -63,14 +106,17 @@ struct ArchiveInspectResult {
  */
 struct ArchiveExtractRequest {
     ArchiveExtractRequest()
-        : source_path(), destination_directory(), entry_indexes(), destination_paths(), conflict_modes(),
-          operation_token(0) {}
+        : source_path(), volume_paths(), destination_directory(),
+          source_entries(), volume_snapshots(), root(), parents(), targets(), operation_token(0) {}
 
     std::string source_path;
+    std::vector<std::string> volume_paths;
     std::string destination_directory;
-    std::vector<uint32_t> entry_indexes;
-    std::vector<std::string> destination_paths;
-    std::vector<int> conflict_modes;
+    std::vector<ArchiveSourceEntrySnapshot> source_entries;
+    std::vector<ArchiveVolumeSnapshot> volume_snapshots;
+    ArchivePathSnapshot root;
+    std::vector<ArchivePathSnapshot> parents;
+    std::vector<ArchiveTargetSnapshot> targets;
     uint64_t operation_token;
 };
 

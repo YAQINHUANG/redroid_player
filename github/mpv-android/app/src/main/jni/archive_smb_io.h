@@ -36,11 +36,22 @@ enum ArchiveRemoteErrorCode {
 };
 
 struct ArchiveRemoteStatus {
-    explicit ArchiveRemoteStatus(int value = ARCHIVE_REMOTE_OK) : code(value) {}
+    explicit ArchiveRemoteStatus(int value = ARCHIVE_REMOTE_OK, bool uncertain_creation = false)
+        : code(value), creation_uncertain(uncertain_creation), rename_unperformed(false) {}
+
+    static ArchiveRemoteStatus rename_rejected(int code) {
+        ArchiveRemoteStatus status(code);
+        status.rename_unperformed = true;
+        return status;
+    }
 
     bool ok() const { return code == ARCHIVE_REMOTE_OK; }
 
     int code;
+    // A failed exclusive open may have created the file without returning a usable handle.
+    bool creation_uncertain;
+    // A failed rename is unconfirmed unless the backend proves that it was not performed.
+    bool rename_unperformed;
 };
 
 typedef uint64_t ArchiveRemoteHandle;
@@ -116,16 +127,19 @@ public:
             const std::string& source, const std::string& destination) {
         ArchiveRemoteStat destination_stat;
         const ArchiveRemoteStatus stat_status = stat(destination, &destination_stat);
-        if (stat_status.ok()) return ArchiveRemoteStatus(ARCHIVE_REMOTE_ALREADY_EXISTS);
-        if (stat_status.code != ARCHIVE_REMOTE_NOT_FOUND) return stat_status;
+        if (stat_status.ok()) return ArchiveRemoteStatus::rename_rejected(ARCHIVE_REMOTE_ALREADY_EXISTS);
+        if (stat_status.code != ARCHIVE_REMOTE_NOT_FOUND)
+            return ArchiveRemoteStatus::rename_rejected(stat_status.code);
         return rename(source, destination);
     }
+    /* For a new file, keep the exclusive-create handle through publication where supported. */
+    virtual bool supports_handle_rename() const { return false; }
     /* 供支持 SMB2 SET_INFO 的后端覆盖；默认实现拒绝降级。 */
     virtual ArchiveRemoteStatus rename_handle_no_replace(
             ArchiveRemoteHandle handle, const std::string& destination) {
         (void)handle;
         (void)destination;
-        return ArchiveRemoteStatus(ARCHIVE_REMOTE_PROTOCOL);
+        return ArchiveRemoteStatus::rename_rejected(ARCHIVE_REMOTE_PROTOCOL);
     }
     /* 只允许在已校验且带 DELETE 权限的同一 handle 上标记删除。 */
     virtual ArchiveRemoteStatus unlink_handle(ArchiveRemoteHandle handle) {

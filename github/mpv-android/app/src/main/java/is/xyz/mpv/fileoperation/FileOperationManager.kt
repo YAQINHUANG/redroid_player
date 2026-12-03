@@ -11,10 +11,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.coroutines.coroutineContext
 
 /**
  * 文件操作管理器（V1.5）。
@@ -112,7 +114,7 @@ class FileOperationManager(
                     completeSignals(ctx)
                     continue
                 }
-                listeners.forEach { it.onTaskUpdated(ctx.task) }
+                notifyTaskUpdated(ctx.task)
                 try {
                     executeTask(ctx)
                 } finally {
@@ -128,6 +130,111 @@ class FileOperationManager(
         repo.stat(rootId, path) != null
     })
 
+    private fun notifyTaskUpdated(task: FileOperationTask) {
+        listeners.forEach { listener ->
+            try {
+                listener.onTaskUpdated(task)
+            } catch (_: Throwable) {
+                // 单个监听器失败不能终止队列或改变已接收载荷的所有权。
+            }
+        }
+    }
+
+    private fun notifyConflict(task: FileOperationTask, srcPath: String, dstPath: String) {
+        listeners.forEach { listener ->
+            try {
+                listener.onConflict(task, srcPath, dstPath)
+            } catch (_: Throwable) {
+                // 冲突通知失败不影响任务状态与其他监听器。
+            }
+        }
+    }
+
+    /** trySend 成功是 Manager 接收并取得载荷所有权的唯一边界。 */
+    private fun acceptTask(
+        task: FileOperationTask,
+        archivePayload: ArchiveExecutionPayload? = null,
+        compressionPayload: ArchiveCompressionPayload? = null
+    ): TaskContext? {
+        val ctx = synchronized(tasks) {
+            val existing = tasks[task.id]
+            if (existing != null) {
+                val sameArchive = archivePayload != null && synchronized(archivePayloads) {
+                    archivePayloads[task.id] === archivePayload
+                }
+                val sameCompression = compressionPayload != null && synchronized(compressionPayloads) {
+                    compressionPayloads[task.id] === compressionPayload
+                }
+                return if (sameArchive || sameCompression) existing else null
+            }
+            if (archivePayload != null) synchronized(archivePayloads) {
+                require(archivePayloads.values.none { it === archivePayload }) {
+                    "已接收的归档载荷不得用于其他任务"
+                }
+            }
+            if (compressionPayload != null) synchronized(compressionPayloads) {
+                require(compressionPayloads.values.none { it === compressionPayload }) {
+                    "已接收的压缩载荷不得用于其他任务"
+                }
+            }
+            val newCtx = TaskContext(
+                task = task,
+                firstPauseSignal = CompletableDeferred(),
+                finishSignal = CompletableDeferred()
+            )
+            tasks[task.id] = newCtx
+            if (archivePayload != null) synchronized(archivePayloads) {
+                archivePayloads[task.id] = archivePayload
+            }
+            if (compressionPayload != null) synchronized(compressionPayloads) {
+                compressionPayloads[task.id] = compressionPayload
+            }
+            val sent = try {
+                taskQueue.trySend(newCtx).isSuccess
+            } catch (t: Throwable) {
+                rollbackAcceptance(task.id, newCtx, archivePayload, compressionPayload)
+                throw t
+            }
+            if (!sent) rollbackAcceptance(task.id, newCtx, archivePayload, compressionPayload)
+            if (sent) newCtx else null
+        } ?: return null
+        notifyTaskUpdated(task)
+        return ctx
+    }
+
+    private fun rollbackAcceptance(
+        taskId: String,
+        ctx: TaskContext,
+        archivePayload: ArchiveExecutionPayload?,
+        compressionPayload: ArchiveCompressionPayload?
+    ) {
+        if (tasks[taskId] === ctx) tasks.remove(taskId)
+        if (archivePayload != null) synchronized(archivePayloads) {
+            if (archivePayloads[taskId] === archivePayload) archivePayloads.remove(taskId)
+        }
+        if (compressionPayload != null) synchronized(compressionPayloads) {
+            if (compressionPayloads[taskId] === compressionPayload) compressionPayloads.remove(taskId)
+        }
+    }
+
+    /** true 表示已接收或同任务同载荷重试，Manager 负责清零；false 表示未接收，仍归调用方。成功转交的载荷不得用于其他任务 ID。 */
+    fun acceptArchive(task: FileOperationTask, payload: ArchiveExecutionPayload): Boolean {
+        require(task.type == FileOperationType.EXTRACT) { "archive task must use EXTRACT" }
+        if (!matchesArchivePayload(task, payload)) return false
+        return acceptTask(task, archivePayload = payload) != null
+    }
+
+    private fun matchesArchivePayload(task: FileOperationTask, payload: ArchiveExecutionPayload): Boolean =
+        task.srcRootId == payload.targetScope.rootId && task.dstRootId == payload.targetScope.rootId &&
+            task.srcPath == payload.inspection.canonicalArchivePath &&
+            task.dstPath == payload.targetScope.destinationDirectory
+
+    /** true 表示已接收或同任务同载荷重试，Manager 负责清零；false 表示未接收，仍归调用方。成功转交的载荷不得用于其他任务 ID。 */
+    fun acceptCompression(task: FileOperationTask, payload: ArchiveCompressionPayload): Boolean {
+        require(task.type == FileOperationType.COMPRESS) { "compression task must use COMPRESS" }
+        return acceptTask(task, compressionPayload = payload) != null
+    }
+
     /**
      * 提交任务并等待第一次暂停（AWAITING_CONFLICT）或终态（COMPLETED/FAILED/CANCELED）。
      *
@@ -136,39 +243,26 @@ class FileOperationManager(
      * - 有冲突且有 applyToAll 记忆：自动套用策略，不挂起，执行到终态返回。
      */
     suspend fun submit(task: FileOperationTask) {
-        val ctx = TaskContext(
-            task = task,
-            firstPauseSignal = CompletableDeferred(),
-            finishSignal = CompletableDeferred()
-        )
-        synchronized(tasks) { tasks[task.id] = ctx }
-        listeners.forEach { it.onTaskUpdated(task) }
-        taskQueue.send(ctx)
+        coroutineContext.ensureActive()
+        val ctx = acceptTask(task) ?: error("任务未被接收")
         ctx.firstPauseSignal.await()
     }
 
-    /** 提交归档任务；密码只存在 payload，终态从 map 移除并清零。 */
+    /** 接收前失败仍由调用方清零；接收后即使等待被取消，也由 Manager 在终态清零。 */
     suspend fun submitArchive(task: FileOperationTask, payload: ArchiveExecutionPayload) {
         require(task.type == FileOperationType.EXTRACT) { "archive task must use EXTRACT" }
-        synchronized(archivePayloads) { archivePayloads[task.id] = payload }
-        try {
-            submit(task)
-        } catch (t: Throwable) {
-            closeArchivePayload(task.id)
-            throw t
-        }
+        coroutineContext.ensureActive()
+        require(matchesArchivePayload(task, payload)) { "归档任务与冻结载荷不一致" }
+        val ctx = acceptTask(task, archivePayload = payload) ?: error("归档任务未被接收")
+        ctx.firstPauseSignal.await()
     }
 
-    /** 提交压缩任务；递归 list 只能在任务已进入此队列后发生。 */
+    /** 递归 list 只在入队后执行；接收前失败归调用方，接收后终态由 Manager 清零。 */
     suspend fun submitCompression(task: FileOperationTask, payload: ArchiveCompressionPayload) {
         require(task.type == FileOperationType.COMPRESS) { "compression task must use COMPRESS" }
-        synchronized(compressionPayloads) { compressionPayloads[task.id] = payload }
-        try {
-            submit(task)
-        } catch (t: Throwable) {
-            closeCompressionPayload(task.id)
-            throw t
-        }
+        coroutineContext.ensureActive()
+        val ctx = acceptTask(task, compressionPayload = payload) ?: error("压缩任务未被接收")
+        ctx.firstPauseSignal.await()
     }
 
     /**
@@ -245,7 +339,7 @@ class FileOperationManager(
                 token to true
             }
         } ?: return
-        listeners.forEach { it.onTaskUpdated(ctx.task) }
+        notifyTaskUpdated(ctx.task)
         // 令牌在进入 Repository 前已分配，故 JNI 启动前取消也不会丢失。
         if (cancellation.first != null) {
             if (ctx.task.type == FileOperationType.EXTRACT) {
@@ -277,7 +371,7 @@ class FileOperationManager(
                 executeArchiveTask(ctx)
             } else if (isInvalidMoveDestination(task)) {
                 task.markFailed("INVALID_DESTINATION")
-                listeners.forEach { it.onTaskUpdated(task) }
+                notifyTaskUpdated(task)
                 return
             } else if (task.isDir) executeDirTask(ctx) else executeFileTask(ctx)
             val completed = synchronized(executionLock) {
@@ -289,7 +383,7 @@ class FileOperationManager(
                 }
             }
             if (completed) {
-                listeners.forEach { it.onTaskUpdated(task) }
+                notifyTaskUpdated(task)
             } else if (task.state == TaskState.CANCELED) {
                 cleanupCreatedTargets(ctx)
             }
@@ -297,7 +391,7 @@ class FileOperationManager(
             if (task.isDir) cleanupCreatedTargets(ctx)
             if (task.state != TaskState.CANCELED && task.state != TaskState.FAILED) {
                 task.markFailed("UNKNOWN")
-                listeners.forEach { it.onTaskUpdated(task) }
+                notifyTaskUpdated(task)
             }
         } finally {
             synchronized(executionLock) {
@@ -321,7 +415,12 @@ class FileOperationManager(
         val payload = synchronized(archivePayloads) { archivePayloads[task.id] }
         if (payload == null) {
             task.markFailed("ARCHIVE_PAYLOAD_MISSING")
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
+            return
+        }
+        if (!matchesArchivePayload(task, payload)) {
+            task.markFailed("ARCHIVE_PAYLOAD_MISMATCH")
+            notifyTaskUpdated(task)
             return
         }
         task.totalItems = payload.plans.count { it.conflictMode != ArchiveConflictMode.SKIP }
@@ -339,12 +438,9 @@ class FileOperationManager(
         val password = payload.copyPasswordForNative()
         val result = try {
             repo.extractArchive(
-                rootId = task.srcRootId,
-                archivePath = task.srcPath,
-                dstDirectory = task.dstPath,
-                entryIndices = plans.map { it.nativeIndex }.toIntArray(),
-                outputPaths = plans.map { it.outputPath }.toTypedArray(),
-                conflictModes = plans.map { it.conflictMode.nativeValue }.toIntArray(),
+                inspection = payload.inspection,
+                plans = payload.plans,
+                scope = payload.targetScope,
                 password = password,
                 token = token
             )
@@ -357,12 +453,12 @@ class FileOperationManager(
         task.residualPaths = result.residualPaths.distinct()
         if (task.state == TaskState.CANCELED) {
             if (task.residualPaths.isNotEmpty()) task.error = "CANCELED_RESIDUAL:${task.residualPaths.joinToString("|")}"
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return
         }
         if (result.code != SmbErrorCode.OK) {
             task.markFailed(errorName(result.code))
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
         }
     }
 
@@ -371,7 +467,7 @@ class FileOperationManager(
         val payload = synchronized(compressionPayloads) { compressionPayloads[task.id] }
         if (payload == null) {
             task.markFailed("COMPRESSION_PAYLOAD_MISSING")
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return
         }
         task.totalBytes = payload.sources.sumOf { source ->
@@ -394,7 +490,7 @@ class FileOperationManager(
                 } else {
                     current
                 }
-                listeners.forEach { it.onTaskUpdated(task) }
+                notifyTaskUpdated(task)
             }
         }
         val result = try {
@@ -407,12 +503,12 @@ class FileOperationManager(
         task.residualPaths = result.residualPaths.distinct()
         if (task.state == TaskState.CANCELED) {
             if (task.residualPaths.isNotEmpty()) task.error = "CANCELED_RESIDUAL:${task.residualPaths.joinToString("|")}"
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return
         }
         if (!result.committed) {
             task.markFailed(errorName(result.code))
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
         } else if (result.code != SmbErrorCode.OK || task.residualPaths.isNotEmpty()) {
             task.error = if (task.residualPaths.isEmpty()) {
                 "COMPLETED_WARNING:${errorName(result.code)}"
@@ -442,7 +538,7 @@ class FileOperationManager(
         val srcStat = srcStatResult.entry
         if (srcStat == null) {
             task.markFailed(errorName(srcStatResult.code))
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return
         }
         task.totalBytes = srcStat.size
@@ -450,7 +546,7 @@ class FileOperationManager(
         // MOVE 文件 B7 防护
         if (task.type == FileOperationType.MOVE && repo.isFileInUse(task.srcRootId, task.srcPath)) {
             task.markFailed("FILE_IN_USE")
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return
         }
 
@@ -464,7 +560,7 @@ class FileOperationManager(
             dstStatResult.code != SmbErrorCode.NOT_FOUND
         ) {
             task.markFailed(errorName(dstStatResult.code))
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return
         }
         if (task.type == FileOperationType.MOVE &&
@@ -475,7 +571,7 @@ class FileOperationManager(
             val err = repo.rename(task.srcRootId, task.srcPath, task.dstPath)
             if (err != SmbErrorCode.OK) {
                 task.markFailed(errorName(err))
-                listeners.forEach { it.onTaskUpdated(task) }
+                notifyTaskUpdated(task)
             }
             return
         }
@@ -500,7 +596,7 @@ class FileOperationManager(
             }
             if (delErr != SmbErrorCode.OK) {
                 task.markFailed(errorName(delErr))
-                listeners.forEach { it.onTaskUpdated(task) }
+                notifyTaskUpdated(task)
             }
         }
     }
@@ -510,7 +606,7 @@ class FileOperationManager(
         // MOVE 目录 B7 防护（H-2）：目录内含播放文件则禁止移动
         if (task.type == FileOperationType.MOVE && repo.isFileInDirPlayed(task.srcRootId, task.srcPath)) {
             task.markFailed("FILE_IN_USE")
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return
         }
         val outcome = copyDir(
@@ -542,7 +638,7 @@ class FileOperationManager(
         val task = ctx.task
         if (depth > MAX_DEPTH) {
             task.markFailed("DIRECTORY_TOO_DEEP")
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
         }
         if (task.state == TaskState.CANCELED) {
@@ -552,7 +648,7 @@ class FileOperationManager(
         val mkdirErr = repo.mkdir(dstRootId, dstPath)
         if (mkdirErr != SmbErrorCode.OK && mkdirErr != SmbErrorCode.ALREADY_EXISTS) {
             task.markFailed(errorName(mkdirErr))
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
         }
         if (mkdirErr == SmbErrorCode.OK) {
@@ -562,7 +658,7 @@ class FileOperationManager(
         val result = repo.listDir(srcRootId, srcPath)
         if (result is SmbRepository.ListResult.Error) {
             task.markFailed(errorName(result.code))
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return DirectoryCopyOutcome(success = false, allEntriesMoved = false)
         }
         val entries = (result as SmbRepository.ListResult.Success).entries
@@ -614,7 +710,7 @@ class FileOperationManager(
             }
             // 每完成一项累加（M-1）
             task.transferredItems += 1
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
         }
         return DirectoryCopyOutcome(
             success = true,
@@ -661,7 +757,7 @@ class FileOperationManager(
                 if (elapsed > 0 && current >= lastProgress) {
                     task.speed = (current - lastProgress) * 1000L / elapsed
                     task.transferredBytes = baseline + current
-                    listeners.forEach { it.onTaskUpdated(task) }
+                    notifyTaskUpdated(task)
                 }
                 lastProgress = current
                 lastTime = now
@@ -705,7 +801,7 @@ class FileOperationManager(
             overwrite &&
             copyResult.code != SmbErrorCode.OK
         ) {
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
         }
         return copyResult
     }
@@ -721,7 +817,7 @@ class FileOperationManager(
         val dstExists = dstStatResult.entry != null
         if (!dstExists && dstStatResult.code != SmbErrorCode.NOT_FOUND) {
             task.markFailed(errorName(dstStatResult.code))
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return FileCopyOutcome.FAILED
         }
         if (!dstExists) {
@@ -762,14 +858,14 @@ class FileOperationManager(
         // 无记忆 → 挂起等用户决策
         if (!task.awaitConflict()) return FileCopyOutcome.FAILED
         ctx.conflictDstPath = dstPath
-        listeners.forEach { it.onConflict(task, srcPath, dstPath) }
-        listeners.forEach { it.onTaskUpdated(task) }
+        notifyConflict(task, srcPath, dstPath)
+        notifyTaskUpdated(task)
         ctx.firstPauseSignal.complete(Unit)
         ctx.resumeChannel.receive()
         if (!task.resume()) return FileCopyOutcome.FAILED
         val decision = ctx.pendingDecision ?: run {
             task.markFailed("NO_DECISION")
-            listeners.forEach { it.onTaskUpdated(task) }
+            notifyTaskUpdated(task)
             return FileCopyOutcome.FAILED
         }
         return executeConflictAction(ctx, srcRootId, srcPath, dstRootId, dstPath, size, decision)
@@ -789,7 +885,7 @@ class FileOperationManager(
             }
             is ConflictAction.Fail -> {
                 task.markFailed("ALREADY_EXISTS")
-                listeners.forEach { it.onTaskUpdated(task) }
+                notifyTaskUpdated(task)
                 FileCopyOutcome.FAILED
             }
             is ConflictAction.Proceed -> {
@@ -863,7 +959,7 @@ class FileOperationManager(
                                 val next = conflictResolver.suggestRename(dstRootId, currentPath)
                                 if (next == null) {
                                     task.markFailed("RENAME_EXHAUSTED")
-                                    listeners.forEach { it.onTaskUpdated(task) }
+                                    notifyTaskUpdated(task)
                                     return FileCopyOutcome.FAILED
                                 }
                                 currentPath = next
@@ -875,7 +971,7 @@ class FileOperationManager(
                         }
                     }
                     task.markFailed("RENAME_EXHAUSTED")
-                    listeners.forEach { it.onTaskUpdated(task) }
+                    notifyTaskUpdated(task)
                     FileCopyOutcome.FAILED
                 }
             }
@@ -915,7 +1011,7 @@ class FileOperationManager(
                 val delErr = repo.delete(source.rootId, source.path, source.isDir)
                 if (delErr != SmbErrorCode.OK) {
                     ctx.task.markFailed(errorName(delErr))
-                    listeners.forEach { it.onTaskUpdated(ctx.task) }
+                    notifyTaskUpdated(ctx.task)
                     return
                 }
             }
@@ -935,7 +1031,7 @@ class FileOperationManager(
             val delErr = repo.delete(target.rootId, target.path, target.isDir)
             if (delErr != SmbErrorCode.OK) {
                 ctx.task.error = "TARGET_CLEANUP_FAILED:${target.path}"
-                listeners.forEach { it.onTaskUpdated(ctx.task) }
+                notifyTaskUpdated(ctx.task)
             }
         }
     }
@@ -983,7 +1079,7 @@ class FileOperationManager(
         val residualPaths = mergeResidualPaths(task, result)
         task.residualPaths = residualPaths
         task.markFailed(copyErrorName(result.copy(residualPaths = residualPaths)))
-        listeners.forEach { it.onTaskUpdated(task) }
+        notifyTaskUpdated(task)
     }
 
     private fun recordCanceledResiduals(
@@ -994,7 +1090,7 @@ class FileOperationManager(
         val residualPaths = mergeResidualPaths(task, result)
         task.residualPaths = residualPaths
         task.error = "CANCELED_RESIDUAL:${residualPaths.joinToString("|")}"
-        listeners.forEach { it.onTaskUpdated(task) }
+        notifyTaskUpdated(task)
     }
 
     private fun recordCommittedResiduals(
@@ -1005,7 +1101,7 @@ class FileOperationManager(
         val residualPaths = mergeResidualPaths(task, result)
         task.residualPaths = residualPaths
         task.error = "COMPLETED_RESIDUAL:${residualPaths.joinToString("|")}"
-        listeners.forEach { it.onTaskUpdated(task) }
+        notifyTaskUpdated(task)
     }
 
     private fun mergeResidualPaths(

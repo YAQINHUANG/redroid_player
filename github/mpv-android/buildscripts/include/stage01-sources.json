@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "notes": {
+    "baseline": "Initial stage 1 build inputs for #33. Existing native versions are retained. Previously floating Git dependencies are frozen to specific commits.",
+    "sources": "FreeType, Fontconfig and libxml2 use their GitHub project mirrors of the configured upstream releases. FreeType includes the exact upstream dlg gitlink. Debian Lua is the original 5.2.4 source distributed in the Debian source package, with a distinct archive identity from lua.org.",
+    "mpv": "The official upstream commit and tree are pinned below. Source export excludes Git metadata and patches. The build may apply mpv-vaapi-android.patch separately.",
+    "libplacebo_libass": "Commits corroborated by build_assets/mpv_seek_completion/source-lock-v1.json. Recursive submodules bind the upstream gitlinks, not the replacements in the old Host-only profile.",
+    "dav1d": "Previously unpinned; now pinned to the observed upstream revision from the same official origin.",
+    "ffmpeg": "Native download-deps CI version n8.1.2, not the older, independent seek-completion Host lock.",
+    "jars": "Versions from build_assets/ruler_cache_qa/download_smbj_jars.ps1; freshly fetched copies match the earlier receipt."
+  },
+  "git": {
+    "freetype2": {
+      "url": "https://github.com/freetype/freetype.git",
+      "commit": "0a0221a1347e2f1e07c395263540026e9a0aa7c7",
+      "tree": "589225074ab1eb876682820c482069693c251e88",
+      "submodules": [
+        {
+          "path": "subprojects/dlg",
+          "url": "https://github.com/nyorain/dlg.git",
+          "commit": "395ccad2c1e0daae535c4d20bb0a3f2424648e17",
+          "tree": "2cb75941a2859cf0801048f5b613a1e02f500184"
+        }
+      ],
+      "ref": "refs/tags/VER-2-14-3"
+    },
+    "fontconfig": {
+      "url": "https://github.com/fontconfig/fontconfig.git",
+      "commit": "d87ec67db56518e9e9c36ff38f151dfc9b728b2e",
+      "tree": "05a1e51afecfd41d83c946ff6d62022b35e2ba42",
+      "ref": "refs/tags/2.18.1"
+    },
+    "libxml2": {
+      "url": "https://github.com/GNOME/libxml2.git",
+      "commit": "c94eb0210183b9d7cb43f8e7fddc6be55843ef49",
+      "tree": "dd67b1647f840ed01770f070f3a43b135e02f8f8",
+      "ref": "refs/tags/v2.15.3"
+    },
+    "ffmpeg": {
+      "url": "https://github.com/FFmpeg/FFmpeg.git",
+      "commit": "38b88335f99e76ed89ff3c93f877fdefce736c13",
+      "tree": "1a0883de7a83dc0b87d0fd89c145a7b4553f1563",
+      "ref": "refs/tags/n8.1.2"
+    },
+    "dav1d": {
+      "url": "https://github.com/videolan/dav1d.git",
+      "commit": "114adddfa8b6f783c3deff10fe61b112329f1810",
+      "tree": "a6f72832169aa515d68bd7ebb5dde07967bc7cbb",
+      "ref": "114adddfa8b6f783c3deff10fe61b112329f1810"
+    },
+    "libass": {
+      "url": "https://github.com/libass/libass.git",
+      "commit": "f9fd3d20dff1cd84b7c74c8ae7f79711ad7736fa",
+      "tree": "9dd7e4c242e9c2fc6f03d0c90e82a96c9ba0d52c",
+      "ref": "f9fd3d20dff1cd84b7c74c8ae7f79711ad7736fa"
+    },
+    "libplacebo": {
+      "url": "https://github.com/haasn/libplacebo.git",
+      "commit": "a7a18af88ff0a17c04840dcb3246047bb6b46df3",
+      "tree": "7427b15e6affa541d624cab09e368bd05991327a",
+      "submodules": [
+        {
+          "path": "3rdparty/Vulkan-Headers",
+          "url": "https://github.com/KhronosGroup/Vulkan-Headers",
+          "commit": "74d8a6cb930c68ef617b202c3ff3c59d919e086b",
+          "tree": "2601bf086adb8bcecd6b2a254338d1062027d526"
+        },
+        {
+          "path": "3rdparty/fast_float",
+          "url": "https://github.com/fastfloat/fast_float.git",
+          "commit": "97b54ca9e75f5303507699d27c6b4f4efe4641a1",
+          "tree": "ddba8c52570b3fb36fbf13fe8864f46f128567af"
+        },
+        {
+          "path": "3rdparty/glad",
+          "url": "https://github.com/Dav1dde/glad",
+          "commit": "73db193f853e2ee079bf3ca8a64aa2eaf6459043",
+          "tree": "ee6498929fd8531f2943c18abd274dc76b0f8857"
+        },
+        {
+          "path": "3rdparty/jinja",
+          "url": "https://github.com/pallets/jinja",
+          "commit": "15206881c006c79667fe5154fe80c01c65410679",
+          "tree": "e200557b4756d9367d7a08930480efe5ad867bc5"
+        },
+        {
+          "path": "3rdparty/markupsafe",
+          "url": "https://github.com/pallets/markupsafe",
+          "commit": "297fc8e356e6836a62087949245d09a28e9f1b13",
+          "tree": "f6cc9d32027d928d7306c3d15e4f9e1653d6de62"
+        },
+        {
+          "path": "demos/3rdparty/nuklear",
+          "url": "https://github.com/Immediate-Mode-UI/Nuklear.git",
+          "commit": "242f35efa067a46c595645eeda7b1771ea1f83b1",
+          "tree": "3dd571d1374c261646ac15926669491b7f73b379"
+        }
+      ],
+      "ref": "a7a18af88ff0a17c04840dcb3246047bb6b46df3"
+    },
+    "mpv": {
+      "url": "https://github.com/mpv-player/mpv.git",
+      "commit": "e5486b96d7d06dd148337899bfdc46bf25101663",
+      "tree": "0fc89b7685fea3e7cf492824c34fa707a045991c",
+      "ref": "e5486b96d7d06dd148337899bfdc46bf25101663"
+    }
+  },
+  "archives": {
+    "mbedtls": {
+      "filename": "mbedtls-3.6.5.tar.bz2",
+      "url": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.5/mbedtls-3.6.5.tar.bz2",
+      "sha256": "4a11f1777bb95bf4ad96721cac945a26e04bf19f57d905f241fe77ebeddf46d8",
+      "bytes": 5367178
+    },
+    "fribidi": {
+      "filename": "fribidi-1.0.16.tar.xz",
+      "url": "https://github.com/fribidi/fribidi/releases/download/v1.0.16/fribidi-1.0.16.tar.xz",
+      "sha256": "1b1cde5b235d40479e91be2f0e88a309e3214c8ab470ec8a2744d82a5a9ea05c",
+      "bytes": 1098260
+    },
+    "harfbuzz": {
+      "filename": "harfbuzz-14.2.1.tar.xz",
+      "url": "https://github.com/harfbuzz/harfbuzz/releases/download/14.2.1/harfbuzz-14.2.1.tar.xz",
+      "sha256": "a54a5d8e9380a41fbb762ce367bcbf7704792dfca0d93f1bbca86c5a57902e0e",
+      "bytes": 19559952
+    },
+    "unibreak": {
+      "filename": "libunibreak-7.0.tar.gz",
+      "url": "https://github.com/adah1972/libunibreak/releases/download/libunibreak_7_0/libunibreak-7.0.tar.gz",
+      "sha256": "8c9a6e121736cd0d5c890ae3ae96f3f4010a19aa040f1dbded833a62a87717d3",
+      "bytes": 885859
+    },
+    "lua": {
+      "filename": "lua5.2_5.2.4.orig.tar.gz",
+      "url": "https://deb.debian.org/debian/pool/main/l/lua5.2/lua5.2_5.2.4.orig.tar.gz",
+      "sha256": "86fb7e23cbbddfcd92684e5f8017ff41c9112251d1656dbece415a97fad171c0",
+      "bytes": 248218,
+      "originReceipt": "https://deb.debian.org/debian/pool/main/l/lua5.2/lua5.2_5.2.4-3.dsc"
+    }
+  },
+  "jars": [
+    {
+      "filename": "smbj-0.13.0.jar",
+      "url": "https://repo1.maven.org/maven2/com/hierynomus/smbj/0.13.0/smbj-0.13.0.jar",
+      "sha256": "d9a2fb2585ec2f62d2689b894e0b98f30ac694d3da18509dbd99ed60959ab093",
+      "bytes": 604980
+    },
+    {
+      "filename": "asn-one-0.6.0.jar",
+      "url": "https://repo1.maven.org/maven2/com/hierynomus/asn-one/0.6.0/asn-one-0.6.0.jar",
+      "sha256": "e4f70fd92849b52240048b8ebace0c9a17d3bb7b9c882b3c7778cec3458495f5",
+      "bytes": 67005
+    },
+    {
+      "filename": "bcprov-jdk18on-1.78.1.jar",
+      "url": "https://repo1.maven.org/maven2/org/bouncycastle/bcprov-jdk18on/1.78.1/bcprov-jdk18on-1.78.1.jar",
+      "sha256": "add5915e6acfc6ab5836e1fd8a5e21c6488536a8c1f21f386eeb3bf280b702d7",
+      "bytes": 8324412
+    },
+    {
+      "filename": "slf4j-api-1.7.36.jar",
+      "url": "https://repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
+      "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+      "bytes": 41125
+    },
+    {
+      "filename": "mbassador-1.3.2.jar",
+      "url": "https://repo1.maven.org/maven2/net/engio/mbassador/1.3.2/mbassador-1.3.2.jar",
+      "sha256": "469e2e9c68271eadaff12483bbb1abc640ea9973af7fa0519250e04f503aca67",
+      "bytes": 98376
+    }
+  ]
+}

@@ -19,8 +19,9 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (@('192.168.192.159:5556', '10.144.144.1:5556') -notcontains $Serial) {
-    throw 'BLOCKED: 设备场景证据只允许明确指定的 5556 地址。'
+$allowedSerials = @('192.168.192.159:5556', '10.144.144.1:5556', '100.89.227.112:5556')
+if ($allowedSerials -notcontains $Serial) {
+    throw "BLOCKED: 设备场景证据只允许 $($allowedSerials -join ', ')；SelfTest: run_archive_device_fault_matrix.ps1 -Action SelfTest。"
 }
 
 function Resolve-InputPath([string]$Path) {
@@ -42,7 +43,7 @@ function Get-Sha256Bytes([byte[]]$Bytes) {
 function Invoke-TargetAdb([string[]]$Arguments) {
     $output = @(& adb '-s' $Serial @Arguments 2>&1)
     if ($LASTEXITCODE -ne 0) {
-        throw "ADB 5556 查询/场景失败，退出码 $LASTEXITCODE"
+        throw "ADB $Serial 查询/场景失败，退出码 $LASTEXITCODE"
     }
     return $output
 }
@@ -52,6 +53,19 @@ if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
     throw "provenance manifest 不存在: $manifest"
 }
 $data = Get-Content -Raw -LiteralPath $manifest -Encoding UTF8 | ConvertFrom-Json
+if ($data.binary.apkSha256 -notmatch '^[0-9A-Fa-f]{64}$') {
+    throw 'manifest 缺少有效 APK SHA-256'
+}
+$manifestSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $manifest).Hash.ToUpperInvariant()
+$provenancePath = Join-Path (Split-Path -Parent $manifest) 'device-provenance.json'
+if (Test-Path -LiteralPath $provenancePath -PathType Leaf) {
+    $provenance = Get-Content -Raw -LiteralPath $provenancePath -Encoding UTF8 | ConvertFrom-Json
+    if ($provenance.device.serial -ne $Serial -or
+        $provenance.provenanceManifestSha256 -ne $manifestSha256 -or
+        $provenance.device.installedApkSha256 -ne $data.binary.apkSha256) {
+        throw '设备 provenance 的 serial、manifest SHA-256 或 APK SHA-256 与当前场景不一致'
+    }
+}
 
 $packageLines = @(Invoke-TargetAdb @('shell', 'pm', 'path', 'is.xyz.mpv'))
 $baseLine = $packageLines | Where-Object { $_ -match '^package:.+\.apk\s*$' } | Select-Object -First 1
@@ -124,7 +138,7 @@ $dumpSha256 = Get-Sha256Bytes ([Text.Encoding]::UTF8.GetBytes(($activityDump -jo
 $record = [ordered]@{
     schemaVersion = 1
     capturedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
-    provenanceManifestSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $manifest).Hash.ToUpperInvariant()
+    provenanceManifestSha256 = $manifestSha256
     source = $data.source
     binary = $data.binary
     device = [ordered]@{

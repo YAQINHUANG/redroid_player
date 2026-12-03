@@ -18,7 +18,7 @@ interface FilmstripFrameSource {
     /** 立即中断当前等待/解码；实现必须允许从 Worker 线程之外调用。 */
     fun cancelPending() {}
 
-    /** 批次结束释放会话资源（默认无操作）。 */
+    /** Return after releasing the session. Throw if release could not be confirmed. */
     fun releaseSession() {}
 
     /** Worker 退出后释放实现持有的全部资源（默认无操作）。 */

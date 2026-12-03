@@ -92,6 +92,10 @@ setup_prefix () {
 
 	local cpu_family=${ndk_triple%%-*}
 	[[ "$cpu_family" == "i686" ]] && cpu_family=x86
+	local nasm_binary=
+	if [[ "${STAGE01_NATIVE:-}" == "1" ]]; then
+		nasm_binary="nasm = 'nasm'"
+	fi
 
 	# meson wants to be spoonfed this file, so create it ahead of time
 	# also define: release build, static libs and no source downloads at runtime(!!!)
@@ -109,6 +113,7 @@ nm = 'llvm-nm'
 strip = 'llvm-strip'
 pkgconfig = 'pkg-config'
 pkg-config = 'pkg-config'
+$nasm_binary
 [host_machine]
 system = 'android'
 cpu_family = '$cpu_family'

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- AGP 会改写首个节点；显式保留普通 runner，只读诊断使用第二个独立节点。 -->
+    <instrumentation
+        android:name="androidx.test.runner.AndroidJUnitRunner"
+        android:targetPackage="is.xyz.mpv"
+        android:functionalTest="false"
+        android:handleProfiling="false" />
+    <instrumentation
+        android:name="is.xyz.mpv.archive.R1RetainedReadOnlyInstrumentation"
+        android:targetPackage="is.xyz.mpv"
+        android:functionalTest="false"
+        android:handleProfiling="false" />
+</manifest>

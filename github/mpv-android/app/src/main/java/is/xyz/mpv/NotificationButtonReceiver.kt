@@ -7,32 +7,13 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.app.PendingIntentCompat
-import `is`.xyz.mpv.timeline.MpvCommandGate
 
 class NotificationButtonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
-        Log.v(TAG, "NotificationButtonReceiver: ${intent!!.action}")
-        // remember to update AndroidManifest.xml too when adding here
-        when (intent.action) {
-            "$PREFIX.PLAY_PAUSE" ->
-                MpvCommandGate.executeForCurrentMedia {
-                    MPVLib.command(arrayOf("cycle", "pause"))
-                }
-            "$PREFIX.ACTION_PREV" -> {
-                val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()
-                val gestureEpoch = MpvCommandGate.currentGestureEpoch()
-                MpvCommandGate.executeForMediaAndGestureGeneration(mediaGeneration, gestureEpoch, block = {
-                    MPVLib.command(arrayOf("playlist-prev"))
-                })
-            }
-            "$PREFIX.ACTION_NEXT" -> {
-                val mediaGeneration = MpvCommandGate.invalidateMediaGeneration()
-                val gestureEpoch = MpvCommandGate.currentGestureEpoch()
-                MpvCommandGate.executeForMediaAndGestureGeneration(mediaGeneration, gestureEpoch, block = {
-                    MPVLib.command(arrayOf("playlist-next"))
-                })
-            }
-        }
+        val action = intent?.action ?: return
+        if (!action.startsWith("$PREFIX.")) return
+        Log.v(TAG, "NotificationButtonReceiver: $action")
+        MPVActivity.dispatchPlaybackNotification(action.removePrefix("$PREFIX."))
     }
 
     companion object {

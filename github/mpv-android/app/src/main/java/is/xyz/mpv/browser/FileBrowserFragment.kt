@@ -41,11 +41,14 @@ import `is`.xyz.mpv.text.TextEditorActivity
 import `is`.xyz.mpv.trash.DeleteMode
 import `is`.xyz.mpv.trash.RecycleBinManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import `is`.xyz.mpv.fileoperation.ConflictDialogFragment
+import `is`.xyz.mpv.fileoperation.ConflictDecision
+import `is`.xyz.mpv.fileoperation.ConflictResolution
+import `is`.xyz.mpv.fileoperation.ConflictResolver
 import `is`.xyz.mpv.fileoperation.FileOperationManager
 import `is`.xyz.mpv.fileoperation.TransferListActivity
 import `is`.xyz.mpv.fileoperation.FileOperationService
@@ -59,6 +62,9 @@ import `is`.xyz.mpv.archive.ArchiveEntryPlan
 import `is`.xyz.mpv.archive.ArchiveExecutionPayload
 import `is`.xyz.mpv.archive.ArchiveExtractionPlanner
 import `is`.xyz.mpv.archive.ArchivePasswordSecret
+import `is`.xyz.mpv.archive.ArchivePathPresence
+import `is`.xyz.mpv.archive.ArchivePathSnapshot
+import `is`.xyz.mpv.archive.ArchiveTargetSnapshot
 import `is`.xyz.mpv.archive.ArchivePreflightController
 import `is`.xyz.mpv.archive.ArchivePreflightState
 import `is`.xyz.mpv.archive.ArchiveVolume
@@ -69,6 +75,7 @@ import `is`.xyz.mpv.archive.ArchiveCompressionOptions
 import `is`.xyz.mpv.archive.ArchiveCompressionPayload
 import `is`.xyz.mpv.archive.ArchiveCompressionPolicy
 import `is`.xyz.mpv.archive.ArchiveCompressionSource
+import `is`.xyz.mpv.archive.ArchiveCompressionSubmissionGate
 import `is`.xyz.mpv.security.SecureWindowLease
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -98,6 +105,24 @@ private data class Clipboard(
 
 class FileBrowserFragment : Fragment() {
 
+    internal data class ArchiveUiSeam(
+        val repository: SmbRepository,
+        val manager: FileOperationManager,
+        val startService: () -> Unit,
+        val observePayload: ((ArchiveExecutionPayload) -> Unit)? = null,
+        val observeCompressionPayload: ((ArchiveCompressionPayload) -> Unit)? = null
+    )
+
+    internal var archiveUiSeam: ArchiveUiSeam? = null
+
+    private fun operationManager(): FileOperationManager =
+        archiveUiSeam?.manager ?: FileOperationService.getManager(requireContext())
+
+    private fun startArchiveOperationService() {
+        val seam = archiveUiSeam
+        if (seam == null) FileOperationService.start(requireContext()) else seam.startService()
+    }
+
     private lateinit var breadcrumb: BreadcrumbView
     private lateinit var recycler: RecyclerView
     private lateinit var adapter: BrowserAdapter
@@ -117,7 +142,7 @@ class FileBrowserFragment : Fragment() {
     private lateinit var btnFilterVideo: Button
 
     private val repo: SmbRepository by lazy {
-        SmbRepository(ManualSmbRootDao(requireContext()), KeystoreCrypto)
+        archiveUiSeam?.repository ?: SmbRepository(ManualSmbRootDao(requireContext()), KeystoreCrypto)
     }
     private val recycleBinManager: RecycleBinManager by lazy {
         RecycleBinManager(
@@ -145,6 +170,10 @@ class FileBrowserFragment : Fragment() {
     private val deletionRefreshGate = BrowserDeletionRefreshGate()
     private val directoryLoadGate = BrowserDirectoryLoadGate()
     private val directoryActionGate = BrowserDirectoryLoadGate()
+    private var archivePreflightJob: Job? = null
+    private var compressionPreflightJob: Job? = null
+    private var compressionSubmissionGate: ArchiveCompressionSubmissionGate? = null
+    private var compressionDialog: AlertDialog? = null
     private val scrollMemory = BrowserScrollMemorySession.memory
     private var pendingNavigation: Pair<Long, String>? = null
     private val textLauncher = registerForActivityResult(
@@ -279,7 +308,7 @@ class FileBrowserFragment : Fragment() {
     // 从快速访问跳转：直接定位到指定 SMB 根的子路径
     private fun loadWithInitialPath(rootId: Long, initialPath: String) {
         saveScrollPosition()
-        directoryActionGate.invalidate()
+        invalidateArchivePreflight()
         val request = directoryLoadGate.nextRequest()
         clearPendingDirectoryEntries()
         viewLifecycleOwner.lifecycleScope.launch {
@@ -306,7 +335,7 @@ class FileBrowserFragment : Fragment() {
     // 加载 SMB 根列表
     private fun loadRootList() {
         saveScrollPosition()
-        directoryActionGate.invalidate()
+        invalidateArchivePreflight()
         val request = directoryLoadGate.nextRequest()
         pathSegments.clear()
         pathSegments.add(getString(R.string.browser_root_name))
@@ -345,7 +374,7 @@ class FileBrowserFragment : Fragment() {
         val root = currentRoot ?: return
         val path = currentSmbPath()
         val locationKey = BrowserLocationKey.of(root.id, path)
-        directoryActionGate.invalidate()
+        invalidateArchivePreflight()
         val request = directoryLoadGate.nextRequest()
         clearPendingDirectoryEntries(locationKey)
         folderCountLoader?.invalidateCache()
@@ -420,7 +449,7 @@ class FileBrowserFragment : Fragment() {
                     rootId = root.id,
                     parentPath = currentSmbPath(),
                     plan = plan,
-                ),
+                ).let { (requireActivity() as FileBrowserActivity).tagPlaybackLaunch(it) },
             )
         }
     }
@@ -463,7 +492,9 @@ class FileBrowserFragment : Fragment() {
             toast(R.string.browser_empty)
             return
         }
+        invalidateArchivePreflight()
         val currentDirectory = currentSmbPath()
+        val request = directoryActionGate.nextRequest()
         val sources = entries.map { entry ->
             ArchiveCompressionSource(
                 rootId = root.id,
@@ -522,9 +553,13 @@ class FileBrowserFragment : Fragment() {
             .setNegativeButton(android.R.string.cancel, null)
             .create()
         var submitting = false
+        var submissionGate: ArchiveCompressionSubmissionGate? = null
+        fun isCurrent(): Boolean = isAdded && view != null && dialog.isShowing &&
+            compressionDialog === dialog && currentRoot?.id == root.id &&
+            currentSmbPath() == currentDirectory && directoryActionGate.isCurrent(request)
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener button@{
-                if (submitting) return@button
+                if (submitting || !isCurrent()) return@button
                 val passwordMatches = password.text.length == passwordConfirm.text.length &&
                     password.text.indices.all { index -> password.text[index] == passwordConfirm.text[index] }
                 if (!passwordMatches) {
@@ -551,53 +586,81 @@ class FileBrowserFragment : Fragment() {
                     toast(getString(R.string.browser_compress_invalid, invalid))
                     return@button
                 }
-                submitting = true
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val identity = repo.captureDirectoryIdentity(root.id, currentDirectory)
-                    if (identity.code != SmbErrorCode.OK) {
-                        submitting = false
-                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
-                        toast(getString(R.string.browser_compress_invalid, identity.code))
-                        return@launch
-                    }
-                    val secret = CharArray(password.text?.length ?: 0) { index -> password.text[index] }
-                        .takeIf { it.isNotEmpty() }
+                // 在任何挂起点之前复制密码，随后只使用 Gate 快照。
+                val secret = CharArray(password.text.length) { index -> password.text[index] }
+                    .takeIf { it.isNotEmpty() }
+                val gate = try {
+                    ArchiveCompressionSubmissionGate(root.id, options, sources, secret)
+                } finally {
+                    secret?.fill('\u0000')
                     password.text?.clear()
                     passwordConfirm.text?.clear()
-                    val outputPath = checkNotNull(options.outputPath())
-                    val payload = ArchiveCompressionPayload(
-                        options,
-                        root.id,
-                        sources,
-                        secret,
-                        identity.index,
-                        identity.storageIdentity
-                    )
-                    secret?.fill('\u0000')
-                    val task = FileOperationTask(
-                        id = UUID.randomUUID().toString(),
-                        type = FileOperationType.COMPRESS,
-                        srcRootId = root.id,
-                        srcPath = currentDirectory,
-                        dstRootId = root.id,
-                        dstPath = outputPath,
-                        isDir = true,
-                    )
-                    exitSelectionMode()
-                    dialog.dismiss()
-                    FileOperationService.start(requireContext())
-                    val manager = FileOperationService.getManager(requireContext())
-                    manager.submitCompression(task, payload)
-                    toast(R.string.browser_compress_submitted)
+                }
+                submissionGate = gate
+                compressionSubmissionGate = gate
+                submitting = true
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                compressionPreflightJob = viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        val identity = repo.captureDirectoryIdentity(gate.rootId, gate.options.currentDirectory)
+                        if (!isCurrent() || compressionSubmissionGate !== gate) return@launch
+                        if (identity.code != SmbErrorCode.OK) {
+                            toast(getString(R.string.browser_compress_invalid, identity.code))
+                            return@launch
+                        }
+                        val accepted = gate.tryAccept(identity.index, identity.storageIdentity) { payload ->
+                            val task = FileOperationTask(
+                                id = UUID.randomUUID().toString(),
+                                type = FileOperationType.COMPRESS,
+                                srcRootId = gate.rootId,
+                                srcPath = gate.options.currentDirectory,
+                                dstRootId = gate.rootId,
+                                dstPath = checkNotNull(gate.options.outputPath()),
+                                isDir = true,
+                            )
+                            archiveUiSeam?.observeCompressionPayload?.invoke(payload)
+                            if (!isCurrent() || compressionSubmissionGate !== gate) return@tryAccept false
+                            startArchiveOperationService()
+                            isCurrent() && compressionSubmissionGate === gate &&
+                                operationManager().acceptCompression(task, payload)
+                        }
+                        if (accepted) {
+                            exitSelectionMode()
+                            dialog.dismiss()
+                            toast(R.string.browser_compress_submitted)
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        if (isCurrent()) toast(getString(R.string.browser_compress_invalid, SmbErrorCode.PROTOCOL))
+                    } finally {
+                        gate.close()
+                        // 旧请求只能清理自己的引用，不能影响随后打开的对话框。
+                        if (compressionSubmissionGate === gate) {
+                            compressionSubmissionGate = null
+                            compressionPreflightJob = null
+                            submitting = false
+                            if (dialog.isShowing) dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
+                        }
+                    }
                 }
             }
         }
         dialog.setOnDismissListener {
+            submissionGate?.close()
+            if (compressionDialog === dialog) {
+                compressionDialog = null
+                if (compressionSubmissionGate === submissionGate) {
+                    compressionSubmissionGate = null
+                    compressionPreflightJob?.cancel()
+                    compressionPreflightJob = null
+                }
+            }
             password.text?.clear()
             passwordConfirm.text?.clear()
             lease.close()
         }
+        compressionDialog = dialog
         dialog.show()
     }
 
@@ -612,13 +675,19 @@ class FileBrowserFragment : Fragment() {
 
     /** 预检、密码重试和同目录任务提交；密码不进入 Task 或 Bundle。 */
     private fun startArchivePreflight(root: SmbRoot, entry: SmbEntry) {
-        val selectedPath = joinBrowserPath(currentSmbPath(), entry.name)
+        archivePreflightJob?.cancel()
+        val directory = currentSmbPath()
+        val request = directoryActionGate.nextRequest()
+        fun isCurrent(): Boolean = isAdded && view != null &&
+            currentRoot?.id == root.id && currentSmbPath() == directory &&
+            directoryActionGate.isCurrent(request)
+        val selectedPath = joinBrowserPath(directory, entry.name)
         val selectedVolume = ArchiveVolume(root.id, selectedPath)
         val candidates = ArchiveVolumeResolver.candidatesFor(
             selectedVolume,
             currentEntries
             .filter { !it.isDirectory && isArchiveName(it.name) }
-            .map { ArchiveVolume(root.id, joinBrowserPath(currentSmbPath(), it.name)) }
+            .map { ArchiveVolume(root.id, joinBrowserPath(directory, it.name)) }
         )
         val volumeResult = ArchiveVolumeResolver.resolve(
             selectedVolume,
@@ -632,24 +701,22 @@ class FileBrowserFragment : Fragment() {
         val sourcePath = volumeSet.canonicalArchivePath
         val token = UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE
         val controller = ArchivePreflightController { password ->
-            repo.inspectArchive(root.id, sourcePath, password, token)
+            repo.inspectArchive(root.id, sourcePath, volumeSet.volumePaths, password, token)
         }
-        viewLifecycleOwner.lifecycleScope.launch {
+        archivePreflightJob = viewLifecycleOwner.lifecycleScope.launch {
             var secret: ArchivePasswordSecret? = null
             var handedOff = false
             var secureLease: SecureWindowLease? = null
+            var activeDialog: AlertDialog? = null
             try {
-                suspend fun inspectWithPrompt(): Boolean {
-                    controller.begin()
-                    if (controller.state != ArchivePreflightState.PASSWORD_REQUIRED) {
-                        return controller.state == ArchivePreflightState.CONFIRMABLE
-                    }
+                suspend fun promptForPassword(): Boolean {
                     if (secureLease == null) {
                         secureLease = SecureWindowLease.acquire(requireActivity().window)
                     }
                     val input = EditText(requireContext()).apply {
                         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                         hint = getString(R.string.browser_extract_password_hint)
+                        isSaveEnabled = false
                         filters = arrayOf(InputFilter.LengthFilter(ArchivePasswordSecret.MAX_CODE_UNITS))
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
@@ -663,31 +730,41 @@ class FileBrowserFragment : Fragment() {
                         .setPositiveButton(android.R.string.ok, null)
                         .setNegativeButton(android.R.string.cancel) { _, _ -> accepted.complete(false) }
                         .create()
-                    dialog.setOnDismissListener { input.text.clear() }
-                    dialog.setOnShowListener {
-                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                            secret?.close()
-                            val password = CharArray(input.text.length) { index -> input.text[index] }
-                            secret = ArchivePasswordSecret(password)
-                            password.fill('\u0000')
-                            dialog.dismiss()
-                            accepted.complete(true)
-                        }
-                        dialog.setOnCancelListener { accepted.complete(false) }
+                    dialog.setOnDismissListener {
+                        input.text.clear()
+                        accepted.complete(false)
                     }
+                    dialog.setOnCancelListener { accepted.complete(false) }
+                    activeDialog = dialog
                     dialog.show()
-                    if (!accepted.await()) return false
-                    val current = secret ?: return false
-                    controller.submitPassword(current)
-                    if (controller.state == ArchivePreflightState.PASSWORD_REQUIRED) {
-                        toast(R.string.browser_extract_wrong_password)
-                        return inspectWithPrompt()
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        secret?.close()
+                        val password = CharArray(input.text.length) { index -> input.text[index] }
+                        secret = ArchivePasswordSecret(password)
+                        password.fill('\u0000')
+                        accepted.complete(true)
                     }
-                    return controller.state == ArchivePreflightState.CONFIRMABLE
+                    val passwordAccepted = try {
+                        accepted.await()
+                    } finally {
+                        dialog.dismiss()
+                        if (activeDialog === dialog) activeDialog = null
+                    }
+                    return passwordAccepted && isCurrent()
                 }
-                val ready = inspectWithPrompt()
-                if (!ready || controller.state != ArchivePreflightState.CONFIRMABLE) {
-                    if (controller.state != ArchivePreflightState.PASSWORD_REQUIRED) {
+
+                controller.begin()
+                while (isCurrent() && controller.state == ArchivePreflightState.PASSWORD_REQUIRED) {
+                    if (!promptForPassword()) return@launch
+                    controller.submitPassword(checkNotNull(secret))
+                    if (isCurrent() && controller.state == ArchivePreflightState.PASSWORD_REQUIRED) {
+                        secret?.close()
+                        secret = null
+                        toast(R.string.browser_extract_wrong_password)
+                    }
+                }
+                if (!isCurrent() || controller.state != ArchivePreflightState.CONFIRMABLE) {
+                    if (isCurrent() && controller.state == ArchivePreflightState.FAILED) {
                         controller.failureCode?.let { code ->
                             toast(getString(R.string.browser_extract_error, code.name))
                         }
@@ -695,20 +772,167 @@ class FileBrowserFragment : Fragment() {
                     return@launch
                 }
                 val inspection = controller.inspection ?: return@launch
-                val existing = buildMap {
-                    for (item in inspection.entries) {
-                        if (item.isDirectory) continue
-                        val stat = repo.stat(root.id, item.relativePath)
-                        if (stat != null) put(item.relativePath, stat.isDirectory)
+                val existing = mutableMapOf<String, Boolean>()
+                val initialTargets = mutableMapOf<String, ArchivePathSnapshot>()
+                for (item in inspection.entries) {
+                    val stat = repo.statWithResult(root.id, item.relativePath)
+                    if (stat.entry != null) {
+                        existing[item.relativePath] = stat.entry.isDirectory
+                    } else if (stat.code != SmbErrorCode.NOT_FOUND) {
+                        toast(getString(R.string.browser_extract_error, "TARGET_STAT_${stat.code}"))
+                        return@launch
+                    }
+                    initialTargets[item.relativePath] = try {
+                        ArchivePathSnapshot(item.relativePath,
+                            if (stat.entry == null) ArchivePathPresence.ABSENT else ArchivePathPresence.PRESENT,
+                            stat.entry)
+                    } catch (_: IllegalArgumentException) {
+                        toast(getString(R.string.browser_extract_error, "INVALID_REQUEST"))
+                        return@launch
                     }
                 }
-                val modes = existing.filterValues { !it }.keys.associateWith { ArchiveConflictMode.OVERWRITE }
-                val planned = ArchiveExtractionPlanner.plan(inspection, currentSmbPath(), existing, modes)
+                if (!isCurrent()) {
+                    controller.cancel()
+                    return@launch
+                }
+                val reservedPaths = inspection.entries.mapTo(mutableSetOf()) { it.relativePath }
+                val resolver = ConflictResolver(existsProbe = { rootId, path ->
+                    if (path in reservedPaths || reservedPaths.any { it.startsWith("$path/") }) true else {
+                        val stat = repo.statWithResult(rootId, path)
+                        stat.entry != null || stat.code != SmbErrorCode.NOT_FOUND
+                    }
+                })
+                val modes = mutableMapOf<String, ArchiveConflictMode>()
+                val renamedPaths = mutableMapOf<String, String>()
+                var applyToAll: ConflictResolution? = null
+                for (item in inspection.entries) {
+                    if (item.isDirectory || existing[item.relativePath] != false) continue
+                    val suggested = resolver.suggestRename(root.id, item.relativePath)
+                    if (!isCurrent()) {
+                        controller.cancel()
+                        return@launch
+                    }
+                    val decision = applyToAll?.let { ConflictDecision(it) }
+                        ?: chooseArchiveConflict(root.displayName, item.relativePath, suggested)
+                        ?: run {
+                            controller.cancel()
+                            return@launch
+                        }
+                    if (!isCurrent()) {
+                        controller.cancel()
+                        return@launch
+                    }
+                    if (decision.applyToAll) applyToAll = decision.resolution
+                    when (decision.resolution) {
+                        ConflictResolution.OVERWRITE -> modes[item.relativePath] = ArchiveConflictMode.OVERWRITE
+                        ConflictResolution.SKIP -> modes[item.relativePath] = ArchiveConflictMode.SKIP
+                        ConflictResolution.RENAME -> {
+                            val renamePath = suggested ?: run {
+                                controller.cancel()
+                                return@launch
+                            }
+                            modes[item.relativePath] = ArchiveConflictMode.SKIP
+                            renamedPaths[item.relativePath] = renamePath
+                            reservedPaths += renamePath
+                        }
+                    }
+                }
+                val planned = ArchiveExtractionPlanner.plan(inspection, directory, existing, modes)
                 if (planned is ArchiveContractResult.Failure) {
                     toast(getString(R.string.browser_extract_error, planned.code.name))
                     return@launch
                 }
-                val plans = (planned as ArchiveContractResult.Success).value
+                val plans = (planned as ArchiveContractResult.Success).value.map { plan ->
+                    renamedPaths[plan.outputPath]?.let { plan.copy(outputPath = it, conflictMode = ArchiveConflictMode.CREATE) }
+                        ?: plan
+                }
+                val encryptedFiles = inspection.entries.asSequence()
+                    .filter { it.encrypted && !it.isDirectory }
+                    .map { it.nativeIndex }
+                    .toSet()
+                val encryptedSelection = plans.asSequence()
+                    .filter { it.conflictMode != ArchiveConflictMode.SKIP && it.nativeIndex in encryptedFiles }
+                    .map { it.nativeIndex }
+                    .toList()
+                    .toIntArray()
+                if (encryptedSelection.isNotEmpty()) {
+                    do {
+                        if (!isCurrent() || (secret == null && !promptForPassword())) return@launch
+                        val verificationToken = UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE
+                        val state = controller.verifyContentPassword(checkNotNull(secret)) { expected, password ->
+                            repo.verifyArchivePassword(root.id, expected, encryptedSelection, password, verificationToken)
+                        }
+                        if (!isCurrent()) return@launch
+                        when (state) {
+                            ArchivePreflightState.PASSWORD_REQUIRED -> {
+                                toast(R.string.browser_extract_wrong_password)
+                                secret?.close()
+                                secret = null
+                            }
+                            ArchivePreflightState.CONFIRMABLE -> break
+                            else -> {
+                                if (state == ArchivePreflightState.FAILED) {
+                                    controller.failureCode?.let { code ->
+                                        toast(getString(R.string.browser_extract_error, code.name))
+                                    }
+                                }
+                                return@launch
+                            }
+                        }
+                    } while (true)
+                }
+                val outputFiles = plans.asSequence()
+                    .filter { !it.isDirectory && it.conflictMode != ArchiveConflictMode.SKIP }
+                    .map { it.outputPath.trim('/') }
+                    .toSet()
+                val hasFileAncestor = plans.filter { it.conflictMode != ArchiveConflictMode.SKIP }.any { plan ->
+                    val path = plan.outputPath.trim('/')
+                    var slash = path.indexOf('/')
+                    while (slash >= 0) {
+                        if (path.substring(0, slash) in outputFiles) return@any true
+                        slash = path.indexOf('/', slash + 1)
+                    }
+                    false
+                }
+                if (hasFileAncestor) {
+                    toast(getString(R.string.browser_extract_error, "TYPE_CONFLICT"))
+                    return@launch
+                }
+                val targets = ArrayList<ArchiveTargetSnapshot>()
+                for (plan in plans.filter { it.conflictMode != ArchiveConflictMode.SKIP }) {
+                    val expected = if (plan.outputPath in renamedPaths.values) {
+                        val stat = repo.statWithResult(root.id, plan.outputPath)
+                        if (!isCurrent()) {
+                            controller.cancel()
+                            return@launch
+                        }
+                        if (stat.entry != null || stat.code != SmbErrorCode.NOT_FOUND) {
+                            toast(getString(R.string.browser_extract_error, "TARGET_STAT_${stat.code}"))
+                            return@launch
+                        }
+                        ArchivePathSnapshot(plan.outputPath, ArchivePathPresence.ABSENT, null)
+                    } else {
+                        checkNotNull(initialTargets[plan.outputPath])
+                    }
+                    targets += ArchiveTargetSnapshot(plan.nativeIndex, plan.outputPath, expected)
+                }
+                val captured = try {
+                    repo.captureArchiveTargetScope(root.id, directory, plans, targets)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    toast(getString(R.string.browser_extract_error, "UNKNOWN"))
+                    return@launch
+                }
+                if (!isCurrent()) {
+                    controller.cancel()
+                    return@launch
+                }
+                if (captured is ArchiveContractResult.Failure) {
+                    toast(getString(R.string.browser_extract_error, captured.code.name))
+                    return@launch
+                }
+                val targetScope = (captured as ArchiveContractResult.Success).value
                 val confirmed = kotlinx.coroutines.CompletableDeferred<Boolean>()
                 val confirm = AlertDialog.Builder(requireContext())
                     .setTitle(R.string.browser_extract_confirm_title)
@@ -718,32 +942,43 @@ class FileBrowserFragment : Fragment() {
                         inspection.volumePaths.size,
                         plans.count { !it.isDirectory },
                         formatSize(inspection.totalUnpackedBytes),
-                        if (currentSmbPath().isEmpty()) root.displayName else currentSmbPath()
+                        if (directory.isEmpty()) root.displayName else directory
                     ))
                     .setPositiveButton(android.R.string.ok) { _, _ ->
-                        if (!controller.submit()) {
+                        if (!isCurrent() || !controller.submit()) {
+                            controller.cancel()
                             secret?.close()
                             confirmed.complete(false)
                         } else {
-                            val payload = ArchiveExecutionPayload(inspection, plans, secret)
-                            secret = null
-                            handedOff = true
-                            val task = FileOperationTask(
-                                id = UUID.randomUUID().toString(),
-                                type = FileOperationType.EXTRACT,
-                                srcRootId = root.id,
-                                srcPath = sourcePath,
-                                dstRootId = root.id,
-                                dstPath = currentSmbPath(),
-                                isDir = false,
-                                totalBytes = inspection.totalUnpackedBytes,
-                                totalItems = plans.count { !it.isDirectory }
-                            )
-                            FileOperationService.start(requireContext())
-                            viewLifecycleOwner.lifecycleScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                                FileOperationService.getManager(requireContext()).submitArchive(task, payload)
+                            var payload: ArchiveExecutionPayload? = null
+                            try {
+                                val createdPayload = ArchiveExecutionPayload(inspection, plans, targetScope, secret)
+                                payload = createdPayload
+                                secret = null
+                                archiveUiSeam?.observePayload?.invoke(createdPayload)
+                                val task = FileOperationTask(
+                                    id = UUID.randomUUID().toString(),
+                                    type = FileOperationType.EXTRACT,
+                                    srcRootId = root.id,
+                                    srcPath = sourcePath,
+                                    dstRootId = root.id,
+                                    dstPath = directory,
+                                    isDir = false,
+                                    totalBytes = inspection.totalUnpackedBytes,
+                                    totalItems = plans.count { !it.isDirectory }
+                                )
+                                startArchiveOperationService()
+                                handedOff = operationManager().acceptArchive(task, createdPayload)
+                                confirmed.complete(handedOff)
+                            } catch (e: CancellationException) {
+                                confirmed.complete(false)
+                                throw e
+                            } catch (e: Exception) {
+                                confirmed.complete(false)
+                                toast(getString(R.string.browser_extract_error, "UNKNOWN"))
+                            } finally {
+                                if (!handedOff) payload?.close()
                             }
-                            confirmed.complete(true)
                         }
                     }
                     .setNegativeButton(android.R.string.cancel) { _, _ ->
@@ -755,12 +990,78 @@ class FileBrowserFragment : Fragment() {
                     secret?.close()
                     confirmed.complete(false)
                 }
+                activeDialog = confirm
                 confirm.show()
-                confirmed.await()
+                try {
+                    confirmed.await()
+                } finally {
+                    confirm.dismiss()
+                    if (activeDialog === confirm) activeDialog = null
+                }
             } finally {
-                if (!handedOff) secret?.close()
+                if (!handedOff) {
+                    controller.cancel()
+                    secret?.close()
+                }
+                activeDialog?.dismiss()
                 secureLease?.close()
+                if (archivePreflightJob === coroutineContext[Job]) archivePreflightJob = null
             }
+        }
+    }
+
+    private fun invalidateArchivePreflight() {
+        directoryActionGate.invalidate()
+        archivePreflightJob?.cancel()
+        val dialog = compressionDialog
+        val gate = compressionSubmissionGate
+        val job = compressionPreflightJob
+        compressionDialog = null
+        compressionSubmissionGate = null
+        compressionPreflightJob = null
+        gate?.close()
+        job?.cancel()
+        dialog?.dismiss()
+    }
+
+    private suspend fun chooseArchiveConflict(
+        directoryName: String,
+        path: String,
+        suggested: String?
+    ): ConflictDecision? {
+        val content = layoutInflater.inflate(R.layout.dialog_conflict, null)
+        content.findViewById<View>(R.id.conflictTitle).visibility = View.GONE
+        content.findViewById<TextView>(R.id.conflictExists).text = getString(
+            R.string.file_op_conflict_exists, path.substringAfterLast('/'), directoryName
+        )
+        val applyToAll = content.findViewById<CheckBox>(R.id.applyToAll)
+        val choice = kotlinx.coroutines.CompletableDeferred<ConflictDecision?>()
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.file_op_conflict_title)
+            .setView(content)
+            .create()
+        fun choose(resolution: ConflictResolution) {
+            choice.complete(ConflictDecision(resolution, applyToAll.isChecked))
+            dialog.dismiss()
+        }
+        content.findViewById<Button>(R.id.btnOverwrite).setOnClickListener {
+            choose(ConflictResolution.OVERWRITE)
+        }
+        content.findViewById<Button>(R.id.btnSkip).setOnClickListener {
+            choose(ConflictResolution.SKIP)
+        }
+        content.findViewById<Button>(R.id.btnRename).apply {
+            isEnabled = suggested != null
+            text = getString(R.string.file_op_rename_to, suggested?.substringAfterLast('/') ?: "")
+            setOnClickListener { choose(ConflictResolution.RENAME) }
+        }
+        content.findViewById<Button>(R.id.btnCancel).setOnClickListener { dialog.dismiss() }
+        dialog.setOnDismissListener { choice.complete(null) }
+        dialog.show()
+        return try {
+            choice.await()
+        } finally {
+            dialog.dismiss()
         }
     }
 
@@ -947,7 +1248,7 @@ class FileBrowserFragment : Fragment() {
 
     /** 顶栏传输列表入口角标：有进行中/冲突任务时显示数量 */
     private fun updateBadge() {
-        val mgr = FileOperationService.getManager(requireContext())
+        val mgr = operationManager()
         val active = mgr.snapshot().count {
             it.state == TaskState.RUNNING || it.state == TaskState.AWAITING_CONFLICT
         }
@@ -961,7 +1262,7 @@ class FileBrowserFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        FileOperationService.getManager(requireContext()).addListener(fileOpListener)
+        operationManager().addListener(fileOpListener)
         updateBadge()
         if (::adapter.isInitialized && currentRoot != null) {
             if (thumbnailLoader == null) {
@@ -990,7 +1291,7 @@ class FileBrowserFragment : Fragment() {
         // 进入播放器或后台时释放独占 headless 实例，避免与播放时间线争用全局资源。
         thumbnailLoader?.closeAndWait(BROWSER_THUMBNAIL_CLOSE_WAIT_MS)
         thumbnailLoader = null
-        FileOperationService.getManager(requireContext()).removeListener(fileOpListener)
+        operationManager().removeListener(fileOpListener)
         super.onPause()
     }
 
@@ -1514,7 +1815,7 @@ class FileBrowserFragment : Fragment() {
     override fun onDestroyView() {
         saveScrollPosition()
         directoryLoadGate.invalidate()
-        directoryActionGate.invalidate()
+        invalidateArchivePreflight()
         thumbnailLoader?.close()
         thumbnailLoader = null
         folderCountLoader?.close()

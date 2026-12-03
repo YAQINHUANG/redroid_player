@@ -52,7 +52,7 @@ class TimelineSeekCoordinatorTest {
         assertNull(coordinator.cancel())
         // fast seek 完成：输出唯一的 Exact(起点, 恢复播放)
         assertEquals(
-            TimelineSeekAction.Exact(10.0, restorePlayback = true),
+            TimelineSeekAction.Exact(10.0, restorePlayback = true, cancelled = true),
             coordinator.onFastSeekFinished()
         )
     }
@@ -164,19 +164,19 @@ class TimelineSeekCoordinatorTest {
         coordinator.begin(100.0)
         assertNull(coordinator.move(120.0))
 
-        coordinator.onExactSeekConfirmed()
+        coordinator.onExactSeekFinished(keepTarget = true)
         coordinator.begin(100.0)
         assertEquals(TimelineSeekAction.Fast(120.0), coordinator.move(120.0))
     }
 
-    // 补充：onExactSeekConfirmed 重置协调器，可开始新一轮拖动
+    // 补充：Exact 结束后可开始新一轮拖动
     @Test
-    fun onExactSeekConfirmed_resetsForNewScrub() {
+    fun exactSeekFinished_resetsForNewScrub() {
         val coordinator = TimelineSeekCoordinator()
         coordinator.begin(0.0)
         coordinator.move(20.0)
         coordinator.end(50.0)
-        coordinator.onExactSeekConfirmed()
+        coordinator.onExactSeekFinished(keepTarget = true)
         // 新一轮拖动应能正常输出 Fast
         coordinator.begin(100.0)
         assertEquals(TimelineSeekAction.Fast(120.0), coordinator.move(120.0))

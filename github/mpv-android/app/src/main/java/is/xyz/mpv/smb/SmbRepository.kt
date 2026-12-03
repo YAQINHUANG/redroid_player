@@ -9,7 +9,16 @@ import `is`.xyz.mpv.data.entity.SmbRootEntity
 import `is`.xyz.mpv.archive.ArchiveContractResult
 import `is`.xyz.mpv.archive.ArchiveErrorCode
 import `is`.xyz.mpv.archive.ArchiveInspection
+import `is`.xyz.mpv.archive.ArchiveEntryPlan
+import `is`.xyz.mpv.archive.ArchiveExecutionPayload
+import `is`.xyz.mpv.archive.ArchiveConflictMode
+import `is`.xyz.mpv.archive.ArchivePathPresence
+import `is`.xyz.mpv.archive.ArchivePathSnapshot
+import `is`.xyz.mpv.archive.ArchiveTargetSnapshot
+import `is`.xyz.mpv.archive.ArchiveTargetScope
 import `is`.xyz.mpv.archive.ArchiveManifestParser
+import `is`.xyz.mpv.archive.ArchiveVolume
+import `is`.xyz.mpv.archive.ArchiveVolumeResolver
 import `is`.xyz.mpv.archive.ArchiveOperationResult
 import `is`.xyz.mpv.archive.ArchiveCompressionExecutor
 import `is`.xyz.mpv.archive.ArchiveCompressionManifest
@@ -33,10 +42,20 @@ import `is`.xyz.mpv.text.TextVersion
 import `is`.xyz.mpv.fileoperation.FileCopyResult
 import `is`.xyz.mpv.fileoperation.FileOperationRepo
 import `is`.xyz.mpv.fileoperation.FileStatResult
+import kotlin.coroutines.resume
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.util.UUID
 
 private const val ARCHIVE_INSPECT_TAG = "ArchiveInspect"
@@ -79,6 +98,70 @@ class SmbRepository(
     private val recoveryRegistry: SmbRecoveryRegistry? = MpvApp.recoveryRegistryOrNull()
 ) : FileOperationRepo {
     private val mutationCoordinator = SmbMutationCoordinator.global
+
+    sealed class RecoveryResult {
+        data class PreparationFailed(val code: Int) : RecoveryResult()
+        data class NativeCallFailed(val code: Int) : RecoveryResult()
+        data class Response(val raw: String) : RecoveryResult()
+    }
+
+    /** 调用方已持目录锁；同一配置 Gate 内准备根并恢复，避免配置快照在两步间被替换。 */
+    suspend fun recoverRecord(record: SmbRecoveryRecord): RecoveryResult = withContext(Dispatchers.IO) {
+        SmbConfigRuntimeGate.withExclusive {
+            currentCoroutineContext().ensureActive()
+            val preparationCode = try {
+                mapMissingRootJni {
+                    val prepared = loadNativeRootLocked(record.rootId)
+                    // Loading can suspend. Observe cancellation before handing the result to Native.
+                    currentCoroutineContext().ensureActive()
+                    registerNativeRoot(prepared)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                SmbErrorCode.UNKNOWN
+            }
+            Log.i("SmbRecovery", "phase=preparation code=$preparationCode count=1")
+            // addRoot 是同步调用；返回后重新观察取消，不能继续进入恢复 JNI。
+            currentCoroutineContext().ensureActive()
+            if (preparationCode != SmbErrorCode.OK) {
+                return@withExclusive RecoveryResult.PreparationFailed(preparationCode)
+            }
+            currentCoroutineContext().ensureActive()
+            Log.i("SmbRecovery", "phase=native_call code=0 count=1")
+            val result = try {
+                val raw = native.smbRecoverRecovery(
+                    rootId = record.rootId,
+                    directory = record.directory,
+                    token = record.token,
+                    sessionEpoch = record.sessionEpoch,
+                    generation = record.generation,
+                    kind = record.kind.wireValue,
+                    phase = record.phase.wireValue,
+                    storageIdentity = record.storageIdentity,
+                    markerSha256 = record.markerSha256,
+                    parentDirectoryIndex = record.targetIndexHex,
+                    parentStorageIdentity = record.storageIdentity
+                )
+                if (raw == null) RecoveryResult.NativeCallFailed(SmbErrorCode.PROTOCOL)
+                else RecoveryResult.Response(raw)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: UnsatisfiedLinkError) {
+                RecoveryResult.NativeCallFailed(SmbErrorCode.NATIVE_UNAVAILABLE)
+            } catch (_: Exception) {
+                RecoveryResult.NativeCallFailed(SmbErrorCode.UNKNOWN)
+            }
+            val callCode = when (result) {
+                is RecoveryResult.NativeCallFailed -> result.code
+                else -> SmbErrorCode.OK
+            }
+            Log.i("SmbRecovery", "phase=native_return code=$callCode count=1")
+            // 同步 JNI 返回不等于协程仍有效，也不保证已进入的远端操作能被取消。
+            currentCoroutineContext().ensureActive()
+            result
+        }
+    }
     // 列目录，成功返回条目列表，失败返回错误码
     override suspend fun listDir(rootId: Long, path: String): ListResult {
         if (!SmbPathPolicy.isSafePath(path)) return ListResult.Error(SmbErrorCode.PROTOCOL)
@@ -144,7 +227,7 @@ class SmbRepository(
                 return@withContext FileStatResult(null, code)
             }
             val entry = try {
-                parseEntry(JSONObject(json))
+                parseEntry(JSONObject(json), rootStat = path.isEmpty() || path == "/")
             } catch (_: Exception) {
                 return@withContext FileStatResult(null, SmbErrorCode.PROTOCOL)
             }
@@ -405,8 +488,60 @@ class SmbRepository(
     override suspend fun inspectArchive(
         rootId: Long,
         archivePath: String,
+        volumePaths: List<String>,
         password: CharArray?,
         token: Long
+    ): ArchiveContractResult<ArchiveInspection> = inspectArchiveInternal(rootId, archivePath, volumePaths, password, token)
+
+    suspend fun verifyArchivePassword(
+        rootId: Long,
+        inspection: ArchiveInspection,
+        encryptedIndices: IntArray,
+        password: CharArray,
+        token: Long
+    ): ArchiveContractResult<ArchiveInspection> = coroutineScope {
+        suspendCancellableCoroutine { continuation ->
+            val lock = Any()
+            var finished = false
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                continuation.invokeOnCancellation {
+                    synchronized(lock) {
+                        if (!finished) cancelArchive(token)
+                    }
+                }
+                try {
+                    if (continuation.isActive) {
+                        val result = inspectArchiveInternal(
+                            rootId, inspection.canonicalArchivePath, inspection.volumePaths, password,
+                            token, encryptedIndices
+                        )
+                        continuation.resume(result)
+                    }
+                } catch (e: CancellationException) {
+                    continuation.cancel(e)
+                    throw e
+                } finally {
+                    synchronized(lock) {
+                        finished = true
+                        // A cancellation can arrive before registration or after native has returned.
+                        try {
+                            native.smbClearArchivePasswordCancellation(token)
+                        } catch (_: UnsatisfiedLinkError) {
+                            // This native version cannot start a password verification.
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun inspectArchiveInternal(
+        rootId: Long,
+        archivePath: String,
+        volumePaths: List<String>,
+        password: CharArray?,
+        token: Long,
+        encryptedIndices: IntArray? = null
     ): ArchiveContractResult<ArchiveInspection> {
         val operationId = java.lang.Long.toHexString(System.nanoTime())
         Log.i(
@@ -414,7 +549,18 @@ class SmbRepository(
             "event=archive_inspect_start op=$operationId rootId=$rootId " +
                 "pathChars=${archivePath.length} tokenPresent=${token != 0L}"
         )
-        if (!SmbPathPolicy.isSafeMutationPath(archivePath)) {
+        val volumeSet = ArchiveVolumeResolver.resolve(
+            ArchiveVolume(rootId, archivePath),
+            volumePaths.map { ArchiveVolume(rootId, it) }
+        )
+        if (!SmbPathPolicy.isSafeMutationPath(archivePath) ||
+            volumePaths.isEmpty() || volumePaths.distinct().size != volumePaths.size ||
+            archivePath !in volumePaths ||
+            volumePaths.any { !SmbPathPolicy.isSafeMutationPath(it) } ||
+            volumeSet !is ArchiveContractResult.Success ||
+            volumeSet.value.canonicalArchivePath != archivePath ||
+            volumeSet.value.volumePaths != volumePaths
+        ) {
             Log.w(
                 ARCHIVE_INSPECT_TAG,
                 "event=archive_inspect_complete op=$operationId result=INVALID_PATH"
@@ -454,7 +600,14 @@ class SmbRepository(
             val passwordCopy = password?.copyOf()
             try {
                 val json = try {
-                    native.smbInspectArchive(rootId, archivePath, passwordCopy, token)
+                    if (encryptedIndices == null) {
+                        native.smbInspectArchive(rootId, archivePath, volumePaths.toTypedArray(), passwordCopy, token)
+                    } else {
+                        native.smbVerifyArchivePassword(
+                            rootId, archivePath, volumePaths.toTypedArray(), encryptedIndices,
+                            checkNotNull(passwordCopy), token
+                        )
+                    }
                 } catch (_: UnsatisfiedLinkError) {
                     return@withContext ArchiveContractResult.Failure(
                         ArchiveErrorCode.NATIVE_UNAVAILABLE
@@ -495,6 +648,13 @@ class SmbRepository(
                     Log.w(
                         ARCHIVE_INSPECT_TAG,
                         "event=archive_inspect_diagnostic op=$operationId $diagnostic"
+                    )
+                }
+                if (result is ArchiveContractResult.Success &&
+                    (result.value.canonicalArchivePath != archivePath ||
+                        result.value.volumePaths != volumePaths)) {
+                    return@withContext ArchiveContractResult.Failure(
+                        ArchiveErrorCode.INVALID_MANIFEST_FIELD
                     )
                 }
                 when (result) {
@@ -815,9 +975,15 @@ class SmbRepository(
             path.substringBeforeLast('/', "")
         ) {
             withContext(Dispatchers.IO) {
+                val authorizedVersion = forceVersion ?: expected
+                val parentStorage = parentStorageIdentity
+                    ?: return@withContext TextSaveOutcome.Failed(SmbErrorCode.RECOVERY_UNTRUSTED)
+                if (!validTextSaveAuthorization(authorizedVersion, parentDirectoryIndex, parentStorage)) {
+                    return@withContext TextSaveOutcome.Failed(SmbErrorCode.RECOVERY_UNTRUSTED)
+                }
                 val recovery = recoveryRegistry?.let {
                     prepareTextRecovery(
-                        it, rootId, path, expected, parentDirectoryIndex, parentStorageIdentity
+                        it, rootId, path, authorizedVersion, parentDirectoryIndex, parentStorage
                     )
                 }
                 if (recovery != null && recovery.second == null) {
@@ -829,24 +995,24 @@ class SmbRepository(
                         rootId,
                         path,
                         bytes,
-                        TextNativeWire.encodeVersion(expected),
-                        forceVersion?.let { TextNativeWire.encodeVersion(it) },
+                        TextNativeWire.encodeVersion(authorizedVersion),
+                        null,
                         recoveryLease?.record?.sessionEpoch ?: 0L,
                         recoveryLease?.record?.generation ?: 0L,
                         recoveryLease?.record?.token.orEmpty(),
                         parentDirectoryIndex.indexHex,
-                        parentStorageIdentity
+                        parentStorage
                     )
                 } catch (_: UnsatisfiedLinkError) {
                     return@withContext TextSaveOutcome.Failed(SmbErrorCode.NATIVE_UNAVAILABLE)
                 }
-                val result = TextNativeWire.decodeSave(response)
+                val nativeResult = TextNativeWire.decodeSave(response)
+                val result = recoveryLease?.let { finishTextRecovery(it, nativeResult) } ?: nativeResult
                 val outcome = `is`.xyz.mpv.text.TextSaveOutcomeMapper.fromNative(
                     result,
                     `is`.xyz.mpv.text.TextEncoding.UTF8,
                     false
                 )
-                recovery?.second?.let { finishTextRecovery(it, result) }
                 outcome
             }
         }
@@ -859,23 +1025,31 @@ class SmbRepository(
         val mapping: SmbRecoveryMapping
     )
 
+    private fun validTextSaveAuthorization(
+        version: TextVersion,
+        parentDirectoryIndex: SmbFileIdentity,
+        parentStorageIdentity: String
+    ): Boolean {
+        val zeroSha = SmbRecoveryRecord.zeroMarkerSha256()
+        if (!parentDirectoryIndex.available ||
+            !parentStorageIdentity.matches(Regex("[0-9a-f]{64}")) || parentStorageIdentity == zeroSha) return false
+        val fingerprint = version.fingerprint
+        if (version.presence == TextPresence.ABSENT) return fingerprint == null
+        return fingerprint != null && fingerprint.type == SmbWireFileType.REGULAR_FILE &&
+            fingerprint.size >= 0L && fingerprint.fileIdentity.available &&
+            fingerprint.storageIdentity == parentStorageIdentity &&
+            fingerprint.sha256.matches(Regex("[0-9a-f]{64}")) && fingerprint.sha256 != zeroSha
+    }
+
     private suspend fun prepareTextRecovery(
         registry: SmbRecoveryRegistry,
         rootId: Long,
         path: String,
         expected: TextVersion,
         parentDirectoryIndex: SmbFileIdentity,
-        parentStorageIdentity: String?
+        parentStorageIdentity: String
     ): Pair<Int, TextRecoveryLease?> = withContext(Dispatchers.IO) {
         val fingerprint = expected.fingerprint
-        if (expected.presence != TextPresence.PRESENT || fingerprint == null ||
-            !fingerprint.fileIdentity.available || fingerprint.storageIdentity == null ||
-            !parentDirectoryIndex.available || parentStorageIdentity.isNullOrEmpty()) {
-            return@withContext SmbErrorCode.RECOVERY_UNTRUSTED to null
-        }
-        if (fingerprint.storageIdentity != parentStorageIdentity) {
-            return@withContext SmbErrorCode.RECOVERY_UNTRUSTED to null
-        }
         val directory = path.substringBeforeLast('/', "").trim('/').ifEmpty { "/" }
         val begin = registry.begin(
             rootId = rootId,
@@ -897,12 +1071,12 @@ class SmbRepository(
             changeTimeTicks = 0L,
             fileIdentity = "0000000000000000",
             sha256 = SmbRecoveryRecord.zeroMarkerSha256(),
-            hadOriginal = true,
-            originalSize = fingerprint.size,
-            originalMtimeTicks = if (fingerprint.mtime.available) fingerprint.mtime.ticksSince1601 else 0L,
-            originalChangeTimeTicks = if (fingerprint.changeTime.available) fingerprint.changeTime.ticksSince1601 else 0L,
-            originalFileIdentity = fingerprint.fileIdentity.indexHex,
-            originalSha256 = fingerprint.sha256
+            hadOriginal = expected.presence == TextPresence.PRESENT,
+            originalSize = fingerprint?.size ?: 0L,
+            originalMtimeTicks = fingerprint?.mtime?.let { if (it.available) it.ticksSince1601 else 0L } ?: 0L,
+            originalChangeTimeTicks = fingerprint?.changeTime?.let { if (it.available) it.ticksSince1601 else 0L } ?: 0L,
+            originalFileIdentity = fingerprint?.fileIdentity?.indexHex ?: "0000000000000000",
+            originalSha256 = fingerprint?.sha256 ?: SmbRecoveryRecord.zeroMarkerSha256()
         )
         val markerJson = try {
             native.smbWriteRecoveryMarker(
@@ -919,7 +1093,7 @@ class SmbRepository(
                 backupPaths = arrayOf(mapping.backupPath),
                 typeValues = intArrayOf(mapping.wireType),
                 completeFlags = intArrayOf(0),
-                hadOriginalFlags = intArrayOf(1),
+                hadOriginalFlags = intArrayOf(if (mapping.hadOriginal) 1 else 0),
                 sizes = longArrayOf(mapping.size),
                 mtimeTicks = longArrayOf(mapping.mtimeTicks),
                 changeTimeTicks = longArrayOf(mapping.changeTimeTicks),
@@ -965,10 +1139,10 @@ class SmbRepository(
     private suspend fun finishTextRecovery(
         lease: TextRecoveryLease,
         result: TextNativeSaveResult
-    ) = withContext(Dispatchers.IO) {
+    ): TextNativeSaveResult = withContext(Dispatchers.IO) {
         val registry = recoveryRegistry
         if (result.code != SmbErrorCode.OK || !result.committed || result.residualPaths.isNotEmpty()) {
-            return@withContext
+            return@withContext result
         }
         val code = try {
             native.smbRemoveRecoveryMarker(
@@ -981,37 +1155,145 @@ class SmbRepository(
         } catch (_: UnsatisfiedLinkError) {
             SmbErrorCode.NATIVE_UNAVAILABLE
         }
-        if (code == SmbErrorCode.OK || code == SmbErrorCode.NOT_FOUND) {
-            registry?.remove(lease.record.token)
+        if (code != SmbErrorCode.OK && code != SmbErrorCode.NOT_FOUND) {
+            return@withContext result.copy(code = code)
+        }
+        val localCode = registry?.remove(lease.record.token) ?: SmbErrorCode.RECOVERY_UNTRUSTED
+        if (localCode == SmbErrorCode.OK || localCode == SmbErrorCode.NOT_FOUND) result
+        else result.copy(code = localCode)
+    }
+
+    /** 在同一配置 Gate 内捕获根和全部父路径，文件目标沿用用户固定的版本。 */
+    override suspend fun captureArchiveTargetScope(
+        rootId: Long,
+        destinationDirectory: String,
+        plans: List<ArchiveEntryPlan>,
+        targets: List<ArchiveTargetSnapshot>
+    ): ArchiveContractResult<ArchiveTargetScope> {
+        val activePlans = plans.filter { it.conflictMode != ArchiveConflictMode.SKIP }
+        if (!SmbPathPolicy.isSafePath(destinationDirectory) || activePlans.any {
+                !SmbPathPolicy.isSafeMutationPath(it.outputPath) ||
+                    !isWithinDirectory(destinationDirectory, it.outputPath)
+            }) {
+            return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_PATH)
+        }
+        val parentPaths = linkedSetOf<String>()
+        fun addDirectoryPrefixes(path: String) {
+            var slash = path.indexOf('/', if (path.startsWith('/')) 1 else 0)
+            while (slash >= 0) {
+                parentPaths += path.substring(0, slash)
+                slash = path.indexOf('/', slash + 1)
+            }
+            if (path.isNotEmpty() && path != "/") parentPaths += path
+        }
+        addDirectoryPrefixes(destinationDirectory)
+        for (plan in activePlans) {
+            addDirectoryPrefixes(if (plan.isDirectory) plan.outputPath else plan.outputPath.substringBeforeLast('/', ""))
+        }
+        return withContext(Dispatchers.IO) {
+            SmbConfigRuntimeGate.withExclusive {
+                val inject = ensureNativeRootLocked(rootId)
+                if (inject != SmbErrorCode.OK) {
+                    return@withExclusive ArchiveContractResult.Failure(mapArchiveError(inject))
+                }
+                val root = when (val result = captureArchiveDirectoryLocked(rootId, "/")) {
+                    is ArchiveContractResult.Success -> result.value
+                    is ArchiveContractResult.Failure -> return@withExclusive result
+                }
+                if (root.presence != ArchivePathPresence.PRESENT) {
+                    return@withExclusive ArchiveContractResult.Failure(ArchiveErrorCode.NOT_FOUND)
+                }
+                val parents = ArrayList<ArchivePathSnapshot>(parentPaths.size)
+                for (path in parentPaths) {
+                    when (val result = captureArchiveDirectoryLocked(rootId, path)) {
+                        is ArchiveContractResult.Success -> parents += result.value
+                        is ArchiveContractResult.Failure -> return@withExclusive result
+                    }
+                }
+                try {
+                    ArchiveContractResult.Success(ArchiveTargetScope(rootId, destinationDirectory, root, parents, targets))
+                } catch (_: IllegalArgumentException) {
+                    ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
+                }
+            }
         }
     }
 
-    /** 单次批量解压入口；所有数组在进入 JNI 前做长度、路径和索引校验。 */
-    override suspend fun extractArchive(
+    // 调用方持有配置 Gate；只接纳同次完整响应，绝不从全局 last-error 推导缺失。
+    private suspend fun captureArchiveDirectoryLocked(
         rootId: Long,
-        archivePath: String,
-        dstDirectory: String,
-        entryIndices: IntArray,
-        outputPaths: Array<String>,
-        conflictModes: IntArray,
+        path: String
+    ): ArchiveContractResult<ArchivePathSnapshot> {
+        currentCoroutineContext().ensureActive()
+        val json = try {
+            native.smbStat(rootId, path)
+        } catch (_: UnsatisfiedLinkError) {
+            return ArchiveContractResult.Failure(ArchiveErrorCode.NATIVE_UNAVAILABLE)
+        }
+        currentCoroutineContext().ensureActive()
+        if (json == null || '\u0000' in json) return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
+        return try {
+            val tokener = JSONTokener(json)
+            val obj = tokener.nextValue() as? JSONObject
+                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
+            require(tokener.nextClean() == '\u0000')
+            if (obj.has("errorCode")) {
+                val rawCode = obj.opt("errorCode")
+                val code = when (rawCode) {
+                    is Int -> rawCode
+                    is Long -> rawCode.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
+                    else -> null
+                }
+                require(code != null)
+                val normalized = normalizeErrorCode(code)
+                return if (normalized == SmbErrorCode.NOT_FOUND) {
+                    ArchiveContractResult.Success(ArchivePathSnapshot(path, ArchivePathPresence.ABSENT, null))
+                } else {
+                    ArchiveContractResult.Failure(mapArchiveError(normalized))
+                }
+            }
+            val type = obj.opt("type")
+            require(type is Int && type == SmbWireFileType.DIRECTORY.wireValue)
+            require(obj.opt("fileIdentity") is String && obj.opt("storageIdentity") is String)
+            val name = obj.opt("name") as? String
+                ?: return ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
+            val rootEmptyName = path == "/" && name.isEmpty()
+            val entryObject = if (rootEmptyName) JSONObject(obj.toString()).put("name", "根目录") else obj
+            val parsed = parseEntry(entryObject)
+            val entry = if (rootEmptyName) parsed.copy(name = name) else parsed
+            ArchiveContractResult.Success(ArchivePathSnapshot(path, ArchivePathPresence.PRESENT, entry))
+        } catch (_: JSONException) {
+            ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
+        } catch (_: IllegalArgumentException) {
+            ArchiveContractResult.Failure(ArchiveErrorCode.INVALID_REQUEST)
+        }
+    }
+
+    /** 单次批量解压入口；冻结完整身份，数组只在 Default Native 边界展开。 */
+    override suspend fun extractArchive(
+        inspection: ArchiveInspection,
+        plans: List<ArchiveEntryPlan>,
+        scope: ArchiveTargetScope,
         password: CharArray?,
         token: Long
     ): ArchiveOperationResult {
+        val frozen = try {
+            ArchiveExecutionPayload(inspection, plans, scope, null)
+        } catch (_: IllegalArgumentException) {
+            return ArchiveOperationResult(SmbErrorCode.PROTOCOL)
+        }
+        val rootId = frozen.targetScope.rootId
+        val archivePath = frozen.inspection.canonicalArchivePath
+        val dstDirectory = frozen.targetScope.destinationDirectory
         val operationId = token.toString(16)
         Log.i(
             ARCHIVE_EXTRACT_TAG,
             "event=archive_extract_start op=$operationId rootId=$rootId " +
                 "sourceChars=${archivePath.length} destinationChars=${dstDirectory.length} " +
-                "entryCount=${entryIndices.size} passwordPresent=${password?.isNotEmpty() == true}"
+                "entryCount=${frozen.plans.size} passwordPresent=${password?.isNotEmpty() == true}"
         )
         if (!SmbPathPolicy.isSafeMutationPath(archivePath) ||
-            !SmbPathPolicy.isSafePath(dstDirectory) ||
-            entryIndices.size != outputPaths.size ||
-            entryIndices.size != conflictModes.size ||
-            entryIndices.any { it < 0 || it > Int.MAX_VALUE } ||
-            entryIndices.toSet().size != entryIndices.size ||
-            conflictModes.any { it !in 0..2 } ||
-            outputPaths.any { !isWithinDirectory(dstDirectory, it) }
+            !SmbPathPolicy.isSafePath(dstDirectory)
         ) {
             Log.e(
                 ARCHIVE_EXTRACT_TAG,
@@ -1029,54 +1311,58 @@ class SmbRepository(
                             "stage=root_lookup"
                     )
                 }
-            when (val inject = ensureNativeRoot(root)) {
-                SmbErrorCode.OK -> Unit
-                else -> return@withContext ArchiveOperationResult(inject).also {
-                    Log.e(
-                        ARCHIVE_EXTRACT_TAG,
-                        "event=archive_extract_complete op=$operationId code=$inject stage=ensure_root"
-                    )
+            SmbConfigRuntimeGate.withExclusive {
+                val inject = if (SmbPathPolicy.isSafePath(root.subpath)) {
+                    ensureNativeRootLocked(rootId)
+                } else {
+                    SmbErrorCode.PROTOCOL
                 }
-            }
-            val passwordCopy = password?.copyOf()
-            try {
-                val json = try {
-                    native.smbExtractArchive(
-                        rootId,
-                        archivePath,
-                        dstDirectory,
-                        entryIndices,
-                        outputPaths,
-                        conflictModes,
-                        passwordCopy,
-                        token
-                    )
-                } catch (_: UnsatisfiedLinkError) {
-                    return@withContext ArchiveOperationResult(SmbErrorCode.NATIVE_UNAVAILABLE).also {
+                if (inject != SmbErrorCode.OK) {
+                    return@withExclusive ArchiveOperationResult(inject).also {
                         Log.e(
                             ARCHIVE_EXTRACT_TAG,
-                            "event=archive_extract_complete op=$operationId " +
-                                "code=${SmbErrorCode.NATIVE_UNAVAILABLE} stage=native_call"
+                            "event=archive_extract_complete op=$operationId code=$inject stage=ensure_root"
                         )
                     }
                 }
-                Log.i(
-                    ARCHIVE_EXTRACT_TAG,
-                    "event=archive_extract_native_return op=$operationId jsonChars=${json?.length ?: -1}"
-                )
-                parseArchiveOperationResult(json).also { result ->
-                    val level = if (result.code == SmbErrorCode.OK) Log.INFO else Log.ERROR
-                    Log.println(
-                        level,
+                currentCoroutineContext().ensureActive()
+                val passwordCopy = password?.copyOf()
+                try {
+                    val json = try {
+                        native.smbExtractArchive(
+                            frozen.inspection,
+                            frozen.plans,
+                            frozen.targetScope,
+                            passwordCopy,
+                            token
+                        )
+                    } catch (_: UnsatisfiedLinkError) {
+                        return@withExclusive ArchiveOperationResult(SmbErrorCode.NATIVE_UNAVAILABLE).also {
+                            Log.e(
+                                ARCHIVE_EXTRACT_TAG,
+                                "event=archive_extract_complete op=$operationId " +
+                                    "code=${SmbErrorCode.NATIVE_UNAVAILABLE} stage=native_call"
+                            )
+                        }
+                    }
+                    Log.i(
                         ARCHIVE_EXTRACT_TAG,
-                        "event=archive_extract_complete op=$operationId code=${result.code} " +
-                            "committedItems=${result.committedItems} " +
-                            "committedBytes=${result.committedBytes} " +
-                            "residualCount=${result.residualPaths.size} stage=native_result"
+                        "event=archive_extract_native_return op=$operationId jsonChars=${json?.length ?: -1}"
                     )
+                    parseArchiveOperationResult(json).also { result ->
+                        val level = if (result.code == SmbErrorCode.OK) Log.INFO else Log.ERROR
+                        Log.println(
+                            level,
+                            ARCHIVE_EXTRACT_TAG,
+                            "event=archive_extract_complete op=$operationId code=${result.code} " +
+                                "committedItems=${result.committedItems} " +
+                                "committedBytes=${result.committedBytes} " +
+                                "residualCount=${result.residualPaths.size} stage=native_result"
+                        )
+                    }
+                } finally {
+                    passwordCopy?.fill('\u0000')
                 }
-            } finally {
-                passwordCopy?.fill('\u0000')
             }
         }
     }
@@ -1182,32 +1468,52 @@ class SmbRepository(
         if (!SmbPathPolicy.isSafePath(root.subpath)) {
             return SmbErrorCode.PROTOCOL
         }
-        return try {
-            SmbConfigRuntimeGate.withExclusive {
-                val latestRoot = smbRootDao.getById(root.id) ?: return@withExclusive SmbErrorCode.NOT_FOUND
-                if (!SmbPathPolicy.isSafePath(latestRoot.subpath)) {
-                    return@withExclusive SmbErrorCode.PROTOCOL
-                }
-                val pass = try {
-                    encryptor.decrypt(latestRoot.encryptedPass)
-                } catch (e: Exception) {
-                    // Keystore 不可用时从会话内存储取明文凭证
-                    SmbSessionStore.get(latestRoot.host) ?: return@withExclusive SmbErrorCode.AUTH_FAILED
-                }
-                native.smbAddRoot(
-                    latestRoot.id,
-                    latestRoot.host,
-                    latestRoot.port,
-                    latestRoot.user,
-                    pass,
-                    latestRoot.share,
-                    latestRoot.subpath
-                )
-            }
-        } catch (e: UnsatisfiedLinkError) {
-            android.util.Log.w("SmbRepository", "smbAddRoot JNI missing in this APK")
-            SmbErrorCode.NATIVE_UNAVAILABLE
+        return SmbConfigRuntimeGate.withExclusive {
+            ensureNativeRootLocked(root.id)
         }
+    }
+
+    // 普通调用方沿用原有准备与登记顺序。调用期间须持有配置 Gate。
+    private suspend fun ensureNativeRootLocked(rootId: Long): Int = mapMissingRootJni {
+        registerNativeRoot(loadNativeRootLocked(rootId))
+    }
+
+    private sealed interface NativeRootPreparation {
+        class Ready(val root: SmbRootEntity, val password: String) : NativeRootPreparation
+        class Rejected(val code: Int) : NativeRootPreparation
+    }
+
+    // 从同一份配置读取解析参数，不改变 Native 根映射。
+    private suspend fun loadNativeRootLocked(rootId: Long): NativeRootPreparation {
+        val root = smbRootDao.getById(rootId)
+            ?: return NativeRootPreparation.Rejected(SmbErrorCode.NOT_FOUND)
+        if (!SmbPathPolicy.isSafePath(root.subpath)) {
+            return NativeRootPreparation.Rejected(SmbErrorCode.PROTOCOL)
+        }
+        val password = try {
+            encryptor.decrypt(root.encryptedPass)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Keystore 不可用时从会话内存储取明文凭证
+            SmbSessionStore.get(root.host) ?: return NativeRootPreparation.Rejected(SmbErrorCode.AUTH_FAILED)
+        }
+        return NativeRootPreparation.Ready(root, password)
+    }
+
+    private fun registerNativeRoot(prepared: NativeRootPreparation): Int = when (prepared) {
+        is NativeRootPreparation.Rejected -> prepared.code
+        is NativeRootPreparation.Ready -> {
+            val root = prepared.root
+            native.smbAddRoot(root.id, root.host, root.port, root.user, prepared.password, root.share, root.subpath)
+        }
+    }
+
+    private inline fun mapMissingRootJni(action: () -> Int): Int = try {
+        action()
+    } catch (e: UnsatisfiedLinkError) {
+        android.util.Log.w("SmbRepository", "smbAddRoot JNI missing in this APK")
+        SmbErrorCode.NATIVE_UNAVAILABLE
     }
 
     // V1.5 B7 文件防护：检查文件是否正在播放（URI 全等比对），供 FileOperationManager MOVE 时调用
@@ -1230,9 +1536,13 @@ class SmbRepository(
     }
 
     // 解析单个 JSON 对象为 SmbEntry
-    private fun parseEntry(obj: JSONObject): SmbEntry {
+    private fun parseEntry(obj: JSONObject, rootStat: Boolean = false): SmbEntry {
         val name = obj.getString("name")
-        if (!SmbPathPolicy.isValidName(name)) throw IllegalArgumentException("文件名无效")
+        val rawType = obj.opt("type")
+        // 配置根 stat 的真实空名目录保留原名，其他入口仍严格校验名称。
+        val rootEmptyName = rootStat && obj.opt("name") is String && name.isEmpty() &&
+            rawType is Int && rawType == SmbWireFileType.DIRECTORY.wireValue
+        if (!rootEmptyName && !SmbPathPolicy.isValidName(name)) throw IllegalArgumentException("文件名无效")
         val wireType = if (obj.has("type")) {
             SmbWireFileType.fromWire(obj.getInt("type"))
                 ?: throw IllegalArgumentException("未知文件类型")

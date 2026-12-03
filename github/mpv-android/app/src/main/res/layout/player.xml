@@ -33,15 +33,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:background="@color/player_chrome_bar"
+            android:background="@android:color/transparent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="4dp"
-            android:paddingVertical="4dp">
+            android:paddingVertical="0dp">
 
             <ImageButton
                 android:id="@+id/backBtn"
-                style="?buttonBarButtonStyle"
+                style="@style/PlayerControlButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:contentDescription="@string/browser_back"
@@ -51,6 +51,7 @@
 
             <TextView
                 android:id="@+id/titleTxt"
+                style="@style/PlayerControlInfo"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -63,16 +64,20 @@
 
             <TextView
                 android:id="@+id/topTimeTxt"
-                android:layout_width="wrap_content"
+                style="@style/PlayerControlInfo"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="middle"
                 android:paddingHorizontal="8dp"
+                android:singleLine="true"
                 android:textColor="@android:color/white"
                 android:textSize="13sp"
                 tools:text="00:00:00 / 00:00:00" />
 
             <ImageButton
                 android:id="@+id/deleteBtn"
-                style="?buttonBarButtonStyle"
+                style="@style/PlayerControlButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:contentDescription="@string/player_delete"
@@ -83,7 +88,7 @@
 
             <ImageButton
                 android:id="@+id/overflowBtn"
-                style="?buttonBarButtonStyle"
+                style="@style/PlayerControlButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:contentDescription="@string/a11y_menu"
@@ -98,55 +103,55 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
-            android:background="@color/player_chrome_bar"
+            android:background="@android:color/transparent"
             android:orientation="vertical"
-            android:paddingHorizontal="12dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="16dp">
+            android:paddingHorizontal="4dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
             <!-- 5 列：上一集 | 速度 | 播放 | 列表 | 下一集 -->
             <LinearLayout
                 android:id="@+id/botRow5"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
+                android:gravity="center"
                 android:orientation="horizontal">
 
                 <ImageButton
                     android:id="@+id/prevBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="0dp"
+                    style="@style/PlayerControlButton"
+                    android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:layout_weight="1"
                     app:srcCompat="@drawable/ic_skip_previous_black_24dp"
                     app:tint="@color/tint_normal" />
 
                 <TextView
                     android:id="@+id/speedChip"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_weight="1"
-                    android:background="@color/player_chrome_chip"
+                    style="@style/PlayerControlButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
                     android:gravity="center"
+                    android:paddingHorizontal="4dp"
                     android:text="@string/speed_chip_default"
                     android:textColor="@android:color/white"
                     android:textSize="14sp" />
 
                 <ImageButton
                     android:id="@+id/playBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="0dp"
-                    android:layout_height="64dp"
-                    android:layout_weight="1.2"
+                    style="@style/PlayerControlButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
                     app:srcCompat="@drawable/ic_play_arrow_black_24dp"
                     app:tint="@color/tint_normal" />
 
                 <ImageButton
                     android:id="@+id/playlistBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="0dp"
+                    style="@style/PlayerControlButton"
+                    android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
                     android:contentDescription="@string/action_playlist"
                     app:srcCompat="@drawable/ic_playlist_play_black_24dp"
                     app:tint="@color/tint_normal"
@@ -154,23 +159,13 @@
 
                 <ImageButton
                     android:id="@+id/nextBtn"
-                    style="?buttonBarButtonStyle"
-                    android:layout_width="0dp"
+                    style="@style/PlayerControlButton"
+                    android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
                     app:srcCompat="@drawable/ic_skip_next_black_24dp"
                     app:tint="@color/tint_normal" />
             </LinearLayout>
-
-            <is.xyz.mpv.timeline.TimelineStripView
-                android:id="@+id/timelineMiniStrip"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/timeline_mini_strip_height"
-                android:layout_marginTop="8dp"
-                android:background="@color/player_chrome_mini_tl"
-                android:clickable="true"
-                android:elevation="6dp"
-                android:focusable="true" />
 
             <FrameLayout
                 android:id="@+id/seekContainer"
@@ -202,6 +197,16 @@
                     tools:text="00:00:50"
                     tools:visibility="visible" />
             </FrameLayout>
+
+            <is.xyz.mpv.timeline.TimelineStripView
+                android:id="@+id/timelineMiniStrip"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/timeline_mini_strip_height"
+                android:layout_marginTop="4dp"
+                android:background="@android:color/transparent"
+                android:clickable="true"
+                android:elevation="6dp"
+                android:focusable="true" />
         </LinearLayout>
 
         <TextView
@@ -252,12 +257,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
-            android:background="@color/player_chrome_detail_panel"
-            android:clickable="true"
+            android:background="@android:color/transparent"
+            android:clickable="false"
             android:elevation="24dp"
-            android:focusable="true"
+            android:focusable="false"
             android:orientation="vertical"
-            android:paddingBottom="8dp"
+            android:paddingBottom="4dp"
             android:visibility="gone">
 
             <LinearLayout
@@ -266,9 +271,8 @@
                 android:elevation="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp">
+                android:minHeight="48dp"
+                android:paddingHorizontal="8dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -277,7 +281,8 @@
                     android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="match_parent"
+                        style="@style/PlayerControlInfo"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/timeline_title"
                         android:textColor="@android:color/white"
@@ -286,7 +291,8 @@
 
                     <TextView
                         android:id="@+id/timelineDetailHud"
-                        android:layout_width="match_parent"
+                        style="@style/PlayerControlInfo"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/timeline_hud_placeholder"
                         android:textColor="@color/player_chrome_hud_mut"
@@ -295,7 +301,7 @@
 
                 <Button
                     android:id="@+id/timelineDetailClose"
-                    style="?buttonBarButtonStyle"
+                    style="@style/PlayerControlButton"
                     android:layout_width="wrap_content"
                     android:layout_height="48dp"
                     android:elevation="8dp"
@@ -310,7 +316,7 @@
                 android:layout_height="@dimen/timeline_detail_strip_height"
                 android:layout_marginHorizontal="8dp"
                 android:layout_marginTop="4dp"
-                android:background="@color/player_chrome_detail_strip"
+                android:background="@android:color/transparent"
                 android:elevation="4dp" />
         </LinearLayout>
     </RelativeLayout>

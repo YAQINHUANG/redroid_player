@@ -1,6 +1,9 @@
 package `is`.xyz.mpv.archive
 
 import `is`.xyz.mpv.smb.SmbPathPolicy
+import `is`.xyz.mpv.smb.SmbFileIdentity
+import `is`.xyz.mpv.smb.SmbTimestamp
+import `is`.xyz.mpv.smb.SmbWireFileType
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -45,7 +48,8 @@ object ArchiveManifestParser {
         ArchiveSafetyLimits.validateEntryCount(entriesJson.length())?.let {
             return failure(it, "reason=entry_count count=${entriesJson.length()}", diagnostics)
         }
-        if (volumePaths.isEmpty() || !SmbPathPolicy.isSafePath(canonicalPath) ||
+        if (volumePaths.isEmpty() || volumePaths.distinct().size != volumePaths.size ||
+            !SmbPathPolicy.isSafePath(canonicalPath) ||
             volumePaths.any { !SmbPathPolicy.isSafePath(it) }
         ) {
             return failure(ArchiveErrorCode.INVALID_PATH, "reason=unsafe_volume_path", diagnostics)
@@ -60,6 +64,50 @@ object ArchiveManifestParser {
         val resolvedVolumes = (volumeSet as ArchiveContractResult.Success).value
         if (resolvedVolumes.format != format || resolvedVolumes.canonicalArchivePath != canonicalPath) {
             return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "reason=volume_contract", diagnostics)
+        }
+        if (resolvedVolumes.volumePaths != volumePaths) {
+            return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "reason=volume_order", diagnostics)
+        }
+        val snapshotsJson = manifest.opt("volumeSnapshots") as? JSONArray
+            ?: return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=volumeSnapshots", diagnostics)
+        if (snapshotsJson.length() != volumePaths.size) {
+            return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "reason=volume_snapshot_count", diagnostics)
+        }
+        val volumeSnapshots = ArrayList<ArchiveVolumeSnapshot>(snapshotsJson.length())
+        repeat(snapshotsJson.length()) { position ->
+            val item = snapshotsJson.opt(position) as? JSONObject
+                ?: return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=volume_snapshot position=$position", diagnostics)
+            val path = requiredString(item, "path")
+            val typeValue = requiredInt(item, "type")
+            val size = requiredLong(item, "size")
+            val fileIdentity = requiredString(item, "fileIdentity")
+            val storageIdentity = requiredString(item, "storageIdentity")
+            val mtimeAvailable = requiredBoolean(item, "mtimeTicksAvailable")
+            val mtimeTicks = requiredLong(item, "mtimeTicks")
+            val changeTimeAvailable = requiredBoolean(item, "changeTimeTicksAvailable")
+            val changeTimeTicks = requiredLong(item, "changeTimeTicks")
+            val wireType = typeValue?.let { SmbWireFileType.fromWire(it) }
+            if (path == null || path != volumePaths[position] ||
+                wireType != SmbWireFileType.REGULAR_FILE ||
+                size == null || size < 0L || fileIdentity == null ||
+                !fileIdentity.matches(Regex("[0-9a-f]{16}")) || fileIdentity == "0000000000000000" ||
+                storageIdentity == null || !storageIdentity.matches(Regex("[0-9a-f]{64}")) ||
+                mtimeAvailable == null || mtimeTicks == null || mtimeTicks < 0L ||
+                (!mtimeAvailable && mtimeTicks != 0L) || changeTimeAvailable == null ||
+                changeTimeTicks == null || changeTimeTicks < 0L ||
+                (!changeTimeAvailable && changeTimeTicks != 0L)
+            ) {
+                return failure(ArchiveErrorCode.INVALID_MANIFEST_FIELD, "field=volume_snapshot position=$position", diagnostics)
+            }
+            volumeSnapshots += ArchiveVolumeSnapshot(
+                path = path,
+                wireType = SmbWireFileType.REGULAR_FILE,
+                size = size,
+                fileIdentity = SmbFileIdentity(true, fileIdentity),
+                storageIdentity = storageIdentity,
+                mtime = SmbTimestamp(mtimeAvailable, mtimeTicks),
+                changeTime = SmbTimestamp(changeTimeAvailable, changeTimeTicks)
+            )
         }
 
         val seenIndexes = mutableSetOf<Int>()
@@ -131,7 +179,8 @@ object ArchiveManifestParser {
                 isDirectory = isDirectory,
                 unpackedBytes = unpackedBytes,
                 packedBytes = entryPackedBytes,
-                encrypted = encrypted
+                encrypted = encrypted,
+                rawPath = rawPath
             )
         }
         ArchiveSafetyLimits.validateInspection(entries, packedBytes, totalUnpackedBytes)?.let {
@@ -155,7 +204,8 @@ object ArchiveManifestParser {
                 volumePaths = resolvedVolumes.volumePaths,
                 entries = entries,
                 packedBytes = packedBytes,
-                totalUnpackedBytes = totalUnpackedBytes
+                totalUnpackedBytes = totalUnpackedBytes,
+                volumeSnapshots = volumeSnapshots
             )
         )
     }

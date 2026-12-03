@@ -2,6 +2,9 @@ package `is`.xyz.mpv.timeline
 
 import android.graphics.Bitmap
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
+import `is`.xyz.mpv.R
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -18,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /**
  * TimelineController 命令派发与 Scrub 路径测试：
@@ -69,7 +73,10 @@ class TimelineControllerScrubTest {
         val controller = TimelineController(
             host = AppHost(paused = false),
             enabled = true,
-            commandExecutor = { seekCommands += it }
+            exactSeekExecutor = { command, _ ->
+                seekCommands += command
+                0
+            },
         )
         controller.onDurationOrViewport(120.0, 800f)
         controller.beginScrubForTest()
@@ -114,10 +121,946 @@ class TimelineControllerScrubTest {
         val controller = TimelineController(host = host, enabled = true)
 
         controller.beginDensityGestureForTest()
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
         assertEquals(true, host.isPaused())
 
         controller.endDensityGestureForTest()
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
         assertEquals(false, host.isPaused())
+    }
+
+    @Test
+    fun pauseThenPlayBeforeDispatch_doesNotGrabFromTheOldPause() {
+        val host = AppHost(paused = true)
+        val source = CountingFrameSource()
+        val grabs = ArrayDeque<() -> Unit>()
+        val controller = TimelineController(
+            host = host,
+            memoryCache = ThumbnailMemoryCache(),
+            frameSource = source,
+            idleGrabDispatcher = IdleGrabDispatcher { grabs.addLast(it) },
+        )
+        controller.onDurationOrViewport(120.0, 800f)
+        controller.onHostPauseChanged(true)
+        assertTrue(grabs.isNotEmpty())
+
+        // The pause event changed before the synchronous host property caught up.
+        controller.onHostPauseChanged(false)
+        while (grabs.isNotEmpty()) grabs.removeFirst()()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(0, source.grabCount)
+    }
+
+    @Test
+    fun quickPinchRelease_waitsForAdmittedCommandToFinish() {
+        val entered = CountDownLatch(1)
+        val unblock = CountDownLatch(1)
+        val releasedEarly = java.util.concurrent.atomic.AtomicBoolean(false)
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host = host, commandExecutor = {})
+        controller.attachStripListeners()
+        controller.beginScrubForTest()
+        assertTrue(host.isPaused())
+        MpvCommandGate.executeForCurrentMedia {
+            entered.countDown()
+            if (!unblock.await(1, TimeUnit.SECONDS)) releasedEarly.set(true)
+        }
+        assertTrue(entered.await(3, TimeUnit.SECONDS))
+        try {
+            controller.beginDensityGestureForTest()
+            assertFalse(host.detail.listener!!.canApplyDensityGesture())
+            controller.endDensityGestureForTest()
+            assertFalse(releasedEarly.get())
+            assertTrue(host.isPaused())
+        } finally {
+            unblock.countDown()
+        }
+        repeat(2) {
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertFalse(host.isPaused())
+    }
+
+    @Test
+    fun backgroundCancelsEarlyPinchRestoreEvenIfTheActivityHasResumedBeforeTheAck() {
+        assertPendingPinchCannotResume { controller, _ ->
+            controller.onHostPresentationPaused()
+            controller.onHostPresentationResumed()
+        }
+    }
+
+    @Test
+    fun explicitPauseInvalidatesEarlyPinchRestore() {
+        assertPendingPinchCannotResume { controller, _ ->
+            controller.onHostPlaybackRequested()
+        }
+    }
+
+    @Test
+    fun touchCancellationInvalidatesEarlyPinchRestore() {
+        assertPendingPinchCannotResume { _, listener -> listener.onDensityGestureCancel() }
+    }
+
+    @Test
+    fun timedOutPinchDoesNotResumeWhenItsQueueFinallyDrains() {
+        assertPendingPinchCannotResume { _, _ ->
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_100))
+        }
+    }
+
+    private fun assertPendingPinchCannotResume(
+        invalidate: (TimelineController, TimelineStripView.Listener) -> Unit,
+    ) {
+        val entered = CountDownLatch(1)
+        val unblock = CountDownLatch(1)
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host = host, commandExecutor = {})
+        controller.attachStripListeners()
+        controller.beginScrubForTest()
+        assertTrue(host.isPaused())
+        MpvCommandGate.executeForCurrentMedia {
+            entered.countDown()
+            unblock.await(3, TimeUnit.SECONDS)
+        }
+        assertTrue(entered.await(3, TimeUnit.SECONDS))
+        val listener = host.detail.listener!!
+        try {
+            listener.onDensityGestureStart()
+            listener.onDensityGestureEnd()
+            invalidate(controller, listener)
+        } finally {
+            unblock.countDown()
+        }
+        repeat(2) {
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertFalse(listener.canApplyDensityGesture())
+        assertTrue(host.isPaused())
+        controller.release()
+    }
+
+    @Test
+    fun unrelatedRestartDoesNotCompleteSeekAndTimeoutWarns() {
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host = host, exactSeekExecutor = { _, _ -> 0 })
+        controller.beginScrubForTest()
+        controller.endScrubForTest(host.timePosSec())
+        drainMpvCommandGate()
+        controller.onPlaybackTime(host.timePosSec())
+        controller.onMpvPlaybackRestart()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(host.isPaused())
+        assertTrue(controller.isScrubbingForTest)
+        assertNull(ShadowToast.getLatestToast())
+        val main = shadowOf(Looper.getMainLooper())
+        main.idleFor(Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS - 1))
+        assertTrue(host.isPaused())
+        assertNull(ShadowToast.getLatestToast())
+        main.idleFor(Duration.ofMillis(1))
+        drainMpvCommandGate()
+        main.idle()
+        assertFalse(host.isPaused())
+        assertFalse(controller.isScrubbingForTest)
+        assertTrue(host.committedSeeks.isEmpty())
+        assertEquals(host.context().getString(R.string.timeline_seek_unconfirmed), ShadowToast.getTextOfLatestToast())
+        controller.release()
+    }
+
+    @Test
+    fun newScrubSupersedesPendingExactAndRetainsOriginalPlaybackState() {
+        val host = AppHost(paused = false)
+        val commands = mutableListOf<Pair<String, Long>>()
+        val controller = TimelineController(host = host, exactSeekExecutor = { command, replyId ->
+            commands += command[1] to replyId
+            0
+        })
+
+        controller.beginScrubForTest()
+        controller.endScrubForTest(35.0)
+        drainMpvCommandGate()
+        assertTrue(host.isPaused())
+
+        controller.beginScrubForTest()
+        controller.endScrubForTest(70.0)
+        drainMpvCommandGate()
+        assertEquals(listOf("35.0", "70.0"), commands.map { it.first })
+        val staleId = commands[0].second
+        val currentId = commands[1].second
+        controller.onMpvCommandReply(staleId, 0)
+        controller.onMpvPlaybackRestart()
+        controller.onMpvCommandReply(staleId, -1)
+        assertTrue(host.isPaused())
+        assertTrue(controller.isScrubbingForTest)
+        assertTrue(host.committedSeeks.isEmpty())
+        assertNull(ShadowToast.getLatestToast())
+
+        controller.onMpvCommandReply(currentId, 0)
+        assertTrue(controller.isScrubbingForTest)
+        host.seekPosition = 70.0
+        controller.onMpvSeekStarted()
+        controller.onMpvPlaybackRestart()
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(host.isPaused())
+        assertEquals(listOf(70.0), host.committedSeeks)
+        assertNull(ShadowToast.getLatestToast())
+        controller.release()
+    }
+
+    @Test
+    fun latePreviewRestartAfterExactReplyDoesNotCommitAtThePreviewPosition() {
+        val host = AppHost(paused = false)
+        val previews = mutableListOf<Double>()
+        val exact = mutableListOf<Long>()
+        val controller = TimelineController(
+            host = host,
+            commandExecutor = { command -> previews += command[1].toDouble() },
+            exactSeekExecutor = { _, replyId ->
+                exact += replyId
+                0
+            },
+        )
+        try {
+            controller.beginScrubForTest()
+            controller.moveScrubForTest(35.0)
+            controller.endScrubForTest(70.0)
+            drainMpvCommandGate()
+            assertEquals(listOf(35.0), previews)
+            assertTrue(exact.isEmpty())
+
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(TimelineController.PREVIEW_SEEK_TIMEOUT_MS))
+            drainMpvCommandGate()
+            assertExactSeekWaitsForTarget(controller, host, exact.single(), oldPosition = 35.0)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun latePausedFillRestartAfterExactReplyDoesNotCommitAtTheFillPosition() {
+        val host = AppHost(paused = true)
+        val fillSeeks = mutableListOf<Double>()
+        val exact = mutableListOf<Long>()
+        val controller = TimelineController(
+            host = host,
+            frameSource = CountingFrameSource(),
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            seekDispatcher = PausedFillSeekDispatcher { fillSeeks += it },
+            exactSeekExecutor = { _, replyId ->
+                exact += replyId
+                0
+            },
+        )
+        val useMainSeekFill = TimelineController.useMainSeekFill
+        TimelineController.useMainSeekFill = true
+        try {
+            controller.onDurationOrViewport(120.0, 800f)
+            controller.onPlaybackTime(host.position)
+            shadowOf(Looper.getMainLooper()).idle()
+            controller.maybeSchedulePausedAdjacentFillForTest()
+            assertTrue(controller.pausedFillActiveForTest)
+            val fillPosition = fillSeeks.single()
+
+            controller.beginScrubForTest()
+            assertFalse(controller.pausedFillActiveForTest)
+            controller.endScrubForTest(70.0)
+            drainMpvCommandGate()
+            assertExactSeekWaitsForTarget(
+                controller, host, exact.single(), oldPosition = fillPosition, remainsPaused = true,
+            )
+        } finally {
+            controller.release()
+            TimelineController.useMainSeekFill = useMainSeekFill
+        }
+    }
+
+    @Test
+    fun supersededExactRestartAfterNewReplyDoesNotCommitAtTheOldTarget() {
+        val host = AppHost(paused = false)
+        val exact = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(host = host, exactSeekExecutor = { command, replyId ->
+            exact += command[1].toDouble() to replyId
+            0
+        })
+        try {
+            controller.beginScrubForTest()
+            controller.endScrubForTest(35.0)
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(exact.single().second, 0)
+
+            controller.beginScrubForTest()
+            controller.endScrubForTest(70.0)
+            drainMpvCommandGate()
+            assertEquals(listOf(35.0, 70.0), exact.map { it.first })
+            assertExactSeekWaitsForTarget(controller, host, exact.last().second, oldPosition = 35.0)
+        } finally {
+            controller.release()
+        }
+    }
+
+    private fun assertExactSeekWaitsForTarget(
+        controller: TimelineController,
+        host: AppHost,
+        replyId: Long,
+        oldPosition: Double,
+        remainsPaused: Boolean = false,
+    ) {
+        host.seekPosition = oldPosition
+        controller.onMpvCommandReply(replyId, 0)
+        controller.onMpvPlaybackRestart()
+        drainMpvCommandGate()
+        val main = shadowOf(Looper.getMainLooper())
+        main.idle()
+        assertTrue("An earlier seek restart must leave the exact seek pending", controller.isScrubbingForTest)
+        assertTrue(host.isPaused())
+        assertTrue(host.committedSeeks.isEmpty())
+        assertNull(ShadowToast.getLatestToast())
+
+        host.seekPosition = 70.0
+        controller.onMpvSeekStarted()
+        controller.onMpvPlaybackRestart()
+        drainMpvCommandGate()
+        main.idle()
+        assertFalse(controller.isScrubbingForTest)
+        assertEquals(listOf(70.0), host.committedSeeks)
+        assertEquals(remainsPaused, host.isPaused())
+        assertNull(ShadowToast.getLatestToast())
+    }
+
+    @Test
+    fun consecutiveTouchDragsCommitTheSecondTargetWhenTheFirstPreviewIsLate() =
+        assertConsecutiveTouchDrags(firstPreviewIsLate = true)
+
+    @Test
+    fun consecutiveTouchDragsCommitTheSecondTargetWhenTheFirstPreviewIsEarly() =
+        assertConsecutiveTouchDrags(firstPreviewIsLate = false)
+
+    @Test
+    fun cancellingSecondTouchDragKeepsTheFirstTargetWithPreviewPending() =
+        assertConsecutiveTouchDrags(firstPreviewIsLate = true, cancelSecondDrag = true)
+
+    @Test
+    fun cancellingSecondTouchDragKeepsTheFirstTargetWithExactSeekPending() =
+        assertConsecutiveTouchDrags(firstPreviewIsLate = false, cancelSecondDrag = true)
+
+    @Test
+    fun cancellingSecondTouchDragKeepsTheConfirmedTargetBeforeTheNextPositionUpdate() =
+        assertConsecutiveTouchDrags(
+            firstPreviewIsLate = false,
+            cancelSecondDrag = true,
+            confirmFirstSeek = true,
+        )
+
+    @Test
+    fun cancellingSecondTouchDragUsesTheLatestReportedPositionAfterTheFirstSeek() =
+        assertConsecutiveTouchDrags(
+            firstPreviewIsLate = false,
+            cancelSecondDrag = true,
+            confirmFirstSeek = true,
+            laterPosition = 40.0,
+        )
+
+    @Test
+    fun cancellingHeldTouchDragRestoresThePositionAtFingerDown() =
+        assertHeldTouchDragCancellation(positionUpdatesAfterDown = true)
+
+    @Test
+    fun cancellingHeldTouchDragIncludesPositionReportedBeforeFingerDown() =
+        assertHeldTouchDragCancellation(positionUpdatesAfterDown = false)
+
+    @Test
+    fun confirmsRestartWhenPositionArrivesAfterIt() {
+        val host = AppHost().apply { seekPositionAvailable = false }
+        val main = shadowOf(Looper.getMainLooper())
+        var replyId = 0L
+        val controller = TimelineController(host, exactSeekExecutor = { _, id -> replyId = id; 0 })
+        try {
+            controller.onDurationOrViewport(host.duration, 800f)
+            controller.beginScrubForTest()
+            controller.endScrubForTest(30.0)
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(replyId, 0)
+            controller.onMpvSeekStarted()
+            controller.onMpvPlaybackRestart()
+            assertTrue(controller.isScrubbingForTest)
+
+            controller.onPlaybackTime(30.0)
+            drainMpvCommandGate()
+            main.idleFor(Duration.ofSeconds(5))
+
+            assertEquals(listOf(30.0), host.committedSeeks)
+            assertFalse(host.isPaused())
+            assertNull(ShadowToast.getLatestToast())
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun confirmsRestartWhenDurationIsReportedLater() {
+        val host = AppHost().apply { duration = 0.0 }
+        val main = shadowOf(Looper.getMainLooper())
+        var replyId = 0L
+        val controller = TimelineController(host, exactSeekExecutor = { _, id -> replyId = id; 0 })
+        try {
+            controller.beginScrubForTest()
+            controller.endScrubForTest(30.0)
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(replyId, 0)
+            controller.onMpvSeekStarted()
+            host.seekPosition = 30.0
+            controller.onMpvPlaybackRestart()
+            host.duration = 120.0
+            controller.onDurationOrViewport(host.duration, 800f)
+            drainMpvCommandGate()
+            main.idleFor(Duration.ofSeconds(5))
+
+            assertEquals(listOf(30.0), host.committedSeeks)
+            assertEquals(30.0, controller.model.playheadT, 0.0)
+            assertFalse(host.isPaused())
+            assertNull(ShadowToast.getLatestToast())
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun shortClipClampsDragPreviewExactCommandAndCommitToItsDuration() {
+        val host = AppHost().apply { duration = 5.0; position = 4.5 }
+        val previews = mutableListOf<Double>()
+        val exact = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(
+            host,
+            commandExecutor = { previews += it[1].toDouble() },
+            exactSeekExecutor = { command, id -> exact += command[1].toDouble() to id; 0 },
+        )
+        try {
+            bindDetailStrip(controller, host)
+            val downTime = SystemClock.uptimeMillis()
+            val endX = 1140f - 4.5f * controller.model.densityPxPerSec
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 1140f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, endX)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_UP, endX)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(exact.single().second, 0)
+            controller.onMpvSeekStarted()
+            host.seekPosition = 4.96
+            controller.onMpvPlaybackRestart()
+
+            assertEquals(listOf(5.0), previews)
+            assertEquals(5.0, exact.single().first, 0.0)
+            assertEquals(4.96, host.committedSeeks.single(), 0.0)
+            assertTrue(controller.model.playheadT <= 5.0)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun cancellingDragUsesLiveFractionalPositionAtFingerDown() {
+        val host = AppHost().apply { seekPosition = 10.9 }
+        val exact = mutableListOf<Double>()
+        val controller = TimelineController(
+            host,
+            commandExecutor = {},
+            exactSeekExecutor = { command, _ -> exact += command[1].toDouble(); 0 },
+        )
+        try {
+            bindDetailStrip(controller, host)
+            controller.model.playheadT = 10.9
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 300f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_CANCEL, 300f)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+
+            assertEquals(listOf(10.9), exact)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun cancellingDragReturnsToTheReportedPlayheadVisibleAtFingerDown() {
+        val host = AppHost().apply { position = 36.0; seekPosition = 35.0 }
+        assertDragCancelUsesVisiblePlayhead(host, expected = 36.0)
+    }
+
+    @Test
+    fun cancellingDragReturnsToTheExtrapolatedPlayheadBetweenSparseFrames() {
+        val host = AppHost().apply { position = 10.0; seekPosition = 10.0 }
+        assertDragCancelUsesVisiblePlayhead(host, expected = 10.9, elapsedMillis = 900)
+    }
+
+    private fun assertDragCancelUsesVisiblePlayhead(host: AppHost, expected: Double, elapsedMillis: Long = 0) {
+        var clock = 1_000L
+        val exact = mutableListOf<Double>()
+        val controller = TimelineController(
+            host,
+            commandExecutor = {},
+            exactSeekExecutor = { command, _ -> exact += command[1].toDouble(); 0 },
+        )
+        try {
+            controller.installPlayheadClockForTest { clock }
+            bindDetailStrip(controller, host)
+            clock += elapsedMillis
+            controller.tickPlayheadFrameForTest()
+            assertEquals(expected, controller.model.playheadT, 0.0001)
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 300f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_CANCEL, 300f)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+
+            assertEquals(expected, exact.single(), 0.0001)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun confirmedLandingSurvivesAnOldDurationEstimate() {
+        val host = AppHost(paused = true).apply { duration = 17.0 }
+        val exact = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(host, exactSeekExecutor = { command, replyId ->
+            exact += command[1].toDouble() to replyId
+            0
+        })
+        try {
+            bindDetailStrip(controller, host)
+            controller.beginScrubForTest()
+            controller.endScrubForTest(16.5)
+            drainMpvCommandGate()
+            assertEquals(16.5, exact.single().first, 0.0)
+
+            controller.onMpvCommandReply(exact.single().second, 0)
+            controller.onMpvSeekStarted()
+            host.seekPosition = 32.0
+            controller.onMpvPlaybackRestart()
+            assertEquals(listOf(32.0), host.committedSeeks)
+
+            host.duration = 36.0
+            controller.onDurationOrViewport(host.duration, 1200f)
+            assertEquals(32.0, controller.model.playheadT, 0.0)
+            assertEquals(listOf(32.0), host.committedSeeks)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun admittedDragCannotMoveTheNewMediaPlayheadAfterSwitch() {
+        val host = AppHost(paused = true)
+        val previews = mutableListOf<Double>()
+        val controller = TimelineController(host, commandExecutor = { previews += it[1].toDouble() })
+        try {
+            controller.setPlaybackUri("file:///old.mp4")
+            bindDetailStrip(controller, host)
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 500f)
+            drainMpvCommandGate()
+            assertEquals(1, previews.size)
+
+            controller.setPlaybackUri("file:///new.mp4")
+            controller.onPlaybackTime(5.0)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 200f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_UP, 200f)
+            drainMpvCommandGate()
+
+            assertEquals(5.0, controller.model.playheadT, 0.0)
+            assertEquals(1, previews.size)
+            assertTrue(host.committedSeeks.isEmpty())
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun dragBeginningInNewMediaUsesItsLiveFrameBeforeTheFirstPositionUpdate() {
+        val host = AppHost().apply { position = 90.0 }
+        val exact = mutableListOf<Double>()
+        val controller = TimelineController(host, commandExecutor = {}, exactSeekExecutor = { command, _ ->
+            exact += command[1].toDouble()
+            0
+        })
+        try {
+            controller.setPlaybackUri("file:///previous.mp4")
+            bindDetailStrip(controller, host)
+            assertEquals(90.0, controller.model.playheadT, 0.0)
+
+            host.seekPosition = 5.0
+            controller.setPlaybackUri("file:///current.mp4")
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, 300f)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_CANCEL, 300f)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+
+            assertEquals(listOf(5.0), exact)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test fun cancellingDetailDragBeforeRebindCannotRestoreThePreviousFile() =
+        assertCancelBeforeStripRebind(mini = false, boundAtZero = false)
+
+    @Test fun cancellingMiniDragBeforeRebindCannotRestoreThePreviousFile() =
+        assertCancelBeforeStripRebind(mini = true, boundAtZero = false)
+
+    @Test fun cancellingDetailDragBeforeRebindCannotRestoreThePlaceholder() =
+        assertCancelBeforeStripRebind(mini = false, boundAtZero = true)
+
+    @Test fun cancellingMiniDragBeforeRebindCannotRestoreThePlaceholder() =
+        assertCancelBeforeStripRebind(mini = true, boundAtZero = true)
+
+    private fun assertCancelBeforeStripRebind(mini: Boolean, boundAtZero: Boolean) {
+        val host = AppHost().apply {
+            position = 90.0
+            miniView = TimelineStripView(RuntimeEnvironment.getApplication())
+            detailVisible = !mini
+        }
+        val exact = mutableListOf<Double>()
+        val controller = TimelineController(host, commandExecutor = {}, exactSeekExecutor = { command, _ ->
+            exact += command[1].toDouble()
+            0
+        })
+        try {
+            controller.setPlaybackUri("file:///previous.mp4")
+            bindDetailStrip(controller, host)
+            val strip = if (mini) checkNotNull(host.miniView) else host.detail
+            strip.bindModel(controller.model)
+            strip.layout(0, 0, 1200, 100)
+
+            if (!boundAtZero) controller.onDurationOrViewport(120.0, 1200f)
+            controller.setPlaybackUri("file:///current.mp4")
+            if (boundAtZero) controller.onDurationOrViewport(120.0, 1200f)
+            host.seekPosition = 5.0
+            controller.onPlaybackTime(5.0)
+
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(strip, downTime, MotionEvent.ACTION_DOWN, 600f)
+            sendStripTouch(strip, downTime, MotionEvent.ACTION_MOVE, 250f)
+            sendStripTouch(strip, downTime, MotionEvent.ACTION_CANCEL, 250f)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+
+            assertEquals(listOf(5.0), exact)
+        } finally {
+            controller.release()
+        }
+    }
+
+    @Test
+    fun latePinchAcknowledgementCannotEnableDensityWhilePlaying() {
+        val host = AppHost(paused = false)
+        val controller = TimelineController(host)
+        val entered = CountDownLatch(1)
+        val unblock = CountDownLatch(1)
+        MpvCommandGate.afterQueuedCommands {
+            entered.countDown()
+            unblock.await(3, TimeUnit.SECONDS)
+        }
+        try {
+            assertTrue(entered.await(2, TimeUnit.SECONDS))
+            bindDetailStrip(controller, host)
+            controller.beginDensityGestureForTest()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1100))
+            assertFalse(host.detail.listener!!.canApplyDensityGesture())
+            unblock.countDown()
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertFalse("A timed-out pinch cannot zoom while playback is running",
+                host.detail.listener!!.canApplyDensityGesture() && !host.isPaused())
+            controller.endDensityGestureForTest()
+        } finally {
+            unblock.countDown()
+            controller.release()
+        }
+    }
+
+    @Test
+    fun oldMiniStripPressDoesNotOpenDetailAfterMediaSwitchButNewTapDoes() {
+        val mini = TimelineStripView(RuntimeEnvironment.getApplication())
+        val host = AppHost(paused = true).apply { miniView = mini; detailVisible = false }
+        val controller = TimelineController(host)
+        try {
+            controller.setPlaybackUri("file:///old.mp4")
+            controller.attachStripListeners()
+            val oldDownTime = SystemClock.uptimeMillis()
+            sendStripTouch(mini, oldDownTime, MotionEvent.ACTION_DOWN, 100f)
+            controller.setPlaybackUri("file:///new.mp4")
+            sendStripTouch(mini, oldDownTime, MotionEvent.ACTION_UP, 100f)
+            assertFalse(host.detailVisible)
+
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(mini, downTime, MotionEvent.ACTION_DOWN, 100f)
+            sendStripTouch(mini, downTime, MotionEvent.ACTION_UP, 100f)
+            assertTrue(host.detailVisible)
+        } finally {
+            controller.release()
+        }
+    }
+
+    private fun bindDetailStrip(controller: TimelineController, host: AppHost) {
+        controller.attachStripListeners()
+        controller.onDurationOrViewport(host.duration, 1200f)
+        controller.onPlaybackTime(host.position)
+        host.detail.model = controller.model
+        host.detail.layout(0, 0, 1200, 100)
+    }
+
+    private fun assertHeldTouchDragCancellation(positionUpdatesAfterDown: Boolean) {
+        val host = AppHost(paused = false).apply { position = 35.0 }
+        val exactCommands = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(
+            host = host,
+            commandExecutor = {},
+            exactSeekExecutor = { command, replyId ->
+                exactCommands += command[1].toDouble() to replyId
+                0
+            },
+        )
+        controller.attachStripListeners()
+        controller.onDurationOrViewport(120.0, 1200f)
+        controller.onPlaybackTime(host.timePosSec())
+        controller.model.setDensityPxPerSec(10f)
+        host.detail.model = controller.model
+        host.detail.layout(0, 0, 1200, 100)
+
+        fun reportPosition() {
+            host.position = 36.0
+            controller.onPlaybackTime(36.0)
+        }
+
+        try {
+            if (!positionUpdatesAfterDown) reportPosition()
+            val displayedAtDown = controller.model.playheadT
+            val downTime = SystemClock.uptimeMillis()
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, 600f)
+            assertFalse(host.isPaused())
+            if (positionUpdatesAfterDown) reportPosition()
+            val endX = 600f - (70.0 - displayedAtDown).toFloat() *
+                controller.model.densityPxPerSec
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, endX)
+            assertEquals(70.0, controller.model.playheadT, 0.001)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_CANCEL, endX)
+            drainMpvCommandGate()
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            val expected = if (positionUpdatesAfterDown) 35.0 else 36.0
+            controller.onMpvCommandReply(exactCommands.single().second, 0)
+            controller.onMpvSeekStarted()
+            host.seekPosition = expected
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertEquals(expected, exactCommands.single().first, 0.001)
+            assertEquals(listOf(expected), host.committedSeeks)
+            assertFalse(host.isPaused())
+        } finally {
+            controller.release()
+        }
+    }
+
+    private fun assertConsecutiveTouchDrags(
+        firstPreviewIsLate: Boolean,
+        cancelSecondDrag: Boolean = false,
+        confirmFirstSeek: Boolean = false,
+        laterPosition: Double? = null,
+    ) {
+        val host = AppHost(paused = false)
+        val previews = mutableListOf<Double>()
+        val exactCommands = mutableListOf<Pair<Double, Long>>()
+        val controller = TimelineController(
+            host = host,
+            commandExecutor = { command -> previews += command[1].toDouble() },
+            exactSeekExecutor = { command, replyId ->
+                exactCommands += command[1].toDouble() to replyId
+                0
+            },
+        )
+        controller.attachStripListeners()
+        controller.onDurationOrViewport(120.0, 1200f)
+        controller.onPlaybackTime(host.timePosSec())
+        controller.model.setDensityPxPerSec(10f)
+        host.detail.model = controller.model
+        host.detail.layout(0, 0, 1200, 100)
+
+        fun dragTo(target: Double, endAction: Int = MotionEvent.ACTION_UP) {
+            val downTime = SystemClock.uptimeMillis()
+            val startX = 600f
+            val endX = startX - (target - controller.model.playheadT).toFloat() *
+                controller.model.densityPxPerSec
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_DOWN, startX)
+            sendStripTouch(host.detail, downTime, MotionEvent.ACTION_MOVE, endX)
+            sendStripTouch(host.detail, downTime, endAction, endX)
+            drainMpvCommandGate()
+        }
+
+        try {
+            dragTo(35.0)
+            assertEquals(listOf(35.0), previews)
+            assertTrue(exactCommands.isEmpty())
+            if (!firstPreviewIsLate) {
+                controller.onMpvPlaybackRestart()
+                drainMpvCommandGate()
+                assertEquals(35.0, exactCommands.single().first, 0.001)
+                if (confirmFirstSeek) {
+                    controller.onMpvCommandReply(exactCommands.single().second, 0)
+                    controller.onMpvSeekStarted()
+                    host.seekPosition = 35.0
+                    controller.onMpvPlaybackRestart()
+                    drainMpvCommandGate()
+                    shadowOf(Looper.getMainLooper()).idle()
+                    assertEquals(listOf(35.0), host.committedSeeks)
+                    if (laterPosition != null) {
+                        host.position = laterPosition
+                        host.seekPosition = laterPosition
+                        controller.onPlaybackTime(laterPosition)
+                    }
+                }
+            }
+
+            dragTo(70.0, if (cancelSecondDrag) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP)
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            val expectedTarget = if (cancelSecondDrag) laterPosition ?: 35.0 else 70.0
+            controller.onMpvCommandReply(exactCommands.last().second, 0)
+            controller.onMpvSeekStarted()
+            host.seekPosition = expectedTarget
+            controller.onMpvPlaybackRestart()
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            val committed = if (confirmFirstSeek) listOf(35.0, expectedTarget) else listOf(expectedTarget)
+            assertEquals(expectedTarget, exactCommands.last().first, 0.001)
+            assertEquals(committed, host.committedSeeks)
+            assertFalse(host.isPaused())
+            assertNull(ShadowToast.getLatestToast())
+        } finally {
+            controller.release()
+        }
+    }
+
+    private fun sendStripTouch(view: TimelineStripView, downTime: Long, action: Int, x: Float) {
+        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, 50f, 0)
+        try {
+            assertTrue(view.onTouchEvent(event))
+        } finally {
+            event.recycle()
+        }
+    }
+
+    @Test
+    fun confirmedSeekRestoresPlayingEvenWhenTheQueueIsSlowToDrain() =
+        assertDelayedResume(pausesPresentation = false)
+
+    @Test
+    fun presentationPauseDiscardsDelayedResumeAfterAConfirmedSeek() =
+        assertDelayedResume(pausesPresentation = true)
+
+    private fun assertDelayedResume(pausesPresentation: Boolean) {
+        val host = AppHost(paused = false)
+        var replyId = 0L
+        val controller = TimelineController(host = host, exactSeekExecutor = { _, id ->
+            replyId = id
+            0
+        })
+        val entered = CountDownLatch(1)
+        val unblock = CountDownLatch(1)
+        val main = shadowOf(Looper.getMainLooper())
+        try {
+            controller.beginScrubForTest()
+            controller.endScrubForTest(50.0)
+            drainMpvCommandGate()
+            controller.onMpvCommandReply(replyId, 0)
+            controller.onMpvSeekStarted()
+            MpvCommandGate.execute {
+                entered.countDown()
+                unblock.await(5, TimeUnit.SECONDS)
+            }
+            assertTrue(entered.await(2, TimeUnit.SECONDS))
+            host.seekPosition = 50.0
+            controller.onMpvPlaybackRestart()
+            assertEquals(listOf(50.0), host.committedSeeks)
+            main.idleFor(Duration.ofMillis(3_100))
+            assertTrue(host.isPaused())
+            if (pausesPresentation) {
+                controller.onHostPresentationPaused()
+                controller.onHostPresentationResumed()
+            }
+
+            unblock.countDown()
+            drainMpvCommandGate()
+            main.idle()
+            assertEquals(pausesPresentation, host.isPaused())
+            if (pausesPresentation) assertTrue(controller.canFillThumbnailsForTest())
+            assertNull(ShadowToast.getLatestToast())
+        } finally {
+            unblock.countDown()
+            controller.release()
+        }
+    }
+
+    @Test
+    fun switchingMediaDiscardsPendingExactSeek() = assertPendingSeekDiscarded {
+        it.setPlaybackUri("file:///another.mkv")
+    }
+
+    @Test
+    fun presentationPauseDiscardsPendingExactSeek() = assertPendingSeekDiscarded {
+        it.onHostPresentationPaused()
+        it.onHostPresentationResumed()
+    }
+
+    @Test
+    fun beginningPinchDiscardsPendingExactSeek() = assertPendingSeekDiscarded {
+        it.beginDensityGestureForTest()
+    }
+
+    private fun assertPendingSeekDiscarded(invalidate: (TimelineController) -> Unit) {
+        val host = AppHost(paused = false)
+        var replyId = 0L
+        val controller = TimelineController(host = host, exactSeekExecutor = { _, id ->
+            replyId = id
+            0
+        })
+        controller.setPlaybackUri("file:///first.mkv")
+        controller.beginScrubForTest()
+        controller.endScrubForTest(50.0)
+        drainMpvCommandGate()
+        controller.onMpvCommandReply(replyId, 0)
+        assertTrue(controller.isScrubbingForTest)
+
+        invalidate(controller)
+        host.seekPosition = 50.0
+        controller.onMpvPlaybackRestart()
+        controller.onMpvCommandReply(replyId, -1)
+        drainMpvCommandGate()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 1))
+
+        assertTrue(host.isPaused())
+        assertFalse(controller.isScrubbingForTest)
+        assertTrue(host.committedSeeks.isEmpty())
+        assertNull(ShadowToast.getLatestToast())
+        controller.release()
     }
 
     @Test
@@ -369,12 +1312,17 @@ class TimelineControllerScrubTest {
         val bmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
         val source = CountingFrameSource(bmp)
         val host = AppHost(paused = false)
+        var replyId = 0L
         val controller = TimelineController(
             host = host,
             memoryCache = ThumbnailMemoryCache(),
             enabled = true,
             frameSource = source,
-            idleGrabDispatcher = IdleGrabDispatcher { it() }
+            idleGrabDispatcher = IdleGrabDispatcher { it() },
+            exactSeekExecutor = { _, id ->
+                replyId = id
+                0
+            },
         )
         controller.onDurationOrViewport(120.0, 800f)
         controller.onPlaybackTime(10.0)
@@ -382,43 +1330,61 @@ class TimelineControllerScrubTest {
 
         controller.beginScrubForTest()
         assertTrue(host.isPaused())
-        // 无 in-flight Fast：松手立即 Exact，便于在 gate 失败回调前确认。
         controller.endScrubForTest(50.0)
-        controller.onMpvTimePos(50.0)
-        shadowOf(Looper.getMainLooper()).idle()
+        drainMpvCommandGate()
+        controller.onMpvCommandReply(replyId, 0)
+        host.seekPosition = 50.0
+        controller.onMpvSeekStarted()
+        controller.onMpvPlaybackRestart()
+        assertFalse(controller.isScrubbingForTest)
         drainMpvCommandGate()
         shadowOf(Looper.getMainLooper()).idle()
-
-        assertFalse("松手 Exact 确认后应恢复播放", host.isPaused())
+        assertFalse("跳转确认后应恢复播放，无需等待超时", host.isPaused())
         assertEquals(0, source.grabCount)
         assertFalse(controller.pausedFillActiveForTest)
         assertEquals(TimelineInteractionPhase.IdlePlaying, controller.interactionPhaseForTest())
+        assertEquals(listOf(50.0), host.committedSeeks)
+        assertNull(ShadowToast.getLatestToast())
+        controller.beginScrubForTest()
+        assertTrue(controller.isScrubbingForTest)
+        controller.release()
     }
 
-    /**
-     * Expected RED→GREEN：Exact 失败路径仍须恢复拖动前播放状态（§3.0 ②）。
-     * 基线 failExactSeek 丢弃 snapshot 且不 resume，会红。
-     */
     @Test
-    fun scrubExactFail_restoresWasPlaying() {
+    fun failedCommandSubmissionRestoresPlayingAndWarns() = assertExactFailure(submitError = -1)
+
+    @Test
+    fun failedCommandReplyRestoresPlayingAndWarns() = assertExactFailure(submitError = 0)
+
+    private fun assertExactFailure(submitError: Int) {
         val host = AppHost(paused = false)
-        val controller = TimelineController(host = host, enabled = true)
+        var replyId = 0L
+        val controller = TimelineController(
+            host = host,
+            exactSeekExecutor = { _, id ->
+                replyId = id
+                submitError
+            },
+        )
         controller.onDurationOrViewport(120.0, 800f)
         controller.beginScrubForTest()
         assertTrue(host.isPaused())
         controller.endScrubForTest(50.0)
         drainMpvCommandGate()
-        shadowOf(Looper.getMainLooper()).idle()
-        // 若 native command 未立刻失败，走 Exact 确认超时。
-        shadowOf(Looper.getMainLooper()).idleFor(
-            Duration.ofMillis(TimelineController.EXACT_CONFIRM_TIMEOUT_MS + 100)
-        )
+        if (submitError == 0) controller.onMpvCommandReply(replyId, -1)
+        repeat(2) {
+            drainMpvCommandGate()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
 
         assertFalse(
             "Exact 失败后仍须恢复拖动前播放状态",
             host.isPaused()
         )
         assertFalse(controller.isScrubbingForTest)
+        assertTrue(host.committedSeeks.isEmpty())
+        assertEquals(host.context().getString(R.string.timeline_seek_failed), ShadowToast.getTextOfLatestToast())
+        controller.release()
     }
 
     private fun drainMpvCommandGate() {
@@ -464,6 +1430,13 @@ class TimelineControllerScrubTest {
         private var mutedState = false
         private val lock = TimelineGestureLock()
         val detail = TimelineStripView(RuntimeEnvironment.getApplication())
+        val committedSeeks = mutableListOf<Double>()
+        var position = 10.0
+        var seekPosition: Double? = null
+        var seekPositionAvailable = true
+        var duration = 120.0
+        var detailVisible = true
+        var miniView: TimelineStripView? = null
         override fun context(): android.content.Context = RuntimeEnvironment.getApplication()
         override fun isPaused(): Boolean = pausedState
         override fun setPaused(paused: Boolean) { pausedState = paused }
@@ -471,13 +1444,14 @@ class TimelineControllerScrubTest {
         override fun setMuted(muted: Boolean) { mutedState = muted }
         override fun playbackSpeed(): Double = 1.0
         override fun setPlaybackSpeed(speed: Double) {}
-        override fun durationSec(): Double = 120.0
-        override fun timePosSec(): Double = 10.0
-        override fun showDetail(show: Boolean) {}
-        override fun isDetailVisible(): Boolean = true
-        override fun miniStrip(): TimelineStripView? = null
+        override fun durationSec(): Double = duration
+        override fun timePosSec(): Double = position
+        override fun currentSeekPositionSec() = if (seekPositionAvailable) seekPosition ?: position else null
+        override fun showDetail(show: Boolean) { detailVisible = show }
+        override fun isDetailVisible(): Boolean = detailVisible
+        override fun miniStrip() = miniView
         override fun detailStrip(): TimelineStripView = detail
-        override fun onTimelineSeekCommitted(t: Double) {}
+        override fun onTimelineSeekCommitted(t: Double) { committedSeeks += t }
         override fun gestureLock(): TimelineGestureLock = lock
         override fun setUserOperatingTimeline(active: Boolean) {}
         override fun setDetailHud(text: String) {}

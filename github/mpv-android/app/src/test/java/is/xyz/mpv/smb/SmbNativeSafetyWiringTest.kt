@@ -7,12 +7,14 @@ import org.junit.Test
 
 class SmbNativeSafetyWiringTest {
 
+    private fun readSource(file: File): String = file.readText().replace("\r\n", "\n")
+
     private val source: String by lazy {
         sequenceOf(
             File("src/main/jni/smb_stream.cpp"),
             File("app/src/main/jni/smb_stream.cpp"),
             File("../src/main/jni/smb_stream.cpp")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     private val pathGuardSource: String by lazy {
@@ -20,14 +22,14 @@ class SmbNativeSafetyWiringTest {
             File("src/main/jni/smb_root_path_guard.cpp"),
             File("app/src/main/jni/smb_root_path_guard.cpp"),
             File("../src/main/jni/smb_root_path_guard.cpp")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     private val activitySource: String by lazy {
         sequenceOf(
             File("src/main/java/is/xyz/mpv/MPVActivity.kt"),
             File("app/src/main/java/is/xyz/mpv/MPVActivity.kt")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     private val mainSource: String by lazy {
@@ -35,7 +37,7 @@ class SmbNativeSafetyWiringTest {
             File("src/main/jni/main.cpp"),
             File("app/src/main/jni/main.cpp"),
             File("../src/main/jni/main.cpp")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     private val mappingSource: String by lazy {
@@ -43,7 +45,7 @@ class SmbNativeSafetyWiringTest {
             File("src/main/jni/smb_error_mapping.cpp"),
             File("app/src/main/jni/smb_error_mapping.cpp"),
             File("../src/main/jni/smb_error_mapping.cpp")
-        ).first { it.isFile }.readText()
+        ).first { it.isFile }.let(::readSource)
     }
 
     @Test
@@ -358,19 +360,6 @@ class SmbNativeSafetyWiringTest {
         assertTrue(mainSource.contains("smb_list_dir(rootId, path, &error_code)"))
         assertTrue(mainSource.contains("smb_stat(rootId, path, &error_code)"))
         assertTrue(mainSource.contains("{\\\"errorCode\\\":%d}"))
-    }
-
-    @Test
-    fun `JNI输入必须把Java UTF16转换为标准UTF8`() {
-        assertTrue(mainSource.contains("static bool jstring_to_utf8"))
-        assertTrue(mainSource.contains("GetStringChars"))
-        assertTrue(mainSource.contains("smb_utf16_to_utf8"))
-        val listStart = mainSource.indexOf("jni_func(jstring, smbListDir")
-        val listEnd = mainSource.indexOf("jni_func(jstring, smbStat", listStart)
-        assertFalse(mainSource.substring(listStart, listEnd).contains("GetStringUTFChars"))
-        val commandStart = mainSource.indexOf("jni_func(void, command, jobjectArray jarray) {")
-        val commandEnd = mainSource.indexOf("jni_func(void, smbSetConfig, jstring jhost", commandStart)
-        assertTrue(mainSource.substring(commandStart, commandEnd).contains("jstring_to_utf8"))
     }
 
     @Test

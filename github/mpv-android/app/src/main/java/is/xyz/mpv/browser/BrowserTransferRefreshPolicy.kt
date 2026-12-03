@@ -25,7 +25,9 @@ internal object BrowserTransferRefreshPolicy {
 
         val normalizedCurrentPath = normalizePath(currentPath)
         val destinationAffected = task.dstRootId == currentRootId &&
-            parentPath(task.dstPath) == normalizedCurrentPath
+            (parentPath(task.dstPath) == normalizedCurrentPath ||
+                (task.type == FileOperationType.EXTRACT &&
+                    normalizePath(task.dstPath) == normalizedCurrentPath))
         val sourceAffected = task.type == FileOperationType.MOVE &&
             task.srcRootId == currentRootId &&
             parentPath(task.srcPath) == normalizedCurrentPath

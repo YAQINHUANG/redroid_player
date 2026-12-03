@@ -1,20 +1,25 @@
 package `is`.xyz.mpv.browser
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import `is`.xyz.mpv.R
+import `is`.xyz.mpv.player.PlaybackFailureNotice
 import `is`.xyz.mpv.smb.SmbPathPolicy
 
 // 文件浏览器宿主 Activity
 // 支持通过 EXTRA_ROOT_ID + EXTRA_INITIAL_PATH 直接定位到指定 SMB 目录
 class FileBrowserActivity : AppCompatActivity() {
 
+    private lateinit var playbackFailures: PlaybackFailureNotice.Inbox
     private var pendingLocation: Pair<Long, String>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        playbackFailures = PlaybackFailureNotice.Inbox(savedInstanceState, intent)
         setContentView(R.layout.activity_file_browser)
         val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
@@ -44,7 +49,24 @@ class FileBrowserActivity : AppCompatActivity() {
         return true
     }
 
-    override fun onNewIntent(intent: android.content.Intent?) {
+    internal fun tagPlaybackLaunch(intent: Intent): Intent = playbackFailures.tag(intent)
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        playbackFailures.save(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        playbackFailures.resume { Toast.makeText(this, it.messageRes, Toast.LENGTH_SHORT).show() }
+    }
+
+    override fun onPause() {
+        playbackFailures.pause()
+        super.onPause()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         if (intent == null) return
         setIntent(intent)
@@ -71,7 +93,7 @@ class FileBrowserActivity : AppCompatActivity() {
         fragment.navigateTo(location.first, location.second)
     }
 
-    private fun locationFrom(source: android.content.Intent): Pair<Long, String>? {
+    private fun locationFrom(source: Intent): Pair<Long, String>? {
         val rootId = source.getLongExtra(EXTRA_ROOT_ID, -1L)
         if (rootId <= 0L) return null
         val path = SmbPathPolicy.normalizeSubpath(
